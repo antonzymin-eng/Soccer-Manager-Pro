@@ -1,0 +1,53 @@
+# SHA-256 of the player's save directory at each step (sha256sum; '*' marks binary mode)
+# before flip
+fdc28ae8996dcd58a43c64f7975e833516c93c1e59faa720cc993d89fd939593 *autosave.slot
+965a67465e5eadcd5193538f73b06cc01bd0f09d29649d52fd27e0f041811fc5 *autosave.tdsave
+348cf86b5ccd1d3800997cb1b1f6b5cfd349657071f5b3d74f40ec3f7b3244d7 *manual-1.slot
+965a67465e5eadcd5193538f73b06cc01bd0f09d29649d52fd27e0f041811fc5 *manual-1.tdsave
+flipped offset 58400: 0x00 -> 0x01
+# after flip
+fdc28ae8996dcd58a43c64f7975e833516c93c1e59faa720cc993d89fd939593 *autosave.slot
+965a67465e5eadcd5193538f73b06cc01bd0f09d29649d52fd27e0f041811fc5 *autosave.tdsave
+348cf86b5ccd1d3800997cb1b1f6b5cfd349657071f5b3d74f40ec3f7b3244d7 *manual-1.slot
+52dfcf7ba098b219279ce92228b3de88fbe2362fcffd009e24e2a1e7e027ef79 *manual-1.tdsave
+# after Continue pass
+fdc28ae8996dcd58a43c64f7975e833516c93c1e59faa720cc993d89fd939593 *autosave.slot
+965a67465e5eadcd5193538f73b06cc01bd0f09d29649d52fd27e0f041811fc5 *autosave.tdsave
+348cf86b5ccd1d3800997cb1b1f6b5cfd349657071f5b3d74f40ec3f7b3244d7 *manual-1.slot.damaged
+52dfcf7ba098b219279ce92228b3de88fbe2362fcffd009e24e2a1e7e027ef79 *manual-1.tdsave
+
+# Comparisons
+autosave.tdsave and manual-1.tdsave were byte-identical before the flip, and both sidecars recorded saveDigest=965a6746...1fc5 (sequence 1 and 2).
+The flip changed manual-1.tdsave only (offset 58400 of 116800 bytes, 0x00 -> 0x01); its sidecar manual-1.slot was not touched.
+After pass 2: manual-1.slot was set aside as manual-1.slot.damaged with unchanged bytes; manual-1.tdsave is unchanged since the flip; the autosave pair is unchanged.
+
+# Sidecars before the flip
+## manual-1.slot
+format=2
+sequence=2
+seasonSaveFormat=8
+worldSeed=8405725378236565600
+managedClubId=19
+seasonNumber=0
+worldDay=0
+roundsPlayed=0
+roundCount=38
+leaguePosition=20
+nestedFormats=world=3,worldSnapshot=1,seasonState=1,training=1,medical=1,appearance=1,progression=1,discipline=1,finance=1,transfers=1
+saveDigest=965a67465e5eadcd5193538f73b06cc01bd0f09d29649d52fd27e0f041811fc5
+managedClubName=Thorncliff United
+
+## autosave.slot
+format=2
+sequence=1
+seasonSaveFormat=8
+worldSeed=8405725378236565600
+managedClubId=19
+seasonNumber=0
+worldDay=0
+roundsPlayed=0
+roundCount=38
+leaguePosition=20
+nestedFormats=world=3,worldSnapshot=1,seasonState=1,training=1,medical=1,appearance=1,progression=1,discipline=1,finance=1,transfers=1
+saveDigest=965a67465e5eadcd5193538f73b06cc01bd0f09d29649d52fd27e0f041811fc5
+managedClubName=Thorncliff United

@@ -1,0 +1,128 @@
+// Scratch host-validation driver. Never committed. Active only with -careerProbe <setup|continue> -probeDir <dir>.
+// Clicks the same UGUI buttons a player would and dumps the visible UI text so the harness can check outcomes.
+// setup:    New career -> select a club -> Start career (autosave) -> Save to manual slot 1 -> quit.
+// continue: Continue (expected to fail on the flipped manual slot) -> Load picker dump -> Back ->
+//           Continue again (expected to resume the autosave) -> quit.
+using System;
+using System.IO;
+using System.Text;
+using UnityEngine;
+using UnityEngine.UI;
+
+public sealed class CareerProbe : MonoBehaviour
+{
+    private string _mode, _dir;
+    private int _phase, _wait;
+    private float _idle;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void Boot()
+    {
+        string[] args = Environment.GetCommandLineArgs();
+        string mode = null, dir = null;
+        for (int i = 0; i < args.Length - 1; i++)
+        {
+            if (args[i] == "-careerProbe") mode = args[i + 1];
+            if (args[i] == "-probeDir") dir = args[i + 1];
+        }
+        if (mode == null || dir == null) return;
+        Application.runInBackground = true;
+        var go = new GameObject("CareerProbe");
+        DontDestroyOnLoad(go);
+        var probe = go.AddComponent<CareerProbe>();
+        probe._mode = mode;
+        probe._dir = dir;
+        probe.Mark("boot mode=" + mode);
+    }
+
+    private void Mark(string s) => File.AppendAllText(Path.Combine(_dir, "player-probe.log"),
+        DateTime.UtcNow.ToString("o") + " frame=" + Time.frameCount + " " + s + Environment.NewLine);
+
+    private void Dump(string label)
+    {
+        var sb = new StringBuilder();
+        foreach (var t in FindObjectsByType<Text>(FindObjectsSortMode.InstanceID))
+            if (t.isActiveAndEnabled && !string.IsNullOrEmpty(t.text))
+            {
+                var b = t.GetComponentInParent<Button>();
+                string tag = b == null ? "text" : (b.interactable ? "button" : "button(disabled)");
+                sb.Append("    [").Append(tag).Append("] ").Append(t.text.Replace("\n", " / ")).Append('\n');
+            }
+        Mark("DUMP " + label + "\n" + sb);
+    }
+
+    private static Button Find(string label)
+    {
+        foreach (var b in FindObjectsByType<Button>(FindObjectsSortMode.InstanceID))
+        {
+            var t = b.GetComponentInChildren<Text>();
+            if (b.isActiveAndEnabled && t != null && t.text == label) return b;
+        }
+        return null;
+    }
+
+    private static bool Busy()
+    {
+        foreach (var t in FindObjectsByType<Text>(FindObjectsSortMode.None))
+            if (t.isActiveAndEnabled && t.text.StartsWith("Working...", StringComparison.Ordinal)) return true;
+        return false;
+    }
+
+    private bool Click(string label)
+    {
+        Button b = Find(label);
+        if (b == null || !b.interactable) return false;
+        Mark("click '" + label + "'");
+        b.onClick.Invoke();
+        _wait = 0;
+        return true;
+    }
+
+    private void Quit()
+    {
+        _idle += Time.unscaledDeltaTime;
+        if (_idle > 1f) { Mark("Application.Quit"); _phase = 99; Application.Quit(); }
+    }
+
+    private void Update()
+    {
+        if (_phase == 99) return;
+        if (++_wait < 10 || Busy()) return;
+        if (_mode == "setup") Setup();
+        else if (_mode == "continue") Continue();
+    }
+
+    private void Setup()
+    {
+        switch (_phase)
+        {
+            case 0: Dump("main menu"); if (Click("New career")) _phase = 1; break;
+            case 1:
+                foreach (var b in FindObjectsByType<Button>(FindObjectsSortMode.InstanceID))
+                {
+                    var t = b.GetComponentInChildren<Text>();
+                    if (b.isActiveAndEnabled && b.interactable && t != null && t.text.StartsWith("Select ", StringComparison.Ordinal))
+                    { if (Click(t.text)) _phase = 2; break; }
+                }
+                break;
+            case 2: if (Click("Start career")) _phase = 3; break;
+            case 3: if (Click("Save to manual slot 1")) _phase = 4; break;
+            case 4: Dump("career home after manual save"); File.WriteAllText(Path.Combine(_dir, "setup.done"), "ok"); _phase = 5; break;
+            case 5: Quit(); break;
+        }
+    }
+
+    private void Continue()
+    {
+        switch (_phase)
+        {
+            case 0: Dump("main menu before continue"); if (Click("Continue career")) _phase = 1; break;
+            case 1: Dump("after first Continue"); if (Click("Load career")) _phase = 2; else _phase = 3; break;
+            case 2: Dump("load picker"); if (Click("Back")) _phase = 3; break;
+            case 3: Dump("main menu before second Continue"); if (Click("Continue career")) _phase = 4; else { Mark("second Continue not clickable"); _phase = 5; } break;
+            case 4: Dump("after second Continue"); _phase = 5; break;
+            case 5: File.WriteAllText(Path.Combine(_dir, "continue.done"), "ok"); _phase = 6; break;
+            case 6: Quit(); break;
+        }
+    }
+}

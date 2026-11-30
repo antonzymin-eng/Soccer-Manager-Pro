@@ -1,0 +1,17 @@
+# EditMode run — clean worktree at ae68453e, batch mode
+command: Unity.exe -batchmode -nographics -projectPath <worktree> -runTests -testPlatform EditMode -assemblyNames "TacticalDirector.ClientApp.Tests" -testResults editmode-results.xml
+start: 2026-11-30T14:47:29Z  end: 2026-11-30T14:55:22Z  (exit=0)
+test-run: total=307 passed=304 failed=0 inconclusive=0 skipped=3 duration=451.1s nunit=3.5.0.0
+
+Cases this branch adds (commit 1245f081):
+  TacticalDirector.ClientApp.Tests.CareerSaveSlotsTests.Load_RefusesASaveWhoseBytesNoLongerMatchItsSidecar: Passed (0.08s)
+  TacticalDirector.ClientApp.Tests.CareerSessionTests.Continue_WithASaveThatNoLongerMatchesItsSidecar_MarksItDamaged_AndThenPicksTheNextSlot: Passed (0.07s)
+CareerSaveSlotsTests: 29 cases, results=['Passed']
+CareerSessionTests: 10 cases, results=['Passed']
+ClientCareerCoordinatorTests: 47 cases, results=['Passed']
+
+Skipped (all opt-in diagnostics gated by environment variables):
+  TacticalDirector.ClientApp.Tests.S0MovementDiagnosticTests.S0MovementDiagnostic_ReportsPlayerTravelAndSpread — Set TD_MOVEMENT_DIAGNOSTIC=1 to run the S0 player-movement measurement.
+  TacticalDirector.ClientApp.Tests.S0SimThroughputDiagnosticTests.S0SimThroughput_Paced_ReportsDeliveredTicksPerSecondAtLadderRungs — Set TD_SIM_THROUGHPUT_DIAGNOSTIC=1 to run the Gate-J J-05 S0 sim-throughput benchmark.
+  TacticalDirector.ClientApp.Tests.S0SimThroughputDiagnosticTests.S0SimThroughput_Unpaced_ReportsTicksPerSecondAndCostSplit — Set TD_SIM_THROUGHPUT_DIAGNOSTIC=1 to run the Gate-J J-05 S0 sim-throughput benchmark.
+Failed: none
