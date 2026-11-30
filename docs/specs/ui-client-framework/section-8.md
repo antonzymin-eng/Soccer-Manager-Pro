@@ -4,7 +4,8 @@
 **Last Updated:** November 30, 2026 (v0.3 — T0b: Reference the D-16 renderer allocation and master plan Amendment 02.)
 **Last Updated (prior):** July 22, 2026 (v0.2 — section-file PASS-1 (2M+2L) → AR-2 convergence; APPROVED)
 **Version:** 0.3
-**Status:** APPROVED
+**Status:** APPROVED baseline
+**T0b amendment:** PROPOSED, awaiting owner approval ([§9.6.1](section-9-approval-checklist.md#961-t0b-amendment-review--november-30-2026)).
 
 ---
 

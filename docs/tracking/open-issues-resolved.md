@@ -8,6 +8,15 @@
 
 ---
 
+<a id="t0a-nunit-xml-redaction"></a>
+
+- **T0a NUnit XML path redaction breaks parsing — RESOLVED November 30, 2026.** During the
+  T0b review, the saved `editmode-results.xml` failed at line 7, column 101 because a literal
+  `<scratch>` path marker appeared inside the assembly `fullname` attribute. Escaping that marker
+  restored parsing, and all three test identities and outcomes agreed with the JSON preflight
+  receipt. The SHA-256 manifest was updated and checked.
+  [Evidence correction](evidence/host-t0a-8ce340dc-20261130/README.md#receipt-correction).
+
 <a id="career-save-body-not-verified-on-load"></a>
 
 > **[RESOLVED and ARCHIVED November 30, 2026 — fix accepted on the pinned host.]** At `ae68453e` (PR #569; its `src` tree equals the fix commit `1245f081`) Unity 6000.4.9f1 compiled from an empty `Library` with 0 `error CS`, and `TacticalDirector.ClientApp.Tests` gave 304 passed / 0 failed / 3 skipped (the existing opt-in diagnostics), including both new locks. In a Win64 player, manual slot 1, the latest slot, had one body byte flipped (offset 58,400, `0x00` → `0x01`) with its sidecar intact. The first Continue stayed on Main Menu with the digest-mismatch reason. The Load picker showed the slot as "Damaged or unreadable - cannot load", and a second Continue resumed the autosave. The sidecar was set aside as `manual-1.slot.damaged` with its bytes unchanged, and no exception was logged. [Evidence](evidence/host-pr569-ae68453e-20261130/README.md). Still recorded, not fixed: the two-read window noted below, where another process rewrites the file between the hash and the decode.

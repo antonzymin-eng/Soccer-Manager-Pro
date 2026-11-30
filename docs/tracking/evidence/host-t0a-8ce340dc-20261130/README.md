@@ -41,6 +41,13 @@ modifier state globally, so Shift is sent with `SendInput`. Pointer clicks move 
 own window and post the button messages there. The S0 baseline (3 Main Menu stops, forward and backward wrap, one
 activation on Enter) is the reference each comparison is read against.
 
+## Receipt correction
+
+The T0b review found a raw `<scratch>` redaction marker in the NUnit XML assembly `fullname`
+attribute. Escaping that marker restores XML parsing. The three test identities and results match
+`preflight-receipt.json`. The XML and this receipt note have updated SHA-256 entries.
+[Resolved issue](../../open-issues-resolved.md#t0a-nunit-xml-redaction).
+
 ## Files
 
 | File | What it is |
@@ -58,3 +65,4 @@ activation on Enter) is the reference each comparison is read against.
 | Version | Date | Notes |
 | --- | --- | --- |
 | 1.0 | November 30, 2026 | Created: T0a host session 2 receipts at `8ce340dc`. |
+| 1.1 | November 30, 2026 | Escape the NUnit XML path redaction, match the JSON test results and update the manifest. |

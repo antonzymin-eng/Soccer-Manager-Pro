@@ -1,11 +1,12 @@
 # Master Plan Amendment 02 — User Interface and Rendering
 
 **Created:** November 30, 2026\
+**Status:** PROPOSED, awaiting owner approval.\
 **Purpose:** Supersede [master development plan §3.4](master-development-plan.md#34-user-interface-basic)
 and adopt roadmap decision D-16.\
-**Text review:** [T0b decision](../tracking/ui-toolkit-presentation-design.md#43-t0b-amendment-text-review--november-30-2026).
+**Text review:** [T0b technical review](../tracking/ui-toolkit-presentation-design.md#43-t0b-amendment-text-review--november-30-2026).
 
-## Replacement for §3.4 User Interface (Basic)
+## Proposed replacement for §3.4 User Interface (Basic)
 
 The Stage 1 tactical demo requires these four screens.
 
@@ -33,4 +34,4 @@ the relevant Gate J verification and explicit owner re-acceptance.
 
 | Version | Date | Change |
 |---|---|---|
-| v0.1 | November 30, 2026 | Supersede §3.4 with the D-16 renderer allocation, transition and host gates. |
+| v0.1 | November 30, 2026 | Propose a replacement for §3.4 with the D-16 renderer allocation, transition and host gates. |

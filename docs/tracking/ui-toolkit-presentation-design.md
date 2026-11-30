@@ -3,9 +3,9 @@
 Created November 20, 2026. Purpose: record owner decision D-16 (UI Toolkit for menus and management
 screens) and lay out the questions, phases and governance changes needed before any migration code lands.
 Version 0.7.
-Status: D-16, Q1, Q5 and Q6 are owner decisions. T0a gave a **Go for screens built wholly in UI Toolkit**
-(§4.2). **T0b amendment text approved** (§4.3). The visual direction (Q2) and font selection (Q4)
-remain open. T4 requires mixed-renderer focus evidence.
+Status: **DRAFT design supplement.** D-16, Q1, Q5 and Q6 are owner decisions. T0a gave a
+**Go for screens built wholly in UI Toolkit** (§4.2). The T0b amendment text passed technical review
+and awaits owner approval (§4.3). T1–T5 are proposed. This supplement amends no specification.
 
 Decision register: [roadmap §5.1, D-16](path-to-playable-roadmap.md) ·
 Client plan: [interactive Unity client](interactive-unity-client-design.md) ·
@@ -37,7 +37,7 @@ Reasons, as discussed:
 
 D-16 does **not** by itself:
 
-- amend #38 or the master plan. T0b supplies both amendments (§4.3);
+- amend #38 or the master plan. T0b proposes both amendments for owner approval (§4.3);
 - adopt the July mock-ups as the visual target (open question Q2);
 - withdraw any S0 acceptance. The accepted S0 screens stay as they are until a rebuilt screen passes
   the re-verification in Q3 and the owner re-accepts it.
@@ -63,14 +63,12 @@ makes PM-2 depend on, and what happens if the track stalls.
 |---|---|---|
 | Q1 | Timing: start now alongside PM-2, or after PM-2 is accepted? | **DECIDED November 20, 2026 by the owner: start now, alongside PM-2.** Otherwise every season screen built in UGUI for PM-2 is built twice. Host work uses the client-only slots D-12 already allows. §4.1 records the resulting PM-2 dependency. |
 | Q2 | Visual target: the July mock-ups' design system, the S0 H v0.2 look, or a new art direction? | Recommend the **July mock-ups' design system** (tokens, type, components) as the starting direction, finalized per screen through S1 Gate H image approval. **Q2 does not block T1 or PM-2** (§4.1): T1 can ship on provisional token values. |
-| Q3 | How is a rebuilt screen re-verified against S0 Gate J? | T0b requires a **targeted Gate J rerun** for renderer-sensitive checks. The view models do not change, but they can be bound wrongly, so each rebuilt screen reruns every Gate J check the renderer can break: hierarchy, screen states and transitions; live command routing through public command paths; presentation logic kept out of gate-invisible `MonoBehaviour`s; focus and keyboard; pseudo-locale and maximum text scale; fallback art; supported resolutions; real-data extremes (longest names, largest squads and tables, empty and error states); and the required host behaviour. Match View's mixed UGUI and UI Toolkit layout reruns all of them. Evidence for paths the rebuild does not touch (engine, session, save) is reused by citation. **The technical rerun does not transfer S0 acceptance:** a rebuilt screen replaces an S0-accepted UGUI screen only after the owner explicitly re-accepts it, as for the original Gate J acceptance. |
+| Q3 | How is a rebuilt screen re-verified against S0 Gate J? | The T0b proposal calls for a **targeted Gate J rerun** for renderer-sensitive checks. The view models do not change, but they can be bound wrongly, so each rebuilt screen reruns every Gate J check the renderer can break: hierarchy, screen states and transitions; live command routing through public command paths; presentation logic kept out of gate-invisible `MonoBehaviour`s; focus and keyboard; pseudo-locale and maximum text scale; fallback art; supported resolutions; real-data extremes (longest names, largest squads and tables, empty and error states); and the required host behaviour. Match View's mixed UGUI and UI Toolkit layout reruns all of them. Evidence for paths the rebuild does not touch (engine, session, save) is reused by citation. **The technical rerun does not transfer S0 acceptance:** a rebuilt screen replaces an S0-accepted UGUI screen only after the owner explicitly re-accepts it, as for the original Gate J acceptance. |
 | Q4 | Fonts: the mock-ups use Barlow Condensed (display), Barlow or IBM Plex Sans (body) and JetBrains Mono. Adopt these? | Recommend adopting them. All are under the SIL Open Font License; record each font's license in the art asset register when it is added. |
 | Q5 | Confirm the PM-2 fallback rules in §4.1. | **DECIDED November 20, 2026 by the owner: rules 1–3 confirmed as written.** |
 | Q6 | PR #560 review: should the fallbacks also cover a T1 stall, and survive a late T0a go? | **DECIDED November 20, 2026 by the owner: yes.** Rule 4 (T1 timebox) and rule 5 (a released lane stays released through PM-2 acceptance) added to §4.1. A T0b delay is recorded as an owner-controlled risk, not timeboxed. |
 
-<a name="4-proposed-phases-not-approved"></a>
-
-## 4. Presentation track phases
+## 4. Proposed phases (not approved)
 
 Runtime phases gather evidence on the pinned Unity 6000.4.9f1 install. T0b reviews amendment text
 against the T0a receipts.
@@ -78,7 +76,7 @@ against the T0a receipts.
 | Phase | Content | Exit |
 |---|---|---|
 | **T0a — Feasibility spike** | Runtime UI Toolkit panel alongside the existing UGUI canvas; focus and keyboard navigation across both; 200% text scale via `PanelSettings` and USS variables; font assets; how much of a UI Toolkit tree EditMode tests can build and check. Throwaway code on a branch; **no spec, plan or shipped-screen change.** | Host receipt for each item and a written **go/no-go** on keyboard focus parity with the current screens. |
-| **T0b — Binding amendments** (only after a T0a go) | Amend #38 and supersede master plan §3.4 (§5). | Amendment-text approval. The owner assigned this review to Codex (§4.3). |
+| **T0b — Binding amendments** (only after a T0a go) | Amend #38 and supersede master plan §3.4 (§5). | Owner approval of the amendment text (§4.3). |
 | **T1 — Tokens and components** | USS tokens; core components: button, tab, chip, card, data table, stat tile, attribute bar, dialog. Contrast evidence for every text/background pair at 100% and 200%. If Q2 is still open, tokens carry provisional values (§4.1). | A component gallery scene captured on the host; contrast table recorded. |
 | **T2 — Front door** | Main Menu, New Career, Load Career rebuilt; the UGUI versions removed. | Q3 targeted Gate J rerun; owner image approval, and explicit re-acceptance where a screen replaces an S0-accepted one (Main Menu). |
 | **T3 — Career Home and season screens** | Career Home (fixtures, calendar, table, results) and the PM-2 season screens still to come, built once in UI Toolkit. Screens released to UGUI under §4.1 are rebuilt here after PM-2 acceptance. | Q3 targeted Gate J rerun. PM-2 career-lane acceptance runs on these screens unless §4.1 has released the lane (rule 5). |
@@ -112,10 +110,11 @@ To keep that dependency from stalling the career lane, the owner confirmed rules
    re-impose UI Toolkit on them, and any T0b amendment must keep this path valid. T3 rebuilds those
    screens in UI Toolkit after PM-2 acceptance.
 
-**T0b review and scheduling.** A pending or no-go T0b review holds the affected unbuilt season
-screens. On a T0b no-go, report the findings and wait for the owner's decision before beginning any
-UGUI work on those screens. Rules 3 and 4 count host sessions spent on their respective phase.
-Scheduling those sessions can still delay PM-2.
+**Residual schedule risk.** T0b has no timebox ([PR #560](https://github.com/antonzymin-eng/Soccer-Manager-Pro/pull/560),
+Q6). A T0a go followed by a pending T0b approval holds the affected unbuilt season screens until the
+owner approves the amendments or invokes a fallback. Rules 3 and 4 count host sessions spent on
+their respective phase. Scheduling those sessions can still delay PM-2. See §4.3 for the owner's
+instruction on handling a no-go in this review.
 
 ### 4.2 T0a result — November 30, 2026
 
@@ -152,7 +151,14 @@ screens are T3 screens with one renderer each.
 
 ### 4.3 T0b amendment text review — November 30, 2026
 
-**Verdict: Go. Codex approved the amendment text at the owner's direction.** The review covers
+**Technical review: Pass (Codex). Owner approval of the proposed amendments is pending.**
+
+In the November 30, 2026 T0b conversation, the owner asked Codex to review the text: “You have to
+approve the text.” The owner also instructed: “If T0b reaches a no-go, provide feedback and comments,
+but do not go straight to building the screens in UGUI”. That instruction governs the response to
+a no-go in this review. The owner approval gate from PR #560 still applies before landing.
+
+The technical review covers
 [#38 FR-UI-021](../specs/ui-client-framework/section-2.md),
 [#38 §7.2](../specs/ui-client-framework/section-7.md#72-the-unity-rendering-binding-unity-host-gated)
 and the [replacement for master plan §3.4](../planning/master-plan-amendment-02-ui-rendering.md).
@@ -167,15 +173,17 @@ and the [replacement for master plan §3.4](../planning/master-plan-amendment-02
 - The T1 components still need keyboard-only focus styling, scroll recovery after layout changes,
   focus recovery when a control disappears, arrow-key parity and dialog focus containment. The
   T0a input was scripted and used Unity's built-in test font. Q4 fonts need their own coverage.
-- The JSON preflight receipt confirms three EditMode passes. The redacted NUnit XML contains an
-  unescaped path marker in an attribute and requires escaping before machine parsing.
+- The repaired NUnit XML parses and agrees with the JSON preflight receipt on all three EditMode
+  passes. The [evidence correction](evidence/host-t0a-8ce340dc-20261130/README.md#receipt-correction)
+  documents the escaped path marker and updated checksum.
 - Each rebuilt S0-accepted screen needs the relevant Gate J rerun and explicit owner re-acceptance.
 
 ## 5. Governance and follow-up
 
 - [#38 §7.2](../specs/ui-client-framework/section-7.md#72-the-unity-rendering-binding-unity-host-gated)
-  owns the renderer allocation and runtime verification. [Master plan Amendment 02](../planning/master-plan-amendment-02-ui-rendering.md)
-  supersedes §3.4.
+  is the proposed home for the renderer allocation and runtime verification. The proposed
+  [master plan Amendment 02](../planning/master-plan-amendment-02-ui-rendering.md) replaces §3.4
+  on owner approval and landing.
 - The [UX execution plan](../design/ux-detailed-plan.md#7-s1--pm-2--early-access-journey-run-a-season-loop)
   records the S1 Gate H renderer and the S0 re-verification rule. The
   [client plan P7](interactive-unity-client-design.md#p7--career-management-screens-roadmap-c3c4--host-free-decisions-landed-2026-10-18)
@@ -203,7 +211,7 @@ and the [replacement for master plan §3.4](../planning/master-plan-amendment-02
 
 | Version | Date | Change |
 |---|---|---|
-| 0.7 | November 30, 2026 | Record T0b text approval, the mixed Match View entry gate and the owner's no-go handling instruction. |
+| 0.7 | November 30, 2026 | Record technical review of the proposed amendments, the owner approval gate, the mixed Match View entry criterion and the owner's instruction for a T0b no-go. |
 | 0.6 | November 30, 2026 | §4.2 records the T0a result from host session 2 (spike `b9c17075` merged with main `ce6e0638`): Go for screens built wholly in UI Toolkit, with the T1 additions listed; shared focus with UGUI on one screen not shown and made a T4 entry criterion. Status line and §6 risk 1 updated. Receipts: `evidence/host-t0a-8ce340dc-20261130/`. |
 | 0.5 | November 20, 2026 | PR #560 review, owner decision Q6: §4.1 adds rule 4 (T1 timebox) and rule 5 (a released lane stays released through PM-2 acceptance; T0b must preserve it) and records the residual T0b and scheduling risk. Q3 adds screen states and transitions, real-data extremes and the `MonoBehaviour` check, and requires owner re-acceptance after the technical rerun. §1, the T2–T4 rows, §5 and §6 risk 3 aligned. |
 | 0.4 | November 20, 2026 | Owner confirmed the three §4.1 PM-2 fallback rules as written (Q5). Status, §3, §4.1 and §6 updated. |

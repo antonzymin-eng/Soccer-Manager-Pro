@@ -752,7 +752,7 @@ A `FUTURE-BLOCKED` capability may appear in a low-fidelity future-flow design on
 
 S1 Gates D–I become priority work after S0 has passed Gate G or the project owner explicitly determines that parallel S1 work cannot delay an unresolved S0 Blocker/Major.
 
-**Gate H renderer.** Prepare S1 high-fidelity images for the UI Toolkit screen binding. Use UGUI
+**Proposed Gate H renderer (T0b).** Prepare S1 high-fidelity images for the UI Toolkit screen binding. Use UGUI
 for PM-2 season screens released under
 [the career-lane rules](../tracking/ui-toolkit-presentation-design.md#41-pm-2-dependency-and-fallbacks).
 The release carries through PM-2 career-lane acceptance.
@@ -1013,7 +1013,7 @@ After Gate H/I:
 - navigation/action changes return to A/B;
 - new domain mutation needs return to Gate A and the owning system;
 - journey packet version records the change;
-- a renderer rebuild of an S0-accepted screen reruns all renderer-sensitive Gate J checks and needs
+- under the T0b proposal, a renderer rebuild of an S0-accepted screen reruns all renderer-sensitive Gate J checks and needs
   explicit owner re-acceptance before it replaces the current screen. The mixed Match View reruns
   full Gate J after its pinned-host focus handoff entry check. See
   [the UI Toolkit presentation plan](../tracking/ui-toolkit-presentation-design.md#3-owner-questions).

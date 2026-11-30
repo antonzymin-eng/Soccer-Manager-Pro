@@ -5,7 +5,8 @@
 **Last Updated (prior):** October 30, 2026 (v0.4 — §9.2 currency refresh: T0 substrate + T1 match projection recorded LANDED; T2 left open)
 **Last Updated (prior):** July 22, 2026 (v0.3 — PASS-1 (2M+2L) → AR-2 convergence; R-01..R-05 signed; APPROVED)
 **Version:** 0.5
-**Status:** APPROVED
+**Status:** APPROVED baseline
+**T0b amendment:** PROPOSED, awaiting owner approval ([§9.6.1](#961-t0b-amendment-review--november-30-2026)).
 **Source:** `docs/tracking/ui-client-framework-design.md` v0.2
 
 ---
@@ -120,12 +121,12 @@ substrate → T1 `MatchViewModelSource` + observer-neutrality lock → T2 Unity-
 the Wave-7 screen specs, each gated on its data spec) is the post-APPROVED sequence. Post-APPROVED,
 non-blocking: the UGUI rendering binding (Unity-host access) and each screen spec.
 
-### 9.6.1 T0b text approval — November 30, 2026
+### 9.6.1 T0b amendment review — November 30, 2026
 
-The owner assigned amendment-text approval to Codex. See the
-[review decision](../../tracking/ui-toolkit-presentation-design.md#43-t0b-amendment-text-review--november-30-2026)
-and [master plan Amendment 02](../../planning/master-plan-amendment-02-ui-rendering.md).
-This review covers FR-UI-021 and §7.2. Implementation evidence is tracked in §9.2.
+Codex's technical review passed. Owner approval of the proposed FR-UI-021 and §7.2 changes and
+[master plan Amendment 02](../../planning/master-plan-amendment-02-ui-rendering.md) is pending.
+The [T0b review record](../../tracking/ui-toolkit-presentation-design.md#43-t0b-amendment-text-review--november-30-2026)
+contains the owner's instructions and the review findings. Implementation evidence is tracked in §9.2.
 
 #region VersionHistory
 | Version | Date | Author | Notes |

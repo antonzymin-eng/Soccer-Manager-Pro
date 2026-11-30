@@ -5,7 +5,8 @@
 **Last Updated (prior):** November 5, 2026 (v0.4 — ERR-038-006: owner worker diagnosis precedes transfer mutation; UI check is non-authoritative.)
 **Last Updated (prior):** November 5, 2026 (v0.3 — ERR-038-006: §3.3 notes the composition-root career-command route)
 **Version:** 0.5
-**Status:** APPROVED
+**Status:** APPROVED baseline
+**T0b amendment:** PROPOSED, awaiting owner approval ([§9.6.1](section-9-approval-checklist.md#961-t0b-amendment-review--november-30-2026)).
 
 ---
 

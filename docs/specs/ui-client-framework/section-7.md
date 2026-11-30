@@ -5,7 +5,8 @@
 **Last Updated (prior):** November 5, 2026 (v0.4 — T4 / ERR-038-006: qualify dispatcher route and remove transfer from missing seams.)
 **Last Updated (prior):** November 5, 2026 (v0.3 — ERR-038-006: the Transfer screen row no longer reads #31 as unbuilt)
 **Version:** 0.5
-**Status:** APPROVED
+**Status:** APPROVED baseline
+**T0b amendment:** PROPOSED, awaiting owner approval ([§9.6.1](section-9-approval-checklist.md#961-t0b-amendment-review--november-30-2026)).
 
 ---
 

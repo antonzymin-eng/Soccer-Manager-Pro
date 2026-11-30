@@ -696,7 +696,7 @@ shell cases 10 → 11. Unity 6000.4.9f1 compile 0 errors; ClientApp.Tests 26/26 
 additive season-intent row of #38 Appendix C (ERR-038-005, below). The P7 screens register into
 `src/client-app/` by the §5-P5a precedent.
 
-**Renderer (D-16, T0b).** The career front door moves to UI Toolkit in T2. T3 uses UI Toolkit for new
+**Proposed renderer rollout (D-16, T0b).** The career front door moves to UI Toolkit in T2. T3 uses UI Toolkit for new
 season-screen bindings after T1, subject to the PM-2 UGUI release through acceptance under
 [#38 §7.2](../specs/ui-client-framework/section-7.md#72-the-unity-rendering-binding-unity-host-gated).
 Those screens keep P7's composition and public command paths.

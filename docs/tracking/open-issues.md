@@ -1,6 +1,8 @@
 # Open Issues
 
-**Last Updated:** November 30, 2026 — `career-save-body-not-verified-on-load` closed and archived: at `ae68453e` (PR #569) Unity 6000.4.9f1 compiled cleanly, ClientApp EditMode passed 304 / 0 failed / 3 skipped, and a player run repeated the flipped-byte check (Continue refused the slot, the picker showed it Damaged, a second Continue resumed the autosave); [receipt](evidence/host-pr569-ae68453e-20261130/README.md). Merged with main `85707f48` (PR #568 archived two entries); counts re-derived from owning files. 44 active / 88 archived.
+**Last Updated:** November 30, 2026 — [T0a NUnit XML redaction](open-issues-resolved.md#t0a-nunit-xml-redaction) fixed and filed in the resolved archive. 44 active / 89 archived.
+
+**Last Updated (prior):** November 30, 2026 — `career-save-body-not-verified-on-load` closed and archived: at `ae68453e` (PR #569) Unity 6000.4.9f1 compiled cleanly, ClientApp EditMode passed 304 / 0 failed / 3 skipped, and a player run repeated the flipped-byte check (Continue refused the slot, the picker showed it Damaged, a second Continue resumed the autosave); [receipt](evidence/host-pr569-ae68453e-20261130/README.md). Merged with main `85707f48` (PR #568 archived two entries); counts re-derived from owning files. 44 active / 88 archived.
 
 **Last Updated (prior):** November 25, 2026 — resolved and archived `unity-eventsystem-heartbeat` and its November 24 duplicate `event-system-tier-c-heartbeat-size-unity`: Unity's Mono sized the empty `TickHeartbeatEvent` at 0 bytes, so `0x09` was never registered; the struct now holds one reserved byte. Pinned host at `e8d007aa`: full EditMode 4,928 passed / 0 failed / 3 inconclusive / 247 skipped ([receipt](evidence/host-heartbeat-e8d007aa-20261124/README.md)). Merged with main after PR #567; counts re-derived from owning files. 45 active / 87 archived.
 

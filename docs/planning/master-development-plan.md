@@ -8,7 +8,7 @@ Deterministic Netcode. See `master-plan-amendment-01-audio-multiplayer-transport
 below is preserved verbatim, the amendment owns the §3 Month-11–12 "UI & Polish" / §7-item-29
 audio bullets and the Stage-6 "Deterministic netcode" bullet.
 [Amendment 02 (November 30, 2026) — User Interface and Rendering](master-plan-amendment-02-ui-rendering.md)
-supersedes §3.4.\
+proposes a replacement for §3.4 and awaits owner approval.\
 **Project Type:** Full-Scale Football Management Simulation  
 **Development Approach:** Staged releases over 10+ years  
 **Target:** Dethrone Football Manager as the definitive football sim  
