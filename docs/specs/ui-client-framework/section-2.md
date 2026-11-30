@@ -1,12 +1,13 @@
 # UI / Client Framework #38 — Section 2: Functional Requirements, Data Structures, Failure Modes
 
 **Created:** July 22, 2026
-**Last Updated:** November 30, 2026 (v0.5 — T0b: Make FR-UI-021 apply to both Unity renderers and reference §7.2.)
+**Last Updated:** November 30, 2026 (v0.6 — owner approved the T0b amendment text.)
+**Last Updated (prior):** November 30, 2026 (v0.5 — T0b: Make FR-UI-021 apply to both Unity renderers and reference §7.2.)
 **Last Updated (prior):** November 5, 2026 (v0.4 — T4 / ERR-038-006: define career mutation and the actual dependency choice.)
 **Last Updated (prior):** November 5, 2026 (v0.3 — ERR-038-006: FR-UI-010 sanctions payload-carrying career commands as composition-root coordinator operations)
-**Version:** 0.5
-**Status:** APPROVED baseline
-**T0b amendment:** PROPOSED, awaiting owner approval ([§9.6.1](section-9-approval-checklist.md#961-t0b-amendment-review--november-30-2026)).
+**Version:** 0.6
+**Status:** APPROVED
+**T0b amendment:** Owner-approved November 30, 2026. Effective on landing ([§9.6.1](section-9-approval-checklist.md#961-t0b-amendment-review--november-30-2026)).
 
 ---
 
@@ -140,4 +141,5 @@ readonly struct MatchFrameView { /* immutable ball + agents + score snapshot */ 
 | 0.3 | 2026-11-05 | — | ERR-038-006: payload-carrying career commands are sanctioned as composition-root (client-app) coordinator operations onto a named public owner seam; FR-UI-003 and FR-UI-020 unchanged; intents stay the route for payload-free and match commands. First instance: `SubmitTransfer` → `SeasonLoop.SubmitTransferBid` (#31 FR-TX-025). Additive; approval status unchanged. |
 | 0.4 | 2026-11-05 | — | T4 / ERR-038-006: define career mutation and the actual dependency choice. |
 | 0.5 | 2026-11-30 | Codex | T0b: Make FR-UI-021 apply to both Unity renderers and reference §7.2. |
+| 0.6 | 2026-11-30 | Codex | Record owner approval of the T0b text reviewed at `e9a21326`. |
 #endregion

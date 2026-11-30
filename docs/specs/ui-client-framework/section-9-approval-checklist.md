@@ -1,12 +1,13 @@
 # UI / Client Framework #38 — Section 9: Approval Checklist
 
 **Created:** July 22, 2026
-**Last Updated:** November 30, 2026 (v0.5 — T0b rendering text review.)
+**Last Updated:** November 30, 2026 (v0.6 — owner approved the T0b amendment text.)
+**Last Updated (prior):** November 30, 2026 (v0.5 — T0b rendering text review.)
 **Last Updated (prior):** October 30, 2026 (v0.4 — §9.2 currency refresh: T0 substrate + T1 match projection recorded LANDED; T2 left open)
 **Last Updated (prior):** July 22, 2026 (v0.3 — PASS-1 (2M+2L) → AR-2 convergence; R-01..R-05 signed; APPROVED)
-**Version:** 0.5
-**Status:** APPROVED baseline
-**T0b amendment:** PROPOSED, awaiting owner approval ([§9.6.1](#961-t0b-amendment-review--november-30-2026)).
+**Version:** 0.6
+**Status:** APPROVED
+**T0b amendment:** Owner-approved November 30, 2026. Effective on landing ([§9.6.1](#961-t0b-amendment-review--november-30-2026)).
 **Source:** `docs/tracking/ui-client-framework-design.md` v0.2
 
 ---
@@ -123,8 +124,9 @@ non-blocking: the UGUI rendering binding (Unity-host access) and each screen spe
 
 ### 9.6.1 T0b amendment review — November 30, 2026
 
-Codex's technical review passed. Owner approval of the proposed FR-UI-021 and §7.2 changes and
-[master plan Amendment 02](../../planning/master-plan-amendment-02-ui-rendering.md) is pending.
+Codex's technical review passed. On November 30, 2026, Anton Zymin approved the T0b text at
+`e9a21326`, including FR-UI-021, §7.2 and
+[master plan Amendment 02](../../planning/master-plan-amendment-02-ui-rendering.md).
 The [T0b review record](../../tracking/ui-toolkit-presentation-design.md#43-t0b-amendment-text-review--november-30-2026)
 contains the owner's instructions and the review findings. Implementation evidence is tracked in §9.2.
 
@@ -135,4 +137,5 @@ contains the owner's instructions and the review findings. Implementation eviden
 | 0.3 | 2026-07-22 | — | Section-file PASS-1 (0H+2M+2L: M-1 match-view source reads the streamer frame not the engine; M-2 live-match command marshaled onto the sim thread via FR-UI-023/F6 + `EnqueueIntent`; L-1 dispatcher-split routing; L-2 Pop-below-root) → AR-2 convergence recorded (§9.3.1); R-01..R-05 signed; §9.6 APPROVED. Status APPROVED. |
 | 0.4 | 2026-10-30 | — | **§9.2 currency refresh** (cross-document consistency review at `38395f8`), with the §9 preamble tensed to as-approved: the substrate and `MatchViewModelSource` rows still read NOT STARTED although both landed July 25, 2026 (full dotnet gate passed, per `open-issues.md`). Ticked with source anchors; the UGUI binding row (T2) is left open and unassessed. Notes that ERR-038-001/-002 deviations are recorded in `spec-error-log.md` and that §4.1's promised re-wording is still pending. No FR, review gate or approval decision touched. |
 | 0.5 | 2026-11-30 | Codex | T0b: record the amendment text review and the Unity-host implementation gate. |
+| 0.6 | 2026-11-30 | Codex | Record owner approval of the T0b text reviewed at `e9a21326`. |
 #endregion

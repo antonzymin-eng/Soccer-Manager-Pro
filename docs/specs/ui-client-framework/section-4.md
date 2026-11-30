@@ -1,12 +1,13 @@
 # UI / Client Framework #38 — Section 4: Architecture
 
 **Created:** July 22, 2026
-**Last Updated:** November 30, 2026 (v0.4 — T0b: Describe both Unity rendering technologies and reconcile the intent type dependencies (ERR-038-002).)
+**Last Updated:** November 30, 2026 (v0.5 — owner approved the T0b amendment text.)
+**Last Updated (prior):** November 30, 2026 (v0.4 — T0b: Describe both Unity rendering technologies and reconcile the intent type dependencies (ERR-038-002).)
 **Last Updated (prior):** July 27, 2026 (v0.3 — back-prop landed atomically with the ten-spec approval wave; see the version-history row)
 **Last Updated (prior):** July 22, 2026 (v0.2 — section-file PASS-1 (2M+2L) → AR-2 convergence; APPROVED)
-**Version:** 0.4
-**Status:** APPROVED baseline
-**T0b amendment:** PROPOSED, awaiting owner approval ([§9.6.1](section-9-approval-checklist.md#961-t0b-amendment-review--november-30-2026)).
+**Version:** 0.5
+**Status:** APPROVED
+**T0b amendment:** Owner-approved November 30, 2026. Effective on landing ([§9.6.1](section-9-approval-checklist.md#961-t0b-amendment-review--november-30-2026)).
 
 ---
 
@@ -113,4 +114,5 @@ into a shared scope, fully-qualify from line one (the KD-P6 discipline).
 | 0.2 | 2026-07-22 | — | Section-file PASS-1 (0H+2M+2L; M-1 match-view reads streamer frame, M-2 cross-thread command marshaling FR-UI-023/F6, L-1 dispatcher split, L-2 Pop-below-root) → AR-2 convergence; APPROVED. See section-9 §9.3.1. |
 | 0.3 | 2026-07-27 | — | **ERR-038-004** (at #51's approval): new **§4.4.1 — #38 owns the one client-local settings store** (location, fragment registration, failure policy), with #49/#38/#48/#51/#39 contributing fragments. Filed because **five specs named this store and none owned it**, and two approved specs both described the audio-levels state. The policy is **reset-to-defaults-and-continue**, deliberately the inverse of #50's refusal — a corrupt preference byte must not block launch — which also places the store outside #50's migration scope. FR-UI-022 is unchanged: still outside the determinism save. |
 | 0.4 | 2026-11-30 | Codex | T0b: Describe both Unity rendering technologies and reconcile the intent type dependencies (ERR-038-002). |
+| 0.5 | 2026-11-30 | Codex | Record owner approval of the T0b text reviewed at `e9a21326`. |
 #endregion

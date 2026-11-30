@@ -1,11 +1,12 @@
 # UI / Client Framework #38 — Section 1: Introduction, Scope, Dependencies, Key Decisions
 
 **Created:** July 22, 2026
-**Last Updated:** November 30, 2026 (v0.3 — T0b: Apply the renderer-neutral framework boundary to UI Toolkit and UGUI.)
+**Last Updated:** November 30, 2026 (v0.4 — owner approved the T0b amendment text.)
+**Last Updated (prior):** November 30, 2026 (v0.3 — T0b: Apply the renderer-neutral framework boundary to UI Toolkit and UGUI.)
 **Last Updated (prior):** July 22, 2026 (v0.2 — section-file PASS-1 (2M+2L) → AR-2 convergence; APPROVED)
-**Version:** 0.3
-**Status:** APPROVED baseline
-**T0b amendment:** PROPOSED, awaiting owner approval ([§9.6.1](section-9-approval-checklist.md#961-t0b-amendment-review--november-30-2026)).
+**Version:** 0.4
+**Status:** APPROVED
+**T0b amendment:** Owner-approved November 30, 2026. Effective on landing ([§9.6.1](section-9-approval-checklist.md#961-t0b-amendment-review--november-30-2026)).
 **Source:** `docs/tracking/ui-client-framework-design.md` v0.2
 
 ---
@@ -126,4 +127,5 @@ computes no game state, xG, or localized text itself.
 | 0.1 | 2026-07-22 | — | Initial section from the converged supplement. Scope/deps/KD-1..5/boundary matrix, grounded in the verified layer taxonomy + `match-viewer`/`LiveMatchServer`/command seams. Status IN REVIEW. |
 | 0.2 | 2026-07-22 | — | Section-file PASS-1 (0H+2M+2L; M-1 match-view reads streamer frame, M-2 cross-thread command marshaling FR-UI-023/F6, L-1 dispatcher split, L-2 Pop-below-root) → AR-2 convergence; APPROVED. See section-9 §9.3.1. |
 | 0.3 | 2026-11-30 | Codex | T0b: Apply the renderer-neutral framework boundary to UI Toolkit and UGUI. |
+| 0.4 | 2026-11-30 | Codex | Record owner approval of the T0b text reviewed at `e9a21326`. |
 #endregion

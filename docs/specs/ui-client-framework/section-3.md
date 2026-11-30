@@ -1,12 +1,13 @@
 # UI / Client Framework #38 — Section 3: Contracts & Algorithms
 
 **Created:** July 22, 2026
-**Last Updated:** November 30, 2026 (v0.5 — T0b: Describe the pure navigation contract independently of either renderer.)
+**Last Updated:** November 30, 2026 (v0.6 — owner approved the T0b amendment text.)
+**Last Updated (prior):** November 30, 2026 (v0.5 — T0b: Describe the pure navigation contract independently of either renderer.)
 **Last Updated (prior):** November 5, 2026 (v0.4 — ERR-038-006: owner worker diagnosis precedes transfer mutation; UI check is non-authoritative.)
 **Last Updated (prior):** November 5, 2026 (v0.3 — ERR-038-006: §3.3 notes the composition-root career-command route)
-**Version:** 0.5
-**Status:** APPROVED baseline
-**T0b amendment:** PROPOSED, awaiting owner approval ([§9.6.1](section-9-approval-checklist.md#961-t0b-amendment-review--november-30-2026)).
+**Version:** 0.6
+**Status:** APPROVED
+**T0b amendment:** Owner-approved November 30, 2026. Effective on landing ([§9.6.1](section-9-approval-checklist.md#961-t0b-amendment-review--november-30-2026)).
 
 ---
 
@@ -126,4 +127,5 @@ substrate the framework pins (KD-2).
 | 0.3 | 2026-11-05 | — | ERR-038-006: payload-carrying career commands are sanctioned as composition-root (client-app) coordinator operations onto a named public owner seam; FR-UI-003 and FR-UI-020 unchanged; intents stay the route for payload-free and match commands. First instance: `SubmitTransfer` → `SeasonLoop.SubmitTransferBid` (#31 FR-TX-025). Additive; approval status unchanged. |
 | 0.4 | 2026-11-05 | — | ERR-038-006: owner worker diagnosis precedes transfer mutation; UI check is non-authoritative. |
 | 0.5 | 2026-11-30 | Codex | T0b: Describe the pure navigation contract independently of either renderer. |
+| 0.6 | 2026-11-30 | Codex | Record owner approval of the T0b text reviewed at `e9a21326`. |
 #endregion

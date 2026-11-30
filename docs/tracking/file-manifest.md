@@ -1,6 +1,8 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** November 30, 2026 — (v2.280) **UI Toolkit T0b proposal.** Added `docs/planning/master-plan-amendment-02-ui-rendering.md` and its master plan pointer. Proposed changes to #38, the roadmap, the P7 client plan and the detailed UX plan await owner approval. Updated the draft presentation supplement and spec error log. Repaired the T0a NUnit XML, refreshed its evidence manifest and filed the correction in the resolved archive.
+**Last Updated:** November 30, 2026 — (v2.281) **T0b owner approval.** Recorded approval of the text reviewed at `e9a21326` across #38, Amendment 02, the draft presentation supplement and the related plan, UX, error-log and changelog entries.
+
+**Last Updated (prior):** November 30, 2026 — (v2.280) **UI Toolkit T0b proposal.** Added `docs/planning/master-plan-amendment-02-ui-rendering.md` and its master plan pointer. Proposed changes to #38, the roadmap, the P7 client plan and the detailed UX plan await owner approval. Updated the draft presentation supplement and spec error log. Repaired the T0a NUnit XML, refreshed its evidence manifest and filed the correction in the resolved archive.
 
 **Last Updated (prior):** November 30, 2026 — (v2.279) **UI Toolkit T0a go/no-go (host session 2).** **New evidence directory** `docs/tracking/evidence/host-t0a-8ce340dc-20261130/` (its `SHA256SUMS` covers the rest): `README.md`, `SHA256SUMS`, `source-identity.txt`, `compile.txt`, `preflight-receipt.json`, `editmode-results.xml`, `player-build.txt`, nine `probe-<scenario>-<size>.txt` logs, `t0a-player-probe.cs.txt`, `run-probe.ps1.txt` and 17 PNGs under `screenshots/`, registered in `tools/dotnet-ci/check_evidence_manifests.py` (`tools/tests/test_evidence_manifests.py`: 67 registered directories). Modified: `docs/tracking/ui-toolkit-presentation-design.md` v0.6 (§4.2 T0a result), `docs/tracking/path-to-playable-roadmap.md` v1.15, `docs/tracking/CHANGELOG.md` and this manifest's supplement row. No `src/` file, spec or assembly changed; the spike stays on `codex/ui-toolkit-t0a`.
 
@@ -4346,7 +4348,7 @@ account: `docs/tracking/spec-error-log.md` v2.39.
 | `docs/tracking/branch-cleanup-disposition.md` | v0.5 audited branch dispositions (October 30 A3.4 author reconciliation; independent review still open), provenance archive messages and gates, plus the executed record: owner authorization, verified annotated archive tags, eight lease-protected deletions and post-delete remote checks; deferred-work reviewer assignments open |
 | `docs/tracking/PROGRESS.md` | Stage progress, milestones, and current status notes |
 | `docs/tracking/spec-error-log.md` | Cross-spec error tracking (`ERR-*`) |
-| `docs/tracking/ui-toolkit-presentation-design.md` | UI Toolkit presentation track v0.7 (DRAFT design supplement). Records D-16, the T0a host verdict, the proposed T0b text awaiting owner approval, PM-2 fallback rules and the proposed T1–T5 plan. |
+| `docs/tracking/ui-toolkit-presentation-design.md` | UI Toolkit presentation track v0.8 (DRAFT design supplement). Records D-16, the T0a host verdict, owner approval of the T0b text, PM-2 fallback rules and the proposed T1–T5 plan. |
 | `docs/tracking/tackle-duel-design.md` | Tackle duel design note v0.8 (DRAFT, November 16, 2026, revised November 19; D1 approved and A′ merged in PR #549; design supplement, not an approved spec). Scales #440 back to a geometry-derived BallLoose knock plus a one-frame carrier fence (A′); proposes a slim Duel v2 for #14 §3.6.5 (side of approach, heavy touch as exposure, timing via closing speed; same eligibility, one target, one draw) (B′); defers a carried-ball/touch model (C′). Proposed `[GT]` constants with worked examples; owner decisions D1–D6. Only A′ is implemented. |
 | `docs/tracking/w-defender-marking-wiring-plan.md` | W13 defender-marking wiring plan v0.11 (APPROVED FOR IMPLEMENTATION). W13.0 merged in PR #545; W13.1 and W13.1c merged in PR #547 (switched off by default); §3 diagnosis has no recorded result |
 | `docs/tracking/w13-follow-up-validation.md` | W13.2 contract, owner decisions, measurement instructions and evidence pointers. |
@@ -4657,7 +4659,7 @@ those files landed in earlier passes and had never been inventoried here, despit
 | `docs/planning/art-pipeline-foundation.md` |
 | `docs/planning/master-development-plan.md` |
 | `docs/planning/master-plan-amendment-01-audio-multiplayer-transport.md` |
-| `docs/planning/master-plan-amendment-02-ui-rendering.md` — proposed replacement for master plan §3.4 |
+| `docs/planning/master-plan-amendment-02-ui-rendering.md` — owner-approved replacement for master plan §3.4, effective on landing |
 | `docs/planning/master-vol-1-physics-core.md` |
 | `docs/planning/master-vol-2-human-systems.md` |
 | `docs/planning/master-vol-3-club-operations.md` |
@@ -4969,7 +4971,7 @@ Current approved-spec / tracking amendments in the same review-fix landing:
 | Revision | Date | Author | Notes |
 |---|---|---|---|
 | 2.263 | 2026-11-20 | — | #44 T3 fixture synthesis, validation and reproducible scoreline comparison. |
-| 2.262 | 2026-11-20 | — | Owner decision D-16: new `docs/tracking/ui-toolkit-presentation-design.md` v0.5, now v0.7 (DRAFT design supplement). Documentation only. |
+| 2.262 | 2026-11-20 | — | Owner decision D-16: new `docs/tracking/ui-toolkit-presentation-design.md` v0.5, now v0.8 (DRAFT design supplement). Documentation only. |
 | 2.256 | 2026-11-20 | — | Career on at startup: pinned-host evidence `host-52d1f000-20261120`. |
 | 2.255 | 2026-11-19 | — | Career Home round scores and standings: add `CareerFixtureResult.cs` (+ `.meta`). |
 | 2.254 | 2026-11-19 | — | Status sync: #434, #440 A′ and W13.1/W13.1c merged; eight tracking documents updated. Documentation only. |

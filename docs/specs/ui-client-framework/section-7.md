@@ -1,13 +1,14 @@
 # UI / Client Framework #38 — Section 7: Forward Extensions
 
 **Created:** July 22, 2026
-**Last Updated:** November 30, 2026 (v0.6 — T0b: summarize the PM-2 UGUI release criteria in §7.2.)
+**Last Updated:** November 30, 2026 (v0.7 — owner approved the T0b amendment text.)
+**Last Updated (prior):** November 30, 2026 (v0.6 — T0b: summarize the PM-2 UGUI release criteria in §7.2.)
 **Last Updated (prior):** November 30, 2026 (v0.5 — T0b: Specify renderer allocation, PM-2 transition and T4 host entry criteria.)
 **Last Updated (prior):** November 5, 2026 (v0.4 — T4 / ERR-038-006: qualify dispatcher route and remove transfer from missing seams.)
 **Last Updated (prior):** November 5, 2026 (v0.3 — ERR-038-006: the Transfer screen row no longer reads #31 as unbuilt)
-**Version:** 0.6
-**Status:** APPROVED baseline
-**T0b amendment:** PROPOSED, awaiting owner approval ([§9.6.1](section-9-approval-checklist.md#961-t0b-amendment-review--november-30-2026)).
+**Version:** 0.7
+**Status:** APPROVED
+**T0b amendment:** Owner-approved November 30, 2026. Effective on landing ([§9.6.1](section-9-approval-checklist.md#961-t0b-amendment-review--november-30-2026)).
 
 ---
 
@@ -86,4 +87,5 @@ A screen composes independent read-only inputs, each owned elsewhere:
 | 0.4 | 2026-11-05 | — | T4 / ERR-038-006: qualify dispatcher route and remove transfer from missing seams. |
 | 0.5 | 2026-11-30 | Codex | T0b: Specify renderer allocation, PM-2 transition and T4 host entry criteria. |
 | 0.6 | 2026-11-30 | Codex | Spell out the existing PM-2 fallback triggers, T0b hold and duration of a UGUI release. |
+| 0.7 | 2026-11-30 | Codex | Record owner approval of the T0b text reviewed at `e9a21326`. |
 #endregion
