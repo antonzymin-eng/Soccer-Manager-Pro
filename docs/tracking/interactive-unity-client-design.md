@@ -1186,7 +1186,7 @@ is built to avoid.
 ## Version History
 
 | Version | Date | Notes |
-| 0.45 | 2026-11-25 | §5-P7 D-P7-2: `CareerSaveSlots.Load` checks the save's SHA-256 against the sidecar before decoding; a mismatch is an unloadable save (slot marked Damaged, Continue moves on). Chosen over a backup fallback (no backup survives a committed write) and over relying on #30's decoder (a changed value still decodes). Pinned-host check outstanding. |
+| 0.45 | 2026-11-25 | §5-P7 D-P7-2: `CareerSaveSlots.Load` checks the save's SHA-256 against the sidecar before decoding; a mismatch is an unloadable save (slot marked Damaged, Continue moves on). Chosen over a backup fallback (no backup survives a committed write) and over relying on #30's decoder (a changed value still decodes). Pinned host at `ae68453e` (November 30, 2026): clean compile, ClientApp EditMode 304 / 0 failed / 3 skipped, and the player flipped-byte check passed (`evidence/host-pr569-ae68453e-20261130`). |
 | 0.44 | 2026-11-20 | §5-P7b: startup checklist items 6–8 passed on the pinned host at `52d1f000`; the tracked scene enables Career. |
 | 0.43 | 2026-11-18 | §5-P7 cooperative career shutdown, discard of unfinished rounds and writer admission. Pinned host acceptance remains open. |
 | 0.42 | 2026-11-05 | T5: §5-P8 as built after AR-2 T1–T4; owner preflight, visible projection failures and regression coverage. |
