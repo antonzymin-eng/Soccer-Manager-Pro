@@ -1,10 +1,13 @@
 # UI / Client Framework #38 — Section 2: Functional Requirements, Data Structures, Failure Modes
 
 **Created:** July 22, 2026
-**Last Updated:** November 5, 2026 (v0.4 — T4 / ERR-038-006: define career mutation and the actual dependency choice.)
+**Last Updated:** November 30, 2026 (v0.6 — owner approved the T0b amendment text.)
+**Last Updated (prior):** November 30, 2026 (v0.5 — T0b: Make FR-UI-021 apply to both Unity renderers and reference §7.2.)
+**Last Updated (prior):** November 5, 2026 (v0.4 — T4 / ERR-038-006: define career mutation and the actual dependency choice.)
 **Last Updated (prior):** November 5, 2026 (v0.3 — ERR-038-006: FR-UI-010 sanctions payload-carrying career commands as composition-root coordinator operations)
-**Version:** 0.4
+**Version:** 0.6
 **Status:** APPROVED
+**T0b amendment:** Owner-approved November 30, 2026. Effective on landing ([§9.6.1](section-9-approval-checklist.md#961-t0b-amendment-review--november-30-2026)).
 
 ---
 
@@ -33,7 +36,7 @@
 
 ### Navigation shell
 - **FR-UI-009** — `NavigationShell` MUST be a deterministic screen-registration + transition state
-  machine (push/pop/replace), fully testable without Unity (no UGUI dependency in the state machine).
+  machine (push/pop/replace), fully testable without Unity (no Unity API dependency in the state machine).
 - **FR-UI-010** — A screen MUST be registered as `{ view-model source, command dispatcher }`; the shell
   MUST NOT hard-code any screen. *(ERR-038-006 amendment.)* A **payload-carrying career command** — one
   whose arguments a `ManagerIntent` cannot carry — MAY instead be a **composition-root coordinator operation**:
@@ -72,8 +75,8 @@
   specs are Wave-7, gated on their data spec (KD-2).
 - **FR-UI-020** — A screen needing a missing command seam MUST file it against the owning spec; the UI
   MUST add no mutation path (KD-4).
-- **FR-UI-021** — The UGUI rendering binding MUST be Unity-host-gated; this spec pins the pure substrate +
-  layer contract, not the rendering (§7.2).
+- **FR-UI-021** — Unity rendering bindings MUST be Unity-host-gated and follow the renderer allocation and
+  transition rules in §7.2. The framework substrate MUST be testable without Unity.
 - **FR-UI-022** — #38 MUST register no RNG stream / domain tag / `SubsystemOrdinal`, and MUST hold no
   persistent sim state / bump no save format (the `match-viewer` presentation class).
 - **FR-UI-023** — During a **live streamed match** (the engine owned by the streamer's tick thread), a
@@ -101,7 +104,7 @@ interface ICommandDispatcher {
     void Dispatch(in ManagerIntent intent);   // throws on an unmapped intent (F3)
 }
 
-// The pure navigation state machine (no UGUI dependency).
+// The pure navigation state machine (no Unity API dependency).
 readonly struct ScreenId { int Value; }
 struct ScreenRegistration { ScreenId Id; /* view-model source + dispatcher handles */ }
 class NavigationShell {
@@ -137,4 +140,6 @@ readonly struct MatchFrameView { /* immutable ball + agents + score snapshot */ 
 | 0.2 | 2026-07-22 | — | Section-file PASS-1 (0H+2M+2L; M-1 match-view reads streamer frame, M-2 cross-thread command marshaling FR-UI-023/F6, L-1 dispatcher split, L-2 Pop-below-root) → AR-2 convergence; APPROVED. See section-9 §9.3.1. |
 | 0.3 | 2026-11-05 | — | ERR-038-006: payload-carrying career commands are sanctioned as composition-root (client-app) coordinator operations onto a named public owner seam; FR-UI-003 and FR-UI-020 unchanged; intents stay the route for payload-free and match commands. First instance: `SubmitTransfer` → `SeasonLoop.SubmitTransferBid` (#31 FR-TX-025). Additive; approval status unchanged. |
 | 0.4 | 2026-11-05 | — | T4 / ERR-038-006: define career mutation and the actual dependency choice. |
+| 0.5 | 2026-11-30 | Codex | T0b: Make FR-UI-021 apply to both Unity renderers and reference §7.2. |
+| 0.6 | 2026-11-30 | Codex | Record owner approval of the T0b text reviewed at `e9a21326`. |
 #endregion

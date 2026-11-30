@@ -1,9 +1,12 @@
 # UI / Client Framework #38 — Section 8: References
 
 **Created:** July 22, 2026
-**Last Updated:** July 22, 2026 (v0.2 — section-file PASS-1 (2M+2L) → AR-2 convergence; APPROVED)
-**Version:** 0.2
+**Last Updated:** November 30, 2026 (v0.4 — owner approved the T0b amendment text.)
+**Last Updated (prior):** November 30, 2026 (v0.3 — T0b: Reference the D-16 renderer allocation and master plan Amendment 02.)
+**Last Updated (prior):** July 22, 2026 (v0.2 — section-file PASS-1 (2M+2L) → AR-2 convergence; APPROVED)
+**Version:** 0.4
 **Status:** APPROVED
+**T0b amendment:** Owner-approved November 30, 2026. Effective on landing ([§9.6.1](section-9-approval-checklist.md#961-t0b-amendment-review--november-30-2026)).
 
 ---
 
@@ -27,15 +30,14 @@
 
 ## 8.2 Domain conventions (background)
 
-- **Unity UGUI** — the master-plan §3.4 client UI toolkit; the rendering binding target (§7.2). This spec
-  pins the layer contract + pure substrate, which are UGUI-agnostic; no UGUI API is a normative
-  dependency of the substrate.
+- **Unity UI Toolkit and UGUI** — renderers allocated by [master plan Amendment 02](../../planning/master-plan-amendment-02-ui-rendering.md)
+  and §7.2. The common projection, navigation and command contracts are plain C#.
 - **The MVVM / read-only-projection pattern** — the standard presentation-layer separation (a view binds
   an immutable view model; commands flow one way to the model) — a design-pattern convention, not a
   citable formula. #38 pins the one-directional contract, not a framework library.
 
 > No external library or vendor UI framework is a normative dependency: the substrate is plain C# +
-> the in-project observation/command seams; the UGUI binding (§7.2) is the only Unity-coupled part and is
+> the in-project observation and command seams. The Unity-coupled rendering bindings (§7.2) are
 > Unity-host-gated.
 
 #region VersionHistory
@@ -43,4 +45,6 @@
 |---|---|---|---|
 | 0.1 | 2026-07-22 | — | Initial references: the #20 §3.5.2 layer taxonomy + the `match-viewer`/`LiveMatchServer` precedents + the command/observation seams + the #30/#37 forward view-model sources. Status IN REVIEW. |
 | 0.2 | 2026-07-22 | — | Section-file PASS-1 (0H+2M+2L; M-1 match-view reads streamer frame, M-2 cross-thread command marshaling FR-UI-023/F6, L-1 dispatcher split, L-2 Pop-below-root) → AR-2 convergence; APPROVED. See section-9 §9.3.1. |
+| 0.3 | 2026-11-30 | Codex | T0b: Reference the D-16 renderer allocation and master plan Amendment 02. |
+| 0.4 | 2026-11-30 | Codex | Record owner approval of the T0b text reviewed at `e9a21326`. |
 #endregion

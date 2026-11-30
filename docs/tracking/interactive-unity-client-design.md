@@ -1,6 +1,8 @@
 # Interactive Unity Client — High-Level Implementation Plan
 
-**Last Updated:** November 25, 2026 (v0.45 — §5-P7 D-P7-2: a career load checks the save against its sidecar digest and marks a mismatched slot Damaged.)
+**Last Updated:** November 30, 2026 (v0.46 — T0b: renderer binding for later P7 screens.)
+
+**Last Updated (prior):** November 25, 2026 (v0.45 — §5-P7 D-P7-2: a career load checks the save against its sidecar digest and marks a mismatched slot Damaged.)
 
 **Last Updated (prior):** November 20, 2026 (v0.44 — §5-P7b career startup accepted on the pinned host; Career on in the tracked scene.)
 
@@ -694,6 +696,11 @@ shell cases 10 → 11. Unity 6000.4.9f1 compile 0 errors; ClientApp.Tests 26/26 
 additive season-intent row of #38 Appendix C (ERR-038-005, below). The P7 screens register into
 `src/client-app/` by the §5-P5a precedent.
 
+**T0b renderer rollout (D-16, effective on landing).** The career front door moves to UI Toolkit in T2. T3 uses UI Toolkit for new
+season-screen bindings after T1, subject to the PM-2 UGUI release through acceptance under
+[#38 §7.2](../specs/ui-client-framework/section-7.md#72-the-unity-rendering-binding-unity-host-gated).
+Those screens keep P7's composition and public command paths.
+
 **Owner product decisions — October 18, 2026.** `ux-detailed-plan.md` §7.4 lists the product decisions
 UX may not invent. The owner answered them on October 18, 2026; they are recorded here as the
 authority the code below implements:
@@ -1186,6 +1193,7 @@ is built to avoid.
 ## Version History
 
 | Version | Date | Notes |
+| 0.46 | 2026-11-30 | §5-P7: record the T2/T3 bindings and the PM-2 exception from #38 §7.2. |
 | 0.45 | 2026-11-25 | §5-P7 D-P7-2: `CareerSaveSlots.Load` checks the save's SHA-256 against the sidecar before decoding; a mismatch is an unloadable save (slot marked Damaged, Continue moves on). Chosen over a backup fallback (no backup survives a committed write) and over relying on #30's decoder (a changed value still decodes). Pinned host at `ae68453e` (November 30, 2026): clean compile, ClientApp EditMode 304 / 0 failed / 3 skipped, and the player flipped-byte check passed (`evidence/host-pr569-ae68453e-20261130`). |
 | 0.44 | 2026-11-20 | §5-P7b: startup checklist items 6–8 passed on the pinned host at `52d1f000`; the tracked scene enables Career. |
 | 0.43 | 2026-11-18 | §5-P7 cooperative career shutdown, discard of unfinished rounds and writer admission. Pinned host acceptance remains open. |
