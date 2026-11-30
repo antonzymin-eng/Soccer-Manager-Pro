@@ -1,0 +1,284 @@
+18:37:01.768 f=0 boot scenario=scale screen=1366x768 unity=6000.4.9f1
+18:37:02.461 f=31 hwnd=4784994
+18:37:02.465 f=32 shell=True screens=True module=StandaloneInputModule eventSystems=1
+18:37:03.148 f=52 LOG Log: [UI Toolkit T0a] Runtime SDF asset from Unity's built-in LegacyRuntime: all probe glyphs available; atlas 1024x1024, characters 33, populationMode DynamicOS
+18:37:03.170 f=52 attached rail isolate=True railRect=(x:0.00, y:0.00, width:0.00, height:0.00) panelScale=1
+18:37:03.659 f=53 LOG Log: [UI Toolkit T0a] Frame 53: Toolkit focus (none), EventSystem selection Text.
+18:37:03.685 f=63 LOG Log: [UI Toolkit T0a] Frame 63: Toolkit focus (none), EventSystem selection Control.
+18:37:03.703 f=70 STATE scale Tab to S0: screens=Main Menu|S0 EventSystem ugui='New career' toolkit=(none) probeActivations=0 uguiClicks=0 s0Enabled=True shellEnabled=True keysSeen=[Tab@63]
+18:37:03.705 f=71 LOG Log: [UI Toolkit T0a] Frame 71: requested UGUI → Toolkit focus.
+18:37:03.715 f=71 LOG Log: [UI Toolkit T0a] Frame 71: Toolkit focus entered cycle-scale.
+18:37:03.718 f=71 LOG Log: [UI Toolkit T0a] Frame 71: Toolkit focus cycle-scale, EventSystem selection T0a temporary panel settings.
+18:37:03.723 f=72 LOG Log: [UI Toolkit T0a] Frame 72: Toolkit focus confirmed on cycle-scale.
+18:37:03.742 f=80 STATE scale F8 enter rail: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=cycle-scale probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[F8@71]
+18:37:03.764 f=91   TK KeyDown key=F10 char=0 mods=FunctionKey target=cycle-scale
+18:37:03.766 f=91 LOG Log: [UI Toolkit T0a] 1366×768, scale 0, panel scale 1, fixture font 16, text box 407×105, viewport 437×744, content height 424, scroll 0.
+18:37:03.778 f=98 STATE scale F10 layout 100: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=cycle-scale probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[F10@91]
+18:37:03.781 f=98 LAYOUT 100: rail 437x744 viewport 744 content 424 maxScroll -320; cycle-scale: font 16 box 413x36 textNeeds 20 fits; long-copy: font 16 box 407x105 textNeeds 97 fits; font-sample: font 16 box 407x45 textNeeds 37 fits; submit-probe: font 16 box 413x36 textNeeds 20 fits; return-focus: font 16 box 413x36 textNeeds 20 fits;
+18:37:03.819 f=98 SHOT scale-1366x768-00-100-top.bmp
+18:37:03.820 f=99   TK KeyDown key=Tab char=0 mods=None target=cycle-scale
+18:37:03.824 f=99   TK NavigationMove dir=Next target=cycle-scale
+18:37:03.831 f=99 LOG Log: [UI Toolkit T0a] Frame 99: Toolkit focus entered long-copy.
+18:37:03.832 f=99   TK KeyDown key=None char=9 mods=None target=cycle-scale
+18:37:03.833 f=99 LOG Log: [UI Toolkit T0a] Frame 99: Toolkit focus long-copy, EventSystem selection T0a temporary panel settings.
+18:37:03.850 f=106 STATE scale 100 Tab #1: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=long-copy probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[Tab@99]
+18:37:03.853 f=106   focus-visible long-copy bounds y 158-263 viewport y 12-756: fully visible; value 0 / max -320
+18:37:03.854 f=107   TK KeyDown key=Tab char=0 mods=None target=long-copy
+18:37:03.855 f=107   TK NavigationMove dir=Next target=long-copy
+18:37:03.857 f=107 LOG Log: [UI Toolkit T0a] Frame 107: Toolkit focus entered submit-probe.
+18:37:03.857 f=107   TK KeyDown key=None char=9 mods=None target=long-copy
+18:37:03.858 f=107 LOG Log: [UI Toolkit T0a] Frame 107: Toolkit focus submit-probe, EventSystem selection T0a temporary panel settings.
+18:37:03.872 f=114 STATE scale 100 Tab #2: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=submit-probe probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[Tab@107]
+18:37:03.873 f=114   focus-visible submit-probe bounds y 332-368 viewport y 12-756: fully visible; value 0 / max -320
+18:37:03.874 f=115   TK KeyDown key=Tab char=0 mods=None target=submit-probe
+18:37:03.876 f=115   TK NavigationMove dir=Next target=submit-probe
+18:37:03.876 f=115 LOG Log: [UI Toolkit T0a] Frame 115: Toolkit focus entered return-focus.
+18:37:03.878 f=115   TK KeyDown key=None char=9 mods=None target=submit-probe
+18:37:03.879 f=115 LOG Log: [UI Toolkit T0a] Frame 115: Toolkit focus return-focus, EventSystem selection T0a temporary panel settings.
+18:37:03.893 f=122 STATE scale 100 Tab #3: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[Tab@115]
+18:37:03.894 f=122   focus-visible return-focus bounds y 378-414 viewport y 12-756: fully visible; value 0 / max -320
+18:37:03.924 f=122 SHOT scale-1366x768-01-100-last-button.bmp
+18:37:03.926 f=123   TK KeyDown key=PageUp char=0 mods=FunctionKey target=return-focus
+18:37:03.945 f=130 STATE scale 100 PageUp #1: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageUp@123]
+18:37:03.947 f=130   scroll value -320 / max -320
+18:37:03.948 f=131   TK KeyDown key=PageUp char=0 mods=FunctionKey target=return-focus
+18:37:03.961 f=138 STATE scale 100 PageUp #2: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageUp@131]
+18:37:03.961 f=138   scroll value -320 / max -320
+18:37:03.964 f=139   TK KeyDown key=PageUp char=0 mods=FunctionKey target=return-focus
+18:37:03.977 f=146 STATE scale 100 PageUp #3: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageUp@139]
+18:37:03.978 f=146   scroll value -320 / max -320
+18:37:03.980 f=147   TK KeyDown key=PageUp char=0 mods=FunctionKey target=return-focus
+18:37:03.992 f=154 STATE scale 100 PageUp #4: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageUp@147]
+18:37:03.993 f=154   scroll value -320 / max -320
+18:37:03.995 f=155   TK KeyDown key=PageDown char=0 mods=FunctionKey target=return-focus
+18:37:04.010 f=162 STATE scale 100 PageDown #1: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageDown@155]
+18:37:04.010 f=162   scroll value 0 / max -320
+18:37:04.012 f=163   TK KeyDown key=PageDown char=0 mods=FunctionKey target=return-focus
+18:37:04.026 f=170 STATE scale 100 PageDown #2: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageDown@163]
+18:37:04.027 f=170   scroll value 0 / max -320
+18:37:04.028 f=171   TK KeyDown key=PageDown char=0 mods=FunctionKey target=return-focus
+18:37:04.041 f=178 STATE scale 100 PageDown #3: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageDown@171]
+18:37:04.041 f=178   scroll value 0 / max -320
+18:37:04.043 f=179   TK KeyDown key=PageDown char=0 mods=FunctionKey target=return-focus
+18:37:04.056 f=186 STATE scale 100 PageDown #4: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageDown@179]
+18:37:04.057 f=186   scroll value 0 / max -320
+18:37:04.058 f=187   TK KeyDown key=PageDown char=0 mods=FunctionKey target=return-focus
+18:37:04.073 f=194 STATE scale 100 PageDown #5: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageDown@187]
+18:37:04.074 f=194   scroll value 0 / max -320
+18:37:04.075 f=195   TK KeyDown key=PageDown char=0 mods=FunctionKey target=return-focus
+18:37:04.087 f=202 STATE scale 100 PageDown #6: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageDown@195]
+18:37:04.088 f=202   scroll value 0 / max -320
+18:37:04.090 f=203   TK KeyDown key=PageDown char=0 mods=FunctionKey target=return-focus
+18:37:04.103 f=210 STATE scale 100 PageDown #7: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageDown@203]
+18:37:04.104 f=210   scroll value 0 / max -320
+18:37:04.105 f=211   TK KeyDown key=PageDown char=0 mods=FunctionKey target=return-focus
+18:37:04.120 f=218 STATE scale 100 PageDown #8: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageDown@211]
+18:37:04.121 f=218   scroll value 0 / max -320
+18:37:04.145 f=218 SHOT scale-1366x768-02-100-paged-bottom.bmp
+18:37:04.149 f=219   TK KeyDown key=LeftShift char=0 mods=Shift target=return-focus
+18:37:04.151 f=219   TK KeyDown key=LeftShift char=0 mods=Shift target=return-focus
+18:37:04.156 f=221   TK KeyDown key=Tab char=0 mods=Shift target=return-focus
+18:37:04.158 f=221   TK NavigationMove dir=Previous target=return-focus
+18:37:04.159 f=221 LOG Log: [UI Toolkit T0a] Frame 221: Toolkit focus entered submit-probe.
+18:37:04.159 f=221   TK KeyDown key=None char=9 mods=Shift target=return-focus
+18:37:04.161 f=221 LOG Log: [UI Toolkit T0a] Frame 221: Toolkit focus submit-probe, EventSystem selection T0a temporary panel settings.
+18:37:04.175 f=228 STATE scale back to cycle-scale: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=submit-probe probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[LeftShift@219,Tab+Shift@221]
+18:37:04.178 f=229   TK KeyDown key=LeftShift char=0 mods=Shift target=submit-probe
+18:37:04.179 f=229   TK KeyDown key=LeftShift char=0 mods=Shift target=submit-probe
+18:37:04.183 f=231   TK KeyDown key=Tab char=0 mods=Shift target=submit-probe
+18:37:04.185 f=231   TK NavigationMove dir=Previous target=submit-probe
+18:37:04.186 f=231 LOG Log: [UI Toolkit T0a] Frame 231: Toolkit focus entered long-copy.
+18:37:04.187 f=231   TK KeyDown key=None char=9 mods=Shift target=submit-probe
+18:37:04.188 f=231 LOG Log: [UI Toolkit T0a] Frame 231: Toolkit focus long-copy, EventSystem selection T0a temporary panel settings.
+18:37:04.203 f=238 STATE scale back to cycle-scale: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=long-copy probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[LeftShift@229,Tab+Shift@231]
+18:37:04.205 f=239   TK KeyDown key=LeftShift char=0 mods=Shift target=long-copy
+18:37:04.208 f=239   TK KeyDown key=LeftShift char=0 mods=Shift target=long-copy
+18:37:04.212 f=241   TK KeyDown key=Tab char=0 mods=Shift target=long-copy
+18:37:04.214 f=241   TK NavigationMove dir=Previous target=long-copy
+18:37:04.214 f=241 LOG Log: [UI Toolkit T0a] Frame 241: Toolkit focus entered cycle-scale.
+18:37:04.215 f=241   TK KeyDown key=None char=9 mods=Shift target=long-copy
+18:37:04.216 f=241 LOG Log: [UI Toolkit T0a] Frame 241: Toolkit focus cycle-scale, EventSystem selection T0a temporary panel settings.
+18:37:04.232 f=248 STATE scale back to cycle-scale: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=cycle-scale probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[LeftShift@239,Tab+Shift@241]
+18:37:04.234 f=249   TK KeyDown key=F9 char=0 mods=FunctionKey target=cycle-scale
+18:37:04.237 f=249 LOG Log: [UI Toolkit T0a] Scale: Uss200
+18:37:04.309 f=262 STATE scale F9 cycle: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=cycle-scale probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[F9@249]
+18:37:04.331 f=273   TK KeyDown key=F10 char=0 mods=FunctionKey target=cycle-scale
+18:37:04.332 f=273 LOG Log: [UI Toolkit T0a] 1366×768, scale 1, panel scale 1, fixture font 32, text box 383×434, viewport 413×744, content height 1058, scroll 0.
+18:37:04.343 f=280 STATE scale F10 layout uss200: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=cycle-scale probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[F10@273]
+18:37:04.345 f=280 LAYOUT uss200: rail 437x744 viewport 744 content 1058 maxScroll 314; cycle-scale: font 32 box 389x53 textNeeds 39 fits; long-copy: font 32 box 383x434 textNeeds 426 fits; font-sample: font 32 box 383x118 textNeeds 110 fits; submit-probe: font 32 box 389x92 textNeeds 78 fits; return-focus: font 32 box 389x53 textNeeds 39 fits;
+18:37:04.369 f=280 SHOT scale-1366x768-10-uss200-top.bmp
+18:37:04.371 f=281   TK KeyDown key=Tab char=0 mods=None target=cycle-scale
+18:37:04.371 f=281   TK NavigationMove dir=Next target=cycle-scale
+18:37:04.374 f=281 LOG Log: [UI Toolkit T0a] Frame 281: Toolkit focus entered long-copy.
+18:37:04.375 f=281   TK KeyDown key=None char=9 mods=None target=cycle-scale
+18:37:04.376 f=281 LOG Log: [UI Toolkit T0a] Frame 281: Toolkit focus long-copy, EventSystem selection T0a temporary panel settings.
+18:37:04.391 f=288 STATE scale uss200 Tab #1: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=long-copy probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[Tab@281]
+18:37:04.392 f=288   focus-visible long-copy bounds y 317-751 viewport y 12-756: fully visible; value 0 / max 314
+18:37:04.395 f=289   TK KeyDown key=Tab char=0 mods=None target=long-copy
+18:37:04.395 f=289   TK NavigationMove dir=Next target=long-copy
+18:37:04.397 f=289 LOG Log: [UI Toolkit T0a] Frame 289: Toolkit focus entered submit-probe.
+18:37:04.398 f=289   TK KeyDown key=None char=9 mods=None target=long-copy
+18:37:04.399 f=289 LOG Log: [UI Toolkit T0a] Frame 289: Toolkit focus submit-probe, EventSystem selection T0a temporary panel settings.
+18:37:04.415 f=296 STATE scale uss200 Tab #2: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=submit-probe probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[Tab@289]
+18:37:04.416 f=296   focus-visible submit-probe bounds y 664-756 viewport y 12-756: fully visible; value 229 / max 314
+18:37:04.419 f=297   TK KeyDown key=Tab char=0 mods=None target=submit-probe
+18:37:04.421 f=297   TK NavigationMove dir=Next target=submit-probe
+18:37:04.422 f=297 LOG Log: [UI Toolkit T0a] Frame 297: Toolkit focus entered return-focus.
+18:37:04.423 f=297   TK KeyDown key=None char=9 mods=None target=submit-probe
+18:37:04.424 f=297 LOG Log: [UI Toolkit T0a] Frame 297: Toolkit focus return-focus, EventSystem selection T0a temporary panel settings.
+18:37:04.438 f=304 STATE scale uss200 Tab #3: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[Tab@297]
+18:37:04.440 f=304   focus-visible return-focus bounds y 703-756 viewport y 12-756: fully visible; value 292 / max 314
+18:37:04.466 f=304 SHOT scale-1366x768-11-uss200-last-button.bmp
+18:37:04.467 f=305   TK KeyDown key=PageUp char=0 mods=FunctionKey target=return-focus
+18:37:04.482 f=312 STATE scale uss200 PageUp #1: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageUp@305]
+18:37:04.483 f=312   scroll value 0 / max 314
+18:37:04.485 f=313   TK KeyDown key=PageUp char=0 mods=FunctionKey target=return-focus
+18:37:04.498 f=320 STATE scale uss200 PageUp #2: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageUp@313]
+18:37:04.498 f=320   scroll value 0 / max 314
+18:37:04.500 f=321   TK KeyDown key=PageUp char=0 mods=FunctionKey target=return-focus
+18:37:04.513 f=328 STATE scale uss200 PageUp #3: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageUp@321]
+18:37:04.513 f=328   scroll value 0 / max 314
+18:37:04.515 f=329   TK KeyDown key=PageUp char=0 mods=FunctionKey target=return-focus
+18:37:04.529 f=336 STATE scale uss200 PageUp #4: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageUp@329]
+18:37:04.529 f=336   scroll value 0 / max 314
+18:37:04.531 f=337   TK KeyDown key=PageDown char=0 mods=FunctionKey target=return-focus
+18:37:04.545 f=344 STATE scale uss200 PageDown #1: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageDown@337]
+18:37:04.546 f=344   scroll value 314 / max 314
+18:37:04.548 f=345   TK KeyDown key=PageDown char=0 mods=FunctionKey target=return-focus
+18:37:04.561 f=352 STATE scale uss200 PageDown #2: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageDown@345]
+18:37:04.563 f=352   scroll value 314 / max 314
+18:37:04.564 f=353   TK KeyDown key=PageDown char=0 mods=FunctionKey target=return-focus
+18:37:04.578 f=360 STATE scale uss200 PageDown #3: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageDown@353]
+18:37:04.579 f=360   scroll value 314 / max 314
+18:37:04.580 f=361   TK KeyDown key=PageDown char=0 mods=FunctionKey target=return-focus
+18:37:04.594 f=368 STATE scale uss200 PageDown #4: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageDown@361]
+18:37:04.594 f=368   scroll value 314 / max 314
+18:37:04.596 f=369   TK KeyDown key=PageDown char=0 mods=FunctionKey target=return-focus
+18:37:04.609 f=376 STATE scale uss200 PageDown #5: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageDown@369]
+18:37:04.611 f=376   scroll value 314 / max 314
+18:37:04.613 f=377   TK KeyDown key=PageDown char=0 mods=FunctionKey target=return-focus
+18:37:04.626 f=384 STATE scale uss200 PageDown #6: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageDown@377]
+18:37:04.627 f=384   scroll value 314 / max 314
+18:37:04.629 f=385   TK KeyDown key=PageDown char=0 mods=FunctionKey target=return-focus
+18:37:04.643 f=392 STATE scale uss200 PageDown #7: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageDown@385]
+18:37:04.644 f=392   scroll value 314 / max 314
+18:37:04.645 f=393   TK KeyDown key=PageDown char=0 mods=FunctionKey target=return-focus
+18:37:04.658 f=400 STATE scale uss200 PageDown #8: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageDown@393]
+18:37:04.660 f=400   scroll value 314 / max 314
+18:37:04.686 f=400 SHOT scale-1366x768-12-uss200-paged-bottom.bmp
+18:37:04.690 f=401   TK KeyDown key=LeftShift char=0 mods=Shift target=return-focus
+18:37:04.691 f=401   TK KeyDown key=LeftShift char=0 mods=Shift target=return-focus
+18:37:04.699 f=403   TK KeyDown key=Tab char=0 mods=Shift target=return-focus
+18:37:04.702 f=403   TK NavigationMove dir=Previous target=return-focus
+18:37:04.702 f=403 LOG Log: [UI Toolkit T0a] Frame 403: Toolkit focus entered submit-probe.
+18:37:04.704 f=403   TK KeyDown key=None char=9 mods=Shift target=return-focus
+18:37:04.705 f=403 LOG Log: [UI Toolkit T0a] Frame 403: Toolkit focus submit-probe, EventSystem selection T0a temporary panel settings.
+18:37:04.722 f=410 STATE scale back to cycle-scale: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=submit-probe probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[LeftShift@401,Tab+Shift@403]
+18:37:04.725 f=411   TK KeyDown key=LeftShift char=0 mods=Shift target=submit-probe
+18:37:04.727 f=411   TK KeyDown key=LeftShift char=0 mods=Shift target=submit-probe
+18:37:04.731 f=413   TK KeyDown key=Tab char=0 mods=Shift target=submit-probe
+18:37:04.733 f=413   TK NavigationMove dir=Previous target=submit-probe
+18:37:04.733 f=413 LOG Log: [UI Toolkit T0a] Frame 413: Toolkit focus entered long-copy.
+18:37:04.734 f=413   TK KeyDown key=None char=9 mods=Shift target=submit-probe
+18:37:04.736 f=413 LOG Log: [UI Toolkit T0a] Frame 413: Toolkit focus long-copy, EventSystem selection T0a temporary panel settings.
+18:37:04.753 f=420 STATE scale back to cycle-scale: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=long-copy probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[LeftShift@411,Tab+Shift@413]
+18:37:04.756 f=421   TK KeyDown key=LeftShift char=0 mods=Shift target=long-copy
+18:37:04.757 f=421   TK KeyDown key=LeftShift char=0 mods=Shift target=long-copy
+18:37:04.761 f=423   TK KeyDown key=Tab char=0 mods=Shift target=long-copy
+18:37:04.762 f=423   TK NavigationMove dir=Previous target=long-copy
+18:37:04.763 f=423 LOG Log: [UI Toolkit T0a] Frame 423: Toolkit focus entered cycle-scale.
+18:37:04.764 f=423   TK KeyDown key=None char=9 mods=Shift target=long-copy
+18:37:04.764 f=423 LOG Log: [UI Toolkit T0a] Frame 423: Toolkit focus cycle-scale, EventSystem selection T0a temporary panel settings.
+18:37:04.778 f=430 STATE scale back to cycle-scale: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=cycle-scale probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[LeftShift@421,Tab+Shift@423]
+18:37:04.781 f=431   TK KeyDown key=F9 char=0 mods=FunctionKey target=cycle-scale
+18:37:04.782 f=431 LOG Log: [UI Toolkit T0a] Scale: Panel200
+18:37:04.814 f=444 STATE scale F9 cycle: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=cycle-scale probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[F9@431]
+18:37:04.836 f=455   TK KeyDown key=F10 char=0 mods=FunctionKey target=cycle-scale
+18:37:04.837 f=455 LOG Log: [UI Toolkit T0a] 1366×768, scale 2, panel scale 2, fixture font 16, text box 206×202, viewport 236×360, content height 586, scroll 226.
+18:37:04.849 f=462 STATE scale F10 layout panel200: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=cycle-scale probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[F10@455]
+18:37:04.852 f=462 LAYOUT panel200: rail 260x360 viewport 360 content 586 maxScroll 226; cycle-scale: font 16 box 212x36 textNeeds 19.5 fits; long-copy: font 16 box 206x202 textNeeds 194 fits; font-sample: font 16 box 206x63 textNeeds 55 fits; submit-probe: font 16 box 212x36 textNeeds 19.5 fits; return-focus: font 16 box 212x36 textNeeds 19.5 fits;
+18:37:04.878 f=462 SHOT scale-1366x768-20-panel200-top.bmp
+18:37:04.879 f=463   TK KeyDown key=Tab char=0 mods=None target=cycle-scale
+18:37:04.880 f=463   TK NavigationMove dir=Next target=cycle-scale
+18:37:04.881 f=463 LOG Log: [UI Toolkit T0a] Frame 463: Toolkit focus entered long-copy.
+18:37:04.882 f=463   TK KeyDown key=None char=9 mods=None target=cycle-scale
+18:37:04.883 f=463 LOG Log: [UI Toolkit T0a] Frame 463: Toolkit focus long-copy, EventSystem selection T0a temporary panel settings.
+18:37:04.899 f=470 STATE scale panel200 Tab #1: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=long-copy probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[Tab@463]
+18:37:04.900 f=470   focus-visible long-copy bounds y 12-214 viewport y 12-372: fully visible; value 193 / max 226
+18:37:04.902 f=471   TK KeyDown key=Tab char=0 mods=None target=long-copy
+18:37:04.904 f=471   TK NavigationMove dir=Next target=long-copy
+18:37:04.905 f=471 LOG Log: [UI Toolkit T0a] Frame 471: Toolkit focus entered submit-probe.
+18:37:04.906 f=471   TK KeyDown key=None char=9 mods=None target=long-copy
+18:37:04.907 f=471 LOG Log: [UI Toolkit T0a] Frame 471: Toolkit focus submit-probe, EventSystem selection T0a temporary panel settings.
+18:37:04.921 f=478 STATE scale panel200 Tab #2: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=submit-probe probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[Tab@471]
+18:37:04.922 f=478   focus-visible submit-probe bounds y 301-337 viewport y 12-372: fully visible; value 193 / max 226
+18:37:04.925 f=479   TK KeyDown key=Tab char=0 mods=None target=submit-probe
+18:37:04.926 f=479   TK NavigationMove dir=Next target=submit-probe
+18:37:04.927 f=479 LOG Log: [UI Toolkit T0a] Frame 479: Toolkit focus entered return-focus.
+18:37:04.928 f=479   TK KeyDown key=None char=9 mods=None target=submit-probe
+18:37:04.929 f=479 LOG Log: [UI Toolkit T0a] Frame 479: Toolkit focus return-focus, EventSystem selection T0a temporary panel settings.
+18:37:04.944 f=486 STATE scale panel200 Tab #3: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[Tab@479]
+18:37:04.945 f=486   focus-visible return-focus bounds y 336-372 viewport y 12-372: fully visible; value 204 / max 226
+18:37:04.971 f=486 SHOT scale-1366x768-21-panel200-last-button.bmp
+18:37:04.974 f=487   TK KeyDown key=PageUp char=0 mods=FunctionKey target=return-focus
+18:37:04.990 f=494 STATE scale panel200 PageUp #1: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageUp@487]
+18:37:04.991 f=494   scroll value 0 / max 226
+18:37:04.992 f=495   TK KeyDown key=PageUp char=0 mods=FunctionKey target=return-focus
+18:37:05.006 f=502 STATE scale panel200 PageUp #2: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageUp@495]
+18:37:05.007 f=502   scroll value 0 / max 226
+18:37:05.008 f=503   TK KeyDown key=PageUp char=0 mods=FunctionKey target=return-focus
+18:37:05.023 f=510 STATE scale panel200 PageUp #3: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageUp@503]
+18:37:05.025 f=510   scroll value 0 / max 226
+18:37:05.026 f=511   TK KeyDown key=PageUp char=0 mods=FunctionKey target=return-focus
+18:37:05.039 f=518 STATE scale panel200 PageUp #4: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageUp@511]
+18:37:05.041 f=518   scroll value 0 / max 226
+18:37:05.042 f=519   TK KeyDown key=PageDown char=0 mods=FunctionKey target=return-focus
+18:37:05.056 f=526 STATE scale panel200 PageDown #1: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageDown@519]
+18:37:05.057 f=526   scroll value 226 / max 226
+18:37:05.058 f=527   TK KeyDown key=PageDown char=0 mods=FunctionKey target=return-focus
+18:37:05.072 f=534 STATE scale panel200 PageDown #2: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageDown@527]
+18:37:05.073 f=534   scroll value 226 / max 226
+18:37:05.075 f=535   TK KeyDown key=PageDown char=0 mods=FunctionKey target=return-focus
+18:37:05.087 f=542 STATE scale panel200 PageDown #3: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageDown@535]
+18:37:05.088 f=542   scroll value 226 / max 226
+18:37:05.090 f=543   TK KeyDown key=PageDown char=0 mods=FunctionKey target=return-focus
+18:37:05.102 f=550 STATE scale panel200 PageDown #4: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageDown@543]
+18:37:05.103 f=550   scroll value 226 / max 226
+18:37:05.104 f=551   TK KeyDown key=PageDown char=0 mods=FunctionKey target=return-focus
+18:37:05.116 f=558 STATE scale panel200 PageDown #5: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageDown@551]
+18:37:05.117 f=558   scroll value 226 / max 226
+18:37:05.119 f=559   TK KeyDown key=PageDown char=0 mods=FunctionKey target=return-focus
+18:37:05.132 f=566 STATE scale panel200 PageDown #6: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageDown@559]
+18:37:05.133 f=566   scroll value 226 / max 226
+18:37:05.135 f=567   TK KeyDown key=PageDown char=0 mods=FunctionKey target=return-focus
+18:37:05.147 f=574 STATE scale panel200 PageDown #7: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageDown@567]
+18:37:05.149 f=574   scroll value 226 / max 226
+18:37:05.150 f=575   TK KeyDown key=PageDown char=0 mods=FunctionKey target=return-focus
+18:37:05.163 f=582 STATE scale panel200 PageDown #8: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[PageDown@575]
+18:37:05.163 f=582   scroll value 226 / max 226
+18:37:05.191 f=582 SHOT scale-1366x768-22-panel200-paged-bottom.bmp
+18:37:05.194 f=583   TK KeyDown key=LeftShift char=0 mods=Shift target=return-focus
+18:37:05.194 f=583   TK KeyDown key=LeftShift char=0 mods=Shift target=return-focus
+18:37:05.199 f=585   TK KeyDown key=Tab char=0 mods=Shift target=return-focus
+18:37:05.200 f=585   TK NavigationMove dir=Previous target=return-focus
+18:37:05.202 f=585 LOG Log: [UI Toolkit T0a] Frame 585: Toolkit focus entered submit-probe.
+18:37:05.203 f=585   TK KeyDown key=None char=9 mods=Shift target=return-focus
+18:37:05.204 f=585 LOG Log: [UI Toolkit T0a] Frame 585: Toolkit focus submit-probe, EventSystem selection T0a temporary panel settings.
+18:37:05.217 f=592 STATE scale back to cycle-scale: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=submit-probe probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[LeftShift@583,Tab+Shift@585]
+18:37:05.220 f=593   TK KeyDown key=LeftShift char=0 mods=Shift target=submit-probe
+18:37:05.222 f=593   TK KeyDown key=LeftShift char=0 mods=Shift target=submit-probe
+18:37:05.226 f=595   TK KeyDown key=Tab char=0 mods=Shift target=submit-probe
+18:37:05.228 f=595   TK NavigationMove dir=Previous target=submit-probe
+18:37:05.228 f=595 LOG Log: [UI Toolkit T0a] Frame 595: Toolkit focus entered long-copy.
+18:37:05.228 f=595   TK KeyDown key=None char=9 mods=Shift target=submit-probe
+18:37:05.229 f=595 LOG Log: [UI Toolkit T0a] Frame 595: Toolkit focus long-copy, EventSystem selection T0a temporary panel settings.
+18:37:05.245 f=602 STATE scale back to cycle-scale: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=long-copy probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[LeftShift@593,Tab+Shift@595]
+18:37:05.248 f=603   TK KeyDown key=LeftShift char=0 mods=Shift target=long-copy
+18:37:05.249 f=603   TK KeyDown key=LeftShift char=0 mods=Shift target=long-copy
+18:37:05.255 f=605   TK KeyDown key=Tab char=0 mods=Shift target=long-copy
+18:37:05.255 f=605   TK NavigationMove dir=Previous target=long-copy
+18:37:05.257 f=605 LOG Log: [UI Toolkit T0a] Frame 605: Toolkit focus entered cycle-scale.
+18:37:05.258 f=605   TK KeyDown key=None char=9 mods=Shift target=long-copy
+18:37:05.259 f=605 LOG Log: [UI Toolkit T0a] Frame 605: Toolkit focus cycle-scale, EventSystem selection T0a temporary panel settings.
+18:37:05.275 f=612 STATE scale back to cycle-scale: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=cycle-scale probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[LeftShift@603,Tab+Shift@605]
+18:37:05.277 f=612 DONE

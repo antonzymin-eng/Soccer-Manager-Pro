@@ -1,0 +1,14 @@
+18:36:37.287 f=0 boot scenario=matchbaseline screen=1366x768 unity=6000.4.9f1
+18:36:37.963 f=31 hwnd=4588386
+18:36:37.967 f=32 shell=True screens=True module=StandaloneInputModule eventSystems=1
+18:36:38.040 f=58 UGUI onClick 'Play a demo match' (total 1)
+18:36:38.055 f=62 STATE matchbaseline click 'Play a demo match' click client=(683,304) unityMouseAtPress=(683.00, 463.00, 0.00): screens=Tactics Setup|S0 EventSystem ugui='Tactics Setup' toolkit=(no rail) probeActivations=- uguiClicks=1 s0Enabled=True shellEnabled=True keysSeen=[Mouse0@56 pos=(683.00, 463.00, 0.00)]
+18:36:38.263 f=72 UGUI onClick 'Start match' (total 2)
+18:36:38.662 f=192 STATE match view without rail: screens=Match View|S0 EventSystem ugui='Match View' toolkit=(no rail) probeActivations=- uguiClicks=2 s0Enabled=True shellEnabled=True keysSeen=[-]
+18:36:38.699 f=192 SHOT matchbaseline-1366x768-00-match-view.bmp
+18:36:38.717 f=198 UGUI onClick 'Pause' (total 3)
+18:36:38.737 f=202 STATE matchbaseline click 'Pause' click client=(148,212) unityMouseAtPress=(148.00, 555.00, 0.00): screens=Match View|S0 EventSystem ugui=(none) toolkit=(no rail) probeActivations=- uguiClicks=3 s0Enabled=True shellEnabled=True keysSeen=[Mouse0@196 pos=(148.00, 555.00, 0.00)]
+18:36:38.777 f=212 STATE matchbaseline click pitch control 'A11' click client=(578,648) unityMouseAtPress=(578.00, 119.00, 0.00): screens=Match View|S0 EventSystem ugui=(none) toolkit=(no rail) probeActivations=- uguiClicks=3 s0Enabled=True shellEnabled=True keysSeen=[Mouse0@206 pos=(578.00, 119.00, 0.00)]
+18:36:38.808 f=220 STATE matchbaseline Match View Tab: screens=Match View|S0 EventSystem ugui='Resume' toolkit=(no rail) probeActivations=- uguiClicks=3 s0Enabled=True shellEnabled=True keysSeen=[Tab@213]
+18:36:38.837 f=220 SHOT matchbaseline-1366x768-01-after-input.bmp
+18:36:38.838 f=220 DONE
