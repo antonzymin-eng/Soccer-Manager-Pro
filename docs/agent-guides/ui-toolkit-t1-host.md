@@ -1,0 +1,87 @@
+# UI Toolkit T1 component gallery
+
+Created November 30, 2026. This guide records the provisional theme, contrast measurements, and the
+pinned-host checks for the T1 component gallery. The phase exit is a gallery capture on the pinned
+host and a recorded contrast table. [T1 phase and PM-2 fallback](../tracking/ui-toolkit-presentation-design.md#4-phase-plan)
+
+## Theme and component ownership
+
+Apply `UiTheme` and `Assets/UiToolkit/Components.uss` at the root of each UI Toolkit screen.
+`Components.uss` imports `Tokens.uss`, which owns palette, type, spacing and control dimensions.
+Its provisional palette comes from [S0 Gate H v0.2](../design/s0-high-fidelity/prototype.css). The large-text
+class replaces the four type sizes with their 200% equivalents and stacks the table fields with repeated
+column labels. The runtime theme uses Unity's default font fallback for this provisional gallery. A
+future approved typeface can be assigned through the font token when its font asset and fallback chain
+are ready.
+
+This is the T1 application decision for [F3-003](../design/ux-shared-system.md#15-findings-and-dependencies).
+The UI Toolkit rendering layer applies the selected palette, font and scale. The client supplies the
+scale setting and localized content to bindings. Button and tab callbacks report UI interactions, while
+screen view models and public command paths remain the owners of game data and decisions.
+
+## Measured token contrast
+
+Ratios below use WCAG sRGB relative luminance for the exact foreground and background values in
+`Tokens.uss`. T1 uses a 4.5:1 floor for all text, including disabled copy, and a 3:1 floor for focus and
+the key component boundaries shown here. Text scale leaves foreground and background tokens identical.
+Rendered appearance and glyph coverage at each size are part of the pinned-host capture.
+
+| Use | Foreground / background token roles | 100% | 200% |
+| --- | --- | ---: | ---: |
+| Screen text | Text / canvas | 17.11:1 | 17.11:1 |
+| Card, dialog, and even table row text | Text / surface | 14.76:1 | 14.76:1 |
+| Striped table row text | Text / stripe | 15.78:1 | 15.78:1 |
+| Secondary button and unselected tab | Text / raised | 12.69:1 | 12.69:1 |
+| Secondary button and unselected tab, hover | Text / hover | 10.39:1 | 10.39:1 |
+| Secondary button and unselected tab, press | Text / pressed | 8.09:1 | 8.09:1 |
+| Card and even row secondary text | Secondary / surface | 9.87:1 | 9.87:1 |
+| Striped row stacked field labels | Secondary / stripe | 10.56:1 | 10.56:1 |
+| Table headings, statistic captions, neutral chips | Secondary / raised | 8.49:1 | 8.49:1 |
+| Disabled action and status | Secondary / inset | 10.77:1 | 10.77:1 |
+| Primary action | Primary text / primary | 7.70:1 | 7.70:1 |
+| Primary action, hover | Primary text / primary hover | 10.49:1 | 10.49:1 |
+| Primary action, press | Primary text / pressed | 8.85:1 | 8.85:1 |
+| Statistic values and selected tab | Accent / raised | 8.89:1 | 8.89:1 |
+| Selected tab, hover | Accent / hover | 7.28:1 | 7.28:1 |
+| Selected tab, press | Accent / pressed | 5.67:1 | 5.67:1 |
+| Success chip | Success / raised | 8.31:1 | 8.31:1 |
+| Error chip | Error / raised | 6.86:1 | 6.86:1 |
+| Keyboard indicator against screen, card, and stripe | Focus / canvas, surface, stripe | 12.05 / 10.40 / 11.12 | 12.05 / 10.40 / 11.12 |
+| Keyboard indicator against secondary button states | Focus / raised, hover, pressed | 8.94 / 7.32 / 5.70 | 8.94 / 7.32 / 5.70 |
+| Keyboard indicator against primary button states | Focus / primary, primary hover, pressed | 4.95 / 6.75 / 5.70 | 4.95 / 6.75 / 5.70 |
+| Card, button, and track outlines against surrounding surfaces | Line / canvas, surface, inset | 4.16 / 3.59 / 3.92 | 4.16 / 3.59 / 3.92 |
+| Attribute fill against its track | Accent / inset | 11.28:1 | 11.28:1 |
+
+Selected tabs also use a thicker lower edge, chips name their state, the attribute bar shows a numeric
+value, and the disabled example names its state. The keyboard cue is a separate outline, also applied
+to reading regions and table rows. [Shared contrast rules](../design/ux-shared-system.md#10-contrastcolorblindcolor-independent-semantics)
+
+## Pinned-host procedure
+
+**Sessions used for this candidate: 0 of 2.** Use Windows 11 and Unity **6000.4.9f1** (`f7258d6eebbe`)
+with the [standard checkout setup](../../Assets/README.md). Record the commit, working tree state, Unity
+version, session number, and result for each check. The scene is
+`Assets/UiToolkit/Gallery/ComponentGallery.unity`. Open it directly and enter Play Mode.
+
+1. In session 1, import and compile, review the Console for new import or compile errors, and run
+   `TacticalDirector.UiToolkit.Tests` in the EditMode Test Runner. In batch mode, use `-runTests
+   -testPlatform EditMode -assemblyNames TacticalDirector.UiToolkit.Tests` and keep the XML and Editor
+   log. Rerun any window-layout inconclusive result in the interactive Test Runner in the same session.
+2. Capture the Game view at **1366×768** and **1920×1080** at both **100%** and **200%**. Capture the
+   table and dialog as needed to show the stacked labels, long names, disabled action, accented glyphs,
+   focus, and the readability of every contrast-table state. Keep the full viewport geometry in the
+   evidence.
+3. With the Game view focused and no control clicked, Tab to the heading and confirm one keyboard
+   indicator. Tab and Shift+Tab through the screen in both directions. Click the text-size control and
+   activate it with Enter in separate checks. Each gesture should change the scale once, with a visible
+   indicator for keyboard input. Check that focus stays visible as layout changes. Reach the bottom
+   action and verify arrow and Page Up/Down scrolling from a reading stop.
+4. Use the arrow keys, Home, and End on the tab group. Focus should move without committing a selection
+   until Enter. While focused on **Make this action unavailable**, press Enter and confirm that focus
+   recovers to the heading. The EditMode suite also checks hidden and removed controls.
+5. Open **Fixture details** by keyboard. Tab and Shift+Tab should wrap inside the dialog. Check Escape,
+   the close button, pointer clicks on the scrim, and focus restoration to the opener. Try a second
+   open/close and inspect the Console afterward.
+6. Use session 2 only for any remaining receipt or a focused rerun after a fix. If the gallery capture
+   and contrast record are incomplete after session 2, record the PM-2 career-lane release to UGUI
+   through acceptance. [Two-session rule](../tracking/ui-toolkit-presentation-design.md#41-pm-2-dependency-and-fallbacks)

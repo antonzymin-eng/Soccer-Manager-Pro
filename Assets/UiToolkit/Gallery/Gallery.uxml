@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="../Components.uss" />
+    <Style src="Gallery.uss" />
+    <ui:VisualElement name="gallery" class="ui-theme ui-gallery">
+        <ui:VisualElement name="gallery-screen" class="ui-gallery-screen" />
+    </ui:VisualElement>
+</ui:UXML>

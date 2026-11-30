@@ -1,0 +1,8 @@
+{
+    "name": "TacticalDirector.UiToolkit.Tests",
+    "rootNamespace": "TacticalDirector.UiToolkit.Tests",
+    "references": ["TacticalDirector.UiToolkit"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"],
+    "autoReferenced": false
+}

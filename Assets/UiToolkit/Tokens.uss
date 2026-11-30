@@ -1,0 +1,56 @@
+/* Provisional S0 Gate H v0.2 palette. Keep color and typography roles here. */
+.ui-theme {
+    --ui-canvas: #061320;
+    --ui-surface: #0b2238;
+    --ui-raised: #0d2e4c;
+    --ui-inset: #071a2b;
+    --ui-stripe: #081c2e;
+    --ui-line: #607995;
+    --ui-text: #f2f6ee;
+    --ui-secondary: #bdccdc;
+    --ui-accent: #f0cc4a;
+    --ui-focus: #9ed6ff;
+    --ui-hover: #113c62;
+    --ui-pressed: #164d79;
+    --ui-primary: #125590;
+    --ui-primary-hover: #0d416f;
+    --ui-primary-text: #ffffff;
+    --ui-success: #2ee572;
+    --ui-error: #ff9a9e;
+    --ui-scrim: rgba(6, 19, 32, 0.85);
+    --ui-transparent: rgba(0, 0, 0, 0);
+
+    --ui-font: none;
+    --ui-regular: normal;
+    --ui-bold: bold;
+    --ui-italic: italic;
+    --ui-body-size: 16px;
+    --ui-small-size: 14px;
+    --ui-heading-size: 20px;
+    --ui-display-size: 28px;
+
+    --ui-space-xs: 4px;
+    --ui-space-sm: 8px;
+    --ui-space-md: 12px;
+    --ui-space-lg: 16px;
+    --ui-space-xl: 24px;
+    --ui-radius: 5px;
+    --ui-focus-width: 3px;
+    --ui-selected-width: 5px;
+    --ui-stat-width: 200px;
+    --ui-control-height: 40px;
+    --ui-bar-height: 12px;
+    --ui-dialog-width: 640px;
+    --ui-dialog-height: 90%;
+
+    background-color: var(--ui-canvas);
+    color: var(--ui-text);
+    font-size: var(--ui-body-size);
+}
+
+.ui-theme.ui-text-large {
+    --ui-body-size: 32px;
+    --ui-small-size: 28px;
+    --ui-heading-size: 40px;
+    --ui-display-size: 56px;
+}

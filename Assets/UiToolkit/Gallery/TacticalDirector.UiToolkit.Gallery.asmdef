@@ -1,0 +1,6 @@
+{
+    "name": "TacticalDirector.UiToolkit.Gallery",
+    "rootNamespace": "TacticalDirector.UiToolkit",
+    "references": ["TacticalDirector.UiToolkit"],
+    "autoReferenced": false
+}

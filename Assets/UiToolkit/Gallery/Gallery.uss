@@ -1,0 +1,20 @@
+.ui-gallery,
+.ui-gallery-screen {
+    flex-grow: 1;
+    min-height: 0;
+}
+
+.ui-theme .ui-gallery-content {
+    width: 100%;
+    max-width: 1100px;
+    align-self: center;
+    padding: var(--ui-space-xl);
+}
+
+.ui-theme .ui-gallery-heading {
+    margin-bottom: var(--ui-space-md);
+}
+
+.ui-theme .ui-gallery-actions {
+    margin-bottom: var(--ui-space-sm);
+}
