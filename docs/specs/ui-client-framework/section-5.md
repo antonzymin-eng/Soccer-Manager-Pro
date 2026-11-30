@@ -1,9 +1,10 @@
 # UI / Client Framework #38 — Section 5: Test Plan
 
 **Created:** July 22, 2026
-**Last Updated:** November 30, 2026 (v0.3 — T0b: Trace FR-UI-021 to the Unity host gate and make the pure shell test renderer-neutral.)
+**Last Updated:** November 30, 2026 (v0.4 — T0b: name the pinned-host checks for FR-UI-021.)
+**Last Updated (prior):** November 30, 2026 (v0.3 — T0b: Trace FR-UI-021 to the Unity host gate and make the pure shell test renderer-neutral.)
 **Last Updated (prior):** July 22, 2026 (v0.2 — section-file PASS-1 (2M+2L) → AR-2 convergence; APPROVED)
-**Version:** 0.3
+**Version:** 0.4
 **Status:** APPROVED baseline
 **T0b amendment:** PROPOSED, awaiting owner approval ([§9.6.1](section-9-approval-checklist.md#961-t0b-amendment-review--november-30-2026)).
 
@@ -48,6 +49,16 @@
 - **T-UI-MATCHVIEW-002** — Rendered before any frame is published (`TryGetLatestFrame` false) ⇒ empty /
   last-known, **no throw**, **no** forced tick (F5).
 
+### T-UI-RENDER — Unity host verification (FR-UI-021)
+
+- **T-UI-RENDER-001** — On the pinned Unity host, open each changed screen and verify that its
+  renderer matches the rollout rules in §7.2, its view model renders, and available actions reach
+  the existing framework routes. Record the observed results with the applicable UX gates.
+- **T-UI-RENDER-002** — Before migrating the Match View rail, exercise Tab and Shift+Tab across a
+  candidate mixed-renderer binding on the pinned Unity host during a live match. Verify that focus
+  crosses in both directions, only its owner shows a keyboard focus indicator, and match updates
+  continue throughout the handoff (§7.2).
+
 ### T-UI-FAIL — Fail-loud (FR-UI-008)
 - **T-UI-FAIL-001** — A projection reading an agent index outside `[0, SQUAD_SIZE)` ⇒ **throw** (F1).
 - **T-UI-FAIL-002** — A non-finite observed value entering a VM ⇒ **throw** (F1, NaN-gate).
@@ -63,13 +74,12 @@
 | FR-UI-009..011 navigation | T-UI-NAV-001/002/003 |
 | FR-UI-015/016 match-view cadence | T-UI-MATCHVIEW-001/002 |
 | FR-UI-017 observer neutrality | T-UI-NEU-001 |
-| FR-UI-021 Unity rendering binding | §7.2 host verification and the applicable UX gates |
+| FR-UI-021 Unity rendering binding | T-UI-RENDER-001/002 (pinned Unity host), T-UI-NAV-003 (host-free shell) |
 | FR-UI-022 no RNG/tag/persistent state | §4.4 (no allocation to assert) + T-UI-LAYER-001 |
 
 ## 5.3 Deliberately untested (out of scope)
 
-- Rendering and input integration tests run on the Unity host (§4.3/§7.2).
-- No screen-specific tests (Wave-7 screen specs, gated on their data specs, KD-2).
+- Screen-specific behavior tests belong to the Wave-7 screen specs, gated on their data specs (KD-2).
 - No save round-trip (no persistent sim state, FR-UI-022).
 
 #region VersionHistory
@@ -78,4 +88,5 @@
 | 0.1 | 2026-07-22 | — | Initial test plan (T-UI-LAYER/NEU/DISPATCH/NAV/MATCHVIEW/FAIL) + FR traceability. Status IN REVIEW. |
 | 0.2 | 2026-07-22 | — | Section-file PASS-1 (0H+2M+2L; M-1 match-view reads streamer frame, M-2 cross-thread command marshaling FR-UI-023/F6, L-1 dispatcher split, L-2 Pop-below-root) → AR-2 convergence; APPROVED. See section-9 §9.3.1. |
 | 0.3 | 2026-11-30 | Codex | T0b: Trace FR-UI-021 to the Unity host gate and make the pure shell test renderer-neutral. |
+| 0.4 | 2026-11-30 | Codex | Name the proposed pinned-host rendering checks and trace both to FR-UI-021. |
 #endregion

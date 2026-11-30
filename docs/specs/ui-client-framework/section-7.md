@@ -1,10 +1,11 @@
 # UI / Client Framework #38 — Section 7: Forward Extensions
 
 **Created:** July 22, 2026
-**Last Updated:** November 30, 2026 (v0.5 — T0b: Specify renderer allocation, PM-2 transition and T4 host entry criteria.)
+**Last Updated:** November 30, 2026 (v0.6 — T0b: summarize the PM-2 UGUI release criteria in §7.2.)
+**Last Updated (prior):** November 30, 2026 (v0.5 — T0b: Specify renderer allocation, PM-2 transition and T4 host entry criteria.)
 **Last Updated (prior):** November 5, 2026 (v0.4 — T4 / ERR-038-006: qualify dispatcher route and remove transfer from missing seams.)
 **Last Updated (prior):** November 5, 2026 (v0.3 — ERR-038-006: the Transfer screen row no longer reads #31 as unbuilt)
-**Version:** 0.5
+**Version:** 0.6
 **Status:** APPROVED baseline
 **T0b amendment:** PROPOSED, awaiting owner approval ([§9.6.1](section-9-approval-checklist.md#961-t0b-amendment-review--november-30-2026)).
 
@@ -37,11 +38,15 @@ Under roadmap decision D-16 and
 effects-heavy match-day elements. The match view reads the latest published `LiveMatchStreamer` frame
 at render cadence (§3.4). Both renderers bind the framework's existing view models and dispatchers.
 
-- **Season screens.** New PM-2 season screens use UI Toolkit after the T1 component exit, subject to
-  the [owner-confirmed career-lane rules](../../tracking/ui-toolkit-presentation-design.md#41-pm-2-dependency-and-fallbacks).
-  If those rules release the lane, UGUI is valid for the affected screens through implementation,
-  S1 Gate H and PM-2 career-lane acceptance. A later UI Toolkit milestone does not revoke the release.
-  T3 rebuilds the released screens in UI Toolkit after PM-2 acceptance.
+- **Season screens.** New PM-2 season screens without a merged implementation or open PR use UI
+  Toolkit after T1 delivers a component gallery captured on the pinned host and records its
+  contrast table. The career lane is released to UGUI on a T0a no-go, after two T0a host sessions
+  without a verdict, or after two T1 host sessions following a T0a go without meeting the T1 exit
+  criteria. Pending T0b approval holds the affected screens unless the owner invokes a fallback.
+  Once released, UGUI remains valid
+  for implementation, S1 Gate H images and PM-2 career-lane acceptance even if T0a or T1 later
+  succeeds. T3 rebuilds the released screens in UI Toolkit after PM-2 acceptance.
+  [Owner-confirmed career-lane rules](../../tracking/ui-toolkit-presentation-design.md#41-pm-2-dependency-and-fallbacks).
 - **Existing screens.** Current UGUI screens stay in service until their phased replacements qualify.
   A rebuilt S0-accepted screen may replace the current binding only after its renderer-sensitive
   Gate J checks pass and the project owner explicitly re-accepts it.
@@ -80,4 +85,5 @@ A screen composes independent read-only inputs, each owned elsewhere:
 | 0.3 | 2026-11-05 | — | ERR-038-006: payload-carrying career commands are sanctioned as composition-root (client-app) coordinator operations onto a named public owner seam; FR-UI-003 and FR-UI-020 unchanged; intents stay the route for payload-free and match commands. First instance: `SubmitTransfer` → `SeasonLoop.SubmitTransferBid` (#31 FR-TX-025). Additive; approval status unchanged. |
 | 0.4 | 2026-11-05 | — | T4 / ERR-038-006: qualify dispatcher route and remove transfer from missing seams. |
 | 0.5 | 2026-11-30 | Codex | T0b: Specify renderer allocation, PM-2 transition and T4 host entry criteria. |
+| 0.6 | 2026-11-30 | Codex | Spell out the existing PM-2 fallback triggers, T0b hold and duration of a UGUI release. |
 #endregion

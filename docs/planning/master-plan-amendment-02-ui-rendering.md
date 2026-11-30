@@ -8,14 +8,17 @@ and adopt roadmap decision D-16.\
 
 ## Proposed replacement for §3.4 User Interface (Basic)
 
-The Stage 1 tactical demo requires these four screens.
+The following screen requirements apply to the Stage 1 tactical demo.
 
 | Screen | Required capabilities |
 |---|---|
-| Main Menu | New Demo Match, Options, Exit |
+| Main Menu (Stage 1 demo) | New Demo Match, Options, Exit |
 | Tactics Setup | Formation selection, team instructions, individual player instructions, save and load tactics |
 | Match View | 2D pitch, collapsible statistics, Pause and 1×/3×/5×/10× speed controls, tactical adjustments |
 | Post-Match Report | Final score, statistics comparison, heatmaps, event timeline |
+
+The current career-enabled Main Menu also offers **New career**, **Continue career** and **Load career**
+alongside **Play a demo match**. [Unity client career startup](../../src/match-client-unity/README.md#p7b-career-binding).
 
 The Unity client uses **UI Toolkit** (UXML and USS) for menus and management screens and **UGUI** for
 the match pitch and effects-heavy match-day elements. Both bind to the same
@@ -35,3 +38,4 @@ the relevant Gate J verification and explicit owner re-acceptance.
 | Version | Date | Change |
 |---|---|---|
 | v0.1 | November 30, 2026 | Propose a replacement for §3.4 with the D-16 renderer allocation, transition and host gates. |
+| v0.2 | November 30, 2026 | Clarify the Stage 1 demo scope and record the current career-enabled Main Menu actions. |
