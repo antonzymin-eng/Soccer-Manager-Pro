@@ -1,9 +1,10 @@
 # UI / Client Framework #38 — Section 4: Architecture
 
 **Created:** July 22, 2026
-**Last Updated:** July 27, 2026 (v0.3 — back-prop landed atomically with the ten-spec approval wave; see the version-history row)
+**Last Updated:** November 30, 2026 (v0.4 — T0b: Describe both Unity rendering technologies and reconcile the intent type dependencies (ERR-038-002).)
+**Last Updated (prior):** July 27, 2026 (v0.3 — back-prop landed atomically with the ten-spec approval wave; see the version-history row)
 **Last Updated (prior):** July 22, 2026 (v0.2 — section-file PASS-1 (2M+2L) → AR-2 convergence; APPROVED)
-**Version:** 0.3
+**Version:** 0.4
 **Status:** APPROVED
 
 ---
@@ -14,8 +15,10 @@ New presentation-layer assembly **`TacticalDirector.UiFramework`** (`src/ui-fram
 
 **Reference direction (the load-bearing KD-1 invariant):**
 - The **generic substrate** (`IViewModelSource<T>`, `ICommandDispatcher`, `ManagerIntent`,
-  `NavigationShell`, `ScreenId`) references **nothing sim-side** — it is parameterized over `T` and over
-  intent/dispatcher handles.
+  `NavigationShell`, `ScreenId`) is parameterized over `T` and over intent/dispatcher handles. `ManagerIntent` carries public
+  config and enum value types from `TacticalDirector.TacticalInstructions` and
+  `TacticalDirector.MatchEngine` (ERR-038-002). FR-UI-001 controls reference direction and FR-UI-003
+  controls mutation.
 - The **concrete** surfaces reference only assemblies that **already exist**: `MatchViewModelSource` +
   the match-tactics dispatcher reference `MatchEngine` + `MatchViewer` (both built). A reference to
   `MatchAnalytics` (#37), the #30 season-save, or any data spec is added **only when that spec is built
@@ -24,8 +27,8 @@ New presentation-layer assembly **`TacticalDirector.UiFramework`** (`src/ui-fram
 - **Referenced by no sim/loop/analytics assembly** (FR-UI-001 — enforced by the absence of the reverse
   reference, exactly as `match-viewer` is unreferenced by sim; §5 asserts it).
 
-The UGUI screen assemblies (Wave-7) are **separate** assemblies that reference this framework; they are
-not part of this spec.
+The Unity screen assemblies (Wave-7) sit above the framework and reference it. Their renderer
+allocation and host verification are specified in §7.2.
 
 **One presentation-side addition to `LiveMatchStreamer` (FR-UI-023):** a public `EnqueueIntent` +
 between-ticks apply, so a live-match command runs `route(intent)` on the thread that owns the engine (the
@@ -56,15 +59,13 @@ src/ui-framework/
     └── MatchViewObserverNeutralityTests.cs
 ```
 
-## 4.3 The UGUI-binding deferral (Unity-host-gated)
+## 4.3 The Unity rendering boundary (Unity-host-gated)
 
-This spec pins the **layer contract + the pure substrate** (projection / navigation / dispatch / the
-match-view cadence) — all testable without Unity. The **UGUI rendering binding** (canvases, prefabs,
-layout, input wiring) is gated on Unity host access (the standing "full in-Unity rendering blocked on
-Unity host access" OPEN ISSUE; the same gate `match-viewer`'s live surface hit at its "at-minimum a
-live-updating viewer" floor). The rendering binds the same view models + dispatchers this spec defines;
-no contract changes when it lands (§7.2). Deferring it is not a gap — it is the honest Stage-binding, and
-nothing in the pinned substrate depends on it.
+The Unity client binds the framework's view models and dispatchers through UI Toolkit or UGUI as
+allocated in §7.2. UXML, USS, canvases, prefabs, layout and input wiring belong in the Unity rendering
+bindings and require verification on the pinned Unity host. Projection, navigation, command routing and
+match-view observation remain testable without Unity. Presentation decisions and input semantics
+belong in gate-compiled plain C# ([roadmap §7](../../tracking/path-to-playable-roadmap.md#7-the-b6-decision-point--renderer)).
 
 ## 4.4 Determinism & naming (KD / FR-UI-022)
 
@@ -110,4 +111,5 @@ into a shared scope, fully-qualify from line one (the KD-P6 discipline).
 | 0.1 | 2026-07-22 | — | Initial architecture: assembly placement + the generic-substrate-references-nothing / concrete-references-only-built reference direction, the UGUI-binding deferral, no-RNG/tag/ordinal, CS0104 note. Status IN REVIEW. |
 | 0.2 | 2026-07-22 | — | Section-file PASS-1 (0H+2M+2L; M-1 match-view reads streamer frame, M-2 cross-thread command marshaling FR-UI-023/F6, L-1 dispatcher split, L-2 Pop-below-root) → AR-2 convergence; APPROVED. See section-9 §9.3.1. |
 | 0.3 | 2026-07-27 | — | **ERR-038-004** (at #51's approval): new **§4.4.1 — #38 owns the one client-local settings store** (location, fragment registration, failure policy), with #49/#38/#48/#51/#39 contributing fragments. Filed because **five specs named this store and none owned it**, and two approved specs both described the audio-levels state. The policy is **reset-to-defaults-and-continue**, deliberately the inverse of #50's refusal — a corrupt preference byte must not block launch — which also places the store outside #50's migration scope. FR-UI-022 is unchanged: still outside the determinism save. |
+| 0.4 | 2026-11-30 | Codex | T0b: Describe both Unity rendering technologies and reconcile the intent type dependencies (ERR-038-002). |
 #endregion

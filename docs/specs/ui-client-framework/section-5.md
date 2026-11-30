@@ -1,8 +1,9 @@
 # UI / Client Framework #38 — Section 5: Test Plan
 
 **Created:** July 22, 2026
-**Last Updated:** July 22, 2026 (v0.2 — section-file PASS-1 (2M+2L) → AR-2 convergence; APPROVED)
-**Version:** 0.2
+**Last Updated:** November 30, 2026 (v0.3 — T0b: Trace FR-UI-021 to the Unity host gate and make the pure shell test renderer-neutral.)
+**Last Updated (prior):** July 22, 2026 (v0.2 — section-file PASS-1 (2M+2L) → AR-2 convergence; APPROVED)
+**Version:** 0.3
 **Status:** APPROVED
 
 ---
@@ -37,7 +38,7 @@
   (the §3.5 worked transition reproduced exactly).
 - **T-UI-NAV-002** — `Push`/`Replace` to an unregistered id ⇒ **throw** (F2); `Pop` below the root ⇒
   **throw**.
-- **T-UI-NAV-003** — The shell has **no** UGUI dependency (compiles + runs in the pure test assembly with
+- **T-UI-NAV-003** — The shell has **no** Unity API dependency (compiles + runs in the pure test assembly with
   no Unity reference — the "testable without a Unity host" contract).
 
 ### T-UI-MATCHVIEW — Match view cadence (FR-UI-015/016)
@@ -61,11 +62,12 @@
 | FR-UI-009..011 navigation | T-UI-NAV-001/002/003 |
 | FR-UI-015/016 match-view cadence | T-UI-MATCHVIEW-001/002 |
 | FR-UI-017 observer neutrality | T-UI-NEU-001 |
+| FR-UI-021 Unity rendering binding | §7.2 host verification and the applicable UX gates |
 | FR-UI-022 no RNG/tag/persistent state | §4.4 (no allocation to assert) + T-UI-LAYER-001 |
 
 ## 5.3 Deliberately untested (out of scope)
 
-- No UGUI rendering tests (Unity-host-gated, §4.3/§7.2).
+- Rendering and input integration tests run on the Unity host (§4.3/§7.2).
 - No screen-specific tests (Wave-7 screen specs, gated on their data specs, KD-2).
 - No save round-trip (no persistent sim state, FR-UI-022).
 
@@ -74,4 +76,5 @@
 |---|---|---|---|
 | 0.1 | 2026-07-22 | — | Initial test plan (T-UI-LAYER/NEU/DISPATCH/NAV/MATCHVIEW/FAIL) + FR traceability. Status IN REVIEW. |
 | 0.2 | 2026-07-22 | — | Section-file PASS-1 (0H+2M+2L; M-1 match-view reads streamer frame, M-2 cross-thread command marshaling FR-UI-023/F6, L-1 dispatcher split, L-2 Pop-below-root) → AR-2 convergence; APPROVED. See section-9 §9.3.1. |
+| 0.3 | 2026-11-30 | Codex | T0b: Trace FR-UI-021 to the Unity host gate and make the pure shell test renderer-neutral. |
 #endregion

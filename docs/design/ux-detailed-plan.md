@@ -1,12 +1,13 @@
 # System XI — Detailed UX Execution Plan
 
 **Created:** September 4, 2026  
-**Last Updated:** November 20, 2026 (v1.40 — Career Home standings paged for keyboard reach.)
+**Last Updated:** November 30, 2026 (v1.41 — T0b renderer targets and S0 re-verification.)
+**Last Updated (prior):** November 20, 2026 (v1.40 — Career Home standings paged for keyboard reach.)
 **Last Updated (prior):** November 19, 2026 (v1.39 — Schedule keyboard acceptance run; fixture list paged.)
 **Last Updated (prior):** November 19, 2026 (v1.38 — Career Home schedule UX acceptance criteria.)
 **Last Updated (prior):** November 5, 2026 (v1.37 — T5: refresh authoritative S2 transfer/finance status and link the supplement; host gates unchanged.)
 **Last Updated (prior):** November 4, 2026\
-**Version:** 1.39\
+**Version:** 1.41\
 **Status:** PLAN — ACCEPTED BY THE PROJECT OWNER September 9, 2026; F0–F4 + S0 A–F COMPLETE; G PASS FOR v0.5; H PASS FOR v0.2; I PASS — IMPLEMENTATION HANDOFF; S0 J TECHNICAL REVIEW FAIL October 19; FIXES J-01/J-02/J-04 LANDED October 22; J-05 LANDED October 30 (PR #520); S0 GATE J PASS AND ACCEPTED BY THE OWNER October 30, 2026\
 **Parent:** [`ux-high-level-plan.md`](ux-high-level-plan.md)  
 **Release target:** owner-played PM-2 with PM-1 as prerequisite; Early Access is not currently planned (roadmap D-14).
@@ -751,6 +752,11 @@ A `FUTURE-BLOCKED` capability may appear in a low-fidelity future-flow design on
 
 S1 Gates D–I become priority work after S0 has passed Gate G or the project owner explicitly determines that parallel S1 work cannot delay an unresolved S0 Blocker/Major.
 
+**Gate H renderer.** Prepare S1 high-fidelity images for the UI Toolkit screen binding. Use UGUI
+for PM-2 season screens released under
+[the career-lane rules](../tracking/ui-toolkit-presentation-design.md#41-pm-2-dependency-and-fallbacks).
+The release carries through PM-2 career-lane acceptance.
+
 ### Gate-I condition
 
 Full S1 implementation handoff requires every EA-critical control to have either:
@@ -1006,7 +1012,11 @@ After Gate H/I:
 - cosmetic preference changes normally defer;
 - navigation/action changes return to A/B;
 - new domain mutation needs return to Gate A and the owning system;
-- journey packet version records the change.
+- journey packet version records the change;
+- a renderer rebuild of an S0-accepted screen reruns all renderer-sensitive Gate J checks and needs
+  explicit owner re-acceptance before it replaces the current screen. The mixed Match View reruns
+  full Gate J after its pinned-host focus handoff entry check. See
+  [the UI Toolkit presentation plan](../tracking/ui-toolkit-presentation-design.md#3-owner-questions).
 
 ---
 
@@ -1181,5 +1191,6 @@ Acceptance is a dated project-owner decision recorded here, in `docs/tracking/op
 | 1.36 | November 4, 2026 | Apply owner D-11 deferral of interactive career/delegation until staff; current S1 retains all eight tasks with readiness inspection, Home round/result feedback and between-round save/resume. Update current D-14 release-target pointer. No gate verdict or prior approval/evidence changed. |
 | 1.37 | 2026-11-05 | T5: refresh authoritative S2 transfer/finance status and link the supplement; host gates unchanged. |
 | 1.40 | November 20, 2026 | Record the standings keyboard-reach gap and the owner's paging fix. |
+| 1.41 | November 30, 2026 | T0b: record the S1 Gate H renderer and the Gate J and owner re-acceptance requirements for S0 rebuilds. |
 | 1.39 | November 19, 2026 | Record the schedule keyboard run: 200% reach gap, owner's paging decision and the passing re-run. |
 | 1.38 | November 19, 2026 | Record the Career Home schedule candidate and its pinned-host keyboard and text-scale acceptance checks. |

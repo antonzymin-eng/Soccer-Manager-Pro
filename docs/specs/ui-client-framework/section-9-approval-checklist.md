@@ -1,9 +1,10 @@
 # UI / Client Framework #38 — Section 9: Approval Checklist
 
 **Created:** July 22, 2026
-**Last Updated:** October 30, 2026 (v0.4 — §9.2 currency refresh: T0 substrate + T1 match projection recorded LANDED; T2 left open)
+**Last Updated:** November 30, 2026 (v0.5 — T0b rendering text review.)
+**Last Updated (prior):** October 30, 2026 (v0.4 — §9.2 currency refresh: T0 substrate + T1 match projection recorded LANDED; T2 left open)
 **Last Updated (prior):** July 22, 2026 (v0.3 — PASS-1 (2M+2L) → AR-2 convergence; R-01..R-05 signed; APPROVED)
-**Version:** 0.4
+**Version:** 0.5
 **Status:** APPROVED
 **Source:** `docs/tracking/ui-client-framework-design.md` v0.2
 
@@ -33,7 +34,7 @@ status); review gates track the pipeline.
 > Gate record: `docs/tracking/open-issues.md`, entry "UI / Client Framework (#38) — T0 substrate LANDED"
 > (July 25, 2026; "Full dotnet gate PASSED, whole tree green"). That landing delivered both the T0 substrate
 > and the match projection with its observer-neutrality lock. Its three deliberate deviations are filed as
-> ERR-038-001..003; ERR-038-002 defers §4.1's re-wording "to the next #38 revision", which has not yet happened.
+> ERR-038-001..003. T0b records the deferred ERR-038-002 wording in §4.1 against the shipped references.
 
 - [x] FR set complete + stable: FR-UI-001..023 (grep-verified in §2/§5).
 - [x] Pure substrate built (projection / navigation / dispatch) — **LANDED**. Anchors:
@@ -44,9 +45,9 @@ status); review gates track the pipeline.
       `src/ui-framework/MatchViewModelSource.cs`; `src/ui-framework/Tests/MatchViewObserverNeutralityTests.cs`
       (`ObservingThroughTheViewModel_IsByteIdenticalToNotObserving`,
       `NoOtherAssemblyReferencesTheUiFramework`). *(As-approved: NOT STARTED.)*
-- [ ] UGUI rendering binding — not assessed in this refresh (T2). The Unity screen code now lives in the assembly at
-      `src/match-client-unity/match-client-unity.asmdef`; whether it discharges §7.2 is a separate judgement. *(As-approved: NOT STARTED,
-      Unity-host-gated.)*
+- [ ] Unity rendering bindings — verify each changed binding on the pinned Unity host under §7.2.
+      The existing UGUI screen code is in `src/match-client-unity/`. T0a supplies feasibility evidence.
+      *(As originally approved: NOT STARTED, Unity-host-gated.)*
 
 ## 9.3 Review gates
 
@@ -96,7 +97,7 @@ one L (a stale "22 FRs" in R-02 → 23) is fixed. Cycle closes per the #21–#37
 
 ## 9.5 Lead-developer review gates (R-01..R-05)
 
-> **Status: SIGNED — July 22, 2026.** PASS-1 → AR-2 converged (§9.3.1 / §9.6, 0H unresolved). This is a
+> **Original spec sign-off: SIGNED — July 22, 2026.** PASS-1 → AR-2 converged (§9.3.1 / §9.6, 0H unresolved). This is a
 > forward design (nothing built) — sign-off approves the DESIGN, exactly as #21–#37 were approved before
 > their T0 code; the §7 roadmap is the post-APPROVED sequence.
 
@@ -119,10 +120,18 @@ substrate → T1 `MatchViewModelSource` + observer-neutrality lock → T2 Unity-
 the Wave-7 screen specs, each gated on its data spec) is the post-APPROVED sequence. Post-APPROVED,
 non-blocking: the UGUI rendering binding (Unity-host access) and each screen spec.
 
+### 9.6.1 T0b text approval — November 30, 2026
+
+The owner assigned amendment-text approval to Codex. See the
+[review decision](../../tracking/ui-toolkit-presentation-design.md#43-t0b-amendment-text-review--november-30-2026)
+and [master plan Amendment 02](../../planning/master-plan-amendment-02-ui-rendering.md).
+This review covers FR-UI-021 and §7.2. Implementation evidence is tracked in §9.2.
+
 #region VersionHistory
 | Version | Date | Author | Notes |
 |---|---|---|---|
 | 0.1 | 2026-07-22 | — | Initial checklist. Content/consistency gates checked; review + implementation gates OPEN by construction (forward design). Status IN REVIEW. |
 | 0.3 | 2026-07-22 | — | Section-file PASS-1 (0H+2M+2L: M-1 match-view source reads the streamer frame not the engine; M-2 live-match command marshaled onto the sim thread via FR-UI-023/F6 + `EnqueueIntent`; L-1 dispatcher-split routing; L-2 Pop-below-root) → AR-2 convergence recorded (§9.3.1); R-01..R-05 signed; §9.6 APPROVED. Status APPROVED. |
 | 0.4 | 2026-10-30 | — | **§9.2 currency refresh** (cross-document consistency review at `38395f8`), with the §9 preamble tensed to as-approved: the substrate and `MatchViewModelSource` rows still read NOT STARTED although both landed July 25, 2026 (full dotnet gate passed, per `open-issues.md`). Ticked with source anchors; the UGUI binding row (T2) is left open and unassessed. Notes that ERR-038-001/-002 deviations are recorded in `spec-error-log.md` and that §4.1's promised re-wording is still pending. No FR, review gate or approval decision touched. |
+| 0.5 | 2026-11-30 | Codex | T0b: record the amendment text review and the Unity-host implementation gate. |
 #endregion
