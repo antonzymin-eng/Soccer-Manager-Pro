@@ -1,6 +1,8 @@
 # Path to Playable — Implementation Roadmap
 
-**Last Updated:** November 24, 2026 (later) — v1.14: Owner decision D-17. The quick-sim keeps its current constants; the engine/quick-sim scale mismatch is a known PM-2 limitation; no refit before PM-2. Engine lane item 4 is closed.
+**Last Updated:** November 30, 2026 — v1.15: UI Toolkit T0a reached a go/no-go in host session 2: **Go** for screens built wholly in UI Toolkit, so the career lane is not released to UGUI. T0b is next. Shared focus with UGUI on one screen is not yet shown and gates T4 only.
+
+**Last Updated (prior):** November 24, 2026 (later) — v1.14: Owner decision D-17. The quick-sim keeps its current constants; the engine/quick-sim scale mismatch is a known PM-2 limitation; no refit before PM-2. Engine lane item 4 is closed.
 
 **Last Updated (prior):** November 24, 2026 — v1.13: Engine lane item 4 ran and FAILED. With the shipped constants, KD-8's mean bar fails on the PM-2 engine (~10 goals/match), and the authorized refit also fails because of KD-7's `LambdaMax` clamp. No refit landed; owner decision ([open issue](open-issues.md#pm2-quick-sim-scale-mismatch)).
 
@@ -614,6 +616,10 @@ decided.
    even if T0a or T1 later succeeds. **Residual risk:** a pending T0b approval, or a delay in scheduling
    host sessions, still holds unbuilt season screens; neither is timeboxed
    ([UI Toolkit presentation design §4.1](ui-toolkit-presentation-design.md#41-pm-2-dependency-and-fallbacks)).
+   **T0a result (November 30, 2026): Go** for screens built wholly in UI Toolkit, reached in host session 2,
+   so the lane is not released; T0b (owner approval of the #38 and master-plan amendments) is next, then T1.
+   Shared focus with UGUI on one screen is not yet shown and gates T4 only
+   ([design §4.2](ui-toolkit-presentation-design.md#42-t0a-result--november-30-2026)).
 5. **#44 T3 (M).** Quick-sim card synthesis for league-wide discipline is implemented in #30.
    This work is independent of D-16 T0a. Cards derive from separate keyed draws on the existing
    `0x22` domain. For a fixed key and XI ratings, the scoreline is identical. Later fixture
@@ -1014,6 +1020,7 @@ which is now the critical path to **PM-1** and to any calibrated table:
 
 | Version | Date | Change |
 |---------|------|--------|
+| v1.15 | November 30, 2026 | Career-lane item 4: UI Toolkit T0a result recorded (Go for screens built wholly in UI Toolkit, host session 2; the lane is not released). T0b is next. |
 | v1.14 | November 24, 2026 | Owner decision D-17 recorded: the quick-sim keeps its current constants, and the engine/quick-sim scale mismatch is a known PM-2 limitation. Step 10 and step 11 notes amended; engine lane item 4 closed. |
 | v1.13 | November 24, 2026 | Engine lane item 4 run: A4a recaptured on `45d32d1`. With the shipped constants, KD-8's mean bar FAILS, and the D-09 refit also fails on KD-7's `LambdaMax` clamp. No `[GT]` moved; owner decision recorded as an open issue. |
 | v1.12 | November 20, 2026 | #44 T3 implementation and outcome contract recorded. T3 is independent of UI Toolkit T0a and precedes the PM-2 A4a recapture. |

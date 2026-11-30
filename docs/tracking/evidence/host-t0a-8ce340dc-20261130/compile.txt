@@ -1,0 +1,12 @@
+Compile excerpt: Unity 6000.4.9f1 batch import of 8ce340dc from an empty Library (preflight run).
+error CS lines: 0
+*** Tundra build success (35.98 seconds), 1173 items updated, 1226 evaluated
+TacticalDirector.*.dll assemblies named in the log: 76 (75 project asmdefs + TacticalDirector.UiToolkitSpike.Tests)
+Distinct C# warnings (all pre-existing, none in the spike):
+  warning CS0219: The variable 'radius' is assigned but its value is never used
+  warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+Errors or warnings naming Assets/Editor/UiToolkitSpike (UXML, USS, TSS, C#): 0
+'Asset import failed' lines: 3, all in the Unity AI Assistant package (path longer than 260 characters under the deep scratch path; unrelated to the spike):
+  Asset import failed, "Packages/com.unity.ai.assistant/Modules/Unity.AI.Mesh/Windows/GenerationMetadataWindow/GenerationMetadataDoodleTemplate.uxml" > DirectoryNotFoundException: Could not find a part of the path "<scratch>\Library\PackageCache\com.unity.ai.assistant@8d1e3e89e3a7\Modules\Unity.AI.Mesh\Windows\GenerationMetadataWindow\GenerationMetadataDoodleTemplate.uxml"
+  Asset import failed, "Packages/com.unity.ai.assistant/Modules/Unity.AI.Image/Components/UnlabeledImageReferenceList/UnlabeledImageReferenceList.uxml" > DirectoryNotFoundException: Could not find a part of the path "<scratch>\Library\PackageCache\com.unity.ai.assistant@8d1e3e89e3a7\Modules\Unity.AI.Image\Components\UnlabeledImageReferenceList\UnlabeledImageReferenceList.uxml"
+  Asset import failed, "Packages/com.unity.ai.assistant/Modules/Unity.AI.Image/Windows/GenerationMetadataWindow/GenerationMetadataDoodleTemplate.uxml" > DirectoryNotFoundException: Could not find a part of the path "<scratch>\Library\PackageCache\com.unity.ai.assistant@8d1e3e89e3a7\Modules\Unity.AI.Image\Windows\GenerationMetadataWindow\GenerationMetadataDoodleTemplate.uxml"

@@ -1,0 +1,21 @@
+18:37:10.972 f=0 boot scenario=baseline screen=1920x1080 unity=6000.4.9f1
+18:37:11.722 f=31 hwnd=4850530
+18:37:11.725 f=32 shell=True screens=True module=StandaloneInputModule eventSystems=1
+18:37:11.795 f=52 STATE main menu, no rail: screens=Main Menu|S0 EventSystem ugui='From the touchline' toolkit=(no rail) probeActivations=- uguiClicks=0 s0Enabled=True shellEnabled=True keysSeen=[-]
+18:37:11.867 f=52 SHOT baseline-1920x1080-00-menu-idle.bmp
+18:37:11.898 f=60 STATE baseline Tab #1: screens=Main Menu|S0 EventSystem ugui='New career' toolkit=(no rail) probeActivations=- uguiClicks=0 s0Enabled=True shellEnabled=True keysSeen=[Tab@53]
+18:37:11.924 f=68 STATE baseline Tab #2: screens=Main Menu|S0 EventSystem ugui='Load career' toolkit=(no rail) probeActivations=- uguiClicks=0 s0Enabled=True shellEnabled=True keysSeen=[Tab@61]
+18:37:11.950 f=76 STATE baseline Tab #3: screens=Main Menu|S0 EventSystem ugui='Play a demo match' toolkit=(no rail) probeActivations=- uguiClicks=0 s0Enabled=True shellEnabled=True keysSeen=[Tab@69]
+18:37:11.977 f=84 STATE baseline Tab #4: screens=Main Menu|S0 EventSystem ugui='New career' toolkit=(no rail) probeActivations=- uguiClicks=0 s0Enabled=True shellEnabled=True keysSeen=[Tab@77]
+18:37:11.979 f=84 baseline: wrapped to first stop after 3 moves
+18:37:12.029 f=84 SHOT baseline-1920x1080-01-menu-after-tabs.bmp
+18:37:12.064 f=94 STATE baseline Shift+Tab #1: screens=Main Menu|S0 EventSystem ugui='Play a demo match' toolkit=(no rail) probeActivations=- uguiClicks=0 s0Enabled=True shellEnabled=True keysSeen=[LeftShift@85,Tab+Shift@87]
+18:37:12.097 f=104 STATE baseline Shift+Tab #2: screens=Main Menu|S0 EventSystem ugui='Load career' toolkit=(no rail) probeActivations=- uguiClicks=0 s0Enabled=True shellEnabled=True keysSeen=[LeftShift@95,Tab+Shift@97]
+18:37:12.130 f=114 STATE baseline Shift+Tab #3: screens=Main Menu|S0 EventSystem ugui='New career' toolkit=(no rail) probeActivations=- uguiClicks=0 s0Enabled=True shellEnabled=True keysSeen=[LeftShift@105,Tab+Shift@107]
+18:37:12.162 f=124 STATE baseline Shift+Tab #4: screens=Main Menu|S0 EventSystem ugui='Play a demo match' toolkit=(no rail) probeActivations=- uguiClicks=0 s0Enabled=True shellEnabled=True keysSeen=[LeftShift@115,Tab+Shift@117]
+18:37:12.163 f=124 baseline: wrapped to first stop after 3 moves
+18:37:12.209 f=124 SHOT baseline-1920x1080-02-demo-focused.bmp
+18:37:12.226 f=125 UGUI onClick 'Play a demo match' (total 1)
+18:37:12.271 f=138 STATE baseline Enter on demo button: screens=Tactics Setup|S0 EventSystem ugui='Tactics Setup' toolkit=(no rail) probeActivations=- uguiClicks=1 s0Enabled=True shellEnabled=True keysSeen=[Return@125]
+18:37:12.316 f=138 SHOT baseline-1920x1080-03-after-enter.bmp
+18:37:12.317 f=138 DONE

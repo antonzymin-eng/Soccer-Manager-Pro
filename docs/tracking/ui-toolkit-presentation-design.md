@@ -2,10 +2,11 @@
 
 Created November 20, 2026. Purpose: record owner decision D-16 (UI Toolkit for menus and management
 screens) and lay out the questions, phases and governance changes needed before any migration code lands.
-Version 0.5.
+Version 0.6.
 Status: **DRAFT.** D-16, its timing (Q1: start now, alongside PM-2) and the PM-2 fallback rules (Q5 and
 Q6, §4.1) are decided; nothing else here is approved. This document amends no spec. It authorizes only the T0a feasibility spike, which changes no
-spec, plan or shipped screen.
+spec, plan or shipped screen. **T0a result (§4.2, November 30, 2026): Go for screens built wholly in UI Toolkit;
+mixed-renderer focus on one screen is not yet shown and becomes a T4 entry criterion.** T0b is next.
 
 Decision register: [roadmap §5.1, D-16](path-to-playable-roadmap.md) ·
 Client plan: [interactive Unity client](interactive-unity-client-design.md) ·
@@ -114,6 +115,39 @@ T0a go followed by a pending T0b approval holds unbuilt season screens until the
 invokes a fallback. The rule 3 and rule 4 limits count host sessions spent on the phase, not calendar
 time, so they do not bound a delay in scheduling those sessions.
 
+### 4.2 T0a result — November 30, 2026
+
+**Verdict: Go, for screens built wholly in UI Toolkit (T1–T3).** Reached in host session 2, inside the §4.1
+rule 3 limit, so rule 2 is not triggered and the career lane is not released. Receipts:
+[`host-t0a-8ce340dc-20261130`](evidence/host-t0a-8ce340dc-20261130/README.md). The spike (`b9c17075`) was merged
+locally with main `ce6e0638`, so the S0 screens compared are the current ones; the probe ran in a Win64 player with
+keys posted to its window (method and limits in the receipt).
+
+| S0 behaviour | UI Toolkit, measured | What T1 must add |
+|---|---|---|
+| Tab and Shift+Tab in layout order, wrapping | Native, in UXML order, wrapping; a focusable text block is a stop, like S0's reading regions | — |
+| Enter activates once; a click activates once | Once each; no UGUI action fires | — |
+| Focus ring | `:focus` style shows, but also after a mouse click | A keyboard-modality class (UI Toolkit has no `:focus-visible`); S0 shows its ring only after keyboard use |
+| Focused control scrolled into view | Needs `ScrollTo` on `FocusIn`; after a scale change while scrolled, focus was left out of view until a `GeometryChangedEvent` handler re-ran `ScrollTo` | Both handlers in the shared scroll component |
+| Recovery when the focused control is disabled or hidden | Toolkit keeps no focus at all | A recovery rule, as S0's `RecoverFocus` moves to the screen heading |
+| Arrow keys (choice groups, regions, pitch markers) | Arrows arrive as `KeyDown`; native navigation moved once, then hit `StandaloneInputModule`'s 10-per-second limit | S0's arrow semantics as `KeyDown` handlers; S0 implements them by hand too |
+| Escape closes a dialog; focus trapped in the dialog | Escape arrives as `KeyDown`; the trap was not exercised | A dialog component with its own trap |
+| 200% text with reflow | USS variables double the text; no clipping and every control reachable at 1366×768 and 1920×1080; panel scale 200% also works | Tokens as USS variables (rule 1 already requires this) |
+| Font | Runtime SDF from `LegacyRuntime.ttf` renders every probe glyph at 100% and 200% | Q4 fonts still untested (no font files in the repository) |
+
+None of the added items is a missing capability: S0 implements each by hand today, and the `extras` run showed the
+scroll guard working in three lines. EditMode tests can build a UXML/USS tree, dispatch synthetic Tab in an Editor
+panel and read computed styles and reflow (3/3 on the host); the physical key path, the EventSystem, pointer routing
+and composition need a player or Play Mode, as for UGUI today.
+
+**Not shown: two systems sharing focus on one screen.** With S0 unchanged, focus moved into the Toolkit rail and S0's
+`LateUpdate` recovery took it back on the next frame (2 of 2). The isolated comparison worked only by pausing S0 and
+the shell, which also stops the live match refresh, and it left S0's focus ring lit beside the Toolkit one. Tab never
+crosses between the systems by itself. Pointer routing across both was correct. **T4 entry criterion:** before the
+Match View side rail moves to UI Toolkit, S0 (or its successor) must yield focus to a Toolkit panel and clear its ring
+without pausing live updates, with a defined Tab handoff, proven on the host. This does not touch PM-2: the season
+screens are T3 screens with one renderer each.
+
 ## 5. Governance changes this track needs
 
 Both binding changes below land in **T0b, only after a T0a go**. A T0a no-go leaves them unmade. If
@@ -146,7 +180,8 @@ through PM-2 acceptance (rule 5).
 1. **Keyboard focus parity.** S0 Gate J's acceptance relied on UGUI's per-control navigation.
    UI Toolkit's focus model is less granular. T0a's go/no-go exists for this risk. If parity costs too
    much, the fallback is UGUI with TextMeshPro, sprites and a component library, which is slower but
-   keeps the current focus code.
+   keeps the current focus code. *T0a (§4.2): parity holds within a UI Toolkit screen with the listed T1
+   additions; sharing focus with UGUI on one screen is not yet shown and gates T4.*
 2. **Host-only verification.** Like the current UGUI code, UI Toolkit adapters are not compiled by the
    Linux gate. Keep adapters thin and put logic in tested plain C#.
 3. **PM-2 delay.** T0a, T0b and T1 now sit on the PM-2 path. §4.1's rules bound the host effort spent
@@ -160,6 +195,7 @@ through PM-2 acceptance (rule 5).
 
 | Version | Date | Change |
 |---|---|---|
+| 0.6 | November 30, 2026 | §4.2 records the T0a result from host session 2 (spike `b9c17075` merged with main `ce6e0638`): Go for screens built wholly in UI Toolkit, with the T1 additions listed; shared focus with UGUI on one screen not shown and made a T4 entry criterion. Status line and §6 risk 1 updated. Receipts: `evidence/host-t0a-8ce340dc-20261130/`. |
 | 0.5 | November 20, 2026 | PR #560 review, owner decision Q6: §4.1 adds rule 4 (T1 timebox) and rule 5 (a released lane stays released through PM-2 acceptance; T0b must preserve it) and records the residual T0b and scheduling risk. Q3 adds screen states and transitions, real-data extremes and the `MonoBehaviour` check, and requires owner re-acceptance after the technical rerun. §1, the T2–T4 rows, §5 and §6 risk 3 aligned. |
 | 0.4 | November 20, 2026 | Owner confirmed the three §4.1 PM-2 fallback rules as written (Q5). Status, §3, §4.1 and §6 updated. |
 | 0.3 | November 20, 2026 | PR #560 review: §4.1 records the PM-2 dependency and proposed fallback rules (Q5); T0 split into a spec-free T0a spike and a conditional T0b; master plan §3.4 added to §5; Q3 changed to a targeted Gate J rerun; risk 3 added. |

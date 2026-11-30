@@ -1,0 +1,6 @@
+Win64 player build: Unity.exe -batchmode -nographics -quit -projectPath <scratch> -buildTarget Win64 -buildWindows64Player <scratch>/player/SystemXI.exe
+Tree: 8ce340dc plus the untracked scratch driver Assets/T0aProbe/ (t0a-player-probe.cs.txt) and copies of
+Spike.uxml, Spike.uss and Spike.tss in Assets/T0aProbe/Resources/T0aSpike/ (byte-identical to Assets/Editor/UiToolkitSpike/).
+error CS lines: 0
+Build Finished, Result: Success.
+Assembly-CSharp.dll SHA-256 (holds the driver): d7d73b75b08c30c301b46987c3585d544eb116281d8f1247dfd7cf937646545b

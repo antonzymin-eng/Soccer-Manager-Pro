@@ -1,0 +1,33 @@
+T0a host session 2 — source identity (created November 30, 2026)
+
+Tested commit: 8ce340dcf5aafef70c843beeb0132f2e811fb56a (local merge, not pushed)
+  parent 1 (spike, origin/codex/ui-toolkit-t0a): b9c17075228104f9fbdbb9e955490d8984f2a52a
+  parent 2 (main after PR #569): ce6e063801321c540cf24a2aacbffbe6e2b7d41c
+  merge was clean; the spike adds Assets/Editor/UiToolkitSpike/, tools/ui-toolkit-t0a/ and docs/agent-guides/ui-toolkit-t0a-host.md only
+
+Trees at the tested commit:
+  <root>: 68ff04fc422a290d260200a17a04f3724e96ff34
+  src: d197b3f1d2ece0166e4847de94562774e26252a4
+  Assets: ff596b288fa700a20e41d5447b09881157514880
+  Assets/Editor/UiToolkitSpike: 7799c08543d9462035f968bfb90f3de2e9ed5813
+  Packages: d71ce2b8dcdf897a4088717b7847023315f9423b
+  ProjectSettings: 5dec802e2a7397b9e02b933200a8db0860bc5eea
+  src tree equals main ce6e0638: yes
+
+Worktree: sparse detached worktree (Assets, Packages, ProjectSettings, src, tools/ui-toolkit-t0a, the host guide), new empty Library;
+Assets/Scripts is an untracked junction to src. git status before the preflight: clean.
+
+Host: owner's Windows 11 machine (10.0.26300), Unity 6000.4.9f1 (f7258d6eebbe), Mono. The owner's open Editor was not used.
+This is T0a host session 2 of 2. Session 1 was November 23, 2026 (preflight at 605181b2 failed CS0118; fixed at b9c17075, 3/3 EditMode).
+
+Runs (UTC, November 30, 2026):
+  preflight (empty-Library import, compile, EditMode TacticalDirector.UiToolkitSpike.Tests): 18:09:50-18:11:43, exit 0
+  driver development builds and runs (superseded, not used as evidence): 18:12-18:35
+  final Win64 player build: 18:35:30-18:36:05, Build Finished, Result: Success
+  final probe runs, one build, all exit 0:
+    extras 1366x768 18:36:13-18:36:26; baseline 1366x768 18:36:26-18:36:32; matchbaseline 1366x768 18:36:32-18:36:39;
+    stock 1366x768 18:36:39-18:36:48; isolated 1366x768 18:36:48-18:36:57; scale 1366x768 18:36:57-18:37:06;
+    baseline 1920x1080 18:37:06-18:37:13; isolated 1920x1080 18:37:13-18:37:22; scale 1920x1080 18:37:22-18:37:33
+  Player launch: SystemXI.exe -screen-fullscreen 0 -screen-width W -screen-height H -t0aProbe <scenario> -probeDir <dir>
+  The career save directory (%USERPROFILE%\AppData\LocalLow\DefaultCompany\System XI\careers) did not exist before;
+  the player created it empty at startup and it was removed afterwards.

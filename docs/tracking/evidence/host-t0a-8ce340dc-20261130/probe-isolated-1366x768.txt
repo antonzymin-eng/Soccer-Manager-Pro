@@ -1,0 +1,188 @@
+18:36:53.248 f=0 boot scenario=isolated screen=1366x768 unity=6000.4.9f1
+18:36:53.946 f=31 hwnd=4719458
+18:36:53.951 f=32 shell=True screens=True module=StandaloneInputModule eventSystems=1
+18:36:54.617 f=52 LOG Log: [UI Toolkit T0a] Runtime SDF asset from Unity's built-in LegacyRuntime: all probe glyphs available; atlas 1024x1024, characters 33, populationMode DynamicOS
+18:36:54.637 f=52 attached rail isolate=True railRect=(x:0.00, y:0.00, width:0.00, height:0.00) panelScale=1
+18:36:55.138 f=53 LOG Log: [UI Toolkit T0a] Frame 53: Toolkit focus (none), EventSystem selection Text.
+18:36:55.195 f=62 SHOT isolated-1366x768-00-menu-rail.bmp
+18:36:55.201 f=63 LOG Log: [UI Toolkit T0a] Frame 63: Toolkit focus (none), EventSystem selection Control.
+18:36:55.219 f=70 STATE isolated Tab to first S0 stop: screens=Main Menu|S0 EventSystem ugui='New career' toolkit=(none) probeActivations=0 uguiClicks=0 s0Enabled=True shellEnabled=True keysSeen=[Tab@63]
+18:36:55.221 f=71 LOG Log: [UI Toolkit T0a] Frame 71: requested UGUI → Toolkit focus.
+18:36:55.228 f=71 LOG Log: [UI Toolkit T0a] Frame 71: Toolkit focus entered cycle-scale.
+18:36:55.232 f=71 LOG Log: [UI Toolkit T0a] Frame 71: Toolkit focus cycle-scale, EventSystem selection T0a temporary panel settings.
+18:36:55.239 f=72 LOG Log: [UI Toolkit T0a] Frame 72: Toolkit focus confirmed on cycle-scale.
+18:36:55.258 f=80 STATE isolated F8 enter rail: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=cycle-scale probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[F8@71]
+18:36:55.287 f=80 SHOT isolated-1366x768-01-rail-focused.bmp
+18:36:55.290 f=81   TK KeyDown key=Tab char=0 mods=None target=cycle-scale
+18:36:55.294 f=81   TK NavigationMove dir=Next target=cycle-scale
+18:36:55.299 f=81 LOG Log: [UI Toolkit T0a] Frame 81: Toolkit focus entered long-copy.
+18:36:55.300 f=81   TK KeyDown key=None char=9 mods=None target=cycle-scale
+18:36:55.302 f=81 LOG Log: [UI Toolkit T0a] Frame 81: Toolkit focus long-copy, EventSystem selection T0a temporary panel settings.
+18:36:55.317 f=88 STATE isolated Tab #1: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=long-copy probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[Tab@81]
+18:36:55.320 f=89   TK KeyDown key=Tab char=0 mods=None target=long-copy
+18:36:55.320 f=89   TK NavigationMove dir=Next target=long-copy
+18:36:55.322 f=89 LOG Log: [UI Toolkit T0a] Frame 89: Toolkit focus entered submit-probe.
+18:36:55.323 f=89   TK KeyDown key=None char=9 mods=None target=long-copy
+18:36:55.324 f=89 LOG Log: [UI Toolkit T0a] Frame 89: Toolkit focus submit-probe, EventSystem selection T0a temporary panel settings.
+18:36:55.339 f=96 STATE isolated Tab #2: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=submit-probe probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[Tab@89]
+18:36:55.341 f=97   TK KeyDown key=Tab char=0 mods=None target=submit-probe
+18:36:55.341 f=97   TK NavigationMove dir=Next target=submit-probe
+18:36:55.343 f=97 LOG Log: [UI Toolkit T0a] Frame 97: Toolkit focus entered return-focus.
+18:36:55.344 f=97   TK KeyDown key=None char=9 mods=None target=submit-probe
+18:36:55.344 f=97 LOG Log: [UI Toolkit T0a] Frame 97: Toolkit focus return-focus, EventSystem selection T0a temporary panel settings.
+18:36:55.356 f=104 STATE isolated Tab #3: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[Tab@97]
+18:36:55.360 f=105   TK KeyDown key=Tab char=0 mods=None target=return-focus
+18:36:55.361 f=105   TK NavigationMove dir=Next target=return-focus
+18:36:55.361 f=105 LOG Log: [UI Toolkit T0a] Frame 105: Toolkit focus entered cycle-scale.
+18:36:55.363 f=105   TK KeyDown key=None char=9 mods=None target=return-focus
+18:36:55.364 f=105 LOG Log: [UI Toolkit T0a] Frame 105: Toolkit focus cycle-scale, EventSystem selection T0a temporary panel settings.
+18:36:55.377 f=112 STATE isolated Tab #4: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=cycle-scale probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[Tab@105]
+18:36:55.380 f=113   TK KeyDown key=Tab char=0 mods=None target=cycle-scale
+18:36:55.381 f=113   TK NavigationMove dir=Next target=cycle-scale
+18:36:55.382 f=113 LOG Log: [UI Toolkit T0a] Frame 113: Toolkit focus entered long-copy.
+18:36:55.383 f=113   TK KeyDown key=None char=9 mods=None target=cycle-scale
+18:36:55.384 f=113 LOG Log: [UI Toolkit T0a] Frame 113: Toolkit focus long-copy, EventSystem selection T0a temporary panel settings.
+18:36:55.398 f=120 STATE isolated Tab #5: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=long-copy probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[Tab@113]
+18:36:55.402 f=121   TK KeyDown key=Tab char=0 mods=None target=long-copy
+18:36:55.403 f=121   TK NavigationMove dir=Next target=long-copy
+18:36:55.404 f=121 LOG Log: [UI Toolkit T0a] Frame 121: Toolkit focus entered submit-probe.
+18:36:55.405 f=121   TK KeyDown key=None char=9 mods=None target=long-copy
+18:36:55.405 f=121 LOG Log: [UI Toolkit T0a] Frame 121: Toolkit focus submit-probe, EventSystem selection T0a temporary panel settings.
+18:36:55.420 f=128 STATE isolated Tab #6: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=submit-probe probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[Tab@121]
+18:36:55.424 f=129   TK KeyDown key=LeftShift char=0 mods=Shift target=submit-probe
+18:36:55.426 f=129   TK KeyDown key=LeftShift char=0 mods=Shift target=submit-probe
+18:36:55.430 f=131   TK KeyDown key=Tab char=0 mods=Shift target=submit-probe
+18:36:55.431 f=131   TK NavigationMove dir=Previous target=submit-probe
+18:36:55.432 f=131 LOG Log: [UI Toolkit T0a] Frame 131: Toolkit focus entered long-copy.
+18:36:55.433 f=131   TK KeyDown key=None char=9 mods=Shift target=submit-probe
+18:36:55.434 f=131 LOG Log: [UI Toolkit T0a] Frame 131: Toolkit focus long-copy, EventSystem selection T0a temporary panel settings.
+18:36:55.448 f=138 STATE isolated Shift+Tab #1: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=long-copy probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[LeftShift@129,Tab+Shift@131]
+18:36:55.452 f=139   TK KeyDown key=LeftShift char=0 mods=Shift target=long-copy
+18:36:55.453 f=139   TK KeyDown key=LeftShift char=0 mods=Shift target=long-copy
+18:36:55.457 f=141   TK KeyDown key=Tab char=0 mods=Shift target=long-copy
+18:36:55.457 f=141   TK NavigationMove dir=Previous target=long-copy
+18:36:55.459 f=141 LOG Log: [UI Toolkit T0a] Frame 141: Toolkit focus entered cycle-scale.
+18:36:55.459 f=141   TK KeyDown key=None char=9 mods=Shift target=long-copy
+18:36:55.460 f=141 LOG Log: [UI Toolkit T0a] Frame 141: Toolkit focus cycle-scale, EventSystem selection T0a temporary panel settings.
+18:36:55.475 f=148 STATE isolated Shift+Tab #2: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=cycle-scale probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[LeftShift@139,Tab+Shift@141]
+18:36:55.478 f=149   TK KeyDown key=LeftShift char=0 mods=Shift target=cycle-scale
+18:36:55.479 f=149   TK KeyDown key=LeftShift char=0 mods=Shift target=cycle-scale
+18:36:55.484 f=151   TK KeyDown key=Tab char=0 mods=Shift target=cycle-scale
+18:36:55.485 f=151   TK NavigationMove dir=Previous target=cycle-scale
+18:36:55.485 f=151 LOG Log: [UI Toolkit T0a] Frame 151: Toolkit focus entered return-focus.
+18:36:55.487 f=151   TK KeyDown key=None char=9 mods=Shift target=cycle-scale
+18:36:55.487 f=151 LOG Log: [UI Toolkit T0a] Frame 151: Toolkit focus return-focus, EventSystem selection T0a temporary panel settings.
+18:36:55.503 f=158 STATE isolated Shift+Tab #3: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[LeftShift@149,Tab+Shift@151]
+18:36:55.506 f=159   TK KeyDown key=LeftShift char=0 mods=Shift target=return-focus
+18:36:55.508 f=159   TK KeyDown key=LeftShift char=0 mods=Shift target=return-focus
+18:36:55.512 f=161   TK KeyDown key=Tab char=0 mods=Shift target=return-focus
+18:36:55.514 f=161   TK NavigationMove dir=Previous target=return-focus
+18:36:55.514 f=161 LOG Log: [UI Toolkit T0a] Frame 161: Toolkit focus entered submit-probe.
+18:36:55.515 f=161   TK KeyDown key=None char=9 mods=Shift target=return-focus
+18:36:55.516 f=161 LOG Log: [UI Toolkit T0a] Frame 161: Toolkit focus submit-probe, EventSystem selection T0a temporary panel settings.
+18:36:55.528 f=168 STATE isolated Shift+Tab #4: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=submit-probe probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[LeftShift@159,Tab+Shift@161]
+18:36:55.531 f=169   TK KeyDown key=LeftShift char=0 mods=Shift target=submit-probe
+18:36:55.531 f=169   TK KeyDown key=LeftShift char=0 mods=Shift target=submit-probe
+18:36:55.536 f=171   TK KeyDown key=Tab char=0 mods=Shift target=submit-probe
+18:36:55.537 f=171   TK NavigationMove dir=Previous target=submit-probe
+18:36:55.539 f=171 LOG Log: [UI Toolkit T0a] Frame 171: Toolkit focus entered long-copy.
+18:36:55.539 f=171   TK KeyDown key=None char=9 mods=Shift target=submit-probe
+18:36:55.540 f=171 LOG Log: [UI Toolkit T0a] Frame 171: Toolkit focus long-copy, EventSystem selection T0a temporary panel settings.
+18:36:55.555 f=178 STATE isolated Shift+Tab #5: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=long-copy probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[LeftShift@169,Tab+Shift@171]
+18:36:55.557 f=179   TK KeyDown key=LeftShift char=0 mods=Shift target=long-copy
+18:36:55.558 f=179   TK KeyDown key=LeftShift char=0 mods=Shift target=long-copy
+18:36:55.563 f=181   TK KeyDown key=Tab char=0 mods=Shift target=long-copy
+18:36:55.563 f=181   TK NavigationMove dir=Previous target=long-copy
+18:36:55.564 f=181 LOG Log: [UI Toolkit T0a] Frame 181: Toolkit focus entered cycle-scale.
+18:36:55.566 f=181   TK KeyDown key=None char=9 mods=Shift target=long-copy
+18:36:55.567 f=181 LOG Log: [UI Toolkit T0a] Frame 181: Toolkit focus cycle-scale, EventSystem selection T0a temporary panel settings.
+18:36:55.581 f=188 STATE isolated Shift+Tab #6: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=cycle-scale probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[LeftShift@179,Tab+Shift@181]
+18:36:55.584 f=189   TK KeyDown key=Tab char=0 mods=None target=cycle-scale
+18:36:55.586 f=189   TK NavigationMove dir=Next target=cycle-scale
+18:36:55.586 f=189 LOG Log: [UI Toolkit T0a] Frame 189: Toolkit focus entered long-copy.
+18:36:55.588 f=189   TK KeyDown key=None char=9 mods=None target=cycle-scale
+18:36:55.589 f=189 LOG Log: [UI Toolkit T0a] Frame 189: Toolkit focus long-copy, EventSystem selection T0a temporary panel settings.
+18:36:55.602 f=196 STATE isolated seek submit-probe: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=long-copy probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[Tab@189]
+18:36:55.605 f=197   TK KeyDown key=Tab char=0 mods=None target=long-copy
+18:36:55.606 f=197   TK NavigationMove dir=Next target=long-copy
+18:36:55.607 f=197 LOG Log: [UI Toolkit T0a] Frame 197: Toolkit focus entered submit-probe.
+18:36:55.609 f=197   TK KeyDown key=None char=9 mods=None target=long-copy
+18:36:55.609 f=197 LOG Log: [UI Toolkit T0a] Frame 197: Toolkit focus submit-probe, EventSystem selection T0a temporary panel settings.
+18:36:55.624 f=204 STATE isolated seek submit-probe: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=submit-probe probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[Tab@197]
+18:36:55.651 f=204 SHOT isolated-1366x768-02-submit-focused.bmp
+18:36:55.652 f=205   TK KeyDown key=Return char=0 mods=None target=submit-probe
+18:36:55.654 f=205   TK KeyDown key=None char=10 mods=None target=submit-probe
+18:36:55.657 f=205   TK NavigationSubmit target=submit-probe
+18:36:55.659 f=205 LOG Log: [UI Toolkit T0a] Probe activations: 1
+18:36:55.685 f=218 STATE isolated Enter once on submit-probe: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=submit-probe probeActivations=1 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[Return@205]
+18:36:55.687 f=219   TK KeyDown key=Tab char=0 mods=None target=submit-probe
+18:36:55.689 f=219   TK NavigationMove dir=Next target=submit-probe
+18:36:55.691 f=219 LOG Log: [UI Toolkit T0a] Frame 219: Toolkit focus entered return-focus.
+18:36:55.692 f=219   TK KeyDown key=None char=9 mods=None target=submit-probe
+18:36:55.692 f=219 LOG Log: [UI Toolkit T0a] Frame 219: Toolkit focus return-focus, EventSystem selection T0a temporary panel settings.
+18:36:55.705 f=226 STATE isolated seek return-focus: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=1 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[Tab@219]
+18:36:55.708 f=227   TK KeyDown key=Return char=0 mods=None target=return-focus
+18:36:55.710 f=227   TK KeyDown key=None char=10 mods=None target=return-focus
+18:36:55.711 f=227   TK NavigationSubmit target=return-focus
+18:36:55.713 f=227 LOG Log: [UI Toolkit T0a] Frame 227: returned to UGUI (return button). EventSystem selection Control.
+18:36:55.715 f=227 LOG Log: [UI Toolkit T0a] Frame 227: Toolkit focus (none), EventSystem selection Control.
+18:36:55.740 f=240 STATE isolated Enter on return-focus: screens=Main Menu|S0 EventSystem ugui='New career' toolkit=(none) probeActivations=1 uguiClicks=0 s0Enabled=True shellEnabled=True keysSeen=[Return@227]
+18:36:55.741 f=240 selection before F8 was 'New career'
+18:36:55.743 f=241 LOG Log: [UI Toolkit T0a] Frame 241: Toolkit focus (none), EventSystem selection Control.
+18:36:55.758 f=248 STATE isolated S0 Tab after return: screens=Main Menu|S0 EventSystem ugui='Load career' toolkit=(none) probeActivations=1 uguiClicks=0 s0Enabled=True shellEnabled=True keysSeen=[Tab@241]
+18:36:55.769 f=251 LOG Log: [UI Toolkit T0a] Frame 251: Toolkit focus (none), EventSystem selection Control.
+18:36:55.784 f=258 STATE isolated S0 Shift+Tab after return: screens=Main Menu|S0 EventSystem ugui='New career' toolkit=(none) probeActivations=1 uguiClicks=0 s0Enabled=True shellEnabled=True keysSeen=[LeftShift@249,Tab+Shift@251]
+18:36:55.786 f=259 LOG Log: [UI Toolkit T0a] Frame 259: requested UGUI → Toolkit focus.
+18:36:55.787 f=259 LOG Log: [UI Toolkit T0a] Frame 259: Toolkit focus entered cycle-scale.
+18:36:55.789 f=259 LOG Log: [UI Toolkit T0a] Frame 259: Toolkit focus cycle-scale, EventSystem selection T0a temporary panel settings.
+18:36:55.791 f=260 LOG Log: [UI Toolkit T0a] Frame 260: Toolkit focus confirmed on cycle-scale.
+18:36:55.806 f=268 STATE isolated F8 enter again: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=cycle-scale probeActivations=1 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[F8@259]
+18:36:55.808 f=269   TK KeyDown key=Tab char=0 mods=None target=cycle-scale
+18:36:55.809 f=269   TK NavigationMove dir=Next target=cycle-scale
+18:36:55.810 f=269 LOG Log: [UI Toolkit T0a] Frame 269: Toolkit focus entered long-copy.
+18:36:55.811 f=269   TK KeyDown key=None char=9 mods=None target=cycle-scale
+18:36:55.812 f=269 LOG Log: [UI Toolkit T0a] Frame 269: Toolkit focus long-copy, EventSystem selection T0a temporary panel settings.
+18:36:55.827 f=276 STATE isolated Tab in rail (round trip): screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=long-copy probeActivations=1 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[Tab@269]
+18:36:55.829 f=277   TK KeyDown key=F8 char=0 mods=FunctionKey target=long-copy
+18:36:55.830 f=277 LOG Log: [UI Toolkit T0a] Frame 277: returned to UGUI (F8). EventSystem selection Control.
+18:36:55.831 f=277 LOG Log: [UI Toolkit T0a] Frame 277: Toolkit focus (none), EventSystem selection Control.
+18:36:55.849 f=286 STATE isolated F8 return: screens=Main Menu|S0 EventSystem ugui='New career' toolkit=(none) probeActivations=1 uguiClicks=0 s0Enabled=True shellEnabled=True keysSeen=[F8@277]
+18:36:55.854 f=287 LOG Log: [UI Toolkit T0a] Frame 287: Toolkit focus (none), EventSystem selection Control.
+18:36:55.869 f=294 STATE isolated S0 Tab after F8 return: screens=Main Menu|S0 EventSystem ugui='Load career' toolkit=(none) probeActivations=1 uguiClicks=0 s0Enabled=True shellEnabled=True keysSeen=[Tab@287]
+18:36:55.871 f=295 LOG Log: [UI Toolkit T0a] Frame 295: requested UGUI → Toolkit focus.
+18:36:55.873 f=295 LOG Log: [UI Toolkit T0a] Frame 295: Toolkit focus entered cycle-scale.
+18:36:55.874 f=295 LOG Log: [UI Toolkit T0a] Frame 295: Toolkit focus cycle-scale, EventSystem selection T0a temporary panel settings.
+18:36:55.876 f=296 LOG Log: [UI Toolkit T0a] Frame 296: Toolkit focus confirmed on cycle-scale.
+18:36:55.891 f=304 STATE isolated F8 enter for pointer check: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=cycle-scale probeActivations=1 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[F8@295]
+18:36:55.908 f=308 LOG Log: [UI Toolkit T0a] Frame 308: returned to UGUI (Toolkit lost focus). EventSystem selection Control.
+18:36:55.910 f=308 LOG Log: [UI Toolkit T0a] Frame 308: Toolkit focus (none), EventSystem selection Control.
+18:36:55.923 f=314 STATE isolated click blank area outside rail (bottom-left corner) click client=(8,760) unityMouseAtPress=(8.00, 7.00, 0.00): screens=Main Menu|S0 EventSystem ugui='Load career' toolkit=(none) probeActivations=1 uguiClicks=0 s0Enabled=True shellEnabled=True keysSeen=[Mouse0@308 pos=(8.00, 7.00, 0.00)]
+18:36:55.925 f=315 LOG Log: [UI Toolkit T0a] Frame 315: Toolkit focus (none), EventSystem selection Control.
+18:36:55.941 f=322 STATE isolated Tab after blank click: screens=Main Menu|S0 EventSystem ugui='Play a demo match' toolkit=(none) probeActivations=1 uguiClicks=0 s0Enabled=True shellEnabled=True keysSeen=[Tab@315]
+18:36:55.944 f=323 LOG Log: [UI Toolkit T0a] Frame 323: requested UGUI → Toolkit focus.
+18:36:55.944 f=323 LOG Log: [UI Toolkit T0a] Frame 323: Toolkit focus entered cycle-scale.
+18:36:55.946 f=323 LOG Log: [UI Toolkit T0a] Frame 323: Toolkit focus cycle-scale, EventSystem selection T0a temporary panel settings.
+18:36:55.949 f=324 LOG Log: [UI Toolkit T0a] Frame 324: Toolkit focus confirmed on cycle-scale.
+18:36:55.963 f=332 STATE isolated F8 enter before UGUI click: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=cycle-scale probeActivations=1 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[F8@323]
+18:36:55.975 f=336 LOG Log: [UI Toolkit T0a] Frame 336: returned to UGUI (Toolkit lost focus). EventSystem selection Control.
+18:36:55.976 f=336 LOG Log: [UI Toolkit T0a] Frame 336: Toolkit focus (none), EventSystem selection Control.
+18:36:55.993 f=338 UGUI onClick 'Play a demo match' (total 1)
+18:36:55.995 f=338 LOG Log: [UI Toolkit T0a] Frame 338: Toolkit focus (none), EventSystem selection Text.
+18:36:56.006 f=342 STATE isolated click UGUI 'Play a demo match' while rail owns focus click client=(683,304) unityMouseAtPress=(683.00, 463.00, 0.00): screens=Tactics Setup|S0 EventSystem ugui='Tactics Setup' toolkit=(none) probeActivations=1 uguiClicks=1 s0Enabled=True shellEnabled=True keysSeen=[Mouse0@336 pos=(683.00, 463.00, 0.00)]
+18:36:56.053 f=352 SHOT isolated-1366x768-03-after-outside-click.bmp
+18:36:56.056 f=352 left Main Menu; back Back
+18:36:56.063 f=352 UGUI onClick 'Back' (total 2)
+18:36:56.064 f=353 LOG Log: [UI Toolkit T0a] Frame 353: Toolkit focus (none), EventSystem selection Text.
+18:36:56.087 f=363 LOG Log: [UI Toolkit T0a] Frame 363: Toolkit focus (none), EventSystem selection Control.
+18:36:56.100 f=370 STATE isolated Tab before final F8: screens=Main Menu|S0 EventSystem ugui='New career' toolkit=(none) probeActivations=1 uguiClicks=2 s0Enabled=True shellEnabled=True keysSeen=[Tab@363]
+18:36:56.104 f=371 LOG Log: [UI Toolkit T0a] Frame 371: requested UGUI → Toolkit focus.
+18:36:56.105 f=371 LOG Log: [UI Toolkit T0a] Frame 371: Toolkit focus entered cycle-scale.
+18:36:56.106 f=371 LOG Log: [UI Toolkit T0a] Frame 371: Toolkit focus cycle-scale, EventSystem selection T0a temporary panel settings.
+18:36:56.108 f=372 LOG Log: [UI Toolkit T0a] Frame 372: Toolkit focus confirmed on cycle-scale.
+18:36:56.124 f=380 STATE isolated F8 before detach: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=cycle-scale probeActivations=1 uguiClicks=2 s0Enabled=False shellEnabled=False keysSeen=[F8@371]
+18:36:56.125 f=380 LOG Log: [UI Toolkit T0a] Frame 380: returned to UGUI (probe detached: detach while focused). EventSystem selection Control.
+18:36:56.156 f=385 STATE after detach: screens=Main Menu|S0 EventSystem ugui='New career' toolkit=(no rail) probeActivations=- uguiClicks=2 s0Enabled=True shellEnabled=True keysSeen=[-]
+18:36:56.172 f=393 STATE after detach Tab: screens=Main Menu|S0 EventSystem ugui='Load career' toolkit=(no rail) probeActivations=- uguiClicks=2 s0Enabled=True shellEnabled=True keysSeen=[Tab@386]
+18:36:56.192 f=403 STATE after detach Shift+Tab: screens=Main Menu|S0 EventSystem ugui='New career' toolkit=(no rail) probeActivations=- uguiClicks=2 s0Enabled=True shellEnabled=True keysSeen=[LeftShift@394,Tab+Shift@396]
+18:36:56.216 f=403 SHOT isolated-1366x768-04-after-detach.bmp
+18:36:56.217 f=403 DONE

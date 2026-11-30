@@ -1,0 +1,68 @@
+18:36:44.520 f=0 boot scenario=stock screen=1366x768 unity=6000.4.9f1
+18:36:45.195 f=31 hwnd=4653922
+18:36:45.198 f=32 shell=True screens=True module=StandaloneInputModule eventSystems=1
+18:36:45.778 f=52 LOG Log: [UI Toolkit T0a] Runtime SDF asset from Unity's built-in LegacyRuntime: all probe glyphs available; atlas 1024x1024, characters 33, populationMode DynamicOS
+18:36:45.796 f=52 attached rail isolate=False railRect=(x:0.00, y:0.00, width:0.00, height:0.00) panelScale=1
+18:36:46.302 f=53 LOG Log: [UI Toolkit T0a] Frame 53: Toolkit focus (none), EventSystem selection Text.
+18:36:46.324 f=62 STATE stock attached: screens=Main Menu|S0 EventSystem ugui='From the touchline' toolkit=(none) probeActivations=0 uguiClicks=0 s0Enabled=True shellEnabled=True keysSeen=[-]
+18:36:46.365 f=62 SHOT stock-1366x768-00-menu-rail.bmp
+18:36:46.370 f=63 LOG Log: [UI Toolkit T0a] Frame 63: Toolkit focus (none), EventSystem selection Control.
+18:36:46.385 f=70 STATE stock Tab to first S0 stop: screens=Main Menu|S0 EventSystem ugui='New career' toolkit=(none) probeActivations=0 uguiClicks=0 s0Enabled=True shellEnabled=True keysSeen=[Tab@63]
+18:36:46.389 f=71 LOG Log: [UI Toolkit T0a] Frame 71: requested UGUI → Toolkit focus.
+18:36:46.400 f=71 LOG Log: [UI Toolkit T0a] Frame 71: Toolkit focus entered cycle-scale.
+18:36:46.404 f=71 LOG Log: [UI Toolkit T0a] Frame 71: Toolkit focus cycle-scale, EventSystem selection T0a temporary panel settings.
+18:36:46.415 f=72 LOG Warning: [UI Toolkit T0a] Frame 72: handoff requested on frame 71 did not settle inside Toolkit (FocusIn was observed, then focus was lost).
+18:36:46.417 f=72 LOG Log: [UI Toolkit T0a] Frame 72: returned to UGUI (focus entry did not settle). EventSystem selection Text.
+18:36:46.419 f=72 LOG Log: [UI Toolkit T0a] Frame 72: Toolkit focus (none), EventSystem selection Text.
+18:36:46.436 f=80 STATE stock F8 request rail focus: screens=Main Menu|S0 EventSystem ugui='From the touchline' toolkit=(none) probeActivations=0 uguiClicks=0 s0Enabled=True shellEnabled=True keysSeen=[F8@71]
+18:36:46.465 f=80 SHOT stock-1366x768-01-after-f8.bmp
+18:36:46.468 f=81 LOG Log: [UI Toolkit T0a] Frame 81: Toolkit focus (none), EventSystem selection Control.
+18:36:46.485 f=88 STATE stock Tab #1 after F8: screens=Main Menu|S0 EventSystem ugui='New career' toolkit=(none) probeActivations=0 uguiClicks=0 s0Enabled=True shellEnabled=True keysSeen=[Tab@81]
+18:36:46.488 f=89 LOG Log: [UI Toolkit T0a] Frame 89: Toolkit focus (none), EventSystem selection Control.
+18:36:46.502 f=96 STATE stock Tab #2 after F8: screens=Main Menu|S0 EventSystem ugui='Load career' toolkit=(none) probeActivations=0 uguiClicks=0 s0Enabled=True shellEnabled=True keysSeen=[Tab@89]
+18:36:46.512 f=99 LOG Log: [UI Toolkit T0a] Frame 99: Toolkit focus (none), EventSystem selection Control.
+18:36:46.527 f=106 STATE stock Shift+Tab #1 after F8: screens=Main Menu|S0 EventSystem ugui='New career' toolkit=(none) probeActivations=0 uguiClicks=0 s0Enabled=True shellEnabled=True keysSeen=[LeftShift@97,Tab+Shift@99]
+18:36:46.528 f=107 LOG Log: [UI Toolkit T0a] Frame 107: requested UGUI → Toolkit focus.
+18:36:46.529 f=107 LOG Log: [UI Toolkit T0a] Frame 107: Toolkit focus entered cycle-scale.
+18:36:46.530 f=107 LOG Log: [UI Toolkit T0a] Frame 107: Toolkit focus cycle-scale, EventSystem selection T0a temporary panel settings.
+18:36:46.535 f=108 LOG Warning: [UI Toolkit T0a] Frame 108: handoff requested on frame 107 did not settle inside Toolkit (FocusIn was observed, then focus was lost).
+18:36:46.537 f=108 LOG Log: [UI Toolkit T0a] Frame 108: returned to UGUI (focus entry did not settle). EventSystem selection Text.
+18:36:46.538 f=108 LOG Log: [UI Toolkit T0a] Frame 108: Toolkit focus (none), EventSystem selection Text.
+18:36:46.553 f=116 STATE stock F8 second request: screens=Main Menu|S0 EventSystem ugui='From the touchline' toolkit=(none) probeActivations=0 uguiClicks=0 s0Enabled=True shellEnabled=True keysSeen=[F8@107]
+18:36:46.579 f=130 STATE stock Enter while rail requested: screens=Main Menu|S0 EventSystem ugui='From the touchline' toolkit=(none) probeActivations=0 uguiClicks=0 s0Enabled=True shellEnabled=True keysSeen=[Return@117]
+18:36:46.638 f=134   TK PointerDown pos=(1136.00, 351.00, 0.00) target=submit-probe
+18:36:46.646 f=134 LOG Log: [UI Toolkit T0a] Frame 134: Toolkit focus entered submit-probe.
+18:36:46.648 f=134 LOG Log: [UI Toolkit T0a] Frame 134: Toolkit focus submit-probe, EventSystem selection T0a temporary panel settings.
+18:36:46.650 f=135 LOG Log: [UI Toolkit T0a] Frame 135: Toolkit focus (none), EventSystem selection Text.
+18:36:46.657 f=136 LOG Log: [UI Toolkit T0a] Probe activations: 1
+18:36:46.671 f=140 STATE stock click rail 'Test keyboard activation' click client=(1136,350) unityMouseAtPress=(1136.00, 417.00, 0.00): screens=Main Menu|S0 EventSystem ugui='From the touchline' toolkit=(none) probeActivations=1 uguiClicks=0 s0Enabled=True shellEnabled=True keysSeen=[Mouse0@134 pos=(1136.00, 417.00, 0.00)]
+18:36:46.680 f=141 LOG Log: [UI Toolkit T0a] Frame 141: Toolkit focus (none), EventSystem selection Control.
+18:36:46.694 f=148 STATE stock Tab after rail click: screens=Main Menu|S0 EventSystem ugui='New career' toolkit=(none) probeActivations=1 uguiClicks=0 s0Enabled=True shellEnabled=True keysSeen=[Tab@141]
+18:36:46.707 f=149 UGUI onClick 'New career' (total 1)
+18:36:46.708 f=149 LOG Log: [UI Toolkit T0a] Frame 149: Toolkit focus (none), EventSystem selection Text.
+18:36:46.763 f=162 STATE stock Enter after rail click: screens=New Career|S0 EventSystem ugui='New career' toolkit=(none) probeActivations=1 uguiClicks=1 s0Enabled=True shellEnabled=True keysSeen=[Return@149]
+18:36:46.790 f=162 SHOT stock-1366x768-02-after-rail-click.bmp
+18:36:46.794 f=162 left Main Menu; back button Back
+18:36:46.801 f=162 UGUI onClick 'Back' (total 2)
+18:36:46.802 f=163 LOG Log: [UI Toolkit T0a] Frame 163: Toolkit focus (none), EventSystem selection Text.
+18:36:46.822 f=172 demo button centre (683.00, 463.50) coveredByRail=False
+18:36:46.831 f=176 LOG Log: [UI Toolkit T0a] Frame 176: Toolkit focus (none), EventSystem selection (none).
+18:36:46.844 f=178 UGUI onClick 'Play a demo match' (total 3)
+18:36:46.844 f=178 LOG Log: [UI Toolkit T0a] Frame 178: Toolkit focus (none), EventSystem selection Text.
+18:36:46.855 f=182 STATE stock click uncovered UGUI 'Play a demo match' click client=(683,304) unityMouseAtPress=(683.00, 463.00, 0.00): screens=Tactics Setup|S0 EventSystem ugui='Tactics Setup' toolkit=(none) probeActivations=1 uguiClicks=3 s0Enabled=True shellEnabled=True keysSeen=[Mouse0@176 pos=(683.00, 463.00, 0.00)]
+18:36:46.898 f=192 SHOT stock-1366x768-03-after-ugui-click.bmp
+18:36:46.900 f=192 start button True
+18:36:47.024 f=192 UGUI onClick 'Start match' (total 4)
+18:36:47.027 f=193 LOG Log: [UI Toolkit T0a] Frame 193: Toolkit focus (none), EventSystem selection Text.
+18:36:47.456 f=312 STATE match view with rail: screens=Match View|S0 EventSystem ugui='Match View' toolkit=(none) probeActivations=1 uguiClicks=4 s0Enabled=True shellEnabled=True keysSeen=[-]
+18:36:47.486 f=312 SHOT stock-1366x768-04-match-view-rail.bmp
+18:36:47.494 f=312 match view uncovered UGUI buttons: Faster @(236.00, 556.50) ; Pause @(148.00, 556.50)
+18:36:47.509 f=316 LOG Log: [UI Toolkit T0a] Frame 316: Toolkit focus (none), EventSystem selection (none).
+18:36:47.516 f=318 UGUI onClick 'Pause' (total 5)
+18:36:47.535 f=322 STATE stock click uncovered Match View 'Pause' click client=(148,212) unityMouseAtPress=(148.00, 555.00, 0.00): screens=Match View|S0 EventSystem ugui=(none) toolkit=(none) probeActivations=1 uguiClicks=5 s0Enabled=True shellEnabled=True keysSeen=[Mouse0@316 pos=(148.00, 555.00, 0.00)]
+18:36:47.540 f=322 uncovered non-button selectables: A11 @(577.95, 119.50) ; A10 @(577.95, 146.50) ; A9 @(577.95, 173.50) ; A8 @(577.95, 200.50) ; A7 @(577.95, 227.50) ; A6 @(577.95, 254.50) ; A5 @(577.95, 281.50) ; A4 @(577.95, 308.50)
+18:36:47.579 f=332 STATE stock click pitch control 'A11' click client=(578,648) unityMouseAtPress=(578.00, 119.00, 0.00): screens=Match View|S0 EventSystem ugui=(none) toolkit=(none) probeActivations=1 uguiClicks=5 s0Enabled=True shellEnabled=True keysSeen=[Mouse0@326 pos=(578.00, 119.00, 0.00)]
+18:36:47.583 f=333 LOG Log: [UI Toolkit T0a] Frame 333: Toolkit focus (none), EventSystem selection Control.
+18:36:47.606 f=340 STATE stock Match View Tab: screens=Match View|S0 EventSystem ugui='Resume' toolkit=(none) probeActivations=1 uguiClicks=5 s0Enabled=True shellEnabled=True keysSeen=[Tab@333]
+18:36:47.633 f=340 SHOT stock-1366x768-05-match-view-after-input.bmp
+18:36:47.633 f=340 DONE
