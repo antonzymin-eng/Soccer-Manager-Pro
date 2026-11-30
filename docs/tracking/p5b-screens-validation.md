@@ -123,7 +123,7 @@ remain CLR 8.0.28 / NUnitLite 3.14 evidence, not a Unity counter/skin/performanc
 The narrow-label statement needs qualification: the binding limits the text rectangle,
 retains the entire string, uses `HorizontalWrapMode.Wrap`, and reads `preferredHeight`
 **after** setting its width. There is no substring/ellipsis or font-size reduction. Unity's
-[UGUI Text implementation](https://github.com/Unity-Technologies/uGUI/blob/main/com.unity.ugui/Runtime/UGUI/UI/Core/Text.cs)
+[UGUI Text implementation](https://raw.githubusercontent.com/Unity-Technologies/uGUI/main/com.unity.ugui/Runtime/UGUI/UI/Core/Text.cs)
 measures preferred height against that current width. This supports the wrapping intent;
 it does not prove the selected font fits an arbitrarily narrow rectangle. The pinned-host
 font test below must verify complete glyphs and adequate height with a deliberately narrow
