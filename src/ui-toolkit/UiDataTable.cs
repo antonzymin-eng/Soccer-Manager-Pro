@@ -1,4 +1,4 @@
-// File:     Assets/UiToolkit/UiDataTable.cs
+// File:     src/ui-toolkit/UiDataTable.cs
 // Created:  2026-11-30
 // Modified: 2026-11-30
 // Author:   —
@@ -73,6 +73,7 @@ namespace TacticalDirector.UiToolkit
 }
 
 #region VersionHistory
-// | Version | Date       | Author | Notes                                    |
-// | 1.0     | 2026-11-30 | —      | Wrap and stack read-only table rows. |
+// | Version | Date       | Author | Notes                                              |
+// | 1.0     | 2026-11-30 | —      | Wrap and stack read-only table rows.               |
+// | 1.1     | 2026-11-30 | —      | Move to the Unity source tree.                     |
 #endregion

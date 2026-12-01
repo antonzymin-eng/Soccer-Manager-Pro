@@ -8,7 +8,6 @@
     color: var(--ui-text);
     font-size: var(--ui-body-size);
     white-space: normal;
-    -unity-font-definition: var(--ui-font);
     -unity-font-style: var(--ui-regular);
     -unity-text-align: middle-left;
 }
@@ -29,17 +28,16 @@
     font-size: var(--ui-display-size);
 }
 
-.ui-theme .ui-button,
 .ui-theme .ui-reading-stop {
-    border-width: var(--ui-focus-width);
-    border-color: var(--ui-transparent);
+    padding: var(--ui-space-lg);
 }
 
 .ui-theme .ui-button {
+    border-width: var(--ui-border-width);
     min-height: var(--ui-control-height);
     margin-right: var(--ui-space-sm);
     margin-bottom: var(--ui-space-sm);
-    padding: var(--ui-space-sm) var(--ui-space-md);
+    padding: var(--ui-space-md);
     border-color: var(--ui-line);
     border-radius: var(--ui-radius);
     background-color: var(--ui-raised);
@@ -84,8 +82,14 @@
     -unity-font-style: var(--ui-italic);
 }
 
-.ui-theme .ui-button.ui-keyboard-focus,
-.ui-theme .ui-reading-stop.ui-keyboard-focus {
+.ui-theme .ui-focus-ring {
+    position: absolute;
+    top: var(--ui-focus-inset);
+    right: var(--ui-focus-inset);
+    bottom: var(--ui-focus-inset);
+    left: var(--ui-focus-inset);
+    border-width: var(--ui-focus-width);
+    border-radius: var(--ui-radius);
     border-color: var(--ui-focus);
 }
 

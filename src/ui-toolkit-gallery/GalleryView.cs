@@ -1,4 +1,4 @@
-// File:     Assets/UiToolkit/Gallery/GalleryView.cs
+// File:     src/ui-toolkit-gallery/GalleryView.cs
 // Created:  2026-11-30
 // Modified:  2026-11-30
 // Author:   —
@@ -130,6 +130,7 @@ namespace TacticalDirector.UiToolkit
 }
 
 #region VersionHistory
-// | Version | Date       | Author | Notes                                   |
-// | 1.0     | 2026-11-30 | —      | Initial T1 component gallery fixtures. |
+// | Version | Date       | Author | Notes                                              |
+// | 1.0     | 2026-11-30 | —      | Initial T1 component gallery fixtures.             |
+// | 1.1     | 2026-11-30 | —      | Move to the Unity source tree.                     |
 #endregion

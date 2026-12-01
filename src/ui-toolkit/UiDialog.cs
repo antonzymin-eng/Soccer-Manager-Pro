@@ -1,4 +1,4 @@
-// File:     Assets/UiToolkit/UiDialog.cs
+// File:     src/ui-toolkit/UiDialog.cs
 // Created:  2026-11-30
 // Modified:  2026-11-30
 // Author:   —
@@ -50,8 +50,7 @@ namespace TacticalDirector.UiToolkit
             Content = scroll.contentContainer;
             dialog.Add(UiComponents.Action(closeText, Close, isPrimary: true));
 
-            _overlay.RegisterCallback<KeyDownEvent>(OnKeyDown, TrickleDown.TrickleDown);
-            _overlay.RegisterCallback<NavigationCancelEvent>(OnCancel);
+            _overlay.RegisterCallback<KeyDownEvent>(OnKeyDown);
             _overlay.RegisterCallback<NavigationMoveEvent>(OnNavigationMove);
             _overlay.RegisterCallback<PointerDownEvent>(OnBackdropPointerDown, TrickleDown.TrickleDown);
             host.Add(_overlay);
@@ -106,12 +105,6 @@ namespace TacticalDirector.UiToolkit
             else if (evt.keyCode != KeyCode.Tab)
                 return;
 
-            StopFocusEvent(evt);
-        }
-
-        private void OnCancel(NavigationCancelEvent evt)
-        {
-            Close();
             StopFocusEvent(evt);
         }
 
@@ -180,6 +173,7 @@ namespace TacticalDirector.UiToolkit
 }
 
 #region VersionHistory
-// | Version | Date       | Author | Notes                                 |
-// | 1.0     | 2026-11-30 | —      | Initial modal focus and scroll surface. |
+// | Version | Date       | Author | Notes                                              |
+// | 1.0     | 2026-11-30 | —      | Initial modal focus and scroll surface.            |
+// | 1.1     | 2026-11-30 | —      | Let child controls handle Escape first.              |
 #endregion

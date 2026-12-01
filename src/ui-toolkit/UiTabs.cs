@@ -1,4 +1,4 @@
-// File:     Assets/UiToolkit/UiTabs.cs
+// File:     src/ui-toolkit/UiTabs.cs
 // Created:  2026-11-30
 // Modified: 2026-11-30
 // Author:   —
@@ -18,6 +18,7 @@ namespace TacticalDirector.UiToolkit
     {
         private readonly Button[] _tabs;
         private int _focusedIndex;
+        private int _selectedIndex;
 
         /// <summary>Creates the group. Click or keyboard activation reports the requested index.</summary>
         public UiTabs(IReadOnlyList<string> labels, Action<int> onSelected)
@@ -34,6 +35,7 @@ namespace TacticalDirector.UiToolkit
                 Add(tab);
             }
 
+            RegisterCallback<FocusOutEvent>(OnFocusOut);
             RegisterCallback<KeyDownEvent>(OnKeyDown);
             RegisterCallback<NavigationMoveEvent>(OnNavigationMove);
         }
@@ -41,12 +43,20 @@ namespace TacticalDirector.UiToolkit
         /// <summary>Displays the selected tab from the caller's current view state.</summary>
         public void SetSelected(int index)
         {
+            _selectedIndex = index;
             for (int i = 0; i < _tabs.Length; i++)
                 _tabs[i].EnableInClassList("ui-tab-selected", i == index);
 
             if (index >= 0 && index < _tabs.Length &&
                 (focusController?.focusedElement is not VisualElement current || !Contains(current)))
                 SetKeyboardStop(index);
+        }
+
+        private void OnFocusOut(FocusOutEvent evt)
+        {
+            if (_selectedIndex >= 0 && _selectedIndex < _tabs.Length &&
+                (evt.relatedTarget is not VisualElement next || !Contains(next)))
+                SetKeyboardStop(_selectedIndex);
         }
 
         private void OnKeyDown(KeyDownEvent evt)
@@ -104,6 +114,7 @@ namespace TacticalDirector.UiToolkit
 }
 
 #region VersionHistory
-// | Version | Date       | Author | Notes                               |
-// | 1.0     | 2026-11-30 | —      | Initial T1 tab group navigation. |
+// | Version | Date       | Author | Notes                                              |
+// | 1.0     | 2026-11-30 | —      | Initial T1 tab group navigation.                   |
+// | 1.1     | 2026-11-30 | —      | Restore the selected keyboard stop when leaving.    |
 #endregion

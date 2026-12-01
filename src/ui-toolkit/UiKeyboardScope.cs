@@ -1,4 +1,4 @@
-// File:     Assets/UiToolkit/UiKeyboardScope.cs
+// File:     src/ui-toolkit/UiKeyboardScope.cs
 // Created:  2026-11-30
 // Modified: 2026-11-30
 // Author:   —
@@ -18,13 +18,14 @@ namespace TacticalDirector.UiToolkit
         private readonly IVisualElementScheduledItem _recovery;
         private VisualElement _panelRoot;
         private VisualElement _lastFocused;
-        private VisualElement _indicator;
+        private readonly VisualElement _focusRing = new() { pickingMode = PickingMode.Ignore };
         private bool _isKeyboard;
 
         /// <summary>Observes input and uses a reading stop as the screen's focus recovery target.</summary>
         public UiKeyboardScope(VisualElement root, VisualElement recoveryTarget)
         {
             _root = root;
+            _focusRing.AddToClassList("ui-focus-ring");
             RecoveryTarget = recoveryTarget;
             _root.RegisterCallback<AttachToPanelEvent>(OnAttach);
             _root.RegisterCallback<DetachFromPanelEvent>(OnDetach);
@@ -153,17 +154,19 @@ namespace TacticalDirector.UiToolkit
 
         private void SetIndicator(VisualElement focus)
         {
-            if (ReferenceEquals(_indicator, focus))
+            if (_focusRing.hierarchy.parent == focus)
                 return;
 
-            _indicator?.RemoveFromClassList("ui-keyboard-focus");
-            _indicator = focus;
-            _indicator?.AddToClassList("ui-keyboard-focus");
+            if (_focusRing.hierarchy.parent != null)
+                _focusRing.RemoveFromHierarchy();
+            if (focus != null)
+                focus.hierarchy.Add(_focusRing);
         }
     }
 }
 
 #region VersionHistory
-// | Version | Date       | Author | Notes                                             |
-// | 1.0     | 2026-11-30 | —      | Initial keyboard scope and focus recovery. |
+// | Version | Date       | Author | Notes                                              |
+// | 1.0     | 2026-11-30 | —      | Initial keyboard scope and focus recovery.         |
+// | 1.1     | 2026-11-30 | —      | Render an independent keyboard focus outline.       |
 #endregion

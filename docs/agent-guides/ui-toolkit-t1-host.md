@@ -6,13 +6,14 @@ host and a recorded contrast table. [T1 phase and PM-2 fallback](../tracking/ui-
 
 ## Theme and component ownership
 
-Apply `UiTheme` and `Assets/UiToolkit/Components.uss` at the root of each UI Toolkit screen.
+Apply `UiTheme` and `src/ui-toolkit/Components.uss` at the root of each UI Toolkit screen. Unity
+imports the assembly and styles through `Assets/Scripts/ui-toolkit/`. The assembly in
+`src/ui-toolkit-gallery/` compiles with `UNITY_EDITOR` and the gallery scene is outside player Build Settings.
 `Components.uss` imports `Tokens.uss`, which owns palette, type, spacing and control dimensions.
 Its provisional palette comes from [S0 Gate H v0.2](../design/s0-high-fidelity/prototype.css). The large-text
 class replaces the four type sizes with their 200% equivalents and stacks the table fields with repeated
-column labels. The runtime theme uses Unity's default font fallback for this provisional gallery. A
-future approved typeface can be assigned through the font token when its font asset and fallback chain
-are ready.
+column labels. The provisional gallery inherits Unity's default runtime font. Adopt the Q4 typeface through the
+theme once its assets and fallback chain are approved.
 
 This is the T1 application decision for [F3-003](../design/ux-shared-system.md#15-findings-and-dependencies).
 The UI Toolkit rendering layer applies the selected palette, font and scale. The client supplies the
@@ -53,15 +54,16 @@ Rendered appearance and glyph coverage at each size are part of the pinned-host 
 | Attribute fill against its track | Accent / inset | 11.28:1 | 11.28:1 |
 
 Selected tabs also use a thicker lower edge, chips name their state, the attribute bar shows a numeric
-value, and the disabled example names its state. The keyboard cue is a separate outline, also applied
-to reading regions and table rows. [Shared contrast rules](../design/ux-shared-system.md#10-contrastcolorblindcolor-independent-semantics)
+value, and the disabled example names its state. The keyboard cue adds an inset outline while leaving
+the existing component border visible. The outline contrasts against the control or reading-region
+background. This lets the selected tab show both its selection underline and its keyboard focus. [Shared contrast rules](../design/ux-shared-system.md#10-contrastcolorblindcolor-independent-semantics)
 
 ## Pinned-host procedure
 
 **Sessions used for this candidate: 0 of 2.** Use Windows 11 and Unity **6000.4.9f1** (`f7258d6eebbe`)
 with the [standard checkout setup](../../Assets/README.md). Record the commit, working tree state, Unity
 version, session number, and result for each check. The scene is
-`Assets/UiToolkit/Gallery/ComponentGallery.unity`. Open it directly and enter Play Mode.
+`Assets/Scenes/ComponentGallery.unity`. Open it directly and enter Play Mode.
 
 1. In session 1, import and compile, review the Console for new import or compile errors, and run
    `TacticalDirector.UiToolkit.Tests` in the EditMode Test Runner. In batch mode, use `-runTests
@@ -77,7 +79,9 @@ version, session number, and result for each check. The scene is
    indicator for keyboard input. Check that focus stays visible as layout changes. Reach the bottom
    action and verify arrow and Page Up/Down scrolling from a reading stop.
 4. Use the arrow keys, Home, and End on the tab group. Focus should move without committing a selection
-   until Enter. While focused on **Make this action unavailable**, press Enter and confirm that focus
+   until Enter. Leave the group without committing a selection, then use Tab or Shift+Tab to re-enter
+   on the selected tab. Verify its selection underline remains visible alongside the focus outline.
+   While focused on **Make this action unavailable**, press Enter and confirm that focus
    recovers to the heading. The EditMode suite also checks hidden and removed controls.
 5. Open **Fixture details** by keyboard. Tab and Shift+Tab should wrap inside the dialog. Check Escape,
    the close button, pointer clicks on the scrim, and focus restoration to the opener. Try a second

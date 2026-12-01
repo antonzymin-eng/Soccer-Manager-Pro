@@ -18,9 +18,7 @@
     --ui-success: #2ee572;
     --ui-error: #ff9a9e;
     --ui-scrim: rgba(6, 19, 32, 0.85);
-    --ui-transparent: rgba(0, 0, 0, 0);
 
-    --ui-font: none;
     --ui-regular: normal;
     --ui-bold: bold;
     --ui-italic: italic;
@@ -35,7 +33,9 @@
     --ui-space-lg: 16px;
     --ui-space-xl: 24px;
     --ui-radius: 5px;
+    --ui-border-width: 3px;
     --ui-focus-width: 3px;
+    --ui-focus-inset: 7px;
     --ui-selected-width: 5px;
     --ui-stat-width: 200px;
     --ui-control-height: 40px;

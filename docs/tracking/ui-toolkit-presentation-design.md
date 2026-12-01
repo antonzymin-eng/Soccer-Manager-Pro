@@ -2,11 +2,11 @@
 
 Created November 20, 2026. Purpose: record owner decision D-16 (UI Toolkit for menus and management
 screens) and lay out the questions, phases and governance changes needed before any migration code lands.
-Version 0.8.
+Version 0.9.
 Status: **DRAFT design supplement.** D-16, Q1, Q5 and Q6 are owner decisions. T0a gave a
 **Go for screens built wholly in UI Toolkit** (§4.2). The owner approved the T0b amendment text
-on November 30, 2026 (§4.3). The amendments take effect on landing. T1–T5 are proposed. This
-supplement amends no specification.
+on November 30, 2026 (§4.3), and the amendments landed in PR #571. The T1 gallery and contrast
+record are prepared for host validation (§4.4). T2–T5 are proposed.
 
 Decision register: [roadmap §5.1, D-16](path-to-playable-roadmap.md) ·
 Client plan: [interactive Unity client](interactive-unity-client-design.md) ·
@@ -74,7 +74,7 @@ makes PM-2 depend on, and what happens if the track stalls.
 ## 4. Phase plan
 
 T0a records the feasibility result, and T0b records approval of the amendment text. T1–T5 describe
-the proposed implementation phases. Runtime phases gather evidence on the pinned Unity 6000.4.9f1
+the implementation phases. Runtime phases gather evidence on the pinned Unity 6000.4.9f1
 install.
 
 | Phase | Content | Exit |
@@ -185,6 +185,18 @@ and the [replacement for master plan §3.4](../planning/master-plan-amendment-02
   documents the escaped path marker and updated checksum.
 - Each rebuilt S0-accepted screen needs the relevant Gate J rerun and explicit owner re-acceptance.
 
+### 4.4 T1 implementation status
+
+The provisional S0 Gate H v0.2 theme and all eight components are in `src/ui-toolkit/`. The standalone
+gallery uses an Editor-only assembly and its scene is outside the player build. The UI Toolkit
+binding owns theme application under [F3-003](../design/ux-shared-system.md#15-findings-and-dependencies).
+The [host procedure](../agent-guides/ui-toolkit-t1-host.md) records the token contrast pairs and the
+keyboard, reflow and glyph checks for the capture.
+
+**Host sessions used: 0 of 2.** Unity import, EditMode and gallery capture are pending. The T1 exit
+and PM-2 fallback remain governed by §4.1. T3 owns the keyboard traversal strategy for long tables
+as individual management screens are bound.
+
 ## 5. Governance and follow-up
 
 - [#38 §7.2](../specs/ui-client-framework/section-7.md#72-the-unity-rendering-binding-unity-host-gated)
@@ -195,7 +207,7 @@ and the [replacement for master plan §3.4](../planning/master-plan-amendment-02
   records the S1 Gate H renderer and the S0 re-verification rule. The
   [client plan P7](interactive-unity-client-design.md#p7--career-management-screens-roadmap-c3c4--host-free-decisions-landed-2026-10-18)
   records how the career bindings follow T2 and T3.
-- T1 records the `ux-shared-system.md` F3-003 answer about applying theme, palette and fonts.
+- T1 records theme application in [F3-003](../design/ux-shared-system.md#15-findings-and-dependencies).
   Unity provides UI Toolkit. The pitch continues to use `com.unity.ugui` 2.0.0.
 
 ## 6. Risks
@@ -218,6 +230,7 @@ and the [replacement for master plan §3.4](../planning/master-plan-amendment-02
 
 | Version | Date | Change |
 |---|---|---|
+| 0.9 | November 30, 2026 | Record the T1 implementation, theme ownership and pending host exit. |
 | 0.8 | November 30, 2026 | Record owner approval of T0b at `e9a21326` and its landing status. |
 | 0.7 | November 30, 2026 | Record technical review of the proposed amendments, the owner approval gate, the mixed Match View entry criterion and the owner's instruction for a T0b no-go. |
 | 0.6 | November 30, 2026 | §4.2 records the T0a result from host session 2 (spike `b9c17075` merged with main `ce6e0638`): Go for screens built wholly in UI Toolkit, with the T1 additions listed; shared focus with UGUI on one screen not shown and made a T4 entry criterion. Status line and §6 risk 1 updated. Receipts: `evidence/host-t0a-8ce340dc-20261130/`. |

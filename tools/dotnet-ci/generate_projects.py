@@ -57,7 +57,12 @@ UNITY_ONLY_REFS = {"UnityEngine.TestRunner", "UnityEditor.TestRunner"}
 # TacticalDirector.MatchClientCore (interactive-unity-client-design.md §5-P0). Keep this set
 # minimal: a host-free assembly must NEVER appear here (it would drop it out of CI). Nothing
 # else may reference an excluded assembly, or reference resolution below fails loud.
-SHIM_EXCLUDED_ASMDEFS = {"TacticalDirector.MatchClientUnity"}
+SHIM_EXCLUDED_ASMDEFS = {
+    "TacticalDirector.MatchClientUnity",
+    "TacticalDirector.UiToolkit",
+    "TacticalDirector.UiToolkit.Gallery",
+    "TacticalDirector.UiToolkit.Tests",
+}
 
 NUNIT_VERSION = "3.14.0"
 ADAPTER_VERSION = "4.6.0"

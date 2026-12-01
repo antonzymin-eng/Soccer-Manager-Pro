@@ -1,4 +1,4 @@
-// File:     Assets/UiToolkit/UiComponents.cs
+// File:     src/ui-toolkit/UiComponents.cs
 // Created:  2026-11-30
 // Modified: 2026-11-30
 // Author:   —
@@ -110,6 +110,7 @@ namespace TacticalDirector.UiToolkit
 }
 
 #region VersionHistory
-// | Version | Date       | Author | Notes                             |
-// | 1.0     | 2026-11-30 | —      | Initial themed component factory. |
+// | Version | Date       | Author | Notes                                              |
+// | 1.0     | 2026-11-30 | —      | Initial themed component factory.                  |
+// | 1.1     | 2026-11-30 | —      | Move to the Unity source tree.                     |
 #endregion

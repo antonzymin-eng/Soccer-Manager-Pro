@@ -112,6 +112,27 @@ class PrCoverageSettingsTests(unittest.TestCase):
         self.assertEqual(scope.assemblies, ())
         self.assertEqual(scope.excluded, ("TacticalDirector.MatchClientUnity",))
 
+    def test_ui_toolkit_rendering_and_gallery_are_only_validated_in_unity(self) -> None:
+        generated = PCS.load_asmdefs()
+        for assembly in (
+            "TacticalDirector.UiToolkit",
+            "TacticalDirector.UiToolkit.Gallery",
+            "TacticalDirector.UiToolkit.Tests",
+        ):
+            self.assertNotIn(assembly, generated)
+
+        scope = PCS.coverage_scope(
+            ROOT,
+            [
+                "src/ui-toolkit/UiComponents.cs",
+                "src/ui-toolkit-gallery/UiComponentGallery.cs",
+                "src/ui-toolkit/tests/UiComponentTests.cs",
+            ],
+            generated,
+        )
+        self.assertEqual(scope.assemblies, ())
+        self.assertEqual(scope.excluded, ("TacticalDirector.UiToolkit", "TacticalDirector.UiToolkit.Gallery"))
+
     def test_non_generated_production_reference_is_reported_excluded(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)

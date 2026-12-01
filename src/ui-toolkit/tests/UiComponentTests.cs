@@ -1,4 +1,4 @@
-// File:     Assets/UiToolkit/Tests/UiComponentTests.cs
+// File:     src/ui-toolkit/tests/UiComponentTests.cs
 // Created:  2026-11-30
 // Modified:  2026-11-30
 // Author:   —
@@ -11,6 +11,7 @@ using System.Linq;
 
 using NUnit.Framework;
 using UnityEditor;
+using UnityEditor.Compilation;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -22,13 +23,19 @@ namespace TacticalDirector.UiToolkit.Tests
     public sealed class UiComponentTests
     {
         /// <summary>[FIXED] Directory of the runtime assets.</summary>
-        private const string ASSET_ROOT = "Assets/UiToolkit/";
+        private const string ASSET_ROOT = "Assets/Scripts/ui-toolkit/";
+
+        /// <summary>[FIXED] Standalone gallery scene path.</summary>
+        private const string GALLERY_SCENE = "Assets/Scenes/ComponentGallery.unity";
+
+        /// <summary>[FIXED] Style class of the independent keyboard outline.</summary>
+        private const string FOCUS_RING = "ui-focus-ring";
 
         /// <summary>The scene resolves its script, UXML and runtime theme.</summary>
         [Test]
         public void GallerySceneResolvesItsAssets()
         {
-            var scene = EditorSceneManager.OpenPreviewScene(ASSET_ROOT + "Gallery/ComponentGallery.unity");
+            var scene = EditorSceneManager.OpenPreviewScene(GALLERY_SCENE);
             try
             {
                 var host = scene.GetRootGameObjects().Single(root => root.name == "UI Toolkit component gallery");
@@ -45,6 +52,16 @@ namespace TacticalDirector.UiToolkit.Tests
             {
                 EditorSceneManager.ClosePreviewScene(scene);
             }
+        }
+
+        /// <summary>The component library is available to players and the gallery is compiled only in the Editor.</summary>
+        [Test]
+        public void PlayerAssembliesExcludeTheGallery()
+        {
+            var playerAssemblies = CompilationPipeline.GetAssemblies(AssembliesType.PlayerWithoutTestAssemblies)
+                .Select(assembly => assembly.name);
+            Assert.That(playerAssemblies, Has.Member("TacticalDirector.UiToolkit"));
+            Assert.That(playerAssemblies, Has.No.Member("TacticalDirector.UiToolkit.Gallery"));
         }
 
         /// <summary>Arrow movement updates the roving stop without also triggering selection.</summary>
@@ -66,18 +83,27 @@ namespace TacticalDirector.UiToolkit.Tests
                 });
                 tabs.SetSelected(selected);
                 root.Add(tabs);
+                Button outside = UiComponents.Action("Continue", null);
+                root.Add(outside);
                 yield return WaitForLayout(root);
 
                 var first = (Button)tabs[0];
                 var second = (Button)tabs[1];
                 first.Focus();
                 SendKey(first, KeyCode.RightArrow);
-                // Runtime sends a separate navigation event for the same key.
-                SendMove(first, NavigationMoveEvent.Direction.Right);
+                AssertFocus(second);
+                // Exercise the spatial event on the new focus, where it could skip another tab.
+                Assert.That(SendMove(second, NavigationMoveEvent.Direction.Right), Is.True);
                 AssertFocus(second);
                 Assert.That(first.tabIndex, Is.EqualTo(-1));
                 Assert.That(second.tabIndex, Is.EqualTo(0));
                 Assert.That(submits, Is.Zero);
+
+                outside.Focus();
+                Assert.That(first.tabIndex, Is.EqualTo(0));
+                Assert.That(second.tabIndex, Is.EqualTo(-1));
+                first.Focus();
+                SendKey(first, KeyCode.RightArrow);
 
                 using var submit = NavigationSubmitEvent.GetPooled(EventModifiers.None);
                 submit.target = second;
@@ -85,6 +111,45 @@ namespace TacticalDirector.UiToolkit.Tests
                 Assert.That(submits, Is.EqualTo(1));
                 Assert.That(selected, Is.EqualTo(1));
                 Assert.That(second.ClassListContains("ui-tab-selected"), Is.True);
+            }
+            finally
+            {
+                window.Close();
+            }
+        }
+
+        /// <summary>Keyboard focus draws a separate outline without changing the selected tab border.</summary>
+        [UnityTest]
+        public IEnumerator SelectedTabKeepsItsBorderWhenKeyboardOutlineAppears()
+        {
+            var window = ScriptableObject.CreateInstance<LayoutWindow>();
+            try
+            {
+                VisualElement root = Show(window);
+                var tabs = new UiTabs(new[] { "Squad", "Fixtures" }, null);
+                tabs.SetSelected(0);
+                root.Add(tabs);
+                var selected = (Button)tabs[0];
+                using var keyboard = new UiKeyboardScope(root, selected);
+                yield return WaitForLayout(root);
+
+                Color selectedBorder = selected.resolvedStyle.borderBottomColor;
+                float selectedWidth = selected.resolvedStyle.borderBottomWidth;
+                selected.Focus();
+                Assert.That(selected.Q<VisualElement>(className: FOCUS_RING), Is.Null);
+                SendKey(selected, KeyCode.F8);
+                VisualElement ring = selected.Q<VisualElement>(className: FOCUS_RING);
+                Assert.That(ring, Is.Not.Null);
+                yield return WaitForLayout(ring);
+                Assert.That(ring.resolvedStyle.position, Is.EqualTo(Position.Absolute));
+                Assert.That(ring.resolvedStyle.borderBottomWidth, Is.GreaterThan(0f));
+                Assert.That(ring.pickingMode, Is.EqualTo(PickingMode.Ignore));
+                Assert.That(ring.worldBound.xMin,
+                    Is.GreaterThan(selected.worldBound.xMin + selected.resolvedStyle.borderLeftWidth));
+                Assert.That(ring.worldBound.yMax, Is.LessThan(selected.worldBound.yMax - selectedWidth));
+                Assert.That(selected.resolvedStyle.borderBottomColor, Is.EqualTo(selectedBorder));
+                Assert.That(selected.resolvedStyle.borderBottomWidth, Is.EqualTo(selectedWidth));
+                Assert.That(root.Query<VisualElement>(className: FOCUS_RING).ToList().Count, Is.EqualTo(1));
             }
             finally
             {
@@ -109,12 +174,12 @@ namespace TacticalDirector.UiToolkit.Tests
                 yield return WaitForLayout(root);
 
                 action.Focus();
-                Assert.That(action.ClassListContains("ui-keyboard-focus"), Is.False);
+                Assert.That(action.Q<VisualElement>(className: FOCUS_RING), Is.Null);
                 SendKey(action, KeyCode.F8);
-                Assert.That(action.ClassListContains("ui-keyboard-focus"), Is.True);
+                Assert.That(action.Q<VisualElement>(className: FOCUS_RING), Is.Not.Null);
                 action.SetEnabled(false);
                 yield return WaitForFocus(heading);
-                Assert.That(action.ClassListContains("ui-keyboard-focus"), Is.False);
+                Assert.That(action.Q<VisualElement>(className: FOCUS_RING), Is.Null);
 
                 action.SetEnabled(true);
                 action.Focus();
@@ -167,6 +232,21 @@ namespace TacticalDirector.UiToolkit.Tests
                 SendMove(heading, NavigationMoveEvent.Direction.Previous);
                 AssertFocus(close);
 
+                EventCallback<KeyDownEvent> consumeEscape = evt =>
+                {
+                    if (evt.keyCode == KeyCode.Escape)
+                        evt.StopPropagation();
+                };
+                close.RegisterCallback(consumeEscape);
+                SendKey(close, KeyCode.Escape);
+                using (var cancel = NavigationCancelEvent.GetPooled(EventModifiers.None))
+                {
+                    cancel.target = close;
+                    close.SendEvent(cancel);
+                }
+
+                Assert.That(dialog.IsOpen, Is.True);
+                close.UnregisterCallback(consumeEscape);
                 SendKey(close, KeyCode.Escape);
                 Assert.That(dialog.IsOpen, Is.False);
                 Assert.That(background.enabledInHierarchy, Is.True);
@@ -266,11 +346,12 @@ namespace TacticalDirector.UiToolkit.Tests
             target.SendEvent(evt);
         }
 
-        private static void SendMove(VisualElement target, NavigationMoveEvent.Direction direction)
+        private static bool SendMove(VisualElement target, NavigationMoveEvent.Direction direction)
         {
             using var evt = NavigationMoveEvent.GetPooled(direction);
             evt.target = target;
             target.SendEvent(evt);
+            return evt.isPropagationStopped;
         }
 
         private sealed class LayoutWindow : EditorWindow { }
@@ -278,6 +359,7 @@ namespace TacticalDirector.UiToolkit.Tests
 }
 
 #region VersionHistory
-// | Version | Date       | Author | Notes                                       |
-// | 1.0     | 2026-11-30 | —      | Initial import, focus and layout checks. |
+// | Version | Date       | Author | Notes                                              |
+// | 1.0     | 2026-11-30 | —      | Initial import, focus and layout checks.           |
+// | 1.1     | 2026-11-30 | —      | Check the moved scene, selected focus and Escape.  |
 #endregion

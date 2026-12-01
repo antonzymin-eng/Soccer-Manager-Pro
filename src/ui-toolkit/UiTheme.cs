@@ -1,4 +1,4 @@
-// File:     Assets/UiToolkit/UiTheme.cs
+// File:     src/ui-toolkit/UiTheme.cs
 // Created:  2026-11-30
 // Modified: 2026-11-30
 // Author:   —
@@ -31,6 +31,7 @@ namespace TacticalDirector.UiToolkit
 }
 
 #region VersionHistory
-// | Version | Date       | Author | Notes                   |
-// | 1.0     | 2026-11-30 | —      | Initial T1 theme scope. |
+// | Version | Date       | Author | Notes                                              |
+// | 1.0     | 2026-11-30 | —      | Initial T1 theme scope.                            |
+// | 1.1     | 2026-11-30 | —      | Move to the Unity source tree.                     |
 #endregion
