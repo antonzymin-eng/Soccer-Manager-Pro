@@ -23,6 +23,7 @@ namespace TacticalDirector.UiToolkit
         private VisualElement _opener;
         private VisualElement _previousRecovery;
         private bool _wasBackgroundEnabled;
+        private int? _escapeFrame;
 
         /// <summary>Creates a dialog alongside the background it will suspend while open.</summary>
         public UiDialog(VisualElement host, VisualElement background, UiKeyboardScope keyboard, string title,
@@ -50,7 +51,9 @@ namespace TacticalDirector.UiToolkit
             Content = scroll.contentContainer;
             dialog.Add(UiComponents.Action(closeText, Close, isPrimary: true));
 
+            _overlay.RegisterCallback<KeyDownEvent>(RememberEscape, TrickleDown.TrickleDown);
             _overlay.RegisterCallback<KeyDownEvent>(OnKeyDown);
+            _overlay.RegisterCallback<NavigationCancelEvent>(OnNavigationCancel);
             _overlay.RegisterCallback<NavigationMoveEvent>(OnNavigationMove);
             _overlay.RegisterCallback<PointerDownEvent>(OnBackdropPointerDown, TrickleDown.TrickleDown);
             host.Add(_overlay);
@@ -69,6 +72,7 @@ namespace TacticalDirector.UiToolkit
                 return;
 
             IsOpen = true;
+            _escapeFrame = null;
             _opener = opener;
             _previousRecovery = _keyboard.RecoveryTarget;
             _keyboard.RecoveryTarget = _heading;
@@ -98,12 +102,30 @@ namespace TacticalDirector.UiToolkit
             _opener = null;
         }
 
+        private void RememberEscape(KeyDownEvent evt)
+        {
+            // Unity can emit KeyDown followed by NavigationCancel for a single Escape press.
+            // Record it before a child can consume KeyDown and keep the dialog open.
+            if (evt.keyCode == KeyCode.Escape)
+                _escapeFrame = Time.frameCount;
+        }
+
         private void OnKeyDown(KeyDownEvent evt)
         {
             if (evt.keyCode == KeyCode.Escape)
                 Close();
             else if (evt.keyCode != KeyCode.Tab)
                 return;
+
+            StopFocusEvent(evt);
+        }
+
+        private void OnNavigationCancel(NavigationCancelEvent evt)
+        {
+            bool followsEscape = _escapeFrame == Time.frameCount;
+            _escapeFrame = null;
+            if (!followsEscape)
+                Close();
 
             StopFocusEvent(evt);
         }
@@ -173,7 +195,8 @@ namespace TacticalDirector.UiToolkit
 }
 
 #region VersionHistory
-// | Version | Date       | Author | Notes                                              |
-// | 1.0     | 2026-11-30 | —      | Initial modal focus and scroll surface.            |
-// | 1.1     | 2026-11-30 | —      | Let child controls handle Escape first.              |
+// | Version | Date       | Author | Notes                                                   |
+// | 1.0     | 2026-11-30 | —      | Initial modal focus and scroll surface.                 |
+// | 1.1     | 2026-11-30 | —      | Let child controls handle Escape first.                 |
+// | 1.2     | 2026-11-30 | —      | Handle controller Cancel and coalesce paired Escape.    |
 #endregion

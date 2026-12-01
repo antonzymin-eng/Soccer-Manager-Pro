@@ -166,7 +166,7 @@ namespace TacticalDirector.UiToolkit
 }
 
 #region VersionHistory
-// | Version | Date       | Author | Notes                                              |
-// | 1.0     | 2026-11-30 | —      | Initial keyboard scope and focus recovery.         |
-// | 1.1     | 2026-11-30 | —      | Render an independent keyboard focus outline.       |
+// | Version | Date       | Author | Notes                                                   |
+// | 1.0     | 2026-11-30 | —      | Initial keyboard scope and focus recovery.              |
+// | 1.1     | 2026-11-30 | —      | Render an independent keyboard focus outline.           |
 #endregion

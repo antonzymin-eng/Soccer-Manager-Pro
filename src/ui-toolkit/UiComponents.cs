@@ -110,7 +110,7 @@ namespace TacticalDirector.UiToolkit
 }
 
 #region VersionHistory
-// | Version | Date       | Author | Notes                                              |
-// | 1.0     | 2026-11-30 | —      | Initial themed component factory.                  |
-// | 1.1     | 2026-11-30 | —      | Move to the Unity source tree.                     |
+// | Version | Date       | Author | Notes                                                   |
+// | 1.0     | 2026-11-30 | —      | Initial themed component factory.                       |
+// | 1.1     | 2026-11-30 | —      | Move to the Unity source tree.                          |
 #endregion

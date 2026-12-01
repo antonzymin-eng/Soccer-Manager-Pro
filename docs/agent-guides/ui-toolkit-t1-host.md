@@ -56,7 +56,8 @@ Rendered appearance and glyph coverage at each size are part of the pinned-host 
 Selected tabs also use a thicker lower edge, chips name their state, the attribute bar shows a numeric
 value, and the disabled example names its state. The keyboard cue adds an inset outline while leaving
 the existing component border visible. The outline contrasts against the control or reading-region
-background. This lets the selected tab show both its selection underline and its keyboard focus. [Shared contrast rules](../design/ux-shared-system.md#10-contrastcolorblindcolor-independent-semantics)
+background. This lets the selected tab show both its selection underline and its keyboard focus.
+Reading headings use 12px padding. Focusable table rows use 8px plus their cell padding. [Shared contrast rules](../design/ux-shared-system.md#10-contrastcolorblindcolor-independent-semantics)
 
 ## Pinned-host procedure
 
@@ -69,6 +70,9 @@ version, session number, and result for each check. The scene is
    `TacticalDirector.UiToolkit.Tests` in the EditMode Test Runner. In batch mode, use `-runTests
    -testPlatform EditMode -assemblyNames TacticalDirector.UiToolkit.Tests` and keep the XML and Editor
    log. Rerun any window-layout inconclusive result in the interactive Test Runner in the same session.
+   Run the explicit `PlayerCompilationExcludesTheGallery` test individually in EditMode. It compiles
+   Win64 player scripts and checks that the component library is emitted and the gallery is absent.
+   Record its result with the other host checks.
 2. Capture the Game view at **1366×768** and **1920×1080** at both **100%** and **200%**. Capture the
    table and dialog as needed to show the stacked labels, long names, disabled action, accented glyphs,
    focus, and the readability of every contrast-table state. Keep the full viewport geometry in the
@@ -84,8 +88,17 @@ version, session number, and result for each check. The scene is
    While focused on **Make this action unavailable**, press Enter and confirm that focus
    recovers to the heading. The EditMode suite also checks hidden and removed controls.
 5. Open **Fixture details** by keyboard. Tab and Shift+Tab should wrap inside the dialog. Check Escape,
-   the close button, pointer clicks on the scrim, and focus restoration to the opener. Try a second
-   open/close and inspect the Console afterward.
+   the close button, pointer clicks on the scrim, and focus restoration to the opener. If a controller
+   is connected, reopen the dialog and press Cancel. Check focus returns to the opener. The EditMode
+   test also exercises a child consuming Escape and the paired Cancel event. Inspect the Console
+   afterward.
 6. Use session 2 only for any remaining receipt or a focused rerun after a fix. If the gallery capture
    and contrast record are incomplete after session 2, record the PM-2 career-lane release to UGUI
    through acceptance. [Two-session rule](../tracking/ui-toolkit-presentation-design.md#41-pm-2-dependency-and-fallbacks)
+
+
+## T3 compound controls
+
+A text field or list can put Unity focus on an internal element. In T3, identify the outer focus
+surface for each compound control and draw the outline there while Unity retains focus on the inner
+element. Verify text editing, list scrolling, and focus recovery at both text sizes.

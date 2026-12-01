@@ -29,7 +29,7 @@
 }
 
 .ui-theme .ui-reading-stop {
-    padding: var(--ui-space-lg);
+    padding: var(--ui-space-md);
 }
 
 .ui-theme .ui-button {
@@ -179,6 +179,11 @@
     background-color: var(--ui-surface);
 }
 
+.ui-theme .ui-table-row.ui-reading-stop {
+    /* Cell padding provides the rest of the clearance for the focus outline. */
+    padding: var(--ui-space-sm);
+}
+
 .ui-theme .ui-table-row.ui-table-stripe {
     background-color: var(--ui-stripe);
 }
@@ -209,7 +214,6 @@
 
 .ui-theme.ui-text-large .ui-table-row {
     flex-direction: column;
-    padding: var(--ui-space-sm);
 }
 
 .ui-theme.ui-text-large .ui-table-cell {

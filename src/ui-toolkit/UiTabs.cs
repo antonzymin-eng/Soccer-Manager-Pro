@@ -114,7 +114,7 @@ namespace TacticalDirector.UiToolkit
 }
 
 #region VersionHistory
-// | Version | Date       | Author | Notes                                              |
-// | 1.0     | 2026-11-30 | —      | Initial T1 tab group navigation.                   |
-// | 1.1     | 2026-11-30 | —      | Restore the selected keyboard stop when leaving.    |
+// | Version | Date       | Author | Notes                                                   |
+// | 1.0     | 2026-11-30 | —      | Initial T1 tab group navigation.                        |
+// | 1.1     | 2026-11-30 | —      | Restore the selected keyboard stop when leaving.        |
 #endregion

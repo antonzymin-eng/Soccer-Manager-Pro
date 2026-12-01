@@ -7,11 +7,12 @@
 
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 
 using NUnit.Framework;
 using UnityEditor;
-using UnityEditor.Compilation;
+using UnityEditor.Build.Player;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -54,14 +55,29 @@ namespace TacticalDirector.UiToolkit.Tests
             }
         }
 
-        /// <summary>The component library is available to players and the gallery is compiled only in the Editor.</summary>
-        [Test]
-        public void PlayerAssembliesExcludeTheGallery()
+        /// <summary>Compiles Windows player scripts and inspects the emitted assembly list.</summary>
+        [Test, Explicit("Run the player script compilation separately on the pinned Windows host.")]
+        public void PlayerCompilationExcludesTheGallery()
         {
-            var playerAssemblies = CompilationPipeline.GetAssemblies(AssembliesType.PlayerWithoutTestAssemblies)
-                .Select(assembly => assembly.name);
-            Assert.That(playerAssemblies, Has.Member("TacticalDirector.UiToolkit"));
-            Assert.That(playerAssemblies, Has.No.Member("TacticalDirector.UiToolkit.Gallery"));
+            string output = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            Directory.CreateDirectory(output);
+            try
+            {
+                var settings = new ScriptCompilationSettings
+                {
+                    target = BuildTarget.StandaloneWindows64,
+                    group = BuildTargetGroup.Standalone,
+                    subtarget = (int)StandaloneBuildSubtarget.Player
+                };
+                var playerAssemblies = PlayerBuildInterface.CompilePlayerScripts(settings, output).assemblies
+                    .Select(Path.GetFileNameWithoutExtension).ToArray();
+                Assert.That(playerAssemblies, Has.Member("TacticalDirector.UiToolkit"));
+                Assert.That(playerAssemblies, Has.No.Member("TacticalDirector.UiToolkit.Gallery"));
+            }
+            finally
+            {
+                Directory.Delete(output, recursive: true);
+            }
         }
 
         /// <summary>Arrow movement updates the roving stop without also triggering selection.</summary>
@@ -239,15 +255,17 @@ namespace TacticalDirector.UiToolkit.Tests
                 };
                 close.RegisterCallback(consumeEscape);
                 SendKey(close, KeyCode.Escape);
-                using (var cancel = NavigationCancelEvent.GetPooled(EventModifiers.None))
-                {
-                    cancel.target = close;
-                    close.SendEvent(cancel);
-                }
-
+                SendCancel(close);
                 Assert.That(dialog.IsOpen, Is.True);
                 close.UnregisterCallback(consumeEscape);
                 SendKey(close, KeyCode.Escape);
+                Assert.That(dialog.IsOpen, Is.False);
+                Assert.That(background.enabledInHierarchy, Is.True);
+                AssertFocus(opener);
+
+                dialog.Open(opener);
+                yield return WaitForFocus(heading);
+                SendCancel(heading);
                 Assert.That(dialog.IsOpen, Is.False);
                 Assert.That(background.enabledInHierarchy, Is.True);
                 AssertFocus(opener);
@@ -346,6 +364,13 @@ namespace TacticalDirector.UiToolkit.Tests
             target.SendEvent(evt);
         }
 
+        private static void SendCancel(VisualElement target)
+        {
+            using var cancel = NavigationCancelEvent.GetPooled(EventModifiers.None);
+            cancel.target = target;
+            target.SendEvent(cancel);
+        }
+
         private static bool SendMove(VisualElement target, NavigationMoveEvent.Direction direction)
         {
             using var evt = NavigationMoveEvent.GetPooled(direction);
@@ -359,7 +384,8 @@ namespace TacticalDirector.UiToolkit.Tests
 }
 
 #region VersionHistory
-// | Version | Date       | Author | Notes                                              |
-// | 1.0     | 2026-11-30 | —      | Initial import, focus and layout checks.           |
-// | 1.1     | 2026-11-30 | —      | Check the moved scene, selected focus and Escape.  |
+// | Version | Date       | Author | Notes                                                   |
+// | 1.0     | 2026-11-30 | —      | Initial import, focus and layout checks.                |
+// | 1.1     | 2026-11-30 | —      | Check the moved scene, selected focus and Escape.       |
+// | 1.2     | 2026-11-30 | —      | Exercise controller Cancel and compile player scripts.  |
 #endregion

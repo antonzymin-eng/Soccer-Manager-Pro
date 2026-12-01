@@ -2,7 +2,7 @@
 
 Created November 20, 2026. Purpose: record owner decision D-16 (UI Toolkit for menus and management
 screens) and lay out the questions, phases and governance changes needed before any migration code lands.
-Version 0.9.
+Version 0.10.
 Status: **DRAFT design supplement.** D-16, Q1, Q5 and Q6 are owner decisions. T0a gave a
 **Go for screens built wholly in UI Toolkit** (§4.2). The owner approved the T0b amendment text
 on November 30, 2026 (§4.3), and the amendments landed in PR #571. The T1 gallery and contrast
@@ -194,8 +194,9 @@ The [host procedure](../agent-guides/ui-toolkit-t1-host.md) records the token co
 keyboard, reflow and glyph checks for the capture.
 
 **Host sessions used: 0 of 2.** Unity import, EditMode and gallery capture are pending. The T1 exit
-and PM-2 fallback remain governed by §4.1. T3 owns the keyboard traversal strategy for long tables
-as individual management screens are bound.
+and PM-2 fallback remain governed by §4.1. The host guide records the explicit Win64 script
+compilation check for gallery exclusion and the controller Cancel check. T3 owns keyboard traversal
+for long tables and the outline placement for compound controls with internal focus. [T3 compound-control checks](../agent-guides/ui-toolkit-t1-host.md#t3-compound-controls)
 
 ## 5. Governance and follow-up
 
@@ -230,6 +231,7 @@ as individual management screens are bound.
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10 | November 30, 2026 | Record Win64 script compilation, controller Cancel and T3 compound-control checks. |
 | 0.9 | November 30, 2026 | Record the T1 implementation, theme ownership and pending host exit. |
 | 0.8 | November 30, 2026 | Record owner approval of T0b at `e9a21326` and its landing status. |
 | 0.7 | November 30, 2026 | Record technical review of the proposed amendments, the owner approval gate, the mixed Match View entry criterion and the owner's instruction for a T0b no-go. |

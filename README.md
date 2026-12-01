@@ -28,9 +28,8 @@ and the four master design volumes under `docs/planning/`.
 
 ## Current state
 
-40 production assemblies exist, including the #49 L1 core `TacticalDirector.Localization` assembly.
-
-**Status snapshot — September 28, 2026:** The specification frontier
+**Status snapshot — November 30, 2026:** The project has 40 production assemblies, including the #49 L1
+core `TacticalDirector.Localization` assembly. The specification frontier
 remains materially ahead of implementation. A2, the architecture-governance schema and
 executable-semantics freeze, closed September 2; A3 governance integration is in progress. The Unity
 target is 6000.4.9f1 / DX11 and was recertified July 19, 2026.
