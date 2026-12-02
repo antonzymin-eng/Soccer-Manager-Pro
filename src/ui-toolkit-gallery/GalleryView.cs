@@ -1,12 +1,13 @@
 // File:     src/ui-toolkit-gallery/GalleryView.cs
 // Created:  2026-11-30
-// Modified:  2026-11-30
+// Modified:  2026-12-01
 // Author:   —
 // Spec:     UI / Client Framework #38 §7.2, UI Toolkit presentation design T1
 // Purpose:  Compose the gallery with fixed display fixtures and observable keyboard interactions.
 
 using System.Collections.Generic;
 
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace TacticalDirector.UiToolkit
@@ -72,8 +73,35 @@ namespace TacticalDirector.UiToolkit
                 "Northbridge Athletic and International Railway Workers Football Club travel to play Ålesund.");
             UiComponents.SetReadingStop(dialogCopy);
             dialog.Content.Add(dialogCopy);
-            var dialogStatus = UiComponents.Text("Fixture status: scheduled.");
+            var dialogStatus = UiComponents.Text("Escapes handled here: 0");
+            var escapeProbe = UiComponents.Action("Handle Escape here", null);
+            int handledEscapes = 0;
+            escapeProbe.RegisterCallback<KeyDownEvent>(evt =>
+            {
+                if (evt.keyCode != KeyCode.Escape)
+                    return;
+
+                dialogStatus.text = $"Escapes handled here: {++handledEscapes}";
+                evt.StopPropagation();
+            });
+            opener.clicked += () =>
+            {
+                handledEscapes = 0;
+                dialogStatus.text = "Escapes handled here: 0";
+            };
+            dialog.Content.Add(escapeProbe);
             dialog.Content.Add(dialogStatus);
+
+            int backActions = 0;
+            var backStatus = UiComponents.Text("Background Back actions: 0");
+            root.RegisterCallback<NavigationCancelEvent>(_ =>
+                backStatus.text = $"Background Back actions: {++backActions}");
+            root.RegisterCallback<KeyDownEvent>(evt =>
+            {
+                if (evt.keyCode == KeyCode.Escape)
+                    backStatus.text = $"Background Back actions: {++backActions}";
+            });
+            actions.Add(backStatus);
 
             var currentTab = UiComponents.Text("Showing: Squad");
             currentTab.AddToClassList("ui-muted");
@@ -133,4 +161,5 @@ namespace TacticalDirector.UiToolkit
 // | Version | Date       | Author | Notes                                                   |
 // | 1.0     | 2026-11-30 | —      | Initial T1 component gallery fixtures.                  |
 // | 1.1     | 2026-11-30 | —      | Move to the Unity source tree.                          |
+// | 1.2     | 2026-12-01 | —      | Expose Escape and background Back in Play Mode.         |
 #endregion

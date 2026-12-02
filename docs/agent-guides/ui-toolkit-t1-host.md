@@ -70,13 +70,14 @@ version, session number, and result for each check. The scene is
    `TacticalDirector.UiToolkit.Tests` in the EditMode Test Runner. In batch mode, use `-runTests
    -testPlatform EditMode -assemblyNames TacticalDirector.UiToolkit.Tests` and keep the XML and Editor
    log. Rerun any window-layout inconclusive result in the interactive Test Runner in the same session.
-   Run the explicit `PlayerCompilationExcludesTheGallery` test individually in EditMode. It compiles
+   The automatic `PlayerConfigurationExcludesTheGallery` test checks the configured assemblies
+   and the enabled scene list. Also run the explicit `PlayerCompilationExcludesTheGallery` test individually in EditMode. It compiles
    Win64 player scripts and checks that the component library is emitted and the gallery is absent.
    Record its result with the other host checks.
 2. Capture the Game view at **1366×768** and **1920×1080** at both **100%** and **200%**. Capture the
    table and dialog as needed to show the stacked labels, long names, disabled action, accented glyphs,
-   focus, and the readability of every contrast-table state. Keep the full viewport geometry in the
-   evidence.
+   focus, and the readability of every contrast-table state. Check header and column alignment at
+   100% and the repeated per-row headings at 200%. Keep the full viewport geometry in the evidence.
 3. With the Game view focused and no control clicked, Tab to the heading and confirm one keyboard
    indicator. Tab and Shift+Tab through the screen in both directions. Click the text-size control and
    activate it with Enter in separate checks. Each gesture should change the scale once, with a visible
@@ -87,11 +88,14 @@ version, session number, and result for each check. The scene is
    on the selected tab. Verify its selection underline remains visible alongside the focus outline.
    While focused on **Make this action unavailable**, press Enter and confirm that focus
    recovers to the heading. The EditMode suite also checks hidden and removed controls.
-5. Open **Fixture details** by keyboard. Tab and Shift+Tab should wrap inside the dialog. Check Escape,
-   the close button, pointer clicks on the scrim, and focus restoration to the opener. If a controller
-   is connected, reopen the dialog and press Cancel. Check focus returns to the opener. The EditMode
-   test also exercises a child consuming Escape and the paired Cancel event. Inspect the Console
-   afterward.
+5. With the Game view focused, open **Fixture details** by keyboard. Tab to **Handle Escape here** and
+   tap physical Escape once. The dialog should stay open, focus should stay on that control, and
+   **Escapes handled here** should read 1. Tab to **Close details** and tap Escape once. The dialog
+   should close, focus should return to the opener, and **Background Back actions** should still read
+   0. Tap Escape again with the dialog closed to confirm the Back counter can increment. Also check
+   Tab and Shift+Tab wrapping, the close button, and clicks on the scrim. If a controller is
+   connected, reopen the dialog and press Cancel. It should close and restore focus without
+   incrementing the Back counter. Record both counters and inspect the Console.
 6. Use session 2 only for any remaining receipt or a focused rerun after a fix. If the gallery capture
    and contrast record are incomplete after session 2, record the PM-2 career-lane release to UGUI
    through acceptance. [Two-session rule](../tracking/ui-toolkit-presentation-design.md#41-pm-2-dependency-and-fallbacks)

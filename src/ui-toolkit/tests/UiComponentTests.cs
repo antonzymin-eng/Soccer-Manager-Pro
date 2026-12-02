@@ -1,6 +1,6 @@
 // File:     src/ui-toolkit/tests/UiComponentTests.cs
 // Created:  2026-11-30
-// Modified:  2026-11-30
+// Modified:  2026-12-01
 // Author:   —
 // Spec:     UI / Client Framework #38 §7.2, UI Toolkit presentation design T1
 // Purpose:  Verify the gallery's serialized bindings and the components' focus and reflow contracts.
@@ -13,6 +13,7 @@ using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.Build.Player;
+using UnityEditor.Compilation;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -53,6 +54,18 @@ namespace TacticalDirector.UiToolkit.Tests
             {
                 EditorSceneManager.ClosePreviewScene(scene);
             }
+        }
+
+        /// <summary>The configured player assemblies and enabled scenes exclude the gallery.</summary>
+        [Test]
+        public void PlayerConfigurationExcludesTheGallery()
+        {
+            var configuredAssemblies = CompilationPipeline.GetAssemblies(AssembliesType.PlayerWithoutTestAssemblies)
+                .Select(assembly => assembly.name).ToArray();
+            Assert.That(configuredAssemblies, Has.Member("TacticalDirector.UiToolkit"));
+            Assert.That(configuredAssemblies, Has.No.Member("TacticalDirector.UiToolkit.Gallery"));
+            Assert.That(EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path),
+                Has.No.Member(GALLERY_SCENE));
         }
 
         /// <summary>Compiles Windows player scripts and inspects the emitted assembly list.</summary>
@@ -229,6 +242,13 @@ namespace TacticalDirector.UiToolkit.Tests
                 background.Add(opener);
                 using var keyboard = new UiKeyboardScope(root, opener);
                 var dialog = new UiDialog(root, background, keyboard, "Fixture details", "Close details");
+                int backgroundBackActions = 0;
+                background.RegisterCallback<NavigationCancelEvent>(_ => backgroundBackActions++);
+                background.RegisterCallback<KeyDownEvent>(evt =>
+                {
+                    if (evt.keyCode == KeyCode.Escape)
+                        backgroundBackActions++;
+                });
                 yield return WaitForLayout(root);
 
                 opener.Focus();
@@ -257,15 +277,32 @@ namespace TacticalDirector.UiToolkit.Tests
                 SendKey(close, KeyCode.Escape);
                 SendCancel(close);
                 Assert.That(dialog.IsOpen, Is.True);
+
+                SendCancel(close);
+                SendKey(close, KeyCode.Escape);
+                yield return null;
+                Assert.That(dialog.IsOpen, Is.True);
+
                 close.UnregisterCallback(consumeEscape);
                 SendKey(close, KeyCode.Escape);
                 Assert.That(dialog.IsOpen, Is.False);
                 Assert.That(background.enabledInHierarchy, Is.True);
                 AssertFocus(opener);
+                using (var keyUp = KeyUpEvent.GetPooled('\0', KeyCode.Escape, EventModifiers.None))
+                {
+                    keyUp.target = opener;
+                    opener.SendEvent(keyUp);
+                }
+
+                SendCancel(opener);
+                Assert.That(backgroundBackActions, Is.Zero);
+                SendCancel(opener);
+                Assert.That(backgroundBackActions, Is.EqualTo(1));
 
                 dialog.Open(opener);
                 yield return WaitForFocus(heading);
                 SendCancel(heading);
+                yield return WaitForFocus(opener);
                 Assert.That(dialog.IsOpen, Is.False);
                 Assert.That(background.enabledInHierarchy, Is.True);
                 AssertFocus(opener);
@@ -300,6 +337,8 @@ namespace TacticalDirector.UiToolkit.Tests
                 Label field = lastRow.Q<Label>(className: "ui-table-field");
                 Assert.That(field.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
                 Assert.That(lastRow.resolvedStyle.flexDirection, Is.EqualTo(FlexDirection.Row));
+                var header = table.Q<VisualElement>(className: "ui-table-header");
+                Assert.That(header.resolvedStyle.paddingLeft, Is.EqualTo(lastRow.resolvedStyle.paddingLeft));
                 lastRow.Focus();
                 yield return WaitForFocus(lastRow);
                 UiTheme.SetLargeText(root, true);
@@ -312,6 +351,7 @@ namespace TacticalDirector.UiToolkit.Tests
                 Assert.That(field.resolvedStyle.fontSize, Is.EqualTo(28f));
                 Assert.That(field.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
                 Assert.That(lastRow.resolvedStyle.flexDirection, Is.EqualTo(FlexDirection.Column));
+                Assert.That(header.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
                 Assert.That(lastRow.worldBound.xMax, Is.LessThanOrEqualTo(scroll.contentViewport.worldBound.xMax + 1f));
                 Assert.That(scroll.contentViewport.worldBound.Overlaps(lastRow.worldBound), Is.True);
                 AssertFocus(lastRow);
@@ -388,4 +428,5 @@ namespace TacticalDirector.UiToolkit.Tests
 // | 1.0     | 2026-11-30 | —      | Initial import, focus and layout checks.                |
 // | 1.1     | 2026-11-30 | —      | Check the moved scene, selected focus and Escape.       |
 // | 1.2     | 2026-11-30 | —      | Exercise controller Cancel and compile player scripts.  |
+// | 1.3     | 2026-12-01 | —      | Cover configuration, Cancel order and Back routing.    |
 #endregion
