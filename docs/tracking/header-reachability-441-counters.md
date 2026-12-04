@@ -5,7 +5,9 @@
 > counter can and cannot distinguish. It is the definitions record that
 > `src/match-engine/tests/HeaderReachabilityDiagnosticTests.cs` cites. Issue #441 must be explained
 > before W9 (roadmap step 9).
-> **Status:** v0.18 — §6.8 also records the KD-7 latch correction from the PR #559 review (census unchanged).
+> **Status:** v0.20 — §6.10 separates the Heading attempt lifetime repair from the cadence experiment.
+> v0.19: §6.9 records the combined #441 cadence and attempt lifetime experiment.
+> v0.18: §6.8 records the KD-7 latch correction from the PR #559 review (census unchanged).
 > v0.17: §6.8 measures the `ERR-010-005` trigger fix: commits fall from 1,765 to 142 and
 > passer self-commits from 1,600 to 3, with still 0 prepared and 0 executed headers.
 > §6.7 reruns the six frozen seeds after W8 C, #434 and #440 A′.
@@ -799,6 +801,101 @@ are unchanged.
 fix. #441's first zero remains prepared Head contacts, and the remaining levers are those §6.7
 named: the 10 Hz producer timing and the terminal early verdict. #441 remains open and gates W9.
 
+### 6.9 Trigger and attempt lifetime repair — December 4, 2026
+
+The combined experiment in [PR #573](https://github.com/antonzymin-eng/Soccer-Manager-Pro/pull/573)
+moves the Stage 0 trigger to the integrated 60 Hz world immediately before Heading. Its
+Heading change keeps attempts live through the last legal contact frame, including when
+Heading forecasts an early overlap or a temporary miss. The experiment uses the existing
+KD-7 latch and contact geometry.
+
+The [mirrored off-stride match-tick regression](https://github.com/antonzymin-eng/Soccer-Manager-Pro/blob/476deb3d/src/match-engine/tests/MatchEngineGkHeadingTests.cs)
+stages an incoming ball just outside trigger range. Both sides commit on frame 6 at
+`cd0d41d1`. With the cadence change alone, both commit on frame 2 and fail to prepare a
+contact. The combined repair commits on frame 2, survives the early forecast, and prepares
+and publishes one header on frame 13, the first legal frame. The
+[Heading lifecycle cases](../../src/heading-mechanics/Tests/HeadingAimCompositionTests.cs)
+also fail before the repair. Afterward they verify a successful contact on the final legal
+frame and a single expiry event for an early-only overlap.
+
+#### Current default six-seed rerun
+
+Both arms ran `HeaderReachabilityDiagnostic_ReportsFrozenSixSeedCounters` with
+`TD_HEADER441_DIAGNOSTIC=1` on Linux x64, .NET SDK 8.0.428, Debug Unity shim. The base
+was `cd0d41d1`. The repair was `476deb3d`. Both arms ran all six seeds to tick 324000
+with zero predictor replica mismatches.
+
+| Counter | Base | Cadence and lifetime repair |
+|---|---:|---:|
+| Commits and jump starts | 182 | 251 |
+| Attempts ever assigned a predicted contact frame | 20 | 22 |
+| Prepared Head contacts | 0 | 0 |
+| Executed headers | 0 | 0 |
+| Strict geometric arrivals / covered by actual jump starts | 5 / 0 | 5 / 0 |
+
+The current default produces five distinct arrivals (§3.7). The physics-rate trigger
+commits all five players on the corresponding pass flight, just 4–8 frames before
+the first geometric contact. The legal window opens at jump age 11 frames.
+
+A bounded observation-only replay enumerated 21 start/contact pairs across these five
+passages that meet Heading's timing and geometry on the observed ball and player paths.
+At each takeoff witness the ball was loose, above the trigger's minimum height,
+and approaching the player. All 21 horizontal distances exceeded the 1.5 m commit range:
+
+| Seed | Player | First contact frame | Actual commit frame with repair | Closest distance at a legal takeoff (m) |
+|---|---:|---:|---:|---:|
+| `0x0F1E2D3C4B5A6978` | 21 | 23014 | 23010 | 3.5118 |
+| `0x0F1E2D3C4B5A6978` | 18 | 40976 | 40968 | 1.6607 |
+| `0x99887766` | 19 | 13115 | 13110 | 3.5575 |
+| `0x99887766` | 13 | 26893 | 26887 | 2.5361 |
+| `0x5A5A5A5A` | 13 | 21899 | 21892 | 1.9750 |
+
+The range gate excludes every observed legal takeoff, so #441 remains open.
+
+#### Historical configuration replay
+
+In a separate seed-`0x1` replay with the historical `MarkMovementEnabled=false`
+configuration from §6.7, away agent 15 commits and starts the jump at 113400. Heading
+forecasts an early hit, prepares contact at 113411, and publishes one header event on
+that frame. The replay uses ordinary match ticks and the production trigger.
+
+### 6.10 Heading lifetime-only arm — December 4, 2026
+
+The lifetime-only repair (`ERR-010-006`) keeps the Stage 0 producer on the 10 Hz tactical stride.
+Heading evaluates contacts at 60 Hz through the earlier of landing and the last frame allowed
+by the timing tolerance. If an update skips past that final frame, it still reports the miss once.
+
+The [mirrored tactical-commit regression](../../src/match-engine/tests/MatchEngineGkHeadingTests.cs)
+commits each player on frame 6. Both cases observe a pre-window forecast. The base ends the
+attempt without a prepared contact. The lifetime-only repair prepares and publishes one
+header on frame 17, the first legal frame. The [Heading lifecycle tests](../../src/heading-mechanics/Tests/HeadingAimCompositionTests.cs)
+cover expiry for an early-only overlap, successful contact on the final legal frame, and a
+single failure on the first update after a skipped window.
+
+A separate process binds `JumpApexFraction=0.92`, which places landing on frame 39 and the late
+timing boundary on frame 42. A ball forecast to enter the volume after landing yields zero
+failure events in the original combined experiment. The lifetime-only repair reports one
+`PositionedPoorly` event on frame 39 and consumes the attempt.
+
+#### Historical seed-1 replay with the tactical producer
+
+The bounded §6.7 replay uses `MarkMovementEnabled=false`. At frame 113400, the 10 Hz
+producer sees agent 15 at 1.6295 m from the ball before integration and 1.4709 m afterward.
+It commits on frame 113406, and neither the base nor the lifetime-only arm prepares a
+contact on this natural path.
+
+The replay also supplies an intent at 113400 and preserves its episode latch across the
+next stride to isolate Heading. At that same takeoff frame, the base fails as
+`MistimedEarly` on frame 113409. The lifetime-only arm prepares and publishes one header
+on frame 113411.
+
+#### Cadence decision
+
+The cadence experiment remains pending an owner decision. A future cadence proposal has to
+account for the planned W9 Decision Tree producer at 10 Hz and for the asymmetry against keeper
+claims, which currently use the 10 Hz stride. The combined corpus contains no live Head
+contacts from which to measure a contest advantage.
+
 ## Version history
 
 | Version | Date | Change |
@@ -821,3 +918,5 @@ named: the 10 Hz producer timing and the terminal early verdict. #441 remains op
 | v0.16 | November 20, 2026 | Quantifies the recorded passer/committer overlap and explains the 113399 early verdict against the existing window. Adds the scripted digest check and exact-tree Linux pre-commit receipt. |
 | v0.17 | November 20, 2026 | Adds §6.8, the six-seed rerun after `ERR-010-005` (trigger skips an agent the ball is moving away from): commits 1,765 → 142, passer self-commits 1,600 → 3, prepared/executed unchanged at 0; the §6.7 arrival is still missed. |
 | v0.18 | November 20, 2026 | §6.8: KD-7 latch correction rerun (aggregates and physical hashes unchanged, digests change); physical-identity wording narrowed to position, velocity and score. |
+| v0.19 | December 4, 2026 | §6.9 records the trigger and lifetime repair, its regression tests, and the current-default and historical-configuration runs. |
+| v0.20 | December 4, 2026 | §6.10 records the lifetime-only arm with the tactical producer, the landing boundary, and the historical and current-default comparisons. |

@@ -1,6 +1,7 @@
 // File:     src/heading-mechanics/HeadingEligibility.cs
 // Created:  2026-05-28
 // Modified: 2026-06-14
+// Modified: 2026-12-04 (#441: cap the contact forecast at landing)
 // Author:   —
 // Spec:     Heading Mechanics #10 §3.2, KD-3, KD-17, KD-18, FR-HE-001, FR-HE-018, Code Standards #20
 // Purpose:  Pure eligibility predicate. No event side effects; the §4.6 caller emits events.
@@ -83,7 +84,7 @@ namespace TacticalDirector.HeadingMechanics
                 freshBall,
                 headCentre,
                 currentFrame,
-                apexFrame);
+                HeadingJumpKinematics.ComputeLastContactFrame(contactState.JumpStartFrame, apexFrame));
 
             if (predictedContactFrame < 0)
             {
@@ -156,17 +157,13 @@ namespace TacticalDirector.HeadingMechanics
             BallState ball,
             Vector3 headCentre,
             int currentFrame,
-            int apexFrame)
+            int lastContactFrame)
         {
             float frameS = HeadingMechanicsConstants.FrameS;
             float radius = HeadingMechanicsConstants.HeadContactVolumeRadiusM;
             float radiusSq = radius * radius;
 
-            // Search forward from currentFrame to apexFrame + FramesLateTolerance.
-            int windowStart = currentFrame;
-            int windowEnd   = apexFrame + HeadingMechanicsConstants.FramesLateTolerance;
-
-            for (int f = windowStart; f <= windowEnd; f++)
+            for (int f = currentFrame; f <= lastContactFrame; f++)
             {
                 float dt = (f - currentFrame) * frameS;
                 Vector3 ballPos = PredictBallPosition(ball, dt);
@@ -210,4 +207,5 @@ namespace TacticalDirector.HeadingMechanics
 // |         |            |        | M-6: 0.5f*GravityMps2 → KINEMATIC_HALF_COEFF*GravityMps2 (×2).                 |
 // | 1.2     | 2026-06-14 | —      | AR-3 L-3: PredictBallZ still carried a raw 0.5f literal the AR-2 M-6 sweep      |
 // |         |            |        | missed (claimed ×2; only PredictBallPosition was converted) → KINEMATIC_HALF_COEFF.|
+// | 1.3     | 2026-12-04 | —      | ERR-010-006: cap the predicted contact window at landing. |
 #endregion

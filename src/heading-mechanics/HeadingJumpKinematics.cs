@@ -1,6 +1,7 @@
 // File:     src/heading-mechanics/HeadingJumpKinematics.cs
 // Created:  2026-05-28
 // Modified: 2026-09-08
+// Modified: 2026-12-04 (#441: share the final eligible contact frame)
 // Author:   —
 // Spec:     Heading Mechanics #10 §3.3, KD-4, KD-18, FR-HE-004, FR-HE-019, FR-HE-021, FR-HE-031, Code Standards #20
 // Purpose:  JumpReach formula (FM-010-001) and Stage 0 synthetic parabolic Z trajectory.
@@ -64,6 +65,12 @@ namespace TacticalDirector.HeadingMechanics
             float totalFrames = HeadingMechanicsConstants.JumpPhaseDurationMs
                               / HeadingMechanicsConstants.FrameMs;
             return checked(jumpStartFrame + Mathf.RoundToInt(totalFrames));
+        }
+
+        internal static int ComputeLastContactFrame(int jumpStartFrame, int apexFrame)
+        {
+            return Mathf.Min(ComputeLandingFrame(jumpStartFrame),
+                apexFrame + HeadingMechanicsConstants.FramesLateTolerance);
         }
 
         /// <summary>
@@ -146,4 +153,5 @@ namespace TacticalDirector.HeadingMechanics
 // |         |            |        | (rising [0,apexOffset], falling [apexOffset,total]) so u=0.5 lands exactly on  |
 // |         |            |        | the rounded apexFrame; endpoints and monotonicity unchanged. No constants.    |
 // | 1.3     | 2026-09-08 | —      | Reject negative starts and checked-overflow frame arithmetic.      |
+// | 1.4     | 2026-12-04 | —      | ERR-010-006: share the inclusive contact-window end between prediction and expiry. |
 #endregion

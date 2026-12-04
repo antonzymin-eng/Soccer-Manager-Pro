@@ -8,6 +8,7 @@
 // Modified: 2026-08-09 (ERR-010-002: contact-geometry rewritten around a single ResolveContactGeometry
 //           owner read by both Update passes, carrying the 3-D contact point directly; see §3.5.1 / HeadingAim.cs)
 // Modified: 2026-10-10 (#441: internal, null-by-default reachability observer; observation only, no behavior change)
+// Modified: 2026-12-04 (#441: re-evaluate attempts through the last legal contact frame, including landing)
 // Author:   —
 // Spec:     Heading Mechanics #10 §3.2–§3.9 dispatch, §4.6, KD-9, KD-17, KD-18, Code Standards #20
 // Purpose:  60 Hz physics-tick orchestrator. Manages per-agent intent tracking, jump kinematics,
@@ -384,20 +385,6 @@ namespace TacticalDirector.HeadingMechanics
                     }
                 }
 
-                // Aerial-phase exit: if agent has landed, deactivate intent.
-                int landingFrame = HeadingJumpKinematics.ComputeLandingFrame(contactState.JumpStartFrame);
-                if (currentFrame > landingFrame)
-                {
-                    if (TestOnly_ReachabilityObserver != null)
-                    {
-                        ObserveReachability(HeadingReachabilityKind.LandingDrop, agentId, currentFrame, true,
-                            in agentState, in currentBall, 0.0f, contactState.JumpStartFrame,
-                            contactState.JumpReachM, default, default);
-                    }
-                    _intentActive[agentId] = false;
-                    continue;
-                }
-
                 // Compute current head Z from synthetic trajectory.
                 float agentHeadZ = HeadingJumpKinematics.ComputeHeadZ(
                     contactState.JumpStartFrame,
@@ -428,14 +415,31 @@ namespace TacticalDirector.HeadingMechanics
 
                 if (!eligibility.IsEligible)
                 {
-                    // Emit failed event per §3.9 / v0.2 M-2.
-                    if (eligibility.MistimedDirection != MistimedDirection.None)
+                    // An early forecast is provisional. Remember an observed early passage for
+                    // failure telemetry, and keep evaluating in case the ball overlaps on a legal frame.
+                    if (eligibility.MistimedDirection == MistimedDirection.Early
+                        && eligibility.PredictedContactFrame == currentFrame)
                     {
-                        FailureCause cause = eligibility.MistimedDirection == MistimedDirection.Early
-                            ? FailureCause.MistimedEarly
-                            : FailureCause.MistimedLate;
-
-                        EmitFailedAttempt(agentId, cause, currentBall, currentMatchTime, contactState.TimingOffsetMs, agentStates);
+                        contactState.TimingOffsetMs = (currentFrame - eligibility.IdealContactFrame)
+                                                     * HeadingMechanicsConstants.FrameMs;
+                    }
+                    int lastContactFrame = HeadingJumpKinematics.ComputeLastContactFrame(
+                        contactState.JumpStartFrame, eligibility.IdealContactFrame);
+                    if (currentFrame >= lastContactFrame)
+                    {
+                        FailureCause cause = FailureCause.PositionedPoorly;
+                        float timingOffsetMs = contactState.TimingOffsetMs;
+                        if (timingOffsetMs < 0f)
+                        {
+                            cause = FailureCause.MistimedEarly;
+                        }
+                        else if (eligibility.MistimedDirection == MistimedDirection.Late)
+                        {
+                            cause = FailureCause.MistimedLate;
+                            timingOffsetMs = (eligibility.PredictedContactFrame - eligibility.IdealContactFrame)
+                                             * HeadingMechanicsConstants.FrameMs;
+                        }
+                        EmitFailedAttempt(agentId, cause, currentBall, currentMatchTime, timingOffsetMs, agentStates);
                         _intentActive[agentId] = false;
                         if (TestOnly_ReachabilityObserver != null)
                         {
@@ -444,23 +448,7 @@ namespace TacticalDirector.HeadingMechanics
                                 contactState.JumpReachM, in eligibility, cause);
                         }
                     }
-                    else if (eligibility.PredictedContactFrame < 0)
-                    {
-                        // Ball never enters contact volume — PositionedPoorly if past apex.
-                        if (currentFrame > eligibility.IdealContactFrame)
-                        {
-                            EmitFailedAttempt(agentId, FailureCause.PositionedPoorly, currentBall, currentMatchTime, 0.0f, agentStates);
-                            _intentActive[agentId] = false;
-                            if (TestOnly_ReachabilityObserver != null)
-                            {
-                                ObserveReachability(HeadingReachabilityKind.Failed, agentId, currentFrame, true,
-                                    in agentState, in freshBall, agentHeadZ, contactState.JumpStartFrame,
-                                    contactState.JumpReachM, in eligibility, FailureCause.PositionedPoorly);
-                            }
-                        }
-                    }
-
-                    if (_intentActive[agentId] && TestOnly_ReachabilityObserver != null)
+                    else if (TestOnly_ReachabilityObserver != null)
                     {
                         ObserveReachability(HeadingReachabilityKind.Pending, agentId, currentFrame, true,
                             in agentState, in freshBall, agentHeadZ, contactState.JumpStartFrame,
@@ -995,4 +983,5 @@ namespace TacticalDirector.HeadingMechanics
 // | 1.8     | 2026-09-22 | —      | W3: prepared Head geometry hook runs between #10 contact qualification and duel/application; host may suppress only already-prepared participants, preserving direct-call behavior when no arbiter is supplied. |
 // | 1.9     | 2026-09-22 | —      | W3 provenance: a Head surviving mixed Hand/Head arbitration retains the cross-system duel id in HeaderExecutedEvent instead of being mislabeled uncontested after loser suppression. Frame-local only; no snapshot/RNG change. |
 // | 1.10    | 2026-10-10 | —      | #441 counters: internal TestOnly_ReachabilityObserver (null in production) receives a copied HeadingReachabilitySample at commit, cancel, jump start, each Pass-1 evaluation, prepared contact, failure, landing drop and execution. Every call site is guarded by a null check; no state, snapshot, RNG, event or ball path reads it. |
+// | 1.11    | 2026-12-04 | —      | #441 / ERR-010-006: early predictions and misses remain pending through the inclusive contact window, bounded by landing. |
 #endregion
