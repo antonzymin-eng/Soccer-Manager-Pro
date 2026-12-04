@@ -8,8 +8,8 @@ does not restate them. Appendix D is the single source of truth for banned/requi
 API symbol lists; §3.3 and §3.4 cite it by category name only.
 
 **Created:** May 7, 2026
-**Modified:** November 2, 2026
-**Version:** 1.20
+**Modified:** December 4, 2026
+**Version:** 1.21
 **Status:** AMENDMENT DRAFT (A3.1a; approved v1.8 baseline remains in force)
 **Specification Number:** 20 of 20 (Stage 0 — Physics Foundation)
 **Authoring spec:** `outline-detailed.md` v1.3, §SECTION 3
@@ -122,12 +122,13 @@ syntax. The governing Unity editor compile decides compatibility. The synthetic 
 projects independently set `<LangVersion>9.0</LangVersion>`; that setting is not a
 measurement of Unity's compiler arguments.
 
-The language row in `certification-platform.md` records the working policy and a Unity
-documentation reference, not a captured host flag. **D5 remains partially resolved:**
-read the actual `-langversion` argument from a compiler response file used by the pinned
-editor, retain its path and source/editor identity, and obtain Platform Certification
-owner sign-off. The existing PR #528 compile evidence contains no such argument. The
-working ceiling cannot be raised from documentation or a Linux result alone.
+**D5 closed December 4, 2026.** A clean compile in the pinned editor passes
+`-langversion:9.0` in every compiler response file: all 75 project assemblies and the 52
+Unity/package assemblies, with no project override. The evidence is
+`docs/tracking/evidence/host-d5-langversion-cd0d41d1-20261204/`, cited in the `certification-platform.md`
+language row, and the Platform Certification owner signed off. The host argument
+therefore equals the working ceiling. Raising the ceiling needs a new host measurement and
+sign-off; documentation or a Linux result alone is not enough.
 
 The Linux gate excludes `TacticalDirector.MatchClientUnity`
 (`src/match-client-unity/`, `SHIM_EXCLUDED_ASMDEFS`). The same working ceiling and
@@ -1379,6 +1380,7 @@ Simulation #16), the per-tag region ordering defined in §3.2.3 and §4.2 applie
 | 1.18 | October 8, 2026 | — | Record consumed P5b localization/clock/choice edges and exact built-in UGUI package evidence; simulation bans and tier rules unchanged. | — |
 | 1.19 | October 10, 2026 | — | **`ERR-020-008` — language-version mechanics activated.** §3.1.3 no longer treats the certified platform as a placeholder. FR-CS-008 is active, and the working ceiling is C# 9.0: the value the Linux gate already compiles with, on the same tree the pinned Unity editor compiles. Post-C# 9.0 syntax is excluded. The Linux gate does not compile the Unity-only `TacticalDirector.MatchClientUnity`, so for that assembly the ceiling is recorded as review-enforced (PR #495 Codex review). The exact Unity 6000.4.9f1 ceiling is recorded as unknown, so raising the ceiling needs host evidence first. The FR-CS-009 Records row gains the `IsExternalInit` prerequisite for positional records and `init` accessors; no assembly in the repository defines that type. Header correction: the header still read v1.17 / October 6 although a v1.18 row existed; both header fields now match this row. This is an erratum against the approved baseline. It does not approve or activate the separate A3.1a/A3.1b amendment, and it does not include the separately pending owner-reviewed verification amendment (direct `.asmdef` verification, final-head Unity compile requirement). | — |
 | 1.20 | November 2, 2026 | Codex | **PR #527 / `ERR-020-008` verification amendment.** Distinguishes the C# 9.0 working ceiling from uncollected host compiler arguments. Unity compilation governs feature compatibility. Preserves the positional-record/init prerequisite without banning plain record classes, and introduces no separate top-level-statements ban. Keeps the MatchClientUnity Linux exclusion and mandatory review. A3.1a remains pending A3.4. | — |
+| 1.21 | December 4, 2026 | — | **`ERR-020-008` D5 closure (PR #572).** The pinned host's compiler argument is recorded (`-langversion:9.0` in all 127 compiler response files of a clean Unity 6000.4.9f1 compile; evidence `host-d5-langversion-cd0d41d1-20261204`) and signed off by Anton Zymin as Platform Certification owner on December 4, 2026 (PR #572). §3.1.3's D5 paragraph now records the closure in place of the open trigger. Ceiling unchanged. |
 
 ---
 
