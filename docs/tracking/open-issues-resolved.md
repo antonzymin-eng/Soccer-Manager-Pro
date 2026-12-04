@@ -8,6 +8,14 @@
 
 ---
 
+<a id="spec20-unity-language-evidence"></a>
+
+> **[RESOLVED and ARCHIVED December 4, 2026 — host evidence recorded and signed off.]** A clean batch-mode Unity 6000.4.9f1 compile of main `cd0d41d1` on the pinned host passes `-langversion:9.0` exactly once in all 127 compiler response files (75 `TacticalDirector.*`, 52 Unity/package assemblies), with no project override. [Evidence](evidence/host-d5-langversion-cd0d41d1-20261204/README.md). Anton Zymin signed off as Platform Certification owner on December 4, 2026 (PR #572). Spec #20 §7.5 D5 is RESOLVED; `certification-platform.md` v1.6 marks the language row ✅ Pinned; ERR-020-008 carries the closure note.
+
+- **Spec #20 D5 — pinned-host compiler argument RECORDED December 4, 2026 (`-langversion:9.0`, all 127 response files, no override); OPEN for Platform Certification owner sign-off.** *Since October 10, 2026; indexed November 2 after external review of PR #527 (`ERR-020-008`).* The C# 9.0 working ceiling and FR-CS-008 activation remain in force. The language row in `certification-platform.md` records policy and a vendor-documentation reference; the Linux generator chooses 9.0 independently, and PR #528's compile log contains no `-langversion` flag. **Close only after** retaining the actual language-version argument and path from a compiler response file used by Unity 6000.4.9f1, with editor/source/assembly identity and any overrides, then recording Platform Certification owner sign-off. D5 stays partially resolved; this evidence collection changes no runtime policy, platform setting or determinism certification. Owner: lead developer / Platform Certification owner.
+
+  **UPDATE December 4, 2026 — host evidence recorded; owner sign-off is the remaining step.** A clean batch-mode compile of main `cd0d41d1` on the pinned host (Unity 6000.4.9f1, empty `Library`, 0 `error CS`) ran 127 `csc.dll` actions: the 75 `TacticalDirector.*` assemblies and 52 Unity/package assemblies. Each passes `-langversion:9.0` exactly once in its `.rsp` response file, for example line 446 of `Library/Bee/artifacts/1900b0aE.dag/TacticalDirector.MatchEngine.rsp`; each `.rsp2` is empty (project) or holds only `/pathmap` (Unity/package). The project sets no override (no tracked `.rsp`, `additionalCompilerArguments: {}`, no assembly definition naming a language version). The compiler is the editor's bundled Roslyn 4.3.1. All 127 response files are retained byte for byte. [Evidence](evidence/host-d5-langversion-cd0d41d1-20261204/README.md); `certification-platform.md` v1.6 cites it in the language row. **To close:** Platform Certification owner sign-off, then Spec #20 §7.5 D5 (and the §3.1.3 trigger wording) move to RESOLVED in the same landing. Not covered: player-build compiler arguments, and any Unity revision other than 6000.4.9f1.
+
 <a id="t0a-nunit-xml-redaction"></a>
 
 - **T0a NUnit XML path redaction breaks parsing — RESOLVED November 30, 2026.** During the
