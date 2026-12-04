@@ -6,8 +6,8 @@ threshold policy, paste-ready review-time checklist (§5.4), 83-row FR-to-verifi
 traceability table (§5.5), and the determinism/architecture verification handoff.
 
 **Created:** May 7, 2026
-**Modified:** November 2, 2026
-**Version:** 1.9
+**Modified:** December 4, 2026
+**Version:** 1.10
 **Status:** AMENDMENT DRAFT (A3.1b post-merge correction; approved v1.4 baseline remains in force)
 **Specification Number:** 20 of 20 (Stage 0 — Physics Foundation)
 **Authoring spec:** `outline-detailed.md` v1.3, §SECTION 5
@@ -215,7 +215,7 @@ constants-only file) are marked N/A.
 
 [ ] 8. Language version — Source stays within the C# 9.0 working ceiling and
         compiles in Unity 6000.4.9f1; no C# 10+ syntax accepted only by a supplemental
-        compiler? D5 host compiler-argument evidence remains a separate open item.
+        compiler? (The pinned host passes `-langversion:9.0`; §7.5 D5, closed.)
         Include `src/match-client-unity/`, which the Linux gate excludes.
         (FR-CS-008; ERR-020-008)
 
@@ -561,6 +561,7 @@ belongs to Spec #16 and Spec #19.
 | 1.7 | September 3, 2026 | Claude Code | **Post-merge review finding — FR-CS-074 verification mechanism restored.** v1.6 replaced that row's "A4 canonical-selector / identity resolver" with the owner/point/state resolver rather than adding to it, while §5.4.8 item 1 still requires stable `component_id`, canonical selector, rename preservation and selector history, and §3.5.6 makes those identity mechanics mandatory with cross-registry selector resolution itself deferred to A4. Following the row as written would have left ambiguous selectors and identity-breaking renames with no planned verification path. Both resolvers are now named. Severity stays report-only until A4/A8 activation; no checklist item, FR text or count changed. | PENDING — A3.4 |
 | 1.8 | October 10, 2026 | — | **`ERR-020-008` — FR-CS-008 review path activated.** §5.4.1 replaces the "FR-CS-008 is INACTIVE" note with checklist item 8, which checks for nothing newer than the C# 9.0 working ceiling. §5.5's FR-CS-008 row is no longer INACTIVE: it routes to that item, with severity E, enforced today by the compiler `<LangVersion>9.0</LangVersion>` setting, except for the Linux-gate-excluded `TacticalDirector.MatchClientUnity`, which is W (manual) through item 8 (PR #495 Codex review). The coverage paragraph and the manual-review scope sentence no longer mention inactive FRs. No other FR row changed. This is an erratum against the approved baseline. It does not approve or activate the separate A3.1a/A3.1b amendment, and it does not include the separately pending owner-reviewed verification amendment (direct `.asmdef` verification, final-head Unity compile requirement). | — |
 | 1.9 | November 2, 2026 | Codex | **PR #527 / `ERR-020-008` verification amendment.** Adds the governing pinned-host Unity compile, supplemental Linux evidence, conditional nightly-lane limits and explicit FR-CS-055 direct-reference verification. Unity engine/framework and precompiled references follow their own settings. Retains manual C# review for MatchClientUnity and distinguishes working language policy from open D5 host evidence. Applies to the approved baseline; A3.1a/A3.1b remains pending A3.4. | — |
+| 1.10 | December 4, 2026 | — | **`ERR-020-008` D5 closure (PR #572).** The pinned host's compiler argument is recorded (`-langversion:9.0` in all 127 compiler response files of a clean Unity 6000.4.9f1 compile; evidence `host-d5-langversion-cd0d41d1-20261204`) and signed off by Anton Zymin as Platform Certification owner on December 4, 2026 (PR #572). §5.4.1 checklist item 8 no longer calls D5 open. Check unchanged. |
 
 ---
 
