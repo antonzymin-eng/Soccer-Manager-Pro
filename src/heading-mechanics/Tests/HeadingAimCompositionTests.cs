@@ -327,6 +327,40 @@ namespace TacticalDirector.HeadingMechanics.Tests
         }
 
         [Test]
+        public void Composition_GroundedAttemptExpiresFromRecordedJump()
+        {
+            AgentState[] agents = BuildAgents();
+            var ball = BallState.CreateAtPosition(new Vector3(40f, 34f, 2f));
+            var heading = new HeadingMechanics(new CapturingBallSystem(ball), new FixedRng());
+            heading.CommitIntent(HeaderAgentId, default, Attrs(), ball, StartFrame);
+            heading.Update(agents, ball, StartFrame, 0f);
+
+            // Isolate the grounded eligibility path with a known jump and an unset forecast cache.
+            HeadingTickState snapshot = heading.CaptureState();
+            var contacts = (HeaderContactState[])snapshot.ContactStates.Clone();
+            contacts[HeaderAgentId].IdealContactFrame = -1;
+            heading.RestoreState(new HeadingTickState(
+                snapshot.Intents, contacts, snapshot.IntentActive, snapshot.BallSnapshotFrames, snapshot.AgentAttrs));
+            agents[HeaderAgentId].CurrentState = AgentMovementState.GROUNDED;
+
+            int lastFrame = Mathf.Min(HeadingJumpKinematics.ComputeLandingFrame(StartFrame),
+                HeadingJumpKinematics.ComputeApexFrame(StartFrame) + HeadingMechanicsConstants.FramesLateTolerance);
+            int failures = 0;
+            EventBus.Subscribe<HeaderAttemptFailedEvent>((in HeaderAttemptFailedEvent evt) => failures++);
+            for (int frame = lastFrame - 1; frame <= lastFrame + 1; frame++)
+            {
+                EventBus.BeginTick((uint)frame);
+                EventBus.BeginPhase(PhaseId.Physics);
+                heading.Update(agents, ball, frame, frame * HeadingMechanicsConstants.FrameS);
+                EventBus.BeginPhase(PhaseId.Events);
+                EventBus.DrainTick();
+
+                Assert.AreEqual(frame < lastFrame, heading.CaptureState().IntentActive[HeaderAgentId]);
+                Assert.AreEqual(frame < lastFrame ? 0 : 1, failures);
+            }
+        }
+
+        [Test]
         public void HighAerial_TwoPlayerContact_RemainsContestedWithoutCollisionCylinderGate()
         {
             Vector3 incoming = new Vector3(9.0f, 0.0f, -3.0f);
@@ -490,4 +524,5 @@ namespace TacticalDirector.HeadingMechanics.Tests
 // |         |            |        |   overclaim it replaces. L-4: the aimHeadLocal → §3.4 pointError  |
 // |         |            |        |   path is recorded as the known edge of this fixture's coverage.  |
 // | 1.2     | 2026-12-04 | —      | #441: keep an early overlap pending and check expiry at the closing frame or after a skipped window. |
+// | 1.3     | 2026-12-04 | —      | PR #574 review: grounded expiry follows the recorded jump when the forecast cache is unset. |
 #endregion

@@ -423,8 +423,10 @@ namespace TacticalDirector.HeadingMechanics
                         contactState.TimingOffsetMs = (currentFrame - eligibility.IdealContactFrame)
                                                      * HeadingMechanicsConstants.FrameMs;
                     }
+                    // Grounded eligibility may return an unset cached ideal frame.
+                    int apexFrame = HeadingJumpKinematics.ComputeApexFrame(contactState.JumpStartFrame);
                     int lastContactFrame = HeadingJumpKinematics.ComputeLastContactFrame(
-                        contactState.JumpStartFrame, eligibility.IdealContactFrame);
+                        contactState.JumpStartFrame, apexFrame);
                     if (currentFrame >= lastContactFrame)
                     {
                         FailureCause cause = FailureCause.PositionedPoorly;
@@ -984,4 +986,5 @@ namespace TacticalDirector.HeadingMechanics
 // | 1.9     | 2026-09-22 | —      | W3 provenance: a Head surviving mixed Hand/Head arbitration retains the cross-system duel id in HeaderExecutedEvent instead of being mislabeled uncontested after loser suppression. Frame-local only; no snapshot/RNG change. |
 // | 1.10    | 2026-10-10 | —      | #441 counters: internal TestOnly_ReachabilityObserver (null in production) receives a copied HeadingReachabilitySample at commit, cancel, jump start, each Pass-1 evaluation, prepared contact, failure, landing drop and execution. Every call site is guarded by a null check; no state, snapshot, RNG, event or ball path reads it. |
 // | 1.11    | 2026-12-04 | —      | #441 / ERR-010-006: early predictions and misses remain pending through the inclusive contact window, bounded by landing. |
+// | 1.12    | 2026-12-04 | —      | PR #574 review: derive attempt expiry from the jump start frame. |
 #endregion

@@ -1137,7 +1137,9 @@ namespace TacticalDirector.MatchEngine
         {
             internal int Commits, Overwrites, LiveCancels, JumpStarts, Evaluations;
             internal int EverPredicted, BodyPartMismatch, Prepared, Executed;
-            internal int FailedEarly, FailedLate, FailedPoorly, FailedDisturbed, LandingDrops;
+            internal int FailedEarly, FailedLate, FailedPoorly, FailedDisturbed;
+            // Retained for comparison with pre-ERR-010-006 reports. Landing expiry is now a failure.
+            internal int LandingDrops;
             internal int OpenAtEnd, NeverJumped;
             internal int PoorlyAerialCheck, PoorlyNoContactFrame;
             internal int PoorlyCfTrajectoryHit, PoorlyCfTrajectoryTimingValid;
@@ -1541,4 +1543,5 @@ namespace TacticalDirector.MatchEngine
 // | 1.6     | 2026-10-20 | —      | Include hypothetical starts during possession to cover deferred #10     |
 // |         |            |        | takeoffs; mirror staged possession-at-start/loose-contact controls.      |
 // | 1.7     | 2026-12-04 | —      | Bound the predictor replica and census windows by landing. |
+// | 1.8     | 2026-12-04 | —      | PR #574 review: document the historical landing-drop counter. |
 #endregion

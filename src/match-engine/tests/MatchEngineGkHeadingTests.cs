@@ -729,8 +729,10 @@ namespace TacticalDirector.MatchEngine
             float dir = team == 0 ? 1f : -1f;
             // Inside the tactical trigger range before integration. The descending flight
             // crosses the head volume just before the legal window opens.
+            const float triggerMarginM = 0.01f;
+            float launchDistanceM = MatchEngineConstants.HeaderTriggerRangeM - triggerMarginM;
             engine.TestOnly_ForceBallLoose(
-                new Vector3(PasserSpot.x - 1.49f * dir, PasserSpot.y, 2.04f),
+                new Vector3(PasserSpot.x - launchDistanceM * dir, PasserSpot.y, 2.04f),
                 new Vector3(8.2f * dir, 0f, 0f));
 
             var commits = new List<int>();
@@ -755,7 +757,8 @@ namespace TacticalDirector.MatchEngine
                 engine.RunTick();
             }
 
-            CollectionAssert.AreEqual(new[] { startFrame }, commits);
+            CollectionAssert.AreEqual(new[] { startFrame }, commits,
+                "The in-range arrival must commit once on the tactical stride.");
             Assert.IsTrue(sawEarlyForecast, "The staged flight must initially predict an early contact.");
             CollectionAssert.AreEqual(new[] { firstLegalFrame }, prepared);
             CollectionAssert.AreEqual(new[] { firstLegalFrame }, executed);
@@ -1226,4 +1229,5 @@ namespace TacticalDirector.MatchEngine
 // | 1.10    | 2026-11-20 | —      | ERR-010-005: composed regressions through the real tactical drive and #10's Commit sample, home and away: a ball moving away from the passer commits nobody (failed pre-fix), the approached teammate beats a nearer passer (failed pre-fix), and a reversed flight still commits (control). |
 // | 1.11    | 2026-11-20 | —      | ERR-010-005 review P2: KD-7 latch locks through the real tactical drive, home and away: a ball reversing in range commits the agent once (failed at e6e2255), a nearer agent's interruption does not re-arm the first (failed at e6e2255 and 420c0730), and leaving head range starts a new episode. |
 // | 1.12    | 2026-12-04 | —      | #441: tactical commits for both sides survive an early forecast and execute on the first legal frame. |
+// | 1.13    | 2026-12-04 | —      | PR #574 review: derive the staged ball's starting distance from the configured trigger range. |
 #endregion
