@@ -1,6 +1,6 @@
 // File:     src/heading-mechanics/HeaderContactState.cs
 // Created:  2026-05-28
-// Modified: 2026-05-28
+// Modified: 2026-12-04 (#441: use the existing timing offset to report an observed early overlap)
 // Author:   —
 // Spec:     Heading Mechanics #10 §2.2, §3.3, §3.4, §3.6, Code Standards #20
 // Purpose:  Per-frame mutable state for a single agent's heading attempt across 60 Hz ticks.
@@ -36,7 +36,8 @@ namespace TacticalDirector.HeadingMechanics
         /// </summary>
         public int ActualContactFrame;
 
-        /// <summary>Signed timing offset in ms (positive = late). Computed and stored at the contact frame. §3.4.</summary>
+        /// <summary>Signed timing offset in ms (positive = late). Holds an observed early overlap for
+        /// failure reporting until an in-window contact supplies its own offset. §3.4 / §4.6.</summary>
         public float TimingOffsetMs;
 
         /// <summary>2-D head-local contact point error (m). Computed and stored at the contact frame. §3.4.</summary>
@@ -85,4 +86,5 @@ namespace TacticalDirector.HeadingMechanics
 // | Version | Date       | Author | Notes                                                                            |
 // | 1.0     | 2026-05-28 | —      | Initial implementation. Added JumpReachM (FR-HE-031 once-per-jump cache) and     |
 // |         |            |        | PrevFrameFacingDirection (§3.6 finite-difference angular velocity, FR-HE-032).   |
+// | 1.1     | 2026-12-04 | —      | TimingOffsetMs can retain the latest observed early overlap until the attempt resolves. |
 #endregion

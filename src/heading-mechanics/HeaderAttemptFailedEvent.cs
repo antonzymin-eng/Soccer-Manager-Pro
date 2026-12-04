@@ -1,6 +1,7 @@
 // File:     src/heading-mechanics/HeaderAttemptFailedEvent.cs
 // Created:  2026-05-28
 // Modified: 2026-05-30
+// Modified: 2026-12-04 (#441: clarify the source of a deferred timing failure's offset)
 // Author:   —
 // Spec:     Heading Mechanics #10 §2.2, §3.9, KD-12, FR-HE-006, FR-HE-028, Event System #17 §3.2.1, Code Standards #20
 // Purpose:  Tier C event published when a header attempt does not produce ball contact. Ordinal 0x13.
@@ -29,7 +30,7 @@ namespace TacticalDirector.HeadingMechanics
         public float MissDistanceM;
 
         /// <summary>
-        /// Signed timing offset in ms (positive = late) at the failure frame.
+        /// Signed timing offset in ms (positive = late) of the mistimed overlap or prediction.
         /// Zero for PositionedPoorly / DisturbedInDuel failures where timing was not the cause.
         /// </summary>
         public float TimingOffsetMs;
@@ -47,4 +48,5 @@ namespace TacticalDirector.HeadingMechanics
 // | 1.0     | 2026-05-28 | —      | Initial implementation.                                       |
 // | 1.1     | 2026-05-30 | —      | Stage 1: added IEventC, [StructLayout(Sequential)].           |
 // |         |            |        | Ordinal 0x13. Event System #17 §3.2.1 wiring.                 |
+// | 1.2     | 2026-12-04 | —      | Clarify the meaning of the offset when failure is reported after the early overlap. |
 #endregion

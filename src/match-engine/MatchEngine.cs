@@ -3771,10 +3771,8 @@ namespace TacticalDirector.MatchEngine
                 _hasPossession[i] = i == _possessingAgentId;
             }
 
-            // GK (#11) / Heading (#10) 10 Hz tactical drive (design §3.4): advance the GK state machine and
-            // fire the §4 save/header triggers (committed at the tactical tick, KD-17). No-op unless the
-            // opt-in flag is set (KD-11). Placed after the mechanics AI so the orchestrators read the same
-            // tick's settled positions.
+            // Advance the GK tactical state and its rush/claim triggers, then try the Stage 0 header
+            // trigger on the same 10 Hz stride (design §3.4 / §4.2).
             DriveGkHeadingTactical();
             TryCommitGoalkeeperDistributions();
 
@@ -11607,4 +11605,5 @@ namespace TacticalDirector.MatchEngine
 // | 2.27 | 2026-11-21 | — | W13 blockers (F5-F10) and default flip: RunMechanicsAI writes TacticalContext.MarkTargetVelocity (pure SelectMarkTargetVelocity replaces SelectMarkTargetSpeed; ERR-008-029) and floors the mark stand-off at the two #2 hitbox radii + MinStoppingDistanceM (MarkContactFloorM; ERR-014-012); Serialize/DeserializeWorldState append the v30 tracking half of each held MovementCommand (ERR-002-001); TestOnly_MarkTargetSpeed replaced by TestOnly_MarkTargetVelocity; + TestOnly_TackleIntents. No RNG stream / domain tag / draw-order change. |
 // | 2.28    | 2026-11-23 | —      | W13.2: stage and serialize per-team schemes in v31; expose the pending scheme to AI preset decisions. |
 // | 2.29    | 2026-11-23 | —      | ERR-021-011: optionally carry the pending scheme into a team tactic update. |
+// | 2.30    | 2026-12-04 | —      | Clarify the Stage 0 header and GK triggers at the existing tactical call site. |
 #endregion

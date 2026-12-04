@@ -1,5 +1,6 @@
 // File:     src/match-engine/tests/HeaderReachabilityDiagnosticTests.cs
 // Created:  2026-10-10
+// Modified: 2026-12-04 (ERR-010-006: include landing in the forecast and arrival horizons)
 // Modified: 2026-11-20 (ERR-010-005 / PR #559 review: the neutrality window extends until #10 evaluates,
 //           so the stricter header trigger cannot leave it vacuous on the Unity Mono runtime)
 // Modified: 2026-10-20 (#441 arrival census: include deferred jump starts during possession)
@@ -574,14 +575,14 @@ namespace TacticalDirector.MatchEngine
             TrajectoryMoving,   // as above, and the head moves at the agent's current velocity
         }
 
-        // Searches [frame, apex + late] as §3.2 FindContactFrame does, under a chosen head model, and returns
-        // the FIRST frame whose predicted ball centre is inside the head volume, or -1. A hit is geometric
-        // only: #10 then rejects a first frame outside the timing window (§3.2 step 5), see IsTimingValid.
+        // Searches through the earlier of landing and apex + late under a chosen head model.
+        // Returns the first geometric hit or -1. The first hit still needs to pass IsTimingValid.
         private static int FirstContactFrame(in HeadingReachabilitySample s, HeadModel model)
         {
             float radiusSq = HeadingMechanicsConstants.HeadContactVolumeRadiusM * HeadingMechanicsConstants.HeadContactVolumeRadiusM;
             int apex = HeadingJumpKinematics.ComputeApexFrame(s.JumpStartFrame);
-            int end = apex + HeadingMechanicsConstants.FramesLateTolerance;
+            int end = Math.Min(apex + HeadingMechanicsConstants.FramesLateTolerance,
+                HeadingJumpKinematics.ComputeLandingFrame(s.JumpStartFrame));
             for (int f = s.Frame; f <= end; f++)
             {
                 float dt = (f - s.Frame) * HeadingMechanicsConstants.FrameS;
@@ -607,13 +608,13 @@ namespace TacticalDirector.MatchEngine
             return -1;
         }
 
-        // §3.2 step 5: a first contact frame earlier than apex - early is MistimedEarly, later than
-        // apex + late is MistimedLate. Only a frame inside the window could become a prepared contact.
+        // §3.2 step 5: only a frame inside the timing window and on or before landing can be prepared.
         private static bool IsTimingValid(int contactFrame, int jumpStartFrame)
         {
             int apex = HeadingJumpKinematics.ComputeApexFrame(jumpStartFrame);
-            return contactFrame >= apex - HeadingMechanicsConstants.FramesEarlyTolerance
-                && contactFrame <= apex + HeadingMechanicsConstants.FramesLateTolerance;
+            int end = Math.Min(apex + HeadingMechanicsConstants.FramesLateTolerance,
+                HeadingJumpKinematics.ComputeLandingFrame(jumpStartFrame));
+            return contactFrame >= apex - HeadingMechanicsConstants.FramesEarlyTolerance && contactFrame <= end;
         }
 
         private static bool IsAerialCheckFailure(in AgentState agent) =>
@@ -772,7 +773,8 @@ namespace TacticalDirector.MatchEngine
                 _report = report;
                 int apexAge = HeadingJumpKinematics.ComputeApexFrame(0);
                 _firstContactAge = Math.Max(0, apexAge - HeadingMechanicsConstants.FramesEarlyTolerance);
-                _lastContactAge = apexAge + HeadingMechanicsConstants.FramesLateTolerance;
+                _lastContactAge = Math.Min(apexAge + HeadingMechanicsConstants.FramesLateTolerance,
+                    HeadingJumpKinematics.ComputeLandingFrame(0));
                 _startFrames = new int[_lastContactAge + 1];
                 _jumpReachHistory = new float[_startFrames.Length * MatchEngineConstants.SQUAD_SIZE];
                 _actualStartFrames = new int[_jumpReachHistory.Length];
@@ -1135,7 +1137,9 @@ namespace TacticalDirector.MatchEngine
         {
             internal int Commits, Overwrites, LiveCancels, JumpStarts, Evaluations;
             internal int EverPredicted, BodyPartMismatch, Prepared, Executed;
-            internal int FailedEarly, FailedLate, FailedPoorly, FailedDisturbed, LandingDrops;
+            internal int FailedEarly, FailedLate, FailedPoorly, FailedDisturbed;
+            // Retained for comparison with pre-ERR-010-006 reports. Landing expiry is now a failure.
+            internal int LandingDrops;
             internal int OpenAtEnd, NeverJumped;
             internal int PoorlyAerialCheck, PoorlyNoContactFrame;
             internal int PoorlyCfTrajectoryHit, PoorlyCfTrajectoryTimingValid;
@@ -1538,4 +1542,6 @@ namespace TacticalDirector.MatchEngine
 // |         |            |        | same-player context; add same-flight and reset-flight staged controls.   |
 // | 1.6     | 2026-10-20 | —      | Include hypothetical starts during possession to cover deferred #10     |
 // |         |            |        | takeoffs; mirror staged possession-at-start/loose-contact controls.      |
+// | 1.7     | 2026-12-04 | —      | Bound the predictor replica and census windows by landing. |
+// | 1.8     | 2026-12-04 | —      | PR #574 review: document the historical landing-drop counter. |
 #endregion

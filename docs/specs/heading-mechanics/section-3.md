@@ -1,7 +1,7 @@
 # Heading Mechanics Specification #10 — Section 3: Core Formulas, Algorithms, Pseudocode
 
 **Created:** May 16, 2026
-**Version:** 0.9
+**Version:** 0.10
 **Status:** DRAFT
 **Purpose:** Define every formula, predicate, and algorithm that the
 Heading Mechanics pipeline executes — eligibility, jump kinematics,
@@ -94,9 +94,8 @@ MistimedDirection mistimedDirection)`. `idealContactFrame` is the
 apex-aligned target frame against which `timingOffsetMs` is measured
 in §3.4 — a per-call output, not a project constant (relocated from
 §3.1 per pass-1 M-2). `mistimedDirection ∈ { None, Early, Late }`
-encodes the cause when `isEligible = false` due to intent-staleness;
-the caller in §4.6 emits the failed event (v0.2 M-2 separation of
-concerns).
+describes the current prediction when `isEligible = false` due to timing.
+The caller in §4.6 owns attempt expiry and failure events.
 
 ### Frame-Tolerance Rounding (v0.2 M-8 / H-3)
 
@@ -110,6 +109,10 @@ frames remain eligible; the integer comparison in step 5 then uses
 strict `>` / `<`. With the §3.1 candidate values: `framesEarlyTolerance
 = ceil(140 / 16.67) = 9`; `framesLateTolerance = ceil(90 / 16.67)
 = 6`.
+
+The final eligible frame is `min(landingFrame, apexFrame + framesLateTolerance)`.
+All operands are 60 Hz frame indices or offsets in frames. The final frame is
+at or after takeoff, at or before landing, and included in the search.
 
 ### Pseudocode (pure predicate; no event side effects — v0.2 M-2)
 
@@ -127,11 +130,13 @@ function EligibilityPredicate(agent, ball, intent, currentFrame):
     // (3) Predict ball trajectory through attempt window;
     //     compute candidate contact frame (intersection of ball
     //     path with HEAD_CONTACT_VOLUME around agent head position).
-    apexFrame  = computeJumpApexFrame(agent, currentFrame)   // §3.3
+    apexFrame    = computeApexFrame(jumpStartFrame)           // §3.3
+    landingFrame = computeLandingFrame(jumpStartFrame)
     idealContactFrame = apexFrame
 
+    lastContactFrame = min(landingFrame, apexFrame + framesLateTolerance)
     predictedContactFrame =
-        intersectBallPathWithContactVolume(ball, agent, apexFrame,
+        intersectBallPathWithContactVolume(ball, agent, currentFrame, lastContactFrame,
                                             HEAD_CONTACT_VOLUME_RADIUS_M,
                                             HEAD_CONTACT_VOLUME_HEIGHT_M)
     if predictedContactFrame is None:
@@ -155,23 +160,19 @@ function EligibilityPredicate(agent, ball, intent, currentFrame):
 `targetIntent`, `powerIntent`, and `contactPointIntent` are held
 fixed after commit (KD-17 (a), (c)). Only
 `predictedContactFrame` is re-evaluated each 60 Hz tick. The
-§4.6 caller routes `mistimedDirection = Early/Late` into
-`emitFailedAttempt(agent, MistimedEarly/MistimedLate)` exactly
-once per tick per agent.
+§4.6 caller keeps the attempt open through the last legal frame. A
+pre-window overlap can supply the eventual failure cause and signed
+offset, while contact still requires geometry on a legal frame.
 
 ### Worked Example — Corner Cross
 
-Corner cross delivered at 8 m/s incoming horizontal speed. Defender
-commits header at 10 Hz tick `T`. Initial prediction: contact at
-frame `T+9`. `idealContactFrame = T+9`. On each subsequent physics
-tick `T+1`, `T+2`, …, the predicate re-evaluates. At `T+5` the
-ball deflects off another defender (Collision System #3 contact
-event mid-flight); the re-prediction returns `T+16`, which
-strictly exceeds `T+9 + framesLateTolerance` (= `T+9 + 6 = T+15`
-at `MAX_LATE_TOLERANCE_MS = 90` with `ceil` rounding per §3.2
-Frame-Tolerance Rounding). The predicate returns `(false,
-T+16, T+9, Late)`; the §4.6 caller emits
-`HeaderAttemptFailedEvent { failureCause: MistimedLate }`.
+A defender takes off on physics frame 100 with apex frame 120 and landing
+frame 139. The tolerances of 9 frames early and 6 late give the inclusive
+window `[111, min(139, 126)] = [111, 126]`. If the ball overlaps on frame 110, Heading records
+the signed offset `(110 − 120) × FRAME_MS ≈ −167 ms` for failure
+reporting. If it still overlaps on frame 111, Heading prepares that
+contact and computes its quality from frame 111. If no legal contact
+occurs by frame 126, Heading reports one `MistimedEarly` failure.
 
 ---
 
@@ -859,3 +860,4 @@ for evt in contactEvents:
 | 0.7     | August 9, 2026 | — | **Adversarial review pass 3, Findings M-2 and L-2.** M-2: Step 1's pseudocode carried neither the finiteness guard nor the degenerate guard the shipped `HeadingAim.ComputeAimDirection` has at its entry (`range < ε || speed < ε → zero`), so an implementer following this spec literally divides by `g·R = 0` for a target directly above or below the contact point and sends NaN into every downstream vector. Worse, Step 2 is specified to PROPAGATE that zero (v0.5 above) — the spec documented a handler for an input it never said how to generate. Guard added to the pseudocode as a MUST; the v0.6 row's "matching v1.1 exactly" claim is narrowed in place, since the branches matched and the method did not (the falsified-hand-verification class this project keeps filing). L-2: the dead-centre degeneracy is now recorded here — when the ball arrives within ~0.1 mm of the head centre the geometric normal is zero, Step 3's degenerate guard returns that zero, and the aim is silently discarded. Reachable only if the ball crosses from outside the 0.18 m contact volume to within 1e-4 m of the centre in one 16.7 ms frame; §3.5's own degenerate fallback still plays the contact. Recorded, NOT fixed. |
 | 0.8     | August 9, 2026 | — | **Adversarial review pass 4, Findings L-3 and L-4.** L-3: Step 1's pseudocode used `flat` at both branch tails (`normalize(flat·1 + ẑ·tanθ)`) without ever defining it — added as `flat = (targetIntent.xy − contactPoint.xy) / R`, placed after the `R`/`v` degenerate-entry guard so it reads correctly in both branches, matching `HeadingAim.ComputeAimDirection`'s own ordering. L-4: the dead-centre paragraph's conclusion (recorded, NOT fixed) stands, but two of its details were imprecise. (a) The paragraph read as if the single-frame crossing itself were the improbable part; it is not — the crossing is of the RELATIVE head–ball displacement, and a sprinting agent plus the jump's own rise supplies most of the ~10.8 m/s closing speed, which is routine on a real header. The genuine improbability is landing within 1e-4 m of the head CENTRE specifically, which the paragraph now leads with. (b) The paragraph presented the single-frame-crossing path as the only door in without saying why: `HEAD_CONTACT_VOLUME_HEIGHT_M` (0.22 m) is `[GT]` and config-overridable, and today it exceeds `HEAD_CONTACT_VOLUME_RADIUS_M` (0.18 m), which is what closes off the alternative — a configured value below the radius would make the vertical gate binding instead and could reopen a slower, non-crossing dwell path the paragraph's framing does not cover. Both now stated; no formula or code changed. |
 | 0.9     | September 23, 2026 | — | **ERR-010-004 / PR #439 Codex closure.** W3's 22-agent same-frame fan-out made the 16-event buffer structurally undersized. Candidate/range now start at 22 and runtime capacity is floored to `MAX_AGENTS`; overflow remains fail-closed beyond effective capacity. No gameplay formula, RNG, schema, or draw-order change. |
+| 0.10 | December 4, 2026 | — | #441 / ERR-010-006: timing predictions stay provisional through the inclusive contact window, bounded by landing. |
