@@ -816,6 +816,47 @@ and publishes one header on frame 13, the first legal frame. The
 also fail before the repair. Afterward they verify a successful contact on the final legal
 frame and a single expiry event for an early-only overlap.
 
+#### Current default six-seed rerun
+
+Both arms ran `HeaderReachabilityDiagnostic_ReportsFrozenSixSeedCounters` with
+`TD_HEADER441_DIAGNOSTIC=1` on Linux x64, .NET SDK 8.0.428, Debug Unity shim. The base
+was `cd0d41d1`. The repair was `476deb3d`. Both arms ran all six seeds to tick 324000
+with zero predictor replica mismatches.
+
+| Counter | Base | Cadence and lifetime repair |
+|---|---:|---:|
+| Commits and jump starts | 182 | 251 |
+| Attempts ever assigned a predicted contact frame | 20 | 22 |
+| Prepared Head contacts | 0 | 0 |
+| Executed headers | 0 | 0 |
+| Strict geometric arrivals / covered by actual jump starts | 5 / 0 | 5 / 0 |
+
+The current default produces five distinct arrivals (§3.7). The physics-rate trigger
+commits all five players on the corresponding pass flight, just 4–8 frames before
+the first geometric contact. The legal window opens at jump age 11 frames.
+
+A bounded observation-only replay enumerated 21 start/contact pairs across these five
+passages that meet Heading's timing and geometry on the observed ball and player paths.
+At each takeoff witness the ball was loose, above the trigger's minimum height,
+and approaching the player. All 21 horizontal distances exceeded the 1.5 m commit range:
+
+| Seed | Player | First contact frame | Actual commit frame with repair | Closest distance at a legal takeoff (m) |
+|---|---:|---:|---:|---:|
+| `0x0F1E2D3C4B5A6978` | 21 | 23014 | 23010 | 3.5118 |
+| `0x0F1E2D3C4B5A6978` | 18 | 40976 | 40968 | 1.6607 |
+| `0x99887766` | 19 | 13115 | 13110 | 3.5575 |
+| `0x99887766` | 13 | 26893 | 26887 | 2.5361 |
+| `0x5A5A5A5A` | 13 | 21899 | 21892 | 1.9750 |
+
+The range gate excludes every observed legal takeoff, so #441 remains open.
+
+#### Historical configuration replay
+
+In a separate seed-`0x1` replay with the historical `MarkMovementEnabled=false`
+configuration from §6.7, away agent 15 commits and starts the jump at 113400. Heading
+forecasts an early hit, prepares contact at 113411, and publishes one header event on
+that frame. The replay uses ordinary match ticks and the production trigger.
+
 ## Version history
 
 | Version | Date | Change |
@@ -838,4 +879,4 @@ frame and a single expiry event for an early-only overlap.
 | v0.16 | November 20, 2026 | Quantifies the recorded passer/committer overlap and explains the 113399 early verdict against the existing window. Adds the scripted digest check and exact-tree Linux pre-commit receipt. |
 | v0.17 | November 20, 2026 | Adds §6.8, the six-seed rerun after `ERR-010-005` (trigger skips an agent the ball is moving away from): commits 1,765 → 142, passer self-commits 1,600 → 3, prepared/executed unchanged at 0; the §6.7 arrival is still missed. |
 | v0.18 | November 20, 2026 | §6.8: KD-7 latch correction rerun (aggregates and physical hashes unchanged, digests change); physical-identity wording narrowed to position, velocity and score. |
-| v0.19 | December 4, 2026 | §6.9 records the #441 repair and its before/after regressions. |
+| v0.19 | December 4, 2026 | §6.9 records the trigger and lifetime repair, its regression tests, and the current-default and historical-configuration runs. |
