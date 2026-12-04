@@ -1,5 +1,6 @@
 // File:     src/match-engine/tests/MatchEngineGkHeadingTests.cs
 // Created:  2026-07-22
+// Modified: 2026-12-04 (#441: mirrored tactical-commit and physics-contact regressions)
 // Modified: 2026-11-20 (ERR-010-005 review P2: KD-7 episode-latch locks, home/away)
 // Modified: 2026-11-20 (ERR-010-005: composed header-trigger approach-condition regressions, home/away)
 // Modified: 2026-09-22 (W3: Head-wins-Hand event provenance retains mixed-duel id)
@@ -706,6 +707,63 @@ namespace TacticalDirector.MatchEngine
             return -1;
         }
 
+        [TestCase(0)]
+        [TestCase(1)]
+        public void HeaderTrigger_TacticalCommitSurvivesEarlyForecast(int team)
+        {
+            var engine = new MatchEngine(MatchSeed);
+            int receiver = FirstOutfieldAgentOfTeam(engine, team);
+            var executed = new List<int>();
+            EventBus.Subscribe<HeaderExecutedEvent>((in HeaderExecutedEvent evt) =>
+            {
+                if (evt.AgentId == receiver) executed.Add((int)engine.CurrentTick);
+            });
+
+            int startFrame = DeterministicSimConstants.AI_PHASE_STRIDE;
+            while (engine.CurrentTick + 1 < (ulong)startFrame)
+            {
+                engine.RunTick();
+            }
+
+            StageOnly(engine, (receiver, PasserSpot));
+            float dir = team == 0 ? 1f : -1f;
+            // Inside the tactical trigger range before integration. The descending flight
+            // crosses the head volume just before the legal window opens.
+            const float triggerMarginM = 0.01f;
+            float launchDistanceM = MatchEngineConstants.HeaderTriggerRangeM - triggerMarginM;
+            engine.TestOnly_ForceBallLoose(
+                new Vector3(PasserSpot.x - launchDistanceM * dir, PasserSpot.y, 2.04f),
+                new Vector3(8.2f * dir, 0f, 0f));
+
+            var commits = new List<int>();
+            var prepared = new List<int>();
+            bool sawEarlyForecast = false;
+            engine.TestOnly_Heading.TestOnly_ReachabilityObserver = sample =>
+            {
+                if (sample.AgentId != receiver) return;
+                if (sample.Kind == HeadingReachabilityKind.Commit) commits.Add(sample.Frame);
+                if (sample.Kind == HeadingReachabilityKind.Prepared) prepared.Add(sample.Frame);
+                if (sample.Eligibility.MistimedDirection == MistimedDirection.Early) sawEarlyForecast = true;
+            };
+            int firstLegalFrame = HeadingJumpKinematics.ComputeApexFrame(startFrame)
+                                  - HeadingMechanicsConstants.FramesEarlyTolerance;
+            for (int frame = startFrame; frame <= firstLegalFrame; frame++)
+            {
+                // Hold only the receiver's horizontal starting position. The actual match phases
+                // integrate the ball, select the receiver, and resolve and publish the contact.
+                var player = AgentState.CreateAtPosition(PasserSpot, new Vector2(dir, 0f));
+                engine.TestOnly_SetAgent(receiver, in player);
+                engine.TestOnly_SetCommand(receiver, MovementCommand.Stop(PasserSpot));
+                engine.RunTick();
+            }
+
+            CollectionAssert.AreEqual(new[] { startFrame }, commits,
+                "The in-range arrival must commit once on the tactical stride.");
+            Assert.IsTrue(sawEarlyForecast, "The staged flight must initially predict an early contact.");
+            CollectionAssert.AreEqual(new[] { firstLegalFrame }, prepared);
+            CollectionAssert.AreEqual(new[] { firstLegalFrame }, executed);
+        }
+
         [Test]
         public void HeaderTrigger_CommitsHeadingProjection()
         {
@@ -1170,4 +1228,6 @@ namespace TacticalDirector.MatchEngine
 // | 1.9     | 2026-09-23 | —      | ERR-011-014: possession hard-cancels an active claim immediately; a pre-tactical loose ball cannot revive the stale Hand participant. |
 // | 1.10    | 2026-11-20 | —      | ERR-010-005: composed regressions through the real tactical drive and #10's Commit sample, home and away: a ball moving away from the passer commits nobody (failed pre-fix), the approached teammate beats a nearer passer (failed pre-fix), and a reversed flight still commits (control). |
 // | 1.11    | 2026-11-20 | —      | ERR-010-005 review P2: KD-7 latch locks through the real tactical drive, home and away: a ball reversing in range commits the agent once (failed at e6e2255), a nearer agent's interruption does not re-arm the first (failed at e6e2255 and 420c0730), and leaving head range starts a new episode. |
+// | 1.12    | 2026-12-04 | —      | #441: tactical commits for both sides survive an early forecast and execute on the first legal frame. |
+// | 1.13    | 2026-12-04 | —      | PR #574 review: derive the staged ball's starting distance from the configured trigger range. |
 #endregion

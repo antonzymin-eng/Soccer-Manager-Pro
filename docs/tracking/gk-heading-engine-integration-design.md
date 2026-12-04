@@ -300,26 +300,21 @@ path (the rush test).
 
 ### 4.2 Header trigger
 
-In `RunPhysicsPhase`, before `_heading.Update`, for the single nearest active outfield agent whose head
-is within head-contact range of an airborne ball above control height and moving toward them, and who
-does not already have a committed header this episode:
-
-*(Head-contact range: reuse #10's own eligibility distance if it exposes one, else add a single Stage-0
-`HeaderTriggerRangeM` trigger constant to `MatchEngineConstants` — there is no `HEADER_RANGE` constant in
-`HeadingMechanicsConstants` today.)*
+On the 10 Hz AI stride, `DriveGkHeadingTactical` calls `TryCommitHeaderIntents` before ball
+and player integration. The trigger selects the nearest qualifying outfielder within
+`HeaderTriggerRangeM` and commits if that player's episode latch is clear.
 
 ```
 attrs  = PlayerAttributeProjection.ToHeading(_canonicalAttrs[slot], teamId)
 intent = a HeaderIntent (PowerIntent/ContactPointIntent from Stage-0 constants,
-         TargetIntent toward the opponent goal, AttemptCommittedTick = CurrentTick)
+         TargetIntent from §4.2a, AttemptCommittedTick = CurrentTacticalTick)
 _heading.CommitIntent(agentId, intent, attrs, _ball, CurrentFrame)
 ```
 
-`_heading.Update` then runs the two-pass eligibility/contact resolution and, on a successful header,
-applies the new ball velocity via the ball adapter.
+`_heading.Update` runs at 60 Hz after integration. It uses the attempt window in #10 §4.6
+and applies the new ball velocity via the ball adapter on a successful header.
 
-**Approach condition — "moving toward them" (made explicit 2026-11-20, `ERR-010-005`).** The trigger
-runs on the 10 Hz tactical stride (`DriveGkHeadingTactical` → `TryCommitHeaderIntents`, KD-17). With
+**Approach condition — "moving toward them" (made explicit 2026-11-20, `ERR-010-005`).** With
 `p_b` the ball position, `v_b` its velocity and `p_i` agent *i*'s position, all in pitch metres and m/s,
 agent *i* is a candidate only when every condition holds:
 
