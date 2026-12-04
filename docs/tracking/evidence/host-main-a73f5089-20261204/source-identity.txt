@@ -1,0 +1,26 @@
+# Source identity — pinned-host full EditMode run of main at a73f5089
+
+commit: a73f5089969b7a8c39c9af260f6ca52a154f34ea ("Merge pull request #572 from antonzymin-eng/claude/d5-langversion-evidence")
+parents: cd0d41d15e9948850579574e630f382dda3318e0 (main after PRs #568 and #569), 108dcc7a18fca2b56d8e13fab9ddec1636f959f1 (PR #572 head)
+src tree unchanged by PR #572: yes (#572 changes only documents and evidence)
+tree (root): 5aa9be949d6a6899f50a67447c9b12318b19650e
+tree src: d197b3f1d2ece0166e4847de94562774e26252a4
+tree Packages: d71ce2b8dcdf897a4088717b7847023315f9423b
+tree ProjectSettings: 5dec802e2a7397b9e02b933200a8db0860bc5eea
+tree Assets: 070170334b81ce03dfccc4f26025f1cbfd7a0f63
+
+worktree: full detached git worktree of origin/main (not sparse)
+Assets/Scripts: directory junction -> <worktree>/src (created after checkout; deliberately untracked)
+Library before compile: absent (new worktree; the compile rebuilt 1,150 of 1,203 build items)
+
+run order (same worktree and Library):
+1. compile: 2026-12-04T21:29:55Z – 2026-12-04T21:31:03Z, exit 0
+2. full EditMode, every assembly, no -assemblyNames and no -testFilter: start 2026-12-04T21:31:10Z,
+   NUnit 2026-12-04T21:31:20Z to 22:18:32Z (2,831.8 s), end 2026-12-04T22:18:37Z,
+   exit 2 ("Test run completed. Exiting with code 2 (Failed). One or more tests failed."): 0 failed,
+   so the code comes from the 3 inconclusives only, as in host-heartbeat-e8d007aa-20261124
+git status --short --untracked-files=no after both runs: 0 lines
+
+unity: 6000.4.9f1 (f7258d6eebbe), revision 16197005
+host: owner's Windows 11 Home 10.0.26300 (x64) machine, Mono scripting backend
+owner's Editor: open on the main checkout throughout; not attached to this worktree; Unity MCP not used
