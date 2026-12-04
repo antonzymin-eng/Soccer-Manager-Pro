@@ -241,6 +241,7 @@ at boot, so stream indices are stable across runs.
   the ball before goal detection runs — §4.1). Passes `CurrentFrame`, `CurrentMatchTimeMs`,
   `_agentStates`, `_ball`, `_gkAgentIds`.
 - **Heading `Update`** — 60 Hz, from `RunPhysicsPhase`, same placement as GK `Update`.
+  The Stage 0 header trigger runs immediately before it on the integrated ball and agent positions.
 - **Heading `CollisionConsumer`** — **not wired this landing** (KD-5). `_heading.CollisionConsumer`
   (`_duelResolution`) is the AGENT_BALL feed that lets contested headers disturb each other. KD-7 fires
   at most one header per airborne episode (the single nearest eligible agent), so headers are
@@ -300,9 +301,8 @@ path (the rush test).
 
 ### 4.2 Header trigger
 
-In `RunPhysicsPhase`, before `_heading.Update`, for the single nearest active outfield agent whose head
-is within head-contact range of an airborne ball above control height and moving toward them, and who
-does not already have a committed header this episode:
+Each 60 Hz frame in `RunPhysicsPhase`, after ball and agent integration and before `_heading.Update`,
+select the nearest qualifying outfield agent. Commit if that agent's episode latch is clear:
 
 *(Head-contact range: reuse #10's own eligibility distance if it exposes one, else add a single Stage-0
 `HeaderTriggerRangeM` trigger constant to `MatchEngineConstants` — there is no `HEADER_RANGE` constant in
@@ -311,15 +311,14 @@ does not already have a committed header this episode:
 ```
 attrs  = PlayerAttributeProjection.ToHeading(_canonicalAttrs[slot], teamId)
 intent = a HeaderIntent (PowerIntent/ContactPointIntent from Stage-0 constants,
-         TargetIntent toward the opponent goal, AttemptCommittedTick = CurrentTick)
+         TargetIntent from §4.2a, AttemptCommittedTick = CurrentTacticalTick)
 _heading.CommitIntent(agentId, intent, attrs, _ball, CurrentFrame)
 ```
 
 `_heading.Update` then runs the two-pass eligibility/contact resolution and, on a successful header,
 applies the new ball velocity via the ball adapter.
 
-**Approach condition — "moving toward them" (made explicit 2026-11-20, `ERR-010-005`).** The trigger
-runs on the 10 Hz tactical stride (`DriveGkHeadingTactical` → `TryCommitHeaderIntents`, KD-17). With
+**Approach condition (made explicit 2026-11-20, `ERR-010-005`).** With
 `p_b` the ball position, `v_b` its velocity and `p_i` agent *i*'s position, all in pitch metres and m/s,
 agent *i* is a candidate only when every condition holds:
 
@@ -690,6 +689,13 @@ latch only on possession, landing or leaving that agent's range. Composed home/a
 reversing in range commits once (failed at the reviewed head `e6e2255`), a nearer agent's interruption
 does not re-arm the first agent (failed at both `e6e2255` and the base `420c0730`), and leaving range
 still starts a new episode (passes on all three).
+
+## 9g. Header reachability (#441, December 4, 2026)
+
+`ERR-010-006` moves `TryCommitHeaderIntents` from the AI stride into Physics, after movement and
+before Heading reads the world. Heading re-evaluates the attempt through its existing contact
+window. A ball can overlap before the window opens and still be headed on an eligible frame.
+The approach test, episode latch, and contact geometry still govern selection and execution.
 
 ## 10. Adversarial review log
 

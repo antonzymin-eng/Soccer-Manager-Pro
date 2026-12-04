@@ -118,7 +118,7 @@
 > frame in 1,721). Over the observed jump the ball never comes within 1 m horizontally in 1,528, and at its closest
 > horizontal approach it is above the head band in 1,740. These are closest-pass measures, not apex positions.
 > Not measured: missed genuine aerial arrivals and launch origin.
-> #441 stays open and still precedes W9; KD-W1 holds. Record: `header-reachability-441-counters.md` v0.4 (since advanced to v0.18) §6.
+> #441 stays open and still precedes W9; KD-W1 holds. Record: `header-reachability-441-counters.md` v0.4 (since advanced to v0.19) §6.
 >
 > **UPDATED (prior) October 10, 2026 (v1.35):** #441 counters landed, observation only: an internal, null-by-default
 > `HeadingMechanics` observer and the env-gated `header-reachability` measurement-lane instrument, with a

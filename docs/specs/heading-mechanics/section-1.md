@@ -1,7 +1,7 @@
 # Heading Mechanics Specification #10 — Section 1: Purpose & Scope
 
 **Created:** May 16, 2026
-**Version:** 0.3
+**Version:** 0.4
 **Status:** DRAFT
 **Purpose:** Establish the scope of the Heading Mechanics specification,
 out-of-scope items, the eighteen pre-committed Key Design Decisions
@@ -343,20 +343,19 @@ geometry, polluting a pure-physics spec.
 
 ### KD-17 — Intent-staleness re-validation policy
 
-**Statement.** `HeaderIntent` is committed at the 10 Hz tactical
-tick (Decision Tree #8) and may be 1–18 physics frames stale by
-the predicted contact frame. Policy:
+**Statement.** Decision Tree #8 commits `HeaderIntent` at 10 Hz once its
+HEADER action lands. Until then the Stage 0 producer commits in the 60 Hz
+physics phase (§4.6). Policy:
 
 (a) `targetIntent` is **held fixed** after commit — the player
 chose to head it *there*; deviation from a re-evaluated ideal is
 what `contactQualityScalar` already captures via `pointError`.
 
 (b) `predictedContactFrame` is **re-evaluated every physics
-frame** in §3.2 until either contact occurs or the attempt window
-closes; if the new prediction falls outside the attempt window
-after commit, `HeaderAttemptFailedEvent` is emitted with
-`failureCause = MistimedEarly` / `MistimedLate` per the signed
-drift direction.
+frame** in §3.2 until contact or the end of the inclusive attempt window.
+A prediction outside the window cannot resolve the attempt before the
+window ends. If the attempt expires, §4.6 emits a single failure and
+reports any observed early overlap as `MistimedEarly`.
 
 (c) `powerIntent` and `contactPointIntent` are **held fixed**
 (locked at commit) — Decision Tree #8 does NOT re-issue these
@@ -444,3 +443,4 @@ drafting.
 | 0.1 | May 16, 2026 | section authoring | Initial draft from `outline-detailed.md` v1.1. All eighteen KDs reproduced. Dependency tables enumerated with verified upstream anchors where pinned; remaining anchors marked TBD per OI-005. | pending |
 | 0.2 | May 16, 2026 | drafter | v0.2 PASS-1 fix pass: KD-10 wording adjusted to reflect actual back-prop filing status (M-1) — `ERR-010-001` now filed in `spec-error-log.md` atomically with this revision. No KD set changes; KD-10's design intent unchanged. | pending |
 | 0.3 | May 16, 2026 | drafter | APPROVAL. §1.4 dependency table re-anchored to APPROVED upstream surfaces: #3 §3.4.2 `ICollisionEventConsumer`; #8 §1.7.2 Stage 0 deferral row (DT-side wiring is Stage 0+1); #16 `DOMAIN_TAG_HEADING = 0x16` row `[CROSS]` post #16 §3.5 v1.0.2 patch; #17 §3.2.1 `Publish API surface`. ERR-010-001 RESOLVED. | granted |
+| 0.4 | December 4, 2026 | — | #441 / ERR-010-006: KD-17 specifies the Stage 0 producer cadence and preserves revalidation through the last legal frame. | pending |

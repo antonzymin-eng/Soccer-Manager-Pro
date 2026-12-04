@@ -1,7 +1,7 @@
 # Heading Mechanics Specification #10 — Section 2: Functional Requirements, Data Structures & Failure Modes
 
 **Created:** May 16, 2026
-**Version:** 0.4
+**Version:** 0.5
 **Status:** DRAFT
 **Purpose:** Catalogue the functional requirements (`FR-HE-NNN`), the
 data structures consumed and produced by the Heading Mechanics
@@ -78,7 +78,7 @@ struct HeaderIntent {
                                       // +x = agent.facing forward,
                                       // +y = agent-left lateral
     Vector3  targetIntent;            // corner-origin coordinates (m)
-    int      attemptCommittedTick;    // 10 Hz tactical tick of commit;
+    int      attemptCommittedTick;    // 10 Hz tick containing the commit;
                                       // consumed by §3.3 to derive
                                       // jumpStartFrame (v0.2 L-1 / M-3)
 }
@@ -103,6 +103,7 @@ struct HeaderContactState {
                                       // currentFrame == predictedContactFrame
                                       // branch, before §3.4 (v0.2 M-4)
     float   timingOffsetMs;           // signed; positive = late
+                                      // holds observed early overlap until actual contact (§4.6)
     Vector2 contactPointError;        // 2-D head-local error (m)
     float   contactQualityScalar;     // [0, 1]
     float   disturbanceFactor;        // [0, DUEL_DISTURBANCE_MAX]
@@ -214,3 +215,4 @@ KD-6 (#18 §6.4): trace emission must not perturb game state.
 | 0.2 | May 16, 2026 | drafter | v0.2 PASS-1 fix pass: FR-HE-027 rewritten for uniform 2-way/3+ way loser semantics (M-5); F-04 row prose rewritten to match; `HeaderIntent.attemptCommittedTick` documented as consumed by §3.3 `jumpStartFrame` derivation (L-1); `HeaderContactState` adds `jumpStartFrame` field (M-3) and documents `actualContactFrame` assignment site (M-4); `contactPointIntent` head-local axis convention pinned (L-7). | pending |
 | 0.3 | May 16, 2026 | drafter | APPROVAL. §2.4 trace-pipeline ownership re-framed from non-existent "#18 §3.10 channel rows" to #18 Appendix F.0 channel-registry schema (Stage 0 schema + Stage 0+1 populated rows). OI-002 RESOLVED. | granted |
 | 0.4     | August 9, 2026 | — | **ERR-010-002.** New FR-HE-036 (the outgoing direction MUST be a function of `targetIntent`, via §3.5.1's three steps, with steer authority 0 reproducing the pre-fix geometric normal and a full-range attribute ramp), FR-HE-037 (`contactPointActual` MUST be 3-D where the §3.5 normal is taken from it — the 2-D head-local frame is a projection, never the source; rebuilding from it forced a horizontal normal and `reflected.z = v̂_in.z`, so a descending ball was headed further down and no header could lift the ball), and FR-HE-038 (exactly one derivation of the contact point; both resolution passes read it). |
+| 0.5 | December 4, 2026 | — | #441 / ERR-010-006: clarify the tick stored for a physics-phase commit and the timing offset retained for an observed early overlap. | pending |

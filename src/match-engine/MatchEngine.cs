@@ -1,4 +1,5 @@
 // File:     src/match-engine/MatchEngine.cs
+// Modified: 2026-12-04 (#441: Stage-0 header production samples the integrated world at 60 Hz)
 // Modified: 2026-11-21 (W13 blockers + flip: MarkTargetVelocity writer (ERR-008-029); stand-off contact floor MarkContactFloorM (ERR-014-012); snapshot v30 trailing tracking block (ERR-002-001); + TestOnly_TackleIntents / TestOnly_MarkTargetVelocity)
 // Modified: 2026-11-18 (A′ / ERR-014-011: BallLoose knock from duel geometry + frame-local carrier fence on first touch, pickup and keeper hand contact; no schema/RNG change)
 // Modified: 2026-11-18 (merge of main into #440 Stage A: version history only)
@@ -3551,10 +3552,12 @@ namespace TacticalDirector.MatchEngine
             ClearPassInFlight();   // ERR-012-011 — "loose" means loose; do not leave a latch behind
         }
 
-        /// <summary>Test-only (§7): run the GK/Heading 10 Hz tactical drive (baselines + state machine +
-        /// §4 triggers) directly, bypassing the stride gate, so a forced ball geometry can be turned into a
-        /// committed intent in one deterministic step. No-op unless the wiring is enabled.</summary>
+        /// <summary>Test-only (§7): run the GK 10 Hz tactical drive directly, bypassing the stride gate.
+        /// No-op unless the wiring is enabled.</summary>
         internal void TestOnly_DriveGkHeadingTactical() => DriveGkHeadingTactical();
+
+        /// <summary>Test-only (§4.2): run the Stage-0 header producer on staged ball and agent positions.</summary>
+        internal void TestOnly_DriveHeaderTrigger() => TryCommitHeaderIntents();
 
         /// <summary>Test-only (§7): run the GK/Heading 60 Hz physics drive directly. The tactical twin
         /// above only produces an INTENT; nothing observable happens until this runs, so a test that
@@ -5257,9 +5260,8 @@ namespace TacticalDirector.MatchEngine
             }
         }
 
-        /// <summary>GK/Heading 10 Hz tactical drive (design §3.4): anchor keeper baselines, advance the GK
-        /// state machine, then fire the §4.2 header trigger (committed at the tactical tick per KD-17). The
-        /// SAVE decision is NO LONGER fired here — it is a DT-emitted action (ERR-008-013): RunMechanicsAI
+        /// <summary>GK 10 Hz tactical drive (design §3.4): anchor keeper baselines and advance the GK
+        /// state machine. SAVE is a DT-emitted action (ERR-008-013): RunMechanicsAI
         /// sets <see cref="TacticalContext.SaveAvailable"/> for the threatened keeper and the DecisionTree
         /// emits SAVE → <see cref="HostSaveDispatch"/> (which maps agent→team directly, independent of
         /// <c>_gkAgentIds</c>). Called from <see cref="RunAiPhase"/> on the stride, after RunMechanicsAI;
@@ -5282,8 +5284,6 @@ namespace TacticalDirector.MatchEngine
             // Wiring backlog W1: the rush decision is a 10 Hz state-machine INPUT (the
             // Set/Anticipate → Rushing rows read hasRushIntent), so it must be committed BEFORE the
             // tactical tick or the keeper waits a whole stride with an already-stale locked target.
-            // The header trigger below is the opposite case — it is consumed at 60 Hz — which is why
-            // the two sit on either side of this call.
             TryCommitRushIntents();
             if (TestOnly_W8StageAObserver != null)
                 for (int k = 0; k < _gkAgentIds.Length; k++)
@@ -5294,10 +5294,9 @@ namespace TacticalDirector.MatchEngine
             if (TestOnly_W8StageAObserver != null)
                 for (int k = 0; k < _gkAgentIds.Length; k++)
                     ObserveW8(W8StageAKind.TacticalAfter, _gkAgentIds[k], k);
-            // W3 claim intent is consumed by 60 Hz contact arbitration, like the header intent, so it is
+            // W3 claim intent is consumed by 60 Hz contact arbitration, so it is
             // committed AFTER this tick's state transition rather than driving a tactical-state row.
             TryCommitClaimIntents();
-            TryCommitHeaderIntents();
         }
 
         /// <summary>ERR-011-018 — #11 §3.3.0 / KD-13 baseline for team <paramref name="team"/>'s keeper: this stride's
@@ -5514,7 +5513,6 @@ namespace TacticalDirector.MatchEngine
             int frameNumber = (int)_clock.CurrentTick;
             float matchTimeS = _clock.CurrentMatchTimeSeconds;
             float matchTimeMs = _clock.CurrentMatchTimeMs;
-            TestOnly_HeaderArrivalObserver?.Invoke();
             _heading.Update(_agents, _ball, frameNumber, matchTimeS, _w3CrossClaimArbiter);
             _goalkeeper.Update(frameNumber, matchTimeMs, _agents, _ball, _gkAgentIds);
         }
@@ -5549,6 +5547,10 @@ namespace TacticalDirector.MatchEngine
             float rangeSq = MatchEngineConstants.HeaderTriggerRangeM * MatchEngineConstants.HeaderTriggerRangeM;
             for (int i = 0; i < MatchEngineConstants.SQUAD_SIZE; i++)
             {
+                if (!_headerCommittedThisEpisode[i])
+                {
+                    continue;
+                }
                 if (!airborneLoose)
                 {
                     _headerCommittedThisEpisode[i] = false;
@@ -5579,6 +5581,8 @@ namespace TacticalDirector.MatchEngine
                 // pitch, for every header by either side. Now the situational aim: clear wide when deep,
                 // aim at goal when advanced, continuous between (§4.2a).
                 TargetIntent = GkHeadingIntentSource.HeaderAimTarget(in _agents[nearest].Position, t),
+                // The intent stores the enclosing tactical tick. Heading can start this jump
+                // on the current frame because this commit precedes #10 Update in Physics.
                 AttemptCommittedTick = (int)_clock.CurrentTacticalTick,
                 SetPieceContext = SetPieceContext.OpenPlay,
             };
@@ -5691,6 +5695,11 @@ namespace TacticalDirector.MatchEngine
                     _clock.CurrentMatchTimeSeconds,
                     _agentBallConsumer);
                 _w3AgentBallFanoutEvents += _crossClaimCandidates.Count;
+
+                // #441: sample post-integration arrival geometry on every physics frame, before
+                // #10 can evaluate the new intent. Keeper decisions still run on the AI stride.
+                TestOnly_HeaderArrivalObserver?.Invoke();
+                TryCommitHeaderIntents();
             }
 
             // GK (#11) / Heading (#10) 60 Hz drive (design §3.4). After the ball + agents are integrated so
@@ -11607,4 +11616,5 @@ namespace TacticalDirector.MatchEngine
 // | 2.27 | 2026-11-21 | — | W13 blockers (F5-F10) and default flip: RunMechanicsAI writes TacticalContext.MarkTargetVelocity (pure SelectMarkTargetVelocity replaces SelectMarkTargetSpeed; ERR-008-029) and floors the mark stand-off at the two #2 hitbox radii + MinStoppingDistanceM (MarkContactFloorM; ERR-014-012); Serialize/DeserializeWorldState append the v30 tracking half of each held MovementCommand (ERR-002-001); TestOnly_MarkTargetSpeed replaced by TestOnly_MarkTargetVelocity; + TestOnly_TackleIntents. No RNG stream / domain tag / draw-order change. |
 // | 2.28    | 2026-11-23 | —      | W13.2: stage and serialize per-team schemes in v31; expose the pending scheme to AI preset decisions. |
 // | 2.29    | 2026-11-23 | —      | ERR-021-011: optionally carry the pending scheme into a team tactic update. |
+// | 2.30    | 2026-12-04 | —      | #441 / ERR-010-006: run the Stage-0 header trigger after 60 Hz movement integration and before Heading. |
 #endregion

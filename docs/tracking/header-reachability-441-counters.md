@@ -5,7 +5,8 @@
 > counter can and cannot distinguish. It is the definitions record that
 > `src/match-engine/tests/HeaderReachabilityDiagnosticTests.cs` cites. Issue #441 must be explained
 > before W9 (roadmap step 9).
-> **Status:** v0.18 — §6.8 also records the KD-7 latch correction from the PR #559 review (census unchanged).
+> **Status:** v0.19 — §6.9 records the #441 trigger and attempt lifetime repair.
+> v0.18: §6.8 records the KD-7 latch correction from the PR #559 review (census unchanged).
 > v0.17: §6.8 measures the `ERR-010-005` trigger fix: commits fall from 1,765 to 142 and
 > passer self-commits from 1,600 to 3, with still 0 prepared and 0 executed headers.
 > §6.7 reruns the six frozen seeds after W8 C, #434 and #440 A′.
@@ -799,6 +800,22 @@ are unchanged.
 fix. #441's first zero remains prepared Head contacts, and the remaining levers are those §6.7
 named: the 10 Hz producer timing and the terminal early verdict. #441 remains open and gates W9.
 
+### 6.9 Trigger and attempt lifetime repair — December 4, 2026
+
+`ERR-010-006` moves the Stage 0 trigger to the integrated 60 Hz world immediately before
+Heading. The attempt stays live through the last legal contact frame, including when Heading
+forecasts an early overlap or a temporary miss. The repair uses the existing KD-7 latch and
+contact geometry.
+
+The [mirrored match-tick regression](../../src/match-engine/tests/MatchEngineGkHeadingTests.cs)
+stages an incoming ball just outside trigger range. Both sides commit on frame 6 at
+`cd0d41d1`. With the cadence change alone, both commit on frame 2 and fail to prepare a
+contact. The combined repair commits on frame 2, survives the early forecast, and prepares
+and publishes one header on frame 13, the first legal frame. The
+[Heading lifecycle cases](../../src/heading-mechanics/Tests/HeadingAimCompositionTests.cs)
+also fail before the repair. Afterward they verify a successful contact on the final legal
+frame and a single expiry event for an early-only overlap.
+
 ## Version history
 
 | Version | Date | Change |
@@ -821,3 +838,4 @@ named: the 10 Hz producer timing and the terminal early verdict. #441 remains op
 | v0.16 | November 20, 2026 | Quantifies the recorded passer/committer overlap and explains the 113399 early verdict against the existing window. Adds the scripted digest check and exact-tree Linux pre-commit receipt. |
 | v0.17 | November 20, 2026 | Adds §6.8, the six-seed rerun after `ERR-010-005` (trigger skips an agent the ball is moving away from): commits 1,765 → 142, passer self-commits 1,600 → 3, prepared/executed unchanged at 0; the §6.7 arrival is still missed. |
 | v0.18 | November 20, 2026 | §6.8: KD-7 latch correction rerun (aggregates and physical hashes unchanged, digests change); physical-identity wording narrowed to position, velocity and score. |
+| v0.19 | December 4, 2026 | §6.9 records the #441 repair and its before/after regressions. |

@@ -1,5 +1,6 @@
 // File:     src/match-engine/tests/MatchEngineGkHeadingTests.cs
 // Created:  2026-07-22
+// Modified: 2026-12-04 (#441: mirrored off-stride arrival regressions through normal match ticks)
 // Modified: 2026-11-20 (ERR-010-005 review P2: KD-7 episode-latch locks, home/away)
 // Modified: 2026-11-20 (ERR-010-005: composed header-trigger approach-condition regressions, home/away)
 // Modified: 2026-09-22 (W3: Head-wins-Hand event provenance retains mixed-duel id)
@@ -706,6 +707,58 @@ namespace TacticalDirector.MatchEngine
             return -1;
         }
 
+        [TestCase(0)]
+        [TestCase(1)]
+        public void HeaderTrigger_OffStrideArrivalExecutesAtWindowOpen(int team)
+        {
+            var engine = new MatchEngine(MatchSeed);
+            int receiver = FirstOutfieldAgentOfTeam(engine, team);
+            var executed = new List<int>();
+            EventBus.Subscribe<HeaderExecutedEvent>((in HeaderExecutedEvent evt) =>
+            {
+                if (evt.AgentId == receiver) executed.Add((int)engine.CurrentTick);
+            });
+
+            engine.RunTick(); // Initialize formation before staging the arrival.
+            int startFrame = (int)engine.CurrentTick + 1;
+            Assert.AreNotEqual(0, startFrame % DeterministicSimConstants.AI_PHASE_STRIDE);
+
+            StageOnly(engine, (receiver, PasserSpot));
+            float dir = team == 0 ? 1f : -1f;
+            // Outside trigger range before integration. The descending flight enters range on the
+            // off-stride frame and crosses the head volume just before the legal window opens.
+            engine.TestOnly_ForceBallLoose(
+                new Vector3(PasserSpot.x - 1.60f * dir, PasserSpot.y, 2.04f),
+                new Vector3(8.2f * dir, 0f, 0f));
+
+            var commits = new List<int>();
+            var prepared = new List<int>();
+            bool sawEarlyForecast = false;
+            engine.TestOnly_Heading.TestOnly_ReachabilityObserver = sample =>
+            {
+                if (sample.AgentId != receiver) return;
+                if (sample.Kind == HeadingReachabilityKind.Commit) commits.Add(sample.Frame);
+                if (sample.Kind == HeadingReachabilityKind.Prepared) prepared.Add(sample.Frame);
+                if (sample.Eligibility.MistimedDirection == MistimedDirection.Early) sawEarlyForecast = true;
+            };
+            int firstLegalFrame = HeadingJumpKinematics.ComputeApexFrame(startFrame)
+                                  - HeadingMechanicsConstants.FramesEarlyTolerance;
+            for (int frame = startFrame; frame <= firstLegalFrame; frame++)
+            {
+                // Hold only the receiver's horizontal starting position. The actual match phases
+                // integrate the ball, select the receiver, and resolve and publish the contact.
+                var player = AgentState.CreateAtPosition(PasserSpot, new Vector2(dir, 0f));
+                engine.TestOnly_SetAgent(receiver, in player);
+                engine.TestOnly_SetCommand(receiver, MovementCommand.Stop(PasserSpot));
+                engine.RunTick();
+            }
+
+            CollectionAssert.AreEqual(new[] { startFrame }, commits);
+            Assert.IsTrue(sawEarlyForecast, "The staged flight must initially predict an early contact.");
+            CollectionAssert.AreEqual(new[] { firstLegalFrame }, prepared);
+            CollectionAssert.AreEqual(new[] { firstLegalFrame }, executed);
+        }
+
         [Test]
         public void HeaderTrigger_CommitsHeadingProjection()
         {
@@ -719,7 +772,7 @@ namespace TacticalDirector.MatchEngine
 
             // Loose airborne ball at the agent's feet-plus-head: within head range, above control height.
             engine.TestOnly_ForceBallLoose(new Vector3(pos.x, pos.y, 1.0f), Vector3.zero);
-            engine.TestOnly_DriveGkHeadingTactical();
+            engine.TestOnly_DriveHeaderTrigger();
 
             Assert.IsTrue(engine.TestOnly_LastCommittedHeaderAttrs.HasValue,
                 "The header trigger must commit a HeaderIntent seeded from ToHeading (the live consumer).");
@@ -737,7 +790,7 @@ namespace TacticalDirector.MatchEngine
         //
         // #441 §6.7: 1,600 of 1,702 pass-attributed header commits were by the passer, a median nine
         // frames after the kick, because the trigger ignored §4.2's "moving toward them". These run the
-        // real tactical drive (TryCommitHeaderIntents) and observe Heading #10's own Commit sample, for a
+        // real trigger (TryCommitHeaderIntents) and observe Heading #10's own Commit sample, for a
         // home and an away passer, each with its attack direction mirrored.
 
         private static readonly Vector2 PasserSpot = new Vector2(52.5f, 34f);
@@ -767,7 +820,7 @@ namespace TacticalDirector.MatchEngine
         }
 
         /// <summary>Stages a loose airborne ball and the listed agents, parks everyone else 20+ m away,
-        /// runs one real tactical drive and returns the agents Heading #10 recorded a Commit for.</summary>
+        /// runs the header trigger and returns the agents Heading #10 recorded a Commit for.</summary>
         private static List<int> CommitsAfterStagedFlight(
             MatchEngine engine, Vector3 ballPosition, Vector3 ballVelocity, params (int agent, Vector2 at)[] staged)
         {
@@ -791,7 +844,7 @@ namespace TacticalDirector.MatchEngine
                 }
             };
             engine.TestOnly_ForceBallLoose(ballPosition, ballVelocity);
-            engine.TestOnly_DriveGkHeadingTactical();
+            engine.TestOnly_DriveHeaderTrigger();
             engine.TestOnly_Heading.TestOnly_ReachabilityObserver = null;
             return commits;
         }
@@ -869,7 +922,7 @@ namespace TacticalDirector.MatchEngine
         //
         // Direction selects the candidate; it must not end the episode. KD-7 clears an agent's latch only
         // when the ball is possessed, stops being airborne, or leaves that agent's head range. Each case
-        // drives the real tactical trigger several times with the ball restaged between drives.
+        // drives the real header trigger several times with the ball restaged between drives.
 
         private static List<int> ObserveCommits(MatchEngine engine)
         {
@@ -901,7 +954,7 @@ namespace TacticalDirector.MatchEngine
         private static void DriveWithBall(MatchEngine engine, Vector3 position, Vector3 velocity)
         {
             engine.TestOnly_ForceBallLoose(position, velocity);
-            engine.TestOnly_DriveGkHeadingTactical();
+            engine.TestOnly_DriveHeaderTrigger();
         }
 
         [TestCase(0)]
@@ -1170,4 +1223,5 @@ namespace TacticalDirector.MatchEngine
 // | 1.9     | 2026-09-23 | —      | ERR-011-014: possession hard-cancels an active claim immediately; a pre-tactical loose ball cannot revive the stale Hand participant. |
 // | 1.10    | 2026-11-20 | —      | ERR-010-005: composed regressions through the real tactical drive and #10's Commit sample, home and away: a ball moving away from the passer commits nobody (failed pre-fix), the approached teammate beats a nearer passer (failed pre-fix), and a reversed flight still commits (control). |
 // | 1.11    | 2026-11-20 | —      | ERR-010-005 review P2: KD-7 latch locks through the real tactical drive, home and away: a ball reversing in range commits the agent once (failed at e6e2255), a nearer agent's interruption does not re-arm the first (failed at e6e2255 and 420c0730), and leaving head range starts a new episode. |
+// | 1.12    | 2026-12-04 | —      | #441: home and away off-stride arrivals prepare and execute on the first legal frame after an early forecast. |
 #endregion

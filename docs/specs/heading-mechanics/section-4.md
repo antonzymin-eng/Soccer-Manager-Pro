@@ -1,7 +1,7 @@
 # Heading Mechanics Specification #10 — Section 4: Architecture, File Layout, Interface Contracts
 
 **Created:** May 16, 2026
-**Version:** 0.4
+**Version:** 0.5
 **Status:** DRAFT
 **Purpose:** Define the file layout under `src/Gameplay/Heading/`, the
 input and output interface contracts (consumed and emitted method
@@ -187,20 +187,24 @@ upstream DT dependency is therefore:
 
 | Stage | DT-side state | #10-side state |
 |-------|---------------|----------------|
-| Stage 0 (this spec) | #8 §7 stub placeholder; no live `HeaderIntent` flow | `HeaderIntent` struct declared (§2.2); physics layer (§3.2…§3.9) complete; consumer interface in §4.6 ready to receive intent when DT wiring activates |
-| Stage 0+1 | #8 §7 stub promotes to live HEADER action-type producer | #10 receives `HeaderIntent` at 10 Hz; §3.2 eligibility predicate activates the live path |
+| Stage 0 | #8 §7 stub placeholder | MatchEngine's temporary trigger commits to #10 in Physics (§4.6) |
+| Stage 0+1 | #8 §7 stub promotes to live HEADER action-type producer | #10 receives DT-produced `HeaderIntent` at 10 Hz |
 
 This split mirrors the pattern used for the OI-002 channel registry
 (populated subsystem-channel rows are Stage 0+1 per #18 Appendix
 F.0 / §7.2) and for the KD-18 jump-kinematics ownership (Stage 0
-synthetic; retires to AM #2 native Z at Stage 1+ per §7.8). #10's
-Stage 0 deliverable is the spec text and the forward contracts;
-the live `DecisionTree → #10` wiring is the natural Stage 0+1
+synthetic; retires to AM #2 native Z at Stage 1+ per §7.8). The live
+`DecisionTree → #10` wiring is the Stage 0+1
 deliverable atomic with #8 §7 stub promotion. No #8 amendment is
 required at Stage 0 (CLAUDE.md "Interface Design Principle":
 both sides specified at Stage 0+1, not at Stage 0).
 
 ### 60 Hz Physics Loop
+
+At Stage 0 the MatchEngine trigger samples the integrated ball and player positions
+each physics frame before Heading runs. It stamps the intent with the 10 Hz tick
+containing that frame. The ground-recovery check still determines whether the jump
+can start on the commit frame.
 
 ```
 Per 60 Hz physics tick:
@@ -218,11 +222,16 @@ Per 60 Hz physics tick:
        mistimedDirection)
           = EligibilityPredicate(agent, ball, intent, currentFrame)
       if not eligible:
-        // v0.2 M-2: predicate is pure; caller emits the failed event.
-        if mistimedDirection == Early:
-          emitFailedAttempt(agent, MistimedEarly)
-        else if mistimedDirection == Late:
-          emitFailedAttempt(agent, MistimedLate)
+        if mistimedDirection == Early and predictedContactFrame == currentFrame:
+          timingOffsetMs = (currentFrame - idealContactFrame) × FRAME_MS
+        if currentFrame >= idealContactFrame + framesLateTolerance:
+          if timingOffsetMs < 0:
+            emitFailedAttempt(agent, MistimedEarly)
+          else if mistimedDirection == Late:
+            emitFailedAttempt(agent, MistimedLate)
+          else:
+            emitFailedAttempt(agent, PositionedPoorly)
+          deactivate intent
         continue
       update synthetic Z trajectory (§3.3)
       if currentFrame == predictedContactFrame:
@@ -277,3 +286,4 @@ ASCII sequence diagram:
 | 0.2 | May 16, 2026 | drafter | v0.2 PASS-1 fix pass: §4.6 60 Hz pseudocode now (a) defines `jumpStartFrame` initialization (M-3), (b) emits mistimed-failed events at the caller after the pure predicate returns (M-2), (c) sets `actualContactFrame` on the contact-frame branch (M-4), (d) replaces "Losers: emit failed" with the uniform 2-way/3+ way M-5 loser semantics. | pending |
 | 0.3 | May 16, 2026 | drafter | APPROVAL. §4.2 Input Interface Contracts re-anchored: #3 row moved from non-existent `GetContactEventsAtFrame` pull-API to actual `ICollisionEventConsumer` push-API (#3 §3.4.2); #8 row marked as Stage 0+1 activation per #8 §1.7.2; #1 / #16 / #17 anchors pinned. New §4.2.1 documents per-frame `ICollisionEventConsumer` buffer mechanic (zero-alloc via pre-sized `HEADING_CONTACT_BUFFER_CAPACITY`). §4.3 Output Interface Contracts: `HeaderExecutedEvent` tagged `IEventB` (Tier B), `HeaderAttemptFailedEvent` tagged `IEventC` (Tier C). New §4.6.1 DT-Side Activation Schedule formalizes Stage 0 / Stage 0+1 split mirroring KD-18 pattern. OI-005 RESOLVED. | granted |
 | 0.4 | September 23, 2026 | PR #439 Codex closure | ERR-010-004: §4.2.1 now states `HEADING_CONTACT_BUFFER_CAPACITY >= MAX_AGENTS` for W3 full fan-out. Structural buffer bound only. | review fix |
+| 0.5 | December 4, 2026 | — | #441 / ERR-010-006: wire the Stage 0 producer before the same-frame Heading update and expire an ineligible attempt on the last legal frame. | pending |

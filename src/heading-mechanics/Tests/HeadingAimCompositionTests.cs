@@ -1,6 +1,7 @@
 // File:     src/heading-mechanics/Tests/HeadingAimCompositionTests.cs
 // Created:  2026-08-09
 // Modified: 2026-08-09
+// Modified: 2026-12-04 (#441: regressions at the early and late boundaries of the contact window)
 // Author:   —
 // Spec:     Heading Mechanics #10 §3.5.1 (ERR-010-002), FR-HE-036, §5.2, Code Standards #20
 // Purpose:  Drives a header all the way to CONTACT through the real 60 Hz orchestrator, so the
@@ -223,6 +224,71 @@ namespace TacticalDirector.HeadingMechanics.Tests
             Assert.That(float.IsFinite(outgoing.x) && float.IsFinite(outgoing.y) && float.IsFinite(outgoing.z));
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Composition_EarlyPassageWaitsThroughLastLegalFrame(bool contactOnLastFrame)
+        {
+            AgentState[] agents = BuildAgents();
+            Vector2 receiver = agents[HeaderAgentId].Position;
+            HeadingAgentAttributes attrs = Attrs();
+            float reach = HeadingJumpKinematics.ComputeJumpReach(attrs);
+            int apex = HeadingJumpKinematics.ComputeApexFrame(StartFrame);
+            int earlyFrame = apex - HeadingMechanicsConstants.FramesEarlyTolerance - 1;
+            int lastLegalFrame = apex + HeadingMechanicsConstants.FramesLateTolerance;
+            var ball = BallState.CreateAtPosition(new Vector3(receiver.x - 3f, receiver.y, reach));
+            var ballSystem = new CapturingBallSystem(ball);
+            var heading = new HeadingMechanics(ballSystem, new FixedRng());
+            heading.CommitIntent(HeaderAgentId, new HeaderIntent
+            {
+                PowerIntent = 0.7f,
+                TargetIntent = new Vector3(90f, 34f, 0f)
+            }, attrs, ball, StartFrame);
+
+            int failedFrame = -1;
+            int failures = 0;
+            int frame = StartFrame;
+            HeaderAttemptFailedEvent failure = default;
+            EventBus.Subscribe<HeaderAttemptFailedEvent>((in HeaderAttemptFailedEvent evt) =>
+            {
+                failures++;
+                failedFrame = frame;
+                failure = evt;
+            });
+
+            for (; frame <= lastLegalFrame + 1; frame++)
+            {
+                ballSystem.Current = ball;
+                if (frame == earlyFrame || (contactOnLastFrame && frame == lastLegalFrame))
+                {
+                    float headZ = HeadingJumpKinematics.ComputeHeadZ(StartFrame, reach, frame);
+                    ballSystem.Current.Position = new Vector3(receiver.x - 0.05f, receiver.y, headZ);
+                    ballSystem.Current.Velocity = new Vector3(10f, 0f, 0f);
+                }
+
+                EventBus.BeginTick((uint)frame);
+                EventBus.BeginPhase(PhaseId.Physics);
+                heading.Update(agents, ballSystem.Current, frame, frame * HeadingMechanicsConstants.FrameS);
+                EventBus.BeginPhase(PhaseId.Events);
+                EventBus.DrainTick();
+
+                if (frame < lastLegalFrame)
+                {
+                    Assert.AreEqual(0, failures, "A live attempt must survive through its contact window.");
+                    Assert.AreEqual(0, ballSystem.ApplyKickCount, "Pre-window contact cannot execute.");
+                }
+            }
+
+            Assert.AreEqual(contactOnLastFrame ? 1 : 0, ballSystem.ApplyKickCount);
+            Assert.AreEqual(contactOnLastFrame ? 0 : 1, failures);
+            if (!contactOnLastFrame)
+            {
+                Assert.AreEqual(lastLegalFrame, failedFrame);
+                Assert.AreEqual(FailureCause.MistimedEarly, failure.FailureCause);
+                Assert.Less(failure.TimingOffsetMs, 0f);
+            }
+            Assert.IsFalse(heading.CaptureState().IntentActive[HeaderAgentId]);
+        }
+
         [Test]
         public void HighAerial_TwoPlayerContact_RemainsContestedWithoutCollisionCylinderGate()
         {
@@ -386,4 +452,5 @@ namespace TacticalDirector.HeadingMechanics.Tests
 // |         |            |        |   aim — the two tests are one-per-fix, which is stronger than the |
 // |         |            |        |   overclaim it replaces. L-4: the aimHeadLocal → §3.4 pointError  |
 // |         |            |        |   path is recorded as the known edge of this fixture's coverage.  |
+// | 1.2     | 2026-12-04 | —      | #441: keep an early overlap pending and observe the terminal result at the closing frame. |
 #endregion
