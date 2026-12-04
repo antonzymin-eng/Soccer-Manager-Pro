@@ -1,7 +1,8 @@
 # Stage 0 Specification Progress Tracker
 
 **Created:** February 3, 2026, 10:35 PM PST  
-**Last Updated:** November 2, 2026 (**PR #527 / `ERR-020-008` verification amendment** — adds the governing Unity 6000.4.9f1 compile / supplemental Linux model and a Spec #19 §6.2.1 compatibility cross-reference. FR-CS-008 retains its C# 9.0 working ceiling. D5 remains partially resolved pending actual pinned-host compiler arguments and Platform Certification owner sign-off; D1 still awaits profiling. This is new verification text relative to main's October 10 activation-only erratum. A3.1a/A3.1b and A3.2b remain independently pending A3.4; this PR grants no architecture amendment approval.)
+**Last Updated:** December 4, 2026 (**Spec #20 §7.5 D5 RESOLVED (PR #572)** — milestone recorded under the §7.5 resolution protocol. A clean Unity 6000.4.9f1 compile at `cd0d41d1` on the pinned host passes `-langversion:9.0` in all 127 compiler response files, with no project override ([evidence](evidence/host-d5-langversion-cd0d41d1-20261204/README.md)); Anton Zymin signed off as Platform Certification owner. FR-CS-008 and its C# 9.0 ceiling are unchanged; no FR was INACTIVE on D5.)
+**Last Updated (prior):** November 2, 2026 (**PR #527 / `ERR-020-008` verification amendment** — adds the governing Unity 6000.4.9f1 compile / supplemental Linux model and a Spec #19 §6.2.1 compatibility cross-reference. FR-CS-008 retains its C# 9.0 working ceiling. D5 remains partially resolved pending actual pinned-host compiler arguments and Platform Certification owner sign-off; D1 still awaits profiling. This is new verification text relative to main's October 10 activation-only erratum. A3.1a/A3.1b and A3.2b remain independently pending A3.4; this PR grants no architecture amendment approval.)
 **Last Updated (prior):** October 30, 2026 (scope note added below; no status, count or milestone changed)  
 
 > **Scope note (October 30, 2026 — cross-document consistency review at `38395f8`).** This file tracks the
@@ -614,6 +615,7 @@ PROGRESS / 0 NOT STARTED** — these four candidates are Stage-1-forward, beyond
 | Pressing AI #13 Implementation | — | ✅ COMPLETE | May 29, 2026 |
 | Defensive AI #14 Implementation | — | ✅ COMPLETE | May 29, 2026 |
 | Attacking AI #15 Implementation | — | ✅ COMPLETE | May 29, 2026 |
+| Spec #20 §7.5 D5 resolved: pinned-host `-langversion:9.0` recorded and signed off ([evidence](evidence/host-d5-langversion-cd0d41d1-20261204/README.md)) | — | ✅ COMPLETE | Dec 4, 2026 |
 
 ---
 
