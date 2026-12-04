@@ -809,7 +809,7 @@ Heading change keeps attempts live through the last legal contact frame, includi
 Heading forecasts an early overlap or a temporary miss. The experiment uses the existing
 KD-7 latch and contact geometry.
 
-The [mirrored off-stride match-tick regression](https://github.com/antonzymin-eng/Soccer-Manager-Pro/blob/476deb3d/src/match-engine/tests/MatchEngineGkHeadingTests.cs)
+The [mirrored off-stride match-tick regression](https://github.com/antonzymin-eng/Soccer-Manager-Pro/blob/476deb3d0e05b179ce78ba636880c2e0fb979fe2/src/match-engine/tests/MatchEngineGkHeadingTests.cs)
 stages an incoming ball just outside trigger range. Both sides commit on frame 6 at
 `cd0d41d1`. With the cadence change alone, both commit on frame 2 and fail to prepare a
 contact. The combined repair commits on frame 2, survives the early forecast, and prepares
@@ -877,12 +877,32 @@ timing boundary on frame 42. A ball forecast to enter the volume after landing y
 failure events in the original combined experiment. The lifetime-only repair reports one
 `PositionedPoorly` event on frame 39 and consumes the attempt.
 
+#### Current default six-seed comparison
+
+The lifetime-only arm used the production code of `91e6b3b2` and the same
+`HeaderReachabilityDiagnostic_ReportsFrozenSixSeedCounters` invocation as §6.9.
+All six seeds reached tick 324000 on Linux .NET SDK 8.0.428 with zero predictor replica
+mismatches.
+
+| Counter | Base `cd0d41d1` | Lifetime only | Combined `476deb3d` |
+|---|---:|---:|---:|
+| Commits / jump starts | 182 / 182 | 182 / 182 | 251 / 251 |
+| Eligibility evaluations | 3,714 | 4,914 | 6,777 |
+| Attempts ever assigned a predicted contact | 20 | 20 | 22 |
+| `MistimedEarly` / `PositionedPoorly` | 16 / 166 | 13 / 169 | 7 / 244 |
+| Prepared / executed | 0 / 0 | 0 / 0 | 0 / 0 |
+| Strict arrivals / covered | 5 / 0 | 5 / 0 | 5 / 0 |
+
+The five current-default passages still require a takeoff outside the Stage 0 trigger range
+(§6.9), so #441 remains open.
+
 #### Historical seed-1 replay with the tactical producer
 
 The bounded §6.7 replay uses `MarkMovementEnabled=false`. At frame 113400, the 10 Hz
 producer sees agent 15 at 1.6295 m from the ball before integration and 1.4709 m afterward.
 It commits on frame 113406, and neither the base nor the lifetime-only arm prepares a
-contact on this natural path.
+contact on this natural path. The base reports `PositionedPoorly` on frame 113427 and
+the lifetime-only arm reports the same cause at the actual expiry on frame 113432.
 
 The replay also supplies an intent at 113400 and preserves its episode latch across the
 next stride to isolate Heading. At that same takeoff frame, the base fails as
