@@ -1,7 +1,8 @@
 # Certification Platform Pin
 
 **Created:** May 2, 2026
-**Last Updated:** November 2, 2026 (v1.5 — **PR #527 / `ERR-020-008` verification amendment.** Adds an explicit C# 9.0 working-policy row, with the Unity documentation reference distinguished from missing pinned-host compiler-argument evidence. D5 remains partially resolved. Adds the governing Unity compile / supplemental Linux boundary. No host tuple setting changed; the July 19 determinism certification remains in force. Platform Certification owner sign-off is still required for this documentation update.)
+**Last Updated:** December 4, 2026 (v1.6 — **Spec #20 D5 host compiler argument recorded.** A clean Unity 6000.4.9f1 compile at `cd0d41d1` passed `-langversion:9.0` in all 127 compiler response files (75 project assemblies, 52 Unity/package assemblies), with no project override. The language row now cites that measurement ([evidence](evidence/host-d5-langversion-cd0d41d1-20261204/README.md)). Platform Certification owner sign-off is still required to close D5. No host tuple setting changed; the July 19 determinism certification remains in force.)
+**Last Updated (prior):** November 2, 2026 (v1.5 — **PR #527 / `ERR-020-008` verification amendment.** Adds an explicit C# 9.0 working-policy row, with the Unity documentation reference distinguished from missing pinned-host compiler-argument evidence. D5 remains partially resolved. Adds the governing Unity compile / supplemental Linux boundary. No host tuple setting changed; the July 19 determinism certification remains in force. Platform Certification owner sign-off is still required for this documentation update.)
 **Last Updated (prior):** July 19, 2026 (v1.4 — **CERTIFIED against Unity 6000.4.9f1 (DX11) / Mono.** The Stage-0 platform-determinism KAT run executed on the pinned host (commit `819f9d1`): all three golden-vector corpora (#16 §9.5 #4 a/b/c) + the §5 determinism-tier locks pass byte-exact — 44 passed / 0 failed / 4 Stage-0+1-deferred skips (`TacticalDirector.DeterministicSim.Tests`, EditMode). Status flips **⏳ RECERT REQUIRED → ✅ PINNED**; every row below flips to ✅; `FR-DS-009-GATE` and the other downstream unblockers close. Evidence + full run record: `docs/specs/deterministic-sim/cert-runs/determinism-cert-2026-07-19.md` (+ `determinism-results-2026-07-19.xml`). Distinct from and complementary to the FR-PO-052 perf baseline certified the same day. Platform Certification owner sign-off recorded via the PR merge (Maintenance Rule). Residual, non-blocking: the §4.8.2 runtime MXCSR validation is unbuilt — a guard that *enforces* the pin, not part of *proving* the bits, now buildable against this certified pin. See Version History v1.4.)
 **Last Updated (prior):** July 13, 2026 (v1.3 — **Unity engine version bump proposed: 2022.3.62f1 → Unity 6000.4.9f1, graphics API pinned to DX11.** This is a MAJOR Unity version bump under this file's own Maintenance Rule (row 2), which REQUIRES full recertification before the tuple can be marked ✅ Pinned again. `ProjectSettings/ProjectVersion.txt` has been updated to `6000.4.9f1` to match. No certification run has been performed against the new tuple — the Unity-version and Graphics-API rows below are recorded as the TARGET pin, status **⏳ Recert required**, not yet ✅ Pinned. All downstream unblockers this file previously closed (`FR-DS-009-GATE`, `FR-PO-052`, §7.5 D1, `EnvironmentFingerprint`) revert to blocked until a certification run completes against the new tuple per `cert-run-runbook.md`. See Version History v1.3.)
 **Last Updated (prior):** June 12, 2026 (v1.2 — non-certifying Linux compile/test gate note added; pin unchanged). Prior: June 7, 2026 (Stage 0 host platform pinned — closes the standing OPEN ISSUE that blocked `FR-DS-009-GATE` Stage 0 activation across #16 §5.5, #18 FR-PO-052 perf-gate, #19 §7.5 D1 test-runner pin, #18 §3.9.4 IL2CPP/Mono warmup measurement, and the four downstream `[EST]` constants that depend on the measured warmup characteristic. Pin set: Windows 11, Unity 2022 LTS revision **2022.3.62f1** (default Stage 0; revise if a later patch release supersedes before first cert run), Mono backend (IL2CPP migrates at Stage 5+), x64, SSE4.2 SIMD baseline, 1 worker thread (single-threaded — multi-threading is a Stage 5+ concern), deterministic compiler flags per row 5.)
@@ -39,7 +40,7 @@ EditMode batch-mode run recorded in the cert-run record above; the perf half is 
 |-------|---------------|--------------|--------|
 | OS | Windows 10 or 11 | **Windows 11** | ✅ Pinned |
 | Unity version | Unity 6 LTS | **Unity 6000.4.9f1** | ✅ Pinned |
-| C# language version | Project working ceiling; exact host argument still to record | **C# 9.0 working ceiling** | Policy active; D5 host compiler-argument evidence and owner sign-off remain open |
+| C# language version | Project working ceiling, confirmed against the host compiler argument | **C# 9.0** (`-langversion:9.0` in every compiler response file, measured December 4, 2026) | Policy active; host argument recorded; D5 Platform Certification owner sign-off open |
 | Graphics API | Pinned per platform default | **DX11** | ✅ Pinned |
 | Backend | Mono or IL2CPP per project default | **Mono** | ✅ Pinned (confirmed the Stage-0 default under Unity 6 — the July-19 KAT run executed under the editor's Mono EditMode runtime) |
 | IL2CPP version | — | N/A (Mono backend) | ✅ N/A |
@@ -72,6 +73,16 @@ overrides, and obtain Platform Certification owner sign-off. Until then, D5 stay
 partially resolved and the working ceiling remains unchanged. The governing Unity
 compile still decides feature compatibility.
 
+**December 4, 2026 — host argument recorded.** A clean batch-mode compile of `cd0d41d1` on the
+pinned host ran 127 `csc.dll` actions (Roslyn 4.3.1, from the editor's `DotNetSdkRoslyn` folder).
+Every one passes `-langversion:9.0`, exactly once, in its `.rsp` response file, for example line 446
+of `Library/Bee/artifacts/1900b0aE.dag/TacticalDirector.MatchEngine.rsp`. The second response file
+(`.rsp2`) is empty for all 75 project assemblies and holds only `/pathmap` for the 52 others. The
+project sets no override: no tracked `.rsp` file, an empty `additionalCompilerArguments`, and no
+assembly definition that names a language version. The host argument therefore equals the C# 9.0
+working ceiling. This measures the argument Unity passes, not the compiler's maximum. Evidence:
+[`host-d5-langversion-cd0d41d1-20261204`](evidence/host-d5-langversion-cd0d41d1-20261204/README.md). D5 closes when the Platform Certification owner signs off.
+
 **Graphics API — DX11.** New row, not present under the Unity 2022.3.62f1 pin (this file had no graphics-API row because none of the Stage 0 gameplay-simulation surface renders — determinism certification is a headless/logic concern). Recorded here because Unity 6's default graphics API selection differs by platform and template; DX11 is pinned explicitly for the Windows 11 host so `EnvironmentFingerprint` (#16 §4.8) has an unambiguous value to capture once the digest is extended to include it. Rendering is not part of the Stage 0 determinism surface — this pin exists for host-tuple completeness, not because gameplay logic reads the graphics API.
 
 **Mono backend.** Faster iteration than IL2CPP for the Stage 0 implementation phase; the determinism story is simpler (no AOT compilation pass). IL2CPP migration is a Stage 5+ concern when ship-quality perf becomes a hard requirement (per `src/CLAUDE.md` "Fixed64 stage scope decision" precedent — single-machine determinism via state snapshots is sufficient at Stage 0).
@@ -87,7 +98,7 @@ compile still decides feature compatibility.
 ## Downstream Unblockers
 
 This pin unblocks the following spec-level deliverables that were gated on it.
-**Status (2026-11-02): the platform is certified and the C# 9.0 working ceiling is explicit; D5 host compiler-argument confirmation remains open.** The `FR-DS-009-GATE` determinism gate is satisfied by the July 19 KAT run, `FR-PO-052` by the same-day perf capture, the §7.5 D1 test-runner pin is the EditMode Unity Test Framework runner that executed the cert, and Spec #20 FR-CS-008's language-version activation condition is satisfied.
+**Status (2026-12-04): the platform is certified and the C# 9.0 working ceiling is explicit; the D5 host compiler argument is recorded (`-langversion:9.0`) and awaits Platform Certification owner sign-off.** The `FR-DS-009-GATE` determinism gate is satisfied by the July 19 KAT run, `FR-PO-052` by the same-day perf capture, the §7.5 D1 test-runner pin is the EditMode Unity Test Framework runner that executed the cert, and Spec #20 FR-CS-008's language-version activation condition is satisfied.
 
 | Gate | Spec | Effect |
 |------|------|--------|
@@ -162,3 +173,4 @@ compatibility and certification claims.
 |         |            |        | perf baseline certified the same day. Owner sign-off via the PR merge.       |
 |         |            |        | Residual (non-blocking): §4.8.2 runtime MXCSR validation unbuilt.            |
 | 1.5     | 2026-11-02 | Codex  | **PR #527 / `ERR-020-008` verification amendment.** Adds the C# 9.0 working-policy row without claiming a measured host compiler maximum; D5 still requires compiler response-file evidence and owner sign-off. Adds the governing Unity compile / supplemental Linux distinction. No host tuple or certification result changed. |
+| 1.6     | 2026-12-04 | —      | **Spec #20 D5 host compiler argument recorded.** The language row and a new December 4 paragraph cite a clean Unity 6000.4.9f1 compile at `cd0d41d1`: `-langversion:9.0` in all 127 compiler response files, no project override (evidence `host-d5-langversion-cd0d41d1-20261204`). Status line updated. D5 stays partially resolved until Platform Certification owner sign-off. No host tuple or certification result changed. |

@@ -1,6 +1,8 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** November 30, 2026 — (v2.281) **T0b owner approval.** Recorded approval of the text reviewed at `e9a21326` across #38, Amendment 02, the draft presentation supplement and the related plan, UX, error-log and changelog entries.
+**Last Updated:** December 4, 2026 — (v2.282) **Spec #20 D5 host compiler argument recorded.** **New evidence directory** `docs/tracking/evidence/host-d5-langversion-cd0d41d1-20261204/` (its `SHA256SUMS` covers the rest): `README.md`, `SHA256SUMS`, `source-identity.txt`, `compile.txt`, `langversion-by-assembly.tsv`, `csc-invocation.txt`, `compiler-rsp.tar.xz`, registered in `tools/dotnet-ci/check_evidence_manifests.py` (`tools/tests/test_evidence_manifests.py`: 68 registered directories). Modified: `docs/tracking/certification-platform.md` v1.6, `docs/tracking/open-issues.md`, `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md`; stale "now" version pointers to the platform file advanced in place in `docs/tracking/open-issues.md`, this manifest, `docs/tracking/path-to-playable-roadmap.md`, `docs/tracking/interactive-unity-client-design.md` and `docs/tracking/steam-packaging-release-design.md` (no version bump of those files). No `src/` file, spec or assembly changed.
+
+**Last Updated (prior):** November 30, 2026 — (v2.281) **T0b owner approval.** Recorded approval of the text reviewed at `e9a21326` across #38, Amendment 02, the draft presentation supplement and the related plan, UX, error-log and changelog entries.
 
 **Last Updated (prior):** November 30, 2026 — (v2.280) **UI Toolkit T0b proposal.** Added `docs/planning/master-plan-amendment-02-ui-rendering.md` and its master plan pointer. Proposed changes to #38, the roadmap, the P7 client plan and the detailed UX plan await owner approval. Updated the draft presentation supplement and spec error log. Repaired the T0a NUnit XML, refreshed its evidence manifest and filed the correction in the resolved archive.
 
@@ -4001,7 +4003,7 @@ It adds a skin over `match-client-core`, never engine-facing logic — every ren
 
 **Excluded from the shim gate by design.** Listed in `tools/dotnet-ci/generate_projects.py`'s
 `SHIM_EXCLUDED_ASMDEFS`, so it is never generated, compiled, or referenced on Linux — it is verifiable
-only on the pinned Unity host (`certification-platform.md` v1.4, now v1.5, ✅ PINNED since July 19, 2026). This is
+only on the pinned Unity host (`certification-platform.md` v1.4, now v1.6, ✅ PINNED since July 19, 2026). This is
 the reason the determinism-bearing half lives in the host-free sibling above, and why this file's own
 correctness rests on manual review rather than the `dotnet-ci` gate — see its four AR rounds' worth of
 findings (H1-H6, M1-M22, L1-L13) for what that review caught.
