@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# E5 isolation session: J-05 merge (642294d1) vs its first parent (2f885808), with current main
+# as a tie to session 1. Import j05 first, then three rotated rounds at TD_PERF_RUN_COUNT=100.
+U="/c/Program Files/Unity/Hub/Editor/6000.4.9f1/Editor/Unity.exe"
+OUT=<scratch>/out
+s=$(date -u +%FT%TZ)
+"$U" -batchmode -nographics -quit -projectPath "<scratch>/j05" -logFile "<scratch>/out/import-j05.log"
+rc=$?
+echo "import j05 $s $(date -u +%FT%TZ) exit=$rc errCS=$(grep -c 'error CS' "$OUT/import-j05.log")" | tee -a "$OUT/runs.txt"
+export TD_PERF_RUN_COUNT=100
+run() {
+  a=$1; r=$2
+  s=$(date -u +%FT%TZ)
+  "$U" -batchmode -nographics -projectPath "<scratch>/$a" -runTests -testPlatform EditMode \
+    -testFilter "TacticalDirector.MatchEngine.MatchEngineCapstonePerfHarnessTests" \
+    -testResults "<scratch>/out/perf-$a-r$r.xml" -logFile "<scratch>/out/perf-$a-r$r.log"
+  rc=$?
+  e=$(date -u +%FT%TZ)
+  line=$(grep -ao 'FR-PO-052 capstone per-tick[^<&]*' "$OUT/perf-$a-r$r.xml" | head -1)
+  load=$(powershell.exe -NoProfile -Command "(Get-CimInstance Win32_Processor).LoadPercentage" | tr -d '\r')
+  echo "perf $a r$r $s $e exit=$rc cpuLoadAfter=$load | $line" | tee -a "$OUT/runs.txt"
+}
+for r in 4 5 6; do
+  case $r in
+    4) order="j05 pre post";;
+    5) order="pre post j05";;
+    6) order="post j05 pre";;
+  esac
+  for a in $order; do run $a $r; done
+done

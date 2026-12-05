@@ -1,0 +1,28 @@
+E5 compile excerpt (created December 4, 2026)
+
+Editor: Built from '6000.4/staging' branch; Version is '6000.4.9f1 (f7258d6eebbe) revision 16197005'; Using compiler version '194234433'; Build Type 'Release'
+Each arm is a sparse detached worktree (Assets, Packages, ProjectSettings, src) with an empty Library
+and an untracked Assets/Scripts junction to src. Batch mode: -batchmode -nographics -quit -projectPath <scratch>/<arm>.
+
+[post] import post 2026-12-04T23:44:12Z 2026-12-04T23:45:31Z exit=0 errCS=0
+  Csc invocations: 179; error CS: 0; TacticalDirector assemblies built: 75
+       2   warning CS0219
+       4   warning CS0618
+[pre] import pre 2026-12-04T23:45:32Z 2026-12-04T23:46:46Z exit=0 errCS=0
+  Csc invocations: 179; error CS: 0; TacticalDirector assemblies built: 75
+       2   warning CS0219
+       4   warning CS0618
+[cert] import cert 2026-12-04T23:46:46Z 2026-12-04T23:47:15Z exit=0 errCS=0
+  Csc invocations: 56; error CS: 0; TacticalDirector assemblies built: 48
+       2   warning CS0219
+
+[j05] import j05 2026-12-04T23:59:07Z 2026-12-04T23:59:31Z exit=1 errCS=0
+  The import exited 1 before compiling: the package manager could not rename a temporary
+  com.unity.ide.visualstudio folder into Library/PackageCache (EPERM, a transient file lock).
+  The first -runTests launch (perf j05 r4) repeated the import and compiled cleanly:
+  Csc invocations: 179; error CS: 0; TacticalDirector assemblies built: 75
+  The timed span is RunTick only, so the import inside that launch is outside the measurement.
+
+[branch] CertifiedPerfBaselineTests.cs edited on claude/e5-fr-po-052-rebaseline in the post worktree;
+  the branch-tests launch recompiled it: error CS: 0.
+  post runs r4-r6 ran after this edit; the edit touches no code the harness executes.
