@@ -344,7 +344,7 @@ and height only. On the six frozen seeds at `ceb0384a`, 1,600 of 1,702 pass-attr
 the passer, a median nine frames after the kick
 ([#441 §6.7](header-reachability-441-counters.md#67-current-main-rerun--november-20-2026)).
 
-**Forecast takeoff (#441).** For a loose airborne ball, the producer advances a local copy of the
+**Forecast takeoff (ERR-010-007, #441).** For a loose airborne ball, the producer advances a local copy of the
 ball with Ball Physics #1. The forecast ends at a goal-frame collision, when the ball leaves its
 airborne state, or at the last contact frame for a jump starting on the last physics frame of the
 current tactical stride. For an unlatched outfielder currently outside proximity range, the
@@ -367,7 +367,13 @@ is possessed, drops below `HeaderTriggerMinBallHeightM`, or is outside the agent
 of this episode check, the player advances at their current XY velocity. This keeps an
 early commit latched while the ball is still approaching from outside the proximity trigger.
 A reversal inside proximity range or selection of another player leaves the latch set.
-The producer commits at most one player per tactical tick.
+If a new episode begins during a live attempt, the player must finish or cancel that
+attempt before becoming eligible for another commit.
+
+The forecast has priority over the proximity candidate. A nearby player therefore has
+no commit on a stride used for a forecast receiver. There is at most one commit per
+tactical tick. The forecast uses held movement commands, so its contact opportunities
+depend on where players are already moving.
 
 ### 4.2a Header aim target — `HeaderAimTarget` (added 2026-08-09, ERR-010-002)
 
@@ -699,6 +705,15 @@ latch only on possession, landing or leaving that agent's range. Composed home/a
 reversing in range commits once (failed at the reviewed head `e6e2255`), a nearer agent's interruption
 does not re-arm the first agent (failed at both `e6e2255` and the base `420c0730`), and leaving range
 still starts a new episode (passes on all three).
+
+## 9g. Forecast takeoff (2026-12-07) — ERR-010-007
+
+The Stage 0 forecast can start a header early enough to meet a loose airborne ball.
+Mirrored regressions cover priority over a nearer player, restore during the wait,
+contact, and preservation of a live attempt across an episode boundary.
+The full-match evidence establishes reachability. The issue remains open for
+aerial movement, frequency and mixed Hand/Head contests.
+[Measurement record](header-reachability-441-counters.md#611-forecast-aerial-arrivals-and-schedule-takeoff--december-7-2026)
 
 ## 10. Adversarial review log
 

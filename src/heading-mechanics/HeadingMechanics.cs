@@ -1,6 +1,6 @@
 // File:     src/heading-mechanics/HeadingMechanics.cs
 // Created:  2026-05-28
-// Modified: 2026-12-07 (#441: honor a forecast takeoff within the tactical stride)
+// Modified: 2026-12-07 (ERR-010-007: honor a forecast takeoff within the tactical stride)
 // Modified: 2026-06-14
 // Modified: 2026-07-23 (GK/Heading engine-integration Phase 2: CaptureState/RestoreState snapshot seam over
 //           the per-agent cross-tick arrays, for the Match Engine v18 save/restore path)
@@ -269,6 +269,10 @@ namespace TacticalDirector.HeadingMechanics
                 _contactStates[agentId].IdealContactFrame = HeadingJumpKinematics.ComputeApexFrame(earliestJumpFrame);
             }
         }
+
+        /// <summary>Reports whether the agent still has a committed header attempt.</summary>
+        public bool HasActiveIntent(int agentId) =>
+            (uint)agentId < (uint)_intentActive.Length && _intentActive[agentId];
 
         /// <summary>
         /// Cancels any active HeaderIntent for an agent (e.g. tackle interrupt).
@@ -1013,4 +1017,5 @@ namespace TacticalDirector.HeadingMechanics
 // | 1.11    | 2026-12-04 | —      | #441 / ERR-010-006: early predictions and misses remain pending through the inclusive contact window, bounded by landing. |
 // | 1.12    | 2026-12-04 | —      | PR #574 review: derive attempt expiry from the jump start frame. |
 // | 1.13    | 2026-12-07 | —      | #441: a forecast apex can hold an attempt until takeoff within the tactical stride. |
+// | 1.14    | 2026-12-07 | —      | ERR-010-007 review: expose the active attempt to the Stage 0 producer. |
 #endregion

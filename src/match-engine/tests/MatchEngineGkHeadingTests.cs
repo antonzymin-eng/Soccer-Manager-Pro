@@ -1,5 +1,6 @@
 // File:     src/match-engine/tests/MatchEngineGkHeadingTests.cs
 // Created:  2026-07-22
+// Modified: 2026-12-07 (ERR-010-007: mirrored forecast, contact, restore, and episode checks)
 // Modified: 2026-12-07 (#441: full-match regression for a header committed outside proximity range)
 // Modified: 2026-12-04 (#441: mirrored tactical-commit and physics-contact regressions)
 // Modified: 2026-11-20 (ERR-010-005 review P2: KD-7 episode-latch locks, home/away)
@@ -765,8 +766,111 @@ namespace TacticalDirector.MatchEngine
             CollectionAssert.AreEqual(new[] { firstLegalFrame }, executed);
         }
 
+        [TestCase(0)]
+        [TestCase(1)]
+        public void HeaderForecast_PicksReachableReceiverOverNearerPlayer_AndExecutesAfterRestore(int team)
+        {
+            var engine = new MatchEngine(MatchSeed);
+            int receiver = FirstOutfieldAgentOfTeam(engine, team);
+            int nearer = SecondOutfieldAgentOfTeam(engine, team, receiver);
+            int commitFrame = DeterministicSimConstants.AI_PHASE_STRIDE;
+            const int waitFrames = 2;
+            int takeoffFrame = commitFrame + waitFrames;
+            int contactAge = HeadingJumpKinematics.ComputeApexFrame(0) - 3;
+            int contactFrame = takeoffFrame + contactAge;
+
+            while (engine.CurrentTick + 1 < (ulong)commitFrame)
+            {
+                engine.RunTick();
+            }
+
+            // Cross the receiver near the apex, above the body-collision envelope. At
+            // this speed the ball crosses just one physics sample of the head sphere.
+            float dir = team == 0 ? 1f : -1f;
+            var launch = new Vector3(PasserSpot.x, PasserSpot.y, 2.5f);
+            var velocity = new Vector3(25f * dir, 0f, 0f);
+            engine.TestOnly_ForceBallLoose(launch, velocity);
+            BallState forecast = engine.BallView;
+            for (int frame = commitFrame; frame <= contactFrame; frame++)
+            {
+                BallPhysicsCore.UpdateBallPhysics(ref forecast, DeterministicSimConstants.FrameSeconds,
+                    SurfaceType.GrassDry, Vector3.zero, logger: null, matchTime: 0f, out _);
+            }
+
+            Vector2 target = new Vector2(forecast.Position.x, forecast.Position.y);
+            var attrs = PlayerAttributeProjection.ToHeading(in NeutralCanonical, team, fatigue: 0f);
+            float contactHeight = HeadingJumpKinematics.ComputeHeadZ(0,
+                HeadingJumpKinematics.ComputeJumpReach(attrs), contactAge);
+            Assert.That(contactHeight, Is.GreaterThan(CollisionPhysicsConstants.AgentReachHeight));
+            launch.z += contactHeight - forecast.Position.z;
+            var near = new Vector2(launch.x + 0.5f * dir, launch.y + 0.9f);
+            Assert.That((target - new Vector2(launch.x, launch.y)).magnitude,
+                Is.GreaterThan(MatchEngineConstants.HeaderTriggerRangeM));
+            Assert.That((near - new Vector2(launch.x, launch.y)).magnitude,
+                Is.LessThan(MatchEngineConstants.HeaderTriggerRangeM));
+            StageOnly(engine, (receiver, target), (nearer, near));
+            var commits = ObserveCommits(engine);
+
+            engine.TestOnly_ForceBallLoose(launch, velocity);
+            engine.RunTick();
+
+            CollectionAssert.AreEqual(new[] { receiver }, commits);
+            HeadingTickState state = engine.TestOnly_HeadingState;
+            Assert.That(state.ContactStates[receiver].JumpStartFrame, Is.EqualTo(-1));
+            Assert.That(state.ContactStates[receiver].IdealContactFrame,
+                Is.EqualTo(HeadingJumpKinematics.ComputeApexFrame(takeoffFrame)));
+
+            var header = engine.CaptureDurableHeader();
+            var payload = engine.CaptureDurablePayload();
+            var referenceDigests = new List<byte[]>();
+            var originalContacts = new List<int>();
+            AdvanceScheduledHeader(engine, receiver, target, takeoffFrame, contactFrame, originalContacts,
+                frame => referenceDigests.Add(engine.CurrentSnapshotDigest));
+
+            // The EventBus is process-static. Restore and run only after the original has finished.
+            MatchEngine restored = MatchEngine.RestoreFromSnapshot(header, payload, MatchSeed);
+            Assert.That(restored.TestOnly_HeadingState.ContactStates[receiver].JumpStartFrame, Is.EqualTo(-1));
+            var restoredContacts = new List<int>();
+            AdvanceScheduledHeader(restored, receiver, target, takeoffFrame, contactFrame, restoredContacts,
+                frame => CollectionAssert.AreEqual(referenceDigests[frame - commitFrame - 1],
+                    restored.CurrentSnapshotDigest, "Replay digest at frame " + frame));
+            CollectionAssert.AreEqual(new[] { contactFrame }, originalContacts);
+            CollectionAssert.AreEqual(originalContacts, restoredContacts);
+        }
+
+        private static void AdvanceScheduledHeader(MatchEngine engine, int receiver, Vector2 target,
+            int takeoffFrame, int contactFrame, List<int> contacts, System.Action<int> afterTick)
+        {
+            engine.TestOnly_Heading.TestOnly_ReachabilityObserver = sample =>
+            {
+                if (sample.AgentId == receiver && sample.Kind == HeadingReachabilityKind.Executed)
+                {
+                    contacts.Add(sample.Frame);
+                }
+            };
+            while (engine.CurrentTick < (ulong)contactFrame)
+            {
+                // Fix the receiver horizontally. The ball, decision, jump and contact still go
+                // through the engine phases. Stage the same input on the original and restored run.
+                AgentState player = engine.AgentView(receiver);
+                player.Position = target;
+                player.Velocity = Vector2.zero;
+                player.Speed = 0f;
+                engine.TestOnly_SetAgent(receiver, in player);
+                engine.TestOnly_SetCommand(receiver, MovementCommand.Stop(target));
+                engine.RunTick();
+                int frame = (int)engine.CurrentTick;
+                if (frame <= takeoffFrame)
+                {
+                    Assert.That(engine.TestOnly_HeadingState.ContactStates[receiver].JumpStartFrame,
+                        Is.EqualTo(frame == takeoffFrame ? takeoffFrame : -1));
+                }
+                afterTick(frame);
+            }
+        }
+
         [Test]
-        [Timeout(7200000)]
+        [Timeout(20 * 60 * 1000)]
         public void sim_match_engine_header_trigger_reaches_contact_in_full_match()
         {
             // First frozen #441 seed. Play the ordinary match from kickoff to full time.
@@ -1033,7 +1137,7 @@ namespace TacticalDirector.MatchEngine
 
         [TestCase(0)]
         [TestCase(1)]
-        public void HeaderTrigger_BallLeavesHeadRange_NewEpisodeCommitsAgain(int team)
+        public void HeaderTrigger_BallReturnsInNewEpisode_WaitsForLiveAttemptToEnd(int team)
         {
             // Guard for the latch fix: leaving head range does end the episode.
             var engine = new MatchEngine(MatchSeed);
@@ -1046,12 +1150,51 @@ namespace TacticalDirector.MatchEngine
             var near = new Vector3(PasserSpot.x + 0.4f * dir, PasserSpot.y, 1.0f);
             var far = new Vector3(PasserSpot.x + 5f * dir, PasserSpot.y, 1.0f);
             var toward = new Vector3(-8f * dir, 0f, 0f);
+            int jumpStart = DeterministicSimConstants.AI_PHASE_STRIDE;
+            engine.TestOnly_SetPhysicsFrame(jumpStart);
             DriveWithBall(engine, near, toward);
+            engine.TestOnly_DriveGkHeadingPhysics();
+            Assert.That(engine.TestOnly_HeadingState.ContactStates[agent].JumpStartFrame, Is.EqualTo(jumpStart));
+
+            engine.TestOnly_SetPhysicsFrame(jumpStart + DeterministicSimConstants.AI_PHASE_STRIDE);
             DriveWithBall(engine, far, toward);
             DriveWithBall(engine, near, toward);
+            CollectionAssert.AreEqual(new[] { agent }, commits,
+                "Returning during a live jump must preserve the original attempt.");
+            Assert.That(engine.TestOnly_HeadingState.ContactStates[agent].JumpStartFrame, Is.EqualTo(jumpStart));
 
+            engine.TestOnly_Heading.CancelIntent(agent);
+            DriveWithBall(engine, near, toward);
             CollectionAssert.AreEqual(new[] { agent, agent }, commits,
-                "Leaving head range ends the episode, so the returning ball may be committed again.");
+                "A new episode can commit once the previous attempt has ended.");
+        }
+
+        [TestCase(0)]
+        [TestCase(1)]
+        public void HeaderForecast_LatchSurvivesAnApproachingFlightOutsideRange(int team)
+        {
+            var engine = new MatchEngine(MatchSeed);
+            int agent = FirstOutfieldAgentOfTeam(engine, team);
+            StageOnly(engine, (agent, PasserSpot));
+            var commits = ObserveCommits(engine);
+
+            float dir = team == 0 ? 1f : -1f;
+            float range = MatchEngineConstants.HeaderTriggerRangeM;
+            var nearby = new Vector3(PasserSpot.x - 0.5f * range * dir, PasserSpot.y, 1f);
+            var outside = new Vector3(PasserSpot.x - 2f * range * dir, PasserSpot.y, 1f);
+            var approaching = new Vector3(10f * dir, 0f, 0f);
+            DriveWithBall(engine, nearby, approaching);
+            engine.TestOnly_Heading.CancelIntent(agent);
+
+            DriveWithBall(engine, outside, approaching);
+            DriveWithBall(engine, nearby, approaching);
+            CollectionAssert.AreEqual(new[] { agent }, commits,
+                "The forecast keeps the episode latched while an outside ball is approaching.");
+
+            DriveWithBall(engine, outside, -approaching);
+            DriveWithBall(engine, nearby, approaching);
+            CollectionAssert.AreEqual(new[] { agent, agent }, commits,
+                "An outside flight that stays outside range ends the episode.");
         }
 
         [TestCase(0)]
@@ -1280,4 +1423,5 @@ namespace TacticalDirector.MatchEngine
 // | 1.12    | 2026-12-04 | —      | #441: tactical commits for both sides survive an early forecast and execute on the first legal frame. |
 // | 1.13    | 2026-12-04 | —      | PR #574 review: derive the staged ball's starting distance from the configured trigger range. |
 // | 1.14    | 2026-12-07 | —      | #441: a frozen full match must prepare and execute a header committed outside proximity range. |
+// | 1.15    | 2026-12-07 | —      | ERR-010-007: mirrored candidate, contact, snapshot and episode regressions. |
 #endregion

@@ -933,7 +933,7 @@ had 1 prepared and 1 executed. The producer committed away agent 21 at frame 229
 with the ball 8.284 m away. Takeoff at frame 22988 led to contact at frame 23014,
 jump age 26. [Full-match regression](../../src/match-engine/tests/MatchEngineGkHeadingTests.cs)
 
-The six-seed rerun used the same Linux shim build. All matches reached full time.
+The six-seed rerun used the Linux shim at `8c4b1e96`. All matches reached full time.
 The observer counted production commits, prepared Head contacts and published
 `HeaderExecutedEvent` events. At each prepared contact it also checked for a W3
 resolution with multiple participants on that frame.
@@ -951,6 +951,44 @@ resolution with multiple participants on that frame.
 The three headers establish contact reachability in production match ticks. The corpus
 recorded zero mixed Hand/Head resolutions. The mirrored composed W3 contest tests still pass.
 Pinned Unity validation is pending.
+
+#### Review follow-up — ERR-010-007
+
+The primary regression stages both attack directions and gives the old proximity trigger
+a nearer candidate. Both cases fail on `79d439a6` because the closer player is picked.
+With the forecast, both cases select the reachable receiver, save before takeoff, and
+execute a header at the planned contact frame after restore. The restored continuation
+matches the original snapshot digest on every frame. Separate locks cover an eligible
+player waiting until the planned frame, a stumbling player waiting until recovery, a
+forecast latch outside proximity range, and a new episode preserving a jump in progress.
+The existing full-match regression remains a live-play smoke test.
+
+The original timed Linux pre-commit run exceeded 60 seconds. The untimed unit/property
+selection from that run had 4,886 passes and 206 skips. That selection excludes full-match
+`sim_` tests. The full Linux PR gate is a separate check.
+
+#### Paired Linux performance measurements
+
+Both arms used Release .NET 8.0.428, one pinned CPU and tiered compilation disabled.
+Each workload ran in base, review, review, base order. The base was `79d439a6`.
+The stress probe timed the production GK/Heading tactical drive with 20 stationary
+outfielders around an airborne pass, starting 3.0–4.6 m ahead of the ball and offset
+0.4–1.2 m across its lane. The ball started at 15 m/s. Each process warmed 10,000
+calls and timed 20,000 calls at the same staged state. The capstone used the
+FR-PO-052 harness with `TD_PERF_RUN_COUNT=20` per process.
+
+| Workload | Base p50 | Review p50 | Base p99 | Review p99 |
+|---|---:|---:|---:|---:|
+| Airborne tactical drive, 5 m launch | 0.00025 ms | 0.00538–0.00540 ms | 0.00045–0.00048 ms | 0.037–0.054 ms |
+| Airborne tactical drive, 2.5 m launch | 0.00025–0.00026 ms | 0.0974–0.0977 ms | 0.00039–0.00045 ms | 0.370–1.770 ms |
+| FR-PO-052 kickoff capstone, per tick | 0.0731–0.0816 ms | 0.0844–0.0956 ms | 0.6449–0.6943 ms | 0.6316–1.0445 ms |
+
+The stress loop recorded zero managed bytes on the calling thread in every arm.
+Before the height rejection, the 5 m workload measured about 0.097 ms p50 in the
+review arm. The rejection skips movement projection when the ball stays above the
+maximum head height plus the existing tolerance. The 2.5 m workload still incurs
+projection work, and its wall-clock tail varied between runs. These measurements
+are Linux-only. The certified FR-PO-052 run remains a pinned Unity check.
 
 ## Version history
 
@@ -977,3 +1015,4 @@ Pinned Unity validation is pending.
 | v0.19 | December 4, 2026 | §6.9 records the trigger and lifetime repair, its regression tests, and the current-default and historical-configuration runs. |
 | v0.20 | December 4, 2026 | §6.10 records the lifetime-only arm with the tactical producer, the landing boundary, and the historical and current-default comparisons. |
 | v0.21 | December 7, 2026 | Adds §6.11 with the forecast takeoff, full-match regression and six-seed rerun. |
+| v0.22 | December 7, 2026 | Adds the ERR-010-007 review regressions, episode guard and paired Linux performance results. |

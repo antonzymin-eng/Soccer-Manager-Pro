@@ -1,4 +1,5 @@
 // File:     src/match-engine/MatchEngine.cs
+// Modified: 2026-12-07 (ERR-010-007 review: protect live header attempts and skip movement projection above jump reach)
 // Modified: 2026-12-07 (#441: forecast loose aerial arrivals and schedule takeoff within the tactical stride)
 // Modified: 2026-11-21 (W13 blockers + flip: MarkTargetVelocity writer (ERR-008-029); stand-off contact floor MarkContactFloorM (ERR-014-012); snapshot v30 trailing tracking block (ERR-002-001); + TestOnly_TackleIntents / TestOnly_MarkTargetVelocity)
 // Modified: 2026-11-18 (A′ / ERR-014-011: BallLoose knock from duel geometry + frame-local carrier fence on first touch, pickup and keeper hand contact; no schema/RNG change)
@@ -5526,7 +5527,8 @@ namespace TacticalDirector.MatchEngine
         /// RunMechanicsAI clears the latch when the ball is no longer armed. The former heuristic is gone.</summary>
 
         /// <summary>§4.2 header trigger: commit one outfielder for a forecast airborne arrival
-        /// or for the proximity trigger. Each player commits at most once per episode (KD-7).</summary>
+        /// or for the proximity trigger (ERR-010-007). Each player commits at most once per
+        /// episode (KD-7) and only after any previous attempt has ended.</summary>
         private void TryCommitHeaderIntents()
         {
             Vector3 bp = _ball.Position;
@@ -5545,7 +5547,7 @@ namespace TacticalDirector.MatchEngine
                 candidate = GkHeadingIntentSource.NearestHeaderCandidate(
                     in bp, in _ball.Velocity, airborneLoose, _agents, _isGoalkeeper, _isSentOff, MatchEngineConstants.SQUAD_SIZE);
             }
-            if (candidate < 0 || _headerCommittedThisEpisode[candidate])
+            if (candidate < 0 || _headerCommittedThisEpisode[candidate] || _heading.HasActiveIntent(candidate))
             {
                 return;
             }
@@ -5597,6 +5599,11 @@ namespace TacticalDirector.MatchEngine
             jumpDelay = 0;
             int earliestContact = flight.Length - 1;
             float bestDistanceSq = radiusSq;
+            float lowestContactHeight = float.PositiveInfinity;
+            for (int offset = firstContactAge; offset < flight.Length; offset++)
+            {
+                lowestContactHeight = Mathf.Min(lowestContactHeight, flight[offset].z);
+            }
 
             for (int i = 0; i < MatchEngineConstants.SQUAD_SIZE; i++)
             {
@@ -5619,7 +5626,7 @@ namespace TacticalDirector.MatchEngine
                     }
                 }
 
-                if (_isGoalkeeper[i] || _isSentOff[i] ||
+                if (_isGoalkeeper[i] || _isSentOff[i] || _heading.HasActiveIntent(i) ||
                     agent.CurrentState == AgentMovementState.GROUNDED ||
                     agent.CurrentState == AgentMovementState.STUMBLING ||
                     _ball.Velocity.x * dx + _ball.Velocity.y * dy < 0f)
@@ -5638,6 +5645,13 @@ namespace TacticalDirector.MatchEngine
 
                 float reach = HeadingJumpKinematics.ComputeJumpReach(
                     PlayerAttributeProjection.ToHeading(in _canonicalAttrs[i], _teamIds[i], fatigue: 0f));
+                // JumpReach is the maximum head height. Reject a flight that stays above
+                // even that height plus the contact tolerance before integrating player movement.
+                if (lowestContactHeight - reach > HeadingMechanicsConstants.HeadContactVolumeHeightM)
+                {
+                    continue;
+                }
+
                 AgentState projectedAgent = agent;
                 float time = _clock.CurrentMatchTimeSeconds;
                 for (int frameOffset = 0; frameOffset <= earliestContact; frameOffset++)
@@ -11739,4 +11753,5 @@ namespace TacticalDirector.MatchEngine
 // | 2.29    | 2026-11-23 | —      | ERR-021-011: optionally carry the pending scheme into a team tactic update. |
 // | 2.30    | 2026-12-04 | —      | Clarify the Stage 0 header and GK triggers at the existing tactical call site. |
 // | 2.31    | 2026-12-07 | —      | #441: forecast aerial arrivals outside proximity range and commit one scheduled takeoff on the tactical stride. |
+// | 2.32    | 2026-12-07 | —      | ERR-010-007 review: protect live attempts and skip movement projection for flights above jump reach. |
 #endregion

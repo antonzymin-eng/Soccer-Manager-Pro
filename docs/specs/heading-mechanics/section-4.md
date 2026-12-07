@@ -1,7 +1,7 @@
 # Heading Mechanics Specification #10 — Section 4: Architecture, File Layout, Interface Contracts
 
 **Created:** May 16, 2026
-**Version:** 0.5
+**Version:** 0.6
 **Status:** DRAFT
 **Purpose:** Define the file layout under `src/Gameplay/Heading/`, the
 input and output interface contracts (consumed and emitted method
@@ -177,7 +177,7 @@ The intent is consumed by #10's eligibility predicate (§3.2) on the
 next 60 Hz physics tick. `targetIntent`, `powerIntent`, and
 `contactPointIntent` are locked at commit (KD-17 (a), (c)).
 
-The Stage 0 match-engine producer may supply an earliest takeoff physics frame within
+For ERR-010-007, the Stage 0 match-engine producer may supply an earliest takeoff physics frame within
 its current tactical stride. Heading stores the planned apex in the existing
 `idealContactFrame` until the jump starts. Before takeoff, the lower bound is
 `plannedTakeoffFrame = idealContactFrame - apexAge`, in 60 Hz frames, where
@@ -293,4 +293,4 @@ ASCII sequence diagram:
 | 0.3 | May 16, 2026 | drafter | APPROVAL. §4.2 Input Interface Contracts re-anchored: #3 row moved from non-existent `GetContactEventsAtFrame` pull-API to actual `ICollisionEventConsumer` push-API (#3 §3.4.2); #8 row marked as Stage 0+1 activation per #8 §1.7.2; #1 / #16 / #17 anchors pinned. New §4.2.1 documents per-frame `ICollisionEventConsumer` buffer mechanic (zero-alloc via pre-sized `HEADING_CONTACT_BUFFER_CAPACITY`). §4.3 Output Interface Contracts: `HeaderExecutedEvent` tagged `IEventB` (Tier B), `HeaderAttemptFailedEvent` tagged `IEventC` (Tier C). New §4.6.1 DT-Side Activation Schedule formalizes Stage 0 / Stage 0+1 split mirroring KD-18 pattern. OI-005 RESOLVED. | granted |
 | 0.4 | September 23, 2026 | PR #439 Codex closure | ERR-010-004: §4.2.1 now states `HEADING_CONTACT_BUFFER_CAPACITY >= MAX_AGENTS` for W3 full fan-out. Structural buffer bound only. | review fix |
 | 0.5 | December 4, 2026 | — | #441 / ERR-010-006: an unsuccessful attempt emits its terminal event on the last legal frame, or on the first update after it if that frame was skipped. | pending |
-| 0.6 | December 7, 2026 | — | #441: the Stage 0 producer can schedule takeoff within its tactical stride. | pending |
+| 0.6 | December 7, 2026 | — | ERR-010-007 (#441): the Stage 0 producer can schedule takeoff within its tactical stride. | pending |
