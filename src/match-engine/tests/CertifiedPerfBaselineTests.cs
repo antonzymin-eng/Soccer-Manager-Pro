@@ -1,6 +1,6 @@
 // File:     src/match-engine/tests/CertifiedPerfBaselineTests.cs
 // Created:  2026-06-28
-// Modified: 2026-07-19
+// Modified: 2026-12-04
 // Author:   —
 // Spec:     Performance Optimization Strategy #18 §3.4.4 / §4.3.2 / FR-PO-031 / FR-PO-052,
 //           certification-platform.md (Stage 0 host pin), Testing Strategy & Framework #19,
@@ -36,12 +36,13 @@ namespace TacticalDirector.MatchEngine
         private const float SampleCertP99Ms = 6.0f;
 
         // ── The real certified kickoff baseline ───────────────────────────────────────────
-        // Transcribed from the certified 100-run capture on the pinned Windows 11 / Unity 6000.4.9f1
-        // / Mono host (2026-07-19); see
-        // docs/specs/performance-optimization/baselines/match-engine/kickoff-multi-second.cert.md.
-        private const float KickoffCertP50Ms = 0.4768f;
-        private const float KickoffCertP99Ms = 2.5669f;
-        private const string KickoffGitSha = "224ee7eb8d2647ab1e75a5e69cafee534dbdca8b";
+        // Transcribed from the E5 re-baseline: the 100-run capture on the pinned Windows 11 / Unity
+        // 6000.4.9f1 / Mono host at main 1ba25e03 (2026-12-04, round 3, the median of three rounds);
+        // see docs/specs/performance-optimization/baselines/match-engine/kickoff-multi-second.cert.md.
+        // It supersedes the 2026-07-19 capture (p50 0.4768 / p99 2.5669 ms at 224ee7eb).
+        private const float KickoffCertP50Ms = 0.2328f;
+        private const float KickoffCertP99Ms = 0.8310f;
+        private const string KickoffGitSha = "1ba25e03c0e8bb14bc4dfb3cb4503e5b57e1b1c4";
         // Host-supplied Mono runtime version (§4.8.3 field 2). Unity versions its forked Mono runtime
         // by editor release, so this identifies "the Mono bundled with Unity 6000.4.9f1" — ERR-016-006
         // Option A. The resulting FloatModelHash is golden-vector-validated in the .cert.md.
@@ -63,12 +64,12 @@ namespace TacticalDirector.MatchEngine
                     EnvironmentFingerprint.CreateStage0MonoCertified(KickoffMonoRuntimeVersion),
                 platformPin: CertifiedPerfBaseline.Stage0CertPlatformPin,
                 scenarioManifestId: MatchEngineCapstoneScenarios.KickoffMultiSecondPath,
-                sessionStartUtc: "2026-07-19T00:11:19Z",
-                sessionEndUtc: "2026-07-19T00:12:04Z",
+                sessionStartUtc: "2026-12-04T23:54:12Z",
+                sessionEndUtc: "2026-12-04T23:54:32Z",
                 hardwareCounters: new HardwareCounterSnapshot(
                     "Intel(R) Core(TM) i5-9300H CPU @ 2.40GHz",
                     4,
-                    "idle, no sustained load prior to run (no monitoring tool used)"),
+                    "warm, light background load: owner's editor open and idle; CPU 3-26% between runs"),
                 harnessVersion: "1.0");
 
             return CertifiedPerfBaseline.Certified(
@@ -270,4 +271,8 @@ namespace TacticalDirector.MatchEngine
 // |         |            |        | IsCertified_CarriesRealMetric, CarriesRealMonoFloatModelHash_Not-   |
 // |         |            |        | Placeholder, BuildsRecord, SelfComparePasses. Generic Pending()/    |
 // |         |            |        | Certified() API tests (incl. Pending_RejectsEmptyArguments) kept.   |
+// | 1.2     | 2026-12-04 | —      | E5 re-baseline (FR-PO-052 reset after J-05): KickoffCertified() now |
+// |         |            |        | carries the pinned-host capture at main 1ba25e03, p50=0.2328 /      |
+// |         |            |        | p99=0.8310 ms, 2026-12-04T23:54:12Z-23:54:32Z. Fingerprint, pin,    |
+// |         |            |        | seed and harness version unchanged. No new tests.                   |
 #endregion

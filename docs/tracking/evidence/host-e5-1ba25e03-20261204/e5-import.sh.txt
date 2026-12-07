@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Empty-Library import + compile for each E5 arm, sequential.
+U="/c/Program Files/Unity/Hub/Editor/6000.4.9f1/Editor/Unity.exe"
+OUT=<scratch>/out
+mkdir -p "$OUT"
+for a in post pre cert; do
+  s=$(date -u +%FT%TZ)
+  "$U" -batchmode -nographics -quit -projectPath "<scratch>/$a" -logFile "<scratch>/out/import-$a.log"
+  rc=$?
+  e=$(date -u +%FT%TZ)
+  echo "import $a $s $e exit=$rc errCS=$(grep -c 'error CS' "$OUT/import-$a.log")" | tee -a "$OUT/runs.txt"
+done
