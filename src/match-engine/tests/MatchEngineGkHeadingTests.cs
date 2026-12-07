@@ -1,5 +1,6 @@
 // File:     src/match-engine/tests/MatchEngineGkHeadingTests.cs
 // Created:  2026-07-22
+// Modified: 2026-12-07 (#441: full-match regression for a header committed outside proximity range)
 // Modified: 2026-12-04 (#441: mirrored tactical-commit and physics-contact regressions)
 // Modified: 2026-11-20 (ERR-010-005 review P2: KD-7 episode-latch locks, home/away)
 // Modified: 2026-11-20 (ERR-010-005: composed header-trigger approach-condition regressions, home/away)
@@ -765,6 +766,54 @@ namespace TacticalDirector.MatchEngine
         }
 
         [Test]
+        [Timeout(7200000)]
+        public void sim_match_engine_header_trigger_reaches_contact_in_full_match()
+        {
+            // First frozen #441 seed. Play the ordinary match from kickoff to full time.
+            const ulong seed = 0x0F1E2D3C4B5A6978UL;
+            var engine = new MatchEngine(seed);
+            engine.EnableGkHeading();
+            float proximityRange = MatchEngineConstants.HeaderTriggerRangeM;
+            var committedOutsideRange = new bool[MatchEngineConstants.SQUAD_SIZE];
+            var preparedFrame = new int[MatchEngineConstants.SQUAD_SIZE];
+            int prepared = 0;
+            int executed = 0;
+            engine.TestOnly_Heading.TestOnly_ReachabilityObserver = sample =>
+            {
+                if (sample.Kind == HeadingReachabilityKind.Commit)
+                {
+                    Vector2 player = engine.AgentView(sample.AgentId).Position;
+                    float dx = player.x - sample.Ball.Position.x;
+                    float dy = player.y - sample.Ball.Position.y;
+                    committedOutsideRange[sample.AgentId] = dx * dx + dy * dy > proximityRange * proximityRange;
+                }
+                if (sample.Kind == HeadingReachabilityKind.Prepared && committedOutsideRange[sample.AgentId])
+                {
+                    prepared++;
+                    preparedFrame[sample.AgentId] = sample.Frame;
+                }
+            };
+            EventBus.Subscribe<HeaderExecutedEvent>((in HeaderExecutedEvent evt) =>
+            {
+                if (preparedFrame[evt.AgentId] == (int)evt.tick)
+                {
+                    executed++;
+                }
+            });
+
+            for (long tick = 0; tick < MatchEngineConstants.MATCH_TICKS_TOTAL; tick++)
+            {
+                engine.RunTick();
+            }
+
+            Assert.That(engine.MatchEnded, Is.True, "The fixture must reach full time.");
+            string counts = $"Seed 0x{seed:X16} reached full time with {prepared} prepared and {executed} executed headers committed outside the proximity range.";
+            TestContext.WriteLine(counts);
+            Assert.That(prepared, Is.GreaterThan(0), counts);
+            Assert.That(executed, Is.GreaterThan(0), counts);
+        }
+
+        [Test]
         public void HeaderTrigger_CommitsHeadingProjection()
         {
             var engine = new MatchEngine(MatchSeed);
@@ -1230,4 +1279,5 @@ namespace TacticalDirector.MatchEngine
 // | 1.11    | 2026-11-20 | —      | ERR-010-005 review P2: KD-7 latch locks through the real tactical drive, home and away: a ball reversing in range commits the agent once (failed at e6e2255), a nearer agent's interruption does not re-arm the first (failed at e6e2255 and 420c0730), and leaving head range starts a new episode. |
 // | 1.12    | 2026-12-04 | —      | #441: tactical commits for both sides survive an early forecast and execute on the first legal frame. |
 // | 1.13    | 2026-12-04 | —      | PR #574 review: derive the staged ball's starting distance from the configured trigger range. |
+// | 1.14    | 2026-12-07 | —      | #441: a frozen full match must prepare and execute a header committed outside proximity range. |
 #endregion

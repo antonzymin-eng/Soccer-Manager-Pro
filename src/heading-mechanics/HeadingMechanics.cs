@@ -1,5 +1,6 @@
 // File:     src/heading-mechanics/HeadingMechanics.cs
 // Created:  2026-05-28
+// Modified: 2026-12-07 (#441: honor a forecast takeoff within the tactical stride)
 // Modified: 2026-06-14
 // Modified: 2026-07-23 (GK/Heading engine-integration Phase 2: CaptureState/RestoreState snapshot seam over
 //           the per-agent cross-tick arrays, for the Match Engine v18 save/restore path)
@@ -223,12 +224,20 @@ namespace TacticalDirector.HeadingMechanics
         /// targetIntent is clamped to the pitch bounding box per FR-HE-029.
         /// contactPointIntent is clamped to the head-local envelope per FR-HE-030.
         /// </summary>
+        /// <param name="agentId">Agent who will attempt the header.</param>
+        /// <param name="intent">Intent committed by the tactical producer.</param>
+        /// <param name="attrs">Attributes used to resolve the attempt.</param>
+        /// <param name="currentBall">Ball state at commit.</param>
+        /// <param name="currentFrame">Physics frame at commit.</param>
+        /// <param name="earliestJumpFrame">Optional takeoff frame at or after commit. The default uses
+        /// the first eligible frame from the committed tactical tick.</param>
         public void CommitIntent(
             int agentId,
             HeaderIntent intent,
             HeadingAgentAttributes attrs,
             BallState currentBall,
-            int currentFrame)
+            int currentFrame,
+            int earliestJumpFrame = -1)
         {
             if ((uint)agentId >= (uint)HeadingMechanicsConstants.MaxAgents)
             {
@@ -255,6 +264,10 @@ namespace TacticalDirector.HeadingMechanics
             _intentActive[agentId]      = true;
             _ballSnapshotFrames[agentId] = currentFrame;
             _contactStates[agentId]     = HeaderContactState.CreateNew();
+            if (earliestJumpFrame > currentFrame)
+            {
+                _contactStates[agentId].IdealContactFrame = HeadingJumpKinematics.ComputeApexFrame(earliestJumpFrame);
+            }
         }
 
         /// <summary>
@@ -362,14 +375,26 @@ namespace TacticalDirector.HeadingMechanics
                 HeadingAgentAttributes attrs        = _agentAttrs[agentId];
                 AgentState             agentState   = agentStates[agentId];
 
-                // Set jumpStartFrame on the first eligible frame after commit (§3.3 / §4.6 / v0.2 M-3).
+                // Start on the first eligible frame at or after the producer's planned takeoff (§4.6).
                 if (contactState.JumpStartFrame < 0)
                 {
+                    if (contactState.IdealContactFrame >= 0 &&
+                        currentFrame < contactState.IdealContactFrame - HeadingJumpKinematics.ComputeApexFrame(0))
+                    {
+                        // Update already receives a fresh ball each frame while we wait for takeoff.
+                        _ballSnapshotFrames[agentId] = currentFrame;
+                        continue;
+                    }
+
                     if (currentFrame >= intent.AttemptCommittedTick * HeadingMechanicsConstants.FramesPerTacticalTick &&
                         agentState.CurrentState != AgentMovementState.GROUNDED &&
                         agentState.CurrentState != AgentMovementState.STUMBLING)
                     {
                         contactState.JumpStartFrame      = currentFrame;
+                        if (contactState.IdealContactFrame >= 0)
+                        {
+                            contactState.IdealContactFrame = HeadingJumpKinematics.ComputeApexFrame(currentFrame);
+                        }
                         contactState.JumpReachM          = HeadingJumpKinematics.ComputeJumpReach(attrs);
                         contactState.PrevFrameFacingDirection = agentState.FacingDirection;
                         if (TestOnly_ReachabilityObserver != null)
@@ -987,4 +1012,5 @@ namespace TacticalDirector.HeadingMechanics
 // | 1.10    | 2026-10-10 | —      | #441 counters: internal TestOnly_ReachabilityObserver (null in production) receives a copied HeadingReachabilitySample at commit, cancel, jump start, each Pass-1 evaluation, prepared contact, failure, landing drop and execution. Every call site is guarded by a null check; no state, snapshot, RNG, event or ball path reads it. |
 // | 1.11    | 2026-12-04 | —      | #441 / ERR-010-006: early predictions and misses remain pending through the inclusive contact window, bounded by landing. |
 // | 1.12    | 2026-12-04 | —      | PR #574 review: derive attempt expiry from the jump start frame. |
+// | 1.13    | 2026-12-07 | —      | #441: a forecast apex can hold an attempt until takeoff within the tactical stride. |
 #endregion

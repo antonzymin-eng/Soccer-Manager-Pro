@@ -916,6 +916,42 @@ account for the planned W9 Decision Tree producer at 10 Hz and for the asymmetry
 claims, which currently use the 10 Hz stride. The combined corpus contains no live Head
 contacts from which to measure a contest advantage.
 
+### 6.11 Forecast aerial arrivals and schedule takeoff — December 7, 2026
+
+The Stage 0 producer uses the 10 Hz tactical stride to look past the 1.5 m proximity trigger.
+It forecasts the ball with Ball Physics and shortlisted outfielders with their held movement
+commands. When the forecast puts the ball in Heading's existing contact volume at a legal age,
+the producer can commit before the ball enters proximity range and schedule takeoff within the
+stride. The existing per-attempt ideal frame carries the planned apex until takeoff. Actual
+contact still goes through Heading's 60 Hz update and W3 arbitration.
+
+The full-match regression plays frozen seed `0x0F1E2D3C4B5A6978` through tick 324000.
+Its observers require a prepared Head contact from a commit outside proximity range and a
+matching `HeaderExecutedEvent` for that player and frame. On Linux .NET SDK 8.0.428
+with the Unity shim, base `79d439a6` had 0 prepared and 0 executed. The revised trigger
+had 1 prepared and 1 executed. The producer committed away agent 21 at frame 22986
+with the ball 8.284 m away. Takeoff at frame 22988 led to contact at frame 23014,
+jump age 26. [Full-match regression](../../src/match-engine/tests/MatchEngineGkHeadingTests.cs)
+
+The six-seed rerun used the same Linux shim build. All matches reached full time.
+The observer counted production commits, prepared Head contacts and published
+`HeaderExecutedEvent` events. At each prepared contact it also checked for a W3
+resolution with multiple participants on that frame.
+
+| Frozen seed | Commits | Prepared | Executed | Mixed Hand/Head resolutions |
+|---|---:|---:|---:|---:|
+| `0x0F1E2D3C4B5A6978` | 28 | 1 | 1 | 0 |
+| `0x00000000D1A6D05E` | 40 | 0 | 0 | 0 |
+| `0x0000000000000001` | 27 | 0 | 0 | 0 |
+| `0x00000000ABCDEF12` | 38 | 0 | 0 | 0 |
+| `0x0000000099887766` | 39 | 1 | 1 | 0 |
+| `0x000000005A5A5A5A` | 18 | 1 | 1 | 0 |
+| Total | 190 | 3 | 3 | 0 |
+
+The three headers establish contact reachability in production match ticks. The corpus
+recorded zero mixed Hand/Head resolutions. The mirrored composed W3 contest tests still pass.
+Pinned Unity validation is pending.
+
 ## Version history
 
 | Version | Date | Change |
@@ -940,3 +976,4 @@ contacts from which to measure a contest advantage.
 | v0.18 | November 20, 2026 | §6.8: KD-7 latch correction rerun (aggregates and physical hashes unchanged, digests change); physical-identity wording narrowed to position, velocity and score. |
 | v0.19 | December 4, 2026 | §6.9 records the trigger and lifetime repair, its regression tests, and the current-default and historical-configuration runs. |
 | v0.20 | December 4, 2026 | §6.10 records the lifetime-only arm with the tactical producer, the landing boundary, and the historical and current-default comparisons. |
+| v0.21 | December 7, 2026 | Adds §6.11 with the forecast takeoff, full-match regression and six-seed rerun. |
