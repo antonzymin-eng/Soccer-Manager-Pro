@@ -1042,6 +1042,12 @@ The Unity 6000.4.9f1 receipts at prior heads document the platform's live-play o
 the zero count on the first seed. The updated staged gate awaits a pinned-host rerun.
 [Prior host receipts](evidence/host-err010007-35f4cc93-20261207/README.md)
 
+Pinned-host rerun at `657de028`, Unity 6000.4.9f1: the whole `MatchEngine.Tests` assembly passed
+1,139 with 0 failures, 19 skips and the existing tackle-share inconclusive. Both staged cases passed.
+The opt-in census passed on all six matches. It reported four outside-proximity commits, two prepared
+contacts and two executions, on seeds `0x0000000000000001` and `0x0000000099887766`, and three
+executed headers in all. [Second follow-up](evidence/host-err010007-35f4cc93-20261207/README.md#second-follow-up-pr-head-657de028-december-8)
+
 ## Version history
 
 | Version | Date | Change |
@@ -1072,3 +1078,4 @@ the zero count on the first seed. The updated staged gate awaits a pinned-host r
 | v0.24 | December 7, 2026 | Preserves the Linux gate output and TRX reports, records the full-match regression duration, and states the coverage outcome. |
 | v0.25 | December 8, 2026 | Records the pinned-host run and the six-seed full-match regression. |
 | v0.26 | December 8, 2026 | §6.12 makes the staged home and away forecast cases the contact gate and moves outside-proximity live outcomes to the opt-in census. |
+| v0.27 | December 8, 2026 | §6.12 records the pinned-host rerun at `657de028`: staged gate passed, census 4 / 2 / 2 under Unity. |

@@ -1,0 +1,29 @@
+# PR #577 head 657de028 (src tree af9e67e9) on the pinned host: Unity 6000.4.9f1, Mono, batch mode
+
+## EditMode, -assemblyNames TacticalDirector.MatchEngine.Tests (unfiltered, no diagnostic env vars), exit 2
+testcasecount="1159" result="Skipped:Ignored" total="1159" passed="1139" failed="0" inconclusive="1" skipped="19" start-time="2026-12-08 22:12:05Z" end-time="2026-12-08 22:43:48Z" duration="1903.2369498"
+error CS lines in the Editor log: 0
+Non-passing cases:
+Inconclusive TacticalDirector.MatchEngine.MatchEngineTackleTests.ATackleFoulIsGivenAsASlideTackleAndNotJudgedTwice
+Staged contact gate:
+Passed TacticalDirector.MatchEngine.MatchEngineGkHeadingTests.HeaderForecast_PicksReachableReceiverOverNearerPlayer_AndExecutesAfterRestore(0)
+Passed TacticalDirector.MatchEngine.MatchEngineGkHeadingTests.HeaderForecast_PicksReachableReceiverOverNearerPlayer_AndExecutesAfterRestore(1)
+
+## Opt-in #441 census, TD_HEADER441_DIAGNOSTIC=1, HeaderReachabilityDiagnostic_ReportsFrozenSixSeedCounters, exit 0
+testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" start-time="2026-12-08 22:44:05Z" end-time="2026-12-08 22:53:50Z" duration="584.8874263"
+error CS lines in the Editor log: 0
+Lifecycle and outsideProximity rows as reported (the full report is in h657-census-results.xml.xz):
+seed,0x0F1E2D3C4B5A6978,lifecycle,commits=27,overwrites=0,liveCancels=0,jumpStarts=27,neverJumped=0,evaluations=729,everPredicted=3,bodyPartMismatch=0,prepared=0,executed=0,failedEarly=0,failedLate=0,failedPositionedPoorly=27,failedDisturbed=0,landingDrops=0,openAtEnd=0,replicaMismatchFrames=0
+seed,0x0F1E2D3C4B5A6978,outsideProximity,commits=0,prepared=0,executed=0
+seed,0x00000000D1A6D05E,lifecycle,commits=36,overwrites=0,liveCancels=0,jumpStarts=36,neverJumped=0,evaluations=957,everPredicted=4,bodyPartMismatch=0,prepared=1,executed=1,failedEarly=2,failedLate=0,failedPositionedPoorly=33,failedDisturbed=0,landingDrops=0,openAtEnd=0,replicaMismatchFrames=0
+seed,0x00000000D1A6D05E,outsideProximity,commits=0,prepared=0,executed=0
+seed,0x0000000000000001,lifecycle,commits=34,overwrites=0,liveCancels=0,jumpStarts=34,neverJumped=0,evaluations=903,everPredicted=5,bodyPartMismatch=0,prepared=1,executed=1,failedEarly=1,failedLate=0,failedPositionedPoorly=32,failedDisturbed=0,landingDrops=0,openAtEnd=0,replicaMismatchFrames=0
+seed,0x0000000000000001,outsideProximity,commits=2,prepared=1,executed=1
+seed,0x00000000ABCDEF12,lifecycle,commits=22,overwrites=0,liveCancels=0,jumpStarts=22,neverJumped=0,evaluations=594,everPredicted=2,bodyPartMismatch=0,prepared=0,executed=0,failedEarly=0,failedLate=0,failedPositionedPoorly=22,failedDisturbed=0,landingDrops=0,openAtEnd=0,replicaMismatchFrames=0
+seed,0x00000000ABCDEF12,outsideProximity,commits=0,prepared=0,executed=0
+seed,0x0000000099887766,lifecycle,commits=25,overwrites=0,liveCancels=0,jumpStarts=25,neverJumped=0,evaluations=660,everPredicted=3,bodyPartMismatch=0,prepared=1,executed=1,failedEarly=0,failedLate=0,failedPositionedPoorly=24,failedDisturbed=0,landingDrops=0,openAtEnd=0,replicaMismatchFrames=0
+seed,0x0000000099887766,outsideProximity,commits=2,prepared=1,executed=1
+seed,0x000000005A5A5A5A,lifecycle,commits=18,overwrites=0,liveCancels=0,jumpStarts=18,neverJumped=0,evaluations=486,everPredicted=1,bodyPartMismatch=0,prepared=0,executed=0,failedEarly=0,failedLate=0,failedPositionedPoorly=18,failedDisturbed=0,landingDrops=0,openAtEnd=0,replicaMismatchFrames=0
+seed,0x000000005A5A5A5A,outsideProximity,commits=0,prepared=0,executed=0
+AGGREGATE,lifecycle,commits=162,overwrites=0,liveCancels=0,jumpStarts=162,neverJumped=0,evaluations=4329,everPredicted=18,bodyPartMismatch=0,prepared=3,executed=3,failedEarly=3,failedLate=0,failedPositionedPoorly=156,failedDisturbed=0,landingDrops=0,openAtEnd=0,replicaMismatchFrames=0
+AGGREGATE,outsideProximity,commits=4,prepared=2,executed=2

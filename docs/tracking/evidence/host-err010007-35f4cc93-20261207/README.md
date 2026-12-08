@@ -2,6 +2,7 @@
 
 **Captured:** December 8, 2026, 00:42–01:45 UTC (December 7, 16:42–17:45 local).\
 **Follow-up captured:** December 8, 2026, 16:33–16:40 UTC (the revised full-match regression).\
+**Second follow-up captured:** December 8, 2026, 22:11–22:54 UTC (PR head `657de028`).\
 **Created:** December 7, 2026.\
 **Purpose:** The D-01a host evidence for PR #577 (Stage 0 header takeoff outside the proximity range,
 `ERR-010-007`): Unity 6000.4.9f1 compile, EditMode for the two changed assemblies (whole MatchEngine, since
@@ -28,7 +29,8 @@ the certified host. The owner's open Editor was not used.\
 | Source porcelain | `git status --short` 0 lines before and after the EditMode run, and after the probe was removed |
 
 **This run does not clear PR #577 for merge.** Its own full-match regression fails on the governing host.
-The December 8 follow-up below revises that regression and passes it on both runtimes.
+The December 8 follow-up below revises that regression and passes it on both runtimes. PR head `657de028`
+then replaced it with the staged contact gate, which passes on this host (second follow-up).
 
 ### The failure
 
@@ -83,6 +85,37 @@ copied in, then the worktree was restored (`git status --short` 0 lines). Only t
 Unity, not the whole `MatchEngine.Tests` assembly: no other file changed. The test still needs one such header in
 the six frozen matches on each runtime, and engine changes can move it.
 
+## Second follow-up: PR head `657de028` (December 8)
+
+`657de028` removes the full-match regression. The mirrored staged case
+`HeaderForecast_PicksReachableReceiverOverNearerPlayer_AndExecutesAfterRestore` becomes the contact gate, and
+the opt-in `header-reachability` census reports the outside-proximity rows. Against `35f4cc93`, only
+`MatchEngineGkHeadingTests.cs` and `HeaderReachabilityDiagnosticTests.cs` change in the Unity trees, both in
+`TacticalDirector.MatchEngine.Tests`. The head worktree was checked out at `657de028` (`src` tree `af9e67e9`)
+and Unity recompiled it.
+
+| Run | Result |
+| --- | --- |
+| EditMode, whole `TacticalDirector.MatchEngine.Tests`, no diagnostic variables | 1,159: 1,139 passed / **0 failed** / 19 skipped / 1 existing inconclusive, 1,903 s, 0 `error CS`, exit 2 |
+| Staged gate, home and away | both passed |
+| Opt-in census, `TD_HEADER441_DIAGNOSTIC=1` | passed, 585 s, all six matches to full time, `replicaMismatchFrames=0` |
+
+The inconclusive case is the same tackle-share test as above (22 connecting challenges, `> 30` unmet). The census
+under Unity Mono, per seed (outside-proximity commits / prepared / executed; all headers executed):
+
+| Seed | All headers executed | Outside proximity |
+| --- | --- | --- |
+| `0x0F1E2D3C4B5A6978` | 0 | 0 / 0 / 0 |
+| `0x00000000D1A6D05E` | 1 | 0 / 0 / 0 |
+| `0x0000000000000001` | 1 | 2 / 1 / 1 |
+| `0x00000000ABCDEF12` | 0 | 0 / 0 / 0 |
+| `0x0000000099887766` | 1 | 2 / 1 / 1 |
+| `0x000000005A5A5A5A` | 0 | 0 / 0 / 0 |
+| **Aggregate** | **3** (162 commits) | **4 / 2 / 2** |
+
+These agree with the six-seed probe above. The Linux shim census recorded in the PR reports 4 / 3 / 3. The
+worktree's `git status --short` was 0 lines after the EditMode run.
+
 ## FR-PO-052
 
 Head and base ran in one session as sparse empty-`Library` worktrees, alternating which arm ran first each
@@ -127,6 +160,9 @@ and all 12 runs above were repeated. The EditMode run and the probe used the pul
 | `fix-gkheading-results.xml.xz` | NUnit 3.5 results of the Unity `MatchEngineGkHeadingTests` run; host paths redacted |
 | `linux-fullmatch-detailed.txt.xz` | Linux detailed console output of the revised test; host paths redacted |
 | `fix-unity.sh.txt` | The scratch script that ran the Unity follow-up |
+| `h657-summary.txt` | Second follow-up: totals, non-passing cases, the staged gate and the census rows at `657de028` |
+| `h657-editmode-results.xml.xz`, `h657-census-results.xml.xz` | NUnit 3.5 results of the two `657de028` runs; host paths redacted |
+| `h657.sh.txt` | The scratch script that ran them |
 
 ## Version History
 
@@ -134,3 +170,4 @@ and all 12 runs above were repeated. The EditMode run and the probe used the pul
 | --- | --- | --- |
 | 1.0 | December 7, 2026 | Created: PR #577 pinned-host compile, EditMode, FR-PO-052 capture and six-seed probe at `35f4cc93`. |
 | 1.1 | December 8, 2026 | Follow-up: the revised six-seed full-match regression passes under Unity and on the Linux shim. |
+| 1.2 | December 8, 2026 | Second follow-up: PR head `657de028`, whole MatchEngine EditMode (0 failed) and the opt-in census under Unity. |
