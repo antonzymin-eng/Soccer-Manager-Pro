@@ -967,6 +967,21 @@ The original timed Linux pre-commit run exceeded 60 seconds. The untimed unit/pr
 selection from that run had 4,886 passes and 206 skips. That selection excludes full-match
 `sim_` tests. The full Linux PR gate is a separate check.
 
+#### PR gate and corpus rerun
+
+The Linux PR gate passed on `b6ed3757` against main `79d439a6` on December 7, 2026.
+`TD_APPROVAL_BASE_REF=79d439a6c016c05834d4020b19b55e4aed403928 bash tools/run-tests-local.sh --pr`
+ran on .NET SDK 8.0.428 and reported **4,945 passed, 229 skipped and zero failures**
+across 37 assemblies. The MatchEngine suite reported 1,123 passes, including the
+90-minute smoke test and both mirrored selection-and-restore cases. The owner-held RED
+ledger and quarantine were empty. The configured coverage fallback disabled
+instrumentation because the change scope covered 21 assemblies against a ceiling of 8.
+
+A fresh run of all six frozen matches at `b6ed3757` reproduced every row in the table above.
+It recorded 190 commits, zero live-attempt overwrites, three prepared and executed headers,
+and zero mixed Hand/Head resolutions. #441 remains open. Pinned Unity validation and the
+certified FR-PO-052 capture are pending.
+
 #### Paired Linux performance measurements
 
 Both arms used Release .NET 8.0.428, one pinned CPU and tiered compilation disabled.
@@ -1016,3 +1031,4 @@ are Linux-only. The certified FR-PO-052 run remains a pinned Unity check.
 | v0.20 | December 4, 2026 | §6.10 records the lifetime-only arm with the tactical producer, the landing boundary, and the historical and current-default comparisons. |
 | v0.21 | December 7, 2026 | Adds §6.11 with the forecast takeoff, full-match regression and six-seed rerun. |
 | v0.22 | December 7, 2026 | Adds the ERR-010-007 review regressions, episode guard and paired Linux performance results. |
+| v0.23 | December 7, 2026 | Records the completed Linux PR gate and the six-seed rerun on the review commit. |
