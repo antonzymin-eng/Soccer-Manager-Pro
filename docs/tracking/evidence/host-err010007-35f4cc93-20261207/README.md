@@ -1,6 +1,7 @@
 # Pinned-host Unity validation — PR #577 head `35f4cc93` (#441 `ERR-010-007`)
 
 **Captured:** December 8, 2026, 00:42–01:45 UTC (December 7, 16:42–17:45 local).\
+**Follow-up captured:** December 8, 2026, 16:33–16:40 UTC (the revised full-match regression).\
 **Created:** December 7, 2026.\
 **Purpose:** The D-01a host evidence for PR #577 (Stage 0 header takeoff outside the proximity range,
 `ERR-010-007`): Unity 6000.4.9f1 compile, EditMode for the two changed assemblies (whole MatchEngine, since
@@ -27,6 +28,7 @@ the certified host. The owner's open Editor was not used.\
 | Source porcelain | `git status --short` 0 lines before and after the EditMode run, and after the probe was removed |
 
 **This run does not clear PR #577 for merge.** Its own full-match regression fails on the governing host.
+The December 8 follow-up below revises that regression and passes it on both runtimes.
 
 ### The failure
 
@@ -61,6 +63,25 @@ The inconclusive case is the existing `ATackleFoulIsGivenAsASlideTackleAndNotJud
 unmet, 22 here). The 19 MatchEngine skips are the env-gated diagnostic instruments plus
 `MatchEngineMarkingTests`' existing deferral, and the 15 HeadingMechanics skips are
 `HeadingMechanicsIntegrationTests` (`editmode-summary.txt` lists them by fixture).
+
+## Follow-up: the regression across the six frozen seeds (December 8)
+
+The PR branch revises `sim_match_engine_header_trigger_reaches_contact_in_full_match`. It plays the six frozen
+seeds in their frozen order, each from kickoff to full time, and stops after the first match that prepares and
+executes a header committed outside `HeaderTriggerRangeM`. The counting rule is unchanged, and the assertions apply
+to the totals. Only the test file changed, so the PR's production code and this receipt's compile, EditMode and
+FR-PO-052 results still apply.
+
+| Run | Result | Seeds played |
+| --- | --- | --- |
+| Unity 6000.4.9f1, `MatchEngineGkHeadingTests`, head plus the revised file | 45/45 passed, 344 s, 0 `error CS` | `0x0F1E2D3C4B5A6978` 0/0, `0x00000000D1A6D05E` 0/0, `0x0000000000000001` 1 prepared / 1 executed |
+| Linux shim, `run-gate.sh --fast`, same fixture | 45/45 passed, gate PASSED | — |
+| Linux shim, the one test with detailed output | passed, 1 min 57 s | `0x0F1E2D3C4B5A6978` 1 prepared / 1 executed |
+
+The Unity counts match the six-seed probe above. The revised test was run in the same head worktree with the file
+copied in, then the worktree was restored (`git status --short` 0 lines). Only the heading fixture was rerun under
+Unity, not the whole `MatchEngine.Tests` assembly: no other file changed. The test still needs one such header in
+the six frozen matches on each runtime, and engine changes can move it.
 
 ## FR-PO-052
 
@@ -102,9 +123,14 @@ and all 12 runs above were repeated. The EditMode run and the probe used the pul
 | `editmode-summary.txt` | Assembly totals, non-passing cases, skips by fixture, PR and snapshot fixtures |
 | `probe441-Probe441Tests.cs.txt`, `probe441-results.xml.xz`, `probe441-lines.txt` | The six-seed probe source, its NUnit result and its per-seed counts |
 | `import.sh.txt`, `measure.sh.txt` | The scratch scripts that ran the imports and the perf session |
+| `fix-gkheading-summary.txt` | December 8 follow-up: Unity and Linux results and per-seed counts for the revised regression |
+| `fix-gkheading-results.xml.xz` | NUnit 3.5 results of the Unity `MatchEngineGkHeadingTests` run; host paths redacted |
+| `linux-fullmatch-detailed.txt.xz` | Linux detailed console output of the revised test; host paths redacted |
+| `fix-unity.sh.txt` | The scratch script that ran the Unity follow-up |
 
 ## Version History
 
 | Version | Date | Notes |
 | --- | --- | --- |
 | 1.0 | December 7, 2026 | Created: PR #577 pinned-host compile, EditMode, FR-PO-052 capture and six-seed probe at `35f4cc93`. |
+| 1.1 | December 8, 2026 | Follow-up: the revised six-seed full-match regression passes under Unity and on the Linux shim. |

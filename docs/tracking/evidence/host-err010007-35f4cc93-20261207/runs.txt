@@ -15,3 +15,4 @@ perf base r6 2026-12-08T00:58:53Z 2026-12-08T00:59:26Z exit=0 cpuLoadAfter=3 | F
 perf head r6 2026-12-08T00:59:26Z 2026-12-08T00:59:59Z exit=0 cpuLoadAfter=8 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2162 ms  p99=0.7007 ms
 editmode head 2026-12-08T01:00:11Z 2026-12-08T01:34:21Z exit=2
 probe441 head+scratch 2026-12-08T01:35:08Z 2026-12-08T01:45:11Z exit=0
+fix-gkheading head+test-edit 2026-12-08T16:33:07Z 2026-12-08T16:39:41Z exit=0

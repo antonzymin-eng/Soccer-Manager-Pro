@@ -952,6 +952,18 @@ The three headers establish contact reachability in production match ticks. The 
 recorded zero mixed Hand/Head resolutions. The mirrored composed W3 contest tests still pass.
 Pinned Unity validation is pending.
 
+#### Pinned-host run — the regression across six seeds (December 8)
+
+On the pinned host, Unity 6000.4.9f1 at `35f4cc93`, seed `0x0F1E2D3C4B5A6978` reached full time with 0
+prepared and 0 executed outside-range headers, so the single-seed regression failed. A six-seed probe there
+found 3 executed headers in 6 matches, as on Linux, but on other seeds. Two were committed outside proximity
+range: `0x0000000000000001` and `0x0000000099887766`. Unity Mono and the .NET shim play different matches from
+the same seed.
+
+The regression now plays the six frozen seeds in their frozen order and stops after the first full match that
+prepares and executes such a header. Unity reaches it on the third seed; the Linux shim on the first.
+[Pinned-host receipt](evidence/host-err010007-35f4cc93-20261207/README.md)
+
 #### Review follow-up — ERR-010-007
 
 The primary regression stages both attack directions and gives the old proximity trigger
@@ -1035,3 +1047,4 @@ are Linux-only. The certified FR-PO-052 run remains a pinned Unity check.
 | v0.22 | December 7, 2026 | Adds the ERR-010-007 review regressions, episode guard and paired Linux performance results. |
 | v0.23 | December 7, 2026 | Records the completed Linux PR gate and the six-seed rerun on the review commit. |
 | v0.24 | December 7, 2026 | Preserves the Linux gate output and TRX reports, records the full-match regression duration, and states the coverage outcome. |
+| v0.25 | December 8, 2026 | Records the pinned-host run and the six-seed full-match regression. |

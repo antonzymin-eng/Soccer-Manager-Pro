@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# PR #577 #441 follow-up: run the revised full-match regression on the pinned host (head 35f4cc93 + test edit).
+U="/c/Program Files/Unity/Hub/Editor/6000.4.9f1/Editor/Unity.exe"
+OUT=<scratch>/out
+s=$(date -u +%FT%TZ)
+"$U" -batchmode -nographics -projectPath "<scratch>/head" -runTests -testPlatform EditMode \
+  -testFilter "TacticalDirector.MatchEngine.MatchEngineGkHeadingTests" \
+  -testResults "<scratch>/out/fix-gkheading-results.xml" -logFile "<scratch>/out/fix-gkheading-editor.log"
+rc=$?
+echo "fix-gkheading head+test-edit $s $(date -u +%FT%TZ) exit=$rc" | tee -a "$OUT/runs.txt"

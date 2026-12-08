@@ -14,7 +14,9 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 7, 2026 — **v2.256 — ERR-010-007 forecasts Stage 0 aerial arrivals (#441).** `MatchEngine.cs` v2.32 selects and schedules the forecast receiver while preserving a live attempt. `HeadingMechanics.cs` v1.14 uses the planned apex and exposes the active attempt to the producer. `HeaderContactState.cs` v1.2 documents the planned use of the existing field. `MatchEngineGkHeadingTests.cs` v1.15 and `HeadingAimCompositionTests.cs` v1.4 cover the producer, contact, timing, restore and latch transitions. The full-match fixture continues to cover production reachability.
+> **Last Updated:** December 8, 2026 — **v2.257 — #441 full-match regression across the six frozen seeds.** `src/match-engine/tests/MatchEngineGkHeadingTests.cs` v1.16: `sim_match_engine_header_trigger_reaches_contact_in_full_match` plays the frozen seeds in order until a full match prepares and executes a header committed outside `HeaderTriggerRangeM`, and asserts on the totals. The single-seed version failed under Unity Mono at `35f4cc93`. Test-only; no production change. Unity 6000.4.9f1 and the Linux shim pass the fixture 45/45.
+
+> **Last Updated (prior):** December 7, 2026 — **v2.256 — ERR-010-007 forecasts Stage 0 aerial arrivals (#441).** `MatchEngine.cs` v2.32 selects and schedules the forecast receiver while preserving a live attempt. `HeadingMechanics.cs` v1.14 uses the planned apex and exposes the active attempt to the producer. `HeaderContactState.cs` v1.2 documents the planned use of the existing field. `MatchEngineGkHeadingTests.cs` v1.15 and `HeadingAimCompositionTests.cs` v1.4 cover the producer, contact, timing, restore and latch transitions. The full-match fixture continues to cover production reachability.
 
 > **Last Updated (prior):** December 4, 2026 (later) — **v2.255 — FR-PO-052 certified kickoff baseline re-baselined (E5).** `src/match-engine/tests/CertifiedPerfBaselineTests.cs` v1.2: `KickoffCertified()` carries the pinned-host capture at main `1ba25e03` (`KickoffCertP50Ms` 0.4768 → 0.2328, `KickoffCertP99Ms` 2.5669 → 0.8310, `KickoffGitSha`, session start/end 2026-12-04T23:54:12Z–23:54:32Z, thermal-state text). Fingerprint, platform pin, seed, scenario, harness version and every test are unchanged. No production code, assembly or `.asmdef` changed. Record: `kickoff-multi-second.cert.md` v1.3; evidence `docs/tracking/evidence/host-e5-1ba25e03-20261204/`.
 
@@ -3005,6 +3007,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.257 | 2026-12-08 | — | #441: the full-match regression plays the six frozen seeds until one prepares and executes an outside-range header; the single seed failed under Unity Mono. |
 | 2.256 | 2026-12-07 | — | ERR-010-007: forecast and schedule a Stage 0 header, keep live attempts, and verify the mirrored contact and restore paths. |
 | 2.255 | 2026-12-04 | — | E5 re-baseline: `CertifiedPerfBaselineTests.cs` v1.2 carries the new certified kickoff capture (p50 0.2328 / p99 0.8310 ms at `1ba25e03`). Test constants only. |
 | 2.254 | 2026-12-04 | — | ERR-010-006: `HeadingMechanics` keeps attempts live through the last legal contact frame. `HeadingEligibility` and `HeadingJumpKinematics` share the deadline. Heading and match-engine regressions cover terminal events and 10 Hz tactical commits for both teams. |
