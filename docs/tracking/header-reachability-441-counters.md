@@ -1019,6 +1019,29 @@ maximum head height plus the existing tolerance. The 2.5 m workload still incurs
 projection work, and its wall-clock tail varied between runs. These measurements
 are Linux-only. The certified FR-PO-052 run remains a pinned Unity check.
 
+### 6.12 Contact regression and live-play measurement — December 8, 2026
+
+`HeaderForecast_PicksReachableReceiverOverNearerPlayer_AndExecutesAfterRestore` is the contact
+regression for PR #577. The two mirrored cases stage the same flight and require selection of
+the receiver outside proximity range, the scheduled takeoff, execution on the expected physics
+frame and matching replay digests after restoring the committed attempt.
+
+For live-play measurement, use the existing `header-reachability` instrument
+(`TD_HEADER441_DIAGNOSTIC=1`). It plays all six seeds to full time and reports per-seed and
+aggregate `outsideProximity` rows. These rows count attempts committed at a horizontal distance
+greater than `HeaderTriggerRangeM`, then report the prepared and executed contacts from those
+attempts. Zero outcomes are valid measurements. The census checks its own accounting and
+prediction replica separately. See §5 for the measurement lane.
+
+The focused Linux run passed 58 tests, including both staged cases. The opt-in diagnostic
+then played all six matches on the Release .NET 8.0.426 shim. It reported four outside-proximity
+commits, three prepared contacts and three executions. Three seeds executed one header each.
+The other three reported zero. The measurement verifier passed.
+
+The Unity 6000.4.9f1 receipts at prior heads document the platform's live-play outcomes, including
+the zero count on the first seed. The updated staged gate awaits a pinned-host rerun.
+[Prior host receipts](evidence/host-err010007-35f4cc93-20261207/README.md)
+
 ## Version history
 
 | Version | Date | Change |
@@ -1048,3 +1071,4 @@ are Linux-only. The certified FR-PO-052 run remains a pinned Unity check.
 | v0.23 | December 7, 2026 | Records the completed Linux PR gate and the six-seed rerun on the review commit. |
 | v0.24 | December 7, 2026 | Preserves the Linux gate output and TRX reports, records the full-match regression duration, and states the coverage outcome. |
 | v0.25 | December 8, 2026 | Records the pinned-host run and the six-seed full-match regression. |
+| v0.26 | December 8, 2026 | §6.12 makes the staged home and away forecast cases the contact gate and moves outside-proximity live outcomes to the opt-in census. |

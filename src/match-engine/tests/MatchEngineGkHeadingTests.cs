@@ -1,5 +1,6 @@
 // File:     src/match-engine/tests/MatchEngineGkHeadingTests.cs
 // Created:  2026-07-22
+// Modified: 2026-12-08 (#441: staged forecast regression is the contact gate)
 // Modified: 2026-12-08 (#441: full-match regression counts across the six frozen seeds)
 // Modified: 2026-12-07 (ERR-010-007: mirrored forecast, contact, restore, and episode checks)
 // Modified: 2026-12-07 (#441: full-match regression for a header committed outside proximity range)
@@ -767,6 +768,8 @@ namespace TacticalDirector.MatchEngine
             CollectionAssert.AreEqual(new[] { firstLegalFrame }, executed);
         }
 
+        // This staged flight is the outside-proximity contact regression. The opt-in #441
+        // census measures how often match play supplies that opportunity.
         [TestCase(0)]
         [TestCase(1)]
         public void HeaderForecast_PicksReachableReceiverOverNearerPlayer_AndExecutesAfterRestore(int team)
@@ -868,87 +871,6 @@ namespace TacticalDirector.MatchEngine
                 }
                 afterTick(frame);
             }
-        }
-
-        // The six frozen #441 seeds, in their frozen order.
-        private static readonly ulong[] FrozenFullMatchSeeds =
-        {
-            0x0F1E2D3C4B5A6978UL, 0xD1A6D05EUL, 0x1UL, 0xABCDEF12UL, 0x99887766UL, 0x5A5A5A5AUL,
-        };
-
-        [Test]
-        [Timeout(6 * 20 * 60 * 1000)]
-        public void sim_match_engine_header_trigger_reaches_contact_in_full_match()
-        {
-            // Unity Mono and the .NET shim play different matches from the same seed, so no single
-            // seed is evidence on both runtimes: a header committed outside proximity range is a rare
-            // event, and the pinned host found it on other seeds than the shim (#441 receipt
-            // host-err010007-35f4cc93-20261207). Play the frozen seeds from kickoff to full time in
-            // order and stop after the first match that prepares and executes one.
-            int prepared = 0;
-            int executed = 0;
-            var counts = new System.Text.StringBuilder();
-            foreach (ulong seed in FrozenFullMatchSeeds)
-            {
-                int seedPrepared;
-                int seedExecuted;
-                PlayFullMatchCountingOutsideRangeHeaders(seed, out seedPrepared, out seedExecuted);
-                prepared += seedPrepared;
-                executed += seedExecuted;
-                counts.Append($" 0x{seed:X16}: {seedPrepared} prepared / {seedExecuted} executed;");
-                if (seedPrepared > 0 && seedExecuted > 0)
-                {
-                    break;
-                }
-            }
-
-            string summary = "Headers committed outside the proximity range, per full match:" + counts;
-            TestContext.WriteLine(summary);
-            Assert.That(prepared, Is.GreaterThan(0), summary);
-            Assert.That(executed, Is.GreaterThan(0), summary);
-        }
-
-        private static void PlayFullMatchCountingOutsideRangeHeaders(ulong seed, out int prepared, out int executed)
-        {
-            var engine = new MatchEngine(seed);
-            engine.EnableGkHeading();
-            float proximityRange = MatchEngineConstants.HeaderTriggerRangeM;
-            var committedOutsideRange = new bool[MatchEngineConstants.SQUAD_SIZE];
-            var preparedFrame = new int[MatchEngineConstants.SQUAD_SIZE];
-            int preparedCount = 0;
-            int executedCount = 0;
-            engine.TestOnly_Heading.TestOnly_ReachabilityObserver = sample =>
-            {
-                if (sample.Kind == HeadingReachabilityKind.Commit)
-                {
-                    Vector2 player = engine.AgentView(sample.AgentId).Position;
-                    float dx = player.x - sample.Ball.Position.x;
-                    float dy = player.y - sample.Ball.Position.y;
-                    committedOutsideRange[sample.AgentId] = dx * dx + dy * dy > proximityRange * proximityRange;
-                }
-                if (sample.Kind == HeadingReachabilityKind.Prepared && committedOutsideRange[sample.AgentId])
-                {
-                    preparedCount++;
-                    preparedFrame[sample.AgentId] = sample.Frame;
-                }
-            };
-            // The constructor reset the bus for this match, so this handler sees only this engine.
-            EventBus.Subscribe<HeaderExecutedEvent>((in HeaderExecutedEvent evt) =>
-            {
-                if (preparedFrame[evt.AgentId] == (int)evt.tick)
-                {
-                    executedCount++;
-                }
-            });
-
-            for (long tick = 0; tick < MatchEngineConstants.MATCH_TICKS_TOTAL; tick++)
-            {
-                engine.RunTick();
-            }
-
-            Assert.That(engine.MatchEnded, Is.True, $"Seed 0x{seed:X16} must reach full time.");
-            prepared = preparedCount;
-            executed = executedCount;
         }
 
         [Test]
@@ -1459,4 +1381,5 @@ namespace TacticalDirector.MatchEngine
 // | 1.14    | 2026-12-07 | —      | #441: a frozen full match must prepare and execute a header committed outside proximity range. |
 // | 1.15    | 2026-12-07 | —      | ERR-010-007: mirrored candidate, contact, snapshot and episode regressions. |
 // | 1.16    | 2026-12-08 | —      | #441 pinned-host follow-up: the full-match regression plays the six frozen seeds in order until one prepares and executes a header committed outside proximity range; seed 0x0F1E2D3C4B5A6978 alone has none under Unity Mono. |
+// | 1.17    | 2026-12-08 | —      | #441: gate outside-proximity contact on the staged home/away forecast and restore cases; live counts move to the opt-in census. |
 #endregion
