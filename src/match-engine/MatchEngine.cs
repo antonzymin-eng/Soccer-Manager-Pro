@@ -1,4 +1,5 @@
 // File:     src/match-engine/MatchEngine.cs
+// Modified: 2026-12-08 (#441: forecast, approach and contest descending deliveries)
 // Modified: 2026-11-10 (W13.0 / ERR-014-008: + TestOnly_MarkAssignment read seam; FillDefensiveSnapshot unchanged, its frame is now the documented #14 contract. No schema/RNG change)
 // Modified: 2026-11-06 (W8 C / ERR-011-021)
 // Modified: 2026-10-18 (D-07 outside-area hand contacts and carries; review: acquisition snap is not a carry)
@@ -1841,6 +1842,7 @@ namespace TacticalDirector.MatchEngine
 
             if (_releasedHandKeeper == outSlotIndex) _releasedHandKeeper = MatchEngineConstants.NO_POSSESSION;
             if (_indirectKickTaker == outSlotIndex) _indirectKickTaker = MatchEngineConstants.NO_POSSESSION;
+            ResetHeaderAttempt(outSlotIndex);
             _attrs[outSlotIndex] = _benchAttrs[teamId][benchIndex];
             _perfs[outSlotIndex] = _benchPerfs[teamId][benchIndex];
             _isGoalkeeper[outSlotIndex] = _benchIsGoalkeeper[teamId][benchIndex];
@@ -3441,7 +3443,11 @@ namespace TacticalDirector.MatchEngine
         /// <summary>Test-only (§7): run the GK/Heading 10 Hz tactical drive (baselines + state machine +
         /// §4 triggers) directly, bypassing the stride gate, so a forced ball geometry can be turned into a
         /// committed intent in one deterministic step. No-op unless the wiring is enabled.</summary>
-        internal void TestOnly_DriveGkHeadingTactical() => DriveGkHeadingTactical();
+        internal void TestOnly_DriveGkHeadingTactical()
+        {
+            Span<HeaderRun> runs = stackalloc HeaderRun[MatchEngineConstants.TEAM_COUNT];
+            DriveGkHeadingTactical(runs);
+        }
 
         /// <summary>Test-only (§7): run the GK/Heading 60 Hz physics drive directly. The tactical twin
         /// above only produces an INTENT; nothing observable happens until this runs, so a test that
@@ -3649,10 +3655,11 @@ namespace TacticalDirector.MatchEngine
             }
 
             // GK (#11) / Heading (#10) 10 Hz tactical drive (design §3.4): advance the GK state machine and
-            // fire the §4 save/header triggers (committed at the tactical tick, KD-17). No-op unless the
+            // plan the §4 header challenges (committed at the tactical tick, KD-17). No-op unless the
             // opt-in flag is set (KD-11). Placed after the mechanics AI so the orchestrators read the same
             // tick's settled positions.
-            DriveGkHeadingTactical();
+            Span<HeaderRun> headerRuns = stackalloc HeaderRun[MatchEngineConstants.TEAM_COUNT];
+            DriveGkHeadingTactical(headerRuns);
             TryCommitGoalkeeperDistributions();
 
             _perception.OnHeartbeat(heartbeat, _agents, _ball, _perceptionAttrs, _hasPossession);
@@ -3699,6 +3706,14 @@ namespace TacticalDirector.MatchEngine
                 if (TestOnly_W8StageAObserver != null && _isGoalkeeper[i]
                     && _decisionTrees[i].LastAction.HeartbeatTick == heartbeat)
                     ObserveW8(W8StageAKind.KeeperDecision, i, (int)_decisionTrees[i].LastAction.Type);
+            }
+
+            // Take the movement slot only for this delivery's challengers, after ordinary dispatch.
+            for (int team = 0; team < headerRuns.Length; team++)
+            {
+                ref readonly HeaderRun run = ref headerRuns[team];
+                if (run.AgentId != MatchEngineConstants.NO_POSSESSION)
+                    _commands[run.AgentId] = run.Command;
             }
         }
 
@@ -4999,14 +5014,17 @@ namespace TacticalDirector.MatchEngine
         }
 
         /// <summary>GK/Heading 10 Hz tactical drive (design §3.4): anchor keeper baselines, advance the GK
-        /// state machine, then fire the §4.2 header trigger (committed at the tactical tick per KD-17). The
+        /// state machine, then plan the §4.2 header challenges (committed at the tactical tick per KD-17). The
         /// SAVE decision is NO LONGER fired here — it is a DT-emitted action (ERR-008-013): RunMechanicsAI
         /// sets <see cref="TacticalContext.SaveAvailable"/> for the threatened keeper and the DecisionTree
         /// emits SAVE → <see cref="HostSaveDispatch"/> (which maps agent→team directly, independent of
         /// <c>_gkAgentIds</c>). Called from <see cref="RunAiPhase"/> on the stride, after RunMechanicsAI;
         /// no-op unless <c>_gkHeadingEnabled</c>.</summary>
-        private void DriveGkHeadingTactical()
+        private void DriveGkHeadingTactical(Span<HeaderRun> headerRuns)
         {
+            for (int team = 0; team < headerRuns.Length; team++)
+                headerRuns[team].AgentId = MatchEngineConstants.NO_POSSESSION;
+
             if (!_gkHeadingEnabled)
             {
                 return;
@@ -5023,7 +5041,7 @@ namespace TacticalDirector.MatchEngine
             // Wiring backlog W1: the rush decision is a 10 Hz state-machine INPUT (the
             // Set/Anticipate → Rushing rows read hasRushIntent), so it must be committed BEFORE the
             // tactical tick or the keeper waits a whole stride with an already-stale locked target.
-            // The header trigger below is the opposite case — it is consumed at 60 Hz — which is why
+            // The header intent below is the opposite case — it is consumed at 60 Hz — which is why
             // the two sit on either side of this call.
             TryCommitRushIntents();
             if (TestOnly_W8StageAObserver != null)
@@ -5038,7 +5056,7 @@ namespace TacticalDirector.MatchEngine
             // W3 claim intent is consumed by 60 Hz contact arbitration, like the header intent, so it is
             // committed AFTER this tick's state transition rather than driving a tactical-state row.
             TryCommitClaimIntents();
-            TryCommitHeaderIntents();
+            PlanHeaderRuns(headerRuns);
         }
 
         /// <summary>ERR-011-018 — #11 §3.3.0 / KD-13 baseline for team <paramref name="team"/>'s keeper: this stride's
@@ -5255,46 +5273,162 @@ namespace TacticalDirector.MatchEngine
             int frameNumber = (int)_clock.CurrentTick;
             float matchTimeS = _clock.CurrentMatchTimeSeconds;
             float matchTimeMs = _clock.CurrentMatchTimeMs;
+            CancelUnavailableHeaders();
             TestOnly_HeaderArrivalObserver?.Invoke();
             _heading.Update(_agents, _ball, frameNumber, matchTimeS, _w3CrossClaimArbiter);
             _goalkeeper.Update(frameNumber, matchTimeMs, _agents, _ball, _gkAgentIds);
         }
 
-        /// <summary>§4.1 save decision — REMOVED (ERR-008-013). The keeper's save is now a DT-emitted
-        /// <c>ActionType.SAVE</c>: <see cref="RunMechanicsAI"/> sets <see cref="TacticalContext.SaveAvailable"/>
-        /// (from <see cref="GkHeadingIntentSource.SaveArmed"/>) for the threatened keeper under the flag, the
-        /// DecisionTree emits SAVE as its sole off-ball option, and <see cref="HostSaveDispatch"/> applies the
-        /// per-episode latch + <see cref="PlayerAttributeProjection.ToGoalkeeper"/> projection + commit.
-        /// RunMechanicsAI clears the latch when the ball is no longer armed. The former heuristic is gone.</summary>
-
-        /// <summary>§4.2 header trigger: the single nearest active outfield agent within head range of a
-        /// loose airborne ball commits a header seeded from <see cref="PlayerAttributeProjection.ToHeading"/>
-        /// (the projection's live consumer). At most one per airborne episode per agent (KD-7). Records the
-        /// committed attrs for the <c>TestOnly_</c> projection proof.</summary>
-        private void TryCommitHeaderIntents()
+        private struct HeaderRun
         {
-            Vector3 bp = _ball.Position;
-            bool airborneLoose = bp.z >= MatchEngineConstants.HeaderTriggerMinBallHeightM
-                                 && _possessingAgentId == MatchEngineConstants.NO_POSSESSION;
+            public int AgentId;
+            public MovementCommand Command;
+        }
 
-            // §4.2 candidate selection (pure): nearest active outfielder to a loose airborne ball, or −1.
-            int nearest = GkHeadingIntentSource.NearestHeaderCandidate(
-                in bp, airborneLoose, _agents, _isGoalkeeper, _isSentOff, MatchEngineConstants.SQUAD_SIZE);
+        private bool HasLooseBallInFlight =>
+            _possessingAgentId == MatchEngineConstants.NO_POSSESSION && _ball.State == BallStateType.Airborne;
 
-            // Clear the per-agent episode latch for every agent that is not the current nearest candidate.
+        private void CancelUnavailableHeaders()
+        {
+            bool inFlight = HasLooseBallInFlight;
             for (int i = 0; i < MatchEngineConstants.SQUAD_SIZE; i++)
             {
-                if (i != nearest)
-                {
-                    _headerCommittedThisEpisode[i] = false;
-                }
+                if (!inFlight || _isSentOff[i])
+                    ResetHeaderAttempt(i);
             }
-            if (nearest < 0 || _headerCommittedThisEpisode[nearest])
+        }
+
+        private void ResetHeaderAttempt(int agentId)
+        {
+            _headerCommittedThisEpisode[agentId] = false;
+            if (_heading.HasActiveIntent(agentId))
+                _heading.CancelIntent(agentId);
+        }
+
+        /// <summary>Selects one outfielder per side for a descending ball. A committed challenger
+        /// keeps the movement command already serialized with the world while the jump resolves.</summary>
+        private void PlanHeaderRuns(Span<HeaderRun> runs)
+        {
+            if (!HasLooseBallInFlight)
             {
                 return;
             }
 
-            int t = _teamIds[nearest];
+            Span<BallState> samples = stackalloc BallState[MatchEngineConstants.HEADER_ARRIVAL_LOOKAHEAD_FRAMES];
+            ReadOnlySpan<BallState> forecast = samples.Slice(0, GkHeadingIntentSource.ForecastHeaderFlight(_ball, samples));
+            int apexOffset = HeadingJumpKinematics.ComputeApexFrame(0);
+            int firstContactOffset = Mathf.Max(0, apexOffset - HeadingMechanicsConstants.FramesEarlyTolerance);
+            int lastContactOffset = Mathf.Min(HeadingJumpKinematics.ComputeLandingFrame(0),
+                apexOffset + HeadingMechanicsConstants.FramesLateTolerance);
+
+            for (int team = 0; team < runs.Length; team++)
+            {
+                int agentId = MatchEngineConstants.NO_POSSESSION;
+                int arrival = forecast.Length;
+                float bestDistanceSq = float.PositiveInfinity;
+                float jumpReach = 0f;
+                HeadingAgentAttributes attrs = default;
+                for (int i = 0; i < MatchEngineConstants.SQUAD_SIZE; i++)
+                {
+                    if (_teamIds[i] != team || _isGoalkeeper[i] || _isSentOff[i])
+                        continue;
+
+                    if (_heading.HasActiveIntent(i))
+                    {
+                        agentId = i;
+                        arrival = -1;
+                        break;
+                    }
+
+                    if (forecast.Length <= firstContactOffset || _headerCommittedThisEpisode[i] || _isCollisionKnockdown[i]
+                        || _agents[i].CurrentState == AgentMovementState.GROUNDED
+                        || _agents[i].CurrentState == AgentMovementState.STUMBLING)
+                        continue;
+
+                    var candidateAttrs = PlayerAttributeProjection.ToHeading(in _canonicalAttrs[i], team, fatigue: 0f);
+                    float candidateReach = HeadingJumpKinematics.ComputeJumpReach(candidateAttrs);
+                    float topSpeed = AgentLocomotion.CalculateBaseTopSpeed(_perfs[i].EvaluateAttribute(_attrs[i].Pace));
+                    int candidateArrival = GkHeadingIntentSource.FindHeaderArrival(
+                        forecast, in _agents[i], candidateReach, topSpeed, firstContactOffset, lastContactOffset);
+                    if (candidateArrival < 0 || candidateArrival > arrival)
+                        continue;
+
+                    Vector3 ball = forecast[candidateArrival].Position;
+                    float distanceSq = (new Vector2(ball.x, ball.y) - _agents[i].Position).sqrMagnitude;
+                    if (candidateArrival == arrival && distanceSq >= bestDistanceSq)
+                        continue;
+
+                    agentId = i;
+                    arrival = candidateArrival;
+                    bestDistanceSq = distanceSq;
+                    jumpReach = candidateReach;
+                    attrs = candidateAttrs;
+                }
+
+                if (agentId == MatchEngineConstants.NO_POSSESSION)
+                    continue;
+
+                if (arrival < 0)
+                {
+                    runs[team] = new HeaderRun { AgentId = agentId, Command = _commands[agentId] };
+                    continue;
+                }
+
+                Vector3 ballAtArrival = forecast[arrival].Position;
+                Vector2 target = new Vector2(ballAtArrival.x, ballAtArrival.y);
+                MovementCommand command = MovementCommand.SprintUrgent(target);
+                if (arrival <= lastContactOffset)
+                {
+                    MovementCommand stop = MovementCommand.Stop(_agents[agentId].Position);
+                    if (PredictHeaderContact(agentId, jumpReach, in stop, forecast, lastContactOffset))
+                    {
+                        command = stop;
+                        CommitHeader(agentId, in attrs);
+                    }
+                    else if (PredictHeaderContact(agentId, jumpReach, in command, forecast, lastContactOffset))
+                    {
+                        CommitHeader(agentId, in attrs);
+                    }
+                }
+                runs[team] = new HeaderRun { AgentId = agentId, Command = command };
+            }
+        }
+
+        // Use the real movement integrator on a copy. The travel bound that selects a run does not
+        // account for acceleration, turning or braking and cannot tell a player when to take off.
+        private bool PredictHeaderContact(int agentId, float jumpReach, in MovementCommand command,
+            ReadOnlySpan<BallState> forecast, int lastContactOffset)
+        {
+            AgentState agent = _agents[agentId];
+            HeaderContactState contact = HeaderContactState.CreateNew();
+            int startFrame = (int)_clock.CurrentTick;
+            contact.JumpStartFrame = startFrame;
+            float dt = DeterministicSimConstants.FrameSeconds;
+            for (int offset = 0; offset <= lastContactOffset && offset < forecast.Length; offset++)
+            {
+                int frame = startFrame + offset;
+                float time = frame * dt;
+                _movement.Update(ref agent, in _attrs[agentId], in _perfs[agentId], in command,
+                    dt, time, isCollisionKnockdown: false, collisionForce: 0f);
+                if (agent.CurrentState == AgentMovementState.GROUNDED
+                    || agent.CurrentState == AgentMovementState.STUMBLING)
+                    return false;
+
+                float headZ = HeadingJumpKinematics.ComputeHeadZ(startFrame, jumpReach, frame);
+                // Every predicted sample is fresh. The predicate therefore never needs the world adapter.
+                EligibilityResult eligibility = HeadingEligibility.Evaluate(agent, agentId, headZ, forecast[offset],
+                    frame, default, in contact, frame, time, ballSystem: null, out _);
+                if (eligibility.IsEligible && eligibility.PredictedContactFrame == frame)
+                    return true;
+                if (eligibility.MistimedDirection != MistimedDirection.None
+                    || (eligibility.PredictedContactFrame < 0 && frame > eligibility.IdealContactFrame))
+                    return false;
+            }
+            return false;
+        }
+
+        private void CommitHeader(int agentId, in HeadingAgentAttributes attrs)
+        {
             var intent = new HeaderIntent
             {
                 PowerIntent = MatchEngineConstants.HeaderTriggerPowerIntent,
@@ -5303,19 +5437,15 @@ namespace TacticalDirector.MatchEngine
                 // depends on the incoming velocity there, which this commit site cannot know. Left at
                 // zero deliberately; it becomes the DT-supplied override when W9 lands.
                 ContactPointIntent = Vector2.zero,
-                // ERR-010-002: was a FIXED point — the opponent's goal centre, from anywhere on the
-                // pitch, for every header by either side. Now the situational aim: clear wide when deep,
-                // aim at goal when advanced, continuous between (§4.2a).
-                TargetIntent = GkHeadingIntentSource.HeaderAimTarget(in _agents[nearest].Position, t),
+                // ERR-010-002 / §4.2a: clear wide when deep and aim at goal when advanced.
+                TargetIntent = GkHeadingIntentSource.HeaderAimTarget(in _agents[agentId].Position, attrs.TeamId),
                 AttemptCommittedTick = (int)_clock.CurrentTacticalTick,
                 SetPieceContext = SetPieceContext.OpenPlay,
             };
-            HeadingAgentAttributes attrs =
-                PlayerAttributeProjection.ToHeading(in _canonicalAttrs[nearest], t, fatigue: 0f);
-            _heading.CommitIntent(nearest, intent, attrs, _ball, (int)_clock.CurrentTick);
+            _heading.CommitIntent(agentId, intent, attrs, _ball, (int)_clock.CurrentTick);
             _lastCommittedHeaderAttrs = attrs;
             _lastHeaderAttrsValid = true;
-            _headerCommittedThisEpisode[nearest] = true;
+            _headerCommittedThisEpisode[agentId] = true;
         }
 
         private void RunPhysicsPhase()
@@ -11218,4 +11348,5 @@ namespace TacticalDirector.MatchEngine
 // | 2.15 | 2026-11-06 | — | ERR-011-021: exact 60 Hz hand-control deadline, schema v28, law/feet split and regression coverage. |
 // | 2.16 | 2026-11-06 | — | PR #542 review: conditional editor/development/test call for the post-attachment ball fixture; release Resolve omits it. |
 // | 2.17 | 2026-11-10 | — | W13.0 / ERR-014-008: TestOnly_MarkAssignment read seam (per-team #14 committed assignment). No behaviour, schema or RNG change. |
+// | 2.18 | 2026-12-08 | — | #441: one aerial challenger per side, movement preview before tactical commit, and cancellation when the attempt is no longer available. |
 #endregion

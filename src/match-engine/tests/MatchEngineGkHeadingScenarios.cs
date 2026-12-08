@@ -1,4 +1,5 @@
 // File:     src/match-engine/tests/MatchEngineGkHeadingScenarios.cs
+// Modified: 2026-12-08 (#441)
 // Created:  2026-07-23
 // Modified: 2026-07-23
 // Author:   —
@@ -68,9 +69,9 @@ namespace TacticalDirector.MatchEngine
         // 10 m/s arms SaveArmed for team 0 (the geometry the unit suite proves commits).
         private static readonly Vector3 SaveBallPosition = new Vector3(5f, 34f, 0.11f);
         private static readonly Vector3 SaveBallVelocity = new Vector3(-10f, 0f, 0f);
-        // KD-3 header stimulus: a loose airborne ball at an outfield agent's feet-plus-head — within head
-        // range, above control height. Position is recomputed at the agent's live position each tick.
-        private const float HeaderBallHeightM = 1.0f;
+        // KD-3 header stimulus: a loose ball descending above an outfielder into the jump window.
+        // The stimulus uses the agent's live position so both flag arms see the same setup.
+        private const float HeaderBallHeightM = 2.9f;
 
         private enum TriggerKind
         {
@@ -247,7 +248,7 @@ namespace TacticalDirector.MatchEngine
                 return;
             }
             Vector2 p = engine.AgentView(headerAgent).Position;
-            engine.TestOnly_ForceBallLoose(new Vector3(p.x, p.y, HeaderBallHeightM), Vector3.zero);
+            engine.TestOnly_ForceBallLoose(new Vector3(p.x, p.y, HeaderBallHeightM), new Vector3(0f, 0f, -0.4f));
         }
 
         private static bool Committed(MatchEngine engine, TriggerKind kind)
@@ -382,4 +383,5 @@ namespace TacticalDirector.MatchEngine
 // |         |            |        | RunTick AI phase, and a same-stimulus flag-off no-commit contrast.  |
 // |         |            |        | Owning specs {2,10,11,16,19}; path under                           |
 // |         |            |        | SCENARIO_PATH_CROSS_SPEC_PREFIX. No production change.             |
+// | 1.1 | 2026-12-08 | — | #441: provide a descending delivery for the production tactical producer and its flag-off control. |
 #endregion

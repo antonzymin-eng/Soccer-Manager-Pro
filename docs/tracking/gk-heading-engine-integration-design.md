@@ -241,12 +241,9 @@ at boot, so stream indices are stable across runs.
   the ball before goal detection runs — §4.1). Passes `CurrentFrame`, `CurrentMatchTimeMs`,
   `_agentStates`, `_ball`, `_gkAgentIds`.
 - **Heading `Update`** — 60 Hz, from `RunPhysicsPhase`, same placement as GK `Update`.
-- **Heading `CollisionConsumer`** — **not wired this landing** (KD-5). `_heading.CollisionConsumer`
-  (`_duelResolution`) is the AGENT_BALL feed that lets contested headers disturb each other. KD-7 fires
-  at most one header per airborne episode (the single nearest eligible agent), so headers are
-  effectively uncontested at Stage 0 and the duel feed changes nothing observable. Leaving it unwired
-  keeps `MatchFlowCollisionConsumer` and the whole collision path entirely untouched (a strictly smaller,
-  lower-risk surface); the fan-out is a clean follow-up when a contested-header model exists.
+- **Heading `CollisionConsumer`** — W3 fans out the read-only AGENT_BALL feed after movement.
+  Heading #10 qualifies actual Head geometry before the arbiter sees it. W3 combines qualified Head
+  and Hand contacts for mixed contests. When only Head contacts qualify, #10 resolves its own duel.
 - `GoalkeeperMechanics.OnShotExecutedEvent(gkIndex, shotMatchTimeMs, ballSpeedMps)` is called when the
   shot executor's just-fired CONTACT is detected in `RunResolvePhase` (the executor's state transition
   at line ~2767, before the goal check at ~2775), for the GK of the team being shot at, so the keeper's
@@ -298,38 +295,30 @@ needs a DT receiver) — `CommitRushIntent`'s projection consumption is exercise
 scenario, not the live capstone, so `ToGoalkeeper` still has a live path (the save) plus a covered
 path (the rush test).
 
-### 4.2 Header trigger
+### 4.2 Header positioning and contest (#441)
 
-In `RunPhysicsPhase`, before `_heading.Update`, for the single nearest active outfield agent whose head
-is within head-contact range of an airborne ball above control height and moving toward them, and who
-does not already have a committed header this episode:
+At the 10 Hz tactical decision, the engine forecasts up to 1.5 seconds of free flight using a copy
+of the loose ball and the same fixed-step Ball Physics used in the match. A ground bounce, exit from
+play, or goal-frame rebound ends the forecast. Each side can send one active, standing outfielder
+toward a descending ball that is within their jump height band and horizontal travel budget. Among
+eligible players the earliest arrival takes priority, then the shortest horizontal distance and
+lowest roster index. The approach overrides that player's ordinary movement command for the stride.
 
-*(Head-contact range: reuse #10's own eligibility distance if it exposes one, else add a single Stage-0
-`HeaderTriggerRangeM` trigger constant to `MatchEngineConstants` — there is no `HEADER_RANGE` constant in
-`HeadingMechanicsConstants` today.)*
+For an imminent arrival, the engine previews that player's movement and immediate jump against the
+forecast. It commits on the tactical tick when the preview can reach an eligible contact frame.
+The player holds the movement command through the attempt. Possession or the end of the airborne
+episode clears the latch, and dismissal or substitution cancels an attempt by that player.
 
-```
-attrs  = PlayerAttributeProjection.ToHeading(_canonicalAttrs[slot], teamId)
-intent = a HeaderIntent (PowerIntent/ContactPointIntent from Stage-0 constants,
-         TargetIntent toward the opponent goal, AttemptCommittedTick = CurrentTick)
-_heading.CommitIntent(agentId, intent, attrs, _ball, CurrentFrame)
-```
-
-`_heading.Update` then runs the two-pass eligibility/contact resolution and, on a successful header,
-applies the new ball velocity via the ball adapter.
-
-**KD-7**: at most one header intent per agent per airborne-ball episode (a per-agent latch cleared when
-the ball leaves head range or is possessed). Committing to only the single nearest eligible agent per
-tick keeps the trigger conservative and avoids 22 simultaneous headers.
+Heading #10 evaluates the actual head and ball at 60 Hz. The preview assumes uninterrupted flight
+and movement, so body collisions and changes to the delivery can still deny a contact. On a frame
+with qualifying contacts, #10 resolves Head contests and W3 resolves mixed Hand/Head contests.
+The forecast uses the existing jump and contact constants. Header intent still comes from the engine
+while W9 is blocked. Held movement and active attempts use the existing snapshot fields.
 
 ### 4.2a Header aim target — `HeaderAimTarget` (added 2026-08-09, ERR-010-002)
 
-§4.2 above still describes `TargetIntent` as fixed ("toward the opponent goal"), which was accurate at
-this document's original landing but has since been superseded in code. This subsection is a
-documentation catch-up: `GkHeadingIntentSource.HeaderAimTarget` and the `MatchEngine.cs` commit site
-have cited "§4.2a" since ERR-010-002 landed (2026-08-09); this section did not exist until an
-adversarial review of that landing caught the phantom citation and asked for it to be filled in — see
-`spec-error-log.md`'s `ERR-010-002` entry.
+`GkHeadingIntentSource.HeaderAimTarget` supplies `TargetIntent` at commit.
+The `ERR-010-002` entry records the change. [Spec error log](spec-error-log.md)
 
 **What it replaces.** Before ERR-010-002, `TargetIntent` was a fixed point — the opponent's goal
 centre, from anywhere on the pitch, for every header by either side — and Heading Mechanics #10 §3.5
@@ -532,9 +521,9 @@ carried transparently).
 | KD-2 | Stateless ball/RNG adapters bridging to `this`; all ball mutation through the one `ApplyKick` seam. |
 | KD-3 | RNG adapters accept-and-ignore `drawSiteId`/`domainTag` for stream selection (the stub's Stage-0 posture); determinism from the single ordered stream. |
 | KD-4 | Heading and GK streams separate from each other and from card-severity; fixed registration order. |
-| KD-5 | Heading's `CollisionConsumer` (AGENT_BALL duel feed) is NOT wired this landing — KD-7's single-agent headers are uncontested, so the collision path stays entirely untouched; fan-out is a follow-up. |
+| KD-5 | The original landing deferred AGENT_BALL fan-out. W3 now delivers it after movement and combines qualified Hand and Head contacts. |
 | KD-6 | GK save trigger: at most one save intent per shot (latch); rush/distribute not live-triggered this landing. |
-| KD-7 | Header trigger: at most one header per agent per airborne episode; single nearest eligible agent per tick. |
+| KD-7 | Up to one aerial challenger per team at a time, with at most one commit per agent during the loose airborne episode. See §4.2. |
 | KD-8 | `ToGoalkeeper` called only for the goalkeeper slot; `ToHeading` for outfield agents. |
 | KD-9 | On restore, orchestrators boot-construct identically then restore in-flight state through seams — no partial replay. |
 | KD-10 | (Phase 2) Serialize only genuinely cross-tick, digest-load-bearing fields; boot-constants reconstructed, with an excluded-set proof per `CaptureState`. |
@@ -632,6 +621,44 @@ All three sites in §4.2a above corrected to name the true `dz`-dependent formul
 is unchanged in substance (the out-of-range branch is still what nearly every own-half clearance hits),
 only its angle is no longer misdescribed as a constant 45°. Documentation only — no code or behaviour
 change; `HeadingAim.ComputeAimDirection` was already correct.
+
+## 9f. #441 positioning-stage evidence (2026-12-08)
+
+The Linux .NET 8 shim replayed the same six 90-minute matches on baseline
+`39de4662841dec3c1c537a4e4c93bef553441725` and on the positioning candidate. Both reports passed the
+`header-reachability` verifier and had zero counterfactual replica mismatches.
+
+| Seed | Baseline commits | Baseline executed | Candidate commits | Candidate executed |
+| --- | ---: | ---: | ---: | ---: |
+| `0x0F1E2D3C4B5A6978` | 304 | 0 | 0 | 0 |
+| `0x00000000D1A6D05E` | 274 | 0 | 0 | 0 |
+| `0x0000000000000001` | 316 | 0 | 1 | 1 |
+| `0x00000000ABCDEF12` | 288 | 0 | 0 | 0 |
+| `0x0000000099887766` | 319 | 0 | 1 | 1 |
+| `0x000000005A5A5A5A` | 266 | 0 | 1 | 1 |
+| **Total** | **1,767** | **0** | **3** | **3** |
+
+Each candidate commit came from a pass flight, started a jump, and reached a prepared Head contact.
+The baseline reported 1,756 poorly positioned attempts and 11 early attempts. The candidate reported
+9 geometric arrival passages, including 2 on flights created by headers, and covered 4 passages.
+These are deterministic sample counts. [Arrival definitions](header-reachability-441-counters.md)
+
+The composed regressions cover executed headers after an approach from either side, two opposing
+outfielders taking off for the same delivery, and live Head-versus-Hand arbitration at both goal ends.
+The same setups on the baseline produced zero moving headers and zero mixed contests.
+Same-frame outfield Head-versus-Head contact in regular play and the pinned Unity compile remain
+unverified. W9 remains blocked.
+
+```sh
+python3 tools/dotnet-ci/generate_projects.py
+TD_HEADER441_DIAGNOSTIC=1 dotnet test src/match-engine/tests/match-engine-tests.gen.csproj \
+  -c Release -m:1 -nodeReuse:false -p:UseSharedCompilation=false \
+  --filter 'FullyQualifiedName~HeaderReachabilityDiagnostic_ReportsFrozenSixSeedCounters' \
+  --logger 'console;verbosity=normal' --logger trx --results-directory /tmp/header441-results \
+  > /tmp/header441-measurement.log 2>&1
+python3 tools/dotnet-ci/measurement_catalog.py verify-run header-reachability \
+  --trx-dir /tmp/header441-results --output /tmp/header441-measurement.log
+```
 
 ## 10. Adversarial review log
 

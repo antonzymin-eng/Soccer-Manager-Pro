@@ -1,4 +1,5 @@
 // File:     src/match-engine/tests/GkHeadingIntentSourceTests.cs
+// Modified: 2026-12-08 (#441)
 // Created:  2026-07-22
 // Modified: 2026-08-09 (AR over the ERR-010-002 landing: §4.2a HeaderAimTarget locks — mirror,
 //           opponent-goal-line, advancement ordering, nearer-touchline)
@@ -108,74 +109,6 @@ namespace TacticalDirector.MatchEngine
             Assert.IsFalse(GkHeadingIntentSource.ClaimArmed(in gk, in ball, ballLoose: true));
         }
 
-        // ── §4.2 NearestHeaderCandidate ───────────────────────────────────────────────
-
-        private static AgentState AgentAt(float x, float y)
-        {
-            var a = new AgentState();
-            a.Position = new Vector2(x, y);
-            return a;
-        }
-
-        [Test]
-        public void NearestHeaderCandidate_PicksNearestOutfielder_ToLooseAirborneBall()
-        {
-            var agents = new[] { AgentAt(50f, 34f), AgentAt(50.5f, 34f), AgentAt(60f, 34f) };
-            var gk = new[] { false, false, false };
-            var off = new[] { false, false, false };
-            int nearest = GkHeadingIntentSource.NearestHeaderCandidate(
-                new Vector3(50f, 34f, 1.0f), airborneLoose: true, agents, gk, off, agents.Length);
-            Assert.AreEqual(0, nearest, "Agent 0 (0.0 m) is nearer than agent 1 (0.5 m).");
-        }
-
-        [Test]
-        public void NearestHeaderCandidate_NotAirborneLoose_ReturnsMinusOne()
-        {
-            var agents = new[] { AgentAt(50f, 34f) };
-            int nearest = GkHeadingIntentSource.NearestHeaderCandidate(
-                new Vector3(50f, 34f, 1.0f), airborneLoose: false,
-                agents, new[] { false }, new[] { false }, agents.Length);
-            Assert.AreEqual(-1, nearest);
-        }
-
-        [Test]
-        public void NearestHeaderCandidate_SkipsGoalkeepersAndSentOff()
-        {
-            // Nearest by distance is index 0 (a keeper) then index 1 (sent off); index 2 is the winner.
-            var agents = new[] { AgentAt(50f, 34f), AgentAt(50.2f, 34f), AgentAt(50.4f, 34f) };
-            var gk = new[] { true, false, false };
-            var off = new[] { false, true, false };
-            int nearest = GkHeadingIntentSource.NearestHeaderCandidate(
-                new Vector3(50f, 34f, 1.0f), airborneLoose: true, agents, gk, off, agents.Length);
-            Assert.AreEqual(2, nearest, "GK (0) and sent-off (1) are excluded; 2 is the nearest eligible.");
-        }
-
-        [Test]
-        public void NearestHeaderCandidate_ExactTie_LaterIndexWins()
-        {
-            // Two eligible agents at EXACTLY equal squared distance to the ball (symmetric about x = 50):
-            // the documented tie-break is the later index (the <= compare), matching the engine's original scan.
-            // Halves are exactly representable, so ±0.5 squares to a bit-exact 0.25 tie; 0.5 m sits well inside
-            // HeaderTriggerRangeM (default 1.5 m) so the assertion is not coupled to that tunable [GT] value.
-            var agents = new[] { AgentAt(49.5f, 34f), AgentAt(50.5f, 34f) };
-            var gk = new[] { false, false };
-            var off = new[] { false, false };
-            int nearest = GkHeadingIntentSource.NearestHeaderCandidate(
-                new Vector3(50f, 34f, 1.0f), airborneLoose: true, agents, gk, off, agents.Length);
-            Assert.AreEqual(1, nearest, "On an exact distance tie the later index wins (the <= compare).");
-        }
-
-        [Test]
-        public void NearestHeaderCandidate_AllOutOfRange_ReturnsMinusOne()
-        {
-            float far = MatchEngineConstants.HeaderTriggerRangeM + 5f;
-            var agents = new[] { AgentAt(50f + far, 34f) };
-            int nearest = GkHeadingIntentSource.NearestHeaderCandidate(
-                new Vector3(50f, 34f, 1.0f), airborneLoose: true,
-                agents, new[] { false }, new[] { false }, agents.Length);
-            Assert.AreEqual(-1, nearest, "Beyond head range must not select a candidate.");
-        }
-
         // ── §4.2a HeaderAimTarget (ERR-010-002) ───────────────────────────────────────
         //
         // These are the ERR-008-002 home/away locks for this landing. The test in
@@ -275,4 +208,5 @@ namespace TacticalDirector.MatchEngine
 // |         |            |        | TeamId = 0 on both sides. The mirror lock now lives here,      |
 // |         |            |        | where the team branch is.                                      |
 // | 1.5     | 2026-09-22 | —      | W3 / ERR-011-012: ClaimArmed regression locks no vertical arming floor; possessed ball still refuses. |
+// | 1.6 | 2026-12-08 | — | #441: retire the locks for nearest-ball selection. Composed delivery tests exercise the new producer. |
 #endregion

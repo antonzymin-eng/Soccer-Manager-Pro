@@ -1,4 +1,5 @@
 // File:     src/heading-mechanics/HeadingMechanics.cs
+// Modified: 2026-12-08 (#441)
 // Created:  2026-05-28
 // Modified: 2026-06-14
 // Modified: 2026-07-23 (GK/Heading engine-integration Phase 2: CaptureState/RestoreState snapshot seam over
@@ -255,6 +256,9 @@ namespace TacticalDirector.HeadingMechanics
             _ballSnapshotFrames[agentId] = currentFrame;
             _contactStates[agentId]     = HeaderContactState.CreateNew();
         }
+
+        /// <summary>Whether the agent's committed header is still in progress.</summary>
+        public bool HasActiveIntent(int agentId) => (uint)agentId < (uint)_intentActive.Length && _intentActive[agentId];
 
         /// <summary>
         /// Cancels any active HeaderIntent for an agent (e.g. tackle interrupt).
@@ -995,4 +999,5 @@ namespace TacticalDirector.HeadingMechanics
 // | 1.8     | 2026-09-22 | —      | W3: prepared Head geometry hook runs between #10 contact qualification and duel/application; host may suppress only already-prepared participants, preserving direct-call behavior when no arbiter is supplied. |
 // | 1.9     | 2026-09-22 | —      | W3 provenance: a Head surviving mixed Hand/Head arbitration retains the cross-system duel id in HeaderExecutedEvent instead of being mislabeled uncontested after loser suppression. Frame-local only; no snapshot/RNG change. |
 // | 1.10    | 2026-10-10 | —      | #441 counters: internal TestOnly_ReachabilityObserver (null in production) receives a copied HeadingReachabilitySample at commit, cancel, jump start, each Pass-1 evaluation, prepared contact, failure, landing drop and execution. Every call site is guarded by a null check; no state, snapshot, RNG, event or ball path reads it. |
+// | 1.11 | 2026-12-08 | — | #441: expose whether a committed header is active so the engine can hold its movement command and cancel unavailable attempts. |
 #endregion

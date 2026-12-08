@@ -1,4 +1,5 @@
 // File:     src/match-engine/MatchEngineConstants.cs
+// Modified: 2026-12-08 (#441)
 // Modified: 2026-11-06 (W8 C / ERR-011-021)
 // Modified: 2026-10-16 (owner-approved re-handling fix)
 // Modified: 2026-10-15 (W8 B live distribution)
@@ -814,8 +815,12 @@ namespace TacticalDirector.MatchEngine
         // the MatchFlowCollisionConsumer heuristic-foul precedent. Illustrative pending a balance pass
         // (the #21 G2 precedent); the contract under review is the wiring, not the tuned magnitude.
 
-        /// <summary>[GT] Head-contact range (m): the nearest active outfield agent within this radius of
-        /// an airborne ball may commit a header (design §4.2). Config key [match-engine] HeaderTriggerRangeM.</summary>
+        /// <summary>[EST] Horizon for outfielders to position for a descending delivery (1.5 seconds
+        /// at 60 Hz). Allows for acceleration from rest before the jump.</summary>
+        public const int HEADER_ARRIVAL_LOOKAHEAD_FRAMES = 90;
+
+        /// <summary>[GT] Legacy nearest-ball trigger range (m). Kept as a historical reference for
+        /// close-chance diagnostics. Config key [match-engine] HeaderTriggerRangeM.</summary>
         public static readonly float HeaderTriggerRangeM = Config.GetFloat("match-engine", "HeaderTriggerRangeM", 1.5f);
 
         /// <summary>[GT] Minimum ball height (m) above ground for the header trigger to consider the ball
@@ -1127,4 +1132,5 @@ namespace TacticalDirector.MatchEngine
 // | 1.44 | 2026-10-15 | — | Comment-only: distinguish retained B stall bookkeeping from current Law 12; values and tags unchanged. |
 // | 1.45 | 2026-10-16 | — | Own-release re-handling: physical touch / law contact gate and canonical v27 restart history; focused regression coverage. |
 // | 1.46 | 2026-11-06 | — | ERR-011-021: exact 60 Hz hand-control deadline, schema v28, law/feet split and regression coverage. |
+// | 1.47 | 2026-12-08 | — | #441: add a bounded arrival forecast horizon and mark the legacy proximity range as a diagnostic reference. |
 #endregion

@@ -1,4 +1,5 @@
 // File:     src/match-engine/tests/HeaderReachabilityDiagnosticTests.cs
+// Modified: 2026-12-08 (#441 observer neutrality fixture)
 // Created:  2026-10-10
 // Modified: 2026-10-20 (#441 arrival census: include deferred jump starts during possession)
 // Modified: 2026-10-18 (#441 arrival census: trigger-independent feasible-head passages, launch attribution,
@@ -130,8 +131,7 @@ namespace TacticalDirector.MatchEngine
             int samples = 0;
             int evaluations = 0;
 
-            var observed = new MatchEngine(seed);
-            observed.EnableGkHeading();
+            var observed = CreateNeutralityFixture(seed);
             var arrivalReport = new StringBuilder();
             var arrivalCensus = new ArrivalCensus(seed, observed, arrivalReport);
             observed.TestOnly_Heading.TestOnly_ReachabilityObserver = sample =>
@@ -158,15 +158,14 @@ namespace TacticalDirector.MatchEngine
             observed.TestOnly_HeaderArrivalObserver = null;
             arrivalCensus.Finish();
 
-            // Non-vacuity: the window must contain real header evaluations, or identity proves nothing.
+            // The staged delivery must drive real #10 evaluations on the production path.
             Assert.That(evaluations, Is.GreaterThan(0),
-                "no #10 evaluation was observed in the neutrality window; lengthen it");
+                "the neutrality fixture did not reach a #10 evaluation");
             Assert.That(arrivalCensus.Counters.PotentialWindows, Is.GreaterThan(0),
                 "no trigger-independent jump windows were observed in the neutrality window; lengthen it");
 
             // EventBus is process-global: run the second engine only after the first has finished.
-            var plain = new MatchEngine(seed);
-            plain.EnableGkHeading();
+            var plain = CreateNeutralityFixture(seed);
             for (int frame = 0; frame < NeutralityFrames; frame++)
             {
                 plain.RunTick();
@@ -174,6 +173,17 @@ namespace TacticalDirector.MatchEngine
                     "#441 observer altered the snapshot at frame " + (frame + 1).ToString(CultureInfo.InvariantCulture)
                     + " (samples observed: " + samples.ToString(CultureInfo.InvariantCulture) + ")");
             }
+        }
+
+        private static MatchEngine CreateNeutralityFixture(ulong seed)
+        {
+            var engine = new MatchEngine(seed);
+            engine.EnableGkHeading();
+            // A loose ball descending onto an outfielder makes the observer comparison non-vacuous
+            // even when the first five match minutes do not naturally produce a reachable delivery.
+            Vector2 position = engine.AgentView(1).Position;
+            engine.TestOnly_ForceBallLoose(new Vector3(position.x, position.y, 3.05f), new Vector3(0f, 0f, -0.4f));
+            return engine;
         }
 
         [TestCase(0, false, false)]
@@ -1518,4 +1528,5 @@ namespace TacticalDirector.MatchEngine
 // |         |            |        | same-player context; add same-flight and reset-flight staged controls.   |
 // | 1.6     | 2026-10-20 | —      | Include hypothetical starts during possession to cover deferred #10     |
 // |         |            |        | takeoffs; mirror staged possession-at-start/loose-contact controls.      |
+// | 1.7 | 2026-12-08 | — | Stage a real delivery in both observer-neutrality arms so absence of natural attempts cannot make the test vacuous. |
 #endregion

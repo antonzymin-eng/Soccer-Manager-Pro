@@ -1,4 +1,5 @@
 // File:     src/match-engine/GkHeadingIntentSource.cs
+// Modified: 2026-12-08 (#441)
 // Created:  2026-07-22
 // Modified: 2026-09-22 (W3 comment sync: GkRushMaxBallHeightM is the W1 rush ceiling, not a claim-height contract; W3 is live)
 // Modified: 2026-08-04 (wiring backlog W1: + RushArmed / TrySolveRushIntercept — the keeper rush trigger geometry. See docs/tracking/gk-rush-trigger-design.md)
@@ -16,9 +17,14 @@
 //           The engine owns the per-episode latch, the ToGoalkeeper/ToHeading projection, and the
 //           orchestrator commit; this class owns only the geometry decision.
 
+using System;
+
 using UnityEngine;
 
 using TacticalDirector.AgentMovement;
+using TacticalDirector.BallPhysics;
+using TacticalDirector.DeterministicSim;
+using TacticalDirector.HeadingMechanics;
 
 namespace TacticalDirector.MatchEngine
 {
@@ -410,38 +416,54 @@ namespace TacticalDirector.MatchEngine
             return new Vector3(oppGoalX, targetY, 0f);
         }
 
-        /// <summary>§4.2: the single nearest active outfield agent within head range of a loose airborne
-        /// ball, or −1 when none qualifies. Deterministic tie-break: the LATER index wins (the <c>&lt;=</c>
-        /// compare), matching the engine's original scan. Pure — the caller owns the per-episode latch and
-        /// the airborne/loose gate result passed in as <paramref name="airborneLoose"/>.</summary>
-        public static int NearestHeaderCandidate(
-            in Vector3 ballPosition, bool airborneLoose,
-            AgentState[] agents, bool[] isGoalkeeper, bool[] isSentOff, int count)
+        /// <summary>Steps a copy of an airborne ball until it bounces, leaves play or fills the buffer.
+        /// Sample zero is the Physics phase immediately following this tactical decision.</summary>
+        public static int ForecastHeaderFlight(BallState ball, Span<BallState> forecast)
         {
-            if (!airborneLoose)
+            for (int i = 0; i < forecast.Length; i++)
             {
-                return -1;
+                BallPhysicsCore.UpdateBallPhysics(ref ball, DeterministicSimConstants.FrameSeconds,
+                    SurfaceType.GrassDry, Vector3.zero, logger: null, matchTime: 0f, out bool hitGoalFrame);
+                if (hitGoalFrame || ball.State != BallStateType.Airborne)
+                {
+                    return i;
+                }
+                forecast[i] = ball;
             }
+            return forecast.Length;
+        }
 
-            int nearest = -1;
-            float nearestSq = MatchEngineConstants.HeaderTriggerRangeM * MatchEngineConstants.HeaderTriggerRangeM;
-            for (int i = 0; i < count; i++)
+        /// <summary>Finds a descending point worth moving toward using #10's jump height band and
+        /// an optimistic travel bound.</summary>
+        public static int FindHeaderArrival(
+            ReadOnlySpan<BallState> forecast, in AgentState agent, float jumpReach,
+            float topSpeed, int firstContactOffset, int lastContactOffset)
+        {
+            float radius = HeadingMechanicsConstants.HeadContactVolumeRadiusM;
+            float heightMargin = Mathf.Min(radius, HeadingMechanicsConstants.HeadContactVolumeHeightM);
+            float minHeadZ = Mathf.Min(
+                HeadingJumpKinematics.ComputeHeadZ(0, jumpReach, firstContactOffset),
+                HeadingJumpKinematics.ComputeHeadZ(0, jumpReach, lastContactOffset));
+            float minArrivalZ = Mathf.Max(MatchEngineConstants.HeaderTriggerMinBallHeightM, minHeadZ - heightMargin);
+            float maxArrivalZ = jumpReach + heightMargin;
+
+            for (int i = firstContactOffset; i < forecast.Length; i++)
             {
-                if (isGoalkeeper[i] || isSentOff[i])
+                ref readonly BallState ball = ref forecast[i];
+                Vector3 position = ball.Position;
+                if (ball.Velocity.z >= 0f || position.z < minArrivalZ || position.z > maxArrivalZ)
                 {
                     continue;
                 }
-                Vector2 ap = agents[i].Position;
-                float dx = ap.x - ballPosition.x;
-                float dy = ap.y - ballPosition.y;
-                float dSq = dx * dx + dy * dy;
-                if (dSq <= nearestSq)
+
+                float travelM = topSpeed * ((i + 1) * DeterministicSimConstants.FrameSeconds) + radius;
+                Vector2 offset = new Vector2(position.x, position.y) - agent.Position;
+                if (offset.sqrMagnitude <= travelM * travelM)
                 {
-                    nearestSq = dSq;
-                    nearest = i;
+                    return i;
                 }
             }
-            return nearest;
+            return -1;
         }
     }
 }
@@ -491,4 +513,5 @@ namespace TacticalDirector.MatchEngine
 // |         |            |        | dz = 0, which a header never sees. No logic change.                |
 // | 1.5     | 2026-09-22 | —      | W3 / ERR-011-012: ClaimArmed no longer reuses the 2.5 m rush max as a claim floor. Loose + inside #11's contest radius arms; #11 reach geometry alone decides contact height. |
 // | 1.6     | 2026-09-22 | —      | Comment-only W3 sync: RushArmed's 2.5 m gate is explicitly the W1 rush ceiling, not a claim-height threshold; removes stale text saying W3 was still unwired. |
+// | 1.7 | 2026-12-08 | — | #441: forecast the loose flight and find a descending arrival inside the player's existing jump height and travel bounds. |
 #endregion

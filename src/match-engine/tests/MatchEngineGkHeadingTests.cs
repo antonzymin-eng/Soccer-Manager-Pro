@@ -1,4 +1,5 @@
 // File:     src/match-engine/tests/MatchEngineGkHeadingTests.cs
+// Modified: 2026-12-08 (#441)
 // Created:  2026-07-22
 // Modified: 2026-09-22 (W3: Head-wins-Hand event provenance retains mixed-duel id)
 // Modified: 2026-09-22 (W3: composed home/away Head-wins-Hand route through real #10 geometry)
@@ -715,8 +716,8 @@ namespace TacticalDirector.MatchEngine
             Vector2 pos = engine.AgentView(agent).Position;
             int team = engine.AgentTeamId(agent);
 
-            // Loose airborne ball at the agent's feet-plus-head: within head range, above control height.
-            engine.TestOnly_ForceBallLoose(new Vector3(pos.x, pos.y, 1.0f), Vector3.zero);
+            // A descending ball reaches this stationary agent around the jump apex.
+            engine.TestOnly_ForceBallLoose(new Vector3(pos.x, pos.y, 2.9f), new Vector3(0f, 0f, -0.4f));
             engine.TestOnly_DriveGkHeadingTactical();
 
             Assert.IsTrue(engine.TestOnly_LastCommittedHeaderAttrs.HasValue,
@@ -729,6 +730,175 @@ namespace TacticalDirector.MatchEngine
             Assert.AreEqual(expected.Strength, committed.Strength);
             Assert.AreEqual(expected.Balance,  committed.Balance);
             Assert.AreEqual(team, committed.TeamId, "The committed header carries the heading agent's team.");
+        }
+
+        [TestCase(0)]
+        [TestCase(1)]
+        public void int_DroppingDelivery_DrawsOutfielderIntoAnExecutedHeader(int team)
+        {
+            int receiver = team * MatchEngineConstants.PLAYERS_PER_TEAM + 1;
+            var engine = StageDelivery(receiver);
+            Vector2 start = engine.AgentView(receiver).Position;
+
+            bool executed = false;
+            EventBus.Subscribe<HeaderExecutedEvent>((in HeaderExecutedEvent evt) =>
+            {
+                if (evt.AgentId == receiver)
+                    executed = true;
+            });
+
+            for (int i = 0; i < 2 * DeterministicSimConstants.PHYSICS_TICK_HZ && !executed; i++)
+                engine.RunTick();
+
+            Assert.That(executed, Is.True, "The delivery should end in a real #10 header.");
+            Assert.That(Vector2.Distance(start, engine.AgentView(receiver).Position), Is.GreaterThan(1.5f),
+                "The receiver must move to the delivery before heading it.");
+        }
+
+        [Test]
+        public void int_DroppingDelivery_BothSidesMoveAndCommitToTheContest()
+        {
+            const int home = 1;
+            const int away = MatchEngineConstants.PLAYERS_PER_TEAM + 1;
+            var engine = StageDelivery(home, away);
+            Vector2 homeStart = engine.AgentView(home).Position;
+            Vector2 awayStart = engine.AgentView(away).Position;
+
+            bool bothJumping = false;
+            for (int i = 0; i < 2 * DeterministicSimConstants.PHYSICS_TICK_HZ && !bothJumping; i++)
+            {
+                engine.RunTick();
+                HeadingTickState state = engine.TestOnly_HeadingState;
+                bothJumping = state.IntentActive[home] && state.ContactStates[home].JumpStartFrame >= 0
+                    && state.IntentActive[away] && state.ContactStates[away].JumpStartFrame >= 0;
+            }
+
+            Assert.That(bothJumping, Is.True, "Both teams should be able to challenge the same delivery.");
+            Assert.That(engine.AgentView(home).Position.x, Is.GreaterThan(homeStart.x));
+            Assert.That(engine.AgentView(away).Position.x, Is.LessThan(awayStart.x));
+        }
+
+        [TestCase(0)]
+        [TestCase(1)]
+        public void int_Cross_ProducesMixedContestThroughBothTacticalProducers(int keeperTeam)
+        {
+            var engine = new MatchEngine(MatchSeed);
+            engine.EnableGkHeading();
+            engine.TestOnly_SetPhysicsFrame(DeterministicSimConstants.AI_PHASE_STRIDE - 1);
+            int keeper = GoalkeeperForTeam(engine, keeperTeam);
+            int header = (1 - keeperTeam) * MatchEngineConstants.PLAYERS_PER_TEAM + 1;
+            for (int i = 0; i < MatchEngineConstants.SQUAD_SIZE; i++)
+                engine.TestOnly_SetIsSentOff(i, i != keeper && i != header);
+
+            float direction = keeperTeam == 0 ? 1f : -1f;
+            float crossX = keeperTeam == 0 ? 2f : MatchEngineConstants.PITCH_LENGTH_M - 2f;
+            const float centerY = MatchEngineConstants.PITCH_WIDTH_M * 0.5f;
+            var keeperPosition = new Vector2(crossX, centerY - direction * 1.75f);
+            var headerPosition = new Vector2(crossX + direction * 0.05f, centerY);
+            engine.TestOnly_SetAgent(keeper, AgentState.CreateAtPosition(keeperPosition, new Vector2(direction, 0f)));
+            engine.TestOnly_SetAgent(header, AgentState.CreateAtPosition(headerPosition, new Vector2(-direction, 0f)));
+            engine.TestOnly_SetCommand(keeper, MovementCommand.Stop(keeperPosition));
+            engine.TestOnly_SetCommand(header, MovementCommand.Stop(headerPosition));
+            engine.TestOnly_ForceBallLoose(new Vector3(crossX, centerY + direction * 0.99f, 3.4f),
+                new Vector3(0f, -direction * 3f, -0.4f));
+
+            int headerDuelId = HeaderExecutedEvent.UncontestedDuelId;
+            bool headerDisturbed = false;
+            EventBus.Subscribe<HeaderExecutedEvent>((in HeaderExecutedEvent evt) =>
+            {
+                if (evt.AgentId == header)
+                    headerDuelId = evt.ContestedDuelId;
+            });
+            EventBus.Subscribe<HeaderAttemptFailedEvent>((in HeaderAttemptFailedEvent evt) =>
+            {
+                if (evt.AgentId == header
+                    && evt.FailureCause == TacticalDirector.HeadingMechanics.FailureCause.DisturbedInDuel)
+                    headerDisturbed = true;
+            });
+
+            // Both producers and their reach envelopes develop through the normal tick pipeline.
+            for (int i = 0; i < DeterministicSimConstants.PHYSICS_TICK_HZ
+                && engine.TestOnly_W3LastParticipantCount != 2; i++)
+                engine.RunTick();
+
+            Assert.That(engine.TestOnly_W3LastParticipantCount, Is.EqualTo(2));
+            Assert.That(engine.TestOnly_HeadingState.IntentActive[header], Is.False);
+            Assert.That(engine.TestOnly_GoalkeeperState.ClaimIntentActive[keeperTeam], Is.False);
+            if (engine.TestOnly_W3LastWinnerBodyPart == BodyPartEnum.Head)
+            {
+                Assert.That(engine.TestOnly_W3LastWinnerAgentId, Is.EqualTo(header));
+                Assert.That(headerDuelId, Is.EqualTo(engine.TestOnly_CurrentPhysicsFrame));
+            }
+            else
+            {
+                Assert.That(engine.TestOnly_W3LastWinnerBodyPart, Is.EqualTo(BodyPartEnum.Hand));
+                Assert.That(engine.TestOnly_W3LastWinnerAgentId, Is.EqualTo(keeper));
+                Assert.That(headerDisturbed, Is.True);
+            }
+        }
+
+        [Test]
+        public void int_DroppingDelivery_ActiveHeaderReplaysAcrossAStoredMovementCommand()
+        {
+            const int receiver = 1;
+            var engine = StageDelivery(receiver);
+            for (int i = 0; i < 2 * DeterministicSimConstants.PHYSICS_TICK_HZ
+                && !engine.TestOnly_Heading.HasActiveIntent(receiver); i++)
+                engine.RunTick();
+
+            Assert.That(engine.TestOnly_Heading.HasActiveIntent(receiver), Is.True);
+            SnapshotHeader header = engine.CaptureDurableHeader();
+            SnapshotPayload payload = engine.CaptureDurablePayload();
+
+            const int replayFrames = DeterministicSimConstants.PHYSICS_TICK_HZ;
+            var expected = new byte[replayFrames][];
+            for (int frame = 0; frame < replayFrames; frame++)
+            {
+                engine.RunTick();
+                expected[frame] = engine.CurrentSnapshotDigest;
+            }
+
+            var restored = MatchEngine.RestoreFromSnapshot(header, payload, MatchSeed);
+            for (int frame = 0; frame < replayFrames; frame++)
+            {
+                restored.RunTick();
+                CollectionAssert.AreEqual(expected[frame], restored.CurrentSnapshotDigest,
+                    $"Digest differs {frame + 1} frames after restoring an active header.");
+            }
+        }
+
+        [Test]
+        public void HeaderTrigger_OutgoingLowBallDoesNotStartAJump()
+        {
+            var engine = new MatchEngine(MatchSeed);
+            engine.EnableGkHeading();
+            int agent = FirstOutfieldAgent(engine);
+            Vector2 pos = engine.AgentView(agent).Position;
+            engine.TestOnly_ForceBallLoose(new Vector3(pos.x, pos.y, 0.8f), new Vector3(8f, 0f, 4f));
+            engine.TestOnly_DriveGkHeadingTactical();
+
+            Assert.That(engine.TestOnly_LastCommittedHeaderAttrs.HasValue, Is.False);
+        }
+
+        private static MatchEngine StageDelivery(int receiver, int opponent = -1)
+        {
+            var engine = new MatchEngine(MatchSeed);
+            engine.EnableGkHeading();
+            engine.TestOnly_SetPhysicsFrame(DeterministicSimConstants.AI_PHASE_STRIDE - 1);
+            var arrival = new Vector2(52.5f, 34f);
+            for (int i = 0; i < MatchEngineConstants.SQUAD_SIZE; i++)
+            {
+                bool entersContest = i == receiver || i == opponent;
+                engine.TestOnly_SetIsSentOff(i, !entersContest);
+                if (!entersContest)
+                    continue;
+
+                Vector2 start = arrival + (engine.AgentTeamId(i) == 0 ? Vector2.left : Vector2.right) * 1.9f;
+                engine.TestOnly_SetAgent(i, AgentState.CreateAtPosition(start, (arrival - start).normalized));
+                engine.TestOnly_SetCommand(i, MovementCommand.Stop(start));
+            }
+            engine.TestOnly_ForceBallLoose(new Vector3(arrival.x, arrival.y, 3f), new Vector3(0f, 0f, 7.2f));
+            return engine;
         }
 
         [Test]
@@ -926,4 +1096,5 @@ namespace TacticalDirector.MatchEngine
 // | 1.7     | 2026-09-22 | —      | W3: mirrored composed Head-wins-Hand test stages only elapsed jump history, then requires #10's real current-frame contact geometry to qualify the Head; winner mutates through Heading while the GK claim terminates DisturbedInDuel with no possession. |
 // | 1.8     | 2026-09-22 | —      | W3 event provenance: the mirrored mixed contest drains HeaderExecutedEvent and requires ContestedDuelId == W3 duel/frame id, preventing winner suppression from falsely reporting an uncontested header. |
 // | 1.9     | 2026-09-23 | —      | ERR-011-014: possession hard-cancels an active claim immediately; a pre-tactical loose ball cannot revive the stale Hand participant. |
+// | 1.10 | 2026-12-08 | — | #441: mirrored moving headers and mixed contests, opposing jump starts, an active-header replay, and rejection of a premature outgoing-ball commit. |
 #endregion
