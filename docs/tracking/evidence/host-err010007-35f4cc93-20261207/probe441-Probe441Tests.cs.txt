@@ -1,0 +1,62 @@
+// Scratch pinned-host probe (untracked, deleted after the run): the PR #577 full-match header counts on
+// Unity Mono for the six frozen #441 seeds, with the same outside-range rule as
+// sim_match_engine_header_trigger_reaches_contact_in_full_match.
+using NUnit.Framework;
+using UnityEngine;
+using TacticalDirector.HeadingMechanics;
+
+namespace TacticalDirector.MatchEngine
+{
+    [TestFixture]
+    public sealed class Probe441Tests
+    {
+        [Test]
+        [Timeout(60 * 60 * 1000)]
+        public void Probe441_SixSeeds()
+        {
+            ulong[] seeds = { 0x0F1E2D3C4B5A6978UL, 0x00000000D1A6D05EUL, 0x0000000000000001UL,
+                              0x00000000ABCDEF12UL, 0x0000000099887766UL, 0x000000005A5A5A5AUL };
+            float range = MatchEngineConstants.HeaderTriggerRangeM;
+            foreach (ulong seed in seeds)
+            {
+                var engine = new MatchEngine(seed);
+                engine.EnableGkHeading();
+                var outside = new bool[MatchEngineConstants.SQUAD_SIZE];
+                int commits = 0, commitsOutside = 0, jumps = 0, prepared = 0, preparedOutside = 0,
+                    executed = 0, executedOutside = 0, failed = 0, cancels = 0;
+                engine.TestOnly_Heading.TestOnly_ReachabilityObserver = s =>
+                {
+                    switch (s.Kind)
+                    {
+                        case HeadingReachabilityKind.Commit:
+                            commits++;
+                            Vector2 p = engine.AgentView(s.AgentId).Position;
+                            float dx = p.x - s.Ball.Position.x, dy = p.y - s.Ball.Position.y;
+                            outside[s.AgentId] = dx * dx + dy * dy > range * range;
+                            if (outside[s.AgentId]) commitsOutside++;
+                            break;
+                        case HeadingReachabilityKind.JumpStart: jumps++; break;
+                        case HeadingReachabilityKind.Prepared:
+                            prepared++;
+                            if (outside[s.AgentId]) { preparedOutside++; Debug.Log("PROBE441 prepared seed=0x" + seed.ToString("X16") + " frame=" + s.Frame + " agent=" + s.AgentId + " outside=1"); }
+                            else Debug.Log("PROBE441 prepared seed=0x" + seed.ToString("X16") + " frame=" + s.Frame + " agent=" + s.AgentId + " outside=0");
+                            break;
+                        case HeadingReachabilityKind.Executed:
+                            executed++;
+                            if (outside[s.AgentId]) executedOutside++;
+                            break;
+                        case HeadingReachabilityKind.Failed: failed++; break;
+                        case HeadingReachabilityKind.Cancel: cancels++; break;
+                    }
+                };
+                for (long t = 0; t < MatchEngineConstants.MATCH_TICKS_TOTAL; t++) engine.RunTick();
+                string line = "PROBE441 seed=0x" + seed.ToString("X16") + " ended=" + engine.MatchEnded +
+                    " commits=" + commits + " commitsOutside=" + commitsOutside + " jumpStarts=" + jumps +
+                    " prepared=" + prepared + " preparedOutside=" + preparedOutside + " executed=" + executed +
+                    " executedOutside=" + executedOutside + " failed=" + failed + " cancels=" + cancels;
+                Debug.Log(line);
+                TestContext.WriteLine(line);
+            }
+        }
+    }
+}

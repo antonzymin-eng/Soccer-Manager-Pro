@@ -301,8 +301,10 @@ path (the rush test).
 ### 4.2 Header trigger
 
 On the 10 Hz AI stride, `DriveGkHeadingTactical` calls `TryCommitHeaderIntents` before ball
-and player integration. The trigger selects the nearest qualifying outfielder within
-`HeaderTriggerRangeM` and commits if that player's episode latch is clear.
+and player integration. The trigger looks for an airborne arrival that needs a takeoff before
+the ball enters `HeaderTriggerRangeM`. When the forecast finds none, the trigger selects the
+nearest qualifying outfielder within `HeaderTriggerRangeM` and commits if that player's
+episode latch is clear.
 
 ```
 attrs  = PlayerAttributeProjection.ToHeading(_canonicalAttrs[slot], teamId)
@@ -314,7 +316,7 @@ _heading.CommitIntent(agentId, intent, attrs, _ball, CurrentFrame)
 `_heading.Update` runs at 60 Hz after integration. It uses the attempt window in #10 §4.6
 and applies the new ball velocity via the ball adapter on a successful header.
 
-**Approach condition — "moving toward them" (made explicit 2026-11-20, `ERR-010-005`).** With
+**Proximity trigger and approach condition (2026-11-20, `ERR-010-005`).** With
 `p_b` the ball position, `v_b` its velocity and `p_i` agent *i*'s position, all in pitch metres and m/s,
 agent *i* is a candidate only when every condition holds:
 
@@ -342,18 +344,36 @@ and height only. On the six frozen seeds at `ceb0384a`, 1,600 of 1,702 pass-attr
 the passer, a median nine frames after the kick
 ([#441 §6.7](header-reachability-441-counters.md#67-current-main-rerun--november-20-2026)).
 
-**KD-7**: at most one header intent per agent per airborne-ball episode (a per-agent latch cleared when
-the ball leaves head range or is possessed). Committing to only the single nearest eligible agent per
-tick keeps the trigger conservative and avoids 22 simultaneous headers.
+**Forecast takeoff (ERR-010-007, #441).** For a loose airborne ball, the producer advances a local copy of the
+ball with Ball Physics #1. The forecast ends at a goal-frame collision, when the ball leaves its
+airborne state, or at the last contact frame for a jump starting on the last physics frame of the
+current tactical stride. For an unlatched outfielder currently outside proximity range, the
+producer checks the same horizontal approach condition as above and skips grounded, stumbling,
+and sent-off players. It advances a copy of the outfielder with the current movement command.
 
-*Latch rule, made explicit 2026-11-20 (`ERR-010-005` review).* Agent *i*'s episode ends, and its latch
-clears, when the ball is possessed, when `p_b.z < HeaderTriggerMinBallHeightM`, or when
-`d_i² > HeaderTriggerRangeM²`. Nothing else clears it. In particular the approach condition and the
-nearest-candidate choice select who commits but never end an episode: a ball that turns back inside an
-agent's range, or returns after a nearer agent took a turn, does not commit that agent again. The
-implementation before `ERR-010-005` cleared every agent that was not the current nearest candidate. With
-the approach filter that let a ball reversing in range re-commit the same agent, which the PR #559 review
-reproduced; the nearer-agent case already re-committed on the base code.
+For each forecast contact frame, the producer compares the projected ball and head centres using
+Heading #10's jump height, contact sphere and vertical tolerance. It considers a takeoff delay
+`d` in `[0, AI_PHASE_STRIDE - 1]` physics frames, so a jump age at forecast offset `f` is `f - d`.
+Both `f` and `d` are 60 Hz frame counts relative to the tactical commit. The eligible ages run
+from `max(0, apexAge - earlyTolerance)` through `min(landingAge, apexAge + lateTolerance)`, inclusive.
+The earliest forecast contact wins, then the smallest squared centre distance in m².
+Exact ties go to the later agent index, or to the shorter delay for the same agent.
+For example, a forecast at offset 28 with a jump age of 26 schedules takeoff two physics frames
+after commit, about 33 ms. Heading tests the live contact geometry and timing at 60 Hz.
+
+**KD-7** allows one header intent per agent per airborne episode. The latch clears when the ball
+is possessed, drops below `HeaderTriggerMinBallHeightM`, or is outside the agent's
+`HeaderTriggerRangeM` and the forecast flight stays outside that range. For the forecast part
+of this episode check, the player advances at their current XY velocity. This keeps an
+early commit latched while the ball is still approaching from outside the proximity trigger.
+A reversal inside proximity range or selection of another player leaves the latch set.
+If a new episode begins during a live attempt, the player must finish or cancel that
+attempt before becoming eligible for another commit.
+
+The forecast has priority over the proximity candidate. A nearby player therefore has
+no commit on a stride used for a forecast receiver. There is at most one commit per
+tactical tick. The forecast uses held movement commands, so its contact opportunities
+depend on where players are already moving.
 
 ### 4.2a Header aim target — `HeaderAimTarget` (added 2026-08-09, ERR-010-002)
 
@@ -567,7 +587,7 @@ carried transparently).
 | KD-4 | Heading and GK streams separate from each other and from card-severity; fixed registration order. |
 | KD-5 | Heading's `CollisionConsumer` (AGENT_BALL duel feed) is NOT wired this landing — KD-7's single-agent headers are uncontested, so the collision path stays entirely untouched; fan-out is a follow-up. |
 | KD-6 | GK save trigger: at most one save intent per shot (latch); rush/distribute not live-triggered this landing. |
-| KD-7 | Header trigger: at most one header per agent per airborne episode; single nearest eligible agent per tick. |
+| KD-7 | Header trigger: at most one header per agent per airborne episode and one commit per tactical tick. The earliest forecast contact takes priority over the proximity trigger (§4.2). |
 | KD-8 | `ToGoalkeeper` called only for the goalkeeper slot; `ToHeading` for outfield agents. |
 | KD-9 | On restore, orchestrators boot-construct identically then restore in-flight state through seams — no partial replay. |
 | KD-10 | (Phase 2) Serialize only genuinely cross-tick, digest-load-bearing fields; boot-constants reconstructed, with an excluded-set proof per `CaptureState`. |
@@ -685,6 +705,15 @@ latch only on possession, landing or leaving that agent's range. Composed home/a
 reversing in range commits once (failed at the reviewed head `e6e2255`), a nearer agent's interruption
 does not re-arm the first agent (failed at both `e6e2255` and the base `420c0730`), and leaving range
 still starts a new episode (passes on all three).
+
+## 9g. Forecast takeoff (2026-12-07) — ERR-010-007
+
+The Stage 0 forecast can start a header early enough to meet a loose airborne ball.
+Mirrored regressions cover priority over a nearer player, restore during the wait,
+contact, and preservation of a live attempt across an episode boundary.
+The full-match evidence establishes reachability. The issue remains open for
+aerial movement, frequency and mixed Hand/Head contests.
+[Measurement record](header-reachability-441-counters.md#611-forecast-aerial-arrivals-and-schedule-takeoff--december-7-2026)
 
 ## 10. Adversarial review log
 

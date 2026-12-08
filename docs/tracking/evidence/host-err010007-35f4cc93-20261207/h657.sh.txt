@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# PR #577 head 657de028: whole MatchEngine.Tests EditMode, then the opt-in #441 census under Unity.
+U="/c/Program Files/Unity/Hub/Editor/6000.4.9f1/Editor/Unity.exe"
+OUT=<scratch>/out
+s=$(date -u +%FT%TZ)
+"$U" -batchmode -nographics -projectPath "<scratch>/head" -runTests -testPlatform EditMode \
+  -assemblyNames "TacticalDirector.MatchEngine.Tests" \
+  -testResults "<scratch>/out/h657-editmode-results.xml" -logFile "<scratch>/out/h657-editmode-editor.log"
+rc=$?
+echo "h657-editmode 657de028 $s $(date -u +%FT%TZ) exit=$rc" | tee -a "$OUT/runs.txt"
+git -C <scratch>/head status --short | wc -l | sed 's/^/h657 porcelain after editmode: /' | tee -a "$OUT/runs.txt"
+s=$(date -u +%FT%TZ)
+TD_HEADER441_DIAGNOSTIC=1 "$U" -batchmode -nographics -projectPath "<scratch>/head" -runTests -testPlatform EditMode \
+  -testFilter "TacticalDirector.MatchEngine.HeaderReachabilityDiagnosticTests.HeaderReachabilityDiagnostic_ReportsFrozenSixSeedCounters" \
+  -testResults "<scratch>/out/h657-census-results.xml" -logFile "<scratch>/out/h657-census-editor.log"
+rc=$?
+echo "h657-census 657de028 TD_HEADER441_DIAGNOSTIC=1 $s $(date -u +%FT%TZ) exit=$rc" | tee -a "$OUT/runs.txt"

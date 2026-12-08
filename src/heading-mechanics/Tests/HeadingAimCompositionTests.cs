@@ -1,5 +1,6 @@
 // File:     src/heading-mechanics/Tests/HeadingAimCompositionTests.cs
 // Created:  2026-08-09
+// Modified: 2026-12-07 (ERR-010-007: test the scheduled takeoff and the movement-state delay)
 // Modified: 2026-08-09
 // Modified: 2026-12-04 (#441: regressions at the early and late boundaries and after landing)
 // Author:   —
@@ -326,6 +327,36 @@ namespace TacticalDirector.HeadingMechanics.Tests
             Assert.IsFalse(heading.CaptureState().IntentActive[HeaderAgentId]);
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Composition_TakeoffWaitsForPlanAndEligibleMovement(bool stumblingAtTakeoff)
+        {
+            const int plannedTakeoff = StartFrame + 2;
+            int actualTakeoff = stumblingAtTakeoff ? plannedTakeoff + 1 : plannedTakeoff;
+            AgentState[] agents = BuildAgents();
+            var ball = BallState.CreateAtPosition(new Vector3(40f, 34f, 2f));
+            var ballSystem = new CapturingBallSystem(ball);
+            var heading = new HeadingMechanics(ballSystem, new FixedRng());
+            heading.CommitIntent(HeaderAgentId, default, Attrs(), ball, StartFrame, plannedTakeoff);
+
+            AgentMovementState readyState = agents[HeaderAgentId].CurrentState;
+            for (int frame = StartFrame; frame <= actualTakeoff; frame++)
+            {
+                agents[HeaderAgentId].CurrentState = stumblingAtTakeoff && frame == plannedTakeoff
+                    ? AgentMovementState.STUMBLING : readyState;
+                heading.Update(agents, ball, frame, frame * HeadingMechanicsConstants.FrameS);
+
+                HeadingTickState state = heading.CaptureState();
+                Assert.That(state.IntentActive[HeaderAgentId], Is.True);
+                Assert.That(state.ContactStates[HeaderAgentId].JumpStartFrame,
+                    Is.EqualTo(frame == actualTakeoff ? actualTakeoff : -1), "Physics frame " + frame);
+            }
+
+            Assert.That(heading.CaptureState().ContactStates[HeaderAgentId].IdealContactFrame,
+                Is.EqualTo(HeadingJumpKinematics.ComputeApexFrame(actualTakeoff)));
+            Assert.That(ballSystem.ApplyKickCount, Is.Zero);
+        }
+
         [Test]
         public void Composition_GroundedAttemptExpiresFromRecordedJump()
         {
@@ -525,4 +556,5 @@ namespace TacticalDirector.HeadingMechanics.Tests
 // |         |            |        |   path is recorded as the known edge of this fixture's coverage.  |
 // | 1.2     | 2026-12-04 | —      | #441: keep an early overlap pending and check expiry at the closing frame or after a skipped window. |
 // | 1.3     | 2026-12-04 | —      | PR #574 review: grounded expiry follows the recorded jump when the forecast cache is unset. |
+// | 1.4     | 2026-12-07 | —      | ERR-010-007: verify scheduled takeoff and deferred takeoff while stumbling. |
 #endregion

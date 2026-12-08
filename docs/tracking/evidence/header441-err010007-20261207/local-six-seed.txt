@@ -1,0 +1,45 @@
+0x0F1E2D3C4B5A6978 target=(23014, 21) start=22986 age=28 player=(37.277,31.568) vel=(6.020,3.746) predicted=(40.187,33.379) ball=(41.508,38.690,1.293) forecast=(39.236,34.601,2.081) dz=0.106 state=SPRINTING
+commit frame=22986 agent=21 wasActive=False
+0x0F1E2D3C4B5A6978 target=(23014, 21) start=22992 age=22 player=(37.829,32.022) vel=(5.111,5.085) predicted=(39.788,33.972) ball=(41.023,37.826,1.638) forecast=(39.236,34.601,2.081) dz=-0.293 state=SPRINTING
+0x0F1E2D3C4B5A6978 target=(23014, 21) start=22998 age=16 player=(38.272,32.597) vel=(3.916,6.183) predicted=(39.382,34.349) ball=(40.547,36.972,1.886) forecast=(39.236,34.601,2.081) dz=-0.223 state=SPRINTING
+0x0F1E2D3C4B5A6978 target=(23014, 21) start=23004 age=10 player=(38.601,33.257) vel=(3.117,6.733) predicted=(39.172,34.492) ball=(40.079,36.127,2.040) forecast=(39.236,34.601,2.081) dz=0.281 state=SPRINTING
+0x0F1E2D3C4B5A6978 target=(23014, 21) start=23010 age=4 player=(38.916,33.935) vel=(3.165,6.814) predicted=(39.180,34.503) ball=(39.617,35.291,2.101) forecast=(39.236,34.601,2.081) dz=1.217 state=SPRINTING
+0x0F1E2D3C4B5A6978 target=(23014, 21) start=23014 age=0 player=(39.128,34.392) vel=(3.185,6.869) predicted=(39.181,34.506) ball=(39.312,34.738,2.090) forecast=(39.236,34.601,2.081) dz=2.081 state=SPRINTING
+0x0F1E2D3C4B5A6978 prepared frame=23014 agent=21 start=22988 commitDistance=8.284
+commit frame=23022 agent=2 wasActive=False
+0x0F1E2D3C4B5A6978 target=(40976, 18) start=40944 age=32 player=(65.334,23.596) vel=(1.669,1.041) predicted=(66.252,24.168) ball=(66.004,21.520,0.110) forecast=(68.327,17.583,0.110) dz=-1.333 state=WALKING
+0x0F1E2D3C4B5A6978 target=(40976, 18) start=40950 age=26 player=(65.466,23.753) vel=(1.005,1.919) predicted=(65.919,24.617) ball=(66.450,20.764,0.110) forecast=(68.327,17.583,0.110) dz=-2.051 state=WALKING
+0x0F1E2D3C4B5A6978 target=(40976, 18) start=40956 age=20 player=(65.506,23.967) vel=(-0.063,2.199) predicted=(65.484,24.737) ball=(66.885,20.027,0.110) forecast=(68.327,17.583,0.110) dz=-2.290 state=WALKING
+0x0F1E2D3C4B5A6978 target=(40976, 18) start=40962 age=14 player=(65.436,24.174) vel=(-1.129,1.888) predicted=(65.154,24.646) ball=(67.310,19.307,0.110) forecast=(68.327,17.583,0.110) dz=-2.074 state=WALKING
+0x0F1E2D3C4B5A6978 target=(40976, 18) start=40968 age=8 player=(65.275,24.319) vel=(-1.908,1.096) predicted=(64.989,24.484) ball=(67.724,18.604,0.110) forecast=(68.327,17.583,0.110) dz=-1.426 state=WALKING
+0x0F1E2D3C4B5A6978 target=(40976, 18) start=40974 age=2 player=(65.062,24.368) vel=(-2.200,0.024) predicted=(64.953,24.369) ball=(68.129,17.919,0.110) forecast=(68.327,17.583,0.110) dz=-0.346 state=WALKING
+0x0F1E2D3C4B5A6978 target=(40976, 18) start=40976 age=0 player=(64.989,24.362) vel=(-2.193,-0.173) predicted=(64.953,24.359) ball=(68.261,17.694,0.110) forecast=(68.327,17.583,0.110) dz=0.110 state=WALKING
+0x0F1E2D3C4B5A6978 ticks=324000 ended=True commits=28 overwrites=0 prepared=1 executed=1 mixed=0
+0x00000000D1A6D05E ticks=324000 ended=True commits=40 overwrites=0 prepared=0 executed=0 mixed=0
+0x0000000000000001 ticks=324000 ended=True commits=27 overwrites=0 prepared=0 executed=0 mixed=0
+0x00000000ABCDEF12 ticks=324000 ended=True commits=38 overwrites=0 prepared=0 executed=0 mixed=0
+0x0000000099887766 target=(13115, 19) start=13086 age=29 player=(59.327,10.738) vel=(-5.408,-2.981) predicted=(56.623,9.248) ball=(53.434,5.288,1.408) forecast=(56.271,9.169,2.211) dz=0.350 state=SPRINTING
+commit frame=13086 agent=19 wasActive=False
+0x0000000099887766 target=(13115, 19) start=13092 age=23 player=(58.774,10.438) vel=(-5.601,-3.037) predicted=(56.534,9.224) ball=(54.009,6.081,1.782) forecast=(56.271,9.169,2.211) dz=-0.129 state=SPRINTING
+0x0000000099887766 target=(13115, 19) start=13098 age=17 player=(58.202,10.134) vel=(-5.786,-3.075) predicted=(56.466,9.212) ball=(54.581,6.865,2.048) forecast=(56.271,9.169,2.211) dz=-0.135 state=SPRINTING
+0x0000000099887766 target=(13115, 19) start=13104 age=11 player=(57.612,9.828) vel=(-5.964,-3.096) predicted=(56.419,9.209) ball=(55.150,7.641,2.207) forecast=(56.271,9.169,2.211) dz=0.297 state=SPRINTING
+0x0000000099887766 target=(13115, 19) start=13110 age=5 player=(57.004,9.521) vel=(-6.137,-3.098) predicted=(56.390,9.211) ball=(55.713,8.409,2.261) forecast=(56.271,9.169,2.211) dz=1.161 state=SPRINTING
+0x0000000099887766 target=(13115, 19) start=13115 age=0 player=(56.483,9.267) vel=(-6.288,-3.064) predicted=(56.378,9.216) ball=(56.179,9.042,2.227) forecast=(56.271,9.169,2.211) dz=2.211 state=SPRINTING
+0x0000000099887766 prepared frame=13115 agent=19 start=13090 commitDistance=8.027
+0x0000000099887766 target=(26893, 13) start=26862 age=31 player=(79.987,41.852) vel=(-4.102,-1.440) predicted=(77.799,41.084) ball=(23.193,50.134,0.127) forecast=(23.637,53.336,0.131) dz=-1.465 state=JOGGING
+0x0000000099887766 target=(26893, 13) start=26868 age=25 player=(79.541,41.787) vel=(-4.656,-0.066) predicted=(77.523,41.758) ball=(23.281,50.771,0.128) forecast=(23.637,53.336,0.131) dz=-2.103 state=JOGGING
+0x0000000099887766 target=(26893, 13) start=26874 age=19 player=(79.067,41.867) vel=(-4.730,1.433) predicted=(77.491,42.345) ball=(23.367,51.390,0.128) forecast=(23.637,53.336,0.131) dz=-2.263 state=JOGGING
+0x0000000099887766 target=(26893, 13) start=26880 age=13 player=(78.614,42.097) vel=(-4.325,2.897) predicted=(77.605,42.773) ball=(23.451,51.993,0.129) forecast=(23.637,53.336,0.131) dz=-1.975 state=JOGGING
+0x0000000099887766 target=(26893, 13) start=26886 age=7 player=(78.227,42.463) vel=(-3.492,4.183) predicted=(77.761,43.021) ball=(23.532,52.580,0.130) forecast=(23.637,53.336,0.131) dz=-1.255 state=JOGGING
+0x0000000099887766 target=(26893, 13) start=26892 age=1 player=(77.944,42.943) vel=(-2.313,5.183) predicted=(77.867,43.116) ball=(23.611,53.150,0.131) forecast=(23.637,53.336,0.131) dz=-0.103 state=JOGGING
+0x0000000099887766 target=(26893, 13) start=26893 age=0 player=(77.909,43.031) vel=(-2.089,5.315) predicted=(77.874,43.120) ball=(23.624,53.243,0.131) forecast=(23.637,53.336,0.131) dz=0.131 state=JOGGING
+0x0000000099887766 ticks=324000 ended=True commits=39 overwrites=0 prepared=1 executed=1 mixed=0
+0x000000005A5A5A5A target=(21899, 13) start=21870 age=29 player=(58.593,35.556) vel=(-2.600,-0.868) predicted=(57.292,35.122) ball=(54.299,39.324,1.748) forecast=(57.700,36.718,1.996) dz=0.135 state=JOGGING
+0x000000005A5A5A5A target=(21899, 13) start=21876 age=23 player=(58.309,35.539) vel=(-2.928,0.347) predicted=(57.138,35.678) ball=(54.991,38.793,2.005) forecast=(57.700,36.718,1.996) dz=-0.344 state=JOGGING
+0x000000005A5A5A5A target=(21899, 13) start=21882 age=17 player=(58.025,35.648) vel=(-2.697,1.615) predicted=(57.216,36.132) ball=(55.677,38.267,2.158) forecast=(57.700,36.718,1.996) dz=-0.350 state=JOGGING
+commit frame=21882 agent=13 wasActive=False
+0x000000005A5A5A5A target=(21899, 13) start=21888 age=11 player=(57.795,35.875) vel=(-1.948,2.695) predicted=(57.406,36.414) ball=(56.358,37.746,2.207) forecast=(57.700,36.718,1.996) dz=0.082 state=JOGGING
+0x000000005A5A5A5A target=(21899, 13) start=21894 age=5 player=(57.664,36.189) vel=(-0.813,3.400) predicted=(57.583,36.529) ball=(57.032,37.230,2.152) forecast=(57.700,36.718,1.996) dz=0.946 state=JOGGING
+0x000000005A5A5A5A target=(21899, 13) start=21899 age=0 player=(57.652,36.489) vel=(0.302,3.727) predicted=(57.657,36.551) ball=(57.589,36.803,2.029) forecast=(57.700,36.718,1.996) dz=1.996 state=JOGGING
+0x000000005A5A5A5A prepared frame=21899 agent=13 start=21887 commitDistance=3.518
+0x000000005A5A5A5A ticks=324000 ended=True commits=18 overwrites=0 prepared=1 executed=1 mixed=0

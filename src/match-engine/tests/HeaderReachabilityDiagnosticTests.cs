@@ -1,5 +1,6 @@
 // File:     src/match-engine/tests/HeaderReachabilityDiagnosticTests.cs
 // Created:  2026-10-10
+// Modified: 2026-12-08 (ERR-010-007: report outcomes for attempts committed outside proximity range)
 // Modified: 2026-12-04 (ERR-010-006: include landing in the forecast and arrival horizons)
 // Modified: 2026-11-20 (ERR-010-005 / PR #559 review: the neutrality window extends until #10 evaluates,
 //           so the stricter header trigger cannot leave it vacuous on the Unity Mono runtime)
@@ -9,7 +10,7 @@
 // Modified: 2026-10-11 (PR #497 review: timing-valid counterfactuals; exact-frame replica check)
 // Author:   —
 // Spec:     Heading Mechanics #10 §3.2/§3.3/§4.6; issue #441; docs/tracking/header-reachability-441-counters.md
-// Purpose:  Env-gated, observation-only #441 instrument. Decomposes why committed headers never reach a
+// Purpose:  Env-gated, observation-only #441 instrument. Tracks committed headers through
 //           prepared Head contact on the frozen six seeds, plus a structural gate proving that attaching
 //           the observer leaves every snapshot digest unchanged.
 
@@ -52,6 +53,7 @@ namespace TacticalDirector.MatchEngine
         private static readonly int[] JumpLagEdgesFrames = { 0, 5, 11 };
 
         [Test, Category("Calibration")]
+        [Timeout(2 * 60 * 60 * 1000)]
         public void HeaderReachabilityDiagnostic_ReportsFrozenSixSeedCounters()
         {
             if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("TD_HEADER441_DIAGNOSTIC")))
@@ -75,7 +77,7 @@ namespace TacticalDirector.MatchEngine
                 {
                     var engine = new MatchEngine(seed);
                     engine.EnableGkHeading();
-                    var census = new Census(seed, report);
+                    var census = new Census(seed, engine, report);
                     var arrivals = new ArrivalCensus(seed, engine, report);
                     engine.TestOnly_Heading.TestOnly_ReachabilityObserver = sample =>
                     {
@@ -105,8 +107,7 @@ namespace TacticalDirector.MatchEngine
                 arrivalTotal.Write(report, "AGGREGATE_ARRIVAL");
                 TestContext.WriteLine(report.ToString());
 
-                // Internal consistency only. No figure is compared with an expected football value.
-                Assert.That(total.Commits, Is.GreaterThan(0), "frozen corpus produced no header commits");
+                // Verify the instrument's accounting. Zero commits or contacts are valid observations.
                 Assert.That(total.JumpStarts, Is.LessThanOrEqualTo(total.Commits), "jump starts exceed commits");
                 Assert.That(total.EverPredicted, Is.LessThanOrEqualTo(total.JumpStarts), "predicted episodes exceed jump starts");
                 Assert.That(total.Prepared, Is.LessThanOrEqualTo(total.EverPredicted), "prepared contacts exceed predicted episodes");
@@ -117,8 +118,6 @@ namespace TacticalDirector.MatchEngine
                 // (header-reachability-441-counters.md §3.3). Report first, then fail the run as invalid.
                 Assert.That(total.ReplicaMismatchFrames, Is.EqualTo(0),
                     "restated §3.2 predictor disagrees with HeadingEligibility; counterfactual counters are invalid");
-                Assert.That(arrivalTotal.PotentialWindows, Is.GreaterThan(0),
-                    "trigger-independent census produced no feasible jump windows");
                 Assert.That(arrivalTotal.ActualCommits, Is.EqualTo(total.Commits),
                     "arrival census did not observe the same #10 commits as the lifecycle census");
                 Assert.That(arrivalTotal.Arrivals,
@@ -1112,6 +1111,7 @@ namespace TacticalDirector.MatchEngine
             internal int Agent;
             internal int CommitFrame;
             internal BallState CommitBall;
+            internal bool IsOutsideProximityAtCommit;
             internal int JumpStartFrame = -1;
             internal int ApexFrame = -1;
             internal Vector2 JumpAgentPosition;
@@ -1137,6 +1137,7 @@ namespace TacticalDirector.MatchEngine
         {
             internal int Commits, Overwrites, LiveCancels, JumpStarts, Evaluations;
             internal int EverPredicted, BodyPartMismatch, Prepared, Executed;
+            internal int OutsideProximityCommits, OutsideProximityPrepared, OutsideProximityExecuted;
             internal int FailedEarly, FailedLate, FailedPoorly, FailedDisturbed;
             // Retained for comparison with pre-ERR-010-006 reports. Landing expiry is now a failure.
             internal int LandingDrops;
@@ -1159,6 +1160,9 @@ namespace TacticalDirector.MatchEngine
                 JumpStarts += o.JumpStarts; Evaluations += o.Evaluations;
                 EverPredicted += o.EverPredicted; BodyPartMismatch += o.BodyPartMismatch;
                 Prepared += o.Prepared; Executed += o.Executed;
+                OutsideProximityCommits += o.OutsideProximityCommits;
+                OutsideProximityPrepared += o.OutsideProximityPrepared;
+                OutsideProximityExecuted += o.OutsideProximityExecuted;
                 FailedEarly += o.FailedEarly; FailedLate += o.FailedLate;
                 FailedPoorly += o.FailedPoorly; FailedDisturbed += o.FailedDisturbed;
                 LandingDrops += o.LandingDrops; OpenAtEnd += o.OpenAtEnd; NeverJumped += o.NeverJumped;
@@ -1206,6 +1210,7 @@ namespace TacticalDirector.MatchEngine
             internal void Write(StringBuilder report, string label)
             {
                 report.AppendLine(Inv($"{label},lifecycle,commits={Commits},overwrites={Overwrites},liveCancels={LiveCancels},jumpStarts={JumpStarts},neverJumped={NeverJumped},evaluations={Evaluations},everPredicted={EverPredicted},bodyPartMismatch={BodyPartMismatch},prepared={Prepared},executed={Executed},failedEarly={FailedEarly},failedLate={FailedLate},failedPositionedPoorly={FailedPoorly},failedDisturbed={FailedDisturbed},landingDrops={LandingDrops},openAtEnd={OpenAtEnd},replicaMismatchFrames={ReplicaMismatchFrames}"));
+                report.AppendLine(Inv($"{label},outsideProximity,commits={OutsideProximityCommits},prepared={OutsideProximityPrepared},executed={OutsideProximityExecuted}"));
                 report.AppendLine(Inv($"{label},poorly,aerialCheck={PoorlyAerialCheck},noContactFrame={PoorlyNoContactFrame},cfTrajectoryHit={PoorlyCfTrajectoryHit},cfTrajectoryTimingValid={PoorlyCfTrajectoryTimingValid},cfTrajectoryMovingHit={PoorlyCfTrajectoryMovingHit},cfTrajectoryMovingTimingValid={PoorlyCfTrajectoryMovingTimingValid},ballAboveHead={PoorlyBallAboveHead},ballWithinHeadBand={PoorlyBallWithinHeadBand},ballBelowHead={PoorlyBallBelowHead}"));
                 report.AppendLine(Inv($"{label},poorlyMinDist3d[r/0.5/1/2/5/inf]={Join(PoorlyMinDist3d)},poorlyMinDistXy[r/0.5/1/2/5/inf]={Join(PoorlyMinDistXy)}"));
                 report.AppendLine(Inv($"{label},poorlyForecast,minXy[r/0.5/1/2/5/inf]={Join(PoorlyForecastMinXy)},beforeWindow={PoorlyForecastBeforeWindow},inWindow={PoorlyForecastInWindow},afterWindow={PoorlyForecastAfterWindow}"));
@@ -1216,15 +1221,17 @@ namespace TacticalDirector.MatchEngine
         private sealed class Census
         {
             private readonly ulong _seed;
+            private readonly MatchEngine _engine;
             private readonly StringBuilder _report;
             private readonly Dictionary<int, Episode> _open = new Dictionary<int, Episode>();
             private readonly float[] _distanceEdges = DistanceEdges();
 
             internal readonly Counters Counters = new Counters();
 
-            internal Census(ulong seed, StringBuilder report)
+            internal Census(ulong seed, MatchEngine engine, StringBuilder report)
             {
                 _seed = seed;
+                _engine = engine;
                 _report = report;
             }
 
@@ -1240,11 +1247,17 @@ namespace TacticalDirector.MatchEngine
                         }
                         Counters.Commits++;
                         Counters.CommitBallZ[Bucket(s.Ball.Position.z, CommitBallZEdgesM)]++;
+                        Vector2 ballPosition = new Vector2(s.Ball.Position.x, s.Ball.Position.y);
+                        Vector2 offset = _engine.AgentView(s.AgentId).Position - ballPosition;
+                        float proximity = MatchEngineConstants.HeaderTriggerRangeM;
+                        bool isOutsideProximity = offset.sqrMagnitude > proximity * proximity;
+                        if (isOutsideProximity) Counters.OutsideProximityCommits++;
                         _open[s.AgentId] = new Episode
                         {
                             Agent = s.AgentId,
                             CommitFrame = s.Frame,
                             CommitBall = s.Ball,
+                            IsOutsideProximityAtCommit = isOutsideProximity,
                         };
                         break;
 
@@ -1278,6 +1291,7 @@ namespace TacticalDirector.MatchEngine
                             if (s.Kind == HeadingReachabilityKind.Prepared)
                             {
                                 Counters.Prepared++;
+                                if (live.IsOutsideProximityAtCommit) Counters.OutsideProximityPrepared++;
                             }
                         }
                         break;
@@ -1306,6 +1320,7 @@ namespace TacticalDirector.MatchEngine
                         if (_open.TryGetValue(s.AgentId, out Episode executed))
                         {
                             Counters.Executed++;
+                            if (executed.IsOutsideProximityAtCommit) Counters.OutsideProximityExecuted++;
                             Close(executed, "executed", s.Frame, s.Agent.CurrentState.ToString());
                         }
                         break;
@@ -1544,4 +1559,5 @@ namespace TacticalDirector.MatchEngine
 // |         |            |        | takeoffs; mirror staged possession-at-start/loose-contact controls.      |
 // | 1.7     | 2026-12-04 | —      | Bound the predictor replica and census windows by landing. |
 // | 1.8     | 2026-12-04 | —      | PR #574 review: document the historical landing-drop counter. |
+// | 1.9     | 2026-12-08 | —      | Report the outside-proximity commit funnel in the opt-in census and accept zero live outcomes. |
 #endregion

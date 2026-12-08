@@ -1,0 +1,23 @@
+EditMode summary - PR #577 head 35f4cc93 (created December 7, 2026)
+Batch -runTests -testPlatform EditMode -assemblyNames TacticalDirector.HeadingMechanics.Tests;TacticalDirector.MatchEngine.Tests, unfiltered.
+test-run: total="1256" passed="1220" failed="1" inconclusive="1" skipped="34" start-time="2026-12-08 01:00:21Z" end-time="2026-12-08 01:34:18Z" duration="2036.7319213"
+TacticalDirector.HeadingMechanics.Tests.dll: total 96, passed 81, failed 0, inconclusive 0, skipped 15
+TacticalDirector.MatchEngine.Tests.dll: total 1160, passed 1139, failed 1, inconclusive 1, skipped 19
+
+Non-passing cases:
+- Failed: TacticalDirector.MatchEngine.MatchEngineGkHeadingTests.sim_match_engine_header_trigger_reaches_contact_in_full_match
+    Seed 0x0F1E2D3C4B5A6978 reached full time with 0 prepared and 0 executed headers committed outside the proximity range. Expected: greater than 0 But was: 0
+- Inconclusive: TacticalDirector.MatchEngine.MatchEngineTackleTests.ATackleFoulIsGivenAsASlideTackleAndNotJudgedTwice
+    too few connecting challenges to judge the share (won=5 loose=13 foul=4 missed=74 dispossessions=18) Expected: greater than 30 But was: 22
+
+Skipped by fixture: CloseChanceDiagnosticTests 1, FoulRateDiagnosticTests 1, GkContactRateDiagnosticTests 1, GkRushDiagnosticTests 1, GkSaveDiagnosticTests 2, GoalConversionDiagnosticTests 1, HeaderReachabilityDiagnosticTests 1, HeadingMechanicsIntegrationTests 15, MarkingFlipMeasurementTests 2, MatchBalanceDiagnosticTests 2, MatchEngineMarkingTests 1, PlatformDivergenceDiagnosticTests 1, ShotOutcomeDiagnosticTests 1, TackleIntentDiagnosticTests 1, W12GateFiringDiagnosticTests 1, W8BDistributionDiagnosticTests 1, W8StageADiagnosticTests 1
+
+PR and snapshot fixtures:
+- MatchEngineGkHeadingTests: Failed 1, Passed 44
+- HeadingAimCompositionTests: Passed 10
+- GkHeadingIntentSourceTests: Passed 25
+- MatchEngineGkHeadingScenarioTests: Passed 1
+- HeaderReachabilityDiagnosticTests: Passed 14, Skipped 1
+- MatchEngineSnapshotSchemaTests: Passed 30
+- MatchEngineSnapshotRestoreTests: Passed 20
+- MatchEngineSnapshotDigestReferenceTests: Passed 1

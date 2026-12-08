@@ -1,7 +1,7 @@
 # Heading Mechanics Specification #10 — Section 2: Functional Requirements, Data Structures & Failure Modes
 
 **Created:** May 16, 2026
-**Version:** 0.5
+**Version:** 0.6
 **Status:** DRAFT
 **Purpose:** Catalogue the functional requirements (`FR-HE-NNN`), the
 data structures consumed and produced by the Heading Mechanics
@@ -98,7 +98,8 @@ struct HeaderContactState {
                                       // written once per attempt by §4.6
                                       // (v0.2 M-3)
     int     predictedContactFrame;    // re-evaluated each 60 Hz tick
-    int     idealContactFrame;        // per-call output of §3.2 (apex-aligned)
+    int     idealContactFrame;        // planned apex or -1 before takeoff;
+                                      // actual jump apex for §3.2 after takeoff
     int     actualContactFrame;       // set by §4.6 on the
                                       // currentFrame == predictedContactFrame
                                       // branch, before §3.4 (v0.2 M-4)
@@ -216,3 +217,4 @@ KD-6 (#18 §6.4): trace emission must not perturb game state.
 | 0.3 | May 16, 2026 | drafter | APPROVAL. §2.4 trace-pipeline ownership re-framed from non-existent "#18 §3.10 channel rows" to #18 Appendix F.0 channel-registry schema (Stage 0 schema + Stage 0+1 populated rows). OI-002 RESOLVED. | granted |
 | 0.4     | August 9, 2026 | — | **ERR-010-002.** New FR-HE-036 (the outgoing direction MUST be a function of `targetIntent`, via §3.5.1's three steps, with steer authority 0 reproducing the pre-fix geometric normal and a full-range attribute ramp), FR-HE-037 (`contactPointActual` MUST be 3-D where the §3.5 normal is taken from it — the 2-D head-local frame is a projection, never the source; rebuilding from it forced a horizontal normal and `reflected.z = v̂_in.z`, so a descending ball was headed further down and no header could lift the ball), and FR-HE-038 (exactly one derivation of the contact point; both resolution passes read it). |
 | 0.5 | December 4, 2026 | — | #441 / ERR-010-006: document the timing offset retained for an observed early overlap. | pending |
+| 0.6 | December 7, 2026 | — | ERR-010-007 (#441): record the optional planned apex in the existing per-attempt ideal frame before takeoff. | pending |

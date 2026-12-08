@@ -916,6 +916,138 @@ account for the planned W9 Decision Tree producer at 10 Hz and for the asymmetry
 claims, which currently use the 10 Hz stride. The combined corpus contains no live Head
 contacts from which to measure a contest advantage.
 
+### 6.11 Forecast aerial arrivals and schedule takeoff — December 7, 2026
+
+The Stage 0 producer uses the 10 Hz tactical stride to look past the 1.5 m proximity trigger.
+It forecasts the ball with Ball Physics and shortlisted outfielders with their held movement
+commands. When the forecast puts the ball in Heading's existing contact volume at a legal age,
+the producer can commit before the ball enters proximity range and schedule takeoff within the
+stride. The existing per-attempt ideal frame carries the planned apex until takeoff. Actual
+contact still goes through Heading's 60 Hz update and W3 arbitration.
+
+The full-match regression plays frozen seed `0x0F1E2D3C4B5A6978` through tick 324000.
+Its observers require a prepared Head contact from a commit outside proximity range and a
+matching `HeaderExecutedEvent` for that player and frame. On Linux .NET SDK 8.0.428
+with the Unity shim, base `79d439a6` had 0 prepared and 0 executed. The revised trigger
+had 1 prepared and 1 executed. The producer committed away agent 21 at frame 22986
+with the ball 8.284 m away. Takeoff at frame 22988 led to contact at frame 23014,
+jump age 26. [Full-match regression](../../src/match-engine/tests/MatchEngineGkHeadingTests.cs)
+
+The six-seed rerun used the Linux shim at `8c4b1e96`. All matches reached full time.
+The observer counted production commits, prepared Head contacts and published
+`HeaderExecutedEvent` events. At each prepared contact it also checked for a W3
+resolution with multiple participants on that frame.
+
+| Frozen seed | Commits | Prepared | Executed | Mixed Hand/Head resolutions |
+|---|---:|---:|---:|---:|
+| `0x0F1E2D3C4B5A6978` | 28 | 1 | 1 | 0 |
+| `0x00000000D1A6D05E` | 40 | 0 | 0 | 0 |
+| `0x0000000000000001` | 27 | 0 | 0 | 0 |
+| `0x00000000ABCDEF12` | 38 | 0 | 0 | 0 |
+| `0x0000000099887766` | 39 | 1 | 1 | 0 |
+| `0x000000005A5A5A5A` | 18 | 1 | 1 | 0 |
+| Total | 190 | 3 | 3 | 0 |
+
+The three headers establish contact reachability in production match ticks. The corpus
+recorded zero mixed Hand/Head resolutions. The mirrored composed W3 contest tests still pass.
+Pinned Unity validation is pending.
+
+#### Pinned-host run — the regression across six seeds (December 8)
+
+On the pinned host, Unity 6000.4.9f1 at `35f4cc93`, seed `0x0F1E2D3C4B5A6978` reached full time with 0
+prepared and 0 executed outside-range headers, so the single-seed regression failed. A six-seed probe there
+found 3 executed headers in 6 matches, as on Linux, but on other seeds. Two were committed outside proximity
+range: `0x0000000000000001` and `0x0000000099887766`. Unity Mono and the .NET shim play different matches from
+the same seed.
+
+The regression now plays the six frozen seeds in their frozen order and stops after the first full match that
+prepares and executes such a header. Unity reaches it on the third seed; the Linux shim on the first.
+[Pinned-host receipt](evidence/host-err010007-35f4cc93-20261207/README.md)
+
+#### Review follow-up — ERR-010-007
+
+The primary regression stages both attack directions and gives the old proximity trigger
+a nearer candidate. Both cases fail on `79d439a6` because the closer player is picked.
+With the forecast, both cases select the reachable receiver, save before takeoff, and
+execute a header at the planned contact frame after restore. The restored continuation
+matches the original snapshot digest on every frame. Separate locks cover an eligible
+player waiting until the planned frame, a stumbling player waiting until recovery, a
+forecast latch outside proximity range, and a new episode preserving a jump in progress.
+The existing full-match regression remains a live-play smoke test.
+
+The original timed Linux pre-commit run exceeded 60 seconds. The untimed unit/property
+selection from that run had 4,886 passes and 206 skips. That selection excludes full-match
+`sim_` tests. The full Linux PR gate is a separate check.
+
+#### PR gate and corpus rerun
+
+The Linux PR gate passed on `b6ed3757` against main `79d439a6` on December 7, 2026.
+`TD_APPROVAL_BASE_REF=79d439a6c016c05834d4020b19b55e4aed403928 bash tools/run-tests-local.sh --pr`
+ran on .NET SDK 8.0.428. The console reported **4,945 passed, 229 skipped and zero failures**
+across 37 assemblies. The TRX contains 4,945 Passed and 250 NotExecuted rows. The MatchEngine suite reported 1,123 passes, including the
+90-minute smoke test and both mirrored selection-and-restore cases. The smoke test
+took **2 min 50.386 s** of wall time in the PR gate with a 20-minute timeout. The
+owner-held RED ledger and quarantine were empty. Coverage was unmeasured because the
+configured resolver included 21 assemblies through the changed test projects' production
+references and exceeded the cap of eight. [Local gate and TRX receipts](evidence/header441-err010007-20261207/README.md)
+
+A fresh run of all six frozen matches at `b6ed3757` reproduced every row in the table above.
+It recorded 190 commits, zero live-attempt overwrites, three prepared and executed headers,
+and zero mixed Hand/Head resolutions. #441 remains open. Pinned Unity validation and the
+certified FR-PO-052 capture are pending.
+
+#### Paired Linux performance measurements
+
+Both arms used Release .NET 8.0.428, one pinned CPU and tiered compilation disabled.
+Each workload ran in base, review, review, base order. The base was `79d439a6`.
+The stress probe timed the production GK/Heading tactical drive with 20 stationary
+outfielders around an airborne pass, starting 3.0–4.6 m ahead of the ball and offset
+0.4–1.2 m across its lane. The ball started at 15 m/s. Each process warmed 10,000
+calls and timed 20,000 calls at the same staged state. The capstone used the
+FR-PO-052 harness with `TD_PERF_RUN_COUNT=20` per process.
+
+| Workload | Base p50 | Review p50 | Base p99 | Review p99 |
+|---|---:|---:|---:|---:|
+| Airborne tactical drive, 5 m launch | 0.00025 ms | 0.00538–0.00540 ms | 0.00045–0.00048 ms | 0.037–0.054 ms |
+| Airborne tactical drive, 2.5 m launch | 0.00025–0.00026 ms | 0.0974–0.0977 ms | 0.00039–0.00045 ms | 0.370–1.770 ms |
+| FR-PO-052 kickoff capstone, per tick | 0.0731–0.0816 ms | 0.0844–0.0956 ms | 0.6449–0.6943 ms | 0.6316–1.0445 ms |
+
+The stress loop recorded zero managed bytes on the calling thread in every arm.
+Before the height rejection, the 5 m workload measured about 0.097 ms p50 in the
+review arm. The rejection skips movement projection when the ball stays above the
+maximum head height plus the existing tolerance. The 2.5 m workload still incurs
+projection work, and its wall-clock tail varied between runs. These measurements
+are Linux-only. The certified FR-PO-052 run remains a pinned Unity check.
+
+### 6.12 Contact regression and live-play measurement — December 8, 2026
+
+`HeaderForecast_PicksReachableReceiverOverNearerPlayer_AndExecutesAfterRestore` is the contact
+regression for PR #577. The two mirrored cases stage the same flight and require selection of
+the receiver outside proximity range, the scheduled takeoff, execution on the expected physics
+frame and matching replay digests after restoring the committed attempt.
+
+For live-play measurement, use the existing `header-reachability` instrument
+(`TD_HEADER441_DIAGNOSTIC=1`). It plays all six seeds to full time and reports per-seed and
+aggregate `outsideProximity` rows. These rows count attempts committed at a horizontal distance
+greater than `HeaderTriggerRangeM`, then report the prepared and executed contacts from those
+attempts. Zero outcomes are valid measurements. The census checks its own accounting and
+prediction replica separately. See §5 for the measurement lane.
+
+The focused Linux run passed 58 tests, including both staged cases. The opt-in diagnostic
+then played all six matches on the Release .NET 8.0.426 shim. It reported four outside-proximity
+commits, three prepared contacts and three executions. Three seeds executed one header each.
+The other three reported zero. The measurement verifier passed.
+
+The Unity 6000.4.9f1 receipts at prior heads document the platform's live-play outcomes, including
+the zero count on the first seed. The updated staged gate awaits a pinned-host rerun.
+[Prior host receipts](evidence/host-err010007-35f4cc93-20261207/README.md)
+
+Pinned-host rerun at `657de028`, Unity 6000.4.9f1: the whole `MatchEngine.Tests` assembly passed
+1,139 with 0 failures, 19 skips and the existing tackle-share inconclusive. Both staged cases passed.
+The opt-in census passed on all six matches. It reported four outside-proximity commits, two prepared
+contacts and two executions, on seeds `0x0000000000000001` and `0x0000000099887766`, and three
+executed headers in all. [Second follow-up](evidence/host-err010007-35f4cc93-20261207/README.md#second-follow-up-pr-head-657de028-december-8)
+
 ## Version history
 
 | Version | Date | Change |
@@ -940,3 +1072,10 @@ contacts from which to measure a contest advantage.
 | v0.18 | November 20, 2026 | §6.8: KD-7 latch correction rerun (aggregates and physical hashes unchanged, digests change); physical-identity wording narrowed to position, velocity and score. |
 | v0.19 | December 4, 2026 | §6.9 records the trigger and lifetime repair, its regression tests, and the current-default and historical-configuration runs. |
 | v0.20 | December 4, 2026 | §6.10 records the lifetime-only arm with the tactical producer, the landing boundary, and the historical and current-default comparisons. |
+| v0.21 | December 7, 2026 | Adds §6.11 with the forecast takeoff, full-match regression and six-seed rerun. |
+| v0.22 | December 7, 2026 | Adds the ERR-010-007 review regressions, episode guard and paired Linux performance results. |
+| v0.23 | December 7, 2026 | Records the completed Linux PR gate and the six-seed rerun on the review commit. |
+| v0.24 | December 7, 2026 | Preserves the Linux gate output and TRX reports, records the full-match regression duration, and states the coverage outcome. |
+| v0.25 | December 8, 2026 | Records the pinned-host run and the six-seed full-match regression. |
+| v0.26 | December 8, 2026 | §6.12 makes the staged home and away forecast cases the contact gate and moves outside-proximity live outcomes to the opt-in census. |
+| v0.27 | December 8, 2026 | §6.12 records the pinned-host rerun at `657de028`: staged gate passed, census 4 / 2 / 2 under Unity. |

@@ -85,6 +85,7 @@ DIRECTORY_CONTRACTS: dict[str, tuple[str, str]] = {
     "header441-delivery-pilot-20261022": ("manifest", FULL_MANIFEST),
     "header441-current-main-20261120": ("manifest", FULL_MANIFEST),
     "header441-err010005-20261120": ("manifest", FULL_MANIFEST),
+    "header441-err010007-20261207": ("manifest", FULL_MANIFEST),
     "host-err010005-199e5399-20261120": ("manifest", FULL_MANIFEST),
     "host-err010005-9646b597-20261121": ("manifest", FULL_MANIFEST),
     "host-w13fu-e6fe2224-20261124": ("manifest", FULL_MANIFEST),
@@ -96,6 +97,7 @@ DIRECTORY_CONTRACTS: dict[str, tuple[str, str]] = {
     "host-d5-langversion-cd0d41d1-20261204": ("manifest", FULL_MANIFEST),
     "host-main-a73f5089-20261204": ("manifest", FULL_MANIFEST),
     "host-e5-1ba25e03-20261204": ("manifest", FULL_MANIFEST),
+    "host-err010007-35f4cc93-20261207": ("manifest", FULL_MANIFEST),
 }
 
 # Standalone root metadata is outside a directory-manifest contract but must be

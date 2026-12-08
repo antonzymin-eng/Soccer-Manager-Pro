@@ -1,7 +1,7 @@
 # Heading Mechanics Specification #10 — Section 3: Core Formulas, Algorithms, Pseudocode
 
 **Created:** May 16, 2026
-**Version:** 0.10
+**Version:** 0.11
 **Status:** DRAFT
 **Purpose:** Define every formula, predicate, and algorithm that the
 Heading Mechanics pipeline executes — eligibility, jump kinematics,
@@ -198,7 +198,7 @@ ground for the committed header. It is set deterministically as:
 
 ```
 jumpStartFrame = first currentFrame >= attemptCommittedTick · 6
-                 at which:
+                 and >= plannedTakeoffFrame (when supplied), at which:
                    - HeaderIntent is still latched, AND
                    - agent.movementState ∉ { GROUNDED, STUMBLING }
                      (i.e. the agent has cleared any preceding
@@ -207,7 +207,8 @@ jumpStartFrame = first currentFrame >= attemptCommittedTick · 6
 
 The `· 6` factor converts the 10 Hz tactical tick index to a
 60 Hz physics frame index (`TICK_RATE_PHYSICS_HZ /
-TICK_RATE_TACTICAL_HZ = 6`). `jumpStartFrame` is populated
+TICK_RATE_TACTICAL_HZ = 6`). A producer may schedule a takeoff within that stride
+as described in §4.6. `jumpStartFrame` is populated
 on a new field of the per-attempt `HeaderContactState` (§2.2),
 written exactly once by §4.6 on the first frame the conditions
 above hold, and read by §3.3 every subsequent frame until
@@ -861,3 +862,4 @@ for evt in contactEvents:
 | 0.8     | August 9, 2026 | — | **Adversarial review pass 4, Findings L-3 and L-4.** L-3: Step 1's pseudocode used `flat` at both branch tails (`normalize(flat·1 + ẑ·tanθ)`) without ever defining it — added as `flat = (targetIntent.xy − contactPoint.xy) / R`, placed after the `R`/`v` degenerate-entry guard so it reads correctly in both branches, matching `HeadingAim.ComputeAimDirection`'s own ordering. L-4: the dead-centre paragraph's conclusion (recorded, NOT fixed) stands, but two of its details were imprecise. (a) The paragraph read as if the single-frame crossing itself were the improbable part; it is not — the crossing is of the RELATIVE head–ball displacement, and a sprinting agent plus the jump's own rise supplies most of the ~10.8 m/s closing speed, which is routine on a real header. The genuine improbability is landing within 1e-4 m of the head CENTRE specifically, which the paragraph now leads with. (b) The paragraph presented the single-frame-crossing path as the only door in without saying why: `HEAD_CONTACT_VOLUME_HEIGHT_M` (0.22 m) is `[GT]` and config-overridable, and today it exceeds `HEAD_CONTACT_VOLUME_RADIUS_M` (0.18 m), which is what closes off the alternative — a configured value below the radius would make the vertical gate binding instead and could reopen a slower, non-crossing dwell path the paragraph's framing does not cover. Both now stated; no formula or code changed. |
 | 0.9     | September 23, 2026 | — | **ERR-010-004 / PR #439 Codex closure.** W3's 22-agent same-frame fan-out made the 16-event buffer structurally undersized. Candidate/range now start at 22 and runtime capacity is floored to `MAX_AGENTS`; overflow remains fail-closed beyond effective capacity. No gameplay formula, RNG, schema, or draw-order change. |
 | 0.10 | December 4, 2026 | — | #441 / ERR-010-006: timing predictions stay provisional through the inclusive contact window, bounded by landing. |
+| 0.11 | December 7, 2026 | — | ERR-010-007 (#441): bound jump start by the optional producer takeoff frame. |

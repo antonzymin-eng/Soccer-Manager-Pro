@@ -1,4 +1,6 @@
 // File:     src/match-engine/MatchEngine.cs
+// Modified: 2026-12-07 (ERR-010-007 review: protect live header attempts and skip movement projection above jump reach)
+// Modified: 2026-12-07 (#441: forecast loose aerial arrivals and schedule takeoff within the tactical stride)
 // Modified: 2026-11-21 (W13 blockers + flip: MarkTargetVelocity writer (ERR-008-029); stand-off contact floor MarkContactFloorM (ERR-014-012); snapshot v30 trailing tracking block (ERR-002-001); + TestOnly_TackleIntents / TestOnly_MarkTargetVelocity)
 // Modified: 2026-11-18 (A′ / ERR-014-011: BallLoose knock from duel geometry + frame-local carrier fence on first touch, pickup and keeper hand contact; no schema/RNG change)
 // Modified: 2026-11-18 (merge of main into #440 Stage A: version history only)
@@ -5524,47 +5526,33 @@ namespace TacticalDirector.MatchEngine
         /// per-episode latch + <see cref="PlayerAttributeProjection.ToGoalkeeper"/> projection + commit.
         /// RunMechanicsAI clears the latch when the ball is no longer armed. The former heuristic is gone.</summary>
 
-        /// <summary>§4.2 header trigger: the single nearest active outfield agent within head range of a
-        /// loose airborne ball commits a header seeded from <see cref="PlayerAttributeProjection.ToHeading"/>
-        /// (the projection's live consumer). At most one per airborne episode per agent (KD-7). Records the
-        /// committed attrs for the <c>TestOnly_</c> projection proof.</summary>
+        /// <summary>§4.2 header trigger: commit one outfielder for a forecast airborne arrival
+        /// or for the proximity trigger (ERR-010-007). Each player commits at most once per
+        /// episode (KD-7) and only after any previous attempt has ended.</summary>
         private void TryCommitHeaderIntents()
         {
             Vector3 bp = _ball.Position;
             bool airborneLoose = bp.z >= MatchEngineConstants.HeaderTriggerMinBallHeightM
                                  && _possessingAgentId == MatchEngineConstants.NO_POSSESSION;
-
-            // §4.2 candidate selection (pure): nearest active outfielder to a loose airborne ball, or −1.
-            // ERR-010-005: the ball velocity feeds §4.2's approach condition (no commit on a ball moving away).
-            Vector3 bv = _ball.Velocity;
-            int nearest = GkHeadingIntentSource.NearestHeaderCandidate(
-                in bp, in bv, airborneLoose, _agents, _isGoalkeeper, _isSentOff, MatchEngineConstants.SQUAD_SIZE);
-
-            // KD-7 episode latch: clear an agent's latch only when its episode ends — the ball is possessed or
-            // no longer airborne, or it has left that agent's head range. Direction and nearest-candidate
-            // changes do not end it (ERR-010-005 review: the approach filter returning −1 while the ball moved
-            // away used to clear the latch, so a ball turning back in range re-committed the same agent).
-            float rangeSq = MatchEngineConstants.HeaderTriggerRangeM * MatchEngineConstants.HeaderTriggerRangeM;
-            for (int i = 0; i < MatchEngineConstants.SQUAD_SIZE; i++)
+            if (!airborneLoose)
             {
-                if (!airborneLoose)
-                {
-                    _headerCommittedThisEpisode[i] = false;
-                    continue;
-                }
-                float dx = _agents[i].Position.x - bp.x;
-                float dy = _agents[i].Position.y - bp.y;
-                if (dx * dx + dy * dy > rangeSq)
-                {
-                    _headerCommittedThisEpisode[i] = false;
-                }
+                Array.Clear(_headerCommittedThisEpisode, 0, _headerCommittedThisEpisode.Length);
+                return;
             }
-            if (nearest < 0 || _headerCommittedThisEpisode[nearest])
+
+            float range = MatchEngineConstants.HeaderTriggerRangeM;
+            int candidate = FindAnticipatedHeaderCandidate(range * range, out int jumpDelay);
+            if (candidate < 0)
+            {
+                candidate = GkHeadingIntentSource.NearestHeaderCandidate(
+                    in bp, in _ball.Velocity, airborneLoose, _agents, _isGoalkeeper, _isSentOff, MatchEngineConstants.SQUAD_SIZE);
+            }
+            if (candidate < 0 || _headerCommittedThisEpisode[candidate] || _heading.HasActiveIntent(candidate))
             {
                 return;
             }
 
-            int t = _teamIds[nearest];
+            int t = _teamIds[candidate];
             var intent = new HeaderIntent
             {
                 PowerIntent = MatchEngineConstants.HeaderTriggerPowerIntent,
@@ -5576,16 +5564,174 @@ namespace TacticalDirector.MatchEngine
                 // ERR-010-002: was a FIXED point — the opponent's goal centre, from anywhere on the
                 // pitch, for every header by either side. Now the situational aim: clear wide when deep,
                 // aim at goal when advanced, continuous between (§4.2a).
-                TargetIntent = GkHeadingIntentSource.HeaderAimTarget(in _agents[nearest].Position, t),
+                TargetIntent = GkHeadingIntentSource.HeaderAimTarget(in _agents[candidate].Position, t),
                 AttemptCommittedTick = (int)_clock.CurrentTacticalTick,
                 SetPieceContext = SetPieceContext.OpenPlay,
             };
             HeadingAgentAttributes attrs =
-                PlayerAttributeProjection.ToHeading(in _canonicalAttrs[nearest], t, fatigue: 0f);
-            _heading.CommitIntent(nearest, intent, attrs, _ball, (int)_clock.CurrentTick);
+                PlayerAttributeProjection.ToHeading(in _canonicalAttrs[candidate], t, fatigue: 0f);
+            int frame = (int)_clock.CurrentTick;
+            _heading.CommitIntent(candidate, intent, attrs, _ball, frame, frame + jumpDelay);
             _lastCommittedHeaderAttrs = attrs;
             _lastHeaderAttrsValid = true;
-            _headerCommittedThisEpisode[nearest] = true;
+            _headerCommittedThisEpisode[candidate] = true;
+        }
+
+        /// <summary>
+        /// Finds an outfielder who must start the jump before the ball enters the proximity trigger.
+        /// The forecast only selects an intent. Heading still tests the actual contact frame.
+        /// </summary>
+        private int FindAnticipatedHeaderCandidate(float rangeSq, out int jumpDelay)
+        {
+            int apexAge = HeadingJumpKinematics.ComputeApexFrame(0);
+            int firstContactAge = Mathf.Max(0, apexAge - HeadingMechanicsConstants.FramesEarlyTolerance);
+            int lastContactAge = Mathf.Min(HeadingJumpKinematics.ComputeLandingFrame(0),
+                apexAge + HeadingMechanicsConstants.FramesLateTolerance);
+            int lastJumpDelay = DeterministicSimConstants.AI_PHASE_STRIDE - 1;
+            Span<Vector3> flightBuffer = stackalloc Vector3[lastContactAge + lastJumpDelay + 1];
+            int flightFrames = ForecastAirborneBall(flightBuffer);
+            ReadOnlySpan<Vector3> flight = flightBuffer.Slice(0, flightFrames);
+            float dt = DeterministicSimConstants.FrameSeconds;
+
+            float radius = HeadingMechanicsConstants.HeadContactVolumeRadiusM;
+            float radiusSq = radius * radius;
+            int selected = -1;
+            jumpDelay = 0;
+            int earliestContact = flight.Length - 1;
+            float bestDistanceSq = radiusSq;
+            float lowestContactHeight = float.PositiveInfinity;
+            for (int offset = firstContactAge; offset < flight.Length; offset++)
+            {
+                lowestContactHeight = Mathf.Min(lowestContactHeight, flight[offset].z);
+            }
+
+            for (int i = 0; i < MatchEngineConstants.SQUAD_SIZE; i++)
+            {
+                ref readonly AgentState agent = ref _agents[i];
+                float dx = agent.Position.x - _ball.Position.x;
+                float dy = agent.Position.y - _ball.Position.y;
+                if (dx * dx + dy * dy <= rangeSq)
+                {
+                    continue;
+                }
+
+                // An anticipated episode has already started even while the ball is still
+                // approaching from outside the proximity trigger's radius.
+                if (_headerCommittedThisEpisode[i])
+                {
+                    _headerCommittedThisEpisode[i] = FlightEntersRange(agent.Position, agent.Velocity, flight, rangeSq);
+                    if (_headerCommittedThisEpisode[i])
+                    {
+                        continue;
+                    }
+                }
+
+                if (_isGoalkeeper[i] || _isSentOff[i] || _heading.HasActiveIntent(i) ||
+                    agent.CurrentState == AgentMovementState.GROUNDED ||
+                    agent.CurrentState == AgentMovementState.STUMBLING ||
+                    _ball.Velocity.x * dx + _ball.Velocity.y * dy < 0f)
+                {
+                    continue;
+                }
+
+                // Reject outfielders who cannot get near this flight even at full sprint.
+                float topSpeed = Mathf.Max(agent.Speed, LocomotionConstants.TOP_SPEED_MAX);
+                float reachLimit = topSpeed * flight.Length * dt + radius;
+                if (earliestContact < firstContactAge ||
+                    !FlightEntersRange(agent.Position, Vector2.zero, flight, reachLimit * reachLimit))
+                {
+                    continue;
+                }
+
+                float reach = HeadingJumpKinematics.ComputeJumpReach(
+                    PlayerAttributeProjection.ToHeading(in _canonicalAttrs[i], _teamIds[i], fatigue: 0f));
+                // JumpReach is the maximum head height. Reject a flight that stays above
+                // even that height plus the contact tolerance before integrating player movement.
+                if (lowestContactHeight - reach > HeadingMechanicsConstants.HeadContactVolumeHeightM)
+                {
+                    continue;
+                }
+
+                AgentState projectedAgent = agent;
+                float time = _clock.CurrentMatchTimeSeconds;
+                for (int frameOffset = 0; frameOffset <= earliestContact; frameOffset++)
+                {
+                    // Advance a copy under the held command. Future AI commands and contacts
+                    // can change the result, which only the real Heading update can confirm.
+                    _movement.Update(ref projectedAgent, in _attrs[i], in _perfs[i], in _commands[i],
+                        dt, time + frameOffset * dt, _isCollisionKnockdown[i], _collisionForces[i],
+                        _activePlayerTactics[i].Instructions.TightMarking);
+                    if (frameOffset < firstContactAge)
+                    {
+                        continue;
+                    }
+
+                    Vector3 position = flight[frameOffset];
+                    float px = position.x - projectedAgent.Position.x;
+                    float py = position.y - projectedAgent.Position.y;
+                    float horizontalSq = px * px + py * py;
+                    if (horizontalSq > radiusSq)
+                    {
+                        continue;
+                    }
+
+                    int firstAge = Mathf.Max(firstContactAge, frameOffset - lastJumpDelay);
+                    int lastAge = Mathf.Min(lastContactAge, frameOffset);
+                    for (int age = firstAge; age <= lastAge; age++)
+                    {
+                        float dz = position.z - HeadingJumpKinematics.ComputeHeadZ(0, reach, age);
+                        float distanceSq = horizontalSq + dz * dz;
+                        if (Mathf.Abs(dz) <= HeadingMechanicsConstants.HeadContactVolumeHeightM &&
+                            distanceSq <= (frameOffset == earliestContact ? bestDistanceSq : radiusSq))
+                        {
+                            selected = i;
+                            jumpDelay = frameOffset - age;
+                            earliestContact = frameOffset;
+                            bestDistanceSq = distanceSq;
+                        }
+                    }
+                }
+            }
+
+            return selected;
+        }
+
+        private int ForecastAirborneBall(Span<Vector3> flight)
+        {
+            BallState projectedBall = _ball;
+            int count = 0;
+            while (count < flight.Length && projectedBall.State == BallStateType.Airborne)
+            {
+                // The tactical trigger precedes integration, so offset zero is one step ahead.
+                BallPhysicsCore.UpdateBallPhysics(ref projectedBall, DeterministicSimConstants.FrameSeconds,
+                    SurfaceType.GrassDry, Vector3.zero, logger: null, matchTime: 0f, out bool hitGoalFrame);
+                if (hitGoalFrame || projectedBall.State != BallStateType.Airborne)
+                {
+                    break;
+                }
+
+                flight[count++] = projectedBall.Position;
+            }
+
+            return count;
+        }
+
+        private static bool FlightEntersRange(Vector2 position, Vector2 velocity,
+            ReadOnlySpan<Vector3> flight, float rangeSq)
+        {
+            float dt = DeterministicSimConstants.FrameSeconds;
+            for (int offset = 0; offset < flight.Length; offset++)
+            {
+                Vector2 projected = position + velocity * ((offset + 1) * dt);
+                float dx = flight[offset].x - projected.x;
+                float dy = flight[offset].y - projected.y;
+                if (dx * dx + dy * dy <= rangeSq)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private void RunPhysicsPhase()
@@ -11606,4 +11752,6 @@ namespace TacticalDirector.MatchEngine
 // | 2.28    | 2026-11-23 | —      | W13.2: stage and serialize per-team schemes in v31; expose the pending scheme to AI preset decisions. |
 // | 2.29    | 2026-11-23 | —      | ERR-021-011: optionally carry the pending scheme into a team tactic update. |
 // | 2.30    | 2026-12-04 | —      | Clarify the Stage 0 header and GK triggers at the existing tactical call site. |
+// | 2.31    | 2026-12-07 | —      | #441: forecast aerial arrivals outside proximity range and commit one scheduled takeoff on the tactical stride. |
+// | 2.32    | 2026-12-07 | —      | ERR-010-007 review: protect live attempts and skip movement projection for flights above jump reach. |
 #endregion
