@@ -1,0 +1,17 @@
+import head try1 2026-12-08T00:42:16Z 2026-12-08T00:42:43Z exit=1 errCS=0 csc=0
+import head try2 2026-12-08T00:42:43Z 2026-12-08T00:43:59Z exit=0 errCS=0 csc=0
+import base try1 2026-12-08T00:43:59Z 2026-12-08T00:45:17Z exit=0 errCS=0 csc=0
+perf head r1 2026-12-08T00:53:25Z 2026-12-08T00:53:59Z exit=0 cpuLoadAfter=8 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2222 ms  p99=0.7084 ms
+perf base r1 2026-12-08T00:53:59Z 2026-12-08T00:54:33Z exit=0 cpuLoadAfter=3 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2194 ms  p99=0.7477 ms
+perf base r2 2026-12-08T00:54:33Z 2026-12-08T00:55:05Z exit=0 cpuLoadAfter=3 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2152 ms  p99=0.7292 ms
+perf head r2 2026-12-08T00:55:05Z 2026-12-08T00:55:38Z exit=0 cpuLoadAfter=0 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2165 ms  p99=0.7071 ms
+perf head r3 2026-12-08T00:55:38Z 2026-12-08T00:56:10Z exit=0 cpuLoadAfter=3 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2138 ms  p99=0.7042 ms
+perf base r3 2026-12-08T00:56:10Z 2026-12-08T00:56:43Z exit=0 cpuLoadAfter=21 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2159 ms  p99=0.7032 ms
+perf base r4 2026-12-08T00:56:43Z 2026-12-08T00:57:15Z exit=0 cpuLoadAfter=2 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2153 ms  p99=0.6907 ms
+perf head r4 2026-12-08T00:57:15Z 2026-12-08T00:57:48Z exit=0 cpuLoadAfter=8 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2151 ms  p99=0.6926 ms
+perf head r5 2026-12-08T00:57:48Z 2026-12-08T00:58:21Z exit=0 cpuLoadAfter=2 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2198 ms  p99=0.7305 ms
+perf base r5 2026-12-08T00:58:21Z 2026-12-08T00:58:53Z exit=0 cpuLoadAfter=5 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2171 ms  p99=0.7026 ms
+perf base r6 2026-12-08T00:58:53Z 2026-12-08T00:59:26Z exit=0 cpuLoadAfter=3 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2160 ms  p99=0.6964 ms
+perf head r6 2026-12-08T00:59:26Z 2026-12-08T00:59:59Z exit=0 cpuLoadAfter=8 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2162 ms  p99=0.7007 ms
+editmode head 2026-12-08T01:00:11Z 2026-12-08T01:34:21Z exit=2
+probe441 head+scratch 2026-12-08T01:35:08Z 2026-12-08T01:45:11Z exit=0

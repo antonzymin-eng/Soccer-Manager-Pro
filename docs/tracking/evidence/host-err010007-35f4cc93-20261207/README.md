@@ -1,0 +1,110 @@
+# Pinned-host Unity validation — PR #577 head `35f4cc93` (#441 `ERR-010-007`)
+
+**Captured:** December 8, 2026, 00:42–01:45 UTC (December 7, 16:42–17:45 local).\
+**Created:** December 7, 2026.\
+**Purpose:** The D-01a host evidence for PR #577 (Stage 0 header takeoff outside the proximity range,
+`ERR-010-007`): Unity 6000.4.9f1 compile, EditMode for the two changed assemblies (whole MatchEngine, since
+the PR changes simulation behaviour), the FR-PO-052 capstone capture against a same-session base control, and a
+six-seed probe of the one failure.\
+**Host:** the owner's Windows 11 machine (i5-9300H), Unity 6000.4.9f1 (f7258d6eebbe), Mono, batch mode. This is
+the certified host. The owner's open Editor was not used.\
+**Source:** head `35f4cc93be13d2a2926de125cea0b260841b2fca` (`src` tree `cce0b05f`) and base
+`79d439a6c016c05834d4020b19b55e4aed403928` (`src` tree `bb70ed5e`). `source-identity.txt` gives every tree hash.\
+**Integrity:** `SHA256SUMS` covers every other file in this directory and is verified by
+`tools/dotnet-ci/check_evidence_manifests.py`.
+
+## Result
+
+| Check | Result |
+| --- | --- |
+| Compile, head and base, empty `Library` | **0 `error CS`**, 179 `Csc` invocations and 75 TacticalDirector assemblies each, only the six known warnings (`compile.txt`) |
+| EditMode, HeadingMechanics + whole MatchEngine, unfiltered | 1,256 results: 1,220 passed / **1 failed** / 34 skipped / 1 existing inconclusive, 2,037 s, exit 2 |
+| `TacticalDirector.HeadingMechanics.Tests` | 96: 81 passed / 0 failed / 15 skipped |
+| `TacticalDirector.MatchEngine.Tests` | 1,160: 1,139 passed / **1 failed** / 19 skipped / 1 inconclusive |
+| PR fixtures | `MatchEngineGkHeadingTests` 44/45 (the failure below), `HeadingAimCompositionTests` 10/10, `GkHeadingIntentSourceTests` 25/25, `MatchEngineGkHeadingScenarioTests` 1/1 |
+| Snapshot fixtures | `MatchEngineSnapshotSchemaTests` 30/30, `MatchEngineSnapshotRestoreTests` 20/20, `MatchEngineSnapshotDigestReferenceTests` 1/1 |
+| FR-PO-052 capstone, six rounds per arm | head p50 **0.2163** / p99 **0.7056** ms against base 0.2160 / 0.7029 ms: **+0.2% / +0.4%**, inside the +5% FR-PO-031 band; all 12 runs passed |
+| Source porcelain | `git status --short` 0 lines before and after the EditMode run, and after the probe was removed |
+
+**This run does not clear PR #577 for merge.** Its own full-match regression fails on the governing host.
+
+### The failure
+
+`MatchEngineGkHeadingTests.sim_match_engine_header_trigger_reaches_contact_in_full_match` plays seed
+`0x0F1E2D3C4B5A6978` to full time and requires at least one header that was committed outside
+`HeaderTriggerRangeM` to be prepared and executed. Under Unity Mono it reaches full time with **0 prepared and 0
+executed** such headers. On the Linux .NET shim the same seed produced one, at frame 23014
+([`local-six-seed.txt`](../header441-err010007-20261207/local-six-seed.txt)).
+
+The six-seed probe (`probe441-*`) ran the test's counting rule over all six frozen #441 seeds on this head:
+
+| Seed | Linux .NET (PR receipt) | Unity Mono (this run) |
+| --- | --- | --- |
+| `0x0F1E2D3C4B5A6978` | 1 executed, committed outside range | **0** (27 commits, none outside range) |
+| `0x00000000D1A6D05E` | 0 | 1 executed, committed inside range |
+| `0x0000000000000001` | 0 | 1 executed, committed outside range (frame 268772) |
+| `0x00000000ABCDEF12` | 0 | 0 |
+| `0x0000000099887766` | 1 executed, committed outside range (frame 13115) | 1 executed, committed outside range (frame 272537) |
+| `0x000000005A5A5A5A` | 1 executed | 0 |
+| **Total** | **3** | **3** |
+
+The mechanism works under Mono: two of the six matches execute a header that was committed outside the old
+proximity range, the case the PR adds (the PR records that its regression fails at the base). The failure is the test's choice of evidence. It asserts a
+one-per-match event on a single seed, and Unity Mono and the .NET shim already play different matches from the
+same seed (an October 2026 host comparison found them first differing at tick 5, by 1 ulp in agent movement). Seed `0x0000000099887766` produces an
+outside-range header on both runtimes in this pair of runs; this run does not establish that it will stay so
+under later engine changes.
+
+### Existing non-passes
+
+The inconclusive case is the existing `ATackleFoulIsGivenAsASlideTackleAndNotJudgedTwice` (`connected > 30`
+unmet, 22 here). The 19 MatchEngine skips are the env-gated diagnostic instruments plus
+`MatchEngineMarkingTests`' existing deferral, and the 15 HeadingMechanics skips are
+`HeadingMechanicsIntegrationTests` (`editmode-summary.txt` lists them by fixture).
+
+## FR-PO-052
+
+Head and base ran in one session as sparse empty-`Library` worktrees, alternating which arm ran first each
+round, at `TD_PERF_RUN_COUNT=100` (`measure.sh.txt`, `perf-summary.txt`, `results/`). Head against base is
++0.2% at p50 and +0.4% at p99, so the PR adds no measurable per-tick cost. Both arms read about 7% (p50) and
+15% (p99) below the December 4 certified numbers, whose `src` equals this base; the session-to-session spread
+recorded in `open-issues.md#fr-po-031-band-inside-host-noise` covers that, so the certified baseline is not
+changed.
+
+A first set of 12 runs is discarded (`setA-runs-invalid.txt`): the worktrees were checked out with Git LFS
+smudging off, so `src/deterministic-sim/native/td_mxcsr.dll` was a pointer file, every run logged
+`Failed to load ... td_mxcsr.dll` and the harness test failed on that error. The LFS objects were then pulled
+and all 12 runs above were repeated. The EditMode run and the probe used the pulled DLL.
+
+## Method and its limits
+
+- The head worktree's first import exited 1 before compiling on a transient `Library/PackageCache` rename lock
+  (EPERM); the relaunch imported and compiled cleanly.
+- The host was not idle: the owner's Editor stayed open on the main checkout. `runs.txt` records the CPU load
+  sampled after each perf run.
+- The probe was an untracked test file (`probe441-Probe441Tests.cs.txt`) added to the head worktree after the
+  EditMode run, run once and deleted with its `.meta`. It counts the same `Commit`/`Prepared`/`Executed`
+  reachability samples as the failing test, using `Executed` samples instead of `HeaderExecutedEvent`.
+- No base-arm EditMode control was run: the failing test does not exist at the base, and the PR's own Linux receipt
+  records it failing there.
+
+## Files
+
+| File | What it is |
+| --- | --- |
+| `source-identity.txt` | Commits, trees, worktree layout, porcelain counts, host |
+| `compile.txt` | Import and compile per arm |
+| `runs.txt` | One line per import, perf run, EditMode run and probe, as the scripts wrote them |
+| `perf-summary.txt` | Per-run table, per-arm medians and the comparisons above |
+| `results/perf-<arm>-r<n>.xml` | NUnit 3.5 results for each valid perf run; the p50/p99 line is in `<output>`; host paths redacted |
+| `setA-runs-invalid.txt` | The discarded first capture set and why |
+| `editmode-results.xml.xz` | NUnit 3.5 results of the two-assembly EditMode run; host paths redacted |
+| `editmode-summary.txt` | Assembly totals, non-passing cases, skips by fixture, PR and snapshot fixtures |
+| `probe441-Probe441Tests.cs.txt`, `probe441-results.xml.xz`, `probe441-lines.txt` | The six-seed probe source, its NUnit result and its per-seed counts |
+| `import.sh.txt`, `measure.sh.txt` | The scratch scripts that ran the imports and the perf session |
+
+## Version History
+
+| Version | Date | Notes |
+| --- | --- | --- |
+| 1.0 | December 7, 2026 | Created: PR #577 pinned-host compile, EditMode, FR-PO-052 capture and six-seed probe at `35f4cc93`. |

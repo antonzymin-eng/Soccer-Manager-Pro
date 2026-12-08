@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Empty-Library import + compile for each #577 arm, sequential.
+U="/c/Program Files/Unity/Hub/Editor/6000.4.9f1/Editor/Unity.exe"
+R=<scratch>; OUT=$R/out
+for a in head base; do
+  for try in 1 2; do
+    s=$(date -u +%FT%TZ)
+    "$U" -batchmode -nographics -quit -projectPath "<scratch>/$a" -logFile "<scratch>/out/import-$a-$try.log"
+    rc=$?
+    echo "import $a try$try $s $(date -u +%FT%TZ) exit=$rc errCS=$(grep -c 'error CS' "$OUT/import-$a-$try.log") csc=$(grep -c 'Csc.exe\|csc.dll\|-> Library/Bee' "$OUT/import-$a-$try.log")" | tee -a "$OUT/runs.txt"
+    [ $rc -eq 0 ] && break
+  done
+done

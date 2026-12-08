@@ -1,6 +1,8 @@
 # Open Issues
 
-**Last Updated:** December 7, 2026 — #441 remains open. The Stage 0 forecast and planned takeoff made headers reachable in three of the six frozen matches. The cohort recorded zero mixed Hand/Head contests. Aerial positioning and contest frequency still need evidence. [#441 measurement record](header-reachability-441-counters.md#611-forecast-aerial-arrivals-and-schedule-takeoff--december-7-2026)
+**Last Updated:** December 7, 2026 (later) — #441: record the pinned-host Unity run of PR #577 at `35f4cc93` ([receipt](evidence/host-err010007-35f4cc93-20261207/README.md)). One PR-caused failure: the full-match regression's seed produces no outside-range header under Mono, though a six-seed probe finds two on other seeds. The PR is not host-cleared. FR-PO-052 head vs base +0.2% / +0.4%.
+
+**Last Updated (prior):** December 7, 2026 — #441 remains open. The Stage 0 forecast and planned takeoff made headers reachable in three of the six frozen matches. The cohort recorded zero mixed Hand/Head contests. Aerial positioning and contest frequency still need evidence. [#441 measurement record](header-reachability-441-counters.md#611-forecast-aerial-arrivals-and-schedule-takeoff--december-7-2026)
 
 **Last Updated (prior):** December 4, 2026 (later) — E5 done and the FR-PO-052 baseline re-certified on the pinned host (p50 0.2328 / p99 0.8310 ms at `1ba25e03`; [receipt](evidence/host-e5-1ba25e03-20261204/README.md)); the throughput entry keeps remainders (3) and (4). New entry `fr-po-031-band-inside-host-noise`. 44 active / 90 archived.
 
