@@ -85,6 +85,7 @@ DIRECTORY_CONTRACTS: dict[str, tuple[str, str]] = {
     "header441-delivery-pilot-20261022": ("manifest", FULL_MANIFEST),
     "header441-current-main-20261120": ("manifest", FULL_MANIFEST),
     "header441-err010005-20261120": ("manifest", FULL_MANIFEST),
+    "header441-err010007-20261207": ("manifest", FULL_MANIFEST),
     "host-err010005-199e5399-20261120": ("manifest", FULL_MANIFEST),
     "host-err010005-9646b597-20261121": ("manifest", FULL_MANIFEST),
     "host-w13fu-e6fe2224-20261124": ("manifest", FULL_MANIFEST),

@@ -971,11 +971,13 @@ selection from that run had 4,886 passes and 206 skips. That selection excludes 
 
 The Linux PR gate passed on `b6ed3757` against main `79d439a6` on December 7, 2026.
 `TD_APPROVAL_BASE_REF=79d439a6c016c05834d4020b19b55e4aed403928 bash tools/run-tests-local.sh --pr`
-ran on .NET SDK 8.0.428 and reported **4,945 passed, 229 skipped and zero failures**
-across 37 assemblies. The MatchEngine suite reported 1,123 passes, including the
-90-minute smoke test and both mirrored selection-and-restore cases. The owner-held RED
-ledger and quarantine were empty. The configured coverage fallback disabled
-instrumentation because the change scope covered 21 assemblies against a ceiling of 8.
+ran on .NET SDK 8.0.428. The console reported **4,945 passed, 229 skipped and zero failures**
+across 37 assemblies. The TRX contains 4,945 Passed and 250 NotExecuted rows. The MatchEngine suite reported 1,123 passes, including the
+90-minute smoke test and both mirrored selection-and-restore cases. The smoke test
+took **2 min 50.386 s** of wall time in the PR gate with a 20-minute timeout. The
+owner-held RED ledger and quarantine were empty. Coverage was unmeasured because the
+configured resolver included 21 assemblies through the changed test projects' production
+references and exceeded the cap of eight. [Local gate and TRX receipts](evidence/header441-err010007-20261207/README.md)
 
 A fresh run of all six frozen matches at `b6ed3757` reproduced every row in the table above.
 It recorded 190 commits, zero live-attempt overwrites, three prepared and executed headers,
@@ -1032,3 +1034,4 @@ are Linux-only. The certified FR-PO-052 run remains a pinned Unity check.
 | v0.21 | December 7, 2026 | Adds §6.11 with the forecast takeoff, full-match regression and six-seed rerun. |
 | v0.22 | December 7, 2026 | Adds the ERR-010-007 review regressions, episode guard and paired Linux performance results. |
 | v0.23 | December 7, 2026 | Records the completed Linux PR gate and the six-seed rerun on the review commit. |
+| v0.24 | December 7, 2026 | Preserves the Linux gate output and TRX reports, records the full-match regression duration, and states the coverage outcome. |
