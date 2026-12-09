@@ -2,6 +2,7 @@
 // Created:  2026-12-09
 // Author:   —
 // Spec:     Shot Mechanics #6, Goalkeeper Mechanics #11 (review pilot instrument)
+// Modified: 2026-12-09 (v1.2: goals/restarts resolved before sampling; only a free kick precedes a same-tick strike)
 // Modified: 2026-12-09 (v1.1: restart boundary; keeper state captured before each strike)
 // Purpose:  PILOT REVIEW INSTRUMENT — env-gated (TD_PILOT_TRACE=1). Report test is assertion-free;
 //           the P-1 reproduction asserts the expected-correct behaviour and FAILS on the current
@@ -109,6 +110,41 @@ namespace TacticalDirector.MatchEngine
                     epTrace.Clear();
                 }
 
+                int scorer = -1;
+                if (engine.HomeScore != prevHome) { scorer = 0; prevHome = engine.HomeScore; }
+                if (engine.AwayScore != prevAway) { scorer = 1; prevAway = engine.AwayScore; }
+                if (scorer >= 0)
+                {
+                    goalsBy[scorer]++;
+                    var bp = engine.BallView.Position;
+                    if (epOpen && tick - epTick <= EpisodeTicks && epDef == 1 - scorer)
+                    {
+                        lines.AppendLine(Inv($"    GOAL t={tick / 3600f:F1}' by={(scorer == 0 ? "H" : "A")} shotDist={epDist:F1} speed={epSpeed:F1} flight={(tick - epTick) / 60f:F2}s armed={B(epArmed)} armDelay={(epFirstArmTick >= 0 ? (epFirstArmTick - epTick) / 60f : -1f):F2}s committed={B(epCommitted)} anticipate={B(epAnt)} dive={B(epDive || epAir)} contact={B(epContact)} ballY={bp.y - 34f:F2} ballZ={bp.z:F2}"));
+                        if (dumped < 3 && Environment.GetEnvironmentVariable("TD_PILOT_VERBOSE") == "1") { lines.Append(epTrace.ToString()); dumped++; }
+                        CloseEpisode(true);
+                    }
+                    else
+                    {
+                        goalsNoShot++;
+                        lines.AppendLine(Inv($"    GOAL t={tick / 3600f:F1}' by={(scorer == 0 ? "H" : "A")} NO-SHOT-IN-3s ballY={bp.y - 34f:F2} ballZ={bp.z:F2}"));
+                    }
+                }
+
+                // Restart boundary (v1.1, ordered in v1.2): the first restart ends the episode, so
+                // later keeper activity or goals are not credited to this shot; this includes the
+                // kickoff after a goal by the OTHER team. A FOUL free kick on the tick of a new strike
+                // was applied before the shot executors and belongs to the previous episode, which the
+                // strike already closed; boundary restarts (throw-in, goal kick, corner, kickoff) are
+                // adjudicated after the executors and so end the new shot.
+                RestartCue cue = engine.RestartAppliedThisTick;
+                if (epOpen && cue != RestartCue.None && !(strikeThisTick && cue == RestartCue.FreeKick))
+                {
+                    nRestartClosed++;
+                    CloseEpisode(false);
+                }
+
+                // v1.2: sample only after goals and restarts are resolved, so a ball already placed
+                // for a restart (or reset for kickoff) is never sampled as part of the shot.
                 if (epOpen)
                 {
                     bool loose = engine.PossessingAgentId == MatchEngineConstants.NO_POSSESSION;
@@ -150,37 +186,6 @@ namespace TacticalDirector.MatchEngine
                     }
                 }
 
-                int scorer = -1;
-                if (engine.HomeScore != prevHome) { scorer = 0; prevHome = engine.HomeScore; }
-                if (engine.AwayScore != prevAway) { scorer = 1; prevAway = engine.AwayScore; }
-                if (scorer >= 0)
-                {
-                    goalsBy[scorer]++;
-                    var bp = engine.BallView.Position;
-                    if (epOpen && tick - epTick <= EpisodeTicks && epDef == 1 - scorer)
-                    {
-                        lines.AppendLine(Inv($"    GOAL t={tick / 3600f:F1}' by={(scorer == 0 ? "H" : "A")} shotDist={epDist:F1} speed={epSpeed:F1} flight={(tick - epTick) / 60f:F2}s armed={B(epArmed)} armDelay={(epFirstArmTick >= 0 ? (epFirstArmTick - epTick) / 60f : -1f):F2}s committed={B(epCommitted)} anticipate={B(epAnt)} dive={B(epDive || epAir)} contact={B(epContact)} ballY={bp.y - 34f:F2} ballZ={bp.z:F2}"));
-                        if (dumped < 3 && Environment.GetEnvironmentVariable("TD_PILOT_VERBOSE") == "1") { lines.Append(epTrace.ToString()); dumped++; }
-                        CloseEpisode(true);
-                    }
-                    else
-                    {
-                        goalsNoShot++;
-                        lines.AppendLine(Inv($"    GOAL t={tick / 3600f:F1}' by={(scorer == 0 ? "H" : "A")} NO-SHOT-IN-3s ballY={bp.y - 34f:F2} ballZ={bp.z:F2}"));
-                    }
-                }
-
-                // v1.1 restart boundary (Codex review of 31c58b2): the first restart ends the episode,
-                // so later keeper activity or goals are not credited to this shot. A restart on the
-                // tick of a new strike with no goal was whistled before the strike (Resolve applies a
-                // captured foul before the shot executors) and so belongs to the previous episode,
-                // which the strike has already closed.
-                if (epOpen && scorer < 0 && engine.RestartAppliedThisTick != RestartCue.None && !strikeThisTick)
-                {
-                    nRestartClosed++;
-                    CloseEpisode(false);
-                }
-
                 if (epOpen && tick - epTick > EpisodeTicks) CloseEpisode(false);
 
                 prevGkState[0] = engine.TestOnly_GkState(0);
@@ -191,7 +196,7 @@ namespace TacticalDirector.MatchEngine
             r.AppendLine(Inv($"  shotEpisodes={nEp} armed={nArmed} committed={nCommitted} anticipate={nAnt} diving={nDive} airborne={nAir} keeperContact={nContactEp} goalWithin3s={nGoalEp}"));
             r.AppendLine(Inv($"  goals from shots: armed={nGoalEpArmed} committed={nGoalEpCommitted} dived={nGoalEpDive}  goalsWithoutShot={goalsNoShot}  meanArmDelay={(armDelayN > 0 ? armDelaySum / armDelayN : -1f):F2}s"));
             r.AppendLine(Inv($"  rushWithin0.2s: shots={nRushEp} goals={nRushGoal} | ballWithin1mOfKeeper: shots={nNearEp} goals={nNearGoal} | goalsWithRushOrNear={nGoalRushOrNear}/{nGoalEp}"));
-            r.AppendLine(Inv($"  v1.1 rush split: alreadyRushingAtStrike shots={nRushPreEp} goals={nRushPreGoal} | rushStartedWithin0.2s shots={nRushNewEp} goals={nRushNewGoal} | neither shots={nNoRushEp} goals={nNoRushGoal} | episodesClosedByRestart={nRestartClosed}"));
+            r.AppendLine(Inv($"  v1.1 rush split: rushingAtPrevTickEnd shots={nRushPreEp} goals={nRushPreGoal} | rushObservedFromStrikeTickTo0.2s shots={nRushNewEp} goals={nRushNewGoal} | neither shots={nNoRushEp} goals={nNoRushGoal} | episodesClosedByRestart={nRestartClosed}"));
             r.AppendLine(Inv($"  SUMMARY seed={seed:X16} swap={(swap ? 1 : 0)} home={engine.HomeScore} away={engine.AwayScore} shotsH={shotsBy[0]} shotsA={shotsBy[1]}"));
             if (Environment.GetEnvironmentVariable("TD_PILOT_VERBOSE") == "1") r.Append(lines.ToString());
             r.AppendLine();
@@ -279,4 +284,10 @@ namespace TacticalDirector.MatchEngine
 // |         |            |        | (a same-tick restart before a strike belongs to the previous one);   |
 // |         |            |        | the keeper's state before each strike is captured, and rushes are    |
 // |         |            |        | split into already-rushing / started within 0.2 s / neither.          |
+// | 1.2     | 2026-12-09 | —      | Codex review of e4d369e: goals and restarts are resolved BEFORE the  |
+// |         |            |        | tick is sampled (no restart-placed ball counted as shot contact);    |
+// |         |            |        | the kickoff after a goal by the other team closes the episode; only  |
+// |         |            |        | a free kick precedes a same-tick strike. "alreadyRushingAtStrike" is |
+// |         |            |        | the state at the end of the previous tick; a rush entered in the     |
+// |         |            |        | strike tick's tactical phase cannot be ordered against contact here. |
 #endregion

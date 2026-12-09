@@ -3,6 +3,7 @@
 // Modified: 2026-07-28 (shot-speed pass: + woodworkStrikes report line)
 // Modified: 2026-07-28 (shot-volume pass: + shot-distance distribution + possession-churn lines)
 // Modified: 2026-07-28 (keeper-contact pass: strike-time sampling via TestOnly_LastShotStrike*)
+// Modified: 2026-12-09 (v1.8: only a foul free kick precedes a same-tick strike; boundary restarts resolve the new shot)
 // Modified: 2026-12-09 (v1.7: a restart on a new-strike tick resolves the previous episode, not the new shot)
 // Modified: 2026-12-09 (v1.6: first restart closes the episode; fast contacts counted as events, credited before same-tick strikes)
 // Modified: 2026-12-09 (v1.5 attribution repair: explicit shot episode replaces the overflowing int.MinValue sentinel; goals read from the engine's pre-reset score instead of the post-reset ball; + non-gated attribution locks)
@@ -296,12 +297,14 @@ namespace TacticalDirector.MatchEngine
 
                 int goalsThisTick = o.HomeGoals + o.AwayGoals;
 
-                // A restart on the same tick as a new strike, with no goal, was whistled BEFORE the
-                // strike: Resolve applies a captured foul (free kick) before the shot executors run,
-                // and the fouled player can complete a pending strike on that tick. It therefore
-                // resolves the PREVIOUS episode, never the new one. (A strike from the goal line that
-                // leaves play on its own first tick would be misattributed here; it is not expected.)
-                bool restartPrecedesStrike = o.NewStrikes > 0 && o.Restart != RestartCue.None && goalsThisTick == 0;
+                // Restart order relative to a strike on the same tick (MatchEngine.RunResolvePhase):
+                // a FOUL free kick is applied before the shot executors run, so the fouled player can
+                // complete a pending strike on that tick and the free kick resolves the PREVIOUS
+                // episode. Boundary restarts (throw-in, goal kick, corner, kickoff) are adjudicated
+                // after the executors, so they resolve the NEW shot. (An offside free kick is also
+                // awarded after the executors, in first touch; it would need the ball received
+                // offside on the very tick it is struck, and is read here as preceding.)
+                bool restartPrecedesStrike = o.NewStrikes > 0 && o.Restart == RestartCue.FreeKick && goalsThisTick == 0;
                 if (restartPrecedesStrike && _active)
                 {
                     ResolveByRestart(o.Restart);
@@ -392,6 +395,22 @@ namespace TacticalDirector.MatchEngine
             t.Observe(200, new TickObservation { BallPosition = new UnityEngine.Vector3(99.5f, 30f, 0.11f), Restart = RestartCue.GoalKick, FastContactEvents = 1 });
             Assert.AreEqual(1, t.GoalKickShots);
             Assert.AreEqual(0, t.EpisodeFastContacts);
+        }
+
+        [Test]
+        public void EpisodeTally_ThrowInOnStrikeTick_ResolvesTheNewShot()
+        {
+            var t = new ShotEpisodeTally(80f);
+            t.Observe(10, new TickObservation { NewStrikes = 1, StrikeVelocity = new UnityEngine.Vector3(20f, 0f, 2f), BallPosition = new UnityEngine.Vector3(81f, 34f, 0.3f) });
+            // A new strike from near the touchline leaves play on its own first tick: the throw-in
+            // is adjudicated AFTER the shot executors, so it resolves the new shot.
+            t.Observe(40, new TickObservation { NewStrikes = 1, StrikeVelocity = new UnityEngine.Vector3(10f, -20f, 1f), BallPosition = new UnityEngine.Vector3(88f, 0f, 0.11f), Restart = RestartCue.ThrowIn });
+            Assert.AreEqual(1, t.UnresolvedShots, "the first episode was superseded by the new strike");
+            Assert.AreEqual(1, t.StoppageShots, "the throw-in resolves the new shot");
+            t.Observe(100, new TickObservation { BallPosition = new UnityEngine.Vector3(105f, 0f, 0.11f), Restart = RestartCue.Corner });
+            t.Finish();
+            Assert.AreEqual(0, t.CornerShots, "no episode is left live for a later corner");
+            Assert.AreEqual(2, t.Episodes);
         }
 
         [Test]
@@ -587,4 +606,8 @@ namespace TacticalDirector.MatchEngine
 // |         |            |        | shot executors could close the NEW shot struck on the same tick and  |
 // |         |            |        | mark the previous one unresolved. A restart on a strike tick with no |
 // |         |            |        | goal now resolves the previous episode first. + 1 lock.              |
+// | 1.8     | 2026-12-09 | —      | Codex review of e4d369e: v1.7 treated every same-tick restart as     |
+// |         |            |        | preceding the strike, so a throw-in after a new strike left it live. |
+// |         |            |        | Only a free kick precedes (fouls apply before the shot executors);   |
+// |         |            |        | boundary restarts resolve the new shot. + 1 lock.                    |
 #endregion

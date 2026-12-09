@@ -10,7 +10,7 @@ Sections 1–8 and Section 9 (Approval Checklist), these appendices satisfy all 
 requirements for formal approval of Specification #6 of 20.
 
 **Created:** February 23, 2026, 11:59 PM PST
-**Version:** 1.3 (December 9, 2026 — ERR-006-006: A.1.4's worked stack includes the contact-zone and spin terms and minimum attributes; the full stack reaches `V_ABSOLUTE_MIN`, and the shipped clamp order releases it at 6.40 m/s.) Prior: 1.2 (December 9, 2026 — ERR-006-005: A.1's V_BASE formula gains the KickPower ceiling term the implementation applies; figures unchanged at KickPower 20.) Prior: 1.1 (July 28, 2026 — ERR-006-004: `V_FLOOR` 10 → 24 by measurement; A.1 value rows, the V_CEILING check arithmetic, and A.1.4's worked stacked-penalty figures updated. Formula and sensitivity derivations unchanged.)
+**Version:** 1.4 (December 9, 2026 — ERR-006-006 amendment: A.1.4 no longer implies only the worst stack reaches the clamp; a half-spin, half-fatigue stack also does.) Prior: 1.3 (December 9, 2026 — ERR-006-006: A.1.4's worked stack includes the contact-zone and spin terms and minimum attributes; the full stack reaches `V_ABSOLUTE_MIN`, and the shipped clamp order releases it at 6.40 m/s.) Prior: 1.2 (December 9, 2026 — ERR-006-005: A.1's V_BASE formula gains the KickPower ceiling term the implementation applies; figures unchanged at KickPower 20.) Prior: 1.1 (July 28, 2026 — ERR-006-004: `V_FLOOR` 10 → 24 by measurement; A.1 value rows, the V_CEILING check arithmetic, and A.1.4's worked stacked-penalty figures updated. Formula and sensitivity derivations unchanged.)
 **Status:** DRAFT — Awaiting Lead Developer Review
 **Author:** Claude (AI) with Anton (Lead Developer)
 **Specification Number:** 6 of 20 (Stage 0 — Physics Foundation)
@@ -202,7 +202,10 @@ well above the clamp.
 If `V_ABSOLUTE_MIN` were set equal to `V_FLOOR`, a fully-stacked penalty case would clamp
 too aggressively and mask the effect of the modifier chain. Keeping `V_ABSOLUTE_MIN` below
 typical stacks preserves the chain's visibility while still protecting `Ball.ApplyKick()` from
-dangerous near-zero velocities; only the extreme stack above reaches it.
+dangerous near-zero velocities. The clamp is not exclusive to the worst case: any heavily
+penalised minimum-attribute weak-foot stack can reach it — with the inputs above but SpinIntent
+0.5 and Fatigue 0.5, 24.02 × 0.75 × 0.875 × 0.90 × 0.70 × 0.80 ≈ 7.94 m/s, which the §3.2.9 order
+also clamps to 8.00 m/s.
 
 ---
 

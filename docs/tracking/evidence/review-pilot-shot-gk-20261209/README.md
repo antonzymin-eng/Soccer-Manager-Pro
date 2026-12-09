@@ -55,34 +55,36 @@ Findings were checked against owner decisions KD-W1, KD-3 (shot speed), D-03 (Re
 - **The counterfactual.** The patch vetoes the rush for any loose ball moving goalward at ≥ 15 m/s, which includes fast through-balls and passes as well as shots. Its effect (goals 9.33 → 3.92 per match over 12 matched seeds, 11 of 12 lower; shots 407 → 537) is the effect of that intervention, an upper bound for P-1; a targeted rush-on-shot fix has not been measured.
 - **Shot diagnostic.** The pilot quoted on-target crossings and fast-contact counts from `ShotOutcomeDiagnosticTests` v1.4 in conversation only. That instrument's attribution was defective (fixed in v1.5/v1.6); no finding in this report depends on it.
 
-## Re-measurement with tracer v1.1 (December 9, 2026, after Codex's review of `31c58b2`)
+## Re-measurement with tracer v1.2 (December 9, 2026, after Codex's reviews of `31c58b2` and `e4d369e`)
 
-Tracer v1.0 ignored restart cues, so an episode could stay open across a throw-in or free kick, and it did not record the keeper's state before the strike. v1.1 closes an episode at the first restart (a restart on the same tick as a new strike, with no goal, belongs to the previous episode) and captures the keeper's state at the end of the tick before each strike. Same 24 baseline and 12 counterfactual matches:
+Tracer v1.0 ignored restart cues. v1.1 added a restart boundary but resolved restarts after sampling the tick, missed the kickoff after a goal by the other team, and treated every restart on a strike tick as preceding the strike. v1.2 resolves goals and restarts **before** sampling each tick, closes the episode at any restart including that kickoff, and treats only a foul free kick as preceding a same-tick strike (fouls are applied in Resolve before the shot executors; boundary restarts are adjudicated after them). `baseline_24_v12.txt` and `counterfactual_12_v12.txt` are authoritative; the v1.0 and v1.1 files are kept for the record.
 
-| Measure (24 baseline matches) | v1.0 | v1.1 |
+| 24 baseline matches | v1.0 | v1.2 |
 |---|---|---|
-| Shot episodes / goals from shots | 848 / 214 | 848 / 214 |
+| Shot episodes; goals attributed to a shot episode; scoreboard goals | 848; 214; 217 | 848; 214; 217 |
 | Episodes closed by a restart | — | 119 |
-| Keeper already `Rushing` at the strike | not measured | **0** |
-| Rush started within 0.2 s of the strike | 584 observed (69%) | **584 (69%)**, conversion 0.336 |
-| Neither | 264, conversion 0.068 | 264, conversion 0.068 |
+| Keeper in `Rushing` at the end of the tick before the strike | not measured | 0 |
+| Keeper in `Rushing` from the strike tick to 0.2 s after it; goals attributed / those shots | 584 observed; 196 / 584 = 0.336 | 583; 196 / 583 = 0.336 |
+| Neither; goals attributed / those shots | 264; 18 / 264 = 0.068 | 265; 18 / 265 = 0.068 |
 | Goals with the ball within 1 m of the keeper | 151 | 151 |
 | Episodes with the keeper airborne | 142 | 141 |
 
-| Counterfactual (12 matched seeds) | v1.0 | v1.1 |
+| 12 matched seeds, baseline → veto | v1.0 | v1.2 |
 |---|---|---|
-| Goals per match, baseline → veto | 9.33 → 3.92 | 9.33 → 3.92 (11 of 12 lower) |
-| Goals per shot, baseline → veto | 0.270 → 0.084 | 0.270 → 0.082 |
-| Airborne episodes, baseline → veto | 62 → 394 | 61 → 394 |
+| Scoreboard goals per match | 9.33 → 3.92 | 9.33 → 3.92 (11 of 12 seeds lower) |
+| Goals attributed to shot episodes / shots | 110 / 407 = 0.270 → 45 / 537 = 0.084 | 110 / 407 = 0.270 → 44 / 537 = 0.082 |
+| Scoreboard goals / shots | 112 / 407 = 0.275 → 47 / 537 = 0.088 | 112 / 407 = 0.275 → 47 / 537 = 0.088 |
+| Episodes with the keeper airborne | 62 → 394 | 61 → 394 |
 
-So the restart boundary changes none of the reported conclusions, and every rush in the 69% began after the strike: shots are struck from 20–28 m, beyond the ~14 m rush commit distance, so no keeper was rushing the shooter beforehand. The v1.0 files are kept unchanged for the record.
+**What this does and does not show.** The restart handling changes none of the conclusions. No keeper was in `Rushing` at the end of the tick before a strike. The tracer cannot establish that every observed rush began after contact: the keeper's 10 Hz tactical tick, which commits rushes, runs in the AI phase of the same 60 Hz tick before the shot executors, so a rush entered on the strike tick may precede contact. The earlier claim that all 584 rushes began after the strike, and its explanation that shots are struck from 20–28 m, are withdrawn; goals were logged from shots as close as 11.5 m.
 
 ## Files
 
 - `baseline_24.txt` — 12 seeds × {normal, squad-swapped}, current tree.
 - `counterfactual_12.txt` — 12 seeds with the experimental rush veto applied (tracer v1.0).
-- `baseline_24_v11.txt`, `counterfactual_12_v11.txt` — the same runs with tracer v1.1.
-- `counterfactual-rush-veto.patch` — that veto, exactly as run (env-gated `TD_PILOT_CF=1`). Not for merge. `7844594` lacks the tracer, so check out the commit that last changed this README (`git log -1 --format=%H -- docs/tracking/evidence/review-pilot-shot-gk-20261209/README.md`), which has the same `MatchEngine.cs` and tracer v1.1, then `git apply --check` and `git apply` the patch and rebuild.
+- `baseline_24_v11.txt`, `counterfactual_12_v11.txt` — the same runs with tracer v1.1 (superseded).
+- `baseline_24_v12.txt`, `counterfactual_12_v12.txt` — the same runs with tracer v1.2 (authoritative).
+- `counterfactual-rush-veto.patch` — that veto, exactly as run (env-gated `TD_PILOT_CF=1`). Not for merge. `7844594` lacks the tracer, so check out the commit that last changed this README (`git log -1 --format=%H -- docs/tracking/evidence/review-pilot-shot-gk-20261209/README.md`), which has the same `MatchEngine.cs` and tracer v1.2, then `git apply --check` and `git apply` the patch and rebuild.
 - `check_examples.py` — §3.2.11 / §3.6.8 worked-example recomputation.
 
 Reproduce (from that commit): `python3 tools/dotnet-ci/generate_projects.py`, then `TD_PILOT_TRACE=1 TD_PILOT_SEEDS=<hex,...> [TD_PILOT_SWAP=1] [TD_PILOT_CF=1 after applying the patch] dotnet test src/match-engine/tests/match-engine-tests.gen.csproj -c Release --filter "FullyQualifiedName~PilotShotGkTrace_Report"`. The narrower filter matters: a broad `PilotShotGkTrace` filter also selects the two `Pilot_GoalBoundLongShot_DoesNotArmRush` cases, which fail by design on the current tree.
