@@ -14,7 +14,9 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 8, 2026 (later) — **v2.258 — #441 forecast contact gate and census.** `MatchEngineGkHeadingTests.cs` v1.17 uses the staged home and away forecast gate. `HeaderReachabilityDiagnosticTests.cs` v1.9 reports outside-proximity commits, prepared contacts and executed headers in the opt-in census.
+> **Last Updated:** December 9, 2026 — **v2.259 — Shot diagnostic attribution repair; review-pilot instrument.** `src/match-engine/tests/ShotOutcomeDiagnosticTests.cs` v1.5: new nested `TickObservation` / `ShotEpisodeTally` replace the `int.MinValue` "no shot" sentinel (its `tick - lastShotTick` window test overflowed and passed) and the ball-centre goal-line test; each genuine strike opens one episode resolved to goal (attacking team's score delta), goal kick, corner or unresolved; the report prints the engine's score and `TestOnly_ShotContacts` beside the tally and the `unscoredWholeBallCrossings` invariant; five non-gated locks (`EpisodeTally_*`, home/away mirrored, one real-engine goal). `MatchEngineShotOutcomeScenarios.cs` v1.3: `shots-are-taken` counts genuine strikes, not keeper `ShotDetectedTickMs` edges. Also recorded here: `src/match-engine/tests/PilotShotGkTraceTests.cs` v1.0 (committed December 9 at `412f877`, env-gated `TD_PILOT_TRACE=1`), the review-pilot shot → save-chain trace and the env-gated P-1 rush-on-shot reproduction, which fails on the current tree. No production code changed.
+
+> **Last Updated (prior):** December 8, 2026 (later) — **v2.258 — #441 forecast contact gate and census.** `MatchEngineGkHeadingTests.cs` v1.17 uses the staged home and away forecast gate. `HeaderReachabilityDiagnosticTests.cs` v1.9 reports outside-proximity commits, prepared contacts and executed headers in the opt-in census.
 
 > **Last Updated (prior):** December 8, 2026 — **v2.257 — #441 full-match regression across the six frozen seeds.** `src/match-engine/tests/MatchEngineGkHeadingTests.cs` v1.16: `sim_match_engine_header_trigger_reaches_contact_in_full_match` plays the frozen seeds in order until a full match prepares and executes a header committed outside `HeaderTriggerRangeM`, and asserts on the totals. The single-seed version failed under Unity Mono at `35f4cc93`. Test-only; no production change. Unity 6000.4.9f1 and the Linux shim pass the fixture 45/45.
 
@@ -3009,6 +3011,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.259 | 2026-12-09 | — | Shot diagnostic attribution repair (`ShotOutcomeDiagnosticTests` v1.5, `MatchEngineShotOutcomeScenarios` v1.3) and the review-pilot instrument `PilotShotGkTraceTests` v1.0. Tests only. |
 | 2.258 | 2026-12-08 | — | #441: gate on the staged home and away forecast cases and report outside-proximity contact counts in the opt-in six-match census. |
 | 2.257 | 2026-12-08 | — | #441: the full-match regression plays the six frozen seeds until one prepares and executes an outside-range header; the single seed failed under Unity Mono. |
 | 2.256 | 2026-12-07 | — | ERR-010-007: forecast and schedule a Stage 0 header, keep live attempts, and verify the mirrored contact and restore paths. |

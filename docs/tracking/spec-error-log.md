@@ -6,8 +6,10 @@ approach, and every file requiring revision. Fixes are deferred — this log is 
 authoritative remediation backlog.
 
 **Created:** February 19, 2026, 5:00 PM PST
-**Version:** 3.19
-**Updated:** December 7, 2026 (v3.19 — ERR-010-007 records the Stage 0 forecast takeoff contract.)
+**Version:** 3.20
+**Updated:** December 9, 2026 (v3.20 — Annotation only, no new ERR: the ERR-006-004 batch's "off-target exits roughly doubled" is withdrawn as a `ShotOutcomeDiagnosticTests` attribution artefact, fixed in v1.5.)
+
+**Updated (prior):** December 7, 2026 (v3.19 — ERR-010-007 records the Stage 0 forecast takeoff contract.)
 
 **Updated (prior):** December 4, 2026 (v3.18 — ERR-010-006 records the #441 Heading attempt-window repair.)
 
@@ -4915,7 +4917,7 @@ containing a shot — a behaviour change, as intended.
 
 **Measured effect** (3 full matches, same seeds pre/post — owner doc §4.1): shot-tick means
 6.9–10.3 → **14.7–16.1 m/s**, maxima 15.3–18.9 → **23.3–27.6**; shots per match 59–70 → **31–45**
-(football ~25); off-target exits roughly doubled; the goal frame is live. Goals per shot ROSE
+(football ~25); off-target exits roughly doubled *(withdrawn December 9, 2026: `ShotOutcomeDiagnosticTests` attribution defect, fixed in v1.5)*; the goal frame is live. Goals per shot ROSE
 (0.14–0.25 → 0.38–0.42): football-pace shots expose the keeper's catch/parry conversion — exactly
 residual lever (c), already recorded by §5.Z.17 §7.5, now measured against real shot speeds for the
 first time. Acceptance: `match-engine-shot-speed` (#19 ScenarioRunner, Tier B) — **5 of 7

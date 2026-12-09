@@ -3,6 +3,7 @@
 // Modified: 2026-07-28 (shot-speed pass: + woodworkStrikes report line)
 // Modified: 2026-07-28 (shot-volume pass: + shot-distance distribution + possession-churn lines)
 // Modified: 2026-07-28 (keeper-contact pass: strike-time sampling via TestOnly_LastShotStrike*)
+// Modified: 2026-12-09 (v1.5 attribution repair: explicit shot episode replaces the overflowing int.MinValue sentinel; goals read from the engine's pre-reset score instead of the post-reset ball; + non-gated attribution locks)
 // Author:   —
 // Spec:     Shot-outcome distribution design (docs/tracking/shot-outcome-distribution-design.md) §4;
 //           Match Engine design note §5.Z.17; path-to-playable roadmap A4a; Code Standards #20
@@ -19,11 +20,11 @@
 //             shots            — rising edges of each keeper's ShotDetectedTickMs (#11 is notified
 //                                once per completed shot at the defended end)
 //             goals            — score deltas (and goals per shot)
-//             on-target        — goal-line plane crossings inside the mouth (posts + bar)
-//             off-target exits — goal-kick / corner restarts within a window after a shot
-//             blocked contacts — AGENT_BALL collision events at ball speed >= the KD-6 deflection
-//                                gate within the same window (pre-fix these are pass-throughs;
-//                                post-fix they are deflections)
+//             per-shot episode — v1.5: each genuine strike opens one episode that resolves to
+//                                goal (attacking team's score delta), goal-kick exit, corner
+//                                exit, or unresolved (10 s window expired / next strike)
+//             fast contacts    — AGENT_BALL collision events at ball speed >= the KD-6 deflection
+//                                gate while a shot episode is live (and the match total)
 //             shot-speed range — min/mean/max ball speed measured on the shot tick (sanity: the
 //                                KD-6 gate must sit below it)
 //
@@ -101,9 +102,8 @@ namespace TacticalDirector.MatchEngine
             engine.TestOnly_SetCollisionObserver(observer);
 
             var m = new Tally();
+            var episodes = new ShotEpisodeTally(engine.BallView.Position.x);
             int prevContacts = 0;
-            int lastShotTick = int.MinValue;
-            float prevBallX = engine.BallView.Position.x;
             int prevHome = 0, prevAway = 0;
 
             for (int tick = 0; tick < TicksPerMatch; tick++)
@@ -115,11 +115,12 @@ namespace TacticalDirector.MatchEngine
                 // the gk-catch-parry-conversion pass (ERR-011-006) made the detection stamp also
                 // seed at save-episode onset, so a stamp edge stopped meaning "a shot was struck".
                 int contacts = engine.TestOnly_ShotContacts;
-                if (contacts != prevContacts)
+                int newStrikes = contacts - prevContacts;
+                prevContacts = contacts;
+                UnityEngine.Vector3 strikeVel = engine.TestOnly_LastShotStrikeVelocity;
+                if (newStrikes > 0)
                 {
-                    m.Shots += contacts - prevContacts;
-                    prevContacts = contacts;
-                    lastShotTick = tick;
+                    m.Shots += newStrikes;
 
                     // Strike-TIME ball state via the TestOnly_LastShotStrike* seam, NOT the
                     // end-of-tick BallView: a same-tick Resolve step after the strike (a first
@@ -128,7 +129,6 @@ namespace TacticalDirector.MatchEngine
                     // flips the x-velocity-sign goal attribution (measured under the
                     // keeper-contact pass: a 13 m strike read as 92.3 m). The seam is captured
                     // beside the _shotContacts increment — post-ApplyKick, pre-everything-else.
-                    UnityEngine.Vector3 strikeVel = engine.TestOnly_LastShotStrikeVelocity;
                     float speed = strikeVel.magnitude;
                     m.ShotSpeedSum += speed;
                     if (speed < m.ShotSpeedMin) m.ShotSpeedMin = speed;
@@ -162,41 +162,32 @@ namespace TacticalDirector.MatchEngine
                 if (inThird && !m.WasInFinalThird) m.FinalThirdEntries++;
                 m.WasInFinalThird = inThird;
 
-                // On-target: a goal-line plane CROSSING inside the mouth (counted once per crossing,
-                // not once per tick beyond the plane — pre-fix the ball can fly on past the line).
-                UnityEngine.Vector3 ballPos = engine.BallView.Position;
-                bool crossedHome = prevBallX > 0f && ballPos.x <= 0f;
-                bool crossedAway = prevBallX < MatchEngineConstants.PITCH_LENGTH_M
-                                   && ballPos.x >= MatchEngineConstants.PITCH_LENGTH_M;
-                if ((crossedHome || crossedAway) && InGoalMouth(ballPos))
+                // v1.5 — per-shot attribution through an explicit episode (ShotEpisodeTally).
+                int homeDelta = engine.HomeScore - prevHome;
+                int awayDelta = engine.AwayScore - prevAway;
+                prevHome = engine.HomeScore;
+                prevAway = engine.AwayScore;
+                m.Goals += homeDelta + awayDelta;
+                episodes.Observe(tick, new TickObservation
                 {
-                    m.OnTargetCrossings++;
-                }
-                prevBallX = ballPos.x;
-
-                // Off-target exits attributed to the last shot: goal kick or corner inside the window.
-                if (tick - lastShotTick <= ShotEpisodeTicks
-                    && (engine.RestartAppliedThisTick == RestartCue.GoalKick
-                        || engine.RestartAppliedThisTick == RestartCue.Corner))
-                {
-                    m.OffTargetExits++;
-                    lastShotTick = int.MinValue; // one exit per episode
-                }
-
-                // Blocked contacts attributed to the last shot.
-                if (observer.FastBallContactThisTick && tick - lastShotTick <= ShotEpisodeTicks)
-                {
-                    m.BlockedContacts++;
-                }
+                    NewStrikes = newStrikes,
+                    StrikeVelocity = strikeVel,
+                    BallPosition = engine.BallView.Position,
+                    Restart = engine.RestartAppliedThisTick,
+                    HomeGoals = homeDelta,
+                    AwayGoals = awayDelta,
+                    FastContact = observer.FastBallContactThisTick,
+                });
                 observer.FastBallContactThisTick = false;
-
-                if (engine.HomeScore != prevHome) { m.Goals += engine.HomeScore - prevHome; prevHome = engine.HomeScore; }
-                if (engine.AwayScore != prevAway) { m.Goals += engine.AwayScore - prevAway; prevAway = engine.AwayScore; }
             }
+            episodes.Finish();
 
             report.AppendLine(Inv($"seed 0x{seed:X16}   final {engine.HomeScore}-{engine.AwayScore}"));
             report.AppendLine(Inv($"  shots={m.Shots}  goals={m.Goals}  goals/shot={(m.Shots > 0 ? (float)m.Goals / m.Shots : 0f):F2}"));
-            report.AppendLine(Inv($"  onTargetCrossings={m.OnTargetCrossings}  offTargetExits={m.OffTargetExits}  fastBallContacts={m.BlockedContacts}  (allFastContacts={observer.TotalFastContacts})"));
+            report.AppendLine(Inv($"  engine counters: score={engine.HomeScore}-{engine.AwayScore}  strikes={engine.TestOnly_ShotContacts}"));
+            report.AppendLine(Inv($"  per-shot episodes: goal={episodes.GoalShots}  goalKickExit={episodes.GoalKickShots}  cornerExit={episodes.CornerShots}  unresolved={episodes.UnresolvedShots}  (episodes={episodes.Episodes})"));
+            report.AppendLine(Inv($"  goals outside any shot episode={m.Goals - episodes.GoalShots}  unscoredWholeBallCrossings={episodes.UnscoredWholeBallCrossings} (invariant: 0)"));
+            report.AppendLine(Inv($"  fastContactsInShotEpisode={episodes.EpisodeFastContacts}  (allFastContacts={observer.TotalFastContacts})"));
             report.AppendLine(Inv($"  woodworkStrikes={engine.TestOnly_WoodworkStrikes}"));
             if (m.Shots > 0)
             {
@@ -245,6 +236,186 @@ namespace TacticalDirector.MatchEngine
             }
         }
 
+        /// <summary>One tick's observations, sampled AFTER <c>RunTick</c>. Goal deltas and the
+        /// restart cue are the engine's own pre-reset adjudication; <see cref="BallPosition"/> is the
+        /// end-of-tick ball, which a goal has already reset to the kickoff spot.</summary>
+        internal struct TickObservation
+        {
+            public int NewStrikes;
+            public UnityEngine.Vector3 StrikeVelocity;
+            public UnityEngine.Vector3 BallPosition;
+            public RestartCue Restart;
+            public int HomeGoals;
+            public int AwayGoals;
+            public bool FastContact;
+        }
+
+        /// <summary>
+        /// v1.5 — per-shot outcome attribution through an EXPLICIT episode. Replaces the v1.0–v1.4
+        /// <c>int.MinValue</c> "no shot" sentinel, whose <c>tick - lastShotTick</c> window test
+        /// overflowed to a large negative value and passed whenever no shot was live (before the
+        /// first shot, and after every goal-kick/corner exit), and the end-of-tick goal-line
+        /// crossing test, which read the ball AFTER a goal had reset it to the kickoff spot.
+        /// An episode opens on a genuine #6 strike and resolves to exactly one of goal (the
+        /// attacking team's score delta), goal-kick exit, corner exit, or unresolved (window
+        /// expired or superseded by the next strike).
+        /// </summary>
+        internal sealed class ShotEpisodeTally
+        {
+            private bool _active;
+            private int _startTick;
+            private int _attackingTeam;
+            private float _prevBallX;
+
+            public int Episodes;
+            public int GoalShots;
+            public int GoalKickShots;
+            public int CornerShots;
+            public int UnresolvedShots;
+            public int EpisodeFastContacts;
+            public int UnscoredWholeBallCrossings;
+
+            public ShotEpisodeTally(float initialBallX)
+            {
+                _prevBallX = initialBallX;
+            }
+
+            public void Observe(int tick, in TickObservation o)
+            {
+                if (o.NewStrikes > 0)
+                {
+                    if (_active) UnresolvedShots++;     // superseded before it resolved
+                    Episodes += o.NewStrikes;
+                    UnresolvedShots += o.NewStrikes - 1; // >1 strike in one tick: only the last is traced
+                    _active = true;
+                    _startTick = tick;
+                    _attackingTeam = o.StrikeVelocity.x >= 0f ? 0 : 1; // team 0 attacks x = PITCH_LENGTH
+                }
+
+                if (_active && o.FastContact) EpisodeFastContacts++;
+
+                int goalsThisTick = o.HomeGoals + o.AwayGoals;
+
+
+                // Engine-consistency invariant (expected 0): the whole ball beyond a goal line
+                // inside the mouth at end of tick with no goal and no restart. Law 10 needs the
+                // WHOLE ball over the line, so the centre must clear it by the ball radius; a
+                // centre-only test (v1.0–v1.4) counted goals one to five ticks early and balls
+                // resting on the line. Skipped on restart ticks, where the ball has been placed.
+                if (goalsThisTick == 0 && o.Restart == RestartCue.None)
+                {
+                    float r = TacticalDirector.BallPhysics.BallPhysicsConstants.Ball.RADIUS;
+                    bool overHome = _prevBallX > -r && o.BallPosition.x <= -r;
+                    bool overAway = _prevBallX < MatchEngineConstants.PITCH_LENGTH_M + r
+                                    && o.BallPosition.x >= MatchEngineConstants.PITCH_LENGTH_M + r;
+                    if ((overHome || overAway) && InGoalMouth(o.BallPosition)) UnscoredWholeBallCrossings++;
+                }
+                _prevBallX = o.BallPosition.x;
+
+                if (!_active) return;
+
+                int scoredByAttacker = _attackingTeam == 0 ? o.HomeGoals : o.AwayGoals;
+                if (scoredByAttacker > 0)
+                {
+                    GoalShots++;
+                    _active = false;
+                }
+                else if (o.Restart == RestartCue.GoalKick)
+                {
+                    GoalKickShots++;
+                    _active = false;
+                }
+                else if (o.Restart == RestartCue.Corner)
+                {
+                    CornerShots++;
+                    _active = false;
+                }
+                else if (tick - _startTick >= ShotEpisodeTicks)
+                {
+                    UnresolvedShots++;
+                    _active = false;
+                }
+            }
+
+            public void Finish()
+            {
+                if (_active) UnresolvedShots++;
+                _active = false;
+            }
+        }
+
+        // ── v1.5 attribution locks (NOT env-gated: pure, fast, assertion-bearing) ──────────────
+
+        [Test]
+        public void EpisodeTally_RestartWithNoShotLive_IsNotAttributed()
+        {
+            // The v1.0–v1.4 sentinel: at tick 0/1 with no shot ever struck, tick - int.MinValue
+            // overflowed and a goal kick or fast contact was attributed to a shot.
+            var t = new ShotEpisodeTally(52.5f);
+            t.Observe(1, new TickObservation { BallPosition = new UnityEngine.Vector3(5.5f, 30f, 0.11f), Restart = RestartCue.GoalKick, FastContact = true });
+            Assert.AreEqual(0, t.GoalKickShots);
+            Assert.AreEqual(0, t.EpisodeFastContacts);
+            Assert.AreEqual(0, t.Episodes);
+        }
+
+        [Test]
+        public void EpisodeTally_AfterExitResolves_LaterRestartsAreNotAttributed()
+        {
+            var t = new ShotEpisodeTally(80f);
+            t.Observe(10, new TickObservation { NewStrikes = 1, StrikeVelocity = new UnityEngine.Vector3(20f, 0f, 2f), BallPosition = new UnityEngine.Vector3(81f, 34f, 0.3f) });
+            t.Observe(70, new TickObservation { BallPosition = new UnityEngine.Vector3(99.5f, 30f, 0.11f), Restart = RestartCue.GoalKick });
+            t.Observe(200, new TickObservation { BallPosition = new UnityEngine.Vector3(99.5f, 30f, 0.11f), Restart = RestartCue.GoalKick, FastContact = true });
+            Assert.AreEqual(1, t.GoalKickShots);
+            Assert.AreEqual(0, t.EpisodeFastContacts);
+        }
+
+        [TestCase(0)]
+        [TestCase(1)]
+        public void EpisodeTally_GoalWithKickoffReset_IsAttributedToTheShot(int attackingTeam)
+        {
+            float vx = attackingTeam == 0 ? 20f : -20f;
+            float startX = attackingTeam == 0 ? 90f : 15f;
+            var t = new ShotEpisodeTally(startX);
+            t.Observe(5, new TickObservation { NewStrikes = 1, StrikeVelocity = new UnityEngine.Vector3(vx, 0f, 1f), BallPosition = new UnityEngine.Vector3(startX, 34f, 0.3f) });
+            // The goal tick: the end-of-tick ball is ALREADY on the kickoff spot.
+            t.Observe(50, new TickObservation
+            {
+                BallPosition = new UnityEngine.Vector3(52.5f, 34f, 0.11f),
+                Restart = RestartCue.KickOff,
+                HomeGoals = attackingTeam == 0 ? 1 : 0,
+                AwayGoals = attackingTeam == 1 ? 1 : 0,
+            });
+            t.Finish();
+            Assert.AreEqual(1, t.GoalShots);
+            Assert.AreEqual(0, t.UnresolvedShots);
+            Assert.AreEqual(0, t.UnscoredWholeBallCrossings);
+        }
+
+        [Test]
+        public void EpisodeTally_RealEngineGoal_IsCountedFromPreResetAdjudication()
+        {
+            // The real engine seam the v1.4 crossing test missed: a ball inside the mouth beyond
+            // the line is adjudicated a goal and reset within the same RunTick.
+            var engine = new MatchEngine(0x5EED000000000003UL);
+            float startX = MatchEngineConstants.PITCH_LENGTH_M - 0.05f;
+            var t = new ShotEpisodeTally(startX);
+            t.Observe(0, new TickObservation { NewStrikes = 1, StrikeVelocity = new UnityEngine.Vector3(20f, 0f, 0f), BallPosition = new UnityEngine.Vector3(startX, 34f, 1.0f) });
+            engine.TestOnly_SetBall(TacticalDirector.BallPhysics.BallState.CreateAtPosition(new UnityEngine.Vector3(
+                MatchEngineConstants.PITCH_LENGTH_M + 0.5f, MatchEngineConstants.PITCH_WIDTH_M * 0.5f, 1.0f)));
+            engine.RunTick();
+            Assert.AreEqual(1, engine.HomeScore, "fixture precondition: the engine scores the crossing");
+            Assert.Less(engine.BallView.Position.x, MatchEngineConstants.PITCH_LENGTH_M,
+                "fixture precondition: the end-of-tick ball has been reset off the goal line");
+            t.Observe(1, new TickObservation
+            {
+                BallPosition = engine.BallView.Position,
+                Restart = engine.RestartAppliedThisTick,
+                HomeGoals = engine.HomeScore,
+                AwayGoals = engine.AwayScore,
+            });
+            Assert.AreEqual(1, t.GoalShots);
+        }
+
         private static bool InGoalMouth(UnityEngine.Vector3 p)
         {
             float centreY = MatchEngineConstants.PITCH_WIDTH_M * 0.5f;
@@ -281,9 +452,6 @@ namespace TacticalDirector.MatchEngine
         {
             public int Shots;
             public int Goals;
-            public int OnTargetCrossings;
-            public int OffTargetExits;
-            public int BlockedContacts;
             public float ShotSpeedSum;
             public float ShotSpeedMin = float.MaxValue;
             public float ShotSpeedMax;
@@ -326,4 +494,18 @@ namespace TacticalDirector.MatchEngine
 // |         |            |        | keeper actually contacts) redirected the sampled velocity, diluting the    |
 // |         |            |        | speed distribution and flipping the vx-sign goal attribution (measured: a  |
 // |         |            |        | 13 m strike read as 92.3 m).                                               |
+// | 1.5     | 2026-12-09 | —      | Attribution repair (review pilot, Codex finding 2). The int.MinValue |
+// |         |            |        | "no shot" sentinel made `tick - lastShotTick` overflow and pass, so  |
+// |         |            |        | off-target exits and fast contacts were attributed to shots before  |
+// |         |            |        | the first strike and after every exit; the on-target crossing read  |
+// |         |            |        | the ball after a goal had reset it to the kickoff spot. Replaced by  |
+// |         |            |        | ShotEpisodeTally: an explicit episode per genuine strike, resolved  |
+// |         |            |        | to goal / goal kick / corner / unresolved, goals from the engine's   |
+// |         |            |        | score delta. Report lines renamed accordingly; v1.0–v1.4 counts of  |
+// |         |            |        | onTargetCrossings/offTargetExits/fastBallContacts are not comparable.|
+// |         |            |        | + 5 non-gated attribution locks (home/away mirrored, real-engine goal).|
+// |         |            |        | The old onTargetCrossings tested the ball CENTRE against the line:   |
+// |         |            |        | measured, it counted goals 1–5 ticks before Law 10 adjudication and  |
+// |         |            |        | balls resting on the line. Replaced by unscoredWholeBallCrossings,  |
+// |         |            |        | an engine-consistency invariant (expected 0).                        |
 #endregion

@@ -228,6 +228,8 @@ easy contacts they still rarely hold; (c) the keeper's catch/parry conversion (�
 Each is recorded as the follow-up lever set, deliberately not folded into this pass so its own
 effect stays attributable.
 
+> **Erratum (December 9, 2026, v1.2).** `ShotOutcomeDiagnosticTests` v1.0–v1.4 had two attribution defects (review pilot, December 9, 2026; fixed in v1.5, evidence `evidence/review-pilot-shot-gk-20261209/`). (1) Its `int.MinValue` "no shot" sentinel made `tick - lastShotTick` overflow and pass, so goal-kick/corner exits and fast contacts were attributed to shots before the first strike and after every exit. (2) Its on-target test compared the ball **centre** with the goal line after `RunTick`: it counted most goals one to five ticks before Law 10's whole-ball adjudication, plus balls resting on the line, and saw nothing on ticks where a goal had already reset the ball. In the §4.1 table, the **"77–196 inside the 10 s post-shot window"** figure and the **on-target goal-mouth crossings** row (and its comparison with football's ~12 shots on target) are therefore **not valid and are withdrawn**; they cannot be re-measured at the July commits from a shallow clone. Goals, goals per shot, shot speeds and the match total of fast-ball contacts (0 → 560–612) came from independent counters and **stand**. No conclusion of this pass depended on the withdrawn figures. Re-measured on the same three seeds at `7844594` with v1.5: fast contacts inside a live shot episode 98 / 58 / 93 against the old instrument's 629 / 418 / 353.
+
 ## 5. Acceptance
 
 New #19 ScenarioRunner scenario `match-engine-shot-outcomes` (Tier B, cross-spec, owning specs
@@ -290,3 +292,4 @@ that predicate as the pass's proof — the three zero-based reachability predica
 |---|---|---|---|
 | 1.0 | 2026-07-27 | — | Initial converged design: KD-1..KD-8 for the §7.1–§7.4 shot-outcome defects, measurement + acceptance plan, four ERR back-props. |
 | 1.1 | 2026-07-27 | — | Implementation + measurement folded in: §4.1 measured table (goals 15.3 → 12.3, conversion 0.24–0.29 → 0.14–0.25, deflections 0 → 560–612/match), AR-3 (deflection gate 18 → 10 off measurement; scenario determinism run sequentially), §5 pre-fix execution evidence (3 of 8 predicates fail, two at `cue=None`/0-0 and one at exactly zero). Residual levers recorded: shot volume, shot speed, keeper conversion. |
+| 1.2 | 2026-12-09 | — | Erratum: the §4.1 in-window fast-contact figure and on-target crossing row came from two `ShotOutcomeDiagnosticTests` attribution defects (overflowing `int.MinValue` sentinel; ball-centre line test) and are withdrawn. Goals, goals/shot, speeds and total fast contacts stand. Instrument fixed in v1.5. |
