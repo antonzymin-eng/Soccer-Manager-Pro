@@ -1,6 +1,6 @@
 ## 3.6 Error Model
 
-> **Modified:** December 9, 2026 (ERR-006-005 — §3.6.8 worked examples, §3.6.9 hash and Stage 0 seed, §3.6.12 weak-foot row). Version history at the end of this file.
+> **Modified:** December 9, 2026 (ERR-006-005, ERR-006-006 — §3.6.8 worked examples, §3.6.9 hash and Stage 0 seed, §3.6.12 weak-foot row). Version history at the end of this file.
 
 ### 3.6.1 Responsibilities and Scope
 
@@ -262,7 +262,13 @@ slot shooting on the same frame number in two different matches gets the same di
 earlier pseudocode in this section (shifts 15/13, a 24-bit mask, the multiplier labelled
 "Knuth") never matched the implementation; the text above replaces it.
 
-This guarantees two agents shooting on the same frame produce distinct error directions.
+This makes two agents shooting on the same frame **usually**, but not always, get distinct error
+directions. The angle is computed in `float`, whose 24-bit significand cannot separate hash values
+closer than its spacing at that magnitude (256 near 2^31), so nearby hashes collapse to the same
+direction. Example, measured on the shipped calculator: seed 0, frame 110638, agent slots 2 and 7
+hash to `0xD2117C1E` and `0xD2117B8B` (147 apart) and return identical direction vectors. The
+model needs only a deterministic, well-spread direction, so this is accepted at Stage 0 and
+documented rather than guaranteed (ERR-006-006).
 
 ---
 
@@ -896,3 +902,4 @@ dominant foot, while weak-foot passes are mainly an accuracy problem.
 | — | February 2026 | Claude (AI) / Anton | Initial §3.6–§3.8 (no row was written). |
 | — | July 27, 2026 | — | ERR-006-003: §3.6.10 tangent-plane error offset (recorded inline as a historical note). |
 | 1.1 | December 9, 2026 | — | **ERR-006-005.** §3.6.8: worked-example arithmetic corrected (base 3.825° at Finishing 1; pressure 1.54 with Composure 5; body shape 1.053 / 1.49; totals ~0.724° and ~45.6° pre-clamp). §3.6.9: the shipped SplitMix32-finalizer hash replaces pseudocode that never matched it, and the fixed Stage 0 seed (0) and its consequence are stated. §3.6.12: the weak-foot row uses the reachable multiplier 1.6 (~1.10°), not 2.0. No code or constant change. |
+| 1.2 | December 9, 2026 (later) | — | **ERR-006-006.** §3.6.9 no longer claims that two agents striking on the same frame always get distinct directions: the float angle can collapse nearby hashes (measured: slots 2 and 7 at frame 110638, seed 0). No code change. |

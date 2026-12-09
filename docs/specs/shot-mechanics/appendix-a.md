@@ -10,7 +10,7 @@ Sections 1–8 and Section 9 (Approval Checklist), these appendices satisfy all 
 requirements for formal approval of Specification #6 of 20.
 
 **Created:** February 23, 2026, 11:59 PM PST
-**Version:** 1.2 (December 9, 2026 — ERR-006-005: A.1's V_BASE formula gains the KickPower ceiling term the implementation applies; figures unchanged at KickPower 20.) Prior: 1.1 (July 28, 2026 — ERR-006-004: `V_FLOOR` 10 → 24 by measurement; A.1 value rows, the V_CEILING check arithmetic, and A.1.4's worked stacked-penalty figures updated. Formula and sensitivity derivations unchanged.)
+**Version:** 1.3 (December 9, 2026 — ERR-006-006: A.1.4's worked stack includes the contact-zone and spin terms and minimum attributes; the full stack reaches `V_ABSOLUTE_MIN`, and the shipped clamp order releases it at 6.40 m/s.) Prior: 1.2 (December 9, 2026 — ERR-006-005: A.1's V_BASE formula gains the KickPower ceiling term the implementation applies; figures unchanged at KickPower 20.) Prior: 1.1 (July 28, 2026 — ERR-006-004: `V_FLOOR` 10 → 24 by measurement; A.1 value rows, the V_CEILING check arithmetic, and A.1.4's worked stacked-penalty figures updated. Formula and sensitivity derivations unchanged.)
 **Status:** DRAFT — Awaiting Lead Developer Review
 **Author:** Claude (AI) with Anton (Lead Developer)
 **Specification Number:** 6 of 20 (Stage 0 — Physics Foundation)
@@ -173,24 +173,36 @@ not by the same absolute amount. This is consistent with physical force-output d
 modifiers. It is where V_BASE starts when PowerIntent > 0. `V_ABSOLUTE_MIN` (8.0) is the
 post-modifier safety clamp.
 
-Rationale for the two-tier design: consider a weak-foot shot at the §3.5.3 PowerIntent
-floor with full fatigue and poor body mechanics. Each modifier degrades from V_FLOOR
-(worked at the retuned values; ERR-008-016 raised the PowerIntent floor to 0.65, so 0.1
-is no longer reachable — the stacked case below uses the floor):
+Rationale for the two-tier design: consider the worst permitted stack — a weak-foot (rating 1),
+fully fatigued, minimum-attribute shot at the §3.5.3 PowerIntent floor (ERR-008-016 raised it to
+0.65), struck BelowCentre at maximum SpinIntent with the minimum contact quality. Each modifier
+degrades from V_FLOOR (corrected December 9, 2026, ERR-006-006: the earlier worked stack omitted
+the contact-zone and spin terms and used attribute 10, and so concluded the retuned formula never
+reaches the clamp):
 
 ```
-V_BASE = 24.0 + (10/20) × 11 × 0.65 = 24.0 + 3.58 = 27.58 m/s
-After WeakFoot (×0.80):        22.06 m/s
-After Fatigue  (×0.80):        17.65 m/s
-After ContactQuality (×0.70):  12.35 m/s → well above V_ABSOLUTE_MIN
-Final (unclamped):             12.35 m/s
+EffectiveCeiling = 24.0 + (1/20) × 11 = 24.55 m/s           (KickPower 1)
+V_BASE = 24.0 + (1/20) × (24.55 − 24.0) × 0.65 = 24.02 m/s  (EffectiveAttribute 1)
+After ContactZone BelowCentre (×0.75):   18.01 m/s
+After SpinIntent 1.0 (×0.75):            13.51 m/s
+After Fatigue 1.0 (×0.80):               10.81 m/s
+After ContactQuality min (×0.70):         7.57 m/s
+After WeakFoot rating 1 (×0.80):          6.05 m/s
+Final, §3.2.9 order (clamp last):         8.00 m/s  ← V_ABSOLUTE_MIN reached
 ```
+
+So the full stack DOES reach the clamp after the retune. The shipped `ShotExecutor` clamps inside
+`ShotVelocityCalculator.Calculate` (7.57 → 8.00) and applies the weak-foot factor afterwards, so
+it releases this shot at 8.00 × 0.80 = **6.40 m/s**, below `V_ABSOLUTE_MIN` — the clamp-order
+deviation recorded in ERR-006-005. Without the weak foot the same stack stops at 7.57 → 8.00 in
+both orders. A more typical poor shot (EffectiveAttribute 10, Centre, no spin, PowerIntent 0.65,
+full fatigue, minimum contact quality, weak foot) gives 27.58 × 0.80 × 0.80 × 0.70 = 12.35 m/s,
+well above the clamp.
 
 If `V_ABSOLUTE_MIN` were set equal to `V_FLOOR`, a fully-stacked penalty case would clamp
-too aggressively and mask the effect of the modifier chain. Keeping `V_ABSOLUTE_MIN` well
-below the worst realistic stack preserves the chain's visibility (the retune WIDENS that
-margin: pre-retune the stacked case actually reached the clamp; post-retune it never
-does) while still protecting `Ball.ApplyKick()` from dangerous near-zero velocities.
+too aggressively and mask the effect of the modifier chain. Keeping `V_ABSOLUTE_MIN` below
+typical stacks preserves the chain's visibility while still protecting `Ball.ApplyKick()` from
+dangerous near-zero velocities; only the extreme stack above reaches it.
 
 ---
 

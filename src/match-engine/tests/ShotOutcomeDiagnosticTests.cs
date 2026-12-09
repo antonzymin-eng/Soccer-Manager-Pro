@@ -3,6 +3,7 @@
 // Modified: 2026-07-28 (shot-speed pass: + woodworkStrikes report line)
 // Modified: 2026-07-28 (shot-volume pass: + shot-distance distribution + possession-churn lines)
 // Modified: 2026-07-28 (keeper-contact pass: strike-time sampling via TestOnly_LastShotStrike*)
+// Modified: 2026-12-09 (v1.7: a restart on a new-strike tick resolves the previous episode, not the new shot)
 // Modified: 2026-12-09 (v1.6: first restart closes the episode; fast contacts counted as events, credited before same-tick strikes)
 // Modified: 2026-12-09 (v1.5 attribution repair: explicit shot episode replaces the overflowing int.MinValue sentinel; goals read from the engine's pre-reset score instead of the post-reset ball; + non-gated attribution locks)
 // Author:   —
@@ -293,6 +294,19 @@ namespace TacticalDirector.MatchEngine
                 // live BEFORE this tick's strike, never to a shot opened on the same tick.
                 if (_active) EpisodeFastContacts += o.FastContactEvents;
 
+                int goalsThisTick = o.HomeGoals + o.AwayGoals;
+
+                // A restart on the same tick as a new strike, with no goal, was whistled BEFORE the
+                // strike: Resolve applies a captured foul (free kick) before the shot executors run,
+                // and the fouled player can complete a pending strike on that tick. It therefore
+                // resolves the PREVIOUS episode, never the new one. (A strike from the goal line that
+                // leaves play on its own first tick would be misattributed here; it is not expected.)
+                bool restartPrecedesStrike = o.NewStrikes > 0 && o.Restart != RestartCue.None && goalsThisTick == 0;
+                if (restartPrecedesStrike && _active)
+                {
+                    ResolveByRestart(o.Restart);
+                }
+
                 if (o.NewStrikes > 0)
                 {
                     if (_active) UnresolvedShots++;     // superseded before it resolved
@@ -302,9 +316,6 @@ namespace TacticalDirector.MatchEngine
                     _startTick = tick;
                     _attackingTeam = o.StrikeVelocity.x >= 0f ? 0 : 1; // team 0 attacks x = PITCH_LENGTH
                 }
-
-                int goalsThisTick = o.HomeGoals + o.AwayGoals;
-
 
                 // Engine-consistency invariant (expected 0): the whole ball beyond a goal line
                 // inside the mouth at end of tick with no goal and no restart. Law 10 needs the
@@ -329,28 +340,26 @@ namespace TacticalDirector.MatchEngine
                     GoalShots++;
                     _active = false;
                 }
-                else if (o.Restart == RestartCue.GoalKick)
+                else if (o.Restart != RestartCue.None && !restartPrecedesStrike)
                 {
-                    GoalKickShots++;
-                    _active = false;
-                }
-                else if (o.Restart == RestartCue.Corner)
-                {
-                    CornerShots++;
-                    _active = false;
-                }
-                else if (o.Restart != RestartCue.None)
-                {
-                    // Any other stoppage (throw-in, free kick, kickoff after the OTHER team scores,
-                    // ...) ends the shot's episode: later restarts or goals belong to new play.
-                    StoppageShots++;
-                    _active = false;
+                    ResolveByRestart(o.Restart);
                 }
                 else if (tick - _startTick >= ShotEpisodeTicks)
                 {
                     UnresolvedShots++;
                     _active = false;
                 }
+            }
+
+            /// <summary>Closes the live episode by a restart: goal kick and corner are shot outcomes;
+            /// any other stoppage (throw-in, free kick, kickoff after the OTHER team scores) ends the
+            /// episode so later restarts or goals belong to new play.</summary>
+            private void ResolveByRestart(RestartCue cue)
+            {
+                if (cue == RestartCue.GoalKick) GoalKickShots++;
+                else if (cue == RestartCue.Corner) CornerShots++;
+                else StoppageShots++;
+                _active = false;
             }
 
             public void Finish()
@@ -383,6 +392,21 @@ namespace TacticalDirector.MatchEngine
             t.Observe(200, new TickObservation { BallPosition = new UnityEngine.Vector3(99.5f, 30f, 0.11f), Restart = RestartCue.GoalKick, FastContactEvents = 1 });
             Assert.AreEqual(1, t.GoalKickShots);
             Assert.AreEqual(0, t.EpisodeFastContacts);
+        }
+
+        [Test]
+        public void EpisodeTally_FreeKickOnStrikeTick_ClosesPreviousEpisodeNotTheNewShot()
+        {
+            var t = new ShotEpisodeTally(80f);
+            t.Observe(10, new TickObservation { NewStrikes = 1, StrikeVelocity = new UnityEngine.Vector3(20f, 0f, 2f), BallPosition = new UnityEngine.Vector3(81f, 34f, 0.3f) });
+            // A foul is awarded and the fouled player completes a pending strike on the same tick.
+            t.Observe(40, new TickObservation { NewStrikes = 1, StrikeVelocity = new UnityEngine.Vector3(20f, 0f, 1f), BallPosition = new UnityEngine.Vector3(84f, 30f, 0.3f), Restart = RestartCue.FreeKick });
+            Assert.AreEqual(1, t.StoppageShots, "the free kick resolves the previous episode");
+            Assert.AreEqual(0, t.UnresolvedShots, "the previous episode is not 'superseded'");
+            t.Observe(90, new TickObservation { BallPosition = new UnityEngine.Vector3(52.5f, 34f, 0.11f), Restart = RestartCue.KickOff, HomeGoals = 1 });
+            t.Finish();
+            Assert.AreEqual(1, t.GoalShots, "the new shot is still live and scores");
+            Assert.AreEqual(2, t.Episodes);
         }
 
         [Test]
@@ -559,4 +583,8 @@ namespace TacticalDirector.MatchEngine
 // |         |            |        | counted as collision EVENTS (the match total already was) and are  |
 // |         |            |        | credited only to an episode live before the tick's strike, since   |
 // |         |            |        | Resolve runs collisions before the shot executors. + 2 locks.        |
+// | 1.7     | 2026-12-09 | —      | Codex review of 31c58b2: a free kick awarded in Resolve before the   |
+// |         |            |        | shot executors could close the NEW shot struck on the same tick and  |
+// |         |            |        | mark the previous one unresolved. A restart on a strike tick with no |
+// |         |            |        | goal now resolves the previous episode first. + 1 lock.              |
 #endregion

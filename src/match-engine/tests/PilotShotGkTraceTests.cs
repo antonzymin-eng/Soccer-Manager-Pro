@@ -2,6 +2,7 @@
 // Created:  2026-12-09
 // Author:   —
 // Spec:     Shot Mechanics #6, Goalkeeper Mechanics #11 (review pilot instrument)
+// Modified: 2026-12-09 (v1.1: restart boundary; keeper state captured before each strike)
 // Purpose:  PILOT REVIEW INSTRUMENT — env-gated (TD_PILOT_TRACE=1). Report test is assertion-free;
 //           the P-1 reproduction asserts the expected-correct behaviour and FAILS on the current
 //           tree, so it is env-gated too and never runs in the ordinary gate.
@@ -64,11 +65,13 @@ namespace TacticalDirector.MatchEngine
 
             // open shot episode
             bool epOpen = false; int epTick = 0, epDef = 0; float epDist = 0, epSpeed = 0;
-            bool epRush = false; float epMinD = 99f;
+            bool epRush = false, epRushPre = false; float epMinD = 99f;
+            var prevGkState = new GoalkeeperState[2];
             bool epArmed = false, epCommitted = false, epAnt = false, epDive = false, epAir = false, epContact = false;
             int epFirstArmTick = -1;
             // aggregates over shot episodes
             int nEp = 0, nArmed = 0, nCommitted = 0, nAnt = 0, nDive = 0, nAir = 0, nContactEp = 0, nGoalEp = 0;
+            int nRushPreEp = 0, nRushPreGoal = 0, nRushNewEp = 0, nRushNewGoal = 0, nNoRushEp = 0, nNoRushGoal = 0, nRestartClosed = 0;
             int nRushEp = 0, nRushGoal = 0, nNearEp = 0, nNearGoal = 0, nGoalRushOrNear = 0;
             int nGoalEpArmed = 0, nGoalEpCommitted = 0, nGoalEpDive = 0;
             float armDelaySum = 0; int armDelayN = 0;
@@ -83,6 +86,7 @@ namespace TacticalDirector.MatchEngine
                 engine.RunTick();
 
                 int contacts = engine.TestOnly_ShotContacts;
+                bool strikeThisTick = contacts != prevContacts;
                 if (contacts != prevContacts)
                 {
                     if (epOpen) CloseEpisode(false);
@@ -100,6 +104,8 @@ namespace TacticalDirector.MatchEngine
                     epArmed = epCommitted = epAnt = epDive = epAir = epContact = false;
                     epFirstArmTick = -1;
                     epRush = false; epMinD = 99f;
+                    // v1.1: the keeper's state at the END of the previous tick, i.e. before this strike.
+                    epRushPre = prevGkState[epDef] == GoalkeeperState.Rushing;
                     epTrace.Clear();
                 }
 
@@ -164,13 +170,28 @@ namespace TacticalDirector.MatchEngine
                     }
                 }
 
+                // v1.1 restart boundary (Codex review of 31c58b2): the first restart ends the episode,
+                // so later keeper activity or goals are not credited to this shot. A restart on the
+                // tick of a new strike with no goal was whistled before the strike (Resolve applies a
+                // captured foul before the shot executors) and so belongs to the previous episode,
+                // which the strike has already closed.
+                if (epOpen && scorer < 0 && engine.RestartAppliedThisTick != RestartCue.None && !strikeThisTick)
+                {
+                    nRestartClosed++;
+                    CloseEpisode(false);
+                }
+
                 if (epOpen && tick - epTick > EpisodeTicks) CloseEpisode(false);
+
+                prevGkState[0] = engine.TestOnly_GkState(0);
+                prevGkState[1] = engine.TestOnly_GkState(1);
             }
 
             r.AppendLine(Inv($"seed 0x{seed:X16} swap={swap}  final {engine.HomeScore}-{engine.AwayScore}  shots H/A={shotsBy[0]}/{shotsBy[1]}"));
             r.AppendLine(Inv($"  shotEpisodes={nEp} armed={nArmed} committed={nCommitted} anticipate={nAnt} diving={nDive} airborne={nAir} keeperContact={nContactEp} goalWithin3s={nGoalEp}"));
             r.AppendLine(Inv($"  goals from shots: armed={nGoalEpArmed} committed={nGoalEpCommitted} dived={nGoalEpDive}  goalsWithoutShot={goalsNoShot}  meanArmDelay={(armDelayN > 0 ? armDelaySum / armDelayN : -1f):F2}s"));
             r.AppendLine(Inv($"  rushWithin0.2s: shots={nRushEp} goals={nRushGoal} | ballWithin1mOfKeeper: shots={nNearEp} goals={nNearGoal} | goalsWithRushOrNear={nGoalRushOrNear}/{nGoalEp}"));
+            r.AppendLine(Inv($"  v1.1 rush split: alreadyRushingAtStrike shots={nRushPreEp} goals={nRushPreGoal} | rushStartedWithin0.2s shots={nRushNewEp} goals={nRushNewGoal} | neither shots={nNoRushEp} goals={nNoRushGoal} | episodesClosedByRestart={nRestartClosed}"));
             r.AppendLine(Inv($"  SUMMARY seed={seed:X16} swap={(swap ? 1 : 0)} home={engine.HomeScore} away={engine.AwayScore} shotsH={shotsBy[0]} shotsA={shotsBy[1]}"));
             if (Environment.GetEnvironmentVariable("TD_PILOT_VERBOSE") == "1") r.Append(lines.ToString());
             r.AppendLine();
@@ -185,6 +206,9 @@ namespace TacticalDirector.MatchEngine
                 if (epAir) nAir++;
                 if (epContact) nContactEp++;
                 if (epRush) { nRushEp++; if (goal) nRushGoal++; }
+                if (epRushPre) { nRushPreEp++; if (goal) nRushPreGoal++; }
+                else if (epRush) { nRushNewEp++; if (goal) nRushNewGoal++; }
+                else { nNoRushEp++; if (goal) nNoRushGoal++; }
                 if (epMinD < 1.0f) { nNearEp++; if (goal) nNearGoal++; }
                 if (goal && (epRush || epMinD < 1.0f)) nGoalRushOrNear++;
                 if (goal)
@@ -251,4 +275,8 @@ namespace TacticalDirector.MatchEngine
 // | Version | Date       | Author | Notes                                                                 |
 // | 1.0     | 2026-12-09 | —      | Pilot review instrument: shot → save-chain trace, squad-swap side     |
 // |         |            |        | split, and env-gated P-1 rush-on-shot reproduction (fails today).     |
+// | 1.1     | 2026-12-09 | —      | Codex review of 31c58b2: the first restart closes a shot episode     |
+// |         |            |        | (a same-tick restart before a strike belongs to the previous one);   |
+// |         |            |        | the keeper's state before each strike is captured, and rushes are    |
+// |         |            |        | split into already-rushing / started within 0.2 s / neither.          |
 #endregion

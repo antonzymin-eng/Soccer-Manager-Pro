@@ -11,7 +11,7 @@ is the authoritative test reference for Stage 0 implementation sign-off.
 
 **Created:** February 23, 2026, 11:59 PM PST
 **Revised:** February 23, 2026
-**Version:** 1.4 (December 9, 2026 — ERR-006-005: SV-004 expectation)
+**Version:** 1.5 (December 9, 2026 — ERR-006-006: SV-004 also pins the KickPower term) Prior: 1.4 (December 9, 2026 — ERR-006-005: SV-004 expectation)
 **Status:** DRAFT — Awaiting Lead Developer Review
 **Specification Number:** 6 of 20 (Stage 0 — Physics Foundation)
 **Author:** Claude (AI) with Anton (Lead Developer)
@@ -198,7 +198,7 @@ are forbidden.
 | SV-001 | Close range: Finishing dominates sigmoid blend | `DistanceToGoal = 6m`, `Finishing=18`, `LongShots=8`, `KickPower=14`, `PowerIntent=0.8`, `Fatigue=0` | Velocity closer to Finishing-only prediction than LongShots-only prediction | Strict: \|V - V_Finishing\| < \|V - V_LongShots\| |
 | SV-002 | Long range: LongShots dominates sigmoid blend | `DistanceToGoal = 28m`, `Finishing=8`, `LongShots=18`, `KickPower=14`, `PowerIntent=0.8`, `Fatigue=0` | Velocity closer to LongShots-only prediction than Finishing-only prediction | Strict: \|V - V_LongShots\| < \|V - V_Finishing\| |
 | SV-003 | Maximum power, elite attributes, Centre contact | `PowerIntent=1.0`, `Finishing=20`, `LongShots=20`, `KickPower=20`, `ContactZone=Centre`, `Fatigue=0`, `BodyMechanicsScore=1.0` | `V ∈ [28, 35] m/s` | ± 0.5 m/s |
-| SV-004 | Minimum power, minimum attributes, Centre contact | `PowerIntent=0.1`, `Finishing=1`, `LongShots=1`, `KickPower=1`, `ContactZone=Centre`, `SpinIntent=0`, `Fatigue=0`, `ContactQualityModifier=1.0` | `V = 24.003 m/s` (§3.2.4: `V_FLOOR` + (1/20) × (24.55 − 24.0) × 0.1 with `V_FLOOR = 24`); also `V ≥ V_ABSOLUTE_MIN (8.0)` | ± 0.1 m/s |
+| SV-004 | Minimum power, minimum attributes, Centre contact; KickPower ceiling term | `PowerIntent=0.1`, `Finishing=1`, `LongShots=1`, `ContactZone=Centre`, `SpinIntent=0`, `Fatigue=0`, `ContactQualityModifier=1.0`, evaluated at `KickPower=1` and again at `KickPower=20` | `V(KickPower=1) = 24.003 m/s` and `V(KickPower=20) = 24.055 m/s` (§3.2.4 with `V_FLOOR = 24`: 24 + (1/20) × (EffectiveCeiling − 24) × 0.1, EffectiveCeiling 24.55 and 35.0); both `≥ V_ABSOLUTE_MIN (8.0)`. A formula without the KickPower term gives 24.055 at both | ± 0.005 m/s |
 | SV-005 | BelowCentre contact reduces velocity vs Centre | `ContactZone=BelowCentre` vs `ContactZone=Centre`, identical other inputs | `V_BelowCentre < V_Centre` | Strict inequality |
 | SV-006 | OffCentre contact reduces velocity vs Centre | `ContactZone=OffCentre` vs `ContactZone=Centre`, identical other inputs | `V_OffCentre < V_Centre` | Strict inequality |
 | SV-007 | High SpinIntent reduces velocity | `SpinIntent=1.0` vs `SpinIntent=0.0`, `ContactZone=OffCentre`, identical other inputs | `V_SpinMax < V_SpinZero` | Strict inequality |

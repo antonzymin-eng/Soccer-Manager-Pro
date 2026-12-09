@@ -1,6 +1,7 @@
 // File:     src/shot-mechanics/Tests/ShotMechanicsTests.cs
 // Created:  2026-05-31
 // Modified: 2026-06-12
+// Modified: 2026-12-09 (ERR-006-006: SV-004 also checks KickPower 20 at ±0.005)
 // Modified: 2026-12-09 (ERR-006-005: SV-004 asserts the spec's 24.003 m/s expectation, not only the floor)
 // Author:   —
 // Spec:     Shot Mechanics #6 §5
@@ -205,8 +206,14 @@ namespace TacticalDirector.ShotMechanics.Tests
             // ERR-006-005: the spec's expected value, not only the floor. V_FLOOR = 24 (ERR-006-004)
             // and the KickPower ceiling give 24 + (1/20) × (24.55 − 24) × 0.1 = 24.00275 m/s. The
             // former [8, 12] band was unreachable, and a lower-bound-only check could not see it.
-            Assert.That(v, Is.EqualTo(24.003f).Within(0.1f),
+            Assert.That(v, Is.EqualTo(24.00275f).Within(0.005f),
                 "SV-004 (#6 §5.1): minimum power and attributes must strike at V_FLOOR + 0.00275 = 24.003 m/s.");
+
+            // ERR-006-006: the same inputs at KickPower 20 reach EffectiveCeiling 35, giving 24.055.
+            // Without the KickPower term both cases give 24.055, so this pair pins the term.
+            float vKick20 = _calc.Calculate(0.1f, 18.0f, 1.0f, 1.0f, 20, ContactZone.Centre, 0.0f, 0.0f, 1.0f);
+            Assert.That(vKick20, Is.EqualTo(24.055f).Within(0.005f),
+                "SV-004 (#6 §5.1): at KickPower 20 the same inputs must strike at 24.055 m/s.");
         }
 
         // SV-005 — BelowCentre contact reduces velocity vs Centre.
@@ -1366,4 +1373,6 @@ namespace TacticalDirector.ShotMechanics.Tests
 // |         |            |        | now pass via the ShotSpinCalculator Z-up sidespin-axis fix (no test change).  |
 // | 1.4     | 2026-12-09 | —      | ERR-006-005: SV-004 pins V = 24.003 m/s ± 0.1 (the spec's corrected      |
 // |         |            |        | expectation); it previously checked only V >= VAbsoluteMin.                    |
+// | 1.5     | 2026-12-09 | —      | ERR-006-006: SV-004 tolerance ±0.005 and a KickPower-20 case (24.055 m/s), |
+// |         |            |        | which a formula without the KickPower term fails.                              |
 #endregion
