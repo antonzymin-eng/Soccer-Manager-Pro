@@ -1,6 +1,7 @@
 // File:     src/perception-system/OcclusionFilter.cs
 // Created:  2026-05-28
-// Modified: 2026-09-11 (W4: keeper-specific all-body occlusion; harden participation-mask contract)
+// Modified: 2026-12-09 (P1c: IsOccludedPrecomputed reads per-observer geometry computed once per run)
+// Modified (prior): 2026-09-11 (W4: keeper-specific all-body occlusion; harden participation-mask contract)
 // Author:   —
 // Spec:     Perception System #7 §3.2, Code Standards #20
 // Purpose:  Computes shadow cone geometry for opponent occluders (§3.2.3) and tests
@@ -128,9 +129,7 @@ namespace TacticalDirector.PerceptionSystem
             bool[] excludedAgents)
         {
             float targetDistSq = (targetPos - observerPos).sqrMagnitude;
-            float targetBearing = Mathf.Atan2(
-                targetPos.y - observerPos.y,
-                targetPos.x - observerPos.x) * PerceptionConstants.RAD_TO_DEG;
+            float targetBearing = FovCalculator.ComputeBearingDeg(observerPos, targetPos);
 
             int sourceCount = candidateIds == null ? agentStates.Length : candidateCount;
             for (int i = 0; i < sourceCount; i++)
@@ -164,17 +163,9 @@ namespace TacticalDirector.PerceptionSystem
                 }
 
                 float shadowHalfAngle = ComputeShadowHalfAngleDeg(observerPos, occluderPos);
-                float occluderBearing = Mathf.Atan2(
-                    occluderPos.y - observerPos.y,
-                    occluderPos.x - observerPos.x) * PerceptionConstants.RAD_TO_DEG;
+                float occluderBearing = FovCalculator.ComputeBearingDeg(observerPos, occluderPos);
 
-                float bearingDiff = Mathf.Abs(targetBearing - occluderBearing);
-                if (bearingDiff > PerceptionConstants.HALF_CIRCLE_DEG)
-                {
-                    bearingDiff = PerceptionConstants.FULL_CIRCLE_DEG - bearingDiff;
-                }
-
-                if (bearingDiff <= shadowHalfAngle)
+                if (ShadowCovers(targetBearing, occluderBearing, shadowHalfAngle))
                 {
                     return true;
                 }
@@ -182,11 +173,84 @@ namespace TacticalDirector.PerceptionSystem
 
             return false;
         }
+
+        /// <summary>
+        /// The canonical opponent-only test of <see cref="IsOccluded"/>, reading per-observer geometry
+        /// that the caller computed once for the whole pipeline run instead of recomputing it for every
+        /// (target, occluder) pair (perception-shared-pass-design P1c). Each array is indexed by agent ID
+        /// and must hold, for the current observer: <c>bearingDeg[j]</c> =
+        /// <see cref="FovCalculator.ComputeBearingDeg"/>, <c>distSq[j]</c> = squared distance, and
+        /// <c>shadowHalfAngleDeg[j]</c> = <see cref="ComputeShadowHalfAngleDeg"/>. Given those, the result
+        /// equals <see cref="IsOccluded"/> for the same inputs: the filters, depth ordering and cone test
+        /// are the same expressions. Perception System #7 §3.2.3–§3.2.4.
+        /// </summary>
+        /// <param name="targetId">Agent ID of the entity being tested.</param>
+        /// <param name="candidateIds">Candidate IDs from the spatial query (ball = negative, skipped).</param>
+        /// <param name="candidateCount">Number of valid entries in candidateIds.</param>
+        /// <param name="observerTeamId">Observer's team; same-team bodies never occlude (OQ-1).</param>
+        /// <param name="agentAttrs">Per-agent attributes (TeamId).</param>
+        /// <param name="bearingDeg">Observer-to-agent bearings, degrees.</param>
+        /// <param name="distSq">Observer-to-agent squared distances, m².</param>
+        /// <param name="shadowHalfAngleDeg">Shadow half-angle each agent casts on the observer, degrees.</param>
+        public static bool IsOccludedPrecomputed(
+            int targetId,
+            int[] candidateIds,
+            int candidateCount,
+            int observerTeamId,
+            PerceptionAgentAttributes[] agentAttrs,
+            float[] bearingDeg,
+            float[] distSq,
+            float[] shadowHalfAngleDeg)
+        {
+            float targetDistSq  = distSq[targetId];
+            float targetBearing = bearingDeg[targetId];
+
+            for (int i = 0; i < candidateCount; i++)
+            {
+                int occluderId = candidateIds[i];
+
+                if (occluderId < 0 || occluderId == targetId)
+                {
+                    continue;
+                }
+
+                if (agentAttrs[occluderId].TeamId == observerTeamId)
+                {
+                    continue;
+                }
+
+                if (distSq[occluderId] >= targetDistSq)
+                {
+                    continue;
+                }
+
+                if (ShadowCovers(targetBearing, bearingDeg[occluderId], shadowHalfAngleDeg[occluderId]))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // §3.2.4 cone test: the target lies inside the occluder's shadow when the wrapped bearing
+        // difference is within the shadow half-angle. Shared by every query so they cannot drift.
+        private static bool ShadowCovers(float targetBearing, float occluderBearing, float shadowHalfAngle)
+        {
+            float bearingDiff = Mathf.Abs(targetBearing - occluderBearing);
+            if (bearingDiff > PerceptionConstants.HALF_CIRCLE_DEG)
+            {
+                bearingDiff = PerceptionConstants.FULL_CIRCLE_DEG - bearingDiff;
+            }
+
+            return bearingDiff <= shadowHalfAngle;
+        }
     }
 }
 
 #region VersionHistory
 // | Version | Date       | Author | Notes                                                                    |
+// | 1.2     | 2026-12-09 | —      | P1c: IsOccludedPrecomputed (same test over per-observer bearings, squared distances and shadow half-angles); ShadowCovers shared by all queries; bearings via FovCalculator.ComputeBearingDeg. |
 // | 1.1     | 2026-09-11 | —      | W4: add hardened keeper all-body LOS while Stage-0 semantics stay fixed. |
 // | 1.0     | 2026-05-28 | —      | Initial implementation.                                                  |
 #endregion

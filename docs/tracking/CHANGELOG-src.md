@@ -14,7 +14,9 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 8, 2026 (later) — **v2.258 — #441 forecast contact gate and census.** `MatchEngineGkHeadingTests.cs` v1.17 uses the staged home and away forecast gate. `HeaderReachabilityDiagnosticTests.cs` v1.9 reports outside-proximity commits, prepared contacts and executed headers in the opt-in census.
+> **Last Updated:** December 9, 2026 — **v2.259 — P1c perception per-observer geometry cache (E4-gated).** `src/perception-system/FovCalculator.cs` v1.2: `ComputeAngularSeparationDeg` split into `ComputeBearingDeg`, `ComputeFacingAngleDeg` and `SeparationFromBearingDeg` (same expressions). `OcclusionFilter.cs` v1.2: `IsOccludedPrecomputed(targetId, candidateIds, candidateCount, observerTeamId, agentAttrs, bearingDeg[], distSq[], shadowHalfAngleDeg[])`, plus the private `ShadowCovers` cone test shared with `IsOccludedCore`. `PerceptionSystem.cs` v1.7: three per-observer scratch arrays filled at the top of `RunAgentPipeline` and read by the FoV, occlusion and blind-side steps. New test `src/perception-system/Tests/PerceptionGeometryCacheTests.cs` v1.0. Digest-identical; no schema change. 51.3 → 38.8 s/match on Linux .NET 8.
+
+> **Last Updated (prior):** December 8, 2026 (later) — **v2.258 — #441 forecast contact gate and census.** `MatchEngineGkHeadingTests.cs` v1.17 uses the staged home and away forecast gate. `HeaderReachabilityDiagnosticTests.cs` v1.9 reports outside-proximity commits, prepared contacts and executed headers in the opt-in census.
 
 > **Last Updated (prior):** December 8, 2026 — **v2.257 — #441 full-match regression across the six frozen seeds.** `src/match-engine/tests/MatchEngineGkHeadingTests.cs` v1.16: `sim_match_engine_header_trigger_reaches_contact_in_full_match` plays the frozen seeds in order until a full match prepares and executes a header committed outside `HeaderTriggerRangeM`, and asserts on the totals. The single-seed version failed under Unity Mono at `35f4cc93`. Test-only; no production change. Unity 6000.4.9f1 and the Linux shim pass the fixture 45/45.
 
@@ -3009,6 +3011,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.259 | 2026-12-09 | — | P1c: perception per-observer bearing / squared-distance / shadow cache (`FovCalculator` v1.2, `OcclusionFilter` v1.2, `PerceptionSystem` v1.7, new `PerceptionGeometryCacheTests` v1.0); digest-identical, −24% match time on Linux. |
 | 2.258 | 2026-12-08 | — | #441: gate on the staged home and away forecast cases and report outside-proximity contact counts in the opt-in six-match census. |
 | 2.257 | 2026-12-08 | — | #441: the full-match regression plays the six frozen seeds until one prepares and executes an outside-range header; the single seed failed under Unity Mono. |
 | 2.256 | 2026-12-07 | — | ERR-010-007: forecast and schedule a Stage 0 header, keep live attempts, and verify the mirrored contact and restore paths. |

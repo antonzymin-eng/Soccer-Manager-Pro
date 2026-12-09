@@ -1,6 +1,6 @@
 // File:     src/perception-system/FovCalculator.cs
 // Created:  2026-05-28
-// Modified: 2026-06-13
+// Modified: 2026-12-09 (P1c: bearing / facing-angle / separation primitives shared with the pipeline cache)
 // Author:   —
 // Spec:     Perception System #7 §3.1, Code Standards #20
 // Purpose:  Computes effective FoV angle per agent per heartbeat (§3.1).
@@ -63,11 +63,48 @@ namespace TacticalDirector.PerceptionSystem
             Vector2 facingDir,
             Vector2 entityPos)
         {
-            Vector2 delta = entityPos - observerPos;
-            float bearingToEntity = Mathf.Atan2(delta.y, delta.x) * PerceptionConstants.RAD_TO_DEG;
-            float facingAngle     = Mathf.Atan2(facingDir.y, facingDir.x) * PerceptionConstants.RAD_TO_DEG;
+            float bearingToEntity = ComputeBearingDeg(observerPos, entityPos);
+            float facingAngle     = ComputeFacingAngleDeg(facingDir);
 
-            float separation = bearingToEntity - facingAngle;
+            return SeparationFromBearingDeg(bearingToEntity, facingAngle);
+        }
+
+        /// <summary>
+        /// World bearing (degrees, (−180°, +180°]) from <paramref name="observerPos"/> to
+        /// <paramref name="entityPos"/>: <c>atan2(Δy, Δx) × RAD_TO_DEG</c>. Depends only on the two
+        /// positions, so the perception pipeline computes it once per (observer, entity) pair per run
+        /// and reuses it for the FoV, occlusion and blind-side tests (perception-shared-pass-design P1c).
+        /// Perception System #7 §3.1.2, §3.2.4.
+        /// </summary>
+        /// <param name="observerPos">Observer's 2D world position.</param>
+        /// <param name="entityPos">Target entity's 2D world position.</param>
+        public static float ComputeBearingDeg(Vector2 observerPos, Vector2 entityPos)
+        {
+            Vector2 delta = entityPos - observerPos;
+            return Mathf.Atan2(delta.y, delta.x) * PerceptionConstants.RAD_TO_DEG;
+        }
+
+        /// <summary>
+        /// World angle (degrees) of the observer's facing direction: <c>atan2(f.y, f.x) × RAD_TO_DEG</c>.
+        /// Perception System #7 §3.1.2.
+        /// </summary>
+        /// <param name="facingDir">Observer's normalised 2D facing direction.</param>
+        public static float ComputeFacingAngleDeg(Vector2 facingDir)
+        {
+            return Mathf.Atan2(facingDir.y, facingDir.x) * PerceptionConstants.RAD_TO_DEG;
+        }
+
+        /// <summary>
+        /// Signed angular separation (degrees) of an entity bearing from the facing angle, normalised to
+        /// [−180°, +180°]. <see cref="ComputeAngularSeparationDeg"/> is this applied to
+        /// <see cref="ComputeBearingDeg"/> and <see cref="ComputeFacingAngleDeg"/>, so a caller holding
+        /// precomputed bearings gets bit-identical results. Perception System #7 §3.1.2.
+        /// </summary>
+        /// <param name="bearingDeg">Entity bearing from <see cref="ComputeBearingDeg"/>.</param>
+        /// <param name="facingAngleDeg">Facing angle from <see cref="ComputeFacingAngleDeg"/>.</param>
+        public static float SeparationFromBearingDeg(float bearingDeg, float facingAngleDeg)
+        {
+            float separation = bearingDeg - facingAngleDeg;
 
             // Normalise to [−180°, +180°]
             if (separation > PerceptionConstants.HALF_CIRCLE_DEG)
@@ -138,4 +175,5 @@ namespace TacticalDirector.PerceptionSystem
 // | Version | Date       | Author | Notes                   |
 // | 1.0     | 2026-05-28 | —      | Initial implementation. |
 // | 1.1     | 2026-06-13 | —      | AR-3 L-4: ComputeEffectiveFoV doc clarifies the decisions/ATTR_MAX normalisation (per §3.9) and that only the MIN_FOV_ANGLE floor is explicit (170° upper bound holds by construction). No code change. |
+// | 1.2     | 2026-12-09 | —      | P1c (perception-shared-pass-design §3.1): ComputeAngularSeparationDeg split into ComputeBearingDeg, ComputeFacingAngleDeg and SeparationFromBearingDeg so PerceptionSystem can reuse per-pair bearings. Same expressions, same results. |
 #endregion

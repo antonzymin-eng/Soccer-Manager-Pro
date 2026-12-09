@@ -1,6 +1,8 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 8, 2026 (v2.291) — **PR #577 pinned-host rerun at `657de028`.** **Modified:** `docs/tracking/evidence/host-err010007-35f4cc93-20261207/` (README v1.2, `SHA256SUMS`, `runs.txt`; added `h657-summary.txt`, `h657-editmode-results.xml.xz`, `h657-census-results.xml.xz`, `h657.sh.txt`); `docs/tracking/header-reachability-441-counters.md` (v0.27). Unity 6000.4.9f1: MatchEngine EditMode 0 failed; staged gate passed; census outside proximity 4 / 2 / 2.
+**Last Updated:** December 9, 2026 (v2.292) — **P1c perception geometry cache; movement localization.** **New (2):** `src/perception-system/Tests/PerceptionGeometryCacheTests.cs` (v1.0) and its `.meta`. **Modified:** `src/perception-system/FovCalculator.cs` (v1.2), `src/perception-system/OcclusionFilter.cs` (v1.2), `src/perception-system/PerceptionSystem.cs` (v1.7); `docs/tracking/perception-shared-pass-design.md` (v0.10); `docs/tracking/open-issues.md`; `docs/agent-guides/project-reference.md` (two index titles); `docs/tracking/CHANGELOG.md`; `docs/tracking/CHANGELOG-src.md` (v2.259).
+
+**Last Updated (prior):** December 8, 2026 (v2.291) — **PR #577 pinned-host rerun at `657de028`.** **Modified:** `docs/tracking/evidence/host-err010007-35f4cc93-20261207/` (README v1.2, `SHA256SUMS`, `runs.txt`; added `h657-summary.txt`, `h657-editmode-results.xml.xz`, `h657-census-results.xml.xz`, `h657.sh.txt`); `docs/tracking/header-reachability-441-counters.md` (v0.27). Unity 6000.4.9f1: MatchEngine EditMode 0 failed; staged gate passed; census outside proximity 4 / 2 / 2.
 
 **Last Updated (prior):** December 8, 2026 (v2.290) — **#441 forecast contact gate and census.** Updated `MatchEngineGkHeadingTests.cs` (v1.17), `HeaderReachabilityDiagnosticTests.cs` (v1.9), the `header-reachability-441-counters.md` measurement record (v0.26), and the tracking pointers.
 
@@ -3238,8 +3240,8 @@ Nine v1.0 source/test files; each matching `.meta` is inventoried separately. Ex
 | `src/perception-system/PerceptionEvents.cs` | Tier C struct event PerceptionRefreshEvent (IEventC; ordinal 0x10) + RefreshTrigger enum (§4.6.3) |
 | `src/perception-system/EventBusStub.cs` | Wired to EventBus.Publish; 3-tier generic IEventA/B/C overloads |
 | `src/perception-system/EventBusRegistrar.cs` | Boot-time RegisterExternalRow<T>() for PerceptionRefreshEvent (0x10) |
-| `src/perception-system/FovCalculator.cs` | FoV formula (§3.1) + angular candidacy test + blind-side and peripheral arc predicates; static, no side effects |
-| `src/perception-system/OcclusionFilter.cs` | Shadow cone geometry (§3.2.3) + opponent occlusion test; Stage 0: opponents only (OQ-1); static, no side effects |
+| `src/perception-system/FovCalculator.cs` | FoV formula (§3.1) + angular candidacy test + blind-side and peripheral arc predicates; static, no side effects v1.2: P1c bearing / facing-angle / separation primitives (`ComputeBearingDeg`, `ComputeFacingAngleDeg`, `SeparationFromBearingDeg`). |
+| `src/perception-system/OcclusionFilter.cs` | Shadow cone geometry (§3.2.3) + opponent occlusion test; Stage 0: opponents only (OQ-1); static, no side effects v1.2: P1c `IsOccludedPrecomputed` over per-observer geometry; shared `ShadowCovers`. |
 | `src/perception-system/PressureEvaluator.cs` | PressureScalar formula (§3.6); reused verbatim from First Touch #4 §3.5; static, no side effects |
 | `src/perception-system/BallPerceptionEvaluator.cs` | Ball range/FoV/occlusion tests + BallStalenessFrames tracking (§3.5); no L_rec (OQ-2); static, no side effects. v1.2: AR-2 L-1 removed unused prevBallVisible parameter. |
 | `src/perception-system/RecognitionLatencyTracker.cs` | Per-(observer,target) latency counters, L_rec formula, half-turn peripheral bonus, Wang/Jenkins deterministic hash (§3.3); INV-10 pre-allocated int[22×22] arrays. v1.2: AR-2 L-3 DeterministicHash literals cast to unchecked int for true 32-bit wrapping. |
@@ -3248,7 +3250,7 @@ Nine v1.0 source/test files; each matching `.meta` is inventoried separately. Ex
 | `src/perception-system/RecognitionLatencyState.cs` | Readonly struct: D4 snapshot view over the recognition-latency tracker pair arrays (latency/confirmed/expiry); returned by RecognitionLatencyTracker.CaptureState |
 | `src/perception-system/ShoulderCheckState.cs` | Readonly struct: D4 snapshot view over the shoulder-check scheduler per-agent arrays (next-check/window-expiry/active/anim) + per-pair blind-side arrays; returned by ShoulderCheckScheduler.CaptureState |
 | `src/perception-system/PerceptionTickState.cs` | Readonly struct: D4 snapshot bundle (RecognitionLatencyState + ShoulderCheckState + per-agent ball-perception carry-over); returned by PerceptionSystem.CaptureState for the Match Engine snapshot layer |
-| `src/perception-system/PerceptionSystem.cs` | 10Hz orchestrator; 7-step pipeline for all 22 agents; forced-refresh handler; zero heap allocation on hot path (§3.0–§3.8, §4.1, §4.6). v1.2: AR-2 L-1/L-2 — removed prevBallVisible argument; added length guards to HandleForcedRefresh; added agentHasPossession length guard. |
+| `src/perception-system/PerceptionSystem.cs` | 10Hz orchestrator; 7-step pipeline for all 22 agents; forced-refresh handler; zero heap allocation on hot path (§3.0–§3.8, §4.1, §4.6). v1.2: AR-2 L-1/L-2 — removed prevBallVisible argument; added length guards to HandleForcedRefresh; added agentHasPossession length guard. v1.7: P1c per-observer bearing / squared-distance / shadow-half-angle scratch reused by FoV, occlusion and blind side (digest-identical). |
 
 ### Decision Tree (#8) — 38 files
 
