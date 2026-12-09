@@ -1,0 +1,60 @@
+seed 0x0F1E2D3C4B5A6978 swap=False  final 2-2  shots H/A=31/11
+shotEpisodes=42 armed=42 committed=42 anticipate=42 diving=0 airborne=32 keeperContact=34 goalWithin3s=4
+goals from shots: armed=4 committed=4 dived=4  goalsWithoutShot=0  meanArmDelay=0.40s
+rushWithin0.2s: shots=6 goals=0 | ballWithin1mOfKeeper: shots=31 goals=1 | goalsWithRushOrNear=1/4
+SUMMARY seed=0F1E2D3C4B5A6978 swap=0 home=2 away=2 shotsH=31 shotsA=11
+seed 0x5EED000000000003 swap=False  final 2-0  shots H/A=17/23
+shotEpisodes=40 armed=35 committed=35 anticipate=40 diving=0 airborne=29 keeperContact=27 goalWithin3s=2
+goals from shots: armed=2 committed=2 dived=2  goalsWithoutShot=0  meanArmDelay=0.46s
+rushWithin0.2s: shots=7 goals=0 | ballWithin1mOfKeeper: shots=22 goals=0 | goalsWithRushOrNear=0/2
+SUMMARY seed=5EED000000000003 swap=0 home=2 away=0 shotsH=17 shotsA=23
+seed 0x00000000D1A6D05E swap=False  final 0-2  shots H/A=19/32
+shotEpisodes=51 armed=39 committed=39 anticipate=50 diving=0 airborne=32 keeperContact=32 goalWithin3s=2
+goals from shots: armed=2 committed=2 dived=2  goalsWithoutShot=0  meanArmDelay=0.27s
+rushWithin0.2s: shots=6 goals=0 | ballWithin1mOfKeeper: shots=21 goals=0 | goalsWithRushOrNear=0/2
+SUMMARY seed=00000000D1A6D05E swap=0 home=0 away=2 shotsH=19 shotsA=32
+seed 0x0123456789ABCDEF swap=False  final 1-4  shots H/A=14/33
+shotEpisodes=47 armed=42 committed=41 anticipate=47 diving=0 airborne=29 keeperContact=35 goalWithin3s=5
+goals from shots: armed=5 committed=5 dived=5  goalsWithoutShot=0  meanArmDelay=0.38s
+rushWithin0.2s: shots=9 goals=0 | ballWithin1mOfKeeper: shots=28 goals=0 | goalsWithRushOrNear=0/5
+SUMMARY seed=0123456789ABCDEF swap=0 home=1 away=4 shotsH=14 shotsA=33
+seed 0x1111111111111111 swap=False  final 1-2  shots H/A=31/17
+shotEpisodes=48 armed=44 committed=43 anticipate=48 diving=0 airborne=39 keeperContact=35 goalWithin3s=3
+goals from shots: armed=3 committed=3 dived=3  goalsWithoutShot=0  meanArmDelay=0.30s
+rushWithin0.2s: shots=3 goals=0 | ballWithin1mOfKeeper: shots=32 goals=0 | goalsWithRushOrNear=0/3
+SUMMARY seed=1111111111111111 swap=0 home=1 away=2 shotsH=31 shotsA=17
+seed 0x2222222222222222 swap=False  final 3-0  shots H/A=20/16
+shotEpisodes=36 armed=31 committed=31 anticipate=36 diving=0 airborne=25 keeperContact=23 goalWithin3s=3
+goals from shots: armed=3 committed=3 dived=3  goalsWithoutShot=0  meanArmDelay=0.40s
+rushWithin0.2s: shots=1 goals=0 | ballWithin1mOfKeeper: shots=19 goals=1 | goalsWithRushOrNear=1/3
+SUMMARY seed=2222222222222222 swap=0 home=3 away=0 shotsH=20 shotsA=16
+seed 0x3333333333333333 swap=False  final 8-0  shots H/A=35/10
+shotEpisodes=45 armed=41 committed=41 anticipate=45 diving=0 airborne=32 keeperContact=28 goalWithin3s=8
+goals from shots: armed=8 committed=8 dived=6  goalsWithoutShot=0  meanArmDelay=0.40s
+rushWithin0.2s: shots=6 goals=0 | ballWithin1mOfKeeper: shots=24 goals=1 | goalsWithRushOrNear=1/8
+SUMMARY seed=3333333333333333 swap=0 home=8 away=0 shotsH=35 shotsA=10
+seed 0xDEADBEEFCAFEBABE swap=False  final 3-1  shots H/A=33/19
+shotEpisodes=52 armed=50 committed=50 anticipate=51 diving=0 airborne=45 keeperContact=35 goalWithin3s=4
+goals from shots: armed=4 committed=4 dived=4  goalsWithoutShot=0  meanArmDelay=0.32s
+rushWithin0.2s: shots=3 goals=0 | ballWithin1mOfKeeper: shots=28 goals=0 | goalsWithRushOrNear=0/4
+SUMMARY seed=DEADBEEFCAFEBABE swap=0 home=3 away=1 shotsH=33 shotsA=19
+seed 0x0F0F0F0F0F0F0F0F swap=False  final 2-0  shots H/A=20/8
+shotEpisodes=28 armed=26 committed=24 anticipate=28 diving=0 airborne=18 keeperContact=21 goalWithin3s=2
+goals from shots: armed=2 committed=2 dived=2  goalsWithoutShot=0  meanArmDelay=0.43s
+rushWithin0.2s: shots=7 goals=0 | ballWithin1mOfKeeper: shots=17 goals=0 | goalsWithRushOrNear=0/2
+SUMMARY seed=0F0F0F0F0F0F0F0F swap=0 home=2 away=0 shotsH=20 shotsA=8
+seed 0xA5A5A5A5A5A5A5A5 swap=False  final 2-3  shots H/A=37/18
+shotEpisodes=55 armed=51 committed=51 anticipate=55 diving=0 airborne=41 keeperContact=40 goalWithin3s=4
+goals from shots: armed=4 committed=4 dived=3  goalsWithoutShot=1  meanArmDelay=0.34s
+rushWithin0.2s: shots=3 goals=0 | ballWithin1mOfKeeper: shots=33 goals=0 | goalsWithRushOrNear=0/4
+SUMMARY seed=A5A5A5A5A5A5A5A5 swap=0 home=2 away=3 shotsH=37 shotsA=18
+seed 0x123456789ABCDEF0 swap=False  final 2-3  shots H/A=16/20
+shotEpisodes=36 armed=35 committed=34 anticipate=36 diving=0 airborne=28 keeperContact=25 goalWithin3s=5
+goals from shots: armed=5 committed=5 dived=5  goalsWithoutShot=0  meanArmDelay=0.32s
+rushWithin0.2s: shots=2 goals=0 | ballWithin1mOfKeeper: shots=22 goals=0 | goalsWithRushOrNear=0/5
+SUMMARY seed=123456789ABCDEF0 swap=0 home=2 away=3 shotsH=16 shotsA=20
+seed 0xC0FFEE0000000001 swap=False  final 3-1  shots H/A=32/25
+shotEpisodes=57 armed=51 committed=51 anticipate=57 diving=0 airborne=44 keeperContact=39 goalWithin3s=3
+goals from shots: armed=3 committed=3 dived=3  goalsWithoutShot=1  meanArmDelay=0.32s
+rushWithin0.2s: shots=5 goals=0 | ballWithin1mOfKeeper: shots=32 goals=0 | goalsWithRushOrNear=0/3
+SUMMARY seed=C0FFEE0000000001 swap=0 home=3 away=1 shotsH=32 shotsA=25
