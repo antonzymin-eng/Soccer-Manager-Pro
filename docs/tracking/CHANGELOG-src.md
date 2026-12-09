@@ -14,7 +14,9 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 9, 2026 (final) — **v2.262 — Diagnostic v1.8, pilot tracer v1.2.** `ShotOutcomeDiagnosticTests.cs` v1.8: `restartPrecedesStrike` is true only for `RestartCue.FreeKick` (fouls are applied in `RunResolvePhase` before the shot executors; boundary restarts are adjudicated after them), so a throw-in, goal kick, corner or kickoff on a strike tick resolves the new shot; lock `EpisodeTally_ThrowInOnStrikeTick_ResolvesTheNewShot`. `PilotShotGkTraceTests.cs` v1.2: goals and restarts are resolved before the tick is sampled, the kickoff after a goal by the other team closes the episode, and the rush-split labels name what is measured (`rushingAtPrevTickEnd`, `rushObservedFromStrikeTickTo0.2s`). Tests only.
+> **Last Updated:** December 9, 2026 (frozen) — **v2.263 — Pilot tracer frozen.** `PilotShotGkTraceTests.cs` v1.2a: comment-only version row recording its known limits (an offside free kick on a strike tick is read as preceding the strike; sampling runs one tick past the 3 s window). No behaviour change.
+
+> **Last Updated (prior):** December 9, 2026 (final) — **v2.262 — Diagnostic v1.8, pilot tracer v1.2.** `ShotOutcomeDiagnosticTests.cs` v1.8: `restartPrecedesStrike` is true only for `RestartCue.FreeKick` (fouls are applied in `RunResolvePhase` before the shot executors; boundary restarts are adjudicated after them), so a throw-in, goal kick, corner or kickoff on a strike tick resolves the new shot; lock `EpisodeTally_ThrowInOnStrikeTick_ResolvesTheNewShot`. `PilotShotGkTraceTests.cs` v1.2: goals and restarts are resolved before the tick is sampled, the kickoff after a goal by the other team closes the episode, and the rush-split labels name what is measured (`rushingAtPrevTickEnd`, `rushObservedFromStrikeTickTo0.2s`). Tests only.
 
 > **Last Updated (prior):** December 9, 2026 (latest) — **v2.261 — Diagnostic v1.7, pilot tracer v1.1, SV-004 KickPower pin (ERR-006-006).** `ShotOutcomeDiagnosticTests.cs` v1.7: `ShotEpisodeTally.Observe` resolves the previous episode by a restart that arrives on a new-strike tick with no goal (a foul applied in Resolve before the shot executors), via the new `ResolveByRestart`; lock `EpisodeTally_FreeKickOnStrikeTick_ClosesPreviousEpisodeNotTheNewShot`. `PilotShotGkTraceTests.cs` v1.1: episodes close at the first restart; the keeper's state at the end of the previous tick is captured per strike (`prevGkState`) and rushes are reported as already-rushing / started within 0.2 s / neither. `ShotMechanicsTests.cs` v1.5: SV-004 tolerance ±0.005 plus a KickPower-20 case (24.055 m/s); a mutation removing the KickPower term was run and fails it. No production code changed.
 
@@ -3017,6 +3019,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.263 | 2026-12-09 | — | Pilot tracer frozen at v1.2 (comment-only v1.2a: known limits). |
 | 2.262 | 2026-12-09 | — | Diagnostic v1.8 (only foul free kicks precede a same-tick strike) and pilot tracer v1.2 (resolve before sampling). Tests only. |
 | 2.261 | 2026-12-09 | — | Diagnostic v1.7 (same-tick restart before a strike), pilot tracer v1.1 (restart boundary, pre-strike keeper state), SV-004 pins the KickPower term (ERR-006-006). Tests only. |
 | 2.260 | 2026-12-09 | — | Shot diagnostic v1.6 (first restart closes the episode; contact events, ordered before same-tick strikes) and SV-004 pinned to 24.003 m/s (ERR-006-005). Tests only. |

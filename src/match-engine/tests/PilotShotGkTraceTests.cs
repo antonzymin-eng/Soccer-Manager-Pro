@@ -290,4 +290,7 @@ namespace TacticalDirector.MatchEngine
 // |         |            |        | a free kick precedes a same-tick strike. "alreadyRushingAtStrike" is |
 // |         |            |        | the state at the end of the previous tick; a rush entered in the     |
 // |         |            |        | strike tick's tactical phase cannot be ordered against contact here. |
+// | 1.2a    | 2026-12-09 | —      | FROZEN (comment only). Known limits: an offside free kick on a strike |
+// |         |            |        | tick is read as preceding the strike (it follows it), and sampling    |
+// |         |            |        | runs one tick past the 3 s window. See the evidence README.           |
 #endregion
