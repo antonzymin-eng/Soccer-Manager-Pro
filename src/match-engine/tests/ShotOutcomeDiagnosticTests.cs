@@ -3,6 +3,7 @@
 // Modified: 2026-07-28 (shot-speed pass: + woodworkStrikes report line)
 // Modified: 2026-07-28 (shot-volume pass: + shot-distance distribution + possession-churn lines)
 // Modified: 2026-07-28 (keeper-contact pass: strike-time sampling via TestOnly_LastShotStrike*)
+// Modified: 2026-12-09 (v1.6: first restart closes the episode; fast contacts counted as events, credited before same-tick strikes)
 // Modified: 2026-12-09 (v1.5 attribution repair: explicit shot episode replaces the overflowing int.MinValue sentinel; goals read from the engine's pre-reset score instead of the post-reset ball; + non-gated attribution locks)
 // Author:   —
 // Spec:     Shot-outcome distribution design (docs/tracking/shot-outcome-distribution-design.md) §4;
@@ -176,18 +177,18 @@ namespace TacticalDirector.MatchEngine
                     Restart = engine.RestartAppliedThisTick,
                     HomeGoals = homeDelta,
                     AwayGoals = awayDelta,
-                    FastContact = observer.FastBallContactThisTick,
+                    FastContactEvents = observer.FastContactEventsThisTick,
                 });
-                observer.FastBallContactThisTick = false;
+                observer.FastContactEventsThisTick = 0;
             }
             episodes.Finish();
 
             report.AppendLine(Inv($"seed 0x{seed:X16}   final {engine.HomeScore}-{engine.AwayScore}"));
             report.AppendLine(Inv($"  shots={m.Shots}  goals={m.Goals}  goals/shot={(m.Shots > 0 ? (float)m.Goals / m.Shots : 0f):F2}"));
             report.AppendLine(Inv($"  engine counters: score={engine.HomeScore}-{engine.AwayScore}  strikes={engine.TestOnly_ShotContacts}"));
-            report.AppendLine(Inv($"  per-shot episodes: goal={episodes.GoalShots}  goalKickExit={episodes.GoalKickShots}  cornerExit={episodes.CornerShots}  unresolved={episodes.UnresolvedShots}  (episodes={episodes.Episodes})"));
+            report.AppendLine(Inv($"  per-shot episodes: goal={episodes.GoalShots}  goalKickExit={episodes.GoalKickShots}  cornerExit={episodes.CornerShots}  otherStoppage={episodes.StoppageShots}  unresolved={episodes.UnresolvedShots}  (episodes={episodes.Episodes})"));
             report.AppendLine(Inv($"  goals outside any shot episode={m.Goals - episodes.GoalShots}  unscoredWholeBallCrossings={episodes.UnscoredWholeBallCrossings} (invariant: 0)"));
-            report.AppendLine(Inv($"  fastContactsInShotEpisode={episodes.EpisodeFastContacts}  (allFastContacts={observer.TotalFastContacts})"));
+            report.AppendLine(Inv($"  fastContactEventsInShotEpisode={episodes.EpisodeFastContacts}  (allFastContactEvents={observer.TotalFastContacts})"));
             report.AppendLine(Inv($"  woodworkStrikes={engine.TestOnly_WoodworkStrikes}"));
             if (m.Shots > 0)
             {
@@ -210,7 +211,7 @@ namespace TacticalDirector.MatchEngine
             private readonly MatchEngine _engine;
 
             public float CurrentBallSpeed;
-            public bool FastBallContactThisTick;
+            public int FastContactEventsThisTick;
             public int TotalFastContacts;
 
             public FastBallContactObserver(MatchEngine engine)
@@ -230,7 +231,7 @@ namespace TacticalDirector.MatchEngine
                 if (CurrentBallSpeed
                     >= TacticalDirector.BallPhysics.BallPhysicsConstants.AgentDeflection.MinBallSpeedMps)
                 {
-                    FastBallContactThisTick = true;
+                    FastContactEventsThisTick++;
                     TotalFastContacts++;
                 }
             }
@@ -247,7 +248,9 @@ namespace TacticalDirector.MatchEngine
             public RestartCue Restart;
             public int HomeGoals;
             public int AwayGoals;
-            public bool FastContact;
+            /// <summary>Fast AGENT_BALL collision EVENTS this tick (not ticks). Collisions run in Resolve
+            /// BEFORE the shot executors, so they precede any strike counted on the same tick.</summary>
+            public int FastContactEvents;
         }
 
         /// <summary>
@@ -257,8 +260,10 @@ namespace TacticalDirector.MatchEngine
         /// first shot, and after every goal-kick/corner exit), and the end-of-tick goal-line
         /// crossing test, which read the ball AFTER a goal had reset it to the kickoff spot.
         /// An episode opens on a genuine #6 strike and resolves to exactly one of goal (the
-        /// attacking team's score delta), goal-kick exit, corner exit, or unresolved (window
-        /// expired or superseded by the next strike).
+        /// attacking team's score delta), goal-kick exit, corner exit, other stoppage (the first
+        /// restart of any other kind), or unresolved (window expired or superseded by the next
+        /// strike). Fast contacts are counted as collision EVENTS, credited only to an episode
+        /// already live before the tick's strike.
         /// </summary>
         internal sealed class ShotEpisodeTally
         {
@@ -271,6 +276,7 @@ namespace TacticalDirector.MatchEngine
             public int GoalShots;
             public int GoalKickShots;
             public int CornerShots;
+            public int StoppageShots;
             public int UnresolvedShots;
             public int EpisodeFastContacts;
             public int UnscoredWholeBallCrossings;
@@ -282,6 +288,11 @@ namespace TacticalDirector.MatchEngine
 
             public void Observe(int tick, in TickObservation o)
             {
+                // Per-tick engine order: Resolve's collisions, then the shot executors (the strike),
+                // then goal / restart adjudication. Contacts are therefore credited to the episode
+                // live BEFORE this tick's strike, never to a shot opened on the same tick.
+                if (_active) EpisodeFastContacts += o.FastContactEvents;
+
                 if (o.NewStrikes > 0)
                 {
                     if (_active) UnresolvedShots++;     // superseded before it resolved
@@ -291,8 +302,6 @@ namespace TacticalDirector.MatchEngine
                     _startTick = tick;
                     _attackingTeam = o.StrikeVelocity.x >= 0f ? 0 : 1; // team 0 attacks x = PITCH_LENGTH
                 }
-
-                if (_active && o.FastContact) EpisodeFastContacts++;
 
                 int goalsThisTick = o.HomeGoals + o.AwayGoals;
 
@@ -330,6 +339,13 @@ namespace TacticalDirector.MatchEngine
                     CornerShots++;
                     _active = false;
                 }
+                else if (o.Restart != RestartCue.None)
+                {
+                    // Any other stoppage (throw-in, free kick, kickoff after the OTHER team scores,
+                    // ...) ends the shot's episode: later restarts or goals belong to new play.
+                    StoppageShots++;
+                    _active = false;
+                }
                 else if (tick - _startTick >= ShotEpisodeTicks)
                 {
                     UnresolvedShots++;
@@ -352,7 +368,7 @@ namespace TacticalDirector.MatchEngine
             // The v1.0–v1.4 sentinel: at tick 0/1 with no shot ever struck, tick - int.MinValue
             // overflowed and a goal kick or fast contact was attributed to a shot.
             var t = new ShotEpisodeTally(52.5f);
-            t.Observe(1, new TickObservation { BallPosition = new UnityEngine.Vector3(5.5f, 30f, 0.11f), Restart = RestartCue.GoalKick, FastContact = true });
+            t.Observe(1, new TickObservation { BallPosition = new UnityEngine.Vector3(5.5f, 30f, 0.11f), Restart = RestartCue.GoalKick, FastContactEvents = 1 });
             Assert.AreEqual(0, t.GoalKickShots);
             Assert.AreEqual(0, t.EpisodeFastContacts);
             Assert.AreEqual(0, t.Episodes);
@@ -364,9 +380,38 @@ namespace TacticalDirector.MatchEngine
             var t = new ShotEpisodeTally(80f);
             t.Observe(10, new TickObservation { NewStrikes = 1, StrikeVelocity = new UnityEngine.Vector3(20f, 0f, 2f), BallPosition = new UnityEngine.Vector3(81f, 34f, 0.3f) });
             t.Observe(70, new TickObservation { BallPosition = new UnityEngine.Vector3(99.5f, 30f, 0.11f), Restart = RestartCue.GoalKick });
-            t.Observe(200, new TickObservation { BallPosition = new UnityEngine.Vector3(99.5f, 30f, 0.11f), Restart = RestartCue.GoalKick, FastContact = true });
+            t.Observe(200, new TickObservation { BallPosition = new UnityEngine.Vector3(99.5f, 30f, 0.11f), Restart = RestartCue.GoalKick, FastContactEvents = 1 });
             Assert.AreEqual(1, t.GoalKickShots);
             Assert.AreEqual(0, t.EpisodeFastContacts);
+        }
+
+        [Test]
+        public void EpisodeTally_ThrowInClosesEpisode_LaterCornerIsNotAttributed()
+        {
+            var t = new ShotEpisodeTally(80f);
+            t.Observe(10, new TickObservation { NewStrikes = 1, StrikeVelocity = new UnityEngine.Vector3(20f, 0f, 2f), BallPosition = new UnityEngine.Vector3(81f, 34f, 0.3f) });
+            t.Observe(70, new TickObservation { BallPosition = new UnityEngine.Vector3(90f, 0f, 0.11f), Restart = RestartCue.ThrowIn });
+            t.Observe(130, new TickObservation { BallPosition = new UnityEngine.Vector3(105f, 0f, 0.11f), Restart = RestartCue.Corner });
+            t.Finish();
+            Assert.AreEqual(1, t.StoppageShots);
+            Assert.AreEqual(0, t.CornerShots);
+            Assert.AreEqual(0, t.UnresolvedShots);
+        }
+
+        [Test]
+        public void EpisodeTally_FastContacts_CountEventsAndPrecedeSameTickStrike()
+        {
+            var t = new ShotEpisodeTally(80f);
+            // Contacts on the strike tick happened BEFORE the strike (Resolve order): not credited.
+            t.Observe(10, new TickObservation { NewStrikes = 1, StrikeVelocity = new UnityEngine.Vector3(20f, 0f, 2f), BallPosition = new UnityEngine.Vector3(81f, 34f, 0.3f), FastContactEvents = 2 });
+            Assert.AreEqual(0, t.EpisodeFastContacts);
+            // Three events in one later tick count as three, not one.
+            t.Observe(20, new TickObservation { BallPosition = new UnityEngine.Vector3(84f, 34f, 0.3f), FastContactEvents = 3 });
+            Assert.AreEqual(3, t.EpisodeFastContacts);
+            // A new strike on a tick with contacts: the contacts belong to the episode live before it.
+            t.Observe(30, new TickObservation { NewStrikes = 1, StrikeVelocity = new UnityEngine.Vector3(20f, 0f, 2f), BallPosition = new UnityEngine.Vector3(85f, 34f, 0.3f), FastContactEvents = 1 });
+            Assert.AreEqual(4, t.EpisodeFastContacts);
+            Assert.AreEqual(1, t.UnresolvedShots, "the first episode was superseded");
         }
 
         [TestCase(0)]
@@ -508,4 +553,10 @@ namespace TacticalDirector.MatchEngine
 // |         |            |        | measured, it counted goals 1–5 ticks before Law 10 adjudication and  |
 // |         |            |        | balls resting on the line. Replaced by unscoredWholeBallCrossings,  |
 // |         |            |        | an engine-consistency invariant (expected 0).                        |
+// | 1.6     | 2026-12-09 | —      | Codex cross-review: (1) the first restart of any kind closes the     |
+// |         |            |        | episode (otherStoppage), so a throw-in or free kick can no longer   |
+// |         |            |        | leave it live for an unrelated corner or goal; (2) fast contacts are |
+// |         |            |        | counted as collision EVENTS (the match total already was) and are  |
+// |         |            |        | credited only to an episode live before the tick's strike, since   |
+// |         |            |        | Resolve runs collisions before the shot executors. + 2 locks.        |
 #endregion

@@ -1,5 +1,7 @@
 ## 3.6 Error Model
 
+> **Modified:** December 9, 2026 (ERR-006-005 — §3.6.8 worked examples, §3.6.9 hash and Stage 0 seed, §3.6.12 weak-foot row). Version history at the end of this file.
+
 ### 3.6.1 Responsibilities and Scope
 
 §3.6 (ErrorCalculator) computes a **deterministic angular error offset** and applies it
@@ -197,21 +199,23 @@ ErrorMagnitude = BaseErrorAngle
 - `PowerPenalty = 1.375` (PowerIntent = 0.5)
 - `PressurePenalty = 1.0` (no pressure)
 - `FatiguePenalty = 1.0` (fresh)
-- `BodyShapeErrorPenalty = 1.06` (BodyMechanicsScore = 0.77)
+- `BodyShapeErrorPenalty = 1.053` (BodyMechanicsScore = 0.77: 1 + 0.23²)
 - `weakFootMultiplier = 1.0` (dominant foot)
-- **Total: ~0.73°**
+- **Total: ~0.724°**
 
 **Example — poor striker, under heavy pressure, maximum power:**
-- `BaseErrorAngle = 4.0°` (Finishing = 1)
+- `BaseErrorAngle = 3.825°` (Finishing = 1: normAttr = 1/20, so 4.0 × 0.95 + 0.5 × 0.05)
 - `PowerPenalty = 2.5` (PowerIntent = 1.0)
-- `PressurePenalty = 1.72` (PressureRating = 0.9, Composure = 5)
+- `PressurePenalty = 1.54` (PressureRating = 0.9, Composure = 5: 1 + 0.9 × 0.8 × (1 − 5/20))
 - `FatiguePenalty = 1.3` (Fatigue = 0.75)
-- `BodyShapeErrorPenalty = 1.5` (BodyMechanicsScore = 0.3)
+- `BodyShapeErrorPenalty = 1.49` (BodyMechanicsScore = 0.3: 1 + 0.7²)
 - `weakFootMultiplier = 1.60` (weak foot, Rating = 1 → penaltyFraction = 1.0 → 1.0 + 1.0 × 0.60 = 1.60)
-- **Pre-clamp total: ~53.7°** — exceeds `MAX_ERROR_ANGLE`
+- **Pre-clamp total: ~45.6°** — exceeds `MAX_ERROR_ANGLE`
 - **Post-clamp total: 25.0°** (clamped by §3.6.11) — a heavily misdirected shot; physically plausible
 
-> **Note on clamping:** The raw multiplication in this worst-case scenario produces ~54°.
+> **Note on clamping:** The raw multiplication in this worst-case scenario produces ~46°.
+> (Corrected December 9, 2026, ERR-006-005: the earlier figures — 4.0°, 1.72, 1.5 and ~54° —
+> took Finishing 1 as normAttr 0 and ignored Composure in the pressure term.)
 > The §3.6.11 clamp at `MAX_ERROR_ANGLE = 25.0°` is the operative result. This confirms the
 > clamp is necessary and meaningful — without it, the error model would produce extreme
 > misdirection inconsistent with the defined output contract.
@@ -239,22 +243,24 @@ Vector2 errorDirection = new Vector2(
 );
 ```
 
-**DeterministicHash implementation (Stage 0 local version):**
+**DeterministicHash implementation (Stage 0 — as shipped in `ShotErrorCalculator.ComputeErrorDirection`):**
 ```
-// A simple but adequate hash for Stage 0.
-// Identical signature to Deterministic Simulation Spec #15 RNG — migration is drop-in.
-float DeterministicHash(int seed1, int seed2, int seed3)
-{
-    uint h = (uint)seed1;
-    h ^= (uint)seed2 * 2654435761u;   // Knuth multiplicative hash
-    h ^= (uint)seed3 * 2246822519u;
-    h ^= h >> 15;
-    h *= 2246822519u;
-    h ^= h >> 13;
-    // Map to [0.0, 1.0)
-    return (h & 0x00FFFFFFu) / (float)0x01000000u;
-}
+// Three-seed combine, then the SplitMix32 finalizer. All arithmetic is unchecked uint.
+// 2654435761 = 0x9E3779B1 and 2246822519 = 0x85EBCA77 are Wang/Jenkins avalanche
+// multipliers (NOT the Knuth-Fibonacci constant 0x9E3779B9).
+uint h = (uint)matchSeed ^ ((uint)agentId * 2654435761u) ^ ((uint)frameNumber * 2246822519u);
+h ^= h >> 16;
+h *= 0x45D9F3B7u;
+h ^= h >> 16;
+float errorAngleRad = (h / (float)uint.MaxValue) × 2π;
 ```
+
+**Stage 0 seed (ERR-006-005).** `matchSeed` is `ShotMechanicsConstants.ErrorDirectionMatchSeed`,
+fixed at **0** until Stage 1 wires `MatchContext.MatchSeed`. The direction therefore depends only
+on `(agentId, frameNumber)`: it is deterministic and varies within a match, but the same agent
+slot shooting on the same frame number in two different matches gets the same direction. The
+earlier pseudocode in this section (shifts 15/13, a 24-bit mask, the multiplier labelled
+"Knuth") never matched the implementation; the text above replaces it.
 
 This guarantees two agents shooting on the same frame produce distinct error directions.
 
@@ -324,7 +330,7 @@ ErrorMagnitude = Mathf.Clamp(ErrorMagnitude, MIN_ERROR_ANGLE, MAX_ERROR_ANGLE);
 | Average, moderate pressure | 10 | 0.6 | 0.5 | 0.2 | 0.75 | 1.0 | ~4–6° [EST] |
 | Poor, heavy pressure, max power | 1 | 1.0 | 0.9 | 0.75 | 0.3 | 1.3 | ~25° (clamped) |
 | Any, no pressure or fatigue | any | 0.0 | 0.0 | 0.0 | 1.0 | 1.0 | ≥ MIN_ERROR_ANGLE |
-| Elite, weak foot Rating=1 | 20 | 0.5 | 0.0 | 0.0 | 1.0 | 2.0 | ~1.38° |
+| Elite, weak foot Rating=1 | 20 | 0.5 | 0.0 | 0.0 | 1.0 | 1.6 | ~1.10° |
 
 All values marked [EST] require Appendix B numerical verification.
 
@@ -881,3 +887,12 @@ dominant foot, while weak-foot passes are mainly an accuracy problem.
 
 ---
 
+---
+
+## Version History
+
+| Version | Date | Author | Changes |
+|---|---|---|---|
+| — | February 2026 | Claude (AI) / Anton | Initial §3.6–§3.8 (no row was written). |
+| — | July 27, 2026 | — | ERR-006-003: §3.6.10 tangent-plane error offset (recorded inline as a historical note). |
+| 1.1 | December 9, 2026 | — | **ERR-006-005.** §3.6.8: worked-example arithmetic corrected (base 3.825° at Finishing 1; pressure 1.54 with Composure 5; body shape 1.053 / 1.49; totals ~0.724° and ~45.6° pre-clamp). §3.6.9: the shipped SplitMix32-finalizer hash replaces pseudocode that never matched it, and the fixed Stage 0 seed (0) and its consequence are stated. §3.6.12: the weak-foot row uses the reachable multiplier 1.6 (~1.10°), not 2.0. No code or constant change. |

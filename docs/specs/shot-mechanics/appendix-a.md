@@ -10,7 +10,7 @@ Sections 1–8 and Section 9 (Approval Checklist), these appendices satisfy all 
 requirements for formal approval of Specification #6 of 20.
 
 **Created:** February 23, 2026, 11:59 PM PST
-**Version:** 1.1 (July 28, 2026 — ERR-006-004: `V_FLOOR` 10 → 24 by measurement; A.1 value rows, the V_CEILING check arithmetic, and A.1.4's worked stacked-penalty figures updated. Formula and sensitivity derivations unchanged.)
+**Version:** 1.2 (December 9, 2026 — ERR-006-005: A.1's V_BASE formula gains the KickPower ceiling term the implementation applies; figures unchanged at KickPower 20.) Prior: 1.1 (July 28, 2026 — ERR-006-004: `V_FLOOR` 10 → 24 by measurement; A.1 value rows, the V_CEILING check arithmetic, and A.1.4's worked stacked-penalty figures updated. Formula and sensitivity derivations unchanged.)
 **Status:** DRAFT — Awaiting Lead Developer Review
 **Author:** Claude (AI) with Anton (Lead Developer)
 **Specification Number:** 6 of 20 (Stage 0 — Physics Foundation)
@@ -102,8 +102,14 @@ always target the goal, and the Decision Tree selects PowerIntent based on posit
 The formula is therefore a simpler linear model:
 
 ```
-V_BASE = V_FLOOR + (EffectiveAttribute / ATTR_MAX) × (V_CEILING − V_FLOOR) × PowerIntent
+EffectiveCeiling = V_FLOOR + (KickPower / ATTR_MAX) × (V_CEILING − V_FLOOR)
+V_BASE           = V_FLOOR + (EffectiveAttribute / ATTR_MAX) × (EffectiveCeiling − V_FLOOR) × PowerIntent
 ```
+
+(The KickPower ceiling term was added here by ERR-006-005, December 9, 2026: §3.2.2 names
+KickPower a secondary ceiling modifier and the implementation has always applied it, but this
+derivation omitted it. The figures below are unchanged at `KickPower = 20`, where
+`EffectiveCeiling = V_CEILING`.)
 
 **Component derivation:**
 
