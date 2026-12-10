@@ -4,7 +4,7 @@
 **Purpose:** Record deletion candidates, preserve cited provenance, and track retained work branches.  
 **Version:** 0.6
 
-**Status:** EXECUTED October 6, 2026 — owner-authorized; both annotated archive tags published and verified; all eight candidate branches deleted; the fourteen retained snapshot refs remain. Deferred-work reviewer assignments remain open. **December 10, 2026:** a second audit of all 33 remote branches authorizes seven more deletions; see [December 10, 2026 audit](#december-10-2026-audit).
+**Status:** EXECUTED October 6, 2026 — owner-authorized; both annotated archive tags published and verified; all eight candidate branches deleted; the fourteen retained snapshot refs remain. Deferred-work reviewer assignments remain open. **December 10, 2026:** a second audit of all 33 remote branches authorized seven more deletions, all executed and verified; see [December 10, 2026 audit](#december-10-2026-audit).
 
 ## Audited snapshot
 
@@ -223,6 +223,15 @@ apply. The reasons added by this audit are:
 Deletion uses the per-candidate lease form from the October gates, which rejects a moved
 head. Branches are never deleted with wildcards.
 
+### December 10 execution record
+
+| Event | State / evidence |
+|---|---|
+| Record pushed | PR #578 opened with this audit before any deletion. The deletions ran before the PR merged, so this record does not claim the October gate-1 order (land first). |
+| Pre-delete check | A fresh `git ls-remote origin` showed all seven audited heads unchanged, `main` at `78445940`, and `refs/pull/541/head`, `refs/pull/484/head` and `refs/pull/434/head` equal to the three closed-PR tips. |
+| Deletions | Each branch was deleted with `git push --force-with-lease=refs/heads/<branch>:<audited-head> origin :refs/heads/<branch>`. All seven reported `[deleted]`, and none was rejected. |
+| Post-delete check | `git ls-remote origin`: the seven are absent. The 25 retained audited branches, `main` (`78445940`) and this PR's branch match their pre-delete heads exactly, 27 branches in all. The three PR refs still equal the deleted tips. |
+
 ## Version history
 
 | Version | Date | Change |
@@ -232,4 +241,4 @@ head. Branches are never deleted with wildcards.
 | 0.3 | October 6, 2026 | Execution recorded: owner authorization, PR #480 landing, pre-execution checks (ordering against audited and refreshed main stated), published tag-object and peeled OIDs, eight lease-protected deletions and post-delete remote verification. Audited table and gates unchanged. |
 | 0.4 | October 10, 2026 | PR #434 closed unmerged under owner decision D-05; `codex/trace-variable-in-positioning-ai-system` kept until the re-authored formation/Duty PR lands, then deleted after a fresh head check. |
 | 0.5 | October 30, 2026 | Record user-requested A3.4 author reconciliation with main `068851a2`; preserve the audited snapshot and retention, with independent review and reapproval still open. |
-| 0.6 | December 10, 2026 | Add the December 10 audit of all 33 remote branches: seven owner-authorized deletion candidates with audited heads and reasons, and the reasons for keeping the other 25. Mark the #434 retention condition as met. |
+| 0.6 | December 10, 2026 | Add the December 10 audit of all 33 remote branches: seven owner-authorized deletion candidates with audited heads and reasons, and the reasons for keeping the other 25. Mark the #434 retention condition as met. Record the execution: seven lease-protected deletions and the post-delete remote check. |
