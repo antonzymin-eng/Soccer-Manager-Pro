@@ -1,0 +1,29 @@
+# Source identity - P1c pinned-host runs (created December 10, 2026)
+
+final head (compile + EditMode): 1984bf091ad78ed90bf6eb2b216cf319e82f427e
+  ("docs(#7): P1c pinned-host E2 result; correct bit-identity claims")
+  contains origin/main 9f4207c8 (PR #579 merge): yes
+  tree src: 84862ac8393c0f969a5e26a791a3434750d5e10c
+  tree Packages: d71ce2b8dcdf897a4088717b7847023315f9423b
+  tree ProjectSettings: 5dec802e2a7397b9e02b933200a8db0860bc5eea
+  tree Assets: 070170334b81ce03dfccc4f26025f1cbfd7a0f63
+
+E2 head arm: f0bbec0b9f1c862683699cc021b457485f92b6fe (src tree ccfad744)
+  non-test src differences to the final head: src/perception-system/FovCalculator.cs and
+  PerceptionSystem.cs, comments only (0 non-comment lines differ). Other differences are test files
+  merged from main (PR #579).
+E2 base arm: 784459405b0459f087cc1ac28ef455aece29474a (src tree af9e67e9)
+  non-test src differences to main 9f4207c8: none.
+Packages, ProjectSettings and Assets trees are identical in all four commits.
+
+worktrees: two detached sparse worktrees (/Assets/ /Packages/ /ProjectSettings/ /src/), one per arm,
+  Git LFS content present (src/deterministic-sim/native/td_mxcsr.dll is the real binary).
+Assets/Scripts: directory junction -> <worktree>/src (untracked).
+final-head Library before the recorded compile: absent (deleted).
+final-head worktree modifications during compile and EditMode: none (git status --short: 0 lines).
+E2 runs: the scratch probe e2-probe.cs.txt sat untracked in src/match-engine/tests/ of both worktrees;
+  head-diag also carried diag-instrumentation.diff.txt. Both were removed afterwards and never committed.
+
+unity: 6000.4.9f1 (f7258d6eebbe), revision 16197005, Mono, batch mode. The owner's open Editor was not used
+  for any recorded run. (A compute-only Unity_RunCommand check ran in the open Editor; see README.)
+host: the owner's Windows 11 machine, the certified pinned host.

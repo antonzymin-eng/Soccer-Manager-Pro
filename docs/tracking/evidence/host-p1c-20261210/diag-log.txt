@@ -1,0 +1,25 @@
+# First lines of the head-diag log (December 10, 2026): the instrumented P1c run on W8 seed 000000005A5A5A5A.
+# VALUE lines: P1c's separation differs from base's inline evaluation in bits only (first 20 of 8,710,105).
+# FLIP lines: the decision differs (1 in the whole match). Values print as decimal/IEEE-754 hex.
+# Probe summary line: p1c-diag valueMismatches=8710105 flips=1
+VALUE fov frame=1 obs=11 tgt=1 head=17.19429/41898DE8 base=17.1942978/41898DEC half=82.4983/42A4FF21 cachedBearing=-162.80571/C322CE43 facing=-180/C3340000
+VALUE fov frame=1 obs=11 tgt=20 head=47.5277252/423E1C64 base=47.52773/423E1C65 half=82.4983/42A4FF21 cachedBearing=-132.472275/C30478E7 facing=-180/C3340000
+VALUE fov frame=1 obs=11 tgt=2 head=13.0660095/41510E60 base=13.0660086/41510E5F half=82.4983/42A4FF21 cachedBearing=-166.93399/C326EF1A facing=-180/C3340000
+VALUE fov frame=1 obs=11 tgt=3 head=8.7951355/410CB8E0 base=8.795132/410CB8DC half=82.4983/42A4FF21 cachedBearing=-171.204865/C32B3472 facing=-180/C3340000
+VALUE fov frame=1 obs=11 tgt=18 head=28.6426849/41E52438 base=28.6426926/41E5243C half=82.4983/42A4FF21 cachedBearing=-151.357315/C3175B79 facing=-180/C3340000
+VALUE fov frame=1 obs=11 tgt=4 head=4.4236145/408D8E40 base=4.42361975/408D8E4B half=82.4983/42A4FF21 cachedBearing=-175.576385/C32F938E facing=-180/C3340000
+VALUE fov frame=1 obs=11 tgt=17 head=15.2745972/417464C0 base=15.2745914/417464BA half=82.4983/42A4FF21 cachedBearing=-164.7254/C324B9B4 facing=-180/C3340000
+VALUE fov frame=1 obs=11 tgt=15 head=-15.2745972/C17464C0 base=-15.2745667/C17464A0 half=82.4983/42A4FF21 cachedBearing=164.725418/4324B9B5 facing=-180/C3340000
+VALUE fov frame=1 obs=11 tgt=9 head=-17.1942749/C1898DE0 base=-17.1943054/C1898DF0 half=82.4983/42A4FF21 cachedBearing=162.80571/4322CE43 facing=-180/C3340000
+VALUE fov frame=1 obs=11 tgt=12 head=-47.52771/C23E1C60 base=-47.52774/C23E1C68 half=82.4983/42A4FF21 cachedBearing=132.472275/430478E7 facing=-180/C3340000
+VALUE fov frame=1 obs=11 tgt=10 head=-21.1466064/C1A92C40 base=-21.146637/C1A92C50 half=82.4983/42A4FF21 cachedBearing=158.853378/431EDA77 facing=-180/C3340000
+VALUE fov frame=1 obs=12 tgt=1 head=40.81035/42233DCC base=40.8103447/42233DCB half=82.4971161/42A4FE86 cachedBearing=-139.189651/C30B308D facing=-180/C3340000
+VALUE fov frame=1 obs=12 tgt=2 head=37.0730743/42144AD4 base=37.07307/42144AD3 half=82.4971161/42A4FE86 cachedBearing=-142.926926/C30EED4B facing=-180/C3340000
+VALUE fov frame=1 obs=12 tgt=4 head=28.3549652/41E2D6F8 base=28.3549633/41E2D6F7 half=82.4971161/42A4FE86 cachedBearing=-151.645035/C317A521 facing=-180/C3340000
+VALUE fov frame=1 obs=12 tgt=0 head=17.19429/41898DE8 base=17.1942978/41898DEC half=82.4971161/42A4FE86 cachedBearing=-162.80571/C322CE43 facing=-180/C3340000
+VALUE fov frame=1 obs=12 tgt=11 head=132.47226/430478E6 base=132.472275/430478E7 half=82.4971161/42A4FE86 cachedBearing=-47.5277328/C23E1C66 facing=-180/C3340000
+VALUE fov frame=1 obs=12 tgt=6 head=17.9424438/418F8A20 base=17.94245/418F8A23 half=82.4971161/42A4FE86 cachedBearing=-162.057556/C3220EBC facing=-180/C3340000
+VALUE fov frame=1 obs=12 tgt=7 head=12.1816711/4142E820 base=12.1816769/4142E826 half=82.4971161/42A4FE86 cachedBearing=-167.818329/C327D17E facing=-180/C3340000
+VALUE fov frame=1 obs=12 tgt=8 head=6.16046143/40C52280 base=6.16045475/40C52272 half=82.4971161/42A4FE86 cachedBearing=-173.839539/C32DD6EC facing=-180/C3340000
+VALUE fov frame=1 obs=13 tgt=1 head=37.0730743/42144AD4 base=37.07307/42144AD3 half=82.49699/42A4FE75 cachedBearing=-142.926926/C30EED4B facing=-180/C3340000
+FLIP fov frame=37986 obs=17 tgt=1 head=-82.37567/C2A4C058 base=-82.37568/C2A4C059 half=82.37567/42A4C058 cachedBearing=-128.307327/C3004EAD facing=-45.9316521/C237BA03

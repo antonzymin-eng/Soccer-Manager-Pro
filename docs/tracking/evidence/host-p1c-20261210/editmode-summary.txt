@@ -1,0 +1,18 @@
+EditMode summary - P1c final head 1984bf09 (created December 10, 2026)
+D-01a scope: the changed assembly (PerceptionSystem.Tests) and, because P1c changes engine behaviour on Unity,
+the whole of MatchEngine.Tests.
+
+Run: -runTests -testPlatform EditMode -assemblyNames "TacticalDirector.PerceptionSystem.Tests;TacticalDirector.MatchEngine.Tests"
+test-run: total="1241" passed="1203" failed="0" inconclusive="1" skipped="37" start-time="2026-12-10 20:20:46Z" end-time="2026-12-10 20:50:32Z" duration="1786.5125471"
+TacticalDirector.MatchEngine.Tests.dll: total 1171, passed 1148, failed 0, inconclusive 1, skipped 22
+TacticalDirector.PerceptionSystem.Tests.dll: total 70, passed 55, failed 0, inconclusive 0, skipped 15
+Non-passing (failed/inconclusive):
+- Inconclusive: TacticalDirector.MatchEngine.MatchEngineTackleTests.ATackleFoulIsGivenAsASlideTackleAndNotJudgedTwice
+    too few connecting challenges to judge the share (won=5 loose=13 foul=4 missed=74 dispossessions=18) Expected: greater than 30 But was: 22
+    Existing: PR #577's pinned-host run at 657de028 recorded the same inconclusive at the same value (22).
+Skipped by fixture: CloseChanceDiagnosticTests 1, FoulRateDiagnosticTests 1, GkContactRateDiagnosticTests 1, GkRushDiagnosticTests 1, GkSaveDiagnosticTests 2, GoalConversionDiagnosticTests 1, HeaderReachabilityDiagnosticTests 1, MarkingFlipMeasurementTests 2, MatchBalanceDiagnosticTests 2, MatchEngineMarkingTests 1, PerceptionSystemIntegrationTests 15, PilotShotGkTraceTests 3, PlatformDivergenceDiagnosticTests 1, ShotOutcomeDiagnosticTests 1, TackleIntentDiagnosticTests 1, W12GateFiringDiagnosticTests 1, W8BDistributionDiagnosticTests 1, W8StageADiagnosticTests 1
+Cases in the changed assembly's P1c lock:
+- Passed: P1c_CachedGeometry_MatchesPerPairFunctions_OnSeededLayouts (2.7 s)
+
+Unity exit code: 2. The test runner returns 2 ("One or more tests failed") when any case is
+inconclusive; the PR #577 host run (h657) also exited 2 on the same inconclusive. failed=0.

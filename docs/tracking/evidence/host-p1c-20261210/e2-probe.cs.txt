@@ -1,0 +1,99 @@
+// Scratch E2 probe (never committed to src). Copied into src/match-engine/tests/ of each scratch worktree for the run.
+// The December 9 runs used this file without the TD_E2_ONLY filter (the three lines after Play's opening brace);
+// base-2 and head-diag used it as shown, with TD_E2_ONLY=w8-000000005A5A5A5A. head-diag also adds one summary line,
+// p1c-diag <counts>, from PerceptionSystem.DiagSummary() in the instrumented build.
+// Scratch probe (not committed to src): pinned-host E2 for P1c. Plays eight full matches and writes
+// every tick's snapshot digest to <TD_E2_OUT>/<arm>-<label>.bin (32 bytes per tick), plus one summary line
+// per match. Run at base 7844594 and at the P1c head; the .bin files must be byte-identical.
+
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Text;
+
+using NUnit.Framework;
+
+using TacticalDirector.DeterministicSim;
+using TacticalDirector.EventSystem;
+using TacticalDirector.PlayerDatabase;
+
+namespace TacticalDirector.MatchEngine
+{
+    [TestFixture]
+    public sealed class E2PerTickDigestProbeTests
+    {
+        private static readonly ulong[] W8Seeds = { 0x0F1E2D3C4B5A6978UL, 0xD1A6D05EUL, 1UL, 0xABCDEF12UL, 0x99887766UL, 0x5A5A5A5AUL };
+        private static readonly ulong[] ConfiguredSeeds = { 0x9E3779B97F4A7C15UL, 0x5A5A5A5AUL };
+
+        [Test]
+        [Timeout(4 * 60 * 60 * 1000)]
+        public void E2_PerTickDigests_EightFullMatches()
+        {
+            string dir = Environment.GetEnvironmentVariable("TD_E2_OUT");
+            string arm = Environment.GetEnvironmentVariable("TD_E2_ARM");
+            if (string.IsNullOrEmpty(dir) || string.IsNullOrEmpty(arm))
+                Assert.Ignore("Set TD_E2_OUT and TD_E2_ARM.");
+            Directory.CreateDirectory(dir);
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
+            var summary = new StringBuilder();
+            try
+            {
+                foreach (ulong seed in W8Seeds)
+                    Play(dir, arm, "w8-" + seed.ToString("X16"), seed, configured: false, summary);
+                foreach (ulong seed in ConfiguredSeeds)
+                    Play(dir, arm, "cfg-" + seed.ToString("X16"), seed, configured: true, summary);
+            }
+            finally { UnityEngine.TestTools.LogAssert.ignoreFailingMessages = false; }
+            File.AppendAllText(Path.Combine(dir, arm + "-summary.txt"), summary.ToString());
+            TestContext.WriteLine(summary.ToString());
+        }
+
+        private static void Play(string dir, string arm, string label, ulong seed, bool configured, StringBuilder summary)
+        {
+            string only = Environment.GetEnvironmentVariable("TD_E2_ONLY");
+            if (!string.IsNullOrEmpty(only) && label != only) return;
+            var engine = new MatchEngine(seed);
+            if (configured) engine.ConfigureSquads(BuildSquad(seed, 1), BuildSquad(seed, 2));
+            else engine.EnableGkHeading();
+            var cards = new int[256];
+            EventBus.Subscribe<CardIssuedEvent>((in CardIssuedEvent e) => cards[e.CardKind]++);
+
+            var sw = new Stopwatch();
+            using (var fs = new FileStream(Path.Combine(dir, arm + "-" + label + ".bin"), FileMode.Create))
+            {
+                for (int t = 0; t < 324000; t++)
+                {
+                    sw.Start();
+                    engine.RunTick();
+                    sw.Stop();
+                    byte[] d = engine.CurrentSnapshotDigest;
+                    fs.Write(d, 0, d.Length);
+                }
+            }
+            var cardText = new StringBuilder();
+            for (int k = 0; k < cards.Length; k++)
+                if (cards[k] > 0) cardText.Append(" kind").Append(k).Append('=').Append(cards[k]);
+            summary.Append(arm).Append(' ').Append(label)
+                .Append(" ticks=324000 ended=").Append(engine.MatchEnded)
+                .Append(" final=").Append(BitConverter.ToString(engine.CurrentSnapshotDigest).Replace("-", string.Empty))
+                .Append(" runTickSeconds=").Append(sw.Elapsed.TotalSeconds.ToString("F2", System.Globalization.CultureInfo.InvariantCulture))
+                .Append(" cards:").Append(cardText.Length == 0 ? " none" : cardText.ToString())
+                .AppendLine();
+            EventBus.ResetForNewMatch();
+        }
+
+        private static Squad BuildSquad(ulong seed, int clubId)
+        {
+            var rng = new DeterministicRngService(seed ^ (ulong)clubId);
+            int stream = rng.RegisterStream(
+                "diagnostic.roster", SubsystemOrdinals.PlayerDatabase, entityId: clubId, streamVersion: 1);
+            var template = new PlayerPosition[PlayerDatabaseConstants.CLUB_SQUAD_SIZE];
+            int i = 0;
+            for (int k = 0; k < 3; k++) template[i++] = PlayerPosition.Goalkeeper;
+            for (int k = 0; k < 8; k++) template[i++] = PlayerPosition.Defender;
+            for (int k = 0; k < 8; k++) template[i++] = PlayerPosition.Midfielder;
+            while (i < template.Length) template[i++] = PlayerPosition.Forward;
+            return RosterGenerator.Generate(rng, stream, clubId, template);
+        }
+    }
+}
