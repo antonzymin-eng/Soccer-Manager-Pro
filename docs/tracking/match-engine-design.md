@@ -1,5 +1,7 @@
 # Match Engine — Tick Orchestrator Composition Root (Design Note)
 
+> **December 9 — shot instrument erratum (2.24):** §5.Z.19's "off-target exits roughly doubled" is withdrawn; it came from a `ShotOutcomeDiagnosticTests` attribution defect fixed in v1.5. §5.Z.18's goal, conversion and total fast-contact figures stand. No normative rule change.
+
 > **November 6 — W8 C implementation authored (2.23):** the code half of item 19 uses snapshot v28; [implementation and validation](w8-c-implementation-results.md). Pinned-host compile and whole MatchEngine EditMode remain outstanding. No normative contract change.
 
 > **October 29 — W8 C Law-12 contract applied (2.22, specified, not implemented):** owner-approved eight-second hand-control offence, [#11 §3.8.5](../specs/goalkeeper-mechanics/section-3.md#385-hand-control-clock-and-law-12-offence-w8-c-err-011-021) / ERR-011-021. Item 19 lists the engine obligations; §5.Z.16's "Law 12's six-second rule" is corrected below it. Code is unchanged until the C implementation landing.
@@ -1664,7 +1666,7 @@ composed, and fixing them made a third defect load-bearing:
 **Measured (3 full matches, `ConfigureSquads` path, same seeds pre/post):** shot-tick means
 **6.9–10.3 → 14.7–16.1 m/s**, maxima **15.3–18.9 → 23.3–27.6**; shots per match **59–70 →
 31–45** (football ~25 — pace changes the possession economy, fewer but real attempts);
-off-target exits roughly doubled; woodwork strikes 0 (structural) → **1 / 0 / 5 per match**
+off-target exits roughly doubled *(withdrawn December 9, 2026: instrument attribution defect, see `shot-speed-woodwork-design.md` v1.3 erratum)*; woodwork strikes 0 (structural) → **1 / 0 / 5 per match**
 (football ~0.5–1 — the right order of magnitude). **Goals per shot ROSE, 0.14–0.25 →
 0.38–0.42** (goals 12.3 → 14.7 per match): a
 football-pace shot beats this keeper far more often than a roller — the catch/parry conversion
@@ -2132,3 +2134,4 @@ question Step 0 exists to ask.
 | 0.2     | 2026-06-15 | —      | Self-adversarial-review fix pass (1H+3M+2L). H-1: collision↔movement one-tick-lag ordering contract documented (buffers seeded at boot, serialized, latency accepted). M-1: EventBus `BeginPhase(PhaseId.AI)` moved to end of Intent phase so the AI phase is entered every tick (orchestrator skips `_runAI` on non-stride ticks). M-2: cross-tick state (held MovementCommands, collision-feedback buffers, DecisionTree/executor state) added to the §2.6 snapshot field set. L-1: stride-timing corrected — first processed tick is 1, first AI evaluation is tick 6 (Advance runs first). L-2: per-agent-instance-vs-shared-evaluator verification required before Phase D. Plus: MatchContext home-perspective ball-zone caution (ERR-008-002 regression guard). |
 | 0.1     | 2026-06-15 | —      | Initial design note. Composition-root architecture, phase→subsystem wiring, boot sequence, phased delivery A–F, risks. |
 | 2.23 | 2026-11-06 | — | W8 C code authored in snapshot v28; implementation/validation record linked. Pinned-host compile and whole MatchEngine EditMode remain open. No normative rule change. |
+| 2.24 | 2026-12-09 | — | Erratum: §5.Z.19 "off-target exits roughly doubled" withdrawn (shot diagnostic attribution defect, fixed in `ShotOutcomeDiagnosticTests` v1.5). No normative rule change. |

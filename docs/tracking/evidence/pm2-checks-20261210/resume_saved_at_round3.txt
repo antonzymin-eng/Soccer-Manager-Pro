@@ -1,0 +1,4 @@
+round 1 day=7 managed=5-7 enginePlayed=1 snapshot=59DCBD321311AAE3
+round 2 day=14 managed=3-4 enginePlayed=2 snapshot=3E02800B8A1ACDA5
+round 3 day=21 managed=13-2 enginePlayed=3 snapshot=4BDA0FCB230AD4BF
+final day=21 save=97E04A92CD749F14
