@@ -27,3 +27,9 @@ E2 runs: the scratch probe e2-probe.cs.txt sat untracked in src/match-engine/tes
 unity: 6000.4.9f1 (f7258d6eebbe), revision 16197005, Mono, batch mode. The owner's open Editor was not used
   for any recorded run. (A compute-only Unity_RunCommand check ran in the open Editor; see README.)
 host: the owner's Windows 11 machine, the certified pinned host.
+
+review-fix heads (added December 10, 2026):
+  f0aa983fec676d4c672398746e43e66fd471ff44  tree src c2d01c4da70f1fe96c21410ff6522d1e557c120d (compile, EditMode, E2)
+  b75096991adfe4f5d4439e4a5a7b9c1b599a8a72  tree src 0e41336c691c105ff7d234af6940e71856af3462 (compile, PerceptionSystem EditMode)
+  src differences between them: src/perception-system/Tests/PerceptionGeometryCacheTests.cs only.
+  Both ran in the same sparse head worktree, Library deleted before each compile, git status clean after each run.

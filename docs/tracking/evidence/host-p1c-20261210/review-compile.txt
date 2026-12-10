@@ -1,0 +1,15 @@
+Compile excerpts - P1c review-fix heads (created December 10, 2026). Batch mode, empty Library each time.
+
+## f0aa983f (production fixes + forced-refresh tests)
+Built from '6000.4/staging' branch; Version is '6000.4.9f1 (f7258d6eebbe) revision 16197005'; Using compiler version '194234433'; Build Type 'Release'
+*** Tundra build success (29.06 seconds), 1150 items updated, 1203 evaluated
+TacticalDirector assemblies built: 75
+error CS: 0
+Warnings: the six known ones (2x CS0219, 4x CS0618), as in compile.txt.
+
+## b7509699 (final source head; lock made runtime-aware)
+Built from '6000.4/staging' branch; Version is '6000.4.9f1 (f7258d6eebbe) revision 16197005'; Using compiler version '194234433'; Build Type 'Release'
+*** Tundra build success (28.43 seconds), 1150 items updated, 1203 evaluated
+TacticalDirector assemblies built: 75
+error CS: 0
+Warnings: the six known ones (2x CS0219, 4x CS0618), as in compile.txt.

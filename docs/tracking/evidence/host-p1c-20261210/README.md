@@ -1,6 +1,11 @@
 # Pinned-host Unity validation — P1c perception geometry cache
 
-**Captured:** December 9, 2026, 03:51–05:01 UTC (E2 base-1 and head-1, an earlier session) and December 10, 2026, 20:05–20:50 UTC (base rerun, instrumented head, final-head compile and EditMode).**Created:** December 10, 2026.**Purpose:** The pinned-host evidence that PR #580 (P1c, `perception-shared-pass-design.md` §3.1) was held for: a Unity 6000.4.9f1 compile and EditMode at the final source head, and the E2 per-tick digest comparison of base against P1c. It also records why E2 is not identical on Unity, and the owner's acceptance of that.**Host:** the owner's Windows 11 machine, Unity 6000.4.9f1 (f7258d6eebbe), Mono, batch mode. This is the certified host. The owner's open Editor was not used for any recorded run.**Source:** final head `1984bf09` (contains main `9f4207c8`). The E2 arms are base `78445940` and head `f0bbec0b`. Their production code equals main and the final head respectively, apart from comment-only changes in two perception files. `source-identity.txt` gives the tree hashes.**Integrity:** `SHA256SUMS` covers every other file in this directory and is verified by `tools/dotnet-ci/check_evidence_manifests.py`.
+**Captured:** December 9, 2026, 03:51–05:01 UTC (E2 base-1 and head-1, an earlier session) and December 10, 2026, 20:05–20:50 UTC (base rerun, instrumented head, compile and EditMode at `1984bf09`), then 21:45–22:31 UTC (review-fix heads `f0aa983f` and `b7509699`; see "Review fixes").\
+**Created:** December 10, 2026.\
+**Purpose:** The pinned-host evidence that PR #580 (P1c, `perception-shared-pass-design.md` §3.1) was held for: a Unity 6000.4.9f1 compile and EditMode at the final source head, and the E2 per-tick digest comparison of base against P1c. It also records why E2 is not identical on Unity, and the owner's acceptance of that.\
+**Host:** the owner's Windows 11 machine, Unity 6000.4.9f1 (f7258d6eebbe), Mono, batch mode. This is the certified host. The owner's open Editor was not used for any recorded run.\
+**Source:** final source head `b7509699` (see "Review fixes"); the first round ran at `1984bf09` (contains main `9f4207c8`). The E2 arms are base `78445940` and head `f0bbec0b`. Their production code equals main and the final head respectively, apart from comment-only changes in two perception files. `source-identity.txt` gives the tree hashes.\
+**Integrity:** `SHA256SUMS` covers every other file in this directory and is verified by `tools/dotnet-ci/check_evidence_manifests.py`.
 
 ## Result
 
@@ -36,6 +41,27 @@ A compute-only `Unity_RunCommand` check in the owner's open Editor compared the 
 - **December 10** (`single-seed.sh.txt`): the base rerun and the instrumented head run, on `000000005A5A5A5A` only (`TD_E2_ONLY`).
 - **Final head** (`final-head.sh.txt`): `Library` deleted, compile with `-quit`, then EditMode for `PerceptionSystem.Tests` and the whole of `MatchEngine.Tests`. P1c changes engine behaviour on Unity, so D-01a requires the whole MatchEngine assembly. Unity's exit code was 2, which the test runner returns whenever a case is inconclusive; `failed` is 0 (`editmode-summary.txt`, `editmode-results.xml.xz`).
 
+## Review fixes (Codex review of `0e2bde45`), December 10, 2026
+
+The review asked for two things. Both changed the source, so the host checks ran again.
+
+1. **Ball and keeper paths keep base's arithmetic.** `FovCalculator.ComputeAngularSeparationDeg` and `OcclusionFilter.IsOccludedCore` are back to main's inline bodies, byte for byte. Ball field of view, ball occlusion and `KeeperPerceptionGate` therefore evaluate exactly as on main under Unity's Mono. Only the player pipeline reads the cache. The instrumented run above compared player targets only; this change removes the question instead of measuring it.
+2. **A test that a forced refresh reads current positions.** Four cases drive `PerceptionSystem`: a target moves into the field of view, or its occluder steps aside, between a heartbeat and `HandleForcedRefresh`, for an observer on each team. On .NET 8 all four fail when the cache is not rebuilt on a forced refresh.
+
+| Check | Result |
+| --- | --- |
+| Compile at `f0aa983f` and at `b7509699`, empty `Library` each time | 0 `error CS`, 75 assemblies, the six known warnings (`review-compile.txt`) |
+| EditMode at `f0aa983f`: whole `MatchEngine.Tests` | 1,148 passed / 0 failed / 22 skipped / 1 existing inconclusive (tackle share) |
+| EditMode at `f0aa983f`: `EventSystem.Tests` (the perception registrar changed) | 55 passed / 0 failed / 10 skipped / 1 inconclusive by design (wiring smoke test: golden digest not yet pinned) |
+| EditMode at `f0aa983f`: `PerceptionSystem.Tests` | 58 passed / **1 failed** / 15 skipped. The four forced-refresh cases pass. The P1c lock failed: with `ComputeAngularSeparationDeg` inline again, Unity's Mono differs from the cached separation by 1 ulp (layout 0, observer 0, target 1: bits −1042530455 against −1042530456) |
+| EditMode at `b7509699`: `PerceptionSystem.Tests` | **59 passed / 0 failed** / 15 skipped. The lock now requires agreement within 0.001° everywhere, and bit equality only outside the Unity editor; occlusion answers must still match exactly |
+| E2 at `f0aa983f`, eight full matches | **Identical at every tick to the earlier head** on all eight. Against base: the same 7 of 8 identical, and `000000005A5A5A5A` diverges at the same tick 227,916 (`review-e2-digests.txt`) |
+| Throughput at `f0aa983f` | 90.0–91.7 s per match, with one 112.2 s outlier (`w8-00000000ABCDEF12`) |
+
+The unit-test failure at `f0aa983f` reproduces in isolation the precision effect that the compute-only `Unity_RunCommand` check could not: under the editor's Mono, the inline separation and the stored-float separation differ in the last bit.
+
+`b7509699` changes only the test file, so the `MatchEngine.Tests`, `EventSystem.Tests` and E2 results at `f0aa983f` hold for it: `git diff f0aa983f b7509699 -- src` touches `src/perception-system/Tests/PerceptionGeometryCacheTests.cs` only.
+
 ## Files
 
 | File | Content |
@@ -48,3 +74,6 @@ A compute-only `Unity_RunCommand` check in the owner's open Editor compared the 
 | `session-20261209.sh.txt`, `single-seed.sh.txt`, `final-head.sh.txt` | The scripts that ran each step |
 | `runs.txt` | Run times and exit codes |
 | `source-identity.txt` | Commits, tree hashes and worktree layout |
+| `review-compile.txt`, `review-editmode-summary.txt`, `review-editmode-f0aa983f.xml.xz`, `review-editmode-b7509699.xml.xz` | Review-fix compiles and EditMode runs |
+| `review-e2-digests.txt` | Review-fix E2 digests and comparisons |
+| `review-run-f0aa983f.sh.txt`, `review-run-b7509699.sh.txt`, `review-runs.txt` | Review-fix scripts and run log |

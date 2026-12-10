@@ -1,0 +1,15 @@
+Run log - P1c review-fix heads (created December 10, 2026). UTC times.
+
+## f0aa983f (review-run-f0aa983f.sh.txt)
+head f0aa983fec676d4c672398746e43e66fd471ff44 src-tree c2d01c4da70f1fe96c21410ff6522d1e557c120d porcelain=0 library-present=no
+compile 2026-12-10T21:45:14Z 2026-12-10T21:46:33Z exit=0 errorCS=0 tundra-success=1
+editmode 2026-12-10T21:46:33Z 2026-12-10T22:17:07Z exit=2 errorCS=0 porcelain=0
+e2 headfix-1 f0aa983f 2026-12-10T22:17:08Z 2026-12-10T22:29:57Z exit=0 errorCS=0
+probe removed; porcelain=0
+done 2026-12-10T22:29:57Z
+
+## b7509699 (review-run-b7509699.sh.txt)
+head b75096991adfe4f5d4439e4a5a7b9c1b599a8a72 src-tree 0e41336c691c105ff7d234af6940e71856af3462 porcelain=0 library-present=no
+compile 2026-12-10T22:30:08Z 2026-12-10T22:31:21Z exit=0 errorCS=0 tundra-success=1
+editmode 2026-12-10T22:31:22Z 2026-12-10T22:31:37Z exit=0 errorCS=0 porcelain=0
+done 2026-12-10T22:31:37Z
