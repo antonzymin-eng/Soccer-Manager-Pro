@@ -2,9 +2,9 @@
 
 **Created:** October 6, 2026  
 **Purpose:** Record deletion candidates, preserve cited provenance, and track retained work branches.  
-**Version:** 0.5
+**Version:** 0.6
 
-**Status:** EXECUTED October 6, 2026 — owner-authorized; both annotated archive tags published and verified; all eight candidate branches deleted; the fourteen retained snapshot refs remain. Deferred-work reviewer assignments remain open.
+**Status:** EXECUTED October 6, 2026 — owner-authorized; both annotated archive tags published and verified; all eight candidate branches deleted; the fourteen retained snapshot refs remain. Deferred-work reviewer assignments remain open. **December 10, 2026:** a second audit of all 33 remote branches authorizes seven more deletions; see [December 10, 2026 audit](#december-10-2026-audit).
 
 ## Audited snapshot
 
@@ -26,7 +26,7 @@ is made from a shallow checkout.
 | `BLOCKED-ui/p5b-shell-foundation` | `509a9f5dc43878d134d4356146bc313ebe8062b5` | Delete after authorization and fresh ancestry/head check; merged PR #470. |
 | `claude/fervent-ride-gmknin` | `f7f44b513f5b496ef0d9b2853c2920e49aeb6660` | Archive to annotated tag `archive/fervent-ride-gmknin`, verify remote tag, then delete after authorization; cited provenance, no PR. |
 | `codex/spec20-unity-verification-drift` | `97966ddc5c8208a9f4dbd503a054cbf2ffb2cdbc` | Keep: 9 branch-only commits; owner to assign #20 reviewer at the next A3.4/KD-4 modernization review. |
-| `codex/trace-variable-in-positioning-ai-system` | `7b39161dbe101805e019bcba1e789b360430c431` | Keep: open draft PR #434; PR author/reviewer resolves its disposition when #434 closes. **Update October 10, 2026:** PR #434 closed unmerged by owner decision D-05 (the work is re-authored on current `main` after W8 B→C, split into three parts). Keep the branch as rewrite reference until the re-authored formation/Duty PR lands, then delete after a fresh head check; the commits also stay reachable as `refs/pull/434/head`. |
+| `codex/trace-variable-in-positioning-ai-system` | `7b39161dbe101805e019bcba1e789b360430c431` | Keep: open draft PR #434; PR author/reviewer resolves its disposition when #434 closes. **Update October 10, 2026:** PR #434 closed unmerged by owner decision D-05 (the work is re-authored on current `main` after W8 B→C, split into three parts). Keep the branch as rewrite reference until the re-authored formation/Duty PR lands, then delete after a fresh head check; the commits also stay reachable as `refs/pull/434/head`. **Update December 10, 2026:** the re-authored PR #543 merged November 16, 2026; the head is unchanged, so the branch is a December 10 deletion candidate. |
 | `docs/p5b-lifecycle-identity-plan` | `705b5ff91eec5b98f490e2e53063a773fc647929` | Delete after authorization and fresh ancestry/head check; merged PR #479. |
 | `evidence/a1c-green-arm` | `d689f2bfd2823f72fa646c0a3b92a2541fce3657` | Keep: A1c enforcement record explicitly prohibits deletion; project owner must resolve that policy before reconsideration. |
 | `evidence/a1c-red-arm` | `d497a4d4c7248acc2d7c935cd7df7480f7956334` | Keep: A1c enforcement record explicitly prohibits deletion; project owner must resolve that policy before reconsideration. |
@@ -173,6 +173,56 @@ depend on the archive tags but still requires authorization and its own fresh ch
 | Post-delete remote verification | `git ls-remote origin` after deletion: all eight candidates absent; the thirteen retained non-main refs match their audited heads exactly; `main` = `5cd8ad58` (moved only by the PR #480 merge); 14 branches total; both archive tags peel to the required commits; `refs/pull/397/head` = `1b70f0dec10933509c381e3eda77352bd67d01a7`. No concurrently moved retained head. |
 | Deferred-work reviewer assignments | Pending project-owner decision |
 
+## December 10, 2026 audit
+
+Authoritative remote main: `784459405b0459f087cc1ac28ef455aece29474a`. The snapshot holds
+33 branches: `main` and 32 others. The checkout was non-shallow
+(`git rev-parse --is-shallow-repository` = `false`). Claude Code ran the audit, and Codex
+checked it independently against GitHub PR history and main. The project owner authorized
+the seven deletions below in the Claude Code session on December 10, 2026.
+
+None of the seven tips is an ancestor of main, so none is deleted on ancestry grounds.
+Each is deleted because an exact copy of its tip is retained elsewhere, or because its
+content is reachable from main. Where the reason is a main commit,
+`tools/dotnet-ci/check_branch_ancestry.py` reported ANCESTOR for that commit against
+`refs/remotes/origin/main` at `78445940`.
+
+| Branch | Audited remote head | Reason for deletion |
+|---|---|---|
+| `review/pr539-restore-mutant-20261105` | `91f95b269b4988ebd883a80c4599df95350dd496` | Test-only mutation kill-check for #539; PR #541 closed. `refs/pull/541/head` equals the head. |
+| `claude/vibrant-albattani-p1auer` | `702d84a200c764bea454d418d161a9808b7957f1` | PR #484 closed as superseded by #487 (merged October 8, 2026). `refs/pull/484/head` equals the head. |
+| `codex/trace-variable-in-positioning-ai-system` | `7b39161dbe101805e019bcba1e789b360430c431` | The v0.4 retention condition is met: the re-authored PR #543 merged November 16, 2026. `refs/pull/434/head` equals the head. |
+| `backup/beautiful-dirac-96f5e0` | `1fefe9a155833512c7c736190a216863157eb17f` | Loopback HTTP lingering-close fix, superseded by #507 (merge `ee37119d`, ANCESTOR). |
+| `backup/trusting-wiles-e7422e` | `cab0a49c680db23be9dad06f6e778a863f3bc9f1` | Match-server lingering-close fix, superseded by #507 (merge `ee37119d`, ANCESTOR). |
+| `backup/determined-gould-474193` | `ca5fa3f35dcb9c9739ea041b5931ba56e118cf09` | Malformed-GUID check; #526 (merge `9be79639`, ANCESTOR) lists `ca5fa3f3` among its consolidated branches. |
+| `backup/stash-4-pre-pr400` | `691b42824260c4f995e0d4a10214d46f790af255` | Stash with no untracked-file parent and no staged changes. All seven changed files are byte-identical to `2c2d3e6c` (ANCESTOR). |
+
+The other 25 branches are kept. Retention owners above (A1c, PR416, the W8 rows) still
+apply. The reasons added by this audit are:
+
+- **Unlanded work, no open PR:** `claude/confident-ptolemy-q5kkq1` (PM-2 probes and
+  pinned-host evidence, shot/goalkeeper pilot, ERR-006-005/006), `ccr-8bf38eb9-dvp6nz`
+  (#7 P1c perception geometry cache and tests; merge held for the pinned host),
+  `codex/ui-toolkit-t1` (T1 components and gallery), and `claude/sleepy-mendel-ud1i9z`
+  (18 stale design-supplement Status headers, still stale on main).
+- **Alternate or unmerged implementations:** `work` at `11e00710` (a #441 implementation
+  different from #577), `codex/441-header-reachability` (the 60 Hz cadence experiment;
+  #574 landed its lifetime fix), `codex/header-reachability-441` (nine paths differ from
+  main, including engine and test code), and `codex/p7b-independent-bindings` (P7b shipped
+  through a different design; its presenter, binding tests and notes are not on main).
+- **Evidence cited from main or held nowhere else:** `codex/movement-arrival-braking-plan`
+  (three links from main), `codex/ui-toolkit-t0a` (the T0a spike cited by host evidence),
+  and `codex/w13-frozen-measurements-20261113` (a 669-file checkpoint absent from main).
+- **Backups with file versions found on no other remote branch:**
+  `backup/stash-0-err-001-007-draft` (untracked `MatchEngineGoalFrameRestartTests.cs` and
+  its `.meta`), `backup/stash-1-unity-regen` (`Packages/packages-lock.json`),
+  `backup/stash-2-unity-ai-packages` (manifest and lockfile pinning AI Assistant
+  2.20.0-pre.1 and AI Inference 2.6.1), and `backup/stash-3-spec40-pre-switch`
+  (73 untracked files, 18 versions never on main).
+
+Deletion uses the per-candidate lease form from the October gates, which rejects a moved
+head. Branches are never deleted with wildcards.
+
 ## Version history
 
 | Version | Date | Change |
@@ -182,3 +232,4 @@ depend on the archive tags but still requires authorization and its own fresh ch
 | 0.3 | October 6, 2026 | Execution recorded: owner authorization, PR #480 landing, pre-execution checks (ordering against audited and refreshed main stated), published tag-object and peeled OIDs, eight lease-protected deletions and post-delete remote verification. Audited table and gates unchanged. |
 | 0.4 | October 10, 2026 | PR #434 closed unmerged under owner decision D-05; `codex/trace-variable-in-positioning-ai-system` kept until the re-authored formation/Duty PR lands, then deleted after a fresh head check. |
 | 0.5 | October 30, 2026 | Record user-requested A3.4 author reconciliation with main `068851a2`; preserve the audited snapshot and retention, with independent review and reapproval still open. |
+| 0.6 | December 10, 2026 | Add the December 10 audit of all 33 remote branches: seven owner-authorized deletion candidates with audited heads and reasons, and the reasons for keeping the other 25. Mark the #434 retention condition as met. |
