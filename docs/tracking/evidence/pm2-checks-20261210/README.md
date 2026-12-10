@@ -2,17 +2,28 @@
 
 > **Created:** December 10, 2026 · **Purpose:** record the focused review of the three PM-2 exit criteria
 > (`path-to-playable-roadmap.md` §1) on the production default `RoundResolutionMode.ManagedThroughEngine`.
-> **Source:** branch `claude/confident-ptolemy-q5kkq1` at `cb4bf40` plus the env-gated probe
-> `src/client-app/tests/PilotPm2ResumeProbeTests.cs`. **Toolchain:** Linux, .NET SDK 8.0.134. **Non-certifying:**
-> not the frozen lane, not Unity, not the pinned host. Asserts nothing; the files here are its raw output.
+> **Source:** branch `claude/confident-ptolemy-q5kkq1` at `cb4bf40` (v1.0 runs) and `4d5f886` (v1.1 runs) plus the env-gated probe
+> `src/client-app/tests/PilotPm2ResumeProbeTests.cs` (v1.1 fails on a byte difference or a season violation). **Toolchain:** Linux, .NET SDK 8.0.134. **Non-certifying:**
+> not the frozen lane, not Unity, not the pinned host. The files here are its raw output.
 
-## Result: no defect found; one coverage gap closed by measurement
+## Result: session-layer evidence only — PM-2 acceptance stays open
 
-| PM-2 exit criterion | Existing CI coverage | This check | Result |
-|---|---|---|---|
-| 1. A season completes end-to-end from Career Home with the managed fixture engine-simulated | `SeasonLoopCareerTests.AWholeSeason_PlaysWithTheCareerWired` (season loop, not `CareerSession`) | `CareerSession.StartNew` (seed `0xC3C4`, club 3), 38 rounds in `ManagedThroughEngine`, then `StartNextSeason` | **Holds.** 38 rounds, 38 engine-played managed fixtures, every club P38, season complete, rolled. 0 violations |
-| 2. Save mid-season → quit → resume is byte-identical to the uninterrupted run | `CareerSessionTests.ResumedCareer_ContinuesExactlyAsTheUninterruptedOne` (**QuickSimAll only**, one process); `SeasonLoopTests.sim_CancelledManagedRoundReplaysExactlyFromThePreRoundSave` (engine, four-club league, one round, one process) | Engine-managed `CareerSession`, 6 rounds; save after round 3 in one process, **resume in a fresh process**, compare with an uninterrupted process | **Holds.** Per-round season-snapshot SHA-256, managed scores and the final save file (`07CE0F38…`) identical. Two uninterrupted processes also identical |
-| 3. Table tie-breaks, board objectives and suspensions are live | `LeagueTableTests`, `SeasonLoopDisciplineTests`, roll tests | Per-round and end-of-season table invariants; FR-SN-007 order; objective at the roll; discipline constants against the spec | **Holds.** Every round: each club Played +1, points +0/1/3, league W = L, D even, GF = GA. Season end: P38, Pts = 3W + D, GD = GF − GA, order Points → GD → GF → ClubId. Roll: final position 13 vs target 10, not met, job security 1000 → 640, consistent with the table. Discipline thresholds 5 / 1 / 1 / 2 match #44 §3.2 and its appendices |
+> **Corrected December 10, 2026 after Codex's review of `4d5f886`.** The first version of this README and its changelog
+> entry said all three PM-2 exit criteria hold. The probe calls `CareerSession.Progress()` directly, so it shows what
+> the **session layer** does. It does not exercise the Unity Career Home controls, the result and table refresh, the
+> Unity save/load flow, final-head host acceptance, owner play or the S1 participant round, all of which the roadmap
+> requires for PM-2. Those remain open.
+
+| PM-2 exit criterion | What this probe shows (Linux, session layer) | What remains open |
+|---|---|---|
+| 1. A season completes end-to-end from Career Home with the managed fixture engine-simulated | `CareerSession` in `ManagedThroughEngine` (seed `0xC3C4`, club 3) played 38 rounds, 38 engine-played managed fixtures, every club P38, season complete and rolled; 0 invariant violations | The same season through the Unity Career Home, its result and table refresh, and host acceptance |
+| 2. Save mid-season → quit → resume is byte-identical to the uninterrupted run | Probe v1.1: saved after round 3, resumed in a **fresh process**, played to round 6; the final save (117,648 bytes) is **byte-identical** to an uninterrupted process's, by direct comparison inside the probe; a second uninterrupted process matches by `cmp`. **Negative control:** comparing against the round-3 save fails the probe ("final save differs byte-for-byte"), so the check can fail | The Unity save/load flow and quit on the pinned host |
+| 3. Table tie-breaks, board objectives and suspensions are live | Per-round and end-of-season table invariants and FR-SN-007 order hold; the roll's objective outcome (13th vs target 10th, not met, job security 1000 → 640) matches the table. **Suspensions were not observed**: the probe never sees a ban earned, a player excluded or a ban served. The discipline thresholds match #44 §3.2, and `SeasonLoopDisciplineTests` covers ban serving at the season-loop layer | Live league-wide discipline in the client check |
+
+No defect was found in what the probe exercises. Existing CI covers criterion 2 only in `QuickSimAll`
+(`CareerSessionTests.ResumedCareer_ContinuesExactlyAsTheUninterruptedOne`) or for one round of a four-club league in one
+process (`SeasonLoopTests.sim_CancelledManagedRoundReplaysExactlyFromThePreRoundSave`); this check adds the production
+engine path across a process boundary, outside CI.
 
 ## Observations (not defects)
 
@@ -34,7 +45,8 @@ not added in this pass.
 
 ## Files
 
-- `resume_straight_a.txt`, `resume_straight_b.txt` — two uninterrupted processes, 6 rounds.
+- `v11_straight_a.txt`, `v11_saved_at_round3.txt`, `v11_resumed_compared.txt`, `v11_resumed_negative_control.txt` — probe v1.1 (full SHA-256, direct byte comparison; the negative control fails by design).
+- `resume_straight_a.txt`, `resume_straight_b.txt` — v1.0 (16-hex digest prefixes): two uninterrupted processes, 6 rounds.
 - `resume_saved_at_round3.txt` — the process that saved after round 3 and exited.
 - `resume_resumed_process.txt` — a fresh process that resumed that save and played rounds 4–6.
 - `season_engine_managed.txt` — the full engine-managed season and roll.
@@ -42,5 +54,5 @@ not added in this pass.
 
 Reproduce (after `python3 tools/dotnet-ci/generate_projects.py` and a Release build of
 `src/client-app/tests/client-app-tests.gen.csproj`):
-`TD_PM2_PROBE=straight|save|resume|season TD_PM2_DIR=<slot dir> TD_PM2_OUT=<file> [TD_PM2_ROUNDS=6 TD_PM2_SAVE_AT=3] [TD_PM2_QUICK=1] dotnet test src/client-app/tests/client-app-tests.gen.csproj -c Release --no-build --filter "FullyQualifiedName~Pm2ResumeProbe_Run"`.
+`TD_PM2_PROBE=straight|save|resume|season TD_PM2_DIR=<slot dir> TD_PM2_OUT=<file> [TD_PM2_ROUNDS=6 TD_PM2_SAVE_AT=3] [TD_PM2_QUICK=1] [TD_PM2_COMPARE=<other process's manual-2.tdsave>] dotnet test src/client-app/tests/client-app-tests.gen.csproj -c Release --no-build --filter "FullyQualifiedName~Pm2ResumeProbe_Run"`.
 Run `resume` with the same `TD_PM2_DIR` as the `save` phase, in a separate process.

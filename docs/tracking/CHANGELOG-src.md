@@ -14,7 +14,9 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 10, 2026 — **v2.264 — PM-2 review probe.** New `src/client-app/tests/PilotPm2ResumeProbeTests.cs` v1.0 (env-gated `TD_PM2_PROBE`, assertion-free): straight / save / resume phases drive `CareerSession` in `ManagedThroughEngine` and log per-round season-snapshot SHA-256 and the final save file's SHA-256; a season phase checks per-round and end-of-season table invariants, FR-SN-007 order, engine-played fixtures and the roll's objective outcome. No production code changed.
+> **Last Updated:** December 10, 2026 (later) — **v2.265 — PM-2 probe v1.1.** `PilotPm2ResumeProbeTests.cs` v1.1: full SHA-256 digests; `TD_PM2_COMPARE` reads another process's final save and the probe fails on any byte difference; the season phase returns its violation count and fails after writing the report when it is nonzero.
+
+> **Last Updated (prior):** December 10, 2026 — **v2.264 — PM-2 review probe.** New `src/client-app/tests/PilotPm2ResumeProbeTests.cs` v1.0 (env-gated `TD_PM2_PROBE`, assertion-free): straight / save / resume phases drive `CareerSession` in `ManagedThroughEngine` and log per-round season-snapshot SHA-256 and the final save file's SHA-256; a season phase checks per-round and end-of-season table invariants, FR-SN-007 order, engine-played fixtures and the roll's objective outcome. No production code changed.
 
 > **Last Updated (prior):** December 9, 2026 (frozen) — **v2.263 — Pilot tracer frozen.** `PilotShotGkTraceTests.cs` v1.2a: comment-only version row recording its known limits (an offside free kick on a strike tick is read as preceding the strike; sampling runs one tick past the 3 s window). No behaviour change.
 
@@ -3021,6 +3023,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.265 | 2026-12-10 | — | PM-2 probe v1.1: direct save comparison and failing outcomes. Tests only. |
 | 2.264 | 2026-12-10 | — | PM-2 review probe `PilotPm2ResumeProbeTests` v1.0 (env-gated). Tests only. |
 | 2.263 | 2026-12-09 | — | Pilot tracer frozen at v1.2 (comment-only v1.2a: known limits). |
 | 2.262 | 2026-12-09 | — | Diagnostic v1.8 (only foul free kicks precede a same-tick strike) and pilot tracer v1.2 (resolve before sampling). Tests only. |

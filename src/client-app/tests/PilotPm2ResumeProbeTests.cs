@@ -2,7 +2,8 @@
 // Created:  2026-12-10
 // Author:   —
 // Spec:     docs/tracking/path-to-playable-roadmap.md PM-2 exit criterion 2 (#30 T1 contract)
-// Purpose:  PM-2 REVIEW PROBE — env-gated (TD_PM2_PROBE=<phase>), assertion-free.
+// Purpose:  PM-2 REVIEW PROBE — env-gated (TD_PM2_PROBE=<phase>). Fails on a byte difference against
+//           TD_PM2_COMPARE or on a season invariant violation; otherwise reports only.
 //           PM-2 requires "save mid-season → quit → resume is byte-identical to the uninterrupted run"
 //           with the managed fixture engine-simulated. Existing locks cover the Career Home path only in
 //           QuickSimAll, and the engine path only in a four-club league inside one process. This probe
@@ -67,10 +68,12 @@ namespace TacticalDirector.ClientApp.Tests
 
             if (phase == "season")
             {
-                RunSeason(session, log);
+                int violations = RunSeason(session, log);
                 File.WriteAllText(outPath, log.ToString());
                 UnityEngine.TestTools.LogAssert.ignoreFailingMessages = false;
-                Assert.Pass();
+                // v1.1: the report is written first, then a nonzero count fails the run.
+                Assert.AreEqual(0, violations, "season invariants violated; see " + outPath);
+                return;
             }
 
             int target = phase == "save" ? saveAt : rounds;
@@ -88,16 +91,32 @@ namespace TacticalDirector.ClientApp.Tests
 
             CareerSaveSlot finalSlot = phase == "save" ? CareerSaveSlot.Manual1 : CareerSaveSlot.Manual2;
             session.SaveTo(finalSlot);
-            log.AppendLine($"final day={session.Loop.CurrentWorldDay} save={Sha(File.ReadAllBytes(slots.SavePath(finalSlot)))}");
+            byte[] finalSave = File.ReadAllBytes(slots.SavePath(finalSlot));
+            log.AppendLine($"final day={session.Loop.CurrentWorldDay} saveBytes={finalSave.Length} save={Sha(finalSave)}");
+
+            // v1.1: a direct byte comparison against another process's final save (TD_PM2_COMPARE),
+            // so a divergence fails the run instead of relying on matching digests.
+            string comparePath = Environment.GetEnvironmentVariable("TD_PM2_COMPARE");
+            bool? identical = null;
+            if (!string.IsNullOrEmpty(comparePath))
+            {
+                byte[] other = File.ReadAllBytes(comparePath);
+                identical = other.Length == finalSave.Length && other.AsSpan().SequenceEqual(finalSave);
+                log.AppendLine($"compare {comparePath} bytes={other.Length} identical={identical}");
+            }
+
             File.WriteAllText(outPath, log.ToString());
             UnityEngine.TestTools.LogAssert.ignoreFailingMessages = false;
-            Assert.Pass(log.ToString());
+            if (identical == false)
+            {
+                Assert.Fail("final save differs byte-for-byte from " + comparePath);
+            }
         }
 
         /// <summary>PM-2 criterion 1: a whole season from Career Home with the managed fixture through the
         /// engine. Checks per-round and end-of-season table invariants, FR-SN-007 ordering, the engine
         /// split, and the board objective at the roll. Reports violations; asserts nothing.</summary>
-        private static void RunSeason(CareerSession session, StringBuilder log)
+        private static int RunSeason(CareerSession session, StringBuilder log)
         {
             int violations = 0;
             void Bad(string m) { violations++; log.AppendLine("VIOLATION " + m); }
@@ -177,12 +196,13 @@ namespace TacticalDirector.ClientApp.Tests
             }
             else Bad("StartNextSeason did not roll: " + session.LastChange.Kind);
             log.AppendLine($"violations={violations}");
+            return violations;
         }
 
         private static string Sha(byte[] bytes)
         {
             using var sha = SHA256.Create();
-            return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "").Substring(0, 16);
+            return BitConverter.ToString(sha.ComputeHash(bytes)).Replace("-", "");
         }
     }
 }
@@ -191,4 +211,7 @@ namespace TacticalDirector.ClientApp.Tests
 // | Version | Date       | Author | Notes                                                                 |
 // | 1.0     | 2026-12-10 | —      | PM-2 review probe: cross-process engine-managed save/resume and a     |
 // |         |            |        | full-season invariant check through CareerSession. Asserts nothing.  |
+// | 1.1     | 2026-12-10 | —      | Codex review of 4d5f886: full SHA-256; TD_PM2_COMPARE compares the   |
+// |         |            |        | final save byte-for-byte and fails on divergence; the season phase   |
+// |         |            |        | fails after writing its report when any invariant is violated.        |
 #endregion
