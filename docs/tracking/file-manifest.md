@@ -1,6 +1,8 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 8, 2026 (v2.291) — **PR #577 pinned-host rerun at `657de028`.** **Modified:** `docs/tracking/evidence/host-err010007-35f4cc93-20261207/` (README v1.2, `SHA256SUMS`, `runs.txt`; added `h657-summary.txt`, `h657-editmode-results.xml.xz`, `h657-census-results.xml.xz`, `h657.sh.txt`); `docs/tracking/header-reachability-441-counters.md` (v0.27). Unity 6000.4.9f1: MatchEngine EditMode 0 failed; staged gate passed; census outside proximity 4 / 2 / 2.
+**Last Updated:** December 10, 2026 (v2.292) — **Remote branch audit.** **Modified:** `docs/tracking/branch-cleanup-disposition.md` (v0.6, December 10 audit: seven deletion candidates and the reasons for keeping 25 branches); `docs/tracking/CHANGELOG.md`.
+
+**Last Updated (prior):** December 8, 2026 (v2.291) — **PR #577 pinned-host rerun at `657de028`.** **Modified:** `docs/tracking/evidence/host-err010007-35f4cc93-20261207/` (README v1.2, `SHA256SUMS`, `runs.txt`; added `h657-summary.txt`, `h657-editmode-results.xml.xz`, `h657-census-results.xml.xz`, `h657.sh.txt`); `docs/tracking/header-reachability-441-counters.md` (v0.27). Unity 6000.4.9f1: MatchEngine EditMode 0 failed; staged gate passed; census outside proximity 4 / 2 / 2.
 
 **Last Updated (prior):** December 8, 2026 (v2.290) — **#441 forecast contact gate and census.** Updated `MatchEngineGkHeadingTests.cs` (v1.17), `HeaderReachabilityDiagnosticTests.cs` (v1.9), the `header-reachability-441-counters.md` measurement record (v0.26), and the tracking pointers.
 
@@ -4365,7 +4367,7 @@ account: `docs/tracking/spec-error-log.md` v2.39.
 |------|---------|
 | `docs/tracking/a3.4-reapproval-review.md` | v0.3 current-main A3.4 author reconciliation with corrected tracked source counts, measured structural debt, retained R1–R8 acceptance/reapproval requirements and validation limits |
 | `docs/tracking/ERR-019-001-status.md` | Current-state successor for ERR-019-001/003; implementation present, host acceptance and coordinated reapproval remain open |
-| `docs/tracking/branch-cleanup-disposition.md` | v0.5 audited branch dispositions (October 30 A3.4 author reconciliation; independent review still open), provenance archive messages and gates, plus the executed record: owner authorization, verified annotated archive tags, eight lease-protected deletions and post-delete remote checks; deferred-work reviewer assignments open |
+| `docs/tracking/branch-cleanup-disposition.md` | v0.6 audited branch dispositions (December 10 audit of 33 remote branches: seven deletion candidates; October 30 A3.4 author reconciliation; independent review still open), provenance archive messages and gates, plus the executed record: owner authorization, verified annotated archive tags, eight lease-protected deletions and post-delete remote checks; deferred-work reviewer assignments open |
 | `docs/tracking/PROGRESS.md` | Stage progress, milestones, and current status notes |
 | `docs/tracking/spec-error-log.md` | Cross-spec error tracking (`ERR-*`) |
 | `docs/tracking/ui-toolkit-presentation-design.md` | UI Toolkit presentation track v0.8 (DRAFT design supplement). Records D-16, the T0a host verdict, owner approval of the T0b text, PM-2 fallback rules and the proposed T1–T5 plan. |
