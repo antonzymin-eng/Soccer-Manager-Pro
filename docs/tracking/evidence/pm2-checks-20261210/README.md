@@ -3,7 +3,7 @@
 > **Created:** December 10, 2026 · **Purpose:** record the focused review of the three PM-2 exit criteria
 > (`path-to-playable-roadmap.md` §1) on the production default `RoundResolutionMode.ManagedThroughEngine`.
 > **Source:** branch `claude/confident-ptolemy-q5kkq1` at `cb4bf40` (v1.0 runs) and `4d5f886` (v1.1 runs) plus the env-gated probe
-> `src/client-app/tests/PilotPm2ResumeProbeTests.cs` (v1.1 fails on a byte difference or a season violation). **Toolchain:** Linux, .NET SDK 8.0.134. **Non-certifying:**
+> `src/client-app/tests/PilotPm2ResumeProbeTests.cs` (v1.1 fails on a byte difference or a season violation; v1.2 also refuses a `resume` with no `TD_PM2_COMPARE` or one inside its own `TD_PM2_DIR`). **Toolchain:** Linux, .NET SDK 8.0.134. **Non-certifying:**
 > not the frozen lane, not Unity, not the pinned host. The files here are its raw output.
 
 ## Result: session-layer evidence only — PM-2 acceptance stays open
@@ -55,4 +55,15 @@ not added in this pass.
 Reproduce (after `python3 tools/dotnet-ci/generate_projects.py` and a Release build of
 `src/client-app/tests/client-app-tests.gen.csproj`):
 `TD_PM2_PROBE=straight|save|resume|season TD_PM2_DIR=<slot dir> TD_PM2_OUT=<file> [TD_PM2_ROUNDS=6 TD_PM2_SAVE_AT=3] [TD_PM2_QUICK=1] [TD_PM2_COMPARE=<other process's manual-2.tdsave>] dotnet test src/client-app/tests/client-app-tests.gen.csproj -c Release --no-build --filter "FullyQualifiedName~Pm2ResumeProbe_Run"`.
-Run `resume` with the same `TD_PM2_DIR` as the `save` phase, in a separate process.
+Run `resume` with the same `TD_PM2_DIR` as the `save` phase, in a separate process, and with `TD_PM2_COMPARE` set to the
+final `manual-2.tdsave` of a `straight` run that used a **different** `TD_PM2_DIR`.
+
+**Probe v1.2 (review of `3073a57`).** Before v1.2 a `resume` run passed with `TD_PM2_COMPARE` unset (nothing was compared),
+and passed trivially when it pointed at the run's own `manual-2.tdsave`, which the run writes before comparing. v1.2 fails
+`resume` without `TD_PM2_COMPARE`, and fails any phase whose `TD_PM2_COMPARE` resolves inside its own `TD_PM2_DIR`
+(full path, case-insensitive), before playing a round. It also passes the `TD_PM2_QUICK` mode to `CareerSession.Resume`,
+which takes the mode from its caller; v1.1 resumed a `QUICK` save in `ManagedThroughEngine`. The archived v1.1 runs are
+unaffected: they ran in `ManagedThroughEngine` and compared against `dirA/manual-2.tdsave`, a separate slot directory.
+Checked on Windows (.NET SDK 8.0.425, `QUICK`, 2 rounds, save after round 1, not archived): no compare, self-compare and
+self-compare through `../DIRB` each fail before any round; a separate baseline passes (117,088 bytes identical); the
+round-1 save as baseline fails; `straight` without a compare passes; unset `TD_PM2_PROBE` skips.

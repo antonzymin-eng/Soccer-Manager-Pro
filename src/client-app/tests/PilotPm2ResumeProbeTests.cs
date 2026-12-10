@@ -3,7 +3,8 @@
 // Author:   —
 // Spec:     docs/tracking/path-to-playable-roadmap.md PM-2 exit criterion 2 (#30 T1 contract)
 // Purpose:  PM-2 REVIEW PROBE — env-gated (TD_PM2_PROBE=<phase>). Fails on a byte difference against
-//           TD_PM2_COMPARE or on a season invariant violation; otherwise reports only.
+//           TD_PM2_COMPARE or on a season invariant violation; otherwise reports only. `resume` requires
+//           TD_PM2_COMPARE, and it must lie outside the run's own TD_PM2_DIR (v1.2).
 //           PM-2 requires "save mid-season → quit → resume is byte-identical to the uninterrupted run"
 //           with the managed fixture engine-simulated. Existing locks cover the Career Home path only in
 //           QuickSimAll, and the engine path only in a four-club league inside one process. This probe
@@ -40,8 +41,22 @@ namespace TacticalDirector.ClientApp.Tests
                 Assert.Ignore("Set TD_PM2_PROBE=straight|save|resume.");
             }
 
-            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
             string dir = Environment.GetEnvironmentVariable("TD_PM2_DIR");
+            string comparePath = Environment.GetEnvironmentVariable("TD_PM2_COMPARE");
+            // v1.2: a resume run proves nothing without a baseline, and a baseline inside this run's own
+            // slot directory is (or can be overwritten by) this run's own final save, which always matches.
+            // Checked before any round is played and before the LogAssert flag is touched.
+            if (phase == "resume" && string.IsNullOrEmpty(comparePath))
+            {
+                Assert.Fail("resume needs TD_PM2_COMPARE: the final save of a separate uninterrupted run.");
+            }
+            if (!string.IsNullOrEmpty(comparePath) && IsInside(comparePath, dir))
+            {
+                Assert.Fail($"TD_PM2_COMPARE ({comparePath}) is inside this run's TD_PM2_DIR ({dir}); " +
+                            "use the final save of a run with its own slot directory.");
+            }
+
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
             string outPath = Environment.GetEnvironmentVariable("TD_PM2_OUT");
             int rounds = int.Parse(Environment.GetEnvironmentVariable("TD_PM2_ROUNDS") ?? "6");
             int saveAt = int.Parse(Environment.GetEnvironmentVariable("TD_PM2_SAVE_AT") ?? "3");
@@ -49,20 +64,22 @@ namespace TacticalDirector.ClientApp.Tests
             var slots = new CareerSaveSlots(dir);
             var log = new StringBuilder();
 
+            // v1.2: the mode is not in the save, so Resume must be given it too; before v1.2 a QUICK
+            // resume silently ran ManagedThroughEngine against a QuickSimAll baseline.
+            RoundResolutionMode mode = Environment.GetEnvironmentVariable("TD_PM2_QUICK") == "1"
+                ? RoundResolutionMode.QuickSimAll : RoundResolutionMode.ManagedThroughEngine;
             CareerSession session;
             int played;
             if (phase == "resume")
             {
-                session = CareerSession.Resume(slots, CareerSaveSlot.Manual1);
+                session = CareerSession.Resume(slots, CareerSaveSlot.Manual1, mode);
                 played = saveAt;
                 log.AppendLine($"resumed day={session.Loop.CurrentWorldDay} snapshot={Sha(session.Loop.Snapshot())}");
             }
             else
             {
                 session = CareerSession.StartNew(
-                    CareerTestSupport.WORLD_SEED, CareerTestSupport.MANAGED_CLUB, slots,
-                    Environment.GetEnvironmentVariable("TD_PM2_QUICK") == "1"
-                        ? RoundResolutionMode.QuickSimAll : RoundResolutionMode.ManagedThroughEngine);
+                    CareerTestSupport.WORLD_SEED, CareerTestSupport.MANAGED_CLUB, slots, mode);
                 played = 0;
             }
 
@@ -96,7 +113,6 @@ namespace TacticalDirector.ClientApp.Tests
 
             // v1.1: a direct byte comparison against another process's final save (TD_PM2_COMPARE),
             // so a divergence fails the run instead of relying on matching digests.
-            string comparePath = Environment.GetEnvironmentVariable("TD_PM2_COMPARE");
             bool? identical = null;
             if (!string.IsNullOrEmpty(comparePath))
             {
@@ -199,6 +215,17 @@ namespace TacticalDirector.ClientApp.Tests
             return violations;
         }
 
+        /// <summary>True when <paramref name="path"/> is <paramref name="dir"/> or lies under it. Case is
+        /// ignored on every platform: a false positive only refuses a run, a false negative passes one.</summary>
+        private static bool IsInside(string path, string dir)
+        {
+            string full = Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            string root = Path.GetFullPath(dir).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            return string.Equals(full, root, StringComparison.OrdinalIgnoreCase)
+                || full.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
+                || full.StartsWith(root + Path.AltDirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+        }
+
         private static string Sha(byte[] bytes)
         {
             using var sha = SHA256.Create();
@@ -214,4 +241,8 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.1     | 2026-12-10 | —      | Codex review of 4d5f886: full SHA-256; TD_PM2_COMPARE compares the   |
 // |         |            |        | final save byte-for-byte and fails on divergence; the season phase   |
 // |         |            |        | fails after writing its report when any invariant is violated.        |
+// | 1.2     | 2026-12-10 | —      | Review of 3073a57: `resume` fails without TD_PM2_COMPARE, and any     |
+// |         |            |        | phase fails when TD_PM2_COMPARE lies inside its own TD_PM2_DIR (a     |
+// |         |            |        | self-comparison always passed). Checked before any round is played.   |
+// |         |            |        | TD_PM2_QUICK now reaches Resume too (it was ignored on resume).        |
 #endregion
