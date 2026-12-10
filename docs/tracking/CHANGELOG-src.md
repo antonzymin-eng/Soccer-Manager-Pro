@@ -14,7 +14,9 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 9, 2026 (frozen) — **v2.263 — Pilot tracer frozen.** `PilotShotGkTraceTests.cs` v1.2a: comment-only version row recording its known limits (an offside free kick on a strike tick is read as preceding the strike; sampling runs one tick past the 3 s window). No behaviour change.
+> **Last Updated:** December 10, 2026 — **v2.264 — PM-2 review probe.** New `src/client-app/tests/PilotPm2ResumeProbeTests.cs` v1.0 (env-gated `TD_PM2_PROBE`, assertion-free): straight / save / resume phases drive `CareerSession` in `ManagedThroughEngine` and log per-round season-snapshot SHA-256 and the final save file's SHA-256; a season phase checks per-round and end-of-season table invariants, FR-SN-007 order, engine-played fixtures and the roll's objective outcome. No production code changed.
+
+> **Last Updated (prior):** December 9, 2026 (frozen) — **v2.263 — Pilot tracer frozen.** `PilotShotGkTraceTests.cs` v1.2a: comment-only version row recording its known limits (an offside free kick on a strike tick is read as preceding the strike; sampling runs one tick past the 3 s window). No behaviour change.
 
 > **Last Updated (prior):** December 9, 2026 (final) — **v2.262 — Diagnostic v1.8, pilot tracer v1.2.** `ShotOutcomeDiagnosticTests.cs` v1.8: `restartPrecedesStrike` is true only for `RestartCue.FreeKick` (fouls are applied in `RunResolvePhase` before the shot executors; boundary restarts are adjudicated after them), so a throw-in, goal kick, corner or kickoff on a strike tick resolves the new shot; lock `EpisodeTally_ThrowInOnStrikeTick_ResolvesTheNewShot`. `PilotShotGkTraceTests.cs` v1.2: goals and restarts are resolved before the tick is sampled, the kickoff after a goal by the other team closes the episode, and the rush-split labels name what is measured (`rushingAtPrevTickEnd`, `rushObservedFromStrikeTickTo0.2s`). Tests only.
 
@@ -3019,6 +3021,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.264 | 2026-12-10 | — | PM-2 review probe `PilotPm2ResumeProbeTests` v1.0 (env-gated). Tests only. |
 | 2.263 | 2026-12-09 | — | Pilot tracer frozen at v1.2 (comment-only v1.2a: known limits). |
 | 2.262 | 2026-12-09 | — | Diagnostic v1.8 (only foul free kicks precede a same-tick strike) and pilot tracer v1.2 (resolve before sampling). Tests only. |
 | 2.261 | 2026-12-09 | — | Diagnostic v1.7 (same-tick restart before a strike), pilot tracer v1.1 (restart boundary, pre-strike keeper state), SV-004 pins the KickPower term (ERR-006-006). Tests only. |

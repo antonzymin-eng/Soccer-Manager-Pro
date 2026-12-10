@@ -54,6 +54,7 @@ DIRECTORY_CONTRACTS: dict[str, tuple[str, str]] = {
     "w13-follow-ups-20261123": ("manifest", FULL_MANIFEST),
     "w13-flip-measurement-20261121": ("manifest", FULL_MANIFEST),
     "review-pilot-shot-gk-20261209": ("manifest", FULL_MANIFEST),
+    "pm2-checks-20261210": ("manifest", FULL_MANIFEST),
     "w13-flip-remeasurement-20261124": ("manifest", FULL_MANIFEST),
     "host-w440-b6545169-20261112": ("manifest", FULL_MANIFEST),
     "ball-loose-a-prime-char-20261118": ("manifest", FULL_MANIFEST),
