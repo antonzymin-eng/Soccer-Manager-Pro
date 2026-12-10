@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# P1c head f1630641 (Codex P3 follow-ups): empty-Library compile; EditMode PerceptionSystem.Tests + EventSystem.Tests.
+U="/c/Program Files/Unity/Hub/Editor/6000.4.9f1/Editor/Unity.exe"
+W=/c/Users/azymi/sx441; O=$W/p1c/hfix3; H=$W/head
+log() { echo "$*" | tee -a "$O/runs.txt"; }
+git -C $H checkout -q --detach f1630641dce67387d6bab15044dde69412b6d422 || { log "checkout failed"; exit 1; }
+rm -rf $H/Library
+log "head $(git -C $H rev-parse HEAD) src-tree $(git -C $H rev-parse HEAD:src) porcelain=$(git -C $H status --short | wc -l) library-present=$([ -d $H/Library ] && echo yes || echo no)"
+s=$(date -u +%FT%TZ)
+"$U" -batchmode -nographics -projectPath "C:/Users/azymi/sx441/head" -quit -logFile "C:/Users/azymi/sx441/p1c/hfix3/compile.log"
+rc=$?; log "compile $s $(date -u +%FT%TZ) exit=$rc errorCS=$(grep -c 'error CS' $O/compile.log) tundra-success=$(grep -c 'Tundra build success' $O/compile.log)"
+s=$(date -u +%FT%TZ)
+"$U" -batchmode -nographics -projectPath "C:/Users/azymi/sx441/head" -runTests -testPlatform EditMode -assemblyNames "TacticalDirector.PerceptionSystem.Tests;TacticalDirector.EventSystem.Tests" -testResults "C:/Users/azymi/sx441/p1c/hfix3/editmode-results.xml" -logFile "C:/Users/azymi/sx441/p1c/hfix3/editmode-editor.log"
+rc=$?; log "editmode $s $(date -u +%FT%TZ) exit=$rc errorCS=$(grep -c 'error CS' $O/editmode-editor.log) porcelain=$(git -C $H status --short | wc -l)"
+log "done $(date -u +%FT%TZ)"

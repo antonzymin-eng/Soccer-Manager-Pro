@@ -33,3 +33,5 @@ review-fix heads (added December 10, 2026):
   b75096991adfe4f5d4439e4a5a7b9c1b599a8a72  tree src 0e41336c691c105ff7d234af6940e71856af3462 (compile, PerceptionSystem EditMode)
   src differences between them: src/perception-system/Tests/PerceptionGeometryCacheTests.cs only.
   Both ran in the same sparse head worktree, Library deleted before each compile, git status clean after each run.
+  f1630641dce67387d6bab15044dde69412b6d422  tree src 222571f20ef49a63a2bae877667c5e59bc88fa8e (compile, PerceptionSystem + EventSystem EditMode)
+  src differences to b7509699: src/perception-system/EventBusRegistrar.cs and Tests/PerceptionGeometryCacheTests.cs.

@@ -1,10 +1,10 @@
 # Pinned-host Unity validation — P1c perception geometry cache
 
-**Captured:** December 9, 2026, 03:51–05:01 UTC (E2 base-1 and head-1, an earlier session) and December 10, 2026, 20:05–20:50 UTC (base rerun, instrumented head, compile and EditMode at `1984bf09`), then 21:45–22:31 UTC (review-fix heads `f0aa983f` and `b7509699`; see "Review fixes").\
+**Captured:** December 9, 2026, 03:51–05:01 UTC (E2 base-1 and head-1, an earlier session) and December 10, 2026, 20:05–20:50 UTC (base rerun, instrumented head, compile and EditMode at `1984bf09`), then 21:45–22:45 UTC (review-fix heads `f0aa983f`, `b7509699` and `f1630641`; see "Review fixes" and "Review follow-ups").\
 **Created:** December 10, 2026.\
 **Purpose:** The pinned-host evidence that PR #580 (P1c, `perception-shared-pass-design.md` §3.1) was held for: a Unity 6000.4.9f1 compile and EditMode at the final source head, and the E2 per-tick digest comparison of base against P1c. It also records why E2 is not identical on Unity, and the owner's acceptance of that.\
 **Host:** the owner's Windows 11 machine, Unity 6000.4.9f1 (f7258d6eebbe), Mono, batch mode. This is the certified host. The owner's open Editor was not used for any recorded run.\
-**Source:** final source head `b7509699` (see "Review fixes"); the first round ran at `1984bf09` (contains main `9f4207c8`). The E2 arms are base `78445940` and head `f0bbec0b`. Their production code equals main and the final head respectively, apart from comment-only changes in two perception files. `source-identity.txt` gives the tree hashes.\
+**Source:** final source head `f1630641` (see "Review fixes" and "Review follow-ups"); the first round ran at `1984bf09` (contains main `9f4207c8`). The E2 arms are base `78445940` and head `f0bbec0b`. Their production code equals main and the final head respectively, apart from comment-only changes in two perception files. `source-identity.txt` gives the tree hashes.\
 **Integrity:** `SHA256SUMS` covers every other file in this directory and is verified by `tools/dotnet-ci/check_evidence_manifests.py`.
 
 ## Result
@@ -62,6 +62,21 @@ The unit-test failure at `f0aa983f` reproduces in isolation the precision effect
 
 `b7509699` changes only the test file, so the `MatchEngine.Tests`, `EventSystem.Tests` and E2 results at `f0aa983f` hold for it: `git diff f0aa983f b7509699 -- src` touches `src/perception-system/Tests/PerceptionGeometryCacheTests.cs` only.
 
+## Review follow-ups (Codex review of `584eead6`), December 10, 2026
+
+Two non-blocking follow-ups, both applied at `f1630641`:
+
+- The perception `EventBusRegistrar` (v1.3) sets its guard only after `RegisterExternalRow` returns. A collision on ordinal 0x10 now throws again on retry, instead of returning with `PerceptionRefreshEvent` unregistered.
+- The P1c lock (`PerceptionGeometryCacheTests` v1.3) measures the Unity tolerance as the shortest angular distance, so equivalent +180° and −180° results at the wrap count as 0° apart. The .NET exact-bits assertion is unchanged.
+
+| Check | Result |
+| --- | --- |
+| Compile at `f1630641`, empty `Library` | 0 `error CS`, 75 assemblies, the six known warnings (`review2-compile.txt`) |
+| EditMode `PerceptionSystem.Tests` | **59 passed / 0 failed** / 15 skipped, including the P1c lock and the four forced-refresh cases |
+| EditMode `EventSystem.Tests` | 55 passed / 0 failed / 10 skipped / 1 inconclusive by design (wiring smoke test) |
+
+No engine code changed (the registrar is not called by `MatchEngine`), so the `MatchEngine.Tests` and E2 results at `f0aa983f` still apply. Unity's exit code was 2 because of the inconclusive smoke test (`review2-editmode-summary.txt`).
+
 ## Files
 
 | File | Content |
@@ -77,3 +92,4 @@ The unit-test failure at `f0aa983f` reproduces in isolation the precision effect
 | `review-compile.txt`, `review-editmode-summary.txt`, `review-editmode-f0aa983f.xml.xz`, `review-editmode-b7509699.xml.xz` | Review-fix compiles and EditMode runs |
 | `review-e2-digests.txt` | Review-fix E2 digests and comparisons |
 | `review-run-f0aa983f.sh.txt`, `review-run-b7509699.sh.txt`, `review-runs.txt` | Review-fix scripts and run log |
+| `review2-compile.txt`, `review2-editmode-summary.txt`, `review2-editmode-f1630641.xml.xz`, `review2-run-f1630641.sh.txt`, `review2-runs.txt` | Review follow-ups: compile, EditMode, script and run log at `f1630641` |
