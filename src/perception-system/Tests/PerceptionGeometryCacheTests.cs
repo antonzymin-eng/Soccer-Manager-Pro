@@ -1,6 +1,7 @@
 // File:     src/perception-system/Tests/PerceptionGeometryCacheTests.cs
 // Created:  2026-12-09
-// Modified: 2026-12-10 (v1.2: separation lock is bit-exact on .NET 8, within 0.001° under Unity's Mono)
+// Modified: 2026-12-10 (v1.3: tolerance measured as the shortest angular distance, so +180° and −180° agree)
+// Modified (prior): 2026-12-10 (v1.2: separation lock is bit-exact on .NET 8, within 0.001° under Unity's Mono)
 // Modified (prior): 2026-12-10 (v1.1: forced refresh must rebuild the geometry cache from current positions)
 // Modified (prior): 2026-12-09
 // Author:   —
@@ -38,6 +39,15 @@ namespace TacticalDirector.PerceptionSystem.Tests
         // and facing angle to float moves the result by a few ulps of a value ≤ 360° (ulp ≈ 3e-5°);
         // 0.001° is far above that and far below any perception threshold's meaning.
         private const float SeparationToleranceDeg = 1e-3f;
+
+        // Shortest angular distance between two separations in [−180°, +180°]. Near the wrap a
+        // rounding difference can give +180° on one path and −180° on the other; those are the same
+        // direction, 0° apart, not 360°.
+        private static float AngularDistanceDeg(float a, float b)
+        {
+            float d = Mathf.Abs(a - b);
+            return d > PerceptionConstants.HALF_CIRCLE_DEG ? PerceptionConstants.FULL_CIRCLE_DEG - d : d;
+        }
 
         // SplitMix64 (Spec #16 §3.4.4): deterministic layout generator; the test must not depend on
         // System.Random's implementation.
@@ -132,7 +142,7 @@ namespace TacticalDirector.PerceptionSystem.Tests
 
                         float expectedSep = FovCalculator.ComputeAngularSeparationDeg(observerPos, facing[obs], targetPos);
                         float cachedSep   = FovCalculator.SeparationFromBearingDeg(bearing[target], facingAngle);
-                        Assert.LessOrEqual(Mathf.Abs(cachedSep - expectedSep), SeparationToleranceDeg,
+                        Assert.LessOrEqual(AngularDistanceDeg(cachedSep, expectedSep), SeparationToleranceDeg,
                             $"layout {layout} observer {obs} target {target}: cached separation {cachedSep} vs {expectedSep}");
                         if (System.BitConverter.SingleToInt32Bits(expectedSep) != System.BitConverter.SingleToInt32Bits(cachedSep))
                         {
@@ -320,4 +330,5 @@ namespace TacticalDirector.PerceptionSystem.Tests
 // | 1.0     | 2026-12-09 | —      | Initial: P1c cache equivalence over 400 SplitMix64 layouts (half congested), both teams. |
 // | 1.1     | 2026-12-10 | —      | Forced-refresh tests (Codex review of PR #580): a target moved into the FoV, and a target whose occluder moved away, between a heartbeat and HandleForcedRefresh must appear in the refreshed view; home and away observers. |
 // | 1.2     | 2026-12-10 | —      | Separation lock: within 0.001° everywhere, bit-exact only outside the Unity editor. With ComputeAngularSeparationDeg back on its pre-P1c inline body, Unity's Mono differs from the cached value by 1 ulp on some pairs (pinned-host run at f0aa983f); .NET 8 stays exact. Occlusion answers stay exactly equal. |
+// | 1.3     | 2026-12-10 | —      | Tolerance uses the shortest angular distance (AngularDistanceDeg), so equivalent +180°/−180° results at the wrap agree; the .NET exact-bits assertion is unchanged (Codex review of PR #580). |
 #endregion
