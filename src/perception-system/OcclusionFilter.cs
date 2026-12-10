@@ -1,6 +1,8 @@
 // File:     src/perception-system/OcclusionFilter.cs
 // Created:  2026-05-28
-// Modified: 2026-09-11 (W4: keeper-specific all-body occlusion; harden participation-mask contract)
+// Modified: 2026-12-10 (v1.3: IsOccludedCore back to its pre-P1c inline arithmetic for ball and keeper occlusion)
+// Modified (prior): 2026-12-09 (P1c: IsOccludedPrecomputed reads per-observer geometry computed once per run)
+// Modified (prior): 2026-09-11 (W4: keeper-specific all-body occlusion; harden participation-mask contract)
 // Author:   —
 // Spec:     Perception System #7 §3.2, Code Standards #20
 // Purpose:  Computes shadow cone geometry for opponent occluders (§3.2.3) and tests
@@ -182,11 +184,88 @@ namespace TacticalDirector.PerceptionSystem
 
             return false;
         }
+
+        /// <summary>
+        /// The canonical opponent-only test of <see cref="IsOccluded"/>, reading per-observer geometry
+        /// that the caller computed once for the whole pipeline run instead of recomputing it for every
+        /// (target, occluder) pair (perception-shared-pass-design P1c). Each array is indexed by agent ID
+        /// and must hold, for the current observer: <c>bearingDeg[j]</c> =
+        /// <see cref="FovCalculator.ComputeBearingDeg"/>, <c>distSq[j]</c> = squared distance, and
+        /// <c>shadowHalfAngleDeg[j]</c> = <see cref="ComputeShadowHalfAngleDeg"/>. Given those, the result
+        /// equals <see cref="IsOccluded"/> for the same inputs on .NET 8: the filters, depth ordering and
+        /// cone test are the same expressions. Stored float bearings are rounded, so under Unity's Mono a
+        /// boundary case can differ in the last bits from the inline evaluation (P1c host evidence,
+        /// docs/tracking/evidence/host-p1c-20261210/). Perception System #7 §3.2.3–§3.2.4.
+        /// </summary>
+        /// <param name="targetId">Agent ID of the entity being tested.</param>
+        /// <param name="candidateIds">Candidate IDs from the spatial query (ball = negative, skipped).</param>
+        /// <param name="candidateCount">Number of valid entries in candidateIds.</param>
+        /// <param name="observerTeamId">Observer's team; same-team bodies never occlude (OQ-1).</param>
+        /// <param name="agentAttrs">Per-agent attributes (TeamId).</param>
+        /// <param name="bearingDeg">Observer-to-agent bearings, degrees.</param>
+        /// <param name="distSq">Observer-to-agent squared distances, m².</param>
+        /// <param name="shadowHalfAngleDeg">Shadow half-angle each agent casts on the observer, degrees.</param>
+        public static bool IsOccludedPrecomputed(
+            int targetId,
+            int[] candidateIds,
+            int candidateCount,
+            int observerTeamId,
+            PerceptionAgentAttributes[] agentAttrs,
+            float[] bearingDeg,
+            float[] distSq,
+            float[] shadowHalfAngleDeg)
+        {
+            float targetDistSq  = distSq[targetId];
+            float targetBearing = bearingDeg[targetId];
+
+            for (int i = 0; i < candidateCount; i++)
+            {
+                int occluderId = candidateIds[i];
+
+                if (occluderId < 0 || occluderId == targetId)
+                {
+                    continue;
+                }
+
+                if (agentAttrs[occluderId].TeamId == observerTeamId)
+                {
+                    continue;
+                }
+
+                if (distSq[occluderId] >= targetDistSq)
+                {
+                    continue;
+                }
+
+                if (ShadowCovers(targetBearing, bearingDeg[occluderId], shadowHalfAngleDeg[occluderId]))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // §3.2.4 cone test over precomputed bearings: the target lies inside the occluder's shadow when the
+        // wrapped bearing difference is within the shadow half-angle. IsOccludedCore keeps its own inline
+        // copy so the ball and keeper queries evaluate exactly as before P1c on Unity's Mono.
+        private static bool ShadowCovers(float targetBearing, float occluderBearing, float shadowHalfAngle)
+        {
+            float bearingDiff = Mathf.Abs(targetBearing - occluderBearing);
+            if (bearingDiff > PerceptionConstants.HALF_CIRCLE_DEG)
+            {
+                bearingDiff = PerceptionConstants.FULL_CIRCLE_DEG - bearingDiff;
+            }
+
+            return bearingDiff <= shadowHalfAngle;
+        }
     }
 }
 
 #region VersionHistory
 // | Version | Date       | Author | Notes                                                                    |
+// | 1.3     | 2026-12-10 | —      | IsOccludedCore restored to its pre-P1c inline body (byte-identical to main 9f4207c8), so ball occlusion and KeeperPerceptionGate keep base's Unity Mono arithmetic; only IsOccludedPrecomputed uses ShadowCovers (Codex review of PR #580). |
+// | 1.2     | 2026-12-09 | —      | P1c: IsOccludedPrecomputed (same test over per-observer bearings, squared distances and shadow half-angles); ShadowCovers shared by all queries; bearings via FovCalculator.ComputeBearingDeg. |
 // | 1.1     | 2026-09-11 | —      | W4: add hardened keeper all-body LOS while Stage-0 semantics stay fixed. |
 // | 1.0     | 2026-05-28 | —      | Initial implementation.                                                  |
 #endregion

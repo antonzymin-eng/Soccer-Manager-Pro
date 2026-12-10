@@ -1,6 +1,8 @@
 // File:     src/perception-system/PerceptionSystem.cs
 // Created:  2026-05-28
-// Modified: 2026-07-20
+// Modified: 2026-12-10 (v1.8: P1c cache comment corrected for Unity Mono rounding; comment only)
+// Modified (prior): 2026-12-09 (P1c: per-observer bearing / distance / shadow cache shared by FoV, occlusion and blind side)
+// Modified (prior): 2026-07-20
 // Author:   —
 // Spec:     Perception System #7 §3.0–§3.8, §4.1, §4.6, Code Standards #20
 // Purpose:  Main 10Hz orchestrator. Runs the full perception pipeline for all 22 agents
@@ -62,6 +64,15 @@ namespace TacticalDirector.PerceptionSystem
         // Prevents latency counter double-increment when an entity spans multiple grid cells (INV-10 safe).
         private readonly bool[] _candidateVisited;
 
+        // P1c (perception-shared-pass-design §3.1) — per-observer geometry, indexed by agent ID and
+        // rebuilt at the start of every RunAgentPipeline call. Bearing, squared distance and shadow
+        // half-angle depend only on the observer and the other agent's position, yet the FoV, occlusion
+        // and blind-side tests used to recompute them per (target, occluder) pair: O(N) trig calls per
+        // pair, O(N³) per heartbeat. Derived scratch, overwritten before every read: not cross-tick state.
+        private readonly float[] _bearingDeg;
+        private readonly float[] _distSq;
+        private readonly float[] _shadowHalfAngleDeg;
+
         // ── Profiler Markers ─────────────────────────────────────────────────────────
 
         private static readonly ProfilerMarker s_heartbeatMarker =
@@ -96,6 +107,9 @@ namespace TacticalDirector.PerceptionSystem
             _candidateIds        = new int[maxAgents + 1];
             _entitySeenThisFrame = new bool[maxAgents];
             _candidateVisited    = new bool[maxAgents];
+            _bearingDeg          = new float[maxAgents];
+            _distSq              = new float[maxAgents];
+            _shadowHalfAngleDeg  = new float[maxAgents];
 
             // Pre-wire PerceivedAgent arrays into each FilteredView slot (INV-10: no runtime alloc)
             for (int i = 0; i < maxAgents; i++)
@@ -314,6 +328,21 @@ namespace TacticalDirector.PerceptionSystem
 
             bool hasPossession = agentHasPossession != null && agentHasPossession[agentId];
 
+            // P1c: observer geometry once per run, with the same expressions FovCalculator /
+            // OcclusionFilter evaluate per call. The cache stores floats, so values are rounded to
+            // float here. On .NET 8 that matches the former per-pair evaluation bit for bit; under
+            // Unity's Mono the former inline evaluation could keep more precision, so values can
+            // differ in the last bits and a test landing exactly on a threshold can flip. The result
+            // is still deterministic (P1c host evidence, docs/tracking/evidence/host-p1c-20261210/).
+            float facingAngleDeg = FovCalculator.ComputeFacingAngleDeg(facingDir);
+            for (int j = 0; j < PerceptionConstants.MaxAgents; j++)
+            {
+                Vector2 otherPos        = agentStates[j].Position;
+                _bearingDeg[j]          = FovCalculator.ComputeBearingDeg(observerPos, otherPos);
+                _distSq[j]              = (otherPos - observerPos).sqrMagnitude;
+                _shadowHalfAngleDeg[j]  = OcclusionFilter.ComputeShadowHalfAngleDeg(observerPos, otherPos);
+            }
+
             // ── Step 1: Spatial hash query (candidate enumeration) ────────────────────
             // Reset tracking buffers. _candidateVisited deduplicates candidates that appear in
             // multiple grid cells (body-radius straddle); _entitySeenThisFrame tracks FoV+occlusion
@@ -386,16 +415,15 @@ namespace TacticalDirector.PerceptionSystem
                     continue;
                 }
 
-                Vector2 targetPos   = agentStates[targetId].Position;
-                float   angSep      = FovCalculator.ComputeAngularSeparationDeg(observerPos, facingDir, targetPos);
+                float   angSep      = FovCalculator.SeparationFromBearingDeg(_bearingDeg[targetId], facingAngleDeg);
                 float   angSepAbs   = Mathf.Abs(angSep);
                 bool    inFoV       = angSepAbs <= effectiveFoVHalfAngle;
 
                 if (!inFoV) continue;
 
-                bool occluded = OcclusionFilter.IsOccluded(
-                    observerPos, targetPos, targetId, agentStates, _candidateIds,
-                    _candidateCount, attrs.TeamId, agentAttrs);
+                bool occluded = OcclusionFilter.IsOccludedPrecomputed(
+                    targetId, _candidateIds, _candidateCount, attrs.TeamId, agentAttrs,
+                    _bearingDeg, _distSq, _shadowHalfAngleDeg);
 
                 if (occluded) continue;
 
@@ -488,15 +516,14 @@ namespace TacticalDirector.PerceptionSystem
 
                     if (_entitySeenThisFrame[targetId]) continue; // already in FoV — not blind-side
 
-                    Vector2 targetPos = agentStates[targetId].Position;
+                    // FovCalculator.IsInBlindSide over the cached bearing: |separation| > half-angle.
+                    float angSep    = FovCalculator.SeparationFromBearingDeg(_bearingDeg[targetId], facingAngleDeg);
+                    float angSepAbs = Mathf.Abs(angSep);
 
-                    if (!FovCalculator.IsInBlindSide(observerPos, facingDir, targetPos, effectiveFoVHalfAngle))
+                    if (!(angSepAbs > effectiveFoVHalfAngle))
                     {
                         continue;
                     }
-
-                    float angSep    = FovCalculator.ComputeAngularSeparationDeg(observerPos, facingDir, targetPos);
-                    float angSepAbs = Mathf.Abs(angSep);
 
                     bool confirmed = forcedRefresh
                         ? _shoulderCheckScheduler.IsBlindSideConfirmed(agentId, targetId)
@@ -565,4 +592,9 @@ namespace TacticalDirector.PerceptionSystem
 // |         |            |        | and the host-populated spatial-hash grid excluded. Read-only; no behaviour change.                                                                     |
 // | 1.6     | 2026-07-20 | —      | Snapshot-deserialize Phase 1 (KD-2): RestoreState(in PerceptionTickState) — the read counterpart to CaptureState; copies the recognition-latency /       |
 // |         |            |        | shoulder-check / ball-perception carry-over arrays element-wise into the live containers (via the live capture references). No behaviour change.          |
+// | 1.7     | 2026-12-09 | —      | P1c (perception-shared-pass-design §3.1, gated by E4): RunAgentPipeline computes each agent's bearing, squared distance and shadow half-angle   |
+// |         |            |        | from the observer once per run and reuses them in the FoV, occlusion and blind-side tests (was per pair: O(N³) trig per heartbeat). Same      |
+// |         |            |        | expressions and candidate order, so results are bit-identical; full-match snapshot digests unchanged. Derived scratch; no schema change.      |
+// | 1.8     | 2026-12-10 | —      | Comment only. The 1.7 claim of bit-identical results holds on .NET 8 but not on the pinned Unity host: the cached floats are rounded, while    |
+// |         |            |        | Unity Mono kept the former inline values at higher precision. 1 of 8 Unity full matches diverges (one field-of-view tie); deterministic.      |
 #endregion

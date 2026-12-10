@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# P1c head f0aa983f (Codex fixes): empty-Library compile; EditMode PerceptionSystem.Tests + EventSystem.Tests
+# + whole MatchEngine.Tests (D-01a); then E2 per-tick digests of all 8 matches for this head; probe removed.
+U="/c/Program Files/Unity/Hub/Editor/6000.4.9f1/Editor/Unity.exe"
+W=/c/Users/azymi/sx441; O=$W/p1c/hfix; H=$W/head
+log() { echo "$*" | tee -a "$O/runs.txt"; }
+git -C $H checkout -q --detach f0aa983fec676d4c672398746e43e66fd471ff44 || { log "checkout failed"; exit 1; }
+rm -rf $H/Library
+log "head $(git -C $H rev-parse HEAD) src-tree $(git -C $H rev-parse HEAD:src) porcelain=$(git -C $H status --short | wc -l) library-present=$([ -d $H/Library ] && echo yes || echo no)"
+s=$(date -u +%FT%TZ)
+"$U" -batchmode -nographics -projectPath "C:/Users/azymi/sx441/head" -quit -logFile "C:/Users/azymi/sx441/p1c/hfix/compile.log"
+rc=$?; log "compile $s $(date -u +%FT%TZ) exit=$rc errorCS=$(grep -c 'error CS' $O/compile.log) tundra-success=$(grep -c 'Tundra build success' $O/compile.log)"
+s=$(date -u +%FT%TZ)
+"$U" -batchmode -nographics -projectPath "C:/Users/azymi/sx441/head" -runTests -testPlatform EditMode \
+  -assemblyNames "TacticalDirector.PerceptionSystem.Tests;TacticalDirector.EventSystem.Tests;TacticalDirector.MatchEngine.Tests" \
+  -testResults "C:/Users/azymi/sx441/p1c/hfix/editmode-results.xml" -logFile "C:/Users/azymi/sx441/p1c/hfix/editmode-editor.log"
+rc=$?; log "editmode $s $(date -u +%FT%TZ) exit=$rc errorCS=$(grep -c 'error CS' $O/editmode-editor.log) porcelain=$(git -C $H status --short | wc -l)"
+cp $W/p1c/E2single.cs $H/src/match-engine/tests/E2PerTickDigestProbeTests.cs
+s=$(date -u +%FT%TZ)
+TD_E2_ONLY="" TD_E2_OUT="C:/Users/azymi/sx441/p1c/e2fix" TD_E2_ARM="headfix-1" "$U" -batchmode -nographics -projectPath "C:/Users/azymi/sx441/head" \
+  -runTests -testPlatform EditMode -testFilter "TacticalDirector.MatchEngine.E2PerTickDigestProbeTests" \
+  -testResults "C:/Users/azymi/sx441/p1c/hfix/e2-results.xml" -logFile "C:/Users/azymi/sx441/p1c/hfix/e2.log"
+rc=$?; log "e2 headfix-1 $(git -C $H rev-parse --short HEAD) $s $(date -u +%FT%TZ) exit=$rc errorCS=$(grep -c 'error CS' $O/e2.log)"
+rm -f $H/src/match-engine/tests/E2PerTickDigestProbeTests.cs $H/src/match-engine/tests/E2PerTickDigestProbeTests.cs.meta
+log "probe removed; porcelain=$(git -C $H status --short | wc -l)"
+log "done $(date -u +%FT%TZ)"

@@ -1,0 +1,31 @@
+Run log - P1c pinned host (created December 10, 2026). UTC times. Concatenated from the scratch run logs.
+
+## December 9 UTC session (session-20261209.sh.txt): head f0bbec0b, base 78445940
+NOTE: that script logged exit=$? after a $(date ...) substitution in the same string, so its exit values
+show date's status, not Unity's. The results XML is authoritative: EditMode total 1229, passed 1194,
+failed 0, inconclusive 1, skipped 34; e2 base-1 and head-1 each 1 passed. The perf rows are the FR-PO-052
+capstone harness, non-certifying. The script stopped during "e2 head 2" (seventh match), so base-2 and the
+probe removal never ran in that session.
+editmode head 2026-12-09T03:51:24Z 2026-12-09T04:26:27Z exit=0 errorCS=0 porcelain=0
+perf head r1 2026-12-09T04:26:27Z 2026-12-09T04:27:09Z exit=0 errorCS=0 cpuLoadAfter=43 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2420 ms  p99=0.8655 ms
+perf base r1 2026-12-09T04:27:10Z 2026-12-09T04:28:01Z exit=0 errorCS=0 cpuLoadAfter=48 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2466 ms  p99=1.0503 ms
+perf base r2 2026-12-09T04:28:02Z 2026-12-09T04:28:38Z exit=0 errorCS=0 cpuLoadAfter=20 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2379 ms  p99=0.8583 ms
+perf head r2 2026-12-09T04:28:39Z 2026-12-09T04:29:13Z exit=0 errorCS=0 cpuLoadAfter=29 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2359 ms  p99=0.7028 ms
+perf head r3 2026-12-09T04:29:13Z 2026-12-09T04:29:48Z exit=0 errorCS=0 cpuLoadAfter=9 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2351 ms  p99=0.6703 ms
+perf base r3 2026-12-09T04:29:48Z 2026-12-09T04:30:24Z exit=0 errorCS=0 cpuLoadAfter=8 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2360 ms  p99=0.9460 ms
+perf base r4 2026-12-09T04:30:24Z 2026-12-09T04:30:59Z exit=0 errorCS=0 cpuLoadAfter=20 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2327 ms  p99=0.7608 ms
+perf head r4 2026-12-09T04:30:59Z 2026-12-09T04:31:33Z exit=0 errorCS=0 cpuLoadAfter=9 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2322 ms  p99=0.6499 ms
+perf head r5 2026-12-09T04:31:33Z 2026-12-09T04:32:07Z exit=0 errorCS=0 cpuLoadAfter=8 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2318 ms  p99=0.6366 ms
+perf base r5 2026-12-09T04:32:07Z 2026-12-09T04:32:42Z exit=0 errorCS=0 cpuLoadAfter=13 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2326 ms  p99=0.7600 ms
+perf base r6 2026-12-09T04:32:42Z 2026-12-09T04:33:18Z exit=0 errorCS=0 cpuLoadAfter=25 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2321 ms  p99=0.7658 ms
+perf head r6 2026-12-09T04:33:19Z 2026-12-09T04:33:54Z exit=0 errorCS=0 cpuLoadAfter=7 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2316 ms  p99=0.6418 ms
+e2 base-1 2026-12-09T04:33:55Z 2026-12-09T04:48:09Z exit=0 errorCS=0
+e2 head-1 2026-12-09T04:48:09Z 2026-12-09T05:01:07Z exit=0 errorCS=0
+e2 base-2 only=w8-000000005A5A5A5A 78445940 2026-12-10T20:05:10Z 2026-12-10T20:07:17Z exit=0 errorCS=0
+e2 head-diag only=w8-000000005A5A5A5A f0bbec0b 2026-12-10T20:07:47Z 2026-12-10T20:10:52Z exit=0 errorCS=0
+
+## December 10 (single-seed.sh.txt and final-head.sh.txt)
+head 1984bf091ad78ed90bf6eb2b216cf319e82f427e src-tree 84862ac8393c0f969a5e26a791a3434750d5e10c porcelain=0 library-present=no
+compile 2026-12-10T20:19:22Z 2026-12-10T20:20:34Z exit=0 errorCS=0 tundra-success=1
+editmode 2026-12-10T20:20:34Z 2026-12-10T20:50:36Z exit=2 errorCS=0 porcelain=0
+done 2026-12-10T20:50:36Z

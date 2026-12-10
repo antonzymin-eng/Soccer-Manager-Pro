@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# P1c final head 1984bf09: empty-Library compile, then EditMode PerceptionSystem.Tests + whole MatchEngine.Tests (D-01a).
+U="/c/Program Files/Unity/Hub/Editor/6000.4.9f1/Editor/Unity.exe"
+W=/c/Users/azymi/sx441; O=$W/p1c/h1984
+log() { echo "$*" | tee -a "$O/runs.txt"; }
+log "head $(git -C $W/head rev-parse HEAD) src-tree $(git -C $W/head rev-parse HEAD:src) porcelain=$(git -C $W/head status --short | wc -l) library-present=$([ -d $W/head/Library ] && echo yes || echo no)"
+s=$(date -u +%FT%TZ)
+"$U" -batchmode -nographics -projectPath "C:/Users/azymi/sx441/head" -quit -logFile "C:/Users/azymi/sx441/p1c/h1984/compile.log"
+rc=$?; log "compile $s $(date -u +%FT%TZ) exit=$rc errorCS=$(grep -c 'error CS' $O/compile.log) tundra-success=$(grep -c 'Tundra build success' $O/compile.log)"
+s=$(date -u +%FT%TZ)
+"$U" -batchmode -nographics -projectPath "C:/Users/azymi/sx441/head" -runTests -testPlatform EditMode \
+  -assemblyNames "TacticalDirector.PerceptionSystem.Tests;TacticalDirector.MatchEngine.Tests" \
+  -testResults "C:/Users/azymi/sx441/p1c/h1984/editmode-results.xml" -logFile "C:/Users/azymi/sx441/p1c/h1984/editmode-editor.log"
+rc=$?; log "editmode $s $(date -u +%FT%TZ) exit=$rc errorCS=$(grep -c 'error CS' $O/editmode-editor.log) porcelain=$(git -C $W/head status --short | wc -l)"
+log "done $(date -u +%FT%TZ)"

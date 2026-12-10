@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# P1c pinned-host session: head f0bbec0b vs base 78445940 (7844594), Unity 6000.4.9f1.
+# 1) head EditMode (PerceptionSystem.Tests + MatchEngine.Tests); 2) FR-PO-052 capstone, 6 rotated rounds;
+# 3) scratch E2 probe, per-tick digests of 8 full matches, order base, head, head, base; 4) probe removed.
+U="/c/Program Files/Unity/Hub/Editor/6000.4.9f1/Editor/Unity.exe"
+W=/c/Users/azymi/sx441
+OUT=$W/p1c
+log() { echo "$*" | tee -a "$OUT/runs.txt"; }
+
+s=$(date -u +%FT%TZ)
+"$U" -batchmode -nographics -projectPath "C:/Users/azymi/sx441/head" -runTests -testPlatform EditMode \
+  -assemblyNames "TacticalDirector.PerceptionSystem.Tests;TacticalDirector.MatchEngine.Tests" \
+  -testResults "C:/Users/azymi/sx441/p1c/editmode-results.xml" -logFile "C:/Users/azymi/sx441/p1c/editmode-editor.log"
+log "editmode head $s $(date -u +%FT%TZ) exit=$? errorCS=$(grep -c 'error CS' $OUT/editmode-editor.log) porcelain=$(git -C $W/head status --short | wc -l)"
+
+export TD_PERF_RUN_COUNT=100
+perf() {
+  a=$1; r=$2; s=$(date -u +%FT%TZ)
+  "$U" -batchmode -nographics -projectPath "C:/Users/azymi/sx441/$a" -runTests -testPlatform EditMode \
+    -testFilter "TacticalDirector.MatchEngine.MatchEngineCapstonePerfHarnessTests" \
+    -testResults "C:/Users/azymi/sx441/p1c/perf-$a-r$r.xml" -logFile "C:/Users/azymi/sx441/p1c/perf-$a-r$r.log"
+  rc=$?
+  line=$(grep -ao 'FR-PO-052 capstone per-tick[^<&]*' "$OUT/perf-$a-r$r.xml" | head -1)
+  load=$(powershell.exe -NoProfile -Command "(Get-CimInstance Win32_Processor).LoadPercentage" | tr -d '\r')
+  log "perf $a r$r $s $(date -u +%FT%TZ) exit=$rc errorCS=$(grep -c 'error CS' $OUT/perf-$a-r$r.log) cpuLoadAfter=$load | $line"
+}
+for r in 1 2 3 4 5 6; do
+  if [ $((r % 2)) -eq 1 ]; then order="head base"; else order="base head"; fi
+  for a in $order; do perf $a $r; done
+done
+unset TD_PERF_RUN_COUNT
+
+for a in head base; do cp $OUT/E2PerTickDigestProbeTests.cs $W/$a/src/match-engine/tests/E2PerTickDigestProbeTests.cs; done
+e2() {
+  a=$1; n=$2; s=$(date -u +%FT%TZ)
+  TD_E2_OUT="C:/Users/azymi/sx441/p1c/e2" TD_E2_ARM="$a-$n" "$U" -batchmode -nographics -projectPath "C:/Users/azymi/sx441/$a" \
+    -runTests -testPlatform EditMode -testFilter "TacticalDirector.MatchEngine.E2PerTickDigestProbeTests" \
+    -testResults "C:/Users/azymi/sx441/p1c/e2-$a-$n.xml" -logFile "C:/Users/azymi/sx441/p1c/e2-$a-$n.log"
+  rc=$?
+  log "e2 $a-$n $s $(date -u +%FT%TZ) exit=$rc errorCS=$(grep -c 'error CS' $OUT/e2-$a-$n.log)"
+}
+e2 base 1; e2 head 1; e2 head 2; e2 base 2
+for a in head base; do rm -f $W/$a/src/match-engine/tests/E2PerTickDigestProbeTests.cs $W/$a/src/match-engine/tests/E2PerTickDigestProbeTests.cs.meta; done
+log "probe removed; porcelain head=$(git -C $W/head status --short | wc -l) base=$(git -C $W/base status --short | wc -l)"
+log "session done $(date -u +%FT%TZ)"
