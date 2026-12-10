@@ -1,6 +1,7 @@
 // File:     src/perception-system/Tests/PerceptionGeometryCacheTests.cs
 // Created:  2026-12-09
-// Modified: 2026-12-09
+// Modified: 2026-12-10 (v1.1: forced refresh must rebuild the geometry cache from current positions)
+// Modified (prior): 2026-12-09
 // Author:   —
 // Spec:     Perception System #7 §3.1.2, §3.2.3–§3.2.4; docs/tracking/perception-shared-pass-design.md §3.1 (P1c)
 // Purpose:  Locks the P1c per-observer geometry cache to the per-pair functions it replaces in
@@ -8,11 +9,18 @@
 //           cached separation must equal ComputeAngularSeparationDeg bit for bit, and
 //           IsOccludedPrecomputed must return IsOccluded's answer for every (observer, target) pair.
 //           The full-match digest identity measured at landing is evidence, not a lock; this is the lock.
+//           v1.1 drives the real PerceptionSystem: an agent moves between a heartbeat and
+//           HandleForcedRefresh, and the refreshed view must reflect the new position (FoV and occlusion).
+//           It boots the perception event registrar once (OneTimeSetUp) because the refresh publishes.
 
 using NUnit.Framework;
 using UnityEngine;
 
 using TacticalDirector.AgentMovement;
+using TacticalDirector.BallPhysics;
+using TacticalDirector.CollisionSystem;
+
+using PerceptionSubsystem = TacticalDirector.PerceptionSystem.PerceptionSystem;
 
 namespace TacticalDirector.PerceptionSystem.Tests
 {
@@ -139,10 +147,159 @@ namespace TacticalDirector.PerceptionSystem.Tests
             Assert.Greater(occludedPairs, 10_000, "layouts must produce many occluded pairs");
             Assert.Greater(visiblePairs, 10_000, "layouts must produce many visible pairs");
         }
+
+        // ── Forced refresh reads current positions ──────────────────────────────────────────
+        //
+        // RunAgentPipeline rebuilds the per-observer geometry cache on every call. If a forced
+        // refresh reused the previous heartbeat's cache, it would judge FoV and occlusion from
+        // stale positions. Observer 21 is the last agent the heartbeat processes, so a stale cache
+        // would hold exactly that observer's pre-move geometry. Observer 0 (the other team, facing
+        // the other way) mirrors the case; its stale cache would be observer 21's view from the
+        // touchline. Both cases fail if the cache is not rebuilt on a forced refresh (checked by
+        // mutation when v1.1 landed). The moved target is the triggering entity, so the
+        // refresh confirms it at once (L_rec = 0, §4.6.2).
+
+        // HandleForcedRefresh publishes PerceptionRefreshEvent (Tier C), and CosmeticChannel throws
+        // for an unbooted registry. Initialize() is idempotent (v1.2 guard).
+        [OneTimeSetUp]
+        public void BootEventRegistry()
+        {
+            EventBusRegistrar.Initialize();
+        }
+
+        private const float ObserverX = 52.5f;
+        private const float LaneY     = 34.0f;
+
+        private static void BuildRefreshWorld(int observer, out AgentState[] agents,
+            out PerceptionAgentAttributes[] attrs, out Vector2 ahead)
+        {
+            int n = PerceptionConstants.MaxAgents;
+            agents = new AgentState[n];
+            attrs  = new PerceptionAgentAttributes[n];
+            Vector2 facing = observer >= TeamSize ? Vector2.left : Vector2.right;
+            ahead = facing;
+            for (int i = 0; i < n; i++)
+            {
+                // Everyone else stands on the touchlines, well off the observer's lane.
+                float y = (i & 1) == 0 ? 2.0f : 66.0f;
+                agents[i] = AgentState.CreateAtPosition(new Vector2(5.0f + i * 4.5f, y), facing);
+                attrs[i]  = PerceptionAgentAttributes.CreateDefault();
+                attrs[i].TeamId = i < TeamSize ? 0 : 1;
+            }
+            agents[observer] = AgentState.CreateAtPosition(new Vector2(ObserverX, LaneY), facing);
+        }
+
+        private static void PopulateGrid(SpatialHashGrid grid, AgentState[] agents)
+        {
+            grid.Clear();
+            for (int i = 0; i < agents.Length; i++)
+            {
+                Vector2 p = agents[i].Position;
+                grid.Insert(i, new Vector3(p.x, p.y, 0.0f), 0.0f);
+            }
+        }
+
+        private static bool SeesOpponent(PerceptionSubsystem sys, int observer, int target, out Vector2 position)
+        {
+            FilteredView v = sys.GetFilteredView(observer);
+            for (int i = 0; i < v.VisibleOpponentsCount; i++)
+            {
+                if (v.VisibleOpponents[i].AgentId == target)
+                {
+                    position = v.VisibleOpponents[i].PerceivedPosition;
+                    return true;
+                }
+            }
+            position = default;
+            return false;
+        }
+
+        private static void Refresh(PerceptionSubsystem sys, int observer, int target, int frame,
+            AgentState[] agents, BallState ball, PerceptionAgentAttributes[] attrs, bool[] possession)
+        {
+            var evt = new PerceptionRefreshEvent
+            {
+                Trigger            = RefreshTrigger.BallContact,
+                PrimaryAgentId     = observer,
+                SecondaryAgentId   = PerceptionConstants.AGENT_ID_NONE,
+                TriggeringEntityId = target,
+                SimulationFrame    = frame,
+            };
+            sys.HandleForcedRefresh(in evt, agents, ball, attrs, possession);
+        }
+
+        [TestCase(21, 0)]
+        [TestCase(0, 11)]
+        public void P1c_ForcedRefresh_SeesTargetMovedIntoFieldOfView(int observer, int target)
+        {
+            BuildRefreshWorld(observer, out AgentState[] agents, out PerceptionAgentAttributes[] attrs, out Vector2 ahead);
+            var possession = new bool[PerceptionConstants.MaxAgents];
+            BallState ball = BallState.CreateAtPosition(new Vector3(ObserverX, 10.0f, 0.11f));
+            Vector2 observerPos = agents[observer].Position;
+
+            // Directly behind the observer: outside any field of view.
+            agents[target].Position = observerPos - ahead * 10.0f;
+
+            var grid = new SpatialHashGrid();
+            var sys  = new PerceptionSubsystem(grid);
+            const int Heartbeats = 8;
+            for (int h = 0; h < Heartbeats; h++)
+            {
+                PopulateGrid(grid, agents);
+                sys.OnHeartbeat(h, agents, ball, attrs, possession);
+            }
+            Assert.IsFalse(SeesOpponent(sys, observer, target, out _),
+                "precondition: a target directly behind the observer is not in its view");
+
+            Vector2 moved = observerPos + ahead * 10.0f;
+            agents[target].Position = moved;
+            PopulateGrid(grid, agents);
+            Refresh(sys, observer, target, Heartbeats, agents, ball, attrs, possession);
+
+            Assert.IsTrue(SeesOpponent(sys, observer, target, out Vector2 perceived),
+                $"observer {observer}: after the forced refresh, target {target} moved directly ahead must be visible");
+            Assert.AreEqual(moved, perceived, "the refreshed view must report the target's new position");
+        }
+
+        [TestCase(21, 0, 1)]
+        [TestCase(0, 11, 12)]
+        public void P1c_ForcedRefresh_SeesTargetOnceOccluderMovesAway(int observer, int target, int occluder)
+        {
+            BuildRefreshWorld(observer, out AgentState[] agents, out PerceptionAgentAttributes[] attrs, out Vector2 ahead);
+            var possession = new bool[PerceptionConstants.MaxAgents];
+            BallState ball = BallState.CreateAtPosition(new Vector3(ObserverX, 10.0f, 0.11f));
+            Vector2 observerPos = agents[observer].Position;
+
+            // Target 12 m ahead, an opponent of the observer 6 m ahead on the same line.
+            agents[target].Position   = observerPos + ahead * 12.0f;
+            agents[occluder].Position = observerPos + ahead * 6.0f;
+            Assume.That(attrs[occluder].TeamId, Is.Not.EqualTo(attrs[observer].TeamId),
+                "the occluder must be an opponent of the observer (only opponents occlude, OQ-1)");
+
+            var grid = new SpatialHashGrid();
+            var sys  = new PerceptionSubsystem(grid);
+            const int Heartbeats = 8;
+            for (int h = 0; h < Heartbeats; h++)
+            {
+                PopulateGrid(grid, agents);
+                sys.OnHeartbeat(h, agents, ball, attrs, possession);
+            }
+            Assert.IsFalse(SeesOpponent(sys, observer, target, out _),
+                "precondition: the occluder hides the target");
+
+            // Step the occluder 8 m sideways, clear of the line of sight.
+            agents[occluder].Position = observerPos + ahead * 6.0f + new Vector2(0.0f, 8.0f);
+            PopulateGrid(grid, agents);
+            Refresh(sys, observer, target, Heartbeats, agents, ball, attrs, possession);
+
+            Assert.IsTrue(SeesOpponent(sys, observer, target, out _),
+                $"observer {observer}: after the forced refresh, target {target} must be visible once occluder {occluder} has moved away");
+        }
     }
 }
 
 #region VersionHistory
 // | Version | Date       | Author | Notes                                                                                     |
 // | 1.0     | 2026-12-09 | —      | Initial: P1c cache equivalence over 400 SplitMix64 layouts (half congested), both teams. |
+// | 1.1     | 2026-12-10 | —      | Forced-refresh tests (Codex review of PR #580): a target moved into the FoV, and a target whose occluder moved away, between a heartbeat and HandleForcedRefresh must appear in the refreshed view; home and away observers. |
 #endregion

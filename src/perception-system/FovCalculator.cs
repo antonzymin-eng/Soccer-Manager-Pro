@@ -1,6 +1,7 @@
 // File:     src/perception-system/FovCalculator.cs
 // Created:  2026-05-28
-// Modified: 2026-12-10 (v1.3: SeparationFromBearingDeg doc no longer claims bit-identity with inline evaluation; comment only)
+// Modified: 2026-12-10 (v1.4: ComputeAngularSeparationDeg back to its pre-P1c inline arithmetic for the uncached ball FoV path)
+// Modified (prior): 2026-12-10 (v1.3: SeparationFromBearingDeg doc no longer claims bit-identity with inline evaluation; comment only)
 // Modified (prior): 2026-12-09 (P1c: bearing / facing-angle / separation primitives shared with the pipeline cache)
 // Author:   —
 // Spec:     Perception System #7 §3.1, Code Standards #20
@@ -64,10 +65,23 @@ namespace TacticalDirector.PerceptionSystem
             Vector2 facingDir,
             Vector2 entityPos)
         {
-            float bearingToEntity = ComputeBearingDeg(observerPos, entityPos);
-            float facingAngle     = ComputeFacingAngleDeg(facingDir);
+            Vector2 delta = entityPos - observerPos;
+            float bearingToEntity = Mathf.Atan2(delta.y, delta.x) * PerceptionConstants.RAD_TO_DEG;
+            float facingAngle     = Mathf.Atan2(facingDir.y, facingDir.x) * PerceptionConstants.RAD_TO_DEG;
 
-            return SeparationFromBearingDeg(bearingToEntity, facingAngle);
+            float separation = bearingToEntity - facingAngle;
+
+            // Normalise to [−180°, +180°]
+            if (separation > PerceptionConstants.HALF_CIRCLE_DEG)
+            {
+                separation -= PerceptionConstants.FULL_CIRCLE_DEG;
+            }
+            else if (separation < -PerceptionConstants.HALF_CIRCLE_DEG)
+            {
+                separation += PerceptionConstants.FULL_CIRCLE_DEG;
+            }
+
+            return separation;
         }
 
         /// <summary>
@@ -97,12 +111,15 @@ namespace TacticalDirector.PerceptionSystem
 
         /// <summary>
         /// Signed angular separation (degrees) of an entity bearing from the facing angle, normalised to
-        /// [−180°, +180°]. <see cref="ComputeAngularSeparationDeg"/> is this applied to
-        /// <see cref="ComputeBearingDeg"/> and <see cref="ComputeFacingAngleDeg"/>, so a caller holding
-        /// precomputed bearings gets the same result as <see cref="ComputeAngularSeparationDeg"/>.
-        /// A bearing stored as a float is rounded; under Unity's Mono an inline evaluation may keep
-        /// more precision, so the two can differ in the last bits (see the P1c host evidence,
-        /// docs/tracking/evidence/host-p1c-20261210/). Perception System #7 §3.1.2.
+        /// [−180°, +180°]. Applied to <see cref="ComputeBearingDeg"/> and
+        /// <see cref="ComputeFacingAngleDeg"/>, it evaluates the same expressions as
+        /// <see cref="ComputeAngularSeparationDeg"/>, and on .NET 8 gives the same bits. A bearing stored
+        /// as a float is rounded; under Unity's Mono the inline evaluation may keep more precision, so the
+        /// two can differ in the last bits (see the P1c host evidence,
+        /// docs/tracking/evidence/host-p1c-20261210/). For that reason
+        /// <see cref="ComputeAngularSeparationDeg"/> keeps its own inline arithmetic, so the paths that do
+        /// not use the cache (ball FoV, <see cref="IsInFoV"/>, <see cref="IsInBlindSide"/>) evaluate exactly
+        /// as before P1c. Perception System #7 §3.1.2.
         /// </summary>
         /// <param name="bearingDeg">Entity bearing from <see cref="ComputeBearingDeg"/>.</param>
         /// <param name="facingAngleDeg">Facing angle from <see cref="ComputeFacingAngleDeg"/>.</param>
@@ -181,4 +198,5 @@ namespace TacticalDirector.PerceptionSystem
 // | 1.1     | 2026-06-13 | —      | AR-3 L-4: ComputeEffectiveFoV doc clarifies the decisions/ATTR_MAX normalisation (per §3.9) and that only the MIN_FOV_ANGLE floor is explicit (170° upper bound holds by construction). No code change. |
 // | 1.2     | 2026-12-09 | —      | P1c (perception-shared-pass-design §3.1): ComputeAngularSeparationDeg split into ComputeBearingDeg, ComputeFacingAngleDeg and SeparationFromBearingDeg so PerceptionSystem can reuse per-pair bearings. Same expressions, same results. |
 // | 1.3     | 2026-12-10 | —      | Comment only. The SeparationFromBearingDeg summary no longer claims bit-identity with an inline evaluation: the pinned-host run found Unity Mono values differing in the last bits (P1c host evidence). |
+// | 1.4     | 2026-12-10 | —      | ComputeAngularSeparationDeg restored to its pre-P1c inline body (byte-identical to main 9f4207c8), so the uncached ball FoV path and IsInFoV/IsInBlindSide keep base's Unity Mono arithmetic; only the player pipeline reads cached bearings. SeparationFromBearingDeg summary updated (Codex review of PR #580). |
 #endregion

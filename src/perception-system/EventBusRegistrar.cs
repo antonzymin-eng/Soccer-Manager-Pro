@@ -1,6 +1,7 @@
 // File:     src/perception-system/EventBusRegistrar.cs
 // Created:  2026-05-30
-// Modified: 2026-05-30
+// Modified: 2026-12-10 (v1.2: s_registered idempotency guard, sibling-registrar precedent)
+// Modified (prior): 2026-05-30
 // Author:   —
 // Spec:     Perception System #7 §4.6.5, Event System #17 §3.7.4, Code Standards #20
 // Purpose:  Registers Perception System event types with EventRegistry at boot time.
@@ -18,11 +19,24 @@ namespace TacticalDirector.PerceptionSystem
     /// </summary>
     public static class EventBusRegistrar
     {
+        // Idempotency guard: RegisterExternalRow throws ERR_EVT_ORDINAL_COLLISION on a row that is
+        // already initialised, so a second Initialize() (two test fixtures booting the registry in
+        // one Unity domain) would throw. Matches the Goalkeeper Mechanics, Pass Mechanics and
+        // Decision Tree registrars, and the assumption EventBusWiringSmokeTests states.
+        private static bool s_registered;
+
         /// <summary>
         /// Registers PerceptionRefreshEvent (0x10) with EventRegistry.
+        /// Idempotent: subsequent calls after the first are no-ops.
         /// </summary>
         public static void Initialize()
         {
+            if (s_registered)
+            {
+                return;
+            }
+            s_registered = true;
+
             EventRegistry.RegisterExternalRow<PerceptionRefreshEvent>(
                 ordinal: 0x10, tier: 2, version: 1,
                 subsystemOrdinal: SubsystemOrdinals.PerceptionSystem, maxPerTick: 5,
@@ -36,4 +50,5 @@ namespace TacticalDirector.PerceptionSystem
 // | 1.0     | 2026-05-30 | —      | Initial implementation.                                                    |
 // | 1.1     | 2026-05-30 | —      | AR-2 fix: replaced raw int literals with SubsystemOrdinals.PerceptionSystem |
 // |         |            |        | and (byte)PhaseId.AI — prevents silent mismatch on enum reorder.           |
+// | 1.2     | 2026-12-10 | —      | s_registered idempotency guard (sibling-registrar precedent), so PerceptionGeometryCacheTests can boot the registry for HandleForcedRefresh alongside EventBusWiringSmokeTests. |
 #endregion
