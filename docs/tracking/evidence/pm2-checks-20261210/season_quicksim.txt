@@ -1,0 +1,25 @@
+rounds=38 clubs=20 enginePlayed=0 complete=True
+managed club 3 pos=13 P38 W11 D11 L16 GF43 GA53 Pts44
+league goals/match=2.92  non-managed goals/match=2.97  managed goals/match=2.53
+   8 P38 W29 D3 L6 103-31 Pts90
+   4 P38 W28 D3 L7 109-26 Pts87
+  16 P38 W26 D5 L7 83-36 Pts83
+  18 P38 W24 D6 L8 76-35 Pts78
+  11 P38 W20 D10 L8 65-35 Pts70
+   2 P38 W19 D12 L7 70-33 Pts69
+   0 P38 W20 D8 L10 82-36 Pts68
+  14 P38 W18 D10 L10 54-42 Pts64
+  12 P38 W15 D13 L10 47-39 Pts58
+   5 P38 W17 D7 L14 50-53 Pts58
+   7 P38 W12 D15 L11 39-43 Pts51
+   9 P38 W14 D8 L16 50-55 Pts50
+   3 P38 W11 D11 L16 43-53 Pts44
+   6 P38 W12 D4 L22 48-71 Pts40
+  15 P38 W9 D6 L23 32-76 Pts33
+  17 P38 W7 D11 L20 34-67 Pts32
+  10 P38 W8 D8 L22 33-76 Pts32
+   1 P38 W6 D7 L25 37-97 Pts25
+  19 P38 W3 D5 L30 29-104 Pts14
+  13 P38 W1 D10 L27 27-103 Pts13
+roll: season 0 finalPos=13 target=10 met=False security 1000->640
+violations=0

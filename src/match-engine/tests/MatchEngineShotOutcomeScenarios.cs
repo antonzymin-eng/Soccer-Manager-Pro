@@ -2,6 +2,7 @@
 // Created:  2026-07-27
 // Modified: 2026-07-27
 // Modified: 2026-07-28 (shot-volume pass: windows 9 -> 18 min per seed — the calibrated goal rate needs a longer corpus for the goals-still-scored reachability predicate; sanity ceiling rescaled to the new window length)
+// Modified: 2026-12-09 (shots-are-taken liveness counts genuine #6 strikes via TestOnly_ShotContacts, not keeper detection-stamp edges)
 // Modified: 2026-08-08 (predicate-shape repair: "fast-balls-deflect-off-bodies" demoted from an
 //           asserted natural-occurrence count to a reported figure — measured 4 events at ba4e194,
 //           0 at HEAD, moved by a positioning fix that never touched the collision code, so the
@@ -265,7 +266,7 @@ namespace TacticalDirector.MatchEngine
             engine.TestOnly_SetCollisionObserver(observer);
 
             var tally = new Tally();
-            var lastShotMs = new float[] { -1f, -1f };
+            int prevStrikes = 0;
             float prevBallZ = engine.BallView.Position.z;
             int prevHome = 0, prevAway = 0;
 
@@ -276,17 +277,14 @@ namespace TacticalDirector.MatchEngine
 
                 engine.RunTick();
 
-                // Shots (rising edges of the defending keeper's shot notification, both ends).
-                GoalkeeperMechanics.GoalkeeperTickState gk = engine.TestOnly_GoalkeeperState;
-                for (int t = 0; t < GoalkeeperMechanics.GoalkeeperConstants.MaxGkAgents; t++)
-                {
-                    float ms = gk.ShotDetectedTickMs[t];
-                    if (ms > 0f && ms != lastShotMs[t])
-                    {
-                        tally.ShotsNotified++;
-                        lastShotMs[t] = ms;
-                    }
-                }
+                // Shots = genuine #6 strikes (TestOnly_ShotContacts), NOT ShotDetectedTickMs
+                // edges: the ERR-011-006 arming fallback and W4 deflection resets also write the
+                // keeper's detection stamp, so a stamp edge does not mean a shot was struck
+                // (review pilot, Dec 9 2026: 76 stamp changes for 36 strikes on one seed). The
+                // shot-speed scenario already counts this way.
+                int strikes = engine.TestOnly_ShotContacts;
+                tally.ShotsNotified += strikes - prevStrikes;
+                prevStrikes = strikes;
 
                 // Airborne exit: an out-of-play restart applied this tick while the ball was
                 // ≥ 1.0 m up one tick earlier.
@@ -384,4 +382,7 @@ namespace TacticalDirector.MatchEngine
 // |         |            |        | with BallCollisionHandler.OnAgentCollision neutered (early         |
 // |         |            |        | return), PASSES restored — production code unchanged. No other    |
 // |         |            |        | predicate, bound, seed or tick count touched.                      |
+// | 1.3     | 2026-12-09 | —      | "shots-are-taken" counts genuine #6 strikes (TestOnly_ShotContacts)|
+// |         |            |        | instead of keeper ShotDetectedTickMs edges, which the ERR-011-006  |
+// |         |            |        | fallback and W4 deflection resets also write. Predicate unchanged. |
 #endregion

@@ -1,0 +1,25 @@
+diff --git a/src/match-engine/MatchEngine.cs b/src/match-engine/MatchEngine.cs
+index 5ab5b38..c3257fd 100644
+--- a/src/match-engine/MatchEngine.cs
++++ b/src/match-engine/MatchEngine.cs
+@@ -5403,6 +5403,7 @@ private void TryCommitClaimIntents()
+         /// <para><b>No new engine state.</b> #11's own <c>_rushIntentActive</c> is the per-episode latch
+         /// and it is already serialized in the v18 GK block.</para>
+         /// </summary>
++        private static readonly bool s_pilotCf = System.Environment.GetEnvironmentVariable("TD_PILOT_CF") == "1";
+         private void TryCommitRushIntents()
+         {
+             bool loose = _possessingAgentId == MatchEngineConstants.NO_POSSESSION;
+@@ -5424,6 +5425,12 @@ private void TryCommitRushIntents()
+                 // here would let an unsighted keeper rush at a goal-bound ball.
+                 bool saveArmed = GkHeadingIntentSource.SaveArmed(
+                     k, in _ball.Position, in _ball.Velocity, loose);
++                if (!saveArmed && loose && s_pilotCf)
++                {
++                    float pilotGx = k == 0 ? 0f : MatchEngineConstants.PITCH_LENGTH_M;
++                    float pilotToward = pilotGx >= _ball.Position.x ? _ball.Velocity.x : -_ball.Velocity.x;
++                    if (pilotToward >= 15f) saveArmed = true;
++                }
+ 
+                 // ERR-011-012: a committed cross claim owns its bounded reach episode. The rush
+                 // producer must not take over merely because the same ball descends below the W1

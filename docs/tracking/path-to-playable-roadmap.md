@@ -1,6 +1,8 @@
 # Path to Playable — Implementation Roadmap
 
-**Last Updated:** November 30, 2026 — v1.17: The owner approved T0b at `e9a21326`. The #38 and master plan §3.4 amendments take effect on landing. Mixed Match View remains gated at T4.
+**Last Updated:** December 9, 2026 — v1.18: The PM-2 join now states D-17's condition (current quick-sim constants, scale mismatch stated as a known limitation) instead of the mean bar it replaced; step 11 already did. Flagged by the shot → goalkeeper review. No decision changed.
+
+**Last Updated (prior):** November 30, 2026 — v1.17: The owner approved T0b at `e9a21326`. The #38 and master plan §3.4 amendments take effect on landing. Mixed Match View remains gated at T4.
 
 **Last Updated (prior):** November 30, 2026 — v1.16: T0b text passed technical review and awaits owner approval. The branch proposes amendments to #38 and master plan §3.4. Mixed Match View remains gated at T4.
 
@@ -649,8 +651,9 @@ That is a planning estimate, not a host receipt; measure actual source/config/ru
 
 **PM-2 join.** Both active lanes complete; a 38-round season through the Unity client with Career
 Home engine-backed round resolution, result/table feedback, objectives and league-wide discipline;
-deterministic between-round save/resume; quick-sim mean bar passing on the PM-2 engine, with the D-09
-shape limitation stated; final-head host acceptance. PM-2 is accepted through owner play plus S1's
+deterministic between-round save/resume; the quick-sim's current constants with the engine/quick-sim
+scale mismatch stated as a known limitation (D-17, which replaced the mean-bar condition on November 24,
+2026) beside the D-09 shape limitation; final-head host acceptance. PM-2 is accepted through owner play plus S1's
 participant round. Interactive career matches/delegation do not block it; no external alpha (D-14).
 
 **After PM-2 (revised November 3, 2026).**
@@ -1023,6 +1026,7 @@ which is now the critical path to **PM-1** and to any calibrated table:
 
 | Version | Date | Change |
 |---------|------|--------|
+| v1.18 | December 9, 2026 | PM-2 join wording aligned with D-17 (current constants, scale mismatch stated) instead of the replaced mean-bar condition. No decision changed. |
 | v1.17 | November 30, 2026 | Record owner approval of the T0b text and distinguish it from landing. |
 | v1.16 | November 30, 2026 | Career-lane item 4: record the T0b technical review and pending owner approval, the untimed T0b gate, the T1 timebox and the mixed Match View T4 gate. |
 | v1.15 | November 30, 2026 | Career-lane item 4: UI Toolkit T0a result recorded (Go for screens built wholly in UI Toolkit, host session 2; the lane is not released). T0b is next. |

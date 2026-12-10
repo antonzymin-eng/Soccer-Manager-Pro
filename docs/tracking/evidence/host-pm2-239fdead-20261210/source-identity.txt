@@ -1,0 +1,31 @@
+# Source identity — pinned-host Unity run of claude/confident-ptolemy-q5kkq1 at 239fdead (PM-2 branch head)
+# Created December 10, 2026. Compile, EditMode and the player build ran in one new detached worktree.
+
+commit: 239fdeadbfc99fb95c974b9990b87d634fe187da ("PM-2 probe v1.3: aliased and mistyped runs fail")
+contains origin/main 78445940 (PR #577 merge): yes
+tree (root): 1b4804716d6f8e4e5fc35146cdce624db35c5130
+tree src: a752bc363a8ba0f2384eb9886b2c5cb41d0fa806
+tree Packages: d71ce2b8dcdf897a4088717b7847023315f9423b
+tree ProjectSettings: 5dec802e2a7397b9e02b933200a8db0860bc5eea
+tree Assets: 070170334b81ce03dfccc4f26025f1cbfd7a0f63
+src changes against origin/main: tests only (ClientApp.Tests, MatchEngine.Tests, ShotMechanics.Tests)
+
+worktree: detached git worktree, sparse: /Assets/ /Packages/ /ProjectSettings/ /src/ and
+  /docs/design/ux-s0-binding-contracts.md (read by S0ContentContractTests); Git LFS content pulled for
+  src/, Assets/, Packages/ and ProjectSettings/ before the recorded compile
+Assets/Scripts: directory junction -> <worktree>/src (created after checkout; deliberately untracked)
+Library before recorded compile: absent
+worktree modifications during compile and EditMode: none (git status --short: 0 lines)
+
+run: import head (LFS + contract doc) try1 2026-12-10T05:23:26Z 2026-12-10T05:24:36Z exit=0 errCS=0
+run: editmode client+shot 2026-12-10T05:24:36Z 2026-12-10T05:31:47Z exit=0
+run: editmode matchengine-filtered 2026-12-10T05:31:47Z 2026-12-10T05:33:21Z exit=0
+
+# Player build (after EditMode), "Build Finished, Result: Success.", 0 error CS:
+#   ?? Assets/CareerProbe/CareerProbe.cs (+ folder .meta)  scratch driver, copied here as career-probe-driver.cs.txt
+#   M  ProjectSettings/UnityConnectSettings.asset          written by Unity during the build itself
+# Assets/Scenes/Scene.unity was not changed: Career is already on at startup. None of these were committed.
+run: player build 2026-12-10T05:33:32Z 2026-12-10T05:34:33Z exit=0 errCS=0
+
+unity: 6000.4.9f1 (f7258d6eebbe), revision 16197005
+host: owner's Windows 11 Home 10.0.26300 (x64) machine (i5-9300H), Mono scripting backend; owner's open Editor not used
