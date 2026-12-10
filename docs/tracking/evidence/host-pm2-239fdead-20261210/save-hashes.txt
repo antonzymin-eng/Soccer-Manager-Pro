@@ -1,0 +1,8 @@
+Player save directory after the run (created December 10, 2026). It did not exist before the run.
+<persistentDataPath>/careers:
+  407  autosave.slot
+  116870  autosave.tdsave
+SHA-256:
+  db542a27ce57e6e6369c04d4eeada4d1e1945adf093adf626e6203248df31545  autosave.tdsave
+  a6a84bec528dbcf95683a50fdb44483f30ef809dad483356278aa9e7eba252d9  autosave.slot
+The final autosave is the one written by Start next season (Season 2, round 0). The directory was deleted after hashing.

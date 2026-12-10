@@ -1,6 +1,8 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 10, 2026 (fourth) (v2.301) — **PM-2 probe v1.3.** **Modified:** `src/client-app/tests/PilotPm2ResumeProbeTests.cs` (v1.3: unknown phases fail; baseline read before the run; final slot must start empty); `docs/tracking/evidence/pm2-checks-20261210/README.md` (v1.3 note) and `SHA256SUMS`. No production code changed.
+**Last Updated:** December 10, 2026 (fifth) (v2.302) — **PM-2 branch pinned-host receipt.** **New evidence directory** `docs/tracking/evidence/host-pm2-239fdead-20261210/` (`README.md`, `SHA256SUMS`, `source-identity.txt`, `compile.txt`, `editmode-summary.txt`, `editmode-client-shot-results.xml.xz`, `editmode-matchengine-results.xml.xz`, `player-transcript.txt`, `player-run.log.xz`, `save-hashes.txt`, `career-probe-driver.cs.txt`), registered in `tools/dotnet-ci/check_evidence_manifests.py`. **Modified:** `tools/tests/test_evidence_manifests.py` (expects 75 directories); `docs/tracking/evidence/pm2-checks-20261210/README.md` (criterion 3 points to the host run) and `SHA256SUMS`. No code changed.
+
+**Last Updated (prior):** December 10, 2026 (fourth) (v2.301) — **PM-2 probe v1.3.** **Modified:** `src/client-app/tests/PilotPm2ResumeProbeTests.cs` (v1.3: unknown phases fail; baseline read before the run; final slot must start empty); `docs/tracking/evidence/pm2-checks-20261210/README.md` (v1.3 note) and `SHA256SUMS`. No production code changed.
 
 **Last Updated (prior):** December 10, 2026 (later still) (v2.300) — **PM-2 probe v1.2.** **Modified:** `src/client-app/tests/PilotPm2ResumeProbeTests.cs` (v1.2: `resume` requires `TD_PM2_COMPARE` outside its own `TD_PM2_DIR`; `TD_PM2_QUICK` reaches `Resume`); `docs/tracking/evidence/pm2-checks-20261210/README.md` (v1.2 note, usage) and `SHA256SUMS`. No production code changed.
 
