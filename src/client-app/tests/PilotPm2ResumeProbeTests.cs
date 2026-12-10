@@ -1,5 +1,9 @@
 // File:     src/client-app/tests/PilotPm2ResumeProbeTests.cs
 // Created:  2026-12-10
+// Modified: 2026-12-10 (v1.3a: header gains the missing Modified fields; comment only)
+// Modified: 2026-12-10 (v1.3: unknown phases fail; baseline read before the slot store opens)
+// Modified: 2026-12-10 (v1.2: resume requires TD_PM2_COMPARE outside the run's own TD_PM2_DIR)
+// Modified: 2026-12-10 (v1.1: final save compared byte for byte; season phase fails on invariants)
 // Author:   —
 // Spec:     docs/tracking/path-to-playable-roadmap.md PM-2 exit criterion 2 (#30 T1 contract)
 // Purpose:  PM-2 REVIEW PROBE — env-gated (TD_PM2_PROBE=<phase>). Fails on a byte difference against
@@ -280,4 +284,6 @@ namespace TacticalDirector.ClientApp.Tests
 // |         |            |        | is read before the slot store opens and the run's final slot must     |
 // |         |            |        | start empty, so a symlink/junction into TD_PM2_DIR cannot compare the |
 // |         |            |        | run's own (or a stale) save with itself.                              |
+// | 1.3a    | 2026-12-10 | —      | Header gains the missing `// Modified:` fields (FR-CS-057). Comment   |
+// |         |            |        | only; no behaviour change.                                            |
 #endregion
