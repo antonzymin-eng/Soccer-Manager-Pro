@@ -4,7 +4,9 @@
 // Spec:     docs/tracking/path-to-playable-roadmap.md PM-2 exit criterion 2 (#30 T1 contract)
 // Purpose:  PM-2 REVIEW PROBE — env-gated (TD_PM2_PROBE=<phase>). Fails on a byte difference against
 //           TD_PM2_COMPARE or on a season invariant violation; otherwise reports only. `resume` requires
-//           TD_PM2_COMPARE, and it must lie outside the run's own TD_PM2_DIR (v1.2).
+//           TD_PM2_COMPARE, and it must lie outside the run's own TD_PM2_DIR (v1.2). The baseline is read
+//           before the run writes anything, the run's own final slot must start empty, and unknown phase
+//           names fail (v1.3).
 //           PM-2 requires "save mid-season → quit → resume is byte-identical to the uninterrupted run"
 //           with the managed fixture engine-simulated. Existing locks cover the Career Home path only in
 //           QuickSimAll, and the engine path only in a four-club league inside one process. This probe
@@ -38,7 +40,12 @@ namespace TacticalDirector.ClientApp.Tests
             string phase = Environment.GetEnvironmentVariable("TD_PM2_PROBE");
             if (string.IsNullOrEmpty(phase))
             {
-                Assert.Ignore("Set TD_PM2_PROBE=straight|save|resume.");
+                Assert.Ignore("Set TD_PM2_PROBE=straight|save|resume|season.");
+            }
+            // v1.3: an unknown phase (e.g. a typo of "resume") used to fall through to StartNew and pass.
+            if (phase != "straight" && phase != "save" && phase != "resume" && phase != "season")
+            {
+                Assert.Fail($"Unknown TD_PM2_PROBE '{phase}'; expected straight, save, resume or season.");
             }
 
             string dir = Environment.GetEnvironmentVariable("TD_PM2_DIR");
@@ -56,13 +63,38 @@ namespace TacticalDirector.ClientApp.Tests
                             "use the final save of a run with its own slot directory.");
             }
 
-            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
+            // v1.3: the text check above cannot see through a symlink or junction into TD_PM2_DIR, so the
+            // baseline is read here, before the slot store is opened or anything is written, and the run
+            // refuses to start if its own final slot already holds a save. The baseline therefore cannot
+            // be this run's output, nor an earlier run's output left in this run's slot (through any
+            // alias). Path resolution APIs are avoided: they are .NET 6+ and Unity compiles this file too.
+            byte[] baseline = null;
+            if (phase != "season" && !string.IsNullOrEmpty(comparePath))
+            {
+                try
+                {
+                    baseline = File.ReadAllBytes(comparePath);
+                }
+                catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+                {
+                    Assert.Fail($"TD_PM2_COMPARE ({comparePath}) could not be read before the run: {e.Message}");
+                }
+            }
+
             string outPath = Environment.GetEnvironmentVariable("TD_PM2_OUT");
             int rounds = int.Parse(Environment.GetEnvironmentVariable("TD_PM2_ROUNDS") ?? "6");
             int saveAt = int.Parse(Environment.GetEnvironmentVariable("TD_PM2_SAVE_AT") ?? "3");
             Directory.CreateDirectory(dir);
             var slots = new CareerSaveSlots(dir);
             var log = new StringBuilder();
+            CareerSaveSlot finalSlot = phase == "save" ? CareerSaveSlot.Manual1 : CareerSaveSlot.Manual2;
+            if (phase != "season" && File.Exists(slots.SavePath(finalSlot)))
+            {
+                Assert.Fail($"{slots.SavePath(finalSlot)} already exists; give each run a fresh TD_PM2_DIR " +
+                            "(resume: the save phase's directory, holding only its manual-1 save).");
+            }
+
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
 
             // v1.2: the mode is not in the save, so Resume must be given it too; before v1.2 a QUICK
             // resume silently ran ManagedThroughEngine against a QuickSimAll baseline.
@@ -106,19 +138,18 @@ namespace TacticalDirector.ClientApp.Tests
                                $"enginePlayed={session.Loop.EnginePlayedFixtures} snapshot={Sha(session.Loop.Snapshot())}");
             }
 
-            CareerSaveSlot finalSlot = phase == "save" ? CareerSaveSlot.Manual1 : CareerSaveSlot.Manual2;
             session.SaveTo(finalSlot);
             byte[] finalSave = File.ReadAllBytes(slots.SavePath(finalSlot));
             log.AppendLine($"final day={session.Loop.CurrentWorldDay} saveBytes={finalSave.Length} save={Sha(finalSave)}");
 
             // v1.1: a direct byte comparison against another process's final save (TD_PM2_COMPARE),
-            // so a divergence fails the run instead of relying on matching digests.
+            // so a divergence fails the run instead of relying on matching digests. v1.3: against the bytes
+            // read before the run started, not a re-read of the path.
             bool? identical = null;
-            if (!string.IsNullOrEmpty(comparePath))
+            if (baseline != null)
             {
-                byte[] other = File.ReadAllBytes(comparePath);
-                identical = other.Length == finalSave.Length && other.AsSpan().SequenceEqual(finalSave);
-                log.AppendLine($"compare {comparePath} bytes={other.Length} identical={identical}");
+                identical = baseline.Length == finalSave.Length && baseline.AsSpan().SequenceEqual(finalSave);
+                log.AppendLine($"compare {comparePath} bytes={baseline.Length} identical={identical} (read before the run)");
             }
 
             File.WriteAllText(outPath, log.ToString());
@@ -245,4 +276,8 @@ namespace TacticalDirector.ClientApp.Tests
 // |         |            |        | phase fails when TD_PM2_COMPARE lies inside its own TD_PM2_DIR (a     |
 // |         |            |        | self-comparison always passed). Checked before any round is played.   |
 // |         |            |        | TD_PM2_QUICK now reaches Resume too (it was ignored on resume).        |
+// | 1.3     | 2026-12-10 | —      | Codex review of f1d7dd0: an unknown TD_PM2_PROBE fails; the baseline   |
+// |         |            |        | is read before the slot store opens and the run's final slot must     |
+// |         |            |        | start empty, so a symlink/junction into TD_PM2_DIR cannot compare the |
+// |         |            |        | run's own (or a stale) save with itself.                              |
 #endregion

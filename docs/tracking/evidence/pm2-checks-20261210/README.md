@@ -3,7 +3,7 @@
 > **Created:** December 10, 2026 · **Purpose:** record the focused review of the three PM-2 exit criteria
 > (`path-to-playable-roadmap.md` §1) on the production default `RoundResolutionMode.ManagedThroughEngine`.
 > **Source:** branch `claude/confident-ptolemy-q5kkq1` at `cb4bf40` (v1.0 runs) and `4d5f886` (v1.1 runs) plus the env-gated probe
-> `src/client-app/tests/PilotPm2ResumeProbeTests.cs` (v1.1 fails on a byte difference or a season violation; v1.2 also refuses a `resume` with no `TD_PM2_COMPARE` or one inside its own `TD_PM2_DIR`). **Toolchain:** Linux, .NET SDK 8.0.134. **Non-certifying:**
+> `src/client-app/tests/PilotPm2ResumeProbeTests.cs` (v1.1 fails on a byte difference or a season violation; v1.2 also refuses a `resume` with no `TD_PM2_COMPARE` or one inside its own `TD_PM2_DIR`; v1.3 reads the baseline before the run, requires an empty final slot and rejects unknown phases). **Toolchain:** Linux, .NET SDK 8.0.134. **Non-certifying:**
 > not the frozen lane, not Unity, not the pinned host. The files here are its raw output.
 
 ## Result: session-layer evidence only — PM-2 acceptance stays open
@@ -67,3 +67,16 @@ unaffected: they ran in `ManagedThroughEngine` and compared against `dirA/manual
 Checked on Windows (.NET SDK 8.0.425, `QUICK`, 2 rounds, save after round 1, not archived): no compare, self-compare and
 self-compare through `../DIRB` each fail before any round; a separate baseline passes (117,088 bytes identical); the
 round-1 save as baseline fails; `straight` without a compare passes; unset `TD_PM2_PROBE` skips.
+
+**Probe v1.3 (Codex review of `f1d7dd0`).** The v1.2 path check compares path text, so a symlink or junction outside
+`TD_PM2_DIR` that points into it could still compare the run's own fresh save with itself; and a mistyped phase such
+as `resmue` fell through to `StartNew` and passed without comparing. v1.3 rejects any phase other than `straight`,
+`save`, `resume` and `season`; reads `TD_PM2_COMPARE` before the slot store opens or anything is written, and compares
+against those bytes; and fails if the run's own final slot (`manual-2`, or `manual-1` for `save`) already holds a save.
+The baseline therefore cannot be this run's output, nor a stale output left in its own slot, whatever the alias. It does
+not resolve links itself: those APIs are .NET 6+, and Unity compiles this file. **Each run now needs a fresh slot
+directory**, and a `resume` directory is used up once its run writes `manual-2` (re-run the `save` phase to retry).
+Checked on Windows (.NET SDK 8.0.425, `QUICK`, not archived): `resmue` fails; a repeat `straight` into the same directory
+fails; with a junction `link` → the resume directory, `link/manual-2.tdsave` fails as unreadable before the run and
+`link/manual-1.tdsave` fails as different; after that run, a repeat `resume` in the same directory fails on the stale
+`manual-2`; a fresh save/resume pair against a separate `straight` passes (117,088 bytes identical); `season` passes.

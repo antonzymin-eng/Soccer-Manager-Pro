@@ -14,7 +14,9 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 10, 2026 (later still) — **v2.266 — PM-2 probe v1.2.** `PilotPm2ResumeProbeTests.cs` v1.2: `resume` fails without `TD_PM2_COMPARE`, and any phase fails when `TD_PM2_COMPARE` resolves inside its own `TD_PM2_DIR` (a self-comparison against the save the run had just written always passed); both are checked before any round is played and before the `LogAssert` flag is set. `TD_PM2_QUICK` now also reaches `CareerSession.Resume`, which takes the mode from its caller.
+> **Last Updated:** December 10, 2026 (fourth) — **v2.267 — PM-2 probe v1.3.** `PilotPm2ResumeProbeTests.cs` v1.3 (Codex review of `f1d7dd0`): an unknown `TD_PM2_PROBE` fails instead of falling through to `StartNew`; `TD_PM2_COMPARE` is read before the slot store opens and the comparison uses those bytes; the run fails if its own final slot already holds a save. A symlink or junction into `TD_PM2_DIR` can no longer compare the run's own or a stale save with itself. No link-resolution API (.NET 6+, not available to Unity).
+
+> **Last Updated (prior):** December 10, 2026 (later still) — **v2.266 — PM-2 probe v1.2.** `PilotPm2ResumeProbeTests.cs` v1.2: `resume` fails without `TD_PM2_COMPARE`, and any phase fails when `TD_PM2_COMPARE` resolves inside its own `TD_PM2_DIR` (a self-comparison against the save the run had just written always passed); both are checked before any round is played and before the `LogAssert` flag is set. `TD_PM2_QUICK` now also reaches `CareerSession.Resume`, which takes the mode from its caller.
 
 > **Last Updated (prior):** December 10, 2026 (later) — **v2.265 — PM-2 probe v1.1.** `PilotPm2ResumeProbeTests.cs` v1.1: full SHA-256 digests; `TD_PM2_COMPARE` reads another process's final save and the probe fails on any byte difference; the season phase returns its violation count and fails after writing the report when it is nonzero.
 
@@ -3025,6 +3027,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.267 | 2026-12-10 | — | PM-2 probe v1.3: baseline read before the run; empty final slot; known phases only. Tests only. |
 | 2.266 | 2026-12-10 | — | PM-2 probe v1.2: resume requires an outside baseline; QUICK reaches Resume. Tests only. |
 | 2.265 | 2026-12-10 | — | PM-2 probe v1.1: direct save comparison and failing outcomes. Tests only. |
 | 2.264 | 2026-12-10 | — | PM-2 review probe `PilotPm2ResumeProbeTests` v1.0 (env-gated). Tests only. |
