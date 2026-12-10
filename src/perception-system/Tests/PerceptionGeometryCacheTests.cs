@@ -1,13 +1,15 @@
 // File:     src/perception-system/Tests/PerceptionGeometryCacheTests.cs
 // Created:  2026-12-09
-// Modified: 2026-12-10 (v1.1: forced refresh must rebuild the geometry cache from current positions)
+// Modified: 2026-12-10 (v1.2: separation lock is bit-exact on .NET 8, within 0.001° under Unity's Mono)
+// Modified (prior): 2026-12-10 (v1.1: forced refresh must rebuild the geometry cache from current positions)
 // Modified (prior): 2026-12-09
 // Author:   —
 // Spec:     Perception System #7 §3.1.2, §3.2.3–§3.2.4; docs/tracking/perception-shared-pass-design.md §3.1 (P1c)
 // Purpose:  Locks the P1c per-observer geometry cache to the per-pair functions it replaces in
 //           PerceptionSystem.RunAgentPipeline. Over seeded random layouts (open and congested), the
-//           cached separation must equal ComputeAngularSeparationDeg bit for bit, and
-//           IsOccludedPrecomputed must return IsOccluded's answer for every (observer, target) pair.
+//           cached separation must equal ComputeAngularSeparationDeg (bit for bit on .NET 8; within
+//           0.001° under Unity's Mono, whose inline evaluation keeps more precision than the stored
+//           floats), and IsOccludedPrecomputed must return IsOccluded's answer for every pair.
 //           The full-match digest identity measured at landing is evidence, not a lock; this is the lock.
 //           v1.1 drives the real PerceptionSystem: an agent moves between a heartbeat and
 //           HandleForcedRefresh, and the refreshed view must reflect the new position (FoV and occlusion).
@@ -31,6 +33,11 @@ namespace TacticalDirector.PerceptionSystem.Tests
         private const int TeamSize   = 11;
         private const int Layouts    = 400;
         private const ulong Seed     = 0x5EED_7C1C_0000_0001UL;
+
+        // Largest allowed |cached − inline| separation under Unity's Mono. Rounding the stored bearing
+        // and facing angle to float moves the result by a few ulps of a value ≤ 360° (ulp ≈ 3e-5°);
+        // 0.001° is far above that and far below any perception threshold's meaning.
+        private const float SeparationToleranceDeg = 1e-3f;
 
         // SplitMix64 (Spec #16 §3.4.4): deterministic layout generator; the test must not depend on
         // System.Random's implementation.
@@ -96,6 +103,7 @@ namespace TacticalDirector.PerceptionSystem.Tests
             candidates[AgentCount] = -1;
 
             ulong rng = Seed;
+            int bitDifferingSeparations = 0;
             int occludedPairs = 0;
             int visiblePairs  = 0;
 
@@ -124,10 +132,12 @@ namespace TacticalDirector.PerceptionSystem.Tests
 
                         float expectedSep = FovCalculator.ComputeAngularSeparationDeg(observerPos, facing[obs], targetPos);
                         float cachedSep   = FovCalculator.SeparationFromBearingDeg(bearing[target], facingAngle);
-                        Assert.AreEqual(
-                            System.BitConverter.SingleToInt32Bits(expectedSep),
-                            System.BitConverter.SingleToInt32Bits(cachedSep),
-                            $"layout {layout} observer {obs} target {target}: cached separation {cachedSep} != {expectedSep}");
+                        Assert.LessOrEqual(Mathf.Abs(cachedSep - expectedSep), SeparationToleranceDeg,
+                            $"layout {layout} observer {obs} target {target}: cached separation {cachedSep} vs {expectedSep}");
+                        if (System.BitConverter.SingleToInt32Bits(expectedSep) != System.BitConverter.SingleToInt32Bits(cachedSep))
+                        {
+                            bitDifferingSeparations++;
+                        }
 
                         bool expected = OcclusionFilter.IsOccluded(
                             observerPos, targetPos, target, agents, candidates, candidates.Length,
@@ -146,6 +156,13 @@ namespace TacticalDirector.PerceptionSystem.Tests
             // The comparison is only meaningful if both outcomes occur in volume.
             Assert.Greater(occludedPairs, 10_000, "layouts must produce many occluded pairs");
             Assert.Greater(visiblePairs, 10_000, "layouts must produce many visible pairs");
+#if !UNITY_EDITOR
+            // .NET 8 rounds float arithmetic at every step, so the cache must match the inline
+            // evaluation exactly (the Linux digest identity rests on this). Unity's Mono may not
+            // (P1c host evidence, docs/tracking/evidence/host-p1c-20261210/).
+            Assert.AreEqual(0, bitDifferingSeparations,
+                "on .NET 8 the cached separation must equal ComputeAngularSeparationDeg bit for bit");
+#endif
         }
 
         // ── Forced refresh reads current positions ──────────────────────────────────────────
@@ -302,4 +319,5 @@ namespace TacticalDirector.PerceptionSystem.Tests
 // | Version | Date       | Author | Notes                                                                                     |
 // | 1.0     | 2026-12-09 | —      | Initial: P1c cache equivalence over 400 SplitMix64 layouts (half congested), both teams. |
 // | 1.1     | 2026-12-10 | —      | Forced-refresh tests (Codex review of PR #580): a target moved into the FoV, and a target whose occluder moved away, between a heartbeat and HandleForcedRefresh must appear in the refreshed view; home and away observers. |
+// | 1.2     | 2026-12-10 | —      | Separation lock: within 0.001° everywhere, bit-exact only outside the Unity editor. With ComputeAngularSeparationDeg back on its pre-P1c inline body, Unity's Mono differs from the cached value by 1 ulp on some pairs (pinned-host run at f0aa983f); .NET 8 stays exact. Occlusion answers stay exactly equal. |
 #endregion
