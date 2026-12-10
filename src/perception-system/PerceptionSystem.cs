@@ -1,6 +1,7 @@
 // File:     src/perception-system/PerceptionSystem.cs
 // Created:  2026-05-28
-// Modified: 2026-12-09 (P1c: per-observer bearing / distance / shadow cache shared by FoV, occlusion and blind side)
+// Modified: 2026-12-10 (v1.8: P1c cache comment corrected for Unity Mono rounding; comment only)
+// Modified (prior): 2026-12-09 (P1c: per-observer bearing / distance / shadow cache shared by FoV, occlusion and blind side)
 // Modified (prior): 2026-07-20
 // Author:   —
 // Spec:     Perception System #7 §3.0–§3.8, §4.1, §4.6, Code Standards #20
@@ -327,8 +328,12 @@ namespace TacticalDirector.PerceptionSystem
 
             bool hasPossession = agentHasPossession != null && agentHasPossession[agentId];
 
-            // P1c: observer geometry once per run. Same expressions as FovCalculator /
-            // OcclusionFilter evaluate per call, so every test below sees bit-identical values.
+            // P1c: observer geometry once per run, with the same expressions FovCalculator /
+            // OcclusionFilter evaluate per call. The cache stores floats, so values are rounded to
+            // float here. On .NET 8 that matches the former per-pair evaluation bit for bit; under
+            // Unity's Mono the former inline evaluation could keep more precision, so values can
+            // differ in the last bits and a test landing exactly on a threshold can flip. The result
+            // is still deterministic (P1c host evidence, docs/tracking/evidence/host-p1c-20261210/).
             float facingAngleDeg = FovCalculator.ComputeFacingAngleDeg(facingDir);
             for (int j = 0; j < PerceptionConstants.MaxAgents; j++)
             {
@@ -590,4 +595,6 @@ namespace TacticalDirector.PerceptionSystem
 // | 1.7     | 2026-12-09 | —      | P1c (perception-shared-pass-design §3.1, gated by E4): RunAgentPipeline computes each agent's bearing, squared distance and shadow half-angle   |
 // |         |            |        | from the observer once per run and reuses them in the FoV, occlusion and blind-side tests (was per pair: O(N³) trig per heartbeat). Same      |
 // |         |            |        | expressions and candidate order, so results are bit-identical; full-match snapshot digests unchanged. Derived scratch; no schema change.      |
+// | 1.8     | 2026-12-10 | —      | Comment only. The 1.7 claim of bit-identical results holds on .NET 8 but not on the pinned Unity host: the cached floats are rounded, while    |
+// |         |            |        | Unity Mono kept the former inline values at higher precision. 1 of 8 Unity full matches diverges (one field-of-view tie); deterministic.      |
 #endregion

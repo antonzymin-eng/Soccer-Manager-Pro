@@ -1,6 +1,7 @@
 // File:     src/perception-system/FovCalculator.cs
 // Created:  2026-05-28
-// Modified: 2026-12-09 (P1c: bearing / facing-angle / separation primitives shared with the pipeline cache)
+// Modified: 2026-12-10 (v1.3: SeparationFromBearingDeg doc no longer claims bit-identity with inline evaluation; comment only)
+// Modified (prior): 2026-12-09 (P1c: bearing / facing-angle / separation primitives shared with the pipeline cache)
 // Author:   —
 // Spec:     Perception System #7 §3.1, Code Standards #20
 // Purpose:  Computes effective FoV angle per agent per heartbeat (§3.1).
@@ -98,7 +99,10 @@ namespace TacticalDirector.PerceptionSystem
         /// Signed angular separation (degrees) of an entity bearing from the facing angle, normalised to
         /// [−180°, +180°]. <see cref="ComputeAngularSeparationDeg"/> is this applied to
         /// <see cref="ComputeBearingDeg"/> and <see cref="ComputeFacingAngleDeg"/>, so a caller holding
-        /// precomputed bearings gets bit-identical results. Perception System #7 §3.1.2.
+        /// precomputed bearings gets the same result as <see cref="ComputeAngularSeparationDeg"/>.
+        /// A bearing stored as a float is rounded; under Unity's Mono an inline evaluation may keep
+        /// more precision, so the two can differ in the last bits (see the P1c host evidence,
+        /// docs/tracking/evidence/host-p1c-20261210/). Perception System #7 §3.1.2.
         /// </summary>
         /// <param name="bearingDeg">Entity bearing from <see cref="ComputeBearingDeg"/>.</param>
         /// <param name="facingAngleDeg">Facing angle from <see cref="ComputeFacingAngleDeg"/>.</param>
@@ -176,4 +180,5 @@ namespace TacticalDirector.PerceptionSystem
 // | 1.0     | 2026-05-28 | —      | Initial implementation. |
 // | 1.1     | 2026-06-13 | —      | AR-3 L-4: ComputeEffectiveFoV doc clarifies the decisions/ATTR_MAX normalisation (per §3.9) and that only the MIN_FOV_ANGLE floor is explicit (170° upper bound holds by construction). No code change. |
 // | 1.2     | 2026-12-09 | —      | P1c (perception-shared-pass-design §3.1): ComputeAngularSeparationDeg split into ComputeBearingDeg, ComputeFacingAngleDeg and SeparationFromBearingDeg so PerceptionSystem can reuse per-pair bearings. Same expressions, same results. |
+// | 1.3     | 2026-12-10 | —      | Comment only. The SeparationFromBearingDeg summary no longer claims bit-identity with an inline evaluation: the pinned-host run found Unity Mono values differing in the last bits (P1c host evidence). |
 #endregion
