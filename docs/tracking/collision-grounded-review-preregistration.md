@@ -1,7 +1,8 @@
 # Collision → grounded → recovery review — preregistration
 
 **Created:** December 11, 2026
-**Status:** DRAFT — awaiting owner approval. Nothing below has been run.
+**Status:** DRAFT v0.2 — awaiting owner approval. Nothing below has been run. Measurement also
+waits for the recording seam in §8, which is its own reviewed landing.
 **Purpose:** Fix, before any match is run, the questions, definitions, instrument, event ordering,
 seeds, decision rules and falsifiers for the second chain of the expanded engine review. The chain
 is agent-agent collision → GROUNDED entry → recovery, with the foul census alongside it. It follows
@@ -33,7 +34,8 @@ therefore **not** evidence of a defect. §5 defines what counts as one.
 
 | Step | Where | Rule |
 |---|---|---|
-| Contact and response | `MatchEngine.RunResolvePhase` → `CollisionSystem.UpdateCollisions` (`MatchEngine.cs:6032`) | Impulse and separation applied; `CollisionEvent` published for `AGENT_AGENT` and `AGENT_BALL` contacts. |
+| Contact and response | `MatchEngine.RunResolvePhase` → `CollisionSystem.UpdateCollisions` (`MatchEngine.cs:6032`) → `ProcessAgentAgent` | The response (separation, impulse and fall/stumble roll) runs on **every tick** a pair overlaps. Impulse and the fall roll apply only while the pair is still closing (`vRel > 0`, `CollisionResponse.cs`). A pair is skipped only when **both** players are grounded, so a grounded player can be hit again. |
+| Event emission | `ProcessAgentAgent`, contact-onset gate (`CollisionSystem.cs:525–534`) | One `AGENT_AGENT` `CollisionEvent` per contact, emitted on the **first** tick of the overlap (§3.4.1). A fall rolled on a later tick of the same overlap has no event at that tick. |
 | Fall decision | `CollisionResponse.EvaluateFallOrStumble` | Opposing-team contacts only. Fall threshold = `FallForceBase` (500 N) + Strength × `FallForcePerStrength` (50 N). P(fall) = excess ÷ `FallProbabilityRange` (500 N), clamped. Above the threshold, a failed fall roll becomes a stumble. Impact force = impulse ÷ `ContactDurationS` (0.15 s, ERR-003-001). |
 | Knockdown hand-off | `_isCollisionKnockdown` / `_collisionForces`, written in Resolve(N), read by `_movement.UpdateAllAgents` in Physics(N+1) (`MatchEngine.cs:5793`) | One-tick-lag contract (design note §3). |
 | GROUNDED and recovery | Agent Movement #2 §3.1.5 | Dwell base `GroundedMinDwellBase` 1.0 s, clamped to `GroundedDwellClampMin`–`GroundedDwellClampMax` (0.5–2.5 s). A fresh knockdown while grounded re-captures the entry (`AgentMovementSystem.cs:217`). |
@@ -43,14 +45,22 @@ therefore **not** evidence of a defect. §5 defines what counts as one.
 Tick phase order (#16 FR-DS-001): Input → Intent → AI (stride) → Physics → Resolve → Events → Snapshot.
 
 Step 0 re-reads every row against the measured tree and records any difference before measurement.
+It also records whether any consumer reads `ContactForceData.VictimHasBall` or
+`InstigatorPlayingBall`, which `ProcessAgentAgent` sets to `false` unconditionally.
 
 ## 3. Event ordering the instrument must respect
 
-- **Contact.** It happens in Resolve(N), seen through `TestOnly_SetCollisionObserver`. Each
-  `CollisionEvent` is stored with tick N.
+- **Contact and fall.** These come from the response record (§8), written in Resolve(N) for every
+  agent pair the response processes. The record holds the pair, the onset flag, closing speed,
+  impact force, each side's fall and stumble result, and each side's grounded state. It also holds
+  the ball's position, velocity and height as `UpdateCollisions` saw them. The `CollisionEvent`
+  stream (`TestOnly_SetCollisionObserver`) is used only to link episodes to foul candidates. It
+  cannot identify the fall-causing contact, because it records only the onset of an overlap.
 - **GROUNDED entry.** It appears at the end of tick N+1, because movement consumes the flag in
-  Physics(N+1). The instrument links an entry at N+1 to the opposing-team `AGENT_AGENT` event at N
-  that names the agent. An entry with no such event is counted as **unlinked** and reported.
+  Physics(N+1). Each entry at N+1 is linked to the response record(s) at N that set a fall for that
+  agent. If several contacts set it, all are kept, and the one with the highest force is marked
+  (the engine keeps the maximum, `CollisionSystem.cs:457–463`). An entry with no such record is an
+  **integrity failure**: it is reported and stops the analysis until it is explained.
 - **Agent context at contact.** Read at the end of tick N: the held `MovementCommand`
   (`TestOnly_Command`), mark target (`TestOnly_MarkTarget`), last DT action
   (`TestOnly_DtLastActionType`), possessor (`TestOnly_PossessingAgentId`) and pass-in-flight
@@ -63,8 +73,19 @@ Step 0 re-reads every row against the measured tree and records any difference b
 
 ## 4. Classification of each contact episode
 
-An **episode** is one opposing-team `AGENT_AGENT` event that produces at least one GROUNDED entry.
-Events with no entry are counted (the contact denominator) but are not traced in detail.
+A **contact spell** is one pair's run of consecutive ticks with a response record, from onset to
+the first tick without one. An **episode** is a spell that sets a fall for at least one participant.
+Each episode records:
+- the spell length;
+- the tick offset of the fall within the spell (onset or later);
+- whether the fallen player was already grounded (a re-hit).
+
+Spells with no fall are counted (the contact denominator) but are not traced in detail.
+
+**Ball state at contact.** This comes from two sources:
+- the response record's ball kinematics in Resolve(N);
+- the possessor and pass-in-flight receiver at the end of tick N−1, which is the state Resolve(N)
+  starts from, and at the end of tick N.
 
 **Ball context at contact** (exactly one applies):
 - **C — carrier contest.** One participant is the possessor.
@@ -88,14 +109,28 @@ ticks). This window is an analysis choice, not a `[GT]`, and is fixed here.
 
 Primary arm: **marking off**. The marking-on arm runs on the same seeds; §5.4 uses it.
 
-### 5.1 H1 — most knockdowns are not ball contests
-- **Support:** non-contest episodes ≥ 50% of linked episodes, holding for each team separately.
-- **Falsifier:** < 25%. Between 25% and 50%, record the share and do not file.
-- The 50% and 25% cut-offs (and H2's 20% and 5%) are analysis thresholds fixed here, not `[GT]`s.
+**Defect verdicts.** H1, H2 and H4 are **descriptive**. Their cut-offs (50%, 25%, 20%, 5% and the
+1.0 s repeat window) are fixed here so that reporting cannot drift after the fact, but crossing
+them is not evidence of a defect. A defect verdict needs a **contract breach**: a statement in an
+approved spec (#2, #3, #14 or #16) or an engine contract that the measured tree violates. The breach
+must be reproduced under §5.5.
 
-### 5.2 H2 — knockdowns chain
-- **Support:** repeat-contact episodes ≥ 20% of linked episodes.
-- **Falsifier:** < 5%.
+### 5.1 H1 — most knockdowns are not ball contests (descriptive)
+- **Above threshold:** non-contest episodes ≥ 50% of episodes, holding for each team separately.
+- **Below threshold:** < 25%. Between the two, record the share.
+
+### 5.2 H2 — knockdowns chain (descriptive)
+- **Above threshold:** repeat-contact episodes ≥ 20% of episodes.
+- **Below threshold:** < 5%.
+
+### 5.2a H5 — sustained overlaps re-roll the fall
+- **Measurement:** the share of falls set on a tick after the onset of their spell, and the fall
+  rate per spell as a function of spell length.
+- **Contract question:** step 0 reads Collision System #3 (§3.4.1 and the fall/stumble sections)
+  for whether the fall decision is per contact or per tick. A spec that decides once per contact,
+  set against code that rolls every closing tick, is a breach. It would be reproduced with a
+  two-agent sustained-overlap test, mirrored, and filed through `err-file-and-backprop`. If the
+  spec is silent, record the finding as PLAUSIBLE and as an owner question, not a defect.
 
 ### 5.3 H3 — the fall rule grounds players at ordinary running speeds
 - **Measurement:** the distribution of pre-contact closing speed and of `ImpactForce` at
@@ -163,13 +198,31 @@ P1c's recorded median, not a measurement.
 
 ## 8. Instrument
 
+- **Prerequisite: response-record seam (production code, its own landing).** No existing accessor
+  exposes per-pair fall results. The engine buffers only per-agent knockdown flags and the maximum
+  force (`_isCollisionKnockdown`, `_collisionForces`), and the event stream records only onsets. The
+  seam has these requirements:
+  - **Storage:** a preallocated struct array in `CollisionSystem`, sized for the 231 agent pairs,
+    filled in `ProcessAgentAgent` only while a recording flag is on. The flag is off by default.
+  - **Hot-path rules:** a branch on a bool, with no interface call, virtual dispatch or allocation
+    in the inner loop (src/CLAUDE.md game-loop rules).
+  - **Access:** cleared at the start of each `UpdateCollisions` and read after the tick through a
+    `TestOnly_` accessor on `MatchEngine`.
+  - **Not saved:** it is not serialized; within-tick observation state, as `_prevTickBallPosition` is.
+  - **Locks:** digest neutrality (identical snapshot digests with recording on and off over a full
+    match) and a Unity pinned-host compile per D-01a.
+  - **Review:** the seam lands, is reviewed and is merged **before** any match in §7 runs. The
+    measured tree in §9 is a commit that contains it.
 - **New fixture:** a new env-gated, assertion-free fixture `CollisionGroundedTraceTests`
-  (`TD_COLLISION_TRACE=1`) in `src/match-engine/tests/`. It uses only the existing `TestOnly_*`
-  accessors named in §3. No production code changes.
-- **Outputs:** an episode CSV (one row per linked episode × participant), an unlinked-entry CSV, and
+  (`TD_COLLISION_TRACE=1`) in `src/match-engine/tests/`. It reads the response record and the
+  existing `TestOnly_*` accessors named in §3. It changes no production code beyond the seam.
+- **Outputs:** an episode CSV (one row per episode × participant), a per-tick response-record extract for episodes, an integrity report (unlinked entries, which should be zero), and
   a per-match summary.
-- **Before the run:** the fixture must pass a non-vacuity check on one seed. At least one linked
-  episode in each of C, P and L, or the absence is reported.
+- **Before the run:** the fixture must pass a non-vacuity check on one seed:
+  - every GROUNDED entry with reason `COLLISION` links to a fall record;
+  - at least one episode appears in each of C, P and L, or the absence is reported;
+  - the per-match total of collision entries equals the `MarkingFlip_FullMatchMeasurement` count on
+    the same seed and arm.
 - **Configuration:** the fixture configures matches exactly as `MarkingFlip_FullMatchMeasurement`
   does for case C0 (both F442, Mixed marking scheme, ordinary instructions, GK heading enabled,
   explicit marking arm), so the step-0 control is like for like.
@@ -198,4 +251,5 @@ and the goal-rate cause hunt (D-17).
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 0.2 | 2026-12-11 | — | Second Codex review. Contact and fall now come from a per-pair response record (new §8 prerequisite seam), because `CollisionEvent` records only an overlap's onset and the fall roll runs every closing tick. Episodes are contact spells. H1/H2/H4 cut-offs are descriptive; defect verdicts need a reproduced contract breach. New H5 (sustained-overlap re-roll). Ball state at contact specified. |
 | 0.1 | 2026-12-11 | — | Draft for owner approval. Scope per the December 11 Codex review: chain 1 narrowed to collision → grounded → recovery, foul census alongside. |

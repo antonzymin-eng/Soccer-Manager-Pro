@@ -1,8 +1,8 @@
 # P-3 home-side scoring effect — preregistration
 
 **Created:** December 11, 2026
-**Status:** DRAFT — awaiting owner approval. Nothing below has been run.
-**Purpose:** Fix the design, seeds, primary outcome, minimum effect worth following up, analysis
+**Status:** DRAFT v0.2 — awaiting owner approval. Nothing below has been run.
+**Purpose:** Fix the design, seeds, primary outcome, practical threshold, analysis
 and stopping rule for a confirmatory test of pilot finding P-3 before any new match is run. The
 finding is a scoring advantage for the team in engine slot 0 ("home") after squad strength is
 controlled. This runs in parallel with the
@@ -98,7 +98,7 @@ text = "".join(f"{v:016X}\n" for v in seeds)
 - **Secondary (exploratory, no decision attached):** the same contrast for shots, and the per-half
   goal split if the instrument reports it.
 
-**Minimum effect worth following up: 0.5 goals per match.**
+**Practical threshold: 0.5 goals per match in either direction** (|D| ≥ 0.5).
 - *Basis:* about 5% of the current ~10 goals per match.
 - *Reasoning:* the engine models no crowd or travel, so any slot-0 advantage is an artifact. The
   threshold is set where an artifact starts to bias paired comparisons and team-relative evidence
@@ -108,32 +108,54 @@ text = "".join(f"{v:016X}\n" for v in seeds)
 ## 5. Analysis and stopping rule
 
 The test is a two-sided one-sample t-test of mean D against 0 over pairs, with a sign test reported
-alongside. The overall α is 0.05, split across two looks.
+alongside. The overall α is 0.05, split across two looks (0.01, then 0.04). At each look, the
+interval is the matching two-sided t interval: 99% at look 1, 96% at look 2.
 
-**Look 1** (48 pairs, α = 0.01, two-sided):
-- **Replicated:** |t| ≥ the 0.995 quantile of t₄₇ (≈ 2.68) and mean D > 0. Stop and proceed to §6.
-- **Not worth following:** the 95% CI's upper bound < 0.5. Stop and record P-3 as not replicated at
-  the minimum effect.
+**Look 1** (48 pairs, 99% CI):
+- **Replicated:** the CI excludes 0 (|t| ≥ the 0.995 quantile of t₄₇, ≈ 2.685). Stop and go to §6.
+  At this sample size that requires |mean D| ≥ about 0.94 at the planning SD, so the effect also
+  clears the practical threshold.
+- **Negligible (futility stop):** only if the whole CI lies within (−0.5, +0.5). At the planning
+  SD the CI's half-width is about 0.94, so this stop cannot trigger in practice. It is kept so the
+  rule is the same at both looks, not because it is expected to fire.
 - **Otherwise:** run look 2.
 
-**Look 2** (all 144 pairs, α = 0.04, two-sided):
-- **Replicated:** |t| ≥ the 0.98 quantile of t₁₄₃ (≈ 2.07) and mean D > 0.
-- **Otherwise:** not replicated. Report the estimate and CI either way.
+**Look 2** (all 144 pairs, 96% CI; the 0.98 quantile of t₁₄₃ is ≈ 2.07):
 
-A significant **negative** mean D is reported as a side effect in the opposite direction and
-handled under §6 the same way.
+| CI position | Verdict | Action |
+|---|---|---|
+| Excludes 0, and \|mean D\| ≥ 0.5 | Replicated | §6 localization |
+| Excludes 0, and \|mean D\| < 0.5 | Real but below the practical threshold | Record; owner decides whether to localize |
+| Includes 0 and lies within (−0.5, +0.5) | Negligible | Close P-3 |
+| Includes 0 and reaches beyond ±0.5 | **Inconclusive**: a meaningful effect is still possible | Report estimate and CI; a larger run needs its own preregistration |
 
-**Power (planning only, using the pilot SD of 2.43 and simulated normal D).**
+Either sign counts: a negative mean D is a side effect favouring slot 1 and is handled the same way.
 
-| True effect (goals/match) | Look 1 (SE 0.35) | Look 2 (SE 0.20) |
-|---:|---:|---:|
-| 0.5 | ≈ 12% | ≈ 65% |
-| 1.0 | ≈ 57% | ≈ 100% |
-| 1.96 | ≈ 100% | ≈ 100% |
+**Operating characteristics** (simulated: normal D, planning SD 2.43, 4,000 runs each, including
+the look-1 stop; ± about 1.5 percentage points):
 
-Look 2's figures ignore the look-1 stop, so they are slightly optimistic. Power at the minimum
-effect is accepted as modest: an effect near 0.5 is the least worth localizing now, and a larger
-run can be preregistered later if look 2 lands just short.
+| True effect | Pairs | Replicated (any look) | Real but small | Negligible | Inconclusive |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 144 | 2.4% | 2.5% | 32% | 63% |
+| 0.5 | 144 | 53% | 14% | 2% | 32% |
+| 1.0 | 144 | 99% | 0.4% | 0% | 0.3% |
+| 0.5 | 210 | 53% | 30% | 2% | 16% |
+| 0 | 210 | 1.1% | 3.7% | 64% | 31% |
+
+- **False positives:** about 4.9% at a true effect of 0 (any "replicated" or "real but small"
+  verdict), consistent with α = 0.05.
+- **What 144 pairs is for:** replicating the pilot's +1.96 signal; power is about 99% for an effect
+  of 1.0 or more. Detecting a true 0.5 at all (any CI excluding 0) has about 67% power, in line with
+  Codex's independent 66%.
+- **Weakness:** with no real effect, 144 pairs reach "negligible" only about a third of the time. A
+  null result will usually read as inconclusive.
+- **Owner choice:** about 80% power at 0.5 needs about 200–210 pairs (simulated 80% at 200, 83% at
+  210). That run also reaches "negligible" about 64% of the time under no effect. The seed generator
+  extends deterministically, so the first 144 seeds do not change.
+
+**This draft keeps 48 then 144 pairs** (Codex's recommendation for the initial replication goal). If
+the owner picks 210, look 2 uses seeds 1–210, the hash in §3 is recomputed for 210 seeds, and the
+critical value becomes the 0.98 quantile of t₂₀₉ (≈ 2.07).
 
 **Integrity rules:**
 - No seed is dropped.
@@ -174,4 +196,5 @@ Results go to `docs/tracking/evidence/p3-side-effect-<date>/`. The record holds:
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 0.2 | 2026-12-11 | — | Second Codex review. Practical threshold ±0.5 in either direction; futility only when the look's CI lies within ±0.5 (unreachable at look 1, stated); four-way look-2 verdict including **inconclusive**; operating characteristics simulated for the full two-look rule at 144 and 210 pairs; 48→144 kept, 210 offered as an owner choice. |
 | 0.1 | 2026-12-11 | — | Draft for owner approval, per the December 11 Codex review (fresh seed pairs, primary outcome, minimum effect, stopping rule). |
