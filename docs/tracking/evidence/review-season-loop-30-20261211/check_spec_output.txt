@@ -1,0 +1,44 @@
+
+== §3.4.1 quick-sim card arithmetic
+yellows/fixture 22*pY = 0.99 (spec 0.99)
+reds/fixture    22*pR = 0.176 (spec 0.176)
+38-start yellows      = 1.71 (spec 1.71)
+P(>=5 yellows | 38)   = 0.0269 (spec 'about 2.7%')
+
+== Appendix C vs §3.1 circle method
+pseudocode reproduces Appendix C: True
+
+== SeasonLoopConstants members absent from every #30 spec file
+  not in #30 spec: BoardJobSecurityMetDeltaPerMille
+  not in #30 spec: BoardJobSecurityMissedDeltaPerMille
+  not in #30 spec: IDENTITY_PERMUTATION_SEED
+  not in #30 spec: MATCH_SEED_DOMAIN
+  not in #30 spec: MAX_GOALS_PER_SIDE
+  not in #30 spec: QuickSimBaseGoals
+  not in #30 spec: QuickSimGoalRatingSlope
+  not in #30 spec: QuickSimHomeAdvantageRating
+  not in #30 spec: QuickSimLambdaMax
+  not in #30 spec: QuickSimLambdaMin
+  not in #30 spec: ROUND_CANCELLATION_POLL_TICKS
+  not in #30 spec: ROUND_RESOLUTION_AWAY_SUBSTREAM
+  not in #30 spec: ROUND_RESOLUTION_HOME_SUBSTREAM
+  not in #30 spec: SEASON_ROLL_SEED_DOMAIN
+
+== FR-SN-021 Save signature vs SeasonSaveManager.Save
+code : 12 ['world', 'season', 'matchOrNull', 'path', 'trainingClubs', 'medicalClubs', 'appearanceClubs', 'progression', 'discipline', 'disciplineWired', 'finances', 'transfersOrNull']
+spec : 11 ['world', 'season', 'matchOrNull', 'path', 'trainingClubs', 'medicalClubs', 'appearanceClubs', 'progression', 'discipline', 'disciplineWired', 'finances']
+in code, not spec: ['transfersOrNull']
+
+== Duplicate headings in section-3.md
+duplicated: ['3.7']
+
+== Stale-text probes
+  section-1.md: 'nothing\nin #30 is built yet' -> line 37
+  section-1.md: 'nothing in #30 is built yet' -> absent
+  section-3.md: 'records the event in season state' -> line 950
+  section-2.md: 'TransfersState' -> absent
+  appendices.md: 'mirror of `SubsystemOrdinals.SeasonLoop`' -> line 52
+  appendices.md: '`DEFAULT_OBJECTIVE_POSITION` | `[GT]` | (per-club)' -> line 50
+  section-5.md: 'save mid-roll' -> line 78
+  SubsystemOrdinals.SeasonLoop = 84 present in code: False
+  League.DefaultObjective: new BoardObjective((_clubs.Length + 1) / 2)
