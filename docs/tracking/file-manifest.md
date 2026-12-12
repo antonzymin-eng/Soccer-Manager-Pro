@@ -1,6 +1,8 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 12, 2026 (latest) (v2.316) — **ERR-003-011 (FR-07 contact-onset cadence).** No file added or removed. **Modified:** `docs/specs/collision-system/section-2.md` (v1.4), `docs/specs/collision-system/section-3-4.md` (revision-history table added), `docs/tracking/spec-error-log.md` (v3.24), `docs/tracking/CHANGELOG.md` (header entry).
+**Last Updated:** December 12, 2026 (final) (v2.317) — **ERR-003-011 amendment; collision preregistration v0.5; P-3 approved.** No file added or removed. **Modified:** `docs/specs/collision-system/section-2.md` (v1.5), `docs/specs/collision-system/section-3-4.md` (revision row), `docs/tracking/spec-error-log.md` (v3.25), `docs/tracking/collision-grounded-review-preregistration.md` (v0.5), `docs/tracking/p3-side-effect-preregistration.md` (status), `docs/tracking/CHANGELOG.md` (header entry).
+
+**Last Updated (prior):** December 12, 2026 (latest) (v2.316) — **ERR-003-011 (FR-07 contact-onset cadence).** No file added or removed. **Modified:** `docs/specs/collision-system/section-2.md` (v1.4), `docs/specs/collision-system/section-3-4.md` (revision-history table added), `docs/tracking/spec-error-log.md` (v3.24), `docs/tracking/CHANGELOG.md` (header entry).
 
 **Last Updated (prior):** December 12, 2026 (later) (v2.315) — **Review preregistrations v0.4.** No file added or removed. **Modified:** `docs/tracking/collision-grounded-review-preregistration.md` (v0.4), `docs/tracking/p3-side-effect-preregistration.md` (v0.4), `docs/tracking/CHANGELOG.md` (header entry).
 

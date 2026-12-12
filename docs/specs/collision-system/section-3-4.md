@@ -98,7 +98,7 @@ public class CollisionSystem
         _processedPairs.Clear();
         _collisionEventCount = 0;
         
-        // Roll contact-onset state forward (FR-07, ERR-003-011)
+        // Roll contact-onset state forward (FR-07, ERR-003-011). Runs once per executed pass only.
         _contactPairsPrevFrame = _contactPairsThisFrame;
         _contactPairsThisFrame.Clear();
         
@@ -240,6 +240,13 @@ public class CollisionSystem
             return false; // No collision
         }
         
+        // Two grounded agents do not interact. The pair is not recorded in the onset set on this
+        // pass, so it emits a new onset on the next pass that processes it (FR-07, ERR-003-011).
+        if (props1.IsGrounded && props2.IsGrounded)
+        {
+            return false;
+        }
+        
         manifold.Entity1ID = id1;
         manifold.Entity2ID = id2;
         
@@ -291,7 +298,9 @@ public class CollisionSystem
             };
             
             // Contact-onset event gate (FR-07, ERR-003-011). The response above runs on every frame
-            // the overlap persists; the event is emitted only on the frame the contact begins.
+            // the overlap persists; the event is emitted only when the pair was not recorded on the
+            // previous EXECUTED pass. A pair skipped (both grounded) or not reached (ceiling) on that
+            // pass emits again even if it never separated; a frame with no pass changes nothing.
             int lo = id1 < id2 ? id1 : id2;
             int hi = id1 < id2 ? id2 : id1;
             bool wasInContact = _contactPairsPrevFrame.IsSet(lo, hi);
@@ -562,6 +571,7 @@ public static class BallCollisionHandler
 
 | Date | ERR | Change |
 |---|---|---|
+| 2026-12-12 (later) | ERR-003-011 amendment | Onset is defined over executed passes. The pseudocode gains the both-grounded skip that production has (`CollisionSystem.ProcessAgentAgent`) and comments on when a still-overlapping pair re-emits. |
 | 2026-12-12 | ERR-003-011 | §3.4.1 pseudocode gains the contact-onset event gate and the two pair bitfields that FR-07 now specifies, matching `CollisionSystem.ProcessAgentAgent`. The response pseudocode is unchanged. |
 
 ---

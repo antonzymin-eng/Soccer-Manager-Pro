@@ -1,7 +1,7 @@
 # P-3 home-side scoring effect — preregistration
 
 **Created:** December 11, 2026
-**Status:** DRAFT v0.4 — awaiting owner approval. The run is on hold until this revision is accepted. Nothing below has been run.
+**Status:** APPROVED v0.4 (owner, December 12, 2026; reviewed at `d7a7221`). Ready to run at 144 pairs. Nothing has been run. The analysis script must be committed before look 1 (§5). Nothing below has been run.
 **Purpose:** Fix the design, seeds, primary outcome, practical threshold, analysis
 and stopping rule for a confirmatory test of pilot finding P-3 before any new match is run. The
 finding is a scoring advantage for the team in engine slot 0 ("home") after squad strength is
@@ -226,6 +226,7 @@ Results go to `docs/tracking/evidence/p3-side-effect-<date>/`. The record holds:
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 0.4a | 2026-12-12 | — | Status only: approved by the owner at 144 pairs after the fifth Codex review. No rule changed. |
 | 0.4 | 2026-12-12 | — | Fourth Codex review; owner confirmed 144 pairs. A permanently incomplete final sample is Inconclusive, and imputations are sensitivity analyses only. A second failed run is diagnosed before any defect is filed. Look 1 never stops with an incomplete pair. A later equivalence study must use fresh seeds; no extension rule is registered. |
 | 0.3 | 2026-12-12 | — | Third Codex review. One five-row verdict rule at both looks (Replicated only in the pilot's direction; Reversed; Real but below threshold; Negligible; Inconclusive). Look 1 stops only on Replicated, Reversed or Negligible. Incomplete pairs defined (re-run once, file, three-way bounding by observed min and max D, pause above two). Operating characteristics re-simulated at 144, 210 and 270 pairs; 144 kept for replication. |
 | 0.2 | 2026-12-11 | — | Second Codex review. Practical threshold ±0.5 in either direction; futility only when the look's CI lies within ±0.5 (unreachable at look 1, stated); four-way look-2 verdict including **inconclusive**; operating characteristics simulated for the full two-look rule at 144 and 210 pairs; 48→144 kept, 210 offered as an owner choice. |

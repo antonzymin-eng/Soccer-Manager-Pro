@@ -5,13 +5,18 @@ and failure mode recovery for Collision System Specification #3 (Stage 0 Physics
 This section establishes the "what" and "why" before Section 3 defines the "how."
 
 **Created:** February 15, 2026, 3:30 PM PST
-**Revised:** December 12, 2026 (ERR-003-011); prior: October 10, 2026 (ERR-003-009)
-**Version:** 1.4
+**Revised:** December 12, 2026 (ERR-003-011 amendment); prior: December 12, 2026 (ERR-003-011)
+**Version:** 1.5
 **Status:** Draft â€” Revised
 **Author:** Claude (AI) with Anton (Lead Developer)
 **Specification:** #3 of 20 (Stage 0 Physics Foundation)
 **Prerequisite:** Section 1 (Purpose & Scope) v1.1
 **Changelog:**
+- v1.5 (Dec 12, 2026, later): ERR-003-011 amendment. Onset is defined by consecutive executed
+  collision passes, not by physical separation. A pair absent from the previous executed pass
+  (both participants grounded, or the pass stopped at the ceiling before reaching it) emits again
+  while still overlapping. A frame that does not execute a pass leaves the remembered set unchanged.
+  Documentation only.
 - v1.4 (Dec 12, 2026): ERR-003-011. FR-07 now states the shipped event cadence. An
   `AGENT_AGENT` event is emitted once per contact, at its onset, while the physical response stays
   per frame. `AGENT_BALL` events stay one per detected contact per frame. The engine has worked this
@@ -203,10 +208,17 @@ costly pipeline rework.
 
 **Statement:** The system shall generate `CollisionEvent`s for downstream consumption by replay,
 statistics, and UI, at this cadence (ERR-003-011):
-- **`AGENT_AGENT`:** one event per **contact onset**. A contact's onset is the first frame on which
-  a pair's overlap is processed when the same pair was not in contact on the previous frame. A pair
-  that stays in contact on consecutive frames emits no further event until it separates and
-  re-contacts.
+- **`AGENT_AGENT`:** one event per **contact onset**, defined over **executed collision passes**
+  (one pass = one execution of `UpdateCollisions`).
+  - A pair is **recorded** on a pass when its contact is confirmed and the response is processed,
+    meaning not skipped because both participants are grounded.
+  - A pair emits an event on a pass where it is recorded, unless it was also recorded on the
+    previous **executed** pass.
+  - A frame on which no pass executes (for example, the match flow returns before the collision
+    step) is not a pass. It leaves the remembered set unchanged.
+  - A pair can therefore emit again **while still overlapping**, if it was not recorded on the
+    previous executed pass. Two cases: both participants were grounded on that pass, or that pass
+    stopped at the `MaxCollisionPairs` ceiling before reaching the pair.
 - **`AGENT_BALL`:** one event per detected agent-ball contact per frame.
 
 The physical response (FR-04, FR-05: separation, impulse, and the fall/stumble evaluation) still runs
@@ -225,9 +237,15 @@ That inflated every consumer counting contacts, including foul detection
 - `CollisionEvent` fields: MatchTime (float, seconds), Type (AGENT_AGENT | AGENT_BALL),
   Entity1ID (int), Entity2ID (int), ContactPoint (Vector3), ImpactForce (float), FoulData
   (ContactForceData?, null for Agent-Ball type)
-- `AGENT_AGENT`: one event per pair per contact onset. **Worked example:** a pair overlaps on
-  frames 100–159 and again on frames 200–201, so two events are emitted, on frames 100 and 200.
-  The physical response runs on all 62 overlapping frames.
+- `AGENT_AGENT`: one event per pair per contact onset, as defined in the statement.
+  - **Worked example 1:** a pair overlaps on frames 100–159 and again on frames 200–201, with a
+    pass executed every frame. Two events are emitted, on frames 100 and 200. The physical response
+    runs on all 62 overlapping frames.
+  - **Worked example 2:** a pair overlaps on frames 100–110. On frame 105 the pass stops at the
+    ceiling before reaching the pair. Events are emitted on frames 100 and 106.
+  - **Worked example 3:** a pair overlaps on frames 100–110, and no pass executes on frame 105.
+    One event is emitted, on frame 100: frame 106's previous executed pass is frame 104, which
+    recorded the pair.
 - `AGENT_BALL`: one event per detected contact per frame
 - The set of pairs in contact on the previous frame is cross-frame state, so it must survive
   snapshot/restore. Otherwise a restore mid-contact re-emits an onset that the uninterrupted run
