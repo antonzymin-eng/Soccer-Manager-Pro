@@ -1,6 +1,8 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 12, 2026 (P-3 inputs) (v2.321) — **P-3 analysis script.** **New (2):** `tools/p3_side_effect_analysis.py` (v1.0), `tools/tests/test_p3_side_effect_analysis.py` (v1.0). **Modified:** `docs/tracking/p3-side-effect-preregistration.md` (v0.4c), `docs/tracking/CHANGELOG.md` (header entry).
+**Last Updated:** December 12, 2026 (P-3 look 1) (v2.322) — **P-3 look-1 evidence.** **New evidence directory** `docs/tracking/evidence/p3-side-effect-20261212/` (`README.md`, `SHA256SUMS`, `analysis.txt`, `jobs.txt`, `logs.tar.xz`, `planned-seeds.txt`, `provenance.txt`, `raw-log-digests.txt`, `run-look.sh`, `status.txt`, `summaries.txt`). **Modified:** `tools/dotnet-ci/check_evidence_manifests.py` (registration), `tools/tests/test_evidence_manifests.py` (77 directories), `docs/tracking/open-issues.md` (new `p3-slot0-scoring-advantage`), `docs/agent-guides/project-reference.md` (counts 46/90), `docs/tracking/p3-side-effect-preregistration.md` (v0.4d), `docs/tracking/CHANGELOG.md` (header entry).
+
+**Last Updated (prior):** December 12, 2026 (P-3 inputs) (v2.321) — **P-3 analysis script.** **New (2):** `tools/p3_side_effect_analysis.py` (v1.0), `tools/tests/test_p3_side_effect_analysis.py` (v1.0). **Modified:** `docs/tracking/p3-side-effect-preregistration.md` (v0.4c), `docs/tracking/CHANGELOG.md` (header entry).
 
 **Last Updated (prior):** December 12, 2026 (seam review) (v2.320) — **Collision trace seam review fixes.** No file added or removed. **Modified:** `src/match-engine/CollisionTraceRecorder.cs` (v1.1), `src/match-engine/tests/MatchEngineCollisionTraceTests.cs` (v1.1), `docs/tracking/collision-grounded-review-preregistration.md` (v0.6), `docs/tracking/CHANGELOG-src.md` (v2.273), `docs/tracking/CHANGELOG.md` (header entry).
 

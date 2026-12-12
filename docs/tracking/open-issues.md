@@ -1,6 +1,8 @@
 # Open Issues
 
-**Last Updated:** December 10, 2026 (later) — Engine throughput: P1c review fixes re-verified on the pinned host (ball and keeper perception keep main's arithmetic; forced-refresh tests added); E2 unchanged from the earlier head. Pointer to `perception-shared-pass-design.md` advanced to v0.13. Counts unchanged (45 active / 90 archived).
+**Last Updated:** December 12, 2026 — P-3 (slot-0 scoring advantage) replicated by the preregistered look-1 test (+1.92 goals/match, 99% CI [+0.94, +2.90]); new entry `p3-slot0-scoring-advantage`; cause not localized. 46 active / 90 archived.
+
+**Last Updated (prior):** December 10, 2026 (later) — Engine throughput: P1c review fixes re-verified on the pinned host (ball and keeper perception keep main's arithmetic; forced-refresh tests added); E2 unchanged from the earlier head. Pointer to `perception-shared-pass-design.md` advanced to v0.13. Counts unchanged (45 active / 90 archived).
 
 **Last Updated (prior):** December 10, 2026 — Engine throughput: P1c ran on the pinned Unity host. It is deterministic, and 7 of 8 matches are digest-identical to base at every tick. One match diverges through a field-of-view tie, because the cache rounds values that Unity Mono kept at higher precision. The owner accepted the divergence, and the merge hold is lifted. Counts unchanged: 45 active / 90 archived.
 
@@ -95,6 +97,10 @@ genuine open remainder — those belong here. A few are near-duplicates retained
 history by the original convention; they were not merged.
 
 ---
+
+<a id="p3-slot0-scoring-advantage"></a>
+
+- **The team in engine slot 0 ("home") outscores slot 1 by about 1.9 goals per match when squad strength is balanced (P-3). REPLICATED by the preregistered look-1 test; CAUSE NOT LOCALIZED.** *Opened December 12, 2026 ([preregistration](p3-side-effect-preregistration.md); [evidence](evidence/p3-side-effect-20261212/README.md)).* **Measurement.** 48 fresh SplitMix64 seed pairs, each match played with the two generated squads in both slots, on a clean fresh Release build of `main` `d59866c`, non-certifying Linux. Primary D (slot-0 minus slot-1 goals per match, averaged over both orientations) is **+1.917**, 99% CI **[+0.936, +2.898]**, t = 5.25 (47 df), 40 positive / 6 negative pairs. That is the preregistered "Replicated" verdict at look 1, so the run stopped. Secondary, exploratory: shots +3.07 per match. The 12 pilot pairs that generated the hypothesis gave +1.96 and are not reused. **Why it matters.** The engine models no crowd or travel, so any slot advantage is an artifact. Half-swapped comparisons and team-relative evidence elsewhere are biased by it, while mirrored pairs cancel it. **Not established:** the mechanism. Slot 0 kicks off the first half and, on a reading of `CheckMatchFlowTransitions`, attacks the same end all match; team-indexed state or RNG is a third candidate. **Next:** preregistration §6 localization: split kick-off from direction, then find the first decision or physics output that differs between mirrored fixtures (the ERR-008-002 class). A reproduced asymmetry is a correctness defect under KD-W1, filed through `err-file-and-backprop` with a mirrored regression test. D-17 does not defer it, because it is not goal-rate calibration.
 
 <a id="gk-rush-on-shot"></a>
 

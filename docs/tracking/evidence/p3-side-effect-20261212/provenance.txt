@@ -1,0 +1,17 @@
+look=1
+measured_checkout=<scratch>/p3-main
+measured_sha=d59866c4b19b68ce24afb04cfeb02f0acda1db8a
+measured_tracked_changes=none
+script_checkout=/home/user/Soccer-Manager-Pro
+script_checkout_sha=97eb8dc8be81b57a23af6cbaf87dde046a2bbc65
+analyzer_sha256=320aeb2982a8c170a606d5f0322d86cfeeecf07ec39d24979e2a00a7b053d561
+test_dll_sha256=5fb273b90bc35ebb350656778b287c8a92aaee6b5b660b1872fe061aed823ea6
+engine_dll_sha256=368e330b84a6c6e38dc370c760f3d2bd8f534218fd7a9a88ba52d683d8251bb5
+test_dll_mtime_utc=2026-12-12T05:23:50Z
+dotnet_sdk=8.0.134
+host=Linux 6.18.44-fc-v1607 x86_64; nproc=4
+batch_size=4 parallel_jobs=4
+started_utc=2026-12-12T05:24:38Z
+finished_utc=2026-12-12T05:34:25Z (mtime of the last batch log)
+runner_deviation=runner exited 1 at the retry step: with zero failed batches, 'grep FAILED' returned 1 under set -o pipefail. No batch failed and no retry was needed. The post-run DLL hash check, the log hashes and the analysis were then run by hand, exactly as the script defines them, on 2026-12-12T05:34:38Z.
+post_run_test_dll_sha256=5fb273b90bc35ebb350656778b287c8a92aaee6b5b660b1872fe061aed823ea6
