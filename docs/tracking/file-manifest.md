@@ -1,6 +1,6 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 12, 2026 (P-3 inputs) (v2.321) — **P-3 analysis script.** **New (2):** `tools/p3_side_effect_analysis.py` (v1.0), `tools/tests/test_p3_side_effect_analysis.py` (v1.0). **Modified:** `docs/tracking/p3-side-effect-preregistration.md` (v0.4b), `docs/tracking/CHANGELOG.md` (header entry).
+**Last Updated:** December 12, 2026 (P-3 inputs) (v2.321) — **P-3 analysis script.** **New (2):** `tools/p3_side_effect_analysis.py` (v1.0), `tools/tests/test_p3_side_effect_analysis.py` (v1.0). **Modified:** `docs/tracking/p3-side-effect-preregistration.md` (v0.4c), `docs/tracking/CHANGELOG.md` (header entry).
 
 **Last Updated (prior):** December 12, 2026 (seam review) (v2.320) — **Collision trace seam review fixes.** No file added or removed. **Modified:** `src/match-engine/CollisionTraceRecorder.cs` (v1.1), `src/match-engine/tests/MatchEngineCollisionTraceTests.cs` (v1.1), `docs/tracking/collision-grounded-review-preregistration.md` (v0.6), `docs/tracking/CHANGELOG-src.md` (v2.273), `docs/tracking/CHANGELOG.md` (header entry).
 

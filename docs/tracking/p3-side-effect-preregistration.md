@@ -223,14 +223,17 @@ Out of scope:
   and hash-checks the seeds, and applies §4–§5 and the integrity rules without discretion. It
   refuses unplanned seeds, conflicting duplicate results, and any planned pair that is neither
   complete nor declared permanently incomplete.
-- **Commands** (from the measured checkout, Release build):
-  1. `python3 tools/p3_side_effect_analysis.py seeds --look 1` prints the `TD_PILOT_SEEDS` value.
-     Use `--look 2` for all 144 seeds.
-  2. Run `PilotShotGkTrace_Report` twice, with `TD_PILOT_TRACE=1` and `TD_PILOT_SWAP=0`, then
-     `TD_PILOT_SWAP=1`, using a console logger at detailed verbosity, so the `SUMMARY` lines reach
-     the output.
-  3. `python3 tools/p3_side_effect_analysis.py analyze --look 1 <outputs…>`, adding
-     `--incomplete <seeds>` only after the re-run and diagnosis in §5.
+- **Script identity:** the measured SHA predates the script, so the script is run from a separate
+  checkout of commit `1e69b43` or later. Its file must hash to SHA-256 `320aeb2982a8c170a606d5f0322d86cfeeecf07ec39d24979e2a00a7b053d561`; any later change to
+  the script needs a version-history row here before it is used.
+- **Commands:**
+  1. From the script checkout: `python3 tools/p3_side_effect_analysis.py seeds --look 1` prints the
+     `TD_PILOT_SEEDS` value. Use `--look 2` for all 144 seeds.
+  2. From the measured checkout (`d59866c`, Release build): run `PilotShotGkTrace_Report` twice,
+     with `TD_PILOT_TRACE=1` and `TD_PILOT_SWAP=0`, then `TD_PILOT_SWAP=1`, using a console logger
+     at detailed verbosity, so the `SUMMARY` lines reach the output.
+  3. From the script checkout: `python3 tools/p3_side_effect_analysis.py analyze --look 1 <outputs…>`,
+     adding `--incomplete <seeds>` only after the re-run and diagnosis in §5.
 - **Disclosure:** on December 12, 2026, a format smoke test parsed real instrument output for seed
   `2F7FE1DAE798E276` (look-1 seed 1, both orientations). It ran on the review branch, not on the
   measured SHA. The result was seen and is not used. The real run plays every seed fresh on the
@@ -249,6 +252,7 @@ Results go to `docs/tracking/evidence/p3-side-effect-<date>/`. The record holds:
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 0.4c | 2026-12-12 | — | §8 separates the measured checkout (instrument) from the script checkout, and pins the script by SHA-256. No rule changed. |
 | 0.4b | 2026-12-12 | — | Run inputs recorded (§8): measured SHA `d59866c` (owner: current main), analysis script and its locks, commands, and a smoke-test disclosure. No rule changed. |
 | 0.4a | 2026-12-12 | — | Status only: approved by the owner at 144 pairs after the fifth Codex review. No rule changed. |
 | 0.4 | 2026-12-12 | — | Fourth Codex review; owner confirmed 144 pairs. A permanently incomplete final sample is Inconclusive, and imputations are sensitivity analyses only. A second failed run is diagnosed before any defect is filed. Look 1 never stops with an incomplete pair. A later equivalence study must use fresh seeds; no extension rule is registered. |
