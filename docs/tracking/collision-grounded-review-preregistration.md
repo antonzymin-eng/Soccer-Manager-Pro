@@ -310,6 +310,10 @@ P1c's recorded median, not a measurement.
     6. **Unity compile:** a pinned-host compile per D-01a.
   - **Review:** the seam lands, is reviewed and is merged **before** any match in §7 runs. The
     measured tree in §9 is a commit that contains it.
+  - **Status (December 12, 2026):** implemented at `743c7bf` (`CHANGELOG-src.md` v2.272).
+    Criteria 1–5 pass on the non-certifying Linux shim, including the full-match digest check for
+    both kick-off teams, and the whole-tree PR gate passed. Criterion 6 (pinned-host Unity compile)
+    is owed, and so is review and merge.
 - **New fixture:** a new env-gated, assertion-free fixture `CollisionGroundedTraceTests`
   (`TD_COLLISION_TRACE=1`) in `src/match-engine/tests/`. It reads the response record and the
   existing `TestOnly_*` accessors named in §3. It changes no production code beyond the seam.
@@ -351,6 +355,7 @@ and the goal-rate cause hunt (D-17).
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 0.5a | 2026-12-12 | — | Status only: §8 records the seam at `743c7bf`, Linux criteria 1–5 passed, Unity compile owed. No rule changed. |
 | 0.5 | 2026-12-12 | — | Fifth Codex review (of v0.4 and ERR-003-011). Delivery means movement read the flag; full time is a second expected non-delivery, beside whistle cancellation. Per-pair examination state from the examined-pair set, so a pair beyond a ceiling cut-off is Unknown, not apart. Unknown gaps give spells unknown continuity, reported three ways. The event-emission row cites ERR-003-011 as resolved, with onset over executed passes. The seam gains six acceptance criteria. Measurement held for the seam's digest checks and Unity compile. |
 | 0.4 | 2026-12-12 | — | Fourth Codex review. The historical (end of entry tick) possession timestamp is recorded alongside the collision-phase one, so the November counter reproduces. New category T (live ball held by a third player). The seam distinguishes a fall draw from a delivered knockdown (keeper-whistle clearing), stamps captures with their tick, and records collision-pass status (Ran, Skipped, Truncated at the 50-contact limit). Spells keep unobserved ticks as gaps, never as separation. |
 | 0.3 | 2026-12-12 | — | Third Codex review. Grounded participants get no draw, so the re-hit count is removed and replaced by "contact with a grounded player". H5 counts actual draws and is descriptive (#3 evaluates falls every frame). FR-07 event cadence vs the onset gate is recorded as a separate spec discrepancy to file. Ball context is captured at the collision step, not from tick-end samples. Unit is the processed-contact spell with skipped ticks flagged. H1/H2/H4 thresholds and the November comparison use GROUNDED entries. |
