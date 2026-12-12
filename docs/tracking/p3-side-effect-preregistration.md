@@ -1,7 +1,7 @@
 # P-3 home-side scoring effect — preregistration
 
 **Created:** December 11, 2026
-**Status:** DRAFT v0.2 — awaiting owner approval. Nothing below has been run.
+**Status:** DRAFT v0.3 — awaiting owner approval. Nothing below has been run.
 **Purpose:** Fix the design, seeds, primary outcome, practical threshold, analysis
 and stopping rule for a confirmatory test of pilot finding P-3 before any new match is run. The
 finding is a scoring advantage for the team in engine slot 0 ("home") after squad strength is
@@ -109,61 +109,85 @@ text = "".join(f"{v:016X}\n" for v in seeds)
 
 The test is a two-sided one-sample t-test of mean D against 0 over pairs, with a sign test reported
 alongside. The overall α is 0.05, split across two looks (0.01, then 0.04). At each look, the
-interval is the matching two-sided t interval: 99% at look 1, 96% at look 2.
+interval is the matching two-sided t interval:
+- **look 1:** 99%, critical value = the 0.995 quantile of t₄₇ ≈ 2.685;
+- **look 2:** 96%, critical value = the 0.98 quantile of t₁₄₃ ≈ 2.07.
 
-**Look 1** (48 pairs, 99% CI):
-- **Replicated:** the CI excludes 0 (|t| ≥ the 0.995 quantile of t₄₇, ≈ 2.685). Stop and go to §6.
-  At this sample size that requires |mean D| ≥ about 0.94 at the planning SD, so the effect also
-  clears the practical threshold.
-- **Negligible (futility stop):** only if the whole CI lies within (−0.5, +0.5). At the planning
-  SD the CI's half-width is about 0.94, so this stop cannot trigger in practice. It is kept so the
-  rule is the same at both looks, not because it is expected to fire.
-- **Otherwise:** run look 2.
+**Verdicts.** The same rule applies at both looks. The first row that matches wins:
 
-**Look 2** (all 144 pairs, 96% CI; the 0.98 quantile of t₁₄₃ is ≈ 2.07):
-
-| CI position | Verdict | Action |
+| # | Condition on that look's CI and mean D | Verdict |
 |---|---|---|
-| Excludes 0, and \|mean D\| ≥ 0.5 | Replicated | §6 localization |
-| Excludes 0, and \|mean D\| < 0.5 | Real but below the practical threshold | Record; owner decides whether to localize |
-| Includes 0 and lies within (−0.5, +0.5) | Negligible | Close P-3 |
-| Includes 0 and reaches beyond ±0.5 | **Inconclusive**: a meaningful effect is still possible | Report estimate and CI; a larger run needs its own preregistration |
+| 1 | CI excludes 0, mean D ≥ +0.5 | **Replicated** (the pilot's direction: slot 0 favoured) |
+| 2 | CI excludes 0, mean D ≤ −0.5 | **Reversed** (slot 1 favoured; the pilot's sign does not hold) |
+| 3 | CI excludes 0, \|mean D\| < 0.5 | **Real but below the practical threshold** |
+| 4 | CI lies entirely within (−0.5, +0.5) | **Negligible** |
+| 5 | Anything else | **Inconclusive**: a meaningful effect is still possible |
 
-Either sign counts: a negative mean D is a side effect favouring slot 1 and is handled the same way.
+**Stopping.**
+- **Look 1 (48 pairs)** stops only on Replicated, Reversed or Negligible. Any other result goes on
+  to look 2. A look-1 "real but below threshold" is not a stop: the estimate is refined at look 2.
+  Row 3 can occur at look 1 when the observed variance is low.
+- At the planning SD, look 1's CI half-width is about 0.94, so a look-1 Negligible stop is not
+  expected. The rule is kept so both looks use the same verdicts.
+- **Look 2 (all 144 pairs)** is final.
 
-**Operating characteristics** (simulated: normal D, planning SD 2.43, 4,000 runs each, including
-the look-1 stop; ± about 1.5 percentage points):
+**Actions.**
 
-| True effect | Pairs | Replicated (any look) | Real but small | Negligible | Inconclusive |
-|---:|---:|---:|---:|---:|---:|
-| 0 | 144 | 2.4% | 2.5% | 32% | 63% |
-| 0.5 | 144 | 53% | 14% | 2% | 32% |
-| 1.0 | 144 | 99% | 0.4% | 0% | 0.3% |
-| 0.5 | 210 | 53% | 30% | 2% | 16% |
-| 0 | 210 | 1.1% | 3.7% | 64% | 31% |
+| Verdict | Action |
+|---|---|
+| Replicated, Reversed | §6 localization. A Reversed result is also recorded as a failure of the pilot's direction. |
+| Real but below threshold | Record; owner decides whether to localize. |
+| Negligible | Close P-3. |
+| Inconclusive | Report estimate and CI; a larger run needs its own preregistration. |
 
-- **False positives:** about 4.9% at a true effect of 0 (any "replicated" or "real but small"
-  verdict), consistent with α = 0.05.
-- **What 144 pairs is for:** replicating the pilot's +1.96 signal; power is about 99% for an effect
-  of 1.0 or more. Detecting a true 0.5 at all (any CI excluding 0) has about 67% power, in line with
-  Codex's independent 66%.
-- **Weakness:** with no real effect, 144 pairs reach "negligible" only about a third of the time. A
-  null result will usually read as inconclusive.
-- **Owner choice:** about 80% power at 0.5 needs about 200–210 pairs (simulated 80% at 200, 83% at
-  210). That run also reaches "negligible" about 64% of the time under no effect. The seed generator
-  extends deterministically, so the first 144 seeds do not change.
+**Operating characteristics.** Simulated with normal D, planning SD 2.43 and 100,000 runs per
+row, including the look-1 stop:
 
-**This draft keeps 48 then 144 pairs** (Codex's recommendation for the initial replication goal). If
-the owner picks 210, look 2 uses seeds 1–210, the hash in §3 is recomputed for 210 seeds, and the
-critical value becomes the 0.98 quantile of t₂₀₉ (≈ 2.07).
+| True effect | Pairs | Replicated | Reversed | Real but small | Negligible | Inconclusive |
+|---:|---:|---:|---:|---:|---:|---:|
+| 0 | 144 | 1.1% | 1.1% | 2.4% | 30.9% | 64.5% |
+| +0.5 | 144 | 51.8% | 0.0% | 14.4% | 1.8% | 32.0% |
+| +1.0 | 144 | 99.4% | 0.0% | 0.4% | 0.0% | 0.2% |
+| 0 | 210 | 0.6% | 0.7% | 3.6% | 63.5% | 31.7% |
+| +0.5 | 210 | 52.1% | 0.0% | 30.3% | 1.9% | 15.7% |
+| 0 | 270 | 0.5% | 0.6% | 3.7% | 80.5% | 14.7% |
+| +0.5 | 270 | 52.8% | 0.0% | 38.0% | 1.9% | 7.3% |
 
-**Integrity rules:**
-- No seed is dropped.
-- A match that fails to complete is re-run once. If it fails again, the pair is reported as
-  missing and the analysis is repeated with it counted at D = 0 and at its worst case.
-- The analysis script is committed before look 1 runs.
+Codex independently simulated this design with 500,000 runs per scenario and got the same figures
+within simulation error: 66%, 82%, 52% and 31% at 144 and 210 pairs.
 
-## 6. If replicated: localization (planned, not preregistered for inference)
+- **False positives:** at a true effect of 0 with 144 pairs, a verdict of 1, 2 or 3 occurs about
+  4.6% of the time. That is within the planned α of 0.05.
+- **What 144 pairs is for:** replicating the pilot's +1.96 signal. An effect of 1.0 gets Replicated
+  99% of the time.
+- **Detection versus "Replicated."** At a true +0.5, the CI excludes 0 about 66% of the time at 144
+  pairs (82% at 210). Replicated stays near 52% at every size, because it also needs the point
+  estimate to reach 0.5. When the effect is exactly at the threshold, that is close to a coin flip
+  at any sample size.
+- **Weakness:** with no real effect, 144 pairs give Negligible only about 31% of the time. A null
+  result will usually read as Inconclusive. About 80% Negligible under no effect needs about 270
+  pairs.
+
+**Sample size: 48 then 144 pairs**, for the replication goal (Codex's recommendation; to be confirmed when the owner approves). A later run
+that aims to rule out an effect of 0.5 is a separate preregistration (about 270 pairs). The seed
+generator extends deterministically, so the first 144 seeds do not change.
+
+**Integrity rules.**
+- No seed is dropped, and the analysis script is committed before look 1 runs.
+- **A match that fails to complete** is re-run once, to rule out an infrastructure failure. The
+  engine is deterministic, so a second failure is a reproducible engine defect: it is filed, and
+  the pair is **permanently incomplete**.
+- **One or two incomplete pairs at a look:** the verdict is computed three ways:
+  1. with the incomplete pairs excluded;
+  2. with each incomplete pair set to the minimum observed D among the completed pairs at that look;
+  3. with each incomplete pair set to the maximum observed D among the completed pairs at that look.
+
+  If all three verdicts agree, that verdict stands. Otherwise the verdict is **Inconclusive**, and
+  a look-1 result continues to look 2.
+- **More than two incomplete pairs at a look:** P-3 pauses until the defect is fixed. No verdict
+  is issued from that run.
+
+## 6. If Replicated or Reversed: localization (planned, not preregistered for inference)
 
 1. **Kickoff or direction.** Read the per-half goals and the attacking direction to separate the
    two.
@@ -196,5 +220,6 @@ Results go to `docs/tracking/evidence/p3-side-effect-<date>/`. The record holds:
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 0.3 | 2026-12-12 | — | Third Codex review. One five-row verdict rule at both looks (Replicated only in the pilot's direction; Reversed; Real but below threshold; Negligible; Inconclusive). Look 1 stops only on Replicated, Reversed or Negligible. Incomplete pairs defined (re-run once, file, three-way bounding by observed min and max D, pause above two). Operating characteristics re-simulated at 144, 210 and 270 pairs; 144 kept for replication. |
 | 0.2 | 2026-12-11 | — | Second Codex review. Practical threshold ±0.5 in either direction; futility only when the look's CI lies within ±0.5 (unreachable at look 1, stated); four-way look-2 verdict including **inconclusive**; operating characteristics simulated for the full two-look rule at 144 and 210 pairs; 48→144 kept, 210 offered as an owner choice. |
 | 0.1 | 2026-12-11 | — | Draft for owner approval, per the December 11 Codex review (fresh seed pairs, primary outcome, minimum effect, stopping rule). |
