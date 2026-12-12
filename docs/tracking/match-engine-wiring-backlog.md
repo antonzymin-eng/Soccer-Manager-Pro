@@ -14,8 +14,11 @@
 > - **W13:** the default-on switch merged to main in PR #562 (`2f513fb`, November 23, 2026). The v1.56
 >   note below called the branch unmerged; that is superseded. The pinned-host check closed with PR #564's
 >   receipt at `e6fe2224` ([receipt](evidence/host-w13fu-e6fe2224-20261124/README.md)). Still open: the
->   §10 capture, stand-off calibration under KD-W1, and the loose-ball knockdown finding
->   ([open issue](open-issues.md#w13-defender-marking)).
+>   §10 capture, stand-off calibration under KD-W1, the loose-ball knockdown finding and the #434
+>   player-control blocker ([open issue](open-issues.md#w13-defender-marking)). The W13 sequence row
+>   and §2 "Still open" list are updated to match.
+> - **Sequencing (§5):** calibration is off the PM-2 path. PM-2 keeps the current quick-sim constants
+>   and discloses the D-17 scale and D-09 shape limitations; the governed refit is a depth-phase item.
 > - **#441 (W3's Head side):** two contact-reachability repairs merged. PR #574 (December 4,
 >   `ERR-010-006`) keeps Heading attempts live through the contact window. PR #577 (December 8,
 >   `ERR-010-007`) forecasts header arrivals and schedules takeoff. #577's pinned Unity rerun at `657de028`
@@ -715,13 +718,15 @@ The former `[Explicit]` descriptions are now asserted regressions in `MatchEngin
 New finding [`w13-loose-ball-knockdowns`](open-issues.md#w13-loose-ball-knockdowns): collision knockdowns rise from
 1,884 to 2,799 per match. Most happen with the ball loose, when both teams compose mark points.
 
-**Still open:**
-- pinned Unity compile / EditMode;
-- frozen-lane identity;
-- the full §10 protocol;
-- stand-off calibration (KD-W1);
-- W13.2;
+**Still open (updated v1.57, December 12, 2026):**
+- completion of the current-schema §10 capture;
+- stand-off calibration (KD-W1; after W9/W10 and the loose-ball marking decision);
+- the loose-ball knockdown finding;
 - the #434 player-control blocker (not discharged).
+
+*Closed since this list was first written:* the pinned Unity compile and EditMode run (PR #564's
+receipt at `e6fe2224`); switch-off identity on the pinned runtime (November 23, six seeds); W13.2,
+activated November 23 and merged in PR #564.
 
 
 ---
@@ -885,7 +890,9 @@ Recorded so a later sweep does not re-litigate them.
 owns parallel lanes, the one-host queue and decisions. The table below retains historical wiring
 order and evidence; its old W2 activation/KD-7a notes are dated records, not current blockers.
 Current engine path is pre-B freeze → B/A→B evidence → C/B→C evidence, then included fidelity
-landings and the selected anchor's governed calibration. #441 precedes W9; W10 also waits for
+landings. PM-2 keeps the current quick-sim constants and discloses the engine/quick-sim scale
+mismatch (D-17) and the shape limitation (D-09); there is no refit before PM-2. The governed
+calibration and refit belong to the depth phase (v1.57). #441 precedes W9; W10 also waits for
 the #7/#8/#11 reaction contract corrections. Substitutions are a census-dependent edge, and
 the #3 field documentation correction has no blocking consumer. The PM-2 anchor decision can
 select a subset of later fidelity work; final complete-engine calibration still obeys KD-W1.
@@ -904,8 +911,8 @@ throughout; `[GT]` landings are frozen per KD-W1 until the final pass.
 | 6 | ~~**W5**~~ / ~~**W7**~~ / ~~**W6**~~ ✅ **WIRED Sep 15, 2026** | W5/W7 are landed and W6 now gives open-play possession a physical Controlled carrier/attachment/release path. W6 itself did not arm W2. The separately pre-registered P-W6-1 run and same-head/same-seed disarmed control are complete and clear the historical stall blocker; only the separate production activation change remains before the post-W2 calibration pass. |
 | 7 | **W3** + AGENT_BALL fan-out — **WIRED BUT DORMANT** | PR #439 is landed; do not rebuild the fan-out. #441 owns Head-contact reachability before W9. The [post-C rerun](header-reachability-441-counters.md#67-current-main-rerun--november-20-2026) records the missed arrival and the remaining timing constraint. |
 | 8 | **W8 B → C** ✅ **LANDED**, then **W9**, **W10** | B landed in PR #511. W8 C landed November 6 in PR #542, with the law change and paired B→C measurement complete. See the [roadmap §5.1](path-to-playable-roadmap.md) for the remaining W9/W10 gates and the [W8 C results](w8-c-implementation-results.md) for the measurement. |
-| 9 | **W13** defender-marking wiring — **W13.0 / W13.1 / W13.1c MERGED; blockers F5–F10 fixed and the default flipped ON on branch `claude/laughing-knuth-rj7vec` (November 21, 2026, unmerged)** | It is a behaviour-changing landing outside any open A→B / B→C window: W8 C has landed. The flip measurement is retained. Pinned Unity, frozen lane and stand-off calibration are still pending, and so are the #434 player-control blocker and the loose-ball knockdown finding. |
-| — | **then** governed calibration and quick-sim recapture/refit | Complete-engine calibration stays under KD-W1; PM-2 uses its explicitly selected anchor, with KD-7a/KD-8 shape disposition before milestone closeout. |
+| 9 | **W13** defender-marking wiring — **W13.0 / W13.1 / W13.1c MERGED; blockers F5–F10 fixed and the default flipped ON, merged in PR #562 (November 23, 2026); W13.2 per-team schemes merged in PR #564** | It is a behaviour-changing landing outside any open A→B / B→C window: W8 C has landed. The flip measurement is retained. The pinned-host check closed with PR #564's receipt, and the pinned runtime reproduced switch-off identity on November 23 ([evidence](evidence/w13-follow-ups-20261123/README.md)). Still open (v1.57): completion of the current-schema §10 capture, stand-off calibration (KD-W1), the loose-ball knockdown finding, and the #434 player-control blocker. |
+| — | **then, in the depth phase,** governed calibration and quick-sim recapture/refit | Complete-engine calibration stays under KD-W1. **Not on the PM-2 path (D-17, v1.57):** the PM-2 A4a check failed on November 24, 2026; PM-2 keeps the current quick-sim constants and discloses the scale mismatch (D-17) and the shape limitation (D-09). The single governed recapture/refit and lock is a depth-phase item ([roadmap §5.1a](path-to-playable-roadmap.md#51a-working-sequence-to-early-access--november-2-2026)). |
 > **W2's ARMING gates two separate held decisions, and is itself blocked by a third, un-isolated
 > finding — recorded August 17, 2026 with the owner's decision pass, corrected same-day (L11).** This
 > is a sequencing fact, not a new item, and it belongs in the sequence table's line of sight. The first
@@ -998,7 +1005,7 @@ HISTORY v2.1 entry for the record of this update.
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
-| 1.57 | 2026-12-12 | — | Status sync to main `7463566`, documentation only: W13 switch merged (PR #562) and pinned-host check closed (PR #564); #441 repairs PR #574 / #577 recorded, #441 open; W9's three gates restated; E5 re-baseline dated. No wiring or `[GT]` change. |
+| 1.57 | 2026-12-12 | — | Status sync to main `7463566`, documentation only: W13 switch merged (PR #562) and pinned-host check closed (PR #564); W13 sequence row and §2 open list made current (W13.2 merged); §5 calibration taken off the PM-2 path per D-17; #441 repairs PR #574 / #577 recorded, #441 open; W9's three gates restated; E5 re-baseline dated. No wiring or `[GT]` change. |
 | 1.56 | 2026-11-21 | — | W13 blockers F5–F10 fixed (`ERR-002-001`, `ERR-008-029`, `ERR-014-010` amendment 2, `ERR-014-012`); `MarkMovementEnabled` default flipped to true; 120-match flip measurement recorded; open-issue links repointed to the archive; sequence row 9 updated. |
 | 1.55 | 2026-11-20 | — | ERR-010-005 review P2: KD-7 latch cleared only on possession, landing or leaving range; physical-identity wording narrowed. Census unchanged. |
 | 1.54 | 2026-11-20 | — | ERR-010-005 (#441): header trigger skips an agent the ball is moving away from; commits 1,765 → 142, executed still 0. W3 status unchanged. |

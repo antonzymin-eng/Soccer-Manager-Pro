@@ -1,6 +1,6 @@
 # Path to Playable — Implementation Roadmap
 
-**Last Updated:** December 12, 2026 — v1.19: Status sync to main `7463566`. PM-2 stays the next milestone. The December 10 pinned-host Career Home season at `239fdead` and the Linux cross-process resume probe are recorded as evidence. The 114 minutes is one measured run, and the 1.5–2× allowance is kept. Final-head acceptance stays open. New PM-2 acceptance checklist: remaining screens, final-head run with visible tie-break ordering, Unity quit-and-resume, owner play and S1's two participants. The season-end board verdict is recorded as a verification gap. T0b merged and T1 is the next UI gate; no T1 session is recorded without a receipt. PM-1 credits the accepted S0 demo and keeps team and formation selection open. E5 is dated, with future re-baselines kept. The C# version check is complete. The #441 repairs (PRs #574 and #577) are recorded, #441 stays open, and W9 keeps all three gates. §8 follows D-17. No decision changed.
+**Last Updated:** December 12, 2026 — v1.19: Status sync to main `7463566`. PM-2 stays the next milestone. The December 10 pinned-host Career Home season at `239fdead` and the Linux cross-process resume probe are recorded as evidence. The 114 minutes is one measured run, and the 1.5–2× allowance is kept. Final-head acceptance stays open. New PM-2 acceptance checklist: remaining screens, final-head run with visible tie-break ordering, Unity quit-and-resume, owner play and S1's two participants. The season-end board verdict is recorded as a gap in the Unity run only; the Linux session probe checked it. T0b merged and T1 is the next UI gate; no T1 session is recorded without a receipt. PM-1 credits the accepted S0 demo and keeps team and formation selection open. E5 is dated, with future re-baselines kept. The C# version check is complete. The #441 repairs (PRs #574 and #577) are recorded, #441 stays open, and W9 keeps all three gates. §8 follows D-17. No decision changed.
 
 **Last Updated (prior):** December 9, 2026 — v1.18: The PM-2 join now states D-17's condition (current quick-sim constants, scale mismatch stated as a known limitation) instead of the mean bar it replaced; step 11 already did. Flagged by the shot → goalkeeper review. No decision changed.
 
@@ -696,8 +696,8 @@ That is a planning estimate, not a host receipt; measure actual source/config/ru
 **Measured December 10, 2026 (v1.19):** one 38-matchday Career Home season in a built player at
 `239fdead`, driven by a script on the pinned host (i5-9300H), took **114 minutes**, about 3.0 minutes per
 round including 267 day steps ([receipt](evidence/host-pm2-239fdead-20261210/README.md)). Plan season
-acceptance from this single measured run and keep the 1.5–2× allowance. The run's managed club averaged
-about 11 goals a match (the D-17 limitation), and later engine changes such as PR #580 can move the time.
+acceptance from this single measured run and keep the 1.5–2× allowance. The managed club's matches
+averaged about 11 total goals (108 scored and 315 conceded in 38; the D-17 limitation), and later engine changes such as PR #580 can move the time.
 A final-head run must measure again.
 
 **PM-2 join.** Both active lanes complete; a 38-round season through the Unity client with Career
@@ -721,10 +721,12 @@ for that revision ([§1 PM-2 status](#pm-2--playable-season)). Still open:
 5. **S1 participant round:** two independent participants ([UX detailed plan](../design/ux-detailed-plan.md)
    Gate G).
 
-**Verification gap (recorded, not a PM-2 requirement).** No run has checked the season-end board verdict:
-Career Home shows the objective and its live status, but not the season-1 verdict or the job-security
-change after the roll. The criterion "board objectives are live" is covered by the target and live
-status. Requiring the verdict on screen would be a new product decision.
+**Verification gap in the Unity run (recorded, not a PM-2 requirement).** The Linux session-layer probe
+checked the season-end board verdict: 13th against a target of 10th gave an unmet objective, and job
+security fell from 1,000 to 640 ([evidence](evidence/pm2-checks-20261210/README.md)). The December 10
+Unity run showed the live objective and its status but did not check the verdict at the roll. A
+dedicated verdict screen is outside the current acceptance criteria; requiring one would be a new
+product decision.
 
 **Disclosed PM-2 limitations:** the failed quick-sim mean check and the engine/quick-sim scale mismatch
 (D-17), and ERR-030-034's distribution-shape gap (D-09). Interactive career matches and coach
