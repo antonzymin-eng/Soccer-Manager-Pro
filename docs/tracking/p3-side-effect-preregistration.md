@@ -195,14 +195,71 @@ with fresh seeds (see the integrity rules).
 
 ## 6. If Replicated or Reversed: localization (planned, not preregistered for inference)
 
-1. **Kickoff or direction.** Read the per-half goals and the attacking direction to separate the
-   two.
+1. **Kickoff or direction.** Fixed in §6.1 below before step 1 runs. A per-half split alone is only
+   descriptive, because the kick-off assignment changes together with match state at half time.
 2. **Mirrored fixtures.** Use the existing home/away mirrored test pattern: build the same
    situation for slot 0 and mirrored for slot 1, and find the first decision or physics output that
    differs. Candidates come from the ERR-008-002 class (team-relative geometry in #8, #12–#15 and
    the engine adapters).
 3. **Filing.** A reproduced asymmetry is a correctness defect (allowed under KD-W1). It is filed
    through `err-file-and-backprop` with a mirrored regression test.
+
+### 6.1 Step 1 design: kick-off assignment, controlled first half (fixed December 12, 2026, before any run)
+
+This step is localization: the CIs below are descriptive, with no α spending and no verdict that
+reopens P-3. P-3 stays closed at look 1 (Replicated).
+
+**What the stock engine does.** At boot, slot 0 is designated the first-half kick-off taker
+(`MatchEngine.cs`: `_possessingAgentId = SelectRestartTaker(centre, FIRST_HALF_KICKOFF_TEAM)`, the
+only production use of that constant). At half time `CheckMatchFlowTransitions` awards the kick-off
+to slot 1 (`SECOND_HALF_KICKOFF_TEAM`). Attack directions never change: slot 0 defends x = 0 and
+attacks +x (`OwnGoalX`, `AttackDirectionX`).
+
+**Arms.** Each arm plays the same 48 look-1 seeds, in both squad orientations, with the pilot's
+`BuildSquad` squads:
+- **K0 (stock):** slot 0 kicks off the first half.
+- **K1:** slot 1 kicks off the first half. The only intervention is that the boot designation is
+  replaced, before the first tick, by `SelectRestartTaker(centre, 1)`. The test sets the private
+  field by reflection, so the ball stays a placed `Stationary` ball with a designated taker,
+  exactly as the boot leaves it.
+
+The procedure is identical for K0: the boot designation is overwritten with
+`SelectRestartTaker(centre, 0)`, the value it already holds. Everything else is held fixed: seeds,
+squads, directions and the second-half kick-off (always slot 1).
+
+**Captured per match:** the exact half-time score, read after the last first-half tick
+(`HALF_TIME_BOUNDARY_TICK − 1`, before the transition), and the full-time score.
+
+**Validation gate.** K0's full-time scores must equal look 1's SUMMARY scores for all 96 matches.
+Any mismatch means the procedure or the tree differs from look 1, and step 1 is void until that is
+explained.
+
+**Quantities.** All are per seed, averaged over both orientations, in first-half goals per match,
+slot 0 minus slot 1:
+- `H_K0` and `H_K1`.
+- Slot/direction component `s = (H_K0 + H_K1) / 2`. The kick-off advantage is held to the same
+  team in neither arm and cancels.
+- Kick-off component `k = (H_K0 − H_K1) / 2`: the first-half advantage of kicking off, for
+  whichever slot does it.
+- Each is reported with mean, SD and a 95% t interval over the 48 seeds.
+- **Worked example:** `H_K0 = +1.0` and `H_K1 = +0.6` give `s = +0.8` and `k = +0.2`.
+
+**Reading (fixed now):**
+- **Kick-off ruled out as the main cause:** `s`'s interval excludes 0, and `|k| < |s| / 2` at the
+  point estimate. Step 2 (mirrored fixtures) then decides between direction-dependent and
+  slot-indexed behaviour.
+- **Kick-off is a material part:** `k`'s interval excludes 0 and `|k| ≥ |s| / 2`. The kick-off
+  sequence (restart handling, first possession) is examined first, before step 2.
+- **Otherwise:** report both components; step 2 runs anyway.
+
+**Descriptive only:** second-half goals for K0 and K1.
+
+**Run discipline:** as for look 1.
+- **Measured tree:** a clean worktree at `d59866c4`, with the step-1 instrument file added; no
+  other change. Its file hash goes into the evidence.
+- **Build:** a fresh Release build.
+- **Batches:** bounded batches, with one retry for a failed batch.
+- **Analysis input:** only the new logs.
 
 ## 7. Scope
 
@@ -252,6 +309,7 @@ Results go to `docs/tracking/evidence/p3-side-effect-<date>/`. The record holds:
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 0.5 | 2026-12-12 | — | §6.1 fixes the step-1 localization design before any run: the K0/K1 first-half kick-off arms, the boot-designation-only intervention, the exact half-time capture, the K0 = look-1 validation gate, the `s`/`k` decomposition with a worked example, and the reading rules. P-3's verdict is unchanged and closed. |
 | 0.4d | 2026-12-12 | — | Status only: look 1 run and recorded (Replicated; stop). No rule changed. |
 | 0.4c | 2026-12-12 | — | §8 separates the measured checkout (instrument) from the script checkout, and pins the script by SHA-256. No rule changed. |
 | 0.4b | 2026-12-12 | — | Run inputs recorded (§8): measured SHA `d59866c` (owner: current main), analysis script and its locks, commands, and a smoke-test disclosure. No rule changed. |
