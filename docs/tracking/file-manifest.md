@@ -1,6 +1,8 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 12, 2026 (later) (v2.315) — **Review preregistrations v0.4.** No file added or removed. **Modified:** `docs/tracking/collision-grounded-review-preregistration.md` (v0.4), `docs/tracking/p3-side-effect-preregistration.md` (v0.4), `docs/tracking/CHANGELOG.md` (header entry).
+**Last Updated:** December 12, 2026 (latest) (v2.316) — **ERR-003-011 (FR-07 contact-onset cadence).** No file added or removed. **Modified:** `docs/specs/collision-system/section-2.md` (v1.4), `docs/specs/collision-system/section-3-4.md` (revision-history table added), `docs/tracking/spec-error-log.md` (v3.24), `docs/tracking/CHANGELOG.md` (header entry).
+
+**Last Updated (prior):** December 12, 2026 (later) (v2.315) — **Review preregistrations v0.4.** No file added or removed. **Modified:** `docs/tracking/collision-grounded-review-preregistration.md` (v0.4), `docs/tracking/p3-side-effect-preregistration.md` (v0.4), `docs/tracking/CHANGELOG.md` (header entry).
 
 **Last Updated (prior):** December 12, 2026 (v2.314) — **Review preregistrations v0.3.** No file added or removed. **Modified:** `docs/tracking/collision-grounded-review-preregistration.md` (v0.3), `docs/tracking/p3-side-effect-preregistration.md` (v0.3), `docs/tracking/CHANGELOG.md` (header entry).
 

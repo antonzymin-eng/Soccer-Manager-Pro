@@ -5,13 +5,18 @@ and failure mode recovery for Collision System Specification #3 (Stage 0 Physics
 This section establishes the "what" and "why" before Section 3 defines the "how."
 
 **Created:** February 15, 2026, 3:30 PM PST
-**Revised:** October 10, 2026 (ERR-003-009); prior: March 05, 2026, audit session
-**Version:** 1.3
+**Revised:** December 12, 2026 (ERR-003-011); prior: October 10, 2026 (ERR-003-009)
+**Version:** 1.4
 **Status:** Draft â€” Revised
 **Author:** Claude (AI) with Anton (Lead Developer)
 **Specification:** #3 of 20 (Stage 0 Physics Foundation)
 **Prerequisite:** Section 1 (Purpose & Scope) v1.1
 **Changelog:**
+- v1.4 (Dec 12, 2026): ERR-003-011. FR-07 now states the shipped event cadence. An
+  `AGENT_AGENT` event is emitted once per contact, at its onset, while the physical response stays
+  per frame. `AGENT_BALL` events stay one per detected contact per frame. The engine has worked this
+  way since July 27, 2026 (`match-engine-design.md` §5.Z.13); the spec text was never updated.
+  Documentation only.
 - v1.3 (Oct 10, 2026): ERR-003-009. FR-03's `AgentBallCollisionData` field list gains
   `AgentPosition`, the agent-centre input to Ball Physics deflection added by ERR-003-007
   (July 27, 2026). That entry's back-prop updated only Section 3.4.3. Documentation only; the
@@ -196,18 +201,38 @@ costly pipeline rework.
 
 ### FR-07 â€” Event Publishing
 
-**Statement:** The system shall generate one `CollisionEvent` per detected collision per frame,
-placed into the Event System queue for downstream consumption by replay, statistics, and UI.
+**Statement:** The system shall generate `CollisionEvent`s for downstream consumption by replay,
+statistics, and UI, at this cadence (ERR-003-011):
+- **`AGENT_AGENT`:** one event per **contact onset**. A contact's onset is the first frame on which
+  a pair's overlap is processed when the same pair was not in contact on the previous frame. A pair
+  that stays in contact on consecutive frames emits no further event until it separates and
+  re-contacts.
+- **`AGENT_BALL`:** one event per detected agent-ball contact per frame.
+
+The physical response (FR-04, FR-05: separation, impulse, and the fall/stumble evaluation) still runs
+on **every** frame a pair overlaps. Only the event is onset-gated.
 
 **Rationale:** Per Master Vol 1 Â§1.3, every simulation event must be reconstructable from the
 event log for replay. `CollisionEvent` records also feed the statistics system (tackles, fouls,
 interceptions) and drive audio-visual feedback (tackle sound cues, foul flash indicators).
+A `CollisionEvent` means "a contact happened". A per-frame `AGENT_AGENT` event turned one sustained
+overlap into sixty contacts per second. Before the onset gate, the engine measured 94–112 agent-agent
+events per second, while only ~1.4% of agent pairs were within the combined hitbox at any instant.
+That inflated every consumer counting contacts, including foul detection
+(`match-engine-design.md` §5.Z.13, July 27, 2026).
 
 **Acceptance Criteria:**
 - `CollisionEvent` fields: MatchTime (float, seconds), Type (AGENT_AGENT | AGENT_BALL),
   Entity1ID (int), Entity2ID (int), ContactPoint (Vector3), ImpactForce (float), FoulData
   (ContactForceData?, null for Agent-Ball type)
-- One event per unique collision pair per frame
+- `AGENT_AGENT`: one event per pair per contact onset. **Worked example:** a pair overlaps on
+  frames 100–159 and again on frames 200–201, so two events are emitted, on frames 100 and 200.
+  The physical response runs on all 62 overlapping frames.
+- `AGENT_BALL`: one event per detected contact per frame
+- The set of pairs in contact on the previous frame is cross-frame state, so it must survive
+  snapshot/restore. Otherwise a restore mid-contact re-emits an onset that the uninterrupted run
+  had already emitted. Stage 0 carries it as `CollisionContactState` (four 64-bit words over the
+  agent-pair bitfield).
 - Events queued into Event System buffer; Collision System does not dispatch events
 - Maximum 50 events per frame (matches MAX_COLLISION_PAIRS_PER_FRAME ceiling)
 - Event System (Spec #17) is forward-declared; this FR establishes the data contract

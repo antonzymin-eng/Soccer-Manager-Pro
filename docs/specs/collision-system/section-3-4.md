@@ -24,6 +24,12 @@ public class CollisionSystem
     private CollisionPairBitfield _processedPairs;
     private DeterministicRNG _rng;
     
+    // Contact-onset tracking (FR-07, ERR-003-011). Pairs in agent-agent contact this frame and on
+    // the previous frame. The only cross-frame state in this class; serialized through
+    // CollisionContactState so a restore mid-contact does not re-emit a spent onset.
+    private CollisionPairBitfield _contactPairsThisFrame;
+    private CollisionPairBitfield _contactPairsPrevFrame;
+    
     // Buffers for collision events (reused each frame)
     private readonly List<CollisionEvent> _collisionEvents;
     private int _collisionEventCount;
@@ -91,6 +97,10 @@ public class CollisionSystem
         // Reset frame state
         _processedPairs.Clear();
         _collisionEventCount = 0;
+        
+        // Roll contact-onset state forward (FR-07, ERR-003-011)
+        _contactPairsPrevFrame = _contactPairsThisFrame;
+        _contactPairsThisFrame.Clear();
         
         // ============================================================
         // PHASE 1: Populate spatial hash
@@ -280,10 +290,19 @@ public class CollisionSystem
                 InstigatorPlayingBall = false // TODO: Query tactical system
             };
             
-            // Record collision event
-            RecordCollisionEvent(matchTime, CollisionType.AGENT_AGENT, id1, id2,
-                new Vector3(manifold.ContactPoint.x, manifold.ContactPoint.y, 0),
-                response.ImpactForce, foulData);
+            // Contact-onset event gate (FR-07, ERR-003-011). The response above runs on every frame
+            // the overlap persists; the event is emitted only on the frame the contact begins.
+            int lo = id1 < id2 ? id1 : id2;
+            int hi = id1 < id2 ? id2 : id1;
+            bool wasInContact = _contactPairsPrevFrame.IsSet(lo, hi);
+            _contactPairsThisFrame.Set(lo, hi);
+            
+            if (!wasInContact)
+            {
+                RecordCollisionEvent(matchTime, CollisionType.AGENT_AGENT, id1, id2,
+                    new Vector3(manifold.ContactPoint.x, manifold.ContactPoint.y, 0),
+                    response.ImpactForce, foulData);
+            }
         }
         
         return true;
@@ -536,6 +555,14 @@ public static class BallCollisionHandler
 | Ball Physics Â§3.1.10.1 (BodyPart enum, OnCollision) | âœ“ | Interface matches |
 | Ball Physics Â§3.1.1 (Coordinate system) | âœ“ | Origin, axes consistent |
 | Master Vol 1 Â§1.3 (Determinism) | âœ“ | Deterministic RNG implemented |
+
+---
+
+### Revision history
+
+| Date | ERR | Change |
+|---|---|---|
+| 2026-12-12 | ERR-003-011 | §3.4.1 pseudocode gains the contact-onset event gate and the two pair bitfields that FR-07 now specifies, matching `CollisionSystem.ProcessAgentAgent`. The response pseudocode is unchanged. |
 
 ---
 
