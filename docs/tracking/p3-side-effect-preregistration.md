@@ -1,15 +1,15 @@
 # P-3 home-side scoring effect — preregistration
 
 **Created:** December 11, 2026
-**Status:** APPROVED v0.4 (owner, December 12, 2026; reviewed at `d7a7221`). Ready to run at 144 pairs. Nothing has been run. The analysis script must be committed before look 1 (§5). Nothing below has been run.
+**Status:** APPROVED v0.4 (owner, December 12, 2026; reviewed at `d7a7221`). Ready to run at 144 pairs. The measured SHA and the analysis script are recorded in §8. Look 1 has not been run.
 **Purpose:** Fix the design, seeds, primary outcome, practical threshold, analysis
 and stopping rule for a confirmatory test of pilot finding P-3 before any new match is run. The
 finding is a scoring advantage for the team in engine slot 0 ("home") after squad strength is
 controlled. This runs in parallel with the
 [collision → grounded review](collision-grounded-review-preregistration.md).
 
-**Measured tree:** the `main` commit current when this document is approved. Record its full SHA in
-§8 before the first run. Measurement is non-certifying (Linux .NET shim).
+**Measured tree:** `main` at `d59866c4b19b68ce24afb04cfeb02f0acda1db8a` (owner choice, December 12,
+2026; see §8). Measurement is non-certifying (Linux .NET shim).
 
 ---
 
@@ -213,6 +213,29 @@ Out of scope:
 
 ## 8. Recording
 
+**Run inputs, fixed before look 1 (December 12, 2026):**
+- **Measured SHA:** `main` at `d59866c4b19b68ce24afb04cfeb02f0acda1db8a`, chosen by the owner as
+  "current main". It is PR #582's merge, documents only; `src/` and `PilotShotGkTraceTests.cs` are
+  byte-identical to `7463566`. The run checks out exactly this commit, for example in a worktree.
+  It does not use any branch that carries the collision trace seam.
+- **Analysis script:** `tools/p3_side_effect_analysis.py` v1.0, with locks in
+  `tools/tests/test_p3_side_effect_analysis.py`. The script carries the measured SHA, regenerates
+  and hash-checks the seeds, and applies §4–§5 and the integrity rules without discretion. It
+  refuses unplanned seeds, conflicting duplicate results, and any planned pair that is neither
+  complete nor declared permanently incomplete.
+- **Commands** (from the measured checkout, Release build):
+  1. `python3 tools/p3_side_effect_analysis.py seeds --look 1` prints the `TD_PILOT_SEEDS` value.
+     Use `--look 2` for all 144 seeds.
+  2. Run `PilotShotGkTrace_Report` twice, with `TD_PILOT_TRACE=1` and `TD_PILOT_SWAP=0`, then
+     `TD_PILOT_SWAP=1`, using a console logger at detailed verbosity, so the `SUMMARY` lines reach
+     the output.
+  3. `python3 tools/p3_side_effect_analysis.py analyze --look 1 <outputs…>`, adding
+     `--incomplete <seeds>` only after the re-run and diagnosis in §5.
+- **Disclosure:** on December 12, 2026, a format smoke test parsed real instrument output for seed
+  `2F7FE1DAE798E276` (look-1 seed 1, both orientations). It ran on the review branch, not on the
+  measured SHA. The result was seen and is not used. The real run plays every seed fresh on the
+  measured SHA, and the rules above were fixed before the smoke test.
+
 Results go to `docs/tracking/evidence/p3-side-effect-<date>/`. The record holds:
 - the measured SHA;
 - the toolchain;
@@ -226,6 +249,7 @@ Results go to `docs/tracking/evidence/p3-side-effect-<date>/`. The record holds:
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 0.4b | 2026-12-12 | — | Run inputs recorded (§8): measured SHA `d59866c` (owner: current main), analysis script and its locks, commands, and a smoke-test disclosure. No rule changed. |
 | 0.4a | 2026-12-12 | — | Status only: approved by the owner at 144 pairs after the fifth Codex review. No rule changed. |
 | 0.4 | 2026-12-12 | — | Fourth Codex review; owner confirmed 144 pairs. A permanently incomplete final sample is Inconclusive, and imputations are sensitivity analyses only. A second failed run is diagnosed before any defect is filed. Look 1 never stops with an incomplete pair. A later equivalence study must use fresh seeds; no extension rule is registered. |
 | 0.3 | 2026-12-12 | — | Third Codex review. One five-row verdict rule at both looks (Replicated only in the pilot's direction; Reversed; Real but below threshold; Negligible; Inconclusive). Look 1 stops only on Replicated, Reversed or Negligible. Incomplete pairs defined (re-run once, file, three-way bounding by observed min and max D, pause above two). Operating characteristics re-simulated at 144, 210 and 270 pairs; 144 kept for replication. |
