@@ -1,6 +1,6 @@
 // File:     src/collision-system/CollisionResponse.cs
 // Created:  2026-05-25
-// Modified: 2026-06-10  [v1.6]
+// Modified: 2026-12-12  [v1.7]
 // Author:   —
 // Spec:     Collision System #3 §3.3.1–§3.3.2, FR-04, FR-05, Code Standards #20
 // Purpose:  Impulse-based collision resolution, penetration separation, fall/stumble triggers.
@@ -52,6 +52,7 @@ namespace TacticalDirector.CollisionSystem
             var v1 = new Vector2(a1.Velocity.x, a1.Velocity.y);
             var v2 = new Vector2(a2.Velocity.x, a2.Velocity.y);
             float vRel = Vector2.Dot(v1 - v2, manifold.Normal);
+            result.ClosingSpeed = vRel;
 
             ApplySeparation(in a1, in a2, in manifold, a1Active, a2Active, ref result);
 
@@ -108,13 +109,15 @@ namespace TacticalDirector.CollisionSystem
             if (a1Active)
             {
                 EvaluateFallOrStumble(a1.Strength, impactForce, isSameTeam, ref rng,
-                    out result.TriggerGrounded1, out result.TriggerStumble1);
+                    out result.TriggerGrounded1, out result.TriggerStumble1,
+                    out result.DrawZone1, out result.DrawProbability1);
             }
 
             if (a2Active)
             {
                 EvaluateFallOrStumble(a2.Strength, impactForce, isSameTeam, ref rng,
-                    out result.TriggerGrounded2, out result.TriggerStumble2);
+                    out result.TriggerGrounded2, out result.TriggerStumble2,
+                    out result.DrawZone2, out result.DrawProbability2);
             }
 
             return result;
@@ -166,10 +169,16 @@ namespace TacticalDirector.CollisionSystem
             bool isSameTeam,
             ref DeterministicRNG rng,
             out bool triggerGrounded,
-            out bool triggerStumble)
+            out bool triggerStumble,
+            out CollisionDrawZone drawZone,
+            out float drawProbability)
         {
             triggerGrounded = false;
             triggerStumble = false;
+            // Reported for observation only (the collision trace seam). Writing these never adds,
+            // removes or reorders an RNG draw: drawZone is None exactly when no NextFloat() runs.
+            drawZone = CollisionDrawZone.None;
+            drawProbability = 0f;
 
             float fallThreshold = FallThresholdConstants.FallForceBase
                 + strength * FallThresholdConstants.FallForcePerStrength;
@@ -179,6 +188,8 @@ namespace TacticalDirector.CollisionSystem
             {
                 float excess = impactForce - fallThreshold;
                 float prob = Mathf.Clamp01(excess / FallThresholdConstants.FallProbabilityRange);
+                drawZone = CollisionDrawZone.Fall;
+                drawProbability = prob;
 
                 if (rng.NextFloat() < prob)
                 {
@@ -199,6 +210,8 @@ namespace TacticalDirector.CollisionSystem
             {
                 float prob = Mathf.Clamp01(
                     (impactForce - stumbleThreshold) / (fallThreshold - stumbleThreshold));
+                drawZone = CollisionDrawZone.Stumble;
+                drawProbability = prob;
 
                 if (rng.NextFloat() < prob)
                 {
@@ -234,4 +247,7 @@ namespace TacticalDirector.CollisionSystem
 // |         |            |        | was unreachable for genuine contacts) and reversed separating pairs back inward.   |
 // |         |            |        | j = +(1+e)·vRel/invMSum (j > 0 invariant preserved); Δv1 = −j·n/m1, Δv2 = +j·n/m2. |
 // |         |            |        | Spec §3.3 Step 2/Step 4 pseudocode carried the same inversion; patched same commit.|
+// | 1.7     | 2026-12-12 | —      | Collision trace seam: the result reports ClosingSpeed and, per agent, the draw zone |
+// |         |            |        | and probability EvaluateFallOrStumble used. Observation only; no RNG draw added,   |
+// |         |            |        | removed or reordered, and no outcome changed.                                       |
 #endregion

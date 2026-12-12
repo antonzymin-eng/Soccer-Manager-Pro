@@ -1,4 +1,5 @@
 // File:     src/collision-system/CollisionSystem.cs
+// Modified: 2026-12-12  [v1.13] (collision trace seam: off-by-default per-pair contact records, pass truncation flag, examined-pair set; ERR-003-011 onset citation)
 // Modified: 2026-10-16 (owner-approved re-handling fix)
 // Created:  2026-05-25
 // Modified: 2026-09-22  [v1.11] (W3 review: canonical min/max ordering for read-only observation events; feed non-authoritative for W3 membership)
@@ -34,15 +35,23 @@ namespace TacticalDirector.CollisionSystem
         private CollisionPairBitfield _processedPairs;
         private DeterministicRNG _rng;
 
-        // Contact-ONSET tracking (§3.4.1 — see the AGENT_AGENT emit gate in ProcessAgentAgent).
-        // A pair that stays in contact emits ONE CollisionEvent, on the tick the contact begins,
-        // not one per tick for as long as the overlap lasts. These are the ONLY cross-tick fields
-        // in this class, so they are the whole of its serializable state (CaptureContactState).
+        // Contact-ONSET tracking (FR-07 as amended by ERR-003-011; §3.4.1 — see the AGENT_AGENT emit
+        // gate in ProcessAgentAgent). Onset is defined over consecutive EXECUTED passes: a pair emits
+        // when it is recorded on this pass and was not recorded on the previous executed pass, so a
+        // pair skipped (both grounded) or not reached (MaxCollisionPairs) re-emits while overlapping.
+        // These are the ONLY cross-tick fields in this class, so they are the whole of its
+        // serializable state (CaptureContactState).
         private CollisionPairBitfield _contactPairsThisTick;
         private CollisionPairBitfield _contactPairsPrevTick;
 
         private readonly CollisionEvent[] _eventBuffer;
         private int _eventCount;
+
+        // Collision trace seam (observation only; off by default). Never serialized and never read
+        // by simulation code: enabling it changes no outcome, RNG draw or digest.
+        private bool _isContactRecording;
+        private AgentAgentContactRecord[] _contactRecords;
+        private int _contactRecordCount;
 
         // Parallel output arrays — caller allocates once and passes each frame.
         // Indexed by agent index (0–21).
@@ -99,6 +108,59 @@ namespace TacticalDirector.CollisionSystem
         /// <summary>Per-call scratch: agents whose confirmed contact applied a ball response.
         /// Reset before every UpdateCollisions; never inferred from coarse observation contacts.</summary>
         public uint AppliedBallTouchMask { get; private set; }
+
+        /// <summary>
+        /// True when the last <see cref="UpdateCollisions"/> call stopped its pair loop at the
+        /// MaxCollisionPairs ceiling, leaving later candidate pairs unexamined. Per-call output.
+        /// </summary>
+        public bool LastPassTruncated { get; private set; }
+
+        /// <summary>True while per-pair contact recording is enabled (collision trace seam).</summary>
+        public bool IsContactRecording => _isContactRecording;
+
+        /// <summary>
+        /// Enables or disables per-pair contact recording (collision trace seam). Off by default.
+        /// The record buffer is allocated on first enable, never on the frame path. Recording is
+        /// observation only: it changes no response, RNG draw, event or serialized state.
+        /// </summary>
+        public void SetContactRecording(bool enabled)
+        {
+            if (enabled && _contactRecords == null)
+            {
+                _contactRecords = new AgentAgentContactRecord[MaxAgentPairs];
+            }
+            _isContactRecording = enabled;
+            _contactRecordCount = 0;
+        }
+
+        /// <summary>Number of agent-agent records written by the last pass while recording.</summary>
+        public int ContactRecordCount => _contactRecordCount;
+
+        /// <summary>Returns the record at <paramref name="index"/> from the last pass.</summary>
+        /// <exception cref="ArgumentOutOfRangeException">Index outside [0, ContactRecordCount).</exception>
+        public AgentAgentContactRecord GetContactRecord(int index)
+        {
+            if ((uint)index >= (uint)_contactRecordCount)
+            {
+                throw new ArgumentOutOfRangeException(nameof(index));
+            }
+            return _contactRecords[index];
+        }
+
+        /// <summary>
+        /// Captures the set of pairs the last pass examined in the broad/narrow phase (the per-pass
+        /// dedupe bitfield as the pass left it). A pair absent from this set was not a candidate on
+        /// a completed pass, or was never reached on a truncated one (<see cref="LastPassTruncated"/>).
+        /// Read it with <see cref="CollisionPairBitfield.RestoreWords"/> and IsSet.
+        /// </summary>
+        public void CaptureExaminedPairs(out ulong w0, out ulong w1, out ulong w2, out ulong w3)
+        {
+            _processedPairs.CaptureWords(out w0, out w1, out w2, out w3);
+        }
+
+        // Agent-agent pairs for AgentCapacity agents: 22 × 21 / 2 = 231 [DERIVED].
+        private static readonly int MaxAgentPairs =
+            SpatialHashConstants.AgentCapacity * (SpatialHashConstants.AgentCapacity - 1) / 2;
 
         /// <summary>
         /// Captures the system's complete cross-tick state — the set of agent pairs in contact as of
@@ -286,6 +348,8 @@ namespace TacticalDirector.CollisionSystem
             _contactPairsPrevTick = _contactPairsThisTick;
             _contactPairsThisTick.Clear();
             _eventCount = 0;
+            _contactRecordCount = 0;
+            LastPassTruncated = false;
 
             // Clear per-frame output arrays.
             for (int i = 0; i < count; i++)
@@ -376,6 +440,7 @@ namespace TacticalDirector.CollisionSystem
                         Debug.LogWarning($"[CollisionSystem] MaxCollisionPairs ({SpatialHashConstants.MaxCollisionPairs}) reached; remaining pairs skipped this frame");
 #endif
                         pairLimitReached = true;
+                        LastPassTruncated = true;
                         break;
                     }
                 }
@@ -437,12 +502,19 @@ namespace TacticalDirector.CollisionSystem
                 return false;
             }
 
+            bool sameTeam = teamIds[id1] == teamIds[id2];
+
             if (snap1.IsGrounded && snap2.IsGrounded)
             {
+                // Not recorded in the onset set, so the pair re-emits on the next pass that
+                // processes it (FR-07, ERR-003-011).
+                if (_isContactRecording)
+                {
+                    RecordContact(id1, id2, sameTeam, isProcessed: false, isOnset: false,
+                        in snap1, in snap2, default);
+                }
                 return false;
             }
-
-            bool sameTeam = teamIds[id1] == teamIds[id2];
 
             AgentAgentCollisionResult response = CollisionResponse.CalculateAgentAgentResponse(
                 in snap1, in snap2, in manifold, sameTeam, ref _rng);
@@ -532,7 +604,53 @@ namespace TacticalDirector.CollisionSystem
                     response.ImpactForce, foulData);
             }
 
+            if (_isContactRecording)
+            {
+                RecordContact(id1, id2, sameTeam, isProcessed: true, isOnset: !wasInContact,
+                    in snap1, in snap2, in response);
+            }
+
             return true;
+        }
+
+        // Collision trace seam: copies one pair's response into the observation buffer, in the
+        // canonical low/high order. Reads only; called only while recording is enabled.
+        private void RecordContact(
+            int id1,
+            int id2,
+            bool sameTeam,
+            bool isProcessed,
+            bool isOnset,
+            in AgentPhysicalProperties snap1,
+            in AgentPhysicalProperties snap2,
+            in AgentAgentCollisionResult response)
+        {
+            if (_contactRecordCount >= _contactRecords.Length)
+            {
+                return; // Unreachable: each agent pair is processed at most once per pass.
+            }
+
+            bool firstIsLow = id1 < id2;
+            // ClosingSpeed is measured along id1 → id2; the sign is symmetric under the swap
+            // ((v1 − v2)·n = (v2 − v1)·(−n)), so it needs no flip for the canonical order.
+            ref AgentAgentContactRecord r = ref _contactRecords[_contactRecordCount++];
+            r.LowAgentId = firstIsLow ? id1 : id2;
+            r.HighAgentId = firstIsLow ? id2 : id1;
+            r.IsSameTeam = sameTeam;
+            r.IsProcessed = isProcessed;
+            r.IsOnset = isOnset;
+            r.ClosingSpeed = response.ClosingSpeed;
+            r.ImpactForce = response.ImpactForce;
+            r.LowWasGrounded = firstIsLow ? snap1.IsGrounded : snap2.IsGrounded;
+            r.HighWasGrounded = firstIsLow ? snap2.IsGrounded : snap1.IsGrounded;
+            r.LowDrawZone = firstIsLow ? response.DrawZone1 : response.DrawZone2;
+            r.LowDrawProbability = firstIsLow ? response.DrawProbability1 : response.DrawProbability2;
+            r.LowFell = firstIsLow ? response.TriggerGrounded1 : response.TriggerGrounded2;
+            r.LowStumbled = firstIsLow ? response.TriggerStumble1 : response.TriggerStumble2;
+            r.HighDrawZone = firstIsLow ? response.DrawZone2 : response.DrawZone1;
+            r.HighDrawProbability = firstIsLow ? response.DrawProbability2 : response.DrawProbability1;
+            r.HighFell = firstIsLow ? response.TriggerGrounded2 : response.TriggerGrounded1;
+            r.HighStumbled = firstIsLow ? response.TriggerStumble2 : response.TriggerStumble1;
         }
 
         /// <returns>True when agent-ball contact was confirmed and routed to Ball Physics.</returns>
@@ -670,4 +788,5 @@ namespace TacticalDirector.CollisionSystem
 // |         |            |        | consumers. No response/contact-state mutation; full collision stays in Resolve. |
 // | 1.11    | 2026-09-22 | —      | W3 review: read-only observation events now use the same canonical min/max entity ordering as Resolve; feed is explicitly non-authoritative for W3 membership. (Renumbered from a duplicate "1.9" at the #439 close-out.) |
 // | 1.12 | 2026-10-16 | — | Own-release re-handling: physical touch / law contact gate and canonical v27 restart history; focused regression coverage. |
+// | 1.13 | 2026-12-12 | — | Collision trace seam (off by default; observation only): per-pair AgentAgentContactRecord buffer incl. both-grounded skips, LastPassTruncated, CaptureExaminedPairs. The both-grounded skip now reads the team relation first (pure lookup, no behaviour change). Onset comment cites FR-07 as amended by ERR-003-011. No RNG, event, response or serialized-state change. |
 #endregion

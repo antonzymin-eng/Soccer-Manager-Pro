@@ -1,0 +1,243 @@
+// File:     src/match-engine/tests/MatchEngineCollisionTraceTests.cs
+// Created:  2026-12-12
+// Author:   —
+// Spec:     Collision System #3 FR-07 (ERR-003-011); Agent Movement #2 §3.1.5; #11 §3.8.5;
+//           Deterministic Simulation #16 (snapshot digest). Code Standards #20.
+//           docs/tracking/collision-grounded-review-preregistration.md §8 acceptance criteria 1, 3, 4.
+// Purpose:  Lock the engine half of the collision trace seam: arming it leaves every per-tick
+//           snapshot digest unchanged (home and away mirrored); every collision knockdown links to
+//           a recorded fall and a delivered flag; a post-collision keeper whistle and full time are
+//           recorded as expected non-deliveries.
+
+using System;
+
+using NUnit.Framework;
+using UnityEngine;
+
+using TacticalDirector.AgentMovement;
+using TacticalDirector.CollisionSystem;
+using TacticalDirector.GoalkeeperMechanics;
+using TacticalDirector.TacticalInstructions;
+
+namespace TacticalDirector.MatchEngine
+{
+    [TestFixture]
+    public sealed class MatchEngineCollisionTraceTests
+    {
+        private const ulong Seed = 0x0F1E2D3C4B5A6978UL;
+        private const int ShortTicks = 3600; // one match minute
+
+        // ── Criterion 1: digest neutrality + integrity, home and away mirrored ──────────────
+
+        [TestCase(0)]
+        [TestCase(1)]
+        public void ArmedTrace_LeavesEveryDigestUnchanged_AndLinksEveryKnockdown(int kickoffTeam)
+        {
+            RunNeutralityAndIntegrity(kickoffTeam, ShortTicks);
+        }
+
+        [TestCase(0)]
+        [TestCase(1)]
+        public void ArmedTrace_FullMatch_LeavesEveryDigestUnchanged(int kickoffTeam)
+        {
+            if (Environment.GetEnvironmentVariable("TD_COLLISION_TRACE_FULL") != "1")
+            {
+                Assert.Ignore("Set TD_COLLISION_TRACE_FULL=1 to run the full-match neutrality check.");
+            }
+            RunNeutralityAndIntegrity(kickoffTeam, (int)MatchEngineConstants.MATCH_TICKS_TOTAL);
+        }
+
+        private static void RunNeutralityAndIntegrity(int kickoffTeam, int ticks)
+        {
+            var kickoff = new Vector2(52.5f, 34f);
+            var plain = new MatchEngine(Seed);
+            plain.TestOnly_ApplyRestart(kickoff, kickoffTeam);
+            var expected = new byte[ticks][];
+            for (int i = 0; i < ticks; i++)
+            {
+                plain.RunTick();
+                expected[i] = plain.CurrentSnapshotDigest;
+            }
+
+            var engine = new MatchEngine(Seed);
+            CollisionTraceRecorder trace = engine.TestOnly_ArmCollisionTrace();
+            engine.TestOnly_ApplyRestart(kickoff, kickoffTeam);
+
+            int n = MatchEngineConstants.SQUAD_SIZE;
+            var wasGrounded = new bool[n];
+            uint pendingAfterResolve = 0u;     // flags left set by the previous Resolve
+            int collisionEntries = 0, deliveredFalls = 0, recordedFalls = 0;
+
+            for (int i = 0; i < ticks; i++)
+            {
+                engine.RunTick();
+                CollectionAssert.AreEqual(expected[i], engine.CurrentSnapshotDigest, "frame " + (i + 1));
+
+                long tick = (long)engine.CurrentTick;
+                if (!engine.TestOnly_MatchEnded)
+                {
+                    // Physics of this tick read exactly the flags the previous Resolve left set.
+                    Assert.AreEqual(tick, trace.PhysicsTick);
+                    Assert.IsTrue(trace.MovementRan, "movement runs on every active tick");
+                    Assert.AreEqual(pendingAfterResolve, trace.DeliveredKnockdownMask, "delivery at tick " + tick);
+                }
+                deliveredFalls += Bits(trace.DeliveredKnockdownMask);
+
+                // Every collision knockdown entry this tick was a delivered flag.
+                for (int a = 0; a < n; a++)
+                {
+                    AgentState s = engine.TestOnly_AgentSnapshot(a);
+                    bool grounded = s.CurrentState == AgentMovementState.GROUNDED;
+                    if (grounded && !wasGrounded[a] && s.GroundedReason == GroundedReason.COLLISION)
+                    {
+                        collisionEntries++;
+                        Assert.AreNotEqual(0u, trace.DeliveredKnockdownMask & (1u << a),
+                            $"collision entry for agent {a} at tick {tick} has no delivered flag");
+                    }
+                    if ((trace.DeliveredKnockdownMask & (1u << a)) != 0u)
+                    {
+                        Assert.IsTrue(grounded, $"delivered flag for agent {a} at tick {tick} produced no GROUNDED");
+                    }
+                    wasGrounded[a] = grounded;
+                }
+
+                // This tick's Resolve: the flags set equal the falls the records report.
+                Assert.AreEqual(tick, trace.ResolveTick);
+                if (trace.PassExecuted)
+                {
+                    uint fellMask = 0u;
+                    for (int k = 0; k < engine.TestOnly_CollisionContactRecordCount; k++)
+                    {
+                        AgentAgentContactRecord r = engine.TestOnly_CollisionContactRecord(k);
+                        if (r.LowFell) fellMask |= 1u << r.LowAgentId;
+                        if (r.HighFell) fellMask |= 1u << r.HighAgentId;
+                        Assert.IsFalse(r.LowFell && r.LowWasGrounded, "a grounded participant gets no draw");
+                        Assert.IsFalse(r.HighFell && r.HighWasGrounded, "a grounded participant gets no draw");
+                    }
+                    Assert.AreEqual(fellMask, trace.KnockdownMaskAfterPass, "recorded falls vs flags at tick " + tick);
+                    recordedFalls += Bits(fellMask);
+                    pendingAfterResolve = trace.KnockdownMaskAfterPass & ~trace.CancelledKnockdownMask;
+                }
+                else
+                {
+                    pendingAfterResolve = 0u;
+                }
+            }
+
+            // Non-vacuity: the window must contain real knockdowns, or the locks above prove nothing.
+            Assert.Greater(recordedFalls, 0, "no fall recorded in the window");
+            Assert.Greater(deliveredFalls, 0, "no knockdown delivered in the window");
+            Assert.Greater(collisionEntries, 0, "no collision GROUNDED entry in the window");
+        }
+
+        // ── Criterion 3: post-collision keeper whistle cancels delivery ───────────────────────
+
+        [TestCase(0)]
+        [TestCase(1)]
+        public void PostCollisionKeeperWhistle_IsRecordedAsCancelledDelivery(int team)
+        {
+            // W8 C fixture: the keeper holds the ball; the hand-control offence fires after the
+            // collision step at Claim + 481 (ApplyKeeperHandControlOffence → FinishKeeperWhistle).
+            MatchEngine engine = W8BDistributionTests.Fixture(GkDistributionPolicy.SlowDown, team, false);
+            GoalkeeperTickState state = engine.TestOnly_GoalkeeperState;
+            state.ReleaseTickEarliest[team] = int.MaxValue;
+            engine.TestOnly_RestoreGoalkeeperState(in state);
+            CollisionTraceRecorder trace = engine.TestOnly_ArmCollisionTrace();
+
+            (int a, int b) = PlaceHeadOn(engine, x: 52f, y: 60f);
+            engine.TestOnly_SetPhysicsFrame(ClaimFrame + 480);
+            int whistles = engine.TestOnly_KeeperWhistleFinishCount;
+            engine.RunTick();
+
+            Assert.AreEqual(whistles + 1, engine.TestOnly_KeeperWhistleFinishCount, "the corner whistle fired");
+            Assert.IsTrue(trace.PassExecuted, "the collision pass ran before the whistle");
+            uint pair = (1u << a) | (1u << b);
+            Assert.AreNotEqual(0u, trace.KnockdownMaskAfterPass & pair, "setup: the head-on contact must knock someone down");
+            Assert.AreEqual(trace.KnockdownMaskAfterPass, trace.CancelledKnockdownMask,
+                "every flag the pass set was cleared by the whistle and is recorded as cancelled");
+
+            engine.RunTick();
+            Assert.IsTrue(trace.MovementRan);
+            Assert.AreEqual(0u, trace.DeliveredKnockdownMask, "a cancelled flag is never delivered");
+            Assert.AreNotEqual(AgentMovementState.GROUNDED, engine.TestOnly_AgentSnapshot(a).CurrentState);
+            Assert.AreNotEqual(AgentMovementState.GROUNDED, engine.TestOnly_AgentSnapshot(b).CurrentState);
+        }
+
+        // ── Criterion 4: a fall on the last active tick is never read by movement ─────────────
+
+        [TestCase(20f)]
+        [TestCase(85f)]
+        public void FallOnLastActiveTick_IsRecordedAsFullTimeNonDelivery(float x)
+        {
+            var engine = new MatchEngine(Seed);
+            CollisionTraceRecorder trace = engine.TestOnly_ArmCollisionTrace();
+            long last = MatchEngineConstants.MATCH_TICKS_TOTAL - 1;
+
+            engine.RunTick(); // frame zero initializes the kickoff formation before any clock jump
+            // Process last - 1 first so the half-time transition (and its restart) is behind us.
+            engine.TestOnly_SetPhysicsFrame((int)(last - 2));
+            engine.RunTick();
+            Assert.IsFalse(engine.TestOnly_MatchEnded);
+
+            (int a, int b) = PlaceHeadOn(engine, x, y: 60f);
+            engine.RunTick();
+            Assert.AreEqual(last, (long)engine.CurrentTick);
+            Assert.IsTrue(trace.PassExecuted);
+            uint pair = (1u << a) | (1u << b);
+            uint pending = trace.KnockdownMaskAfterPass & ~trace.CancelledKnockdownMask;
+            Assert.AreNotEqual(0u, pending & pair, "setup: the head-on contact must knock someone down");
+
+            engine.RunTick();
+            Assert.IsTrue(engine.TestOnly_MatchEnded);
+            Assert.AreEqual((long)MatchEngineConstants.MATCH_TICKS_TOTAL, trace.PhysicsTick);
+            Assert.IsFalse(trace.MovementRan, "Physics returns at full time; the pending flag is never read");
+            Assert.AreEqual(0u, trace.DeliveredKnockdownMask);
+            Assert.AreEqual(CollisionPassStatus.SkippedMatchEnded, trace.PassStatus);
+            Assert.AreNotEqual(AgentMovementState.GROUNDED, engine.TestOnly_AgentSnapshot(a).CurrentState);
+            Assert.AreNotEqual(AgentMovementState.GROUNDED, engine.TestOnly_AgentSnapshot(b).CurrentState);
+        }
+
+        private const int ClaimFrame = 1001; // W8BDistributionTests.Fixture's claim frame.
+
+        // Places the first non-keeper outfielder of each team head-on, 0.6 m apart, closing at
+        // 16 m/s: far above every fall threshold, so the response draws a fall with probability 1.
+        private static (int, int) PlaceHeadOn(MatchEngine engine, float x, float y)
+        {
+            int a = -1, b = -1;
+            for (int i = 0; i < MatchEngineConstants.SQUAD_SIZE; i++)
+            {
+                if (engine.TestOnly_IsGoalkeeper(i)) continue;
+                if (engine.AgentTeamId(i) == 0 && a < 0) a = i;
+                if (engine.AgentTeamId(i) == 1 && b < 0) b = i;
+            }
+            Set(engine, a, new Vector2(x, y), new Vector2(8f, 0f));
+            Set(engine, b, new Vector2(x + 0.6f, y), new Vector2(-8f, 0f));
+            return (a, b);
+        }
+
+        private static void Set(MatchEngine engine, int agent, Vector2 position, Vector2 velocity)
+        {
+            AgentState s = engine.TestOnly_AgentSnapshot(agent);
+            s.Position = position;
+            s.LastValidPosition = position;
+            s.Velocity = velocity;
+            s.Speed = velocity.magnitude;
+            s.CurrentState = AgentMovementState.SPRINTING;
+            engine.TestOnly_SetAgent(agent, in s);
+            MovementCommand run = MovementCommand.SprintUrgent(position + velocity.normalized * 30f);
+            engine.TestOnly_SetCommand(agent, in run);
+        }
+
+        private static int Bits(uint mask)
+        {
+            int count = 0;
+            for (; mask != 0u; mask &= mask - 1u) count++;
+            return count;
+        }
+    }
+}
+
+#region VersionHistory
+// | Version | Date       | Author | Notes                                                                                   |
+// | 1.0     | 2026-12-12 | —      | Collision trace seam: digest neutrality (mirrored), integrity, whistle and full time. |
+#endregion
