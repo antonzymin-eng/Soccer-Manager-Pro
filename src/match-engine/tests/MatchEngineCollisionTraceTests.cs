@@ -15,6 +15,7 @@ using NUnit.Framework;
 using UnityEngine;
 
 using TacticalDirector.AgentMovement;
+using TacticalDirector.BallPhysics;
 using TacticalDirector.CollisionSystem;
 using TacticalDirector.GoalkeeperMechanics;
 using TacticalDirector.TacticalInstructions;
@@ -67,6 +68,7 @@ namespace TacticalDirector.MatchEngine
             var wasGrounded = new bool[n];
             uint pendingAfterResolve = 0u;     // flags left set by the previous Resolve
             int collisionEntries = 0, deliveredFalls = 0, recordedFalls = 0;
+            int deadTicks = 0, heldTicks = 0;
 
             for (int i = 0; i < ticks; i++)
             {
@@ -96,7 +98,12 @@ namespace TacticalDirector.MatchEngine
                     }
                     if ((trace.DeliveredKnockdownMask & (1u << a)) != 0u)
                     {
-                        Assert.IsTrue(grounded, $"delivered flag for agent {a} at tick {tick} produced no GROUNDED");
+                        // Preregistration §3: a delivered flag must produce a NEW entry tagged COLLISION.
+                        // Merely ending the tick grounded would also pass for an agent already down,
+                        // or grounded for another reason.
+                        Assert.IsTrue(grounded && !wasGrounded[a] && s.GroundedReason == GroundedReason.COLLISION,
+                            $"delivered flag for agent {a} at tick {tick} did not produce a new COLLISION entry " +
+                            $"(grounded={grounded}, wasGrounded={wasGrounded[a]}, reason={s.GroundedReason})");
                     }
                     wasGrounded[a] = grounded;
                 }
@@ -105,6 +112,9 @@ namespace TacticalDirector.MatchEngine
                 Assert.AreEqual(tick, trace.ResolveTick);
                 if (trace.PassExecuted)
                 {
+                    CollisionBallContext context = trace.BallContextAtCollision();
+                    if (context == CollisionBallContext.Dead) deadTicks++;
+                    if (context == CollisionBallContext.Held) heldTicks++;
                     uint fellMask = 0u;
                     for (int k = 0; k < engine.TestOnly_CollisionContactRecordCount; k++)
                     {
@@ -128,6 +138,58 @@ namespace TacticalDirector.MatchEngine
             Assert.Greater(recordedFalls, 0, "no fall recorded in the window");
             Assert.Greater(deliveredFalls, 0, "no knockdown delivered in the window");
             Assert.Greater(collisionEntries, 0, "no collision GROUNDED entry in the window");
+            Assert.AreEqual(collisionEntries, deliveredFalls,
+                "every delivered flag is exactly one new COLLISION entry, and vice versa");
+            Assert.Greater(deadTicks, 0, "the kick-off restart must classify as Dead at the collision step");
+            Assert.Greater(heldTicks, 0, "live play must classify a Controlled carrier as Held");
+        }
+
+        // ── Restart classification: a placed restart is Dead before Held is considered ─────
+
+        [TestCase(0)]
+        [TestCase(1)]
+        public void PlacedRestart_DesignatedTaker_ClassifiesAsDead_NotAsCarrier(int awardedTeam)
+        {
+            var engine = new MatchEngine(Seed);
+            CollisionTraceRecorder trace = engine.TestOnly_ArmCollisionTrace();
+            engine.RunTick(); // frame zero initializes the kickoff formation
+            var spot = new Vector2(awardedTeam == 0 ? 30f : 75f, 20f);
+            engine.TestOnly_ApplyRestart(spot, awardedTeam);
+            int taker = engine.PossessingAgentId;
+            Assert.GreaterOrEqual(taker, 0, "setup: the restart designates a taker");
+            Assert.AreEqual(awardedTeam, engine.AgentTeamId(taker));
+
+            // Put an opponent into contact with the taker, so a collision involving the possessor
+            // happens while the restart ball is still placed: the case a possessor-only rule calls C.
+            int opponent = -1;
+            for (int i = 0; i < MatchEngineConstants.SQUAD_SIZE; i++)
+            {
+                if (engine.AgentTeamId(i) != awardedTeam && !engine.TestOnly_IsGoalkeeper(i)) { opponent = i; break; }
+            }
+            Vector2 takerPos = engine.TestOnly_AgentSnapshot(taker).Position;
+            AgentState o = engine.TestOnly_AgentSnapshot(opponent);
+            o.Position = takerPos + new Vector2(0.4f, 0f);
+            o.LastValidPosition = o.Position;
+            o.Velocity = Vector2.zero;
+            o.Speed = 0f;
+            engine.TestOnly_SetAgent(opponent, in o);
+            MovementCommand stop = MovementCommand.Stop(o.Position);
+            engine.TestOnly_SetCommand(opponent, in stop);
+
+            engine.RunTick();
+            Assert.IsTrue(trace.PassExecuted);
+            Assert.IsTrue(trace.BallAtCollision.State == BallStateType.Stationary
+                && trace.PossessingAgentIdAtCollision == taker,
+                "the restart ball must still be placed at the collision step for this case to apply");
+            bool takerInContact = false;
+            for (int k = 0; k < engine.TestOnly_CollisionContactRecordCount; k++)
+            {
+                AgentAgentContactRecord r = engine.TestOnly_CollisionContactRecord(k);
+                if (r.LowAgentId == taker || r.HighAgentId == taker) takerInContact = true;
+            }
+            Assert.IsTrue(takerInContact, "setup: a contact involving the designated taker was recorded");
+            Assert.AreEqual(CollisionBallContext.Dead, trace.BallContextAtCollision(),
+                "a designated taker over a placed ball is a dead ball, not a carrier (C) or third-party holder (T)");
         }
 
         // ── Criterion 3: post-collision keeper whistle cancels delivery ───────────────────────
@@ -240,4 +302,5 @@ namespace TacticalDirector.MatchEngine
 #region VersionHistory
 // | Version | Date       | Author | Notes                                                                                   |
 // | 1.0     | 2026-12-12 | —      | Collision trace seam: digest neutrality (mirrored), integrity, whistle and full time. |
+// | 1.1     | 2026-12-12 | —      | Codex review: a delivered flag must be a NEW COLLISION entry (and entries = deliveries); Dead/Held non-vacuity; mirrored placed-restart test (Dead before C/T). |
 #endregion

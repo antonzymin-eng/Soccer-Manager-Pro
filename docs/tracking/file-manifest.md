@@ -1,6 +1,8 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 12, 2026 (seam evidence) (v2.319) — **Collision trace seam Linux evidence.** No file added or removed. **Modified:** `docs/tracking/collision-grounded-review-preregistration.md` (v0.5a status), `docs/tracking/CHANGELOG.md` (header entry).
+**Last Updated:** December 12, 2026 (seam review) (v2.320) — **Collision trace seam review fixes.** No file added or removed. **Modified:** `src/match-engine/CollisionTraceRecorder.cs` (v1.1), `src/match-engine/tests/MatchEngineCollisionTraceTests.cs` (v1.1), `docs/tracking/collision-grounded-review-preregistration.md` (v0.6), `docs/tracking/CHANGELOG-src.md` (v2.273), `docs/tracking/CHANGELOG.md` (header entry).
+
+**Last Updated (prior):** December 12, 2026 (seam evidence) (v2.319) — **Collision trace seam Linux evidence.** No file added or removed. **Modified:** `docs/tracking/collision-grounded-review-preregistration.md` (v0.5a status), `docs/tracking/CHANGELOG.md` (header entry).
 
 **Last Updated (prior):** December 12, 2026 (seam) (v2.318) — **Collision trace seam.** **New (10):** `src/collision-system/AgentAgentContactRecord.cs` (v1.0) + `.meta`, `src/collision-system/tests/CollisionTraceSeamTests.cs` (v1.0) + `.meta`, `src/match-engine/CollisionTraceRecorder.cs` (v1.0) + `.meta`, `src/match-engine/MatchEngine.CollisionTrace.cs` (v1.0) + `.meta`, `src/match-engine/tests/MatchEngineCollisionTraceTests.cs` (v1.0) + `.meta`. **Modified:** `src/collision-system/CollisionSystem.cs` (v1.13), `CollisionResponse.cs` (v1.7), `AgentAgentCollisionResult.cs` (v1.3), `src/match-engine/MatchEngine.cs` (v2.33), `MatchEngine.KeeperHandlingLaw.cs` (v1.7), `docs/tracking/CHANGELOG-src.md` (v2.272), `docs/tracking/CHANGELOG.md` (header entry). No file removed.
 

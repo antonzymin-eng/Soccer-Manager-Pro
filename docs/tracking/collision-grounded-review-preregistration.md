@@ -1,7 +1,7 @@
 # Collision → grounded → recovery review — preregistration
 
 **Created:** December 11, 2026
-**Status:** DRAFT v0.5. Approved in principle; measurement is on hold until the §8 recording seam passes the mirrored per-tick digest checks and the pinned-host Unity compile. Nothing below has been run. Measurement also
+**Status:** DRAFT v0.6. Approved in principle; measurement is on hold until the §8 recording seam passes the mirrored per-tick digest checks and the pinned-host Unity compile. Nothing below has been run. Measurement also
 waits for the recording seam in §8, which is its own reviewed landing.
 **Purpose:** Fix, before any match is run, the questions, definitions, instrument, event ordering,
 seeds, decision rules and falsifiers for the second chain of the expanded engine review. The chain
@@ -114,7 +114,10 @@ It also records whether any consumer reads `ContactForceData.VictimHasBall` or
   fall for that agent. If several contacts did, all are kept, and the one with the highest force is marked
   (the engine keeps the maximum, `CollisionSystem.cs:457–463`). Two cases are **integrity failures**, which are reported and stop the analysis until explained:
   - an entry with no such record;
-  - a delivered fall (movement read the flag) with no entry.
+  - a delivered fall (movement read the flag) that is not a **new** GROUNDED entry tagged
+    `COLLISION` on that tick. Ending the tick grounded is not enough: the agent could already have
+    been down, or grounded for another reason. The hook's integrity test enforces this, and also
+    that entries and deliveries are equal in number.
 - **Agent intent at contact.** Read at the end of tick N: the held `MovementCommand`
   (`TestOnly_Command`), mark target (`TestOnly_MarkTarget`) and last DT action
   (`TestOnly_DtLastActionType`). Only the AI phase writes these, and it runs before Resolve, so the
@@ -155,9 +158,15 @@ Spells with no fall are counted (the contact denominator) but are not traced in 
 
 **Ball context at contact.** Taken from the collision-phase capture. The categories are applied in
 this order, and the first that matches is used:
-- **D — dead ball.** The ball is not in play (restart pending).
-- **C — carrier contest.** One participant is the possessor.
-- **T — third-party holder.** The ball is live and held by a player who is not a participant.
+- **D — dead ball.** At the collision step, either the ball is out of play, or there is a possessor
+  but the ball is **not** `Controlled`. The second case is a placed restart ball with a designated
+  taker: `ApplyRestart` places a `Stationary` ball and designates the taker as possessor, and the
+  engine treats only a `Controlled` ball as a physical carrier (`MatchEngine.cs`, W6 rule in
+  `TryResolveTackles`). D is checked before C and T, so a designated taker is never a carrier. The
+  hook implements this as `CollisionTraceRecorder.BallContextAtCollision()`; a mirrored test locks
+  it.
+- **C — carrier contest.** One participant is the possessor, and the ball is `Controlled`.
+- **T — third-party holder.** The ball is `Controlled` and held by a player who is not a participant.
 - **P — pass in flight.** No holder and a receiver is set. Sub-split: a participant is the
   receiver, or neither is.
 - **L — loose.** Live ball, no holder, no pass in flight.
@@ -355,6 +364,7 @@ and the goal-rate cause hunt (D-17).
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 0.6 | 2026-12-12 | — | Sixth Codex review (hook at `743c7bf`). D is defined at the collision step as out of play, or a possessor with a non-`Controlled` ball (a designated restart taker), and is checked before C/T. The integrity rule requires a delivered flag to be a new `COLLISION` entry. Both are implemented and locked in the hook. |
 | 0.5a | 2026-12-12 | — | Status only: §8 records the seam at `743c7bf`, Linux criteria 1–5 passed, Unity compile owed. No rule changed. |
 | 0.5 | 2026-12-12 | — | Fifth Codex review (of v0.4 and ERR-003-011). Delivery means movement read the flag; full time is a second expected non-delivery, beside whistle cancellation. Per-pair examination state from the examined-pair set, so a pair beyond a ceiling cut-off is Unknown, not apart. Unknown gaps give spells unknown continuity, reported three ways. The event-emission row cites ERR-003-011 as resolved, with onset over executed passes. The seam gains six acceptance criteria. Measurement held for the seam's digest checks and Unity compile. |
 | 0.4 | 2026-12-12 | — | Fourth Codex review. The historical (end of entry tick) possession timestamp is recorded alongside the collision-phase one, so the November counter reproduces. New category T (live ball held by a third player). The seam distinguishes a fall draw from a delivered knockdown (keeper-whistle clearing), stamps captures with their tick, and records collision-pass status (Ran, Skipped, Truncated at the 50-contact limit). Spells keep unobserved ticks as gaps, never as separation. |

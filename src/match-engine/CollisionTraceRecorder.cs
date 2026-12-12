@@ -33,6 +33,28 @@ namespace TacticalDirector.MatchEngine
     }
 
     /// <summary>
+    /// Ball context at the collision step, applied in this order (preregistration §4): Dead, then
+    /// Held, then PassInFlight, then Loose. Whether a Held ball is held by a participant (C) or by a
+    /// third player (T) is decided per pair by the analyzer from <see cref="CollisionTraceRecorder.PossessingAgentIdAtCollision"/>.
+    /// </summary>
+    internal enum CollisionBallContext : byte
+    {
+        /// <summary>Ball out of play, or a placed restart ball whose taker is only designated:
+        /// a possessor with a ball that is not Controlled (MatchEngine W6 rule, MatchEngine.cs
+        /// "Only BallState.Controlled denotes a physical carrier").</summary>
+        Dead = 0,
+
+        /// <summary>A physical carrier: a possessor with a Controlled ball.</summary>
+        Held = 1,
+
+        /// <summary>No carrier and a pass-in-flight receiver is set.</summary>
+        PassInFlight = 2,
+
+        /// <summary>Live ball, no carrier, no pass in flight.</summary>
+        Loose = 3
+    }
+
+    /// <summary>
     /// Per-tick record of the collision step (Resolve) and of the next movement step (Physics).
     /// Fields are overwritten every tick; a test fixture reads them after each RunTick.
     /// </summary>
@@ -89,6 +111,24 @@ namespace TacticalDirector.MatchEngine
             AgentVelocitiesAtCollision = new Vector2[agentCount];
         }
 
+        /// <summary>
+        /// Ball context at the collision step. Dead comes first, so a designated restart taker
+        /// standing over a placed ball is never classified as a live carrier.
+        /// </summary>
+        public CollisionBallContext BallContextAtCollision()
+        {
+            if (BallAtCollision.State == BallStateType.OutOfPlay) return CollisionBallContext.Dead;
+            if (PossessingAgentIdAtCollision >= 0)
+            {
+                return BallAtCollision.State == BallStateType.Controlled
+                    ? CollisionBallContext.Held
+                    : CollisionBallContext.Dead;
+            }
+            return PassReceiverIdAtCollision >= 0
+                ? CollisionBallContext.PassInFlight
+                : CollisionBallContext.Loose;
+        }
+
         /// <summary>True when the latest Resolve executed a collision pass (Ran or Truncated).</summary>
         public bool PassExecuted =>
             PassStatus == CollisionPassStatus.Ran || PassStatus == CollisionPassStatus.Truncated;
@@ -109,4 +149,5 @@ namespace TacticalDirector.MatchEngine
 #region VersionHistory
 // | Version | Date       | Author | Notes                                                                                   |
 // | 1.0     | 2026-12-12 | —      | Collision trace seam: pass status, pre-collision capture, whistle cancellation, delivery. |
+// | 1.1     | 2026-12-12 | —      | Codex review: CollisionBallContext and BallContextAtCollision. Dead first: a possessor with a non-Controlled ball is a designated restart taker, not a carrier. |
 #endregion
