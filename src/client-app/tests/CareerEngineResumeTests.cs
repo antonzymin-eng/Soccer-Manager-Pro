@@ -1,5 +1,6 @@
 // File:     src/client-app/tests/CareerEngineResumeTests.cs
 // Created:  2026-12-12
+// Modified: 2026-12-12 (v1.1: the resumed career saves to an initially empty slot — Codex review of 4e736d8)
 // Modified: 2026-12-12
 // Author:   —
 // Spec:     docs/tracking/path-to-playable-roadmap.md PM-2 exit criterion 2 (#30 T1 contract),
@@ -65,8 +66,14 @@ namespace TacticalDirector.ClientApp.Tests
             Assert.AreEqual(straight.LastChange.ManagedResult.HomeGoals, resumed.LastChange.ManagedResult.HomeGoals);
             Assert.AreEqual(straight.LastChange.ManagedResult.AwayGoals, resumed.LastChange.ManagedResult.AwayGoals);
 
-            resumed.SaveTo(CareerSaveSlot.Manual2);
-            byte[] resumedSave = File.ReadAllBytes(temp.Slots.SavePath(CareerSaveSlot.Manual2));
+            // v1.1: the resumed career writes to a slot that is empty until now. Overwriting Manual2 would let
+            // a failed write leave the uninterrupted career's save in place and pass the comparison. Save bytes
+            // do not depend on the slot: the slot and its sequence number live in the sidecar.
+            string resumedPath = temp.Slots.SavePath(CareerSaveSlot.Manual3);
+            Assert.IsFalse(File.Exists(resumedPath), "Manual3 must start empty, so only the resumed career can fill it.");
+            resumed.SaveTo(CareerSaveSlot.Manual3);
+            Assert.IsTrue(File.Exists(resumedPath), "the resumed career's save must have been written.");
+            byte[] resumedSave = File.ReadAllBytes(resumedPath);
             CollectionAssert.AreEqual(straightSave, resumedSave,
                 "PM-2 criterion 2: the resumed career's save must be byte-identical to the uninterrupted one's.");
         }
@@ -85,4 +92,7 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.0     | 2026-12-12 | —      | Initial creation: in-process ManagedThroughEngine resume lock  |
 // |         |            |        | (save after round 1; resumed round 2 matches the uninterrupted |
 // |         |            |        | career by state, snapshot and save bytes).                     |
+// | 1.1     | 2026-12-12 | —      | Codex review of 4e736d8 (P1): the resumed save goes to the     |
+// |         |            |        | empty Manual3, asserted absent before and present after, so a  |
+// |         |            |        | failed write cannot reuse the uninterrupted career's Manual2.  |
 #endregion

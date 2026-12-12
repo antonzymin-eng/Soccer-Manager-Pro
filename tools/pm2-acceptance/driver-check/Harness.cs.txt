@@ -1,0 +1,44 @@
+// tools/pm2-acceptance/driver-check/Harness.cs.txt
+// Created: December 12, 2026
+// Purpose: Runs the driver's standings readback (ReadPage) on a fake UGUI table: in order must pass; swapped rows, a wrong heading and a page gap must fail.
+//          Compiled only by tools/pm2-acceptance/check-driver.sh; the .txt extension keeps Unity and the gate away.
+using System;
+using System.IO;
+using System.Reflection;
+using UnityEngine;
+using UnityEngine.UI;
+public static class Harness
+{
+    static Text Label(Transform parent, string s) { var go = new GameObject("Text"); go.transform.parent = parent; var t = go.AddComponent<Text>(); t.text = s; return t; }
+    static void Row(Transform rows, params string[] cells) { var r = new GameObject("Standings row"); r.transform.parent = rows; foreach (var c in cells) Label(r.transform, c); }
+    static int Run(string name, string heading, int[] order)
+    {
+        UnityEngine.Object.All.Clear();
+        var region = new GameObject("Standings page");
+        Label(region.transform, heading);
+        var rows = new GameObject("Standings rows"); rows.transform.parent = region.transform;
+        Row(rows.transform, "Pos", "Club", "P", "W", "D", "L", "GF", "GA", "GD", "Pts");
+        foreach (int p in order) Row(rows.transform, p.ToString(), "Club " + p, "1", "0", "0", "1", "0", "1", "-1", (30 - p).ToString());
+        var probe = new GameObject("p").AddComponent<CareerAcceptanceProbe>();
+        var T = typeof(CareerAcceptanceProbe);
+        string dir = Path.Combine(Path.GetTempPath(), "probe-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(dir);
+        T.GetField("_dir", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(probe, dir);
+        T.GetField("_nextFirst", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(probe, 1);
+        T.GetMethod("ReadPage", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(probe, new object[] { heading, name });
+        int failures = (int)T.GetField("_failures", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(probe);
+        Console.WriteLine($"{name}: failures={failures}");
+        string log = Path.Combine(dir, "player-probe.log");
+        if (File.Exists(log)) foreach (var l in File.ReadAllLines(log)) if (l.Contains("FAIL")) Console.WriteLine("   " + l.Substring(l.IndexOf("FAIL")));
+        return failures;
+    }
+    public static int Main()
+    {
+        bool ok = Run("in order", "Positions 1 to 8 of 20", new[] { 1, 2, 3, 4, 5, 6, 7, 8 }) == 0
+            & Run("rows 1 and 2 swapped", "Positions 1 to 8 of 20", new[] { 2, 1, 3, 4, 5, 6, 7, 8 }) > 0
+            & Run("heading names 9 rows", "Positions 1 to 9 of 20", new[] { 1, 2, 3, 4, 5, 6, 7, 8 }) > 0
+            & Run("page starts at 9", "Positions 9 to 16 of 20", new[] { 9, 10, 11, 12, 13, 14, 15, 16 }) > 0;
+        ok &= Harness2.StaleSlotCase() == 0;
+        Console.WriteLine(ok ? "HARNESS OK" : "HARNESS MISMATCH");
+        return ok ? 0 : 1;
+    }
+}

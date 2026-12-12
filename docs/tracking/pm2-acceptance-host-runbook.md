@@ -1,12 +1,13 @@
 # PM-2 Acceptance — Pinned-Host Runbook
 
-**Created:** December 12, 2026 · **Version:** 0.1\
+**Created:** December 12, 2026 · **Version:** 0.2\
 **Purpose:** One host booking that covers PM-2 acceptance checklist items 2 and 3
 ([roadmap §5.1a](path-to-playable-roadmap.md#51a-working-sequence-to-early-access--november-2-2026), *PM-2 acceptance
 checklist*): the final-head Career Home season with visible tie-break ordering, and quit-and-resume through the Unity
 client. It records how to run them and what counts as a pass. It decides nothing and does not accept PM-2.\
-**Status:** READY TO RUN once an acceptance head is chosen. The driver has been type-checked on Linux
-against the real assemblies; it has not yet been compiled by Unity.
+**Status:** READY TO RUN once an acceptance head is chosen. Driver v2.1 passes
+`bash tools/pm2-acceptance/check-driver.sh` on Linux (real assemblies, working Unity stubs, a behaviour harness).
+It has not yet been compiled by Unity.
 
 ## 1. What this run covers, and what it does not
 
@@ -25,11 +26,13 @@ dumps Career Home after the roll, but does not check the verdict.
 
 - `CareerEngineResumeTests.sim_ResumedEngineCareer_ContinuesExactlyAsTheUninterruptedOne`: an in-process
   `ManagedThroughEngine` career saved after round 1 and resumed matches the uninterrupted career by state, snapshot
-  and save bytes. About 70 s on the Linux shim.
+  and save bytes. The resumed career writes to the empty Manual slot 3, so a failed write cannot pass. About 70 s
+  on one Linux run, and 3 min 24 s in Codex's environment.
 - `CareerStandingsOrderTests.RenderedStandings_FollowTheTieBreakOrder_OnEveryPageAfterEveryRound`: the cells that
   `CareerScreenText.WriteTableRow` renders, on every standings page after every round of a `QuickSimAll` season,
-  follow FR-SN-007. On the December 12 Linux run, the season produced 185 adjacent points ties: 155 settled by goal
-  difference, 22 by goals for, 8 by ClubId.
+  follow FR-SN-007, and each page heading names exactly its rows. On the December 12 Linux run, the season produced
+  185 adjacent points ties: 155 settled by goal difference, 22 by goals for, 8 by ClubId. The test fails unless all
+  three keys settle at least one tie.
 - The env-gated cross-process probe `PilotPm2ResumeProbeTests` ([evidence](evidence/pm2-checks-20261210/README.md)).
 
 The host run adds what those cannot show: UGUI shows those cells, and a resume survives a real player-process quit.
@@ -38,7 +41,15 @@ The host run adds what those cannot show: UGUI shows those cells, and a resume s
 
 - **Acceptance head:** the commit to accept, chosen by the owner (normally `main` after the last PM-2 landing).
   Record its full SHA. A run on any other commit is evidence for that commit only.
-- **Driver:** [`tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt`](../../tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt) v2.0.
+- **Driver:** [`tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt`](../../tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt) v2.1.
+  Run `bash tools/pm2-acceptance/check-driver.sh` at the acceptance head before booking (exit 0, `HARNESS OK`).
+- **Probe directories:** every player run gets a **new, empty** `-probeDir`, including a retry. The driver refuses a
+  non-empty one: it writes nothing and exits with code 2, so an old `PASS` cannot survive a failed retry.
+- **Player exit codes:** 0 = the mode finished and every check passed; 1 = a check failed, the run stalled or the
+  driver faulted; 2 = refused to start. Every finished or failed run writes `<probeDir>/<mode>.result`, whose first
+  line is `PASS` or `FAIL ...`.
+- **Stall deadline:** `-stallMinutes` (default 15). With no click or phase change for that long, for example a
+  missing button or a `Working...` that never clears, the driver dumps the screen, writes `FAIL` and quits.
 - **Host:** the owner's pinned Windows machine, Unity 6000.4.9f1 (f7258d6eebbe), Mono. Do not use the owner's open
   Editor.
 
@@ -55,6 +66,17 @@ The host run adds what those cannot show: UGUI shows those cells, and a resume s
 Book about five to six hours of exclusive host time. A run that ends early is not a reason to skip a step.
 
 ## 4. Procedure
+
+### 4.0 Protect the host's own career saves
+
+The player writes to `<persistentDataPath>/careers`, the same folder as any real career on the host. Choose one:
+
+- **Preferred: a dedicated Windows user profile** for the run, whose `careers` folder holds nothing of the owner's; or
+- **Move and restore.** Before step 4.3, move the existing `careers` folder (if any) to a dated backup **outside**
+  `persistentDataPath`, and record each file's SHA-256 (`save-backup-hashes.txt`). After the last player run, **on
+  success and on failure alike**, hash and delete the test `careers` folder, move the backup back, and re-hash it.
+  The two hash lists must match; record both in the evidence. If the run is interrupted, restore before anything
+  else.
 
 ### 4.1 Worktree
 
@@ -79,14 +101,20 @@ Book about five to six hours of exclusive host time. A run that ends early is no
 1. Copy the driver to `Assets/CareerProbe/CareerAcceptanceProbe.cs` (never commit it). Build the Win64 player in a
    third batch process, for example with `-buildWindows64Player <player-dir>/SystemXI.exe`. Record the exact
    command. Pass: `Build Finished, Result: Success.`, 0 `error CS`.
-2. Back up and then empty `<persistentDataPath>/careers`. It must not exist, or must be empty, before the run.
-3. Run `SystemXI.exe -careerProbe season -probeDir <log-dir>/season`, with the player's own log in that directory too.
+2. `<persistentDataPath>/careers` must not exist or must be empty (§4.0).
+3. Run `SystemXI.exe -careerProbe season -probeDir <log-dir>/season-1`, with the player's own log beside it.
 4. **Pass** when every item holds:
-   - `season.done` reads `PASS`, and `player-probe.log` has no `FAIL ` or `PROBE EXCEPTION` line;
+   - the player exits with code 0, `season.result` starts with `PASS`, and `player-probe.log` has no `FAIL `,
+     `STALL` or `PROBE EXCEPTION` line;
    - 38 matchdays were resolved through Career Home's own button, and `Start next season` rolled to Season 2;
-   - `SUMMARY` shows `standingsReadbacks=38` and `readbacksWithFailures=0`. Every readback had 20 rows over three
-     pages, each matching the autosave's table, and FR-SN-007 held on the screen's own values;
-   - `pointsTies > 0` and `byGD > 0`, so the tie-break check is not vacuous (the driver fails otherwise);
+   - `SUMMARY` shows `standingsReadbacks=38` and `readbacksWithFailures=0`. Each readback read every row in its
+     displayed top-to-bottom order (never sorted by the printed Pos), checked each page heading against its rows
+     and that the pages were contiguous from 1 to 20, matched every row to the autosave's table, and held FR-SN-007
+     on the screen's own values;
+   - **Tie-break evidence:** the `TIEBREAK-EVIDENCE` line. `complete` means the screen showed at least one tie
+     settled by each key. `incomplete: ...` names the keys this randomly seeded season never needed. It does not
+     fail the run, but record the visible tie-break evidence as incomplete for those keys; the fixed-seed CI lock
+     covers all three keys below the UI. A season with no displayed points tie at all is also incomplete;
    - `fieldedWhileSuspended=0`. Record bans issued, clubs reached and ban-matches served, as on December 10;
    - the `minutes=` figure is the new measured season time.
 
@@ -97,16 +125,21 @@ uninterrupted player run cannot rebuild the same career. Process 1 therefore pla
 the mid-season save; process 2 is a fresh player process that loads that save.
 
 1. Empty `<persistentDataPath>/careers` again.
-2. Run `SystemXI.exe -careerProbe resume-a -probeDir <log-dir>/resume -resumeAt 5 -resumeTo 8`. It saves to manual slot
-   1 after matchday 5, plays on to matchday 8 in the same process, saves to manual slot 2, copies both saves into the
-   probe directory and quits. Pass: `resume-a.done` reads `PASS`.
-3. **Do not touch `careers`.** Run `SystemXI.exe -careerProbe resume-b -probeDir <log-dir>/resume -resumeAt 5
-   -resumeTo 8` with the same probe directory. It loads manual slot 1 through Load career, plays matchdays 6–8,
-   saves to manual slot 2 and compares the bytes.
-4. **Pass:** `resume-b.result` starts with `PASS`. Its `RESUME` line shows `identical=True` (process 2's final save
-   is byte-identical to process 1's uninterrupted save) and `negativeControlDiffers=True` (the final save differs
-   from the mid-season save, so the comparison can fail). Each `ROUNDS` line shows the expected round count.
-5. Hash every save, then delete `careers` (`save-hashes.txt`), as on December 10.
+2. Run `SystemXI.exe -careerProbe resume-a -probeDir <log-dir>/resume-a-1 -resumeAt 5 -resumeTo 8`. It saves to manual
+   slot 1 after matchday 5, plays on to matchday 8 in the same process, saves to manual slot 2, copies both saves
+   into its probe directory and quits. It fails if manual slot 3 holds a save. Pass: exit code 0 and
+   `resume-a.result` starts with `PASS`.
+3. **Do not touch `careers`.** Run `SystemXI.exe -careerProbe resume-b -probeDir <log-dir>/resume-b-1
+   -baselineDir <log-dir>/resume-a-1 -resumeAt 5 -resumeTo 8`. It refuses to start unless the baseline run passed and
+   manual slot 3 is empty. It loads manual slot 1 through Load career, plays matchdays 6–8, saves to **manual slot
+   3**, and compares those bytes. Process 1's save stays in slot 2, so a write that fails cannot be mistaken for
+   the resumed result. Save bytes do not depend on the slot: the slot and its sequence number are in the sidecar.
+4. **Pass:** exit code 0 and `resume-b.result` starts with `PASS`. Its `RESUME` line shows `identical=True` (process
+   2's save is byte-identical to process 1's uninterrupted save) and `negativeControlDiffers=True` (it differs from
+   the mid-season save, so the comparison can fail). Each `ROUNDS` line shows the expected round count.
+5. A retry of either step gets new probe directories (`resume-a-2`, `resume-b-2`) and, for a `resume-a` retry, an
+   emptied `careers`. Keep every attempt's directory.
+6. Hash every save into `save-hashes.txt`, then finish §4.0's restore.
 
 ### 4.5 Evidence
 
@@ -123,8 +156,10 @@ the mid-season save; process 2 is a fresh player process that loads that save.
 ## 5. If something fails
 
 - **Compile or EditMode failure:** stop. File it against the acceptance head. Do not run the player.
-- **Driver fault** (`PROBE EXCEPTION`, a button not found, a stalled phase): a driver fault is not a product
-  result. Fix the driver, bump its version, and rerun the mode. Record both attempts.
+- **Driver fault** (`PROBE EXCEPTION`, a button not found, a `STALL` caused by the driver): a driver fault is not
+  a product result. Fix the driver, bump its version, rerun `check-driver.sh`, and rerun the mode in a new probe
+  directory. Record both attempts. A `STALL` on a `Working...` that never clears is a product hang until shown
+  otherwise.
 - **Product failure** (a standings mismatch, an order violation, a suspended player fielded, a resume byte
   difference): keep every file and stop. This blocks PM-2 acceptance at that head and needs an open issue.
 
@@ -132,4 +167,5 @@ the mid-season save; process 2 is a fresh player process that loads that save.
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.2 | December 12, 2026 | Codex review of `4e736d8`: driver v2.1 and `check-driver.sh`; a new probe directory per run and exit codes; resume-b saves to the empty slot 3 with `-baselineDir`; displayed-order and heading checks; per-key tie-break evidence; the stall deadline; §4.0 save protection with a restore on success and failure. |
 | 0.1 | December 12, 2026 | Created with driver v2.0 and the two host-free locks. Not yet run on the host. |

@@ -1,0 +1,60 @@
+// tools/pm2-acceptance/driver-check/UnityStubs.cs.txt
+// Created: December 12, 2026
+// Purpose: Minimal working UnityEngine / UnityEngine.UI stand-ins so the acceptance driver compiles and runs on Linux. Not Unity's API surface; signatures match only what the driver calls.
+//          Compiled only by tools/pm2-acceptance/check-driver.sh; the .txt extension keeps Unity and the gate away.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+namespace UnityEngine
+{
+    public enum RuntimeInitializeLoadType { AfterSceneLoad }
+    [AttributeUsage(AttributeTargets.Method)] public sealed class RuntimeInitializeOnLoadMethodAttribute : Attribute { public RuntimeInitializeOnLoadMethodAttribute(RuntimeInitializeLoadType t) { } }
+    public enum FindObjectsSortMode { None, InstanceID }
+    public class Object
+    {
+        public static readonly List<Object> All = new List<Object>();
+        private string _name;
+        public Object() { All.Add(this); }
+        public virtual string name { get => _name; set => _name = value; }
+        public static T[] FindObjectsByType<T>(FindObjectsSortMode m) where T : Object => All.OfType<T>().ToArray();
+        public static void DontDestroyOnLoad(Object o) { }
+    }
+    public class GameObject : Object
+    {
+        private readonly List<Component> _components = new List<Component>();
+        public bool activeInHierarchy = true;
+        public readonly Transform transform;
+        public GameObject(string n) { name = n; transform = AddComponent<Transform>(); }
+        public T AddComponent<T>() where T : Component, new() { var c = new T(); c.gameObject = this; _components.Add(c); return c; }
+        public T GetComponent<T>() => _components.OfType<T>().FirstOrDefault();
+    }
+    public class Component : Object
+    {
+        public GameObject gameObject;
+        public Transform transform => gameObject.transform;
+        public T GetComponent<T>() => gameObject.GetComponent<T>();
+        public T GetComponentInParent<T>() => default;
+        public T GetComponentInChildren<T>() => default;
+    }
+    public class Transform : Component
+    {
+        private readonly List<Transform> _children = new List<Transform>();
+        private Transform _parent;
+        public override string name { get => gameObject.name; set => gameObject.name = value; }
+        public Transform parent { get => _parent; set { _parent = value; value._children.Add(this); } }
+        public int childCount => _children.Count;
+        public Transform GetChild(int i) => _children[i];
+        public int GetSiblingIndex() => _parent == null ? 0 : _parent._children.IndexOf(this);
+    }
+    public class Behaviour : Component { public bool isActiveAndEnabled => gameObject.activeInHierarchy; }
+    public class MonoBehaviour : Behaviour { }
+    public static class Application { public static bool runInBackground; public static string persistentDataPath = ""; public static void Quit() { } public static void Quit(int c) { } }
+    public static class Time { public static int frameCount; public static float unscaledDeltaTime; public static float realtimeSinceStartup; }
+    public static class Debug { public static void LogError(object m) { } }
+}
+namespace UnityEngine.Events { public class UnityEvent { public void Invoke() { } } }
+namespace UnityEngine.UI
+{
+    public class Text : UnityEngine.MonoBehaviour { public string text; }
+    public class Button : UnityEngine.MonoBehaviour { public bool interactable; public UnityEngine.Events.UnityEvent onClick = new UnityEngine.Events.UnityEvent(); }
+}

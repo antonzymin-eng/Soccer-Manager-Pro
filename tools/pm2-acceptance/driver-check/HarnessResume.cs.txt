@@ -1,0 +1,31 @@
+// tools/pm2-acceptance/driver-check/HarnessResume.cs.txt
+// Created: December 12, 2026
+// Purpose: Runs the driver's resume-b finish with process 1's save left in manual-2 and no manual-3: the result must be FAIL.
+//          Compiled only by tools/pm2-acceptance/check-driver.sh; the .txt extension keeps Unity and the gate away.
+using System;
+using System.IO;
+using System.Reflection;
+using UnityEngine;
+public static class Harness2
+{
+    public static int StaleSlotCase()
+    {
+        UnityEngine.Object.All.Clear();
+        var probe = new GameObject("p").AddComponent<CareerAcceptanceProbe>();
+        var T = typeof(CareerAcceptanceProbe); var F = BindingFlags.NonPublic | BindingFlags.Instance;
+        string root = Path.Combine(Path.GetTempPath(), "resume-" + Guid.NewGuid().ToString("N"));
+        string dir = Path.Combine(root, "b"), baseline = Path.Combine(root, "a"), saves = Path.Combine(root, "careers");
+        Directory.CreateDirectory(dir); Directory.CreateDirectory(baseline); Directory.CreateDirectory(saves);
+        // Process A's files: its final save also sits in manual-2, as a stale copy would.
+        File.WriteAllBytes(Path.Combine(baseline, "resume-a-manual-2.tdsave"), new byte[] { 1, 2, 3 });
+        File.WriteAllBytes(Path.Combine(baseline, "resume-a-manual-1.tdsave"), new byte[] { 9 });
+        File.WriteAllBytes(Path.Combine(saves, "manual-2.tdsave"), new byte[] { 1, 2, 3 });
+        T.GetField("_dir", F).SetValue(probe, dir); T.GetField("_mode", F).SetValue(probe, "resume-b");
+        T.GetField("_baselineDir", F).SetValue(probe, baseline); T.GetField("_saveDir", F).SetValue(probe, saves);
+        T.GetMethod("FinishResume", F).Invoke(probe, null);
+        T.GetMethod("WriteResult", F).Invoke(probe, null);
+        string result = File.ReadAllText(Path.Combine(dir, "resume-b.result"));
+        Console.WriteLine("stale manual-2, no manual-3: result=" + result.Split('\n')[0]);
+        return result.StartsWith("FAIL") ? 0 : 1;
+    }
+}

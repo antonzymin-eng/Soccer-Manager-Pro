@@ -1,5 +1,6 @@
 // File:     src/client-app/tests/CareerStandingsOrderTests.cs
 // Created:  2026-12-12
+// Modified: 2026-12-12 (v1.1: every tie-break key must be exercised; page headings and boundaries checked — Codex review)
 // Modified: 2026-12-12
 // Author:   —
 // Spec:     Season & Competition Loop #30 FR-SN-007 (table order), roadmap PM-2 exit criterion 3 and the
@@ -113,6 +114,8 @@ namespace TacticalDirector.ClientApp.Tests
             Assert.AreEqual(38, rounds, "a 20-club season has 38 rounds.");
             Assert.Greater(pointsTies, 0, "the season must produce adjacent points ties, or this lock checks nothing.");
             Assert.Greater(settledByGoalDifference, 0, "at least one points tie must be settled by goal difference.");
+            Assert.Greater(settledByGoalsFor, 0, "at least one points tie must be settled by goals for.");
+            Assert.Greater(settledByClubId, 0, "at least one full tie must be settled by ClubId.");
             TestContext.WriteLine($"points ties {pointsTies}: goal difference {settledByGoalDifference}, " +
                                   $"goals for {settledByGoalsFor}, ClubId {settledByClubId}");
         }
@@ -125,6 +128,14 @@ namespace TacticalDirector.ClientApp.Tests
             CareerStandingsPage page = CareerStandingsPage.At(in home, 0);
             while (true)
             {
+                // v1.1: the heading the screen shows must name exactly the rows on the page, and pages must
+                // follow one another without a gap or an overlap.
+                Assert.AreEqual(rows.Count, page.First, "each page must start where the previous one ended.");
+                Assert.Greater(page.Count, 0, "a page must show at least one row.");
+                Assert.AreEqual(
+                    string.Format(CultureInfo.InvariantCulture, "Positions {0} to {1} of {2}",
+                        page.First + 1, page.First + page.Count, home.Table.Count),
+                    text.StandingsHeading(in home, in page));
                 for (int i = page.First; i < page.First + page.Count; i++)
                 {
                     text.WriteTableRow(in home, i, cells);
@@ -137,6 +148,7 @@ namespace TacticalDirector.ClientApp.Tests
 
                 if (!page.HasNext)
                 {
+                    Assert.AreEqual(home.Table.Count, rows.Count, "the last page must end at the last position.");
                     return rows;
                 }
 
@@ -171,4 +183,7 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.0     | 2026-12-12 | —      | Initial creation: FR-SN-007 order read back from the rendered  |
 // |         |            |        | Career Home standings cells, every page, every round of a      |
 // |         |            |        | QuickSimAll season; fails if no points tie is exercised.       |
+// | 1.1     | 2026-12-12 | —      | Codex review of 4e736d8 (P2): requires ties settled by goals   |
+// |         |            |        | for and by ClubId too; checks each page heading against its    |
+// |         |            |        | rows and that pages are contiguous.                            |
 #endregion
