@@ -1,0 +1,11 @@
+P-3 localization step 1 (p3-side-effect-preregistration.md §6.1) — descriptive
+validation gate: K0 full-time scores equal look 1 for all 96 matches: PASS
+every designated taker belongs to its arm's kick-off team: PASS
+H_K0 first half (slot 0 kicks off): mean +1.167, SD 1.702, 95% CI [+0.672, +1.661]
+H_K1 first half (slot 1 kicks off): mean +0.604, SD 2.032, 95% CI [+0.014, +1.194]
+s = (H_K0 + H_K1)/2  slot/direction: mean +0.885, SD 1.480, 95% CI [+0.456, +1.315]
+k = (H_K0 - H_K1)/2  kick-off: mean +0.281, SD 1.149, 95% CI [-0.052, +0.615]
+second half K0 (descriptive): mean +0.750, SD 1.663, 95% CI [+0.267, +1.233]
+second half K1 (descriptive): mean +0.531, SD 1.883, 95% CI [-0.016, +1.078]
+READING: kick-off ruled out as the main cause (s excludes 0, |k| < |s|/2). Step 2 (mirrored fixtures) decides direction-dependent vs slot-indexed.
+analysis_exit=0

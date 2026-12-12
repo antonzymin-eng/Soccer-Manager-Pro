@@ -1,7 +1,7 @@
 # P-3 home-side scoring effect — preregistration
 
 **Created:** December 11, 2026
-**Status:** APPROVED v0.4 (owner, December 12, 2026; reviewed at `d7a7221`). **Look 1 run December 12, 2026: Replicated; the run stopped at look 1** (D = +1.917, 99% CI [+0.936, +2.898]; [evidence](evidence/p3-side-effect-20261212/README.md)). §6 localization is next.
+**Status:** APPROVED v0.4 (owner, December 12, 2026; reviewed at `d7a7221`). **Look 1 run December 12, 2026: Replicated; the run stopped at look 1** (D = +1.917, 99% CI [+0.936, +2.898]; [evidence](evidence/p3-side-effect-20261212/README.md)). §6.1 step 1 run December 12, 2026: kick-off ruled out as the main cause (s = +0.885, k = +0.281; [evidence](evidence/p3-localization-step1-20261212/README.md)). Step 2 (mirrored fixtures) is next.
 **Purpose:** Fix the design, seeds, primary outcome, practical threshold, analysis
 and stopping rule for a confirmatory test of pilot finding P-3 before any new match is run. The
 finding is a scoring advantage for the team in engine slot 0 ("home") after squad strength is
@@ -309,6 +309,7 @@ Results go to `docs/tracking/evidence/p3-side-effect-<date>/`. The record holds:
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 0.5a | 2026-12-12 | — | Status only: §6.1 step 1 run and recorded. No rule changed. |
 | 0.5 | 2026-12-12 | — | §6.1 fixes the step-1 localization design before any run: the K0/K1 first-half kick-off arms, the boot-designation-only intervention, the exact half-time capture, the K0 = look-1 validation gate, the `s`/`k` decomposition with a worked example, and the reading rules. P-3's verdict is unchanged and closed. |
 | 0.4d | 2026-12-12 | — | Status only: look 1 run and recorded (Replicated; stop). No rule changed. |
 | 0.4c | 2026-12-12 | — | §8 separates the measured checkout (instrument) from the script checkout, and pins the script by SHA-256. No rule changed. |
