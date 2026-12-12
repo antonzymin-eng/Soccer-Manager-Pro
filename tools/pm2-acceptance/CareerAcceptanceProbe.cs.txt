@@ -1,0 +1,533 @@
+// tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt
+// Created: December 12, 2026
+// Purpose: PM-2 final-head acceptance driver (v2.0) for the pinned host. It extends the December 10 scratch
+//          driver (docs/tracking/evidence/host-pm2-239fdead-20261210/career-probe-driver.cs.txt) with two
+//          checks from the roadmap's PM-2 acceptance checklist: visible tie-break ordering, and quit-and-resume
+//          through the Unity client.
+// Use:     NEVER commit this file under Assets/ or src/. Copy it to Assets/CareerProbe/CareerAcceptanceProbe.cs
+//          in the throwaway host worktree, build the Win64 player, and run it per
+//          docs/tracking/pm2-acceptance-host-runbook.md. It is inert unless -careerProbe is given.
+//          The .txt extension keeps Unity and the Linux gate from compiling it in the repository.
+//
+// Modes (-careerProbe <mode> -probeDir <dir>):
+//   season    New career -> first club -> Start career. Clicks Career Home's own progress button until
+//             "Start next season" is offered, clicks it once, and quits. After every matchday it
+//             (a) logs league-wide discipline from the autosave, as the December 10 driver did, and
+//             (b) pages through the standings with the screen's own paging buttons, reads every row's cells
+//                 from the UGUI Text components, and checks them against the autosave's table and against
+//                 FR-SN-007 (Points, goal difference, goals for descending; ClubId ascending).
+//   resume-a  Process 1. New career; play to matchday <resumeAt>; Save to manual slot 1; keep playing in the
+//             same process to matchday <resumeTo>; Save to manual slot 2; copy both saves to <probeDir>; quit.
+//             The career's seed comes from the client's entropy, so the uninterrupted baseline must come from
+//             this same process.
+//   resume-b  Process 2 (a fresh player process). Load career -> Manual slot 1; play to matchday <resumeTo>;
+//             Save to manual slot 2 (overwriting process 1's); compare those bytes with process 1's copy
+//             (must be identical) and with the manual-1 copy (must differ: the negative control); quit.
+//   Optional: -resumeAt <n> (default 5) and -resumeTo <n> (default 8).
+//
+// Output in <probeDir>: player-probe.log (every event), and one result file per mode:
+//   season.done | resume-a.done | resume-b.result (first line PASS or FAIL).
+// A line starting "FAIL " in player-probe.log is a failed check; "PROBE EXCEPTION" is a driver fault.
+//
+// Version history
+// | Version | Date              | Notes                                                                        |
+// | 2.0     | December 12, 2026 | From the December 10 driver: standings readback and FR-SN-007 check; the     |
+// |         |                   | resume-a / resume-b quit-and-resume modes. Not yet compiled on the host.     |
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Security.Cryptography;
+using System.Text;
+using TacticalDirector.ClientApp;
+using TacticalDirector.Discipline;
+using TacticalDirector.SeasonSave;
+using UnityEngine;
+using UnityEngine.UI;
+
+public sealed class CareerAcceptanceProbe : MonoBehaviour
+{
+    private const string Matchday = "Resolve matchday (on Career Home)";
+    private const string Day = "Advance one day";
+    private const string NextSeason = "Start next season";
+    private const string Higher = "Higher positions";
+    private const string Lower = "Lower positions";
+    private const string Own = "Your position";
+    private const string LoadCareer = "Load career";
+    private const string ManagedSuffix = " (you)";
+    private const string StandingsRowName = "Standings row";
+    private const int TableColumns = 10;
+    private const int Clubs = 20;
+
+    private string _mode, _dir, _saveDir;
+    private int _resumeAt = 5, _resumeTo = 8;
+    private int _phase, _wait, _matchdays, _days;
+    private float _idle;
+    private string _lastSaveSha;
+    private int _failures;
+    private readonly DateTime _started = DateTime.UtcNow;
+
+    // Discipline (season mode), unchanged from the December 10 driver.
+    private Dictionary<int, int> _prevBan = new Dictionary<int, int>();
+    private Dictionary<int, AppearanceState> _prevApp = new Dictionary<int, AppearanceState>();
+    private readonly HashSet<int> _bannedPlayers = new HashSet<int>();
+    private readonly HashSet<int> _bannedClubs = new HashSet<int>();
+    private int _banEvents, _servedDecrements, _servedNotFielded, _fieldedWhileSuspended, _peakSuspended;
+
+    // Standings readback (season mode).
+    private Dictionary<string, int> _clubIdByName;
+    private readonly List<string[]> _pageRows = new List<string[]>();
+    private string _lastHeading;
+    private int _readbacks, _readbackFailures, _pointsTies, _byGoalDifference, _byGoalsFor, _byClubId;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void Boot()
+    {
+        string[] args = Environment.GetCommandLineArgs();
+        string mode = null, dir = null, at = null, to = null;
+        for (int i = 0; i < args.Length - 1; i++)
+        {
+            if (args[i] == "-careerProbe") mode = args[i + 1];
+            if (args[i] == "-probeDir") dir = args[i + 1];
+            if (args[i] == "-resumeAt") at = args[i + 1];
+            if (args[i] == "-resumeTo") to = args[i + 1];
+        }
+        if (mode == null || dir == null) return;
+        Application.runInBackground = true;
+        var go = new GameObject("CareerAcceptanceProbe");
+        DontDestroyOnLoad(go);
+        var probe = go.AddComponent<CareerAcceptanceProbe>();
+        probe._mode = mode;
+        probe._dir = dir;
+        probe._saveDir = Path.Combine(Application.persistentDataPath, "careers");
+        if (at != null) probe._resumeAt = int.Parse(at, CultureInfo.InvariantCulture);
+        if (to != null) probe._resumeTo = int.Parse(to, CultureInfo.InvariantCulture);
+        Directory.CreateDirectory(dir);
+        probe.Mark($"boot v2.0 mode={mode} saveDir={probe._saveDir} resumeAt={probe._resumeAt} resumeTo={probe._resumeTo}");
+        if (mode != "season" && mode != "resume-a" && mode != "resume-b")
+        {
+            probe.Fail("unknown -careerProbe mode '" + mode + "'");
+            probe._phase = 98;
+        }
+        else if (mode != "season" && !(probe._resumeAt >= 1 && probe._resumeTo > probe._resumeAt && probe._resumeTo <= 38))
+        {
+            probe.Fail("need 1 <= resumeAt < resumeTo <= 38");
+            probe._phase = 98;
+        }
+    }
+
+    // ----- plumbing -----
+
+    private void Mark(string s) => File.AppendAllText(Path.Combine(_dir, "player-probe.log"),
+        DateTime.UtcNow.ToString("o") + " frame=" + Time.frameCount + " " + s + Environment.NewLine);
+
+    private void Fail(string s) { _failures++; Mark("FAIL " + s); }
+
+    private void Dump(string label)
+    {
+        var sb = new StringBuilder();
+        foreach (var t in FindObjectsByType<Text>(FindObjectsSortMode.InstanceID))
+            if (t.isActiveAndEnabled && !string.IsNullOrEmpty(t.text))
+            {
+                var b = t.GetComponentInParent<Button>();
+                string tag = b == null ? "text" : (b.interactable ? "button" : "button(disabled)");
+                sb.Append("    [").Append(tag).Append("] ").Append(t.text.Replace("\n", " / ")).Append('\n');
+            }
+        Mark("DUMP " + label + "\n" + sb);
+    }
+
+    private static Button Find(string label)
+    {
+        foreach (var b in FindObjectsByType<Button>(FindObjectsSortMode.InstanceID))
+        {
+            var t = b.GetComponentInChildren<Text>();
+            if (b.isActiveAndEnabled && t != null && t.text == label) return b;
+        }
+        return null;
+    }
+
+    private static Button FindPrefix(string prefix)
+    {
+        foreach (var b in FindObjectsByType<Button>(FindObjectsSortMode.InstanceID))
+        {
+            var t = b.GetComponentInChildren<Text>();
+            if (b.isActiveAndEnabled && b.interactable && t != null && t.text.StartsWith(prefix, StringComparison.Ordinal)) return b;
+        }
+        return null;
+    }
+
+    private static bool Enabled(string label)
+    {
+        Button b = Find(label);
+        return b != null && b.interactable;
+    }
+
+    private static bool Busy()
+    {
+        foreach (var t in FindObjectsByType<Text>(FindObjectsSortMode.None))
+            if (t.isActiveAndEnabled && t.text.StartsWith("Working...", StringComparison.Ordinal)) return true;
+        return false;
+    }
+
+    private bool Click(string label, bool quiet = false)
+    {
+        Button b = Find(label);
+        if (b == null || !b.interactable) return false;
+        if (!quiet) Mark("click '" + label + "'");
+        b.onClick.Invoke();
+        _wait = 0;
+        return true;
+    }
+
+    private bool ClickButton(Button b)
+    {
+        if (b == null) return false;
+        Mark("click '" + b.GetComponentInChildren<Text>().text + "'");
+        b.onClick.Invoke();
+        _wait = 0;
+        return true;
+    }
+
+    private static string Sha(byte[] bytes)
+    {
+        using (var h = SHA256.Create()) return BitConverter.ToString(h.ComputeHash(bytes)).Replace("-", "");
+    }
+
+    private string SlotPath(string stem) => Path.Combine(_saveDir, stem + ".tdsave");
+
+    private void Quit()
+    {
+        _idle += Time.unscaledDeltaTime;
+        if (_idle > 1f) { Mark("Application.Quit failures=" + _failures); _phase = 99; Application.Quit(); }
+    }
+
+    private void Update()
+    {
+        if (_phase == 99) return;
+        if (_phase == 98) { Quit(); return; }
+        if (++_wait < 10 || Busy()) return;
+        try { Step(); }
+        catch (Exception e) { Mark("PROBE EXCEPTION " + e); _failures++; _phase = 98; }
+    }
+
+    // ----- state machine -----
+    // 0-3 start a career (season, resume-a) or load Manual slot 1 (resume-b); 4 is the Career Home loop;
+    // 20-22 read the standings; 30-33 save and finish a resume mode; 5-6 finish the season mode.
+
+    private void Step()
+    {
+        switch (_phase)
+        {
+            case 0:
+                Dump("main menu");
+                if (_mode == "resume-b") { if (Click(LoadCareer)) _phase = 40; }
+                else if (Click("New career")) _phase = 1;
+                break;
+            case 1:
+                Button select = FindPrefix("Select ");
+                if (ClickButton(select)) _phase = 2;
+                break;
+            case 2: if (Click("Start career")) _phase = 3; break;
+            case 3:
+                Dump("career home at start");
+                if (_mode == "season") { Analyse("start", false); PrepareClubNames(); }
+                _phase = 4;
+                break;
+            case 40:
+                Dump("load career");
+                if (ClickButton(FindPrefix("Manual slot 1: Ready"))) _phase = 41;
+                break;
+            case 41:
+                Dump("career home after loading Manual slot 1");
+                CheckRoundsPlayed("manual-1", _resumeAt, "the loaded save");
+                _matchdays = _resumeAt;
+                _phase = 4;
+                break;
+            case 4: HomeLoop(); break;
+            case 10:
+                if (_mode == "season")
+                {
+                    Analyse("matchday " + _matchdays, true);
+                    if (_matchdays == 1 || _matchdays % 10 == 0 || _matchdays == 38) Dump("career home after matchday " + _matchdays);
+                    _phase = 20;
+                    break;
+                }
+                _phase = 4;
+                break;
+            case 20:
+                // Page to the top with the screen's own control, then read page by page.
+                if (Click(Higher, true)) break;
+                _pageRows.Clear();
+                _lastHeading = null;
+                _phase = 21;
+                break;
+            case 21:
+            {
+                string heading = StandingsHeading();
+                if (heading != null && heading != _lastHeading)
+                {
+                    _lastHeading = heading;
+                    _pageRows.AddRange(VisibleTableRows());
+                }
+                if (Click(Lower, true)) break;
+                CheckStandings("matchday " + _matchdays);
+                _phase = 22;
+                break;
+            }
+            case 22: Click(Own, true); _phase = 4; break;
+            case 30: // resume-a: first save
+                if (Click("Save to manual slot 1")) _phase = 31;
+                break;
+            case 31:
+                Copy("manual-1", "resume-a-manual-1.tdsave");
+                CheckRoundsPlayed("manual-1", _resumeAt, "the mid-season save");
+                _phase = 4;
+                break;
+            case 32: // both resume modes: final save to Manual slot 2
+                if (Click("Save to manual slot 2")) _phase = 33;
+                break;
+            case 33: FinishResume(); _phase = 98; break;
+            case 5:
+                Dump("career home after Start next season");
+                File.WriteAllText(Path.Combine(_dir, "season.done"), _failures == 0 ? "PASS" : "FAIL " + _failures);
+                _phase = 98;
+                break;
+        }
+    }
+
+    private void HomeLoop()
+    {
+        if (_mode == "resume-a" && _matchdays == _resumeAt && !File.Exists(Path.Combine(_dir, "resume-a-manual-1.tdsave")))
+        {
+            Dump("career home at matchday " + _matchdays + " before Save to manual slot 1");
+            _phase = 30;
+            return;
+        }
+        if (_mode != "season" && _matchdays == _resumeTo)
+        {
+            Dump("career home at matchday " + _matchdays + " before Save to manual slot 2");
+            _phase = 32;
+            return;
+        }
+        if (Enabled(NextSeason))
+        {
+            if (_mode != "season") { Fail("season ended before resumeTo"); _phase = 98; return; }
+            Dump("career home at season end (" + _matchdays + " matchdays, " + _days + " day steps)");
+            Summary();
+            if (Click(NextSeason)) _phase = 5;
+            return;
+        }
+        if (Click(Matchday)) { _matchdays++; _phase = 10; return; }
+        if (Click(Day, true)) { _days++; }
+    }
+
+    // ----- resume modes -----
+
+    private void Copy(string stem, string name)
+    {
+        byte[] bytes = File.ReadAllBytes(SlotPath(stem));
+        File.WriteAllBytes(Path.Combine(_dir, name), bytes);
+        Mark($"COPY {stem} -> {name} bytes={bytes.Length} sha256={Sha(bytes)}");
+    }
+
+    /// <summary>Every club plays every round, so the table's Played column counts the rounds in a save.</summary>
+    private void CheckRoundsPlayed(string stem, int rounds, string what)
+    {
+        SeasonSaveContents c = new CareerSaveSlots(_saveDir).Load(stem == "manual-1" ? CareerSaveSlot.Manual1 : CareerSaveSlot.Manual2);
+        int played = c.Season.TableOrdered()[0].Played;
+        Mark($"ROUNDS {stem} played={played} expected={rounds}");
+        if (played != rounds) Fail($"{what} holds {played} rounds, expected {rounds}");
+    }
+
+    private void FinishResume()
+    {
+        CheckRoundsPlayed("manual-2", _resumeTo, "the final save");
+        if (_mode == "resume-a")
+        {
+            Copy("manual-2", "resume-a-manual-2.tdsave");
+            File.WriteAllText(Path.Combine(_dir, "resume-a.done"), _failures == 0 ? "PASS" : "FAIL " + _failures);
+            return;
+        }
+
+        byte[] resumed = File.ReadAllBytes(SlotPath("manual-2"));
+        File.WriteAllBytes(Path.Combine(_dir, "resume-b-manual-2.tdsave"), resumed);
+        byte[] baseline = File.ReadAllBytes(Path.Combine(_dir, "resume-a-manual-2.tdsave"));
+        byte[] midSeason = File.ReadAllBytes(Path.Combine(_dir, "resume-a-manual-1.tdsave"));
+        bool identical = resumed.AsSpan().SequenceEqual(baseline);
+        bool controlDiffers = !resumed.AsSpan().SequenceEqual(midSeason);
+        string line = $"RESUME resumed={Sha(resumed)} ({resumed.Length} bytes) baseline={Sha(baseline)} ({baseline.Length} bytes) " +
+                      $"identical={identical} negativeControlDiffers={controlDiffers}";
+        Mark(line);
+        if (!identical) Fail("resumed final save differs from process 1's uninterrupted save");
+        if (!controlDiffers) Fail("negative control: the final save equals the mid-season save, so the comparison proves nothing");
+        File.WriteAllText(Path.Combine(_dir, "resume-b.result"), (_failures == 0 ? "PASS" : "FAIL " + _failures) + "\n" + line + "\n");
+    }
+
+    // ----- standings readback (season mode) -----
+
+    private void PrepareClubNames()
+    {
+        SeasonSaveContents c = new CareerSaveSlots(_saveDir).Load(CareerSaveSlot.Autosave);
+        League league = LeagueBootstrap.Generate(c.World.WorldSeed);
+        _clubIdByName = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (Club club in league.Clubs) _clubIdByName.Add(club.Name, club.ClubId);
+        Mark("clubs=" + _clubIdByName.Count + " worldSeed=" + c.World.WorldSeed.ToString(CultureInfo.InvariantCulture));
+    }
+
+    private static string StandingsHeading()
+    {
+        foreach (var t in FindObjectsByType<Text>(FindObjectsSortMode.InstanceID))
+            if (t.isActiveAndEnabled && t.text.StartsWith("Positions ", StringComparison.Ordinal)) return t.text;
+        return null;
+    }
+
+    private static List<string[]> VisibleTableRows()
+    {
+        var rows = new List<(int, string[])>();
+        foreach (var t in FindObjectsByType<Text>(FindObjectsSortMode.InstanceID))
+        {
+            Transform row = t.transform.parent;
+            if (!t.isActiveAndEnabled || row == null || row.name != StandingsRowName || t.transform.GetSiblingIndex() != 0) continue;
+            var cells = new string[TableColumns];
+            if (row.childCount != TableColumns) continue;
+            for (int i = 0; i < TableColumns; i++) cells[i] = row.GetChild(i).GetComponent<Text>().text;
+            int position;
+            if (!int.TryParse(cells[0], NumberStyles.None, CultureInfo.InvariantCulture, out position)) continue; // header row
+            rows.Add((position, cells));
+        }
+        rows.Sort((a, b) => a.Item1.CompareTo(b.Item1));
+        var ordered = new List<string[]>(rows.Count);
+        foreach (var r in rows) ordered.Add(r.Item2);
+        return ordered;
+    }
+
+    private static int N(string s) => int.Parse(s, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);
+
+    private void CheckStandings(string label)
+    {
+        _readbacks++;
+        int before = _failures;
+        SeasonSaveContents c = new CareerSaveSlots(_saveDir).Load(CareerSaveSlot.Autosave);
+        IReadOnlyList<LeagueTableRow> expected = c.Season.TableOrdered();
+        if (_pageRows.Count != Clubs) Fail($"{label}: read {_pageRows.Count} standings rows on screen, expected {Clubs}");
+
+        int ties = 0, gd = 0, gf = 0, id = 0;
+        int[] previous = null;
+        for (int i = 0; i < _pageRows.Count && i < expected.Count; i++)
+        {
+            string[] cell = _pageRows[i];
+            string name = cell[1].EndsWith(ManagedSuffix, StringComparison.Ordinal) ? cell[1].Substring(0, cell[1].Length - ManagedSuffix.Length) : cell[1];
+            int clubId;
+            if (!_clubIdByName.TryGetValue(name, out clubId)) { Fail($"{label}: unknown club cell '{cell[1]}'"); continue; }
+            LeagueTableRow row = expected[i];
+            if (N(cell[0]) != i + 1) Fail($"{label}: row {i + 1} shows Pos {cell[0]}");
+            if (clubId != row.ClubId) Fail($"{label}: position {i + 1} shows club {clubId}, the save orders club {row.ClubId} there");
+            int[] shown = { N(cell[2]), N(cell[3]), N(cell[4]), N(cell[5]), N(cell[6]), N(cell[7]), N(cell[8]), N(cell[9]) };
+            int[] saved = { row.Played, row.Won, row.Drawn, row.Lost, row.GoalsFor, row.GoalsAgainst, row.GoalDifference, row.Points };
+            for (int k = 0; k < shown.Length; k++)
+                if (shown[k] != saved[k]) { Fail($"{label}: position {i + 1} column {k + 2} shows {shown[k]}, saved {saved[k]}"); break; }
+
+            // FR-SN-007 on the screen's own values: Points, GD, GF descending, then ClubId ascending.
+            int[] key = { shown[7], shown[6], shown[4], clubId };
+            if (previous != null)
+            {
+                if (previous[0] < key[0]) Fail($"{label}: points out of order at positions {i} and {i + 1}");
+                else if (previous[0] == key[0])
+                {
+                    ties++;
+                    if (previous[1] != key[1]) { gd++; if (previous[1] < key[1]) Fail($"{label}: GD out of order at {i} and {i + 1}"); }
+                    else if (previous[2] != key[2]) { gf++; if (previous[2] < key[2]) Fail($"{label}: GF out of order at {i} and {i + 1}"); }
+                    else { id++; if (previous[3] > key[3]) Fail($"{label}: ClubId out of order at {i} and {i + 1}"); }
+                }
+            }
+            previous = key;
+        }
+
+        _pointsTies += ties; _byGoalDifference += gd; _byGoalsFor += gf; _byClubId += id;
+        if (_failures != before) _readbackFailures++;
+        Mark($"STANDINGS {label} rows={_pageRows.Count} pages={(_pageRows.Count + 7) / 8} matchesSave={_failures == before} " +
+             $"pointsTies={ties} byGD={gd} byGF={gf} byClubId={id}");
+    }
+
+    // ----- discipline (season mode), as in the December 10 driver -----
+
+    private void Analyse(string label, bool afterRound)
+    {
+        byte[] bytes = File.ReadAllBytes(SlotPath("autosave"));
+        string sha = Sha(bytes);
+        bool changed = sha != _lastSaveSha;
+        _lastSaveSha = sha;
+
+        SeasonSaveContents c = new CareerSaveSlots(_saveDir).Load(CareerSaveSlot.Autosave);
+        var club = new Dictionary<int, int>();
+        var app = new Dictionary<int, AppearanceState>();
+        foreach (var ca in c.AppearanceClubs)
+            for (int i = 0; i < ca.Count; i++) { club[ca.PlayerIds[i]] = ca.ClubId; app[ca.PlayerIds[i]] = ca.States[i]; }
+
+        var ban = new Dictionary<int, int>();
+        int yellowPlayers = 0, yellowsTotal = 0;
+        for (int i = 0; i < c.Discipline.Count; i++)
+        {
+            DisciplineEntry e = c.Discipline.EntryAt(i);
+            int prev; ban.TryGetValue(e.PlayerId, out prev);
+            ban[e.PlayerId] = prev + e.BanMatchesRemaining;
+            if (e.Yellows > 0) { yellowPlayers++; yellowsTotal += e.Yellows; }
+        }
+
+        int suspendedNow = 0, newBans = 0, served = 0, fieldedSusp = 0, servedNotFielded = 0;
+        var clubsNow = new HashSet<int>();
+        var notes = new StringBuilder();
+        foreach (var kv in ban)
+        {
+            int prevBan; _prevBan.TryGetValue(kv.Key, out prevBan);
+            int cl; club.TryGetValue(kv.Key, out cl);
+            if (kv.Value > 0) { suspendedNow++; clubsNow.Add(cl); }
+            if (!afterRound) continue;
+            if (kv.Value > prevBan) { newBans++; _banEvents++; _bannedPlayers.Add(kv.Key); _bannedClubs.Add(cl); notes.Append(" +ban p").Append(kv.Key).Append("/c").Append(cl).Append('=').Append(kv.Value); }
+        }
+        if (afterRound)
+        {
+            foreach (var kv in _prevBan)
+            {
+                if (kv.Value <= 0) continue;
+                int now; ban.TryGetValue(kv.Key, out now);
+                bool fielded = Fielded(kv.Key, app);
+                int cl; club.TryGetValue(kv.Key, out cl);
+                if (now < kv.Value) { served++; _servedDecrements++; if (!fielded) servedNotFielded++; notes.Append(" -served p").Append(kv.Key).Append("/c").Append(cl).Append(' ').Append(kv.Value).Append("->").Append(now).Append(fielded ? " FIELDED" : " out"); }
+                if (fielded) { fieldedSusp++; notes.Append(" !fielded-while-suspended p").Append(kv.Key); }
+            }
+            _servedNotFielded += servedNotFielded;
+            _fieldedWhileSuspended += fieldedSusp;
+            if (fieldedSusp > 0) Fail($"{label}: {fieldedSusp} suspended player(s) fielded");
+        }
+        if (suspendedNow > _peakSuspended) _peakSuspended = suspendedNow;
+
+        Mark($"DISCIPLINE {label} saveChanged={changed} saveBytes={bytes.Length} entries={c.Discipline.Count} " +
+             $"yellowPlayers={yellowPlayers} yellows={yellowsTotal} suspendedNow={suspendedNow} clubsWithSuspended={clubsNow.Count} " +
+             $"newBans={newBans} served={served} servedNotFielded={servedNotFielded} fieldedWhileSuspended={fieldedSusp}" + notes);
+
+        _prevBan = ban;
+        _prevApp = app;
+    }
+
+    private bool Fielded(int playerId, Dictionary<int, AppearanceState> now)
+    {
+        AppearanceState a, b;
+        if (!now.TryGetValue(playerId, out a)) return false;
+        if (!_prevApp.TryGetValue(playerId, out b)) return (a.RecentBits & 1u) != 0;
+        // Appearances are recorded only when fielded (bit-OR at the fixture day, re-anchored): an
+        // unchanged state means the player was not fielded in this round.
+        return (a.RecentBits != b.RecentBits || a.BitsAsOfWorldDay != b.BitsAsOfWorldDay) && (a.RecentBits & 1u) != 0;
+    }
+
+    private void Summary()
+    {
+        Mark($"SUMMARY matchdays={_matchdays} daySteps={_days} minutes={(DateTime.UtcNow - _started).TotalMinutes:F1} " +
+             $"banEvents={_banEvents} distinctBannedPlayers={_bannedPlayers.Count} distinctClubsWithABan={_bannedClubs.Count} " +
+             $"banMatchesServed={_servedDecrements} servedNotFielded={_servedNotFielded} fieldedWhileSuspended={_fieldedWhileSuspended} " +
+             $"peakSuspended={_peakSuspended} standingsReadbacks={_readbacks} readbacksWithFailures={_readbackFailures} " +
+             $"pointsTies={_pointsTies} byGD={_byGoalDifference} byGF={_byGoalsFor} byClubId={_byClubId} failures={_failures}");
+        if (_readbacks != _matchdays) Fail($"{_readbacks} standings readbacks for {_matchdays} matchdays");
+        if (_pointsTies == 0 || _byGoalDifference == 0) Fail("no points tie settled by goal difference was shown, so the tie-break check is vacuous");
+    }
+}

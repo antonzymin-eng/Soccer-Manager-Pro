@@ -1,6 +1,8 @@
 # Path to Playable — Implementation Roadmap
 
-**Last Updated:** December 12, 2026 — v1.19: Status sync to main `7463566`. PM-2 stays the next milestone. The December 10 pinned-host Career Home season at `239fdead` and the Linux cross-process resume probe are recorded as evidence. The 114 minutes is one measured run, and the 1.5–2× allowance is kept. Final-head acceptance stays open. New PM-2 acceptance checklist: remaining screens, final-head run with visible tie-break ordering, Unity quit-and-resume, owner play and S1's two participants. The season-end board verdict is recorded as a gap in the Unity run only; the Linux session probe checked it. T0b merged and T1 is the next UI gate; no T1 session is recorded without a receipt. PM-1 credits the accepted S0 demo and keeps team and formation selection open. E5 is dated, with future re-baselines kept. The C# version check is complete. The #441 repairs (PRs #574 and #577) are recorded, #441 stays open, and W9 keeps all three gates. §8 follows D-17. No decision changed.
+**Last Updated:** December 12, 2026 (later) — v1.20: Checklist items 2 and 3 now have a [host runbook](pm2-acceptance-host-runbook.md) for one booking, with acceptance driver v2.0, which reads back the on-screen standings and runs a two-process quit-and-resume. Two host-free locks landed in `ClientApp.Tests`: an in-process `ManagedThroughEngine` resume and FR-SN-007 order on the rendered standings cells. No item is marked done; final-head acceptance stays open.
+
+**Last Updated (prior):** December 12, 2026 — v1.19: Status sync to main `7463566`. PM-2 stays the next milestone. The December 10 pinned-host Career Home season at `239fdead` and the Linux cross-process resume probe are recorded as evidence. The 114 minutes is one measured run, and the 1.5–2× allowance is kept. Final-head acceptance stays open. New PM-2 acceptance checklist: remaining screens, final-head run with visible tie-break ordering, Unity quit-and-resume, owner play and S1's two participants. The season-end board verdict is recorded as a gap in the Unity run only; the Linux session probe checked it. T0b merged and T1 is the next UI gate; no T1 session is recorded without a receipt. PM-1 credits the accepted S0 demo and keeps team and formation selection open. E5 is dated, with future re-baselines kept. The C# version check is complete. The #441 repairs (PRs #574 and #577) are recorded, #441 stays open, and W9 keeps all three gates. §8 follows D-17. No decision changed.
 
 **Last Updated (prior):** December 9, 2026 — v1.18: The PM-2 join now states D-17's condition (current quick-sim constants, scale mismatch stated as a known limitation) instead of the mean bar it replaced; step 11 already did. Flagged by the shot → goalkeeper review. No decision changed.
 
@@ -721,6 +723,15 @@ for that revision ([§1 PM-2 status](#pm-2--playable-season)). Still open:
 5. **S1 participant round:** two independent participants ([UX detailed plan](../design/ux-detailed-plan.md)
    Gate G).
 
+**Prepared for items 2 and 3 (v1.20, December 12, 2026), not run:** the
+[PM-2 acceptance host runbook](pm2-acceptance-host-runbook.md) covers both in one booking (about five to six hours
+with the 1.5–2× allowance). Driver v2.0 reads every standings page from UGUI after every matchday and checks the
+rows against the autosave and FR-SN-007. It also runs quit-and-resume as two player processes: the client draws a
+fresh seed for each new career, so the uninterrupted baseline comes from the process that writes the mid-season
+save. Two host-free locks run in CI first: `CareerEngineResumeTests` (an in-process `ManagedThroughEngine` resume,
+byte-identical save) and `CareerStandingsOrderTests` (FR-SN-007 on the rendered cells, with points ties settled by
+every key).
+
 **Verification gap in the Unity run (recorded, not a PM-2 requirement).** The Linux session-layer probe
 checked the season-end board verdict: 13th against a target of 10th gave an unmet objective, and job
 security fell from 1,000 to 640 ([evidence](evidence/pm2-checks-20261210/README.md)). The December 10
@@ -1110,6 +1121,7 @@ which is now the critical path to **PM-1** and to any calibrated table:
 
 | Version | Date | Change |
 |---------|------|--------|
+| v1.20 | December 12, 2026 | PM-2 checklist items 2 and 3: pointer to the new pinned-host runbook and driver v2.0, and the two host-free `ClientApp.Tests` locks. No item marked done; no decision changed. |
 | v1.19 | December 12, 2026 | Status sync to main `7463566`, documentation only. §1 PM-1 and PM-2 status notes. §5.1: the #441 update, W9's three gates in step 9, and the #19/#20 D5 closure. §5.1a: engine-lane item 5, career-lane item 4 (T0b merged, T1 next), the 114-minute measured season, the PM-2 acceptance checklist, the board-verdict verification gap, the disclosed limitations, and the dated E5 re-baseline. §8's PM-2 dependency text follows D-17. No decision, scope or order changed. |
 | v1.18 | December 9, 2026 | PM-2 join wording aligned with D-17 (current constants, scale mismatch stated) instead of the replaced mean-bar condition. No decision changed. |
 | v1.17 | November 30, 2026 | Record owner approval of the T0b text and distinguish it from landing. |

@@ -1,0 +1,88 @@
+// File:     src/client-app/tests/CareerEngineResumeTests.cs
+// Created:  2026-12-12
+// Modified: 2026-12-12
+// Author:   —
+// Spec:     docs/tracking/path-to-playable-roadmap.md PM-2 exit criterion 2 (#30 T1 contract),
+//           Season & Competition Loop #30 §4 (save/resume), Code Standards #20
+// Purpose:  Locks PM-2 exit criterion 2 on the production default round mode. A career in
+//           ManagedThroughEngine saved mid-season and resumed continues exactly as the uninterrupted
+//           career: same season state, same snapshot and a byte-identical save. Before this lock, CI
+//           covered CareerSession resume only in QuickSimAll (CareerSessionTests), and the engine path only
+//           for one round of a four-club league (SeasonLoopTests). This lock runs in one process, so it
+//           cannot see process-static state surviving a quit. The cross-process check is the env-gated
+//           PilotPm2ResumeProbeTests, and the Unity check is the PM-2 acceptance host runbook.
+//           Three engine-played rounds, about one minute on the Linux shim, hence the sim_ tier.
+
+using System.IO;
+
+using NUnit.Framework;
+
+using TacticalDirector.SeasonSave;
+
+namespace TacticalDirector.ClientApp.Tests
+{
+    [TestFixture]
+    public sealed class CareerEngineResumeTests
+    {
+        [Test]
+        public void sim_ResumedEngineCareer_ContinuesExactlyAsTheUninterruptedOne()
+        {
+            using var temp = new TempSlots();
+            CareerSession straight = CareerSession.StartNew(
+                CareerTestSupport.WORLD_SEED, CareerTestSupport.MANAGED_CLUB, temp.Slots,
+                RoundResolutionMode.ManagedThroughEngine);
+
+            PlayRound(straight);
+            Assert.AreEqual(1, straight.Loop.EnginePlayedFixtures, "round 1's managed fixture must run through the engine.");
+
+            byte[] beforeSave = straight.Loop.Snapshot();
+            straight.SaveTo(CareerSaveSlot.Manual1);
+            CollectionAssert.AreEqual(beforeSave, straight.Loop.Snapshot(),
+                "saving must not change the season, or the continuing career is not the uninterrupted one.");
+            byte[] midSeasonSave = File.ReadAllBytes(temp.Slots.SavePath(CareerSaveSlot.Manual1));
+
+            PlayRound(straight);
+            Assert.AreEqual(2, straight.Loop.EnginePlayedFixtures, "round 2's managed fixture must run through the engine.");
+            straight.SaveTo(CareerSaveSlot.Manual2);
+            byte[] straightSave = File.ReadAllBytes(temp.Slots.SavePath(CareerSaveSlot.Manual2));
+            byte[] straightSnapshot = straight.Loop.Snapshot();
+            CollectionAssert.AreNotEqual(midSeasonSave, straightSave,
+                "the round-2 save must differ from the round-1 save, or the comparison below proves nothing.");
+
+            CareerSession resumed = CareerSession.Resume(
+                temp.Slots, CareerSaveSlot.Manual1, RoundResolutionMode.ManagedThroughEngine);
+            Assert.AreEqual(CareerChangeKind.Resumed, resumed.LastChange.Kind);
+            Assert.AreEqual(straight.ManagedClubName, resumed.ManagedClubName);
+
+            PlayRound(resumed);
+            // The counter is diagnostic and not saved, so it restarts at zero on resume.
+            Assert.AreEqual(1, resumed.Loop.EnginePlayedFixtures, "the resumed round's managed fixture must run through the engine.");
+
+            Assert.AreEqual(straight.Loop.CurrentWorldDay, resumed.Loop.CurrentWorldDay);
+            Assert.IsTrue(straight.Loop.State.FieldsEqual(resumed.Loop.State),
+                "the resumed career's season state diverged from the uninterrupted one.");
+            CollectionAssert.AreEqual(straightSnapshot, resumed.Loop.Snapshot());
+            Assert.AreEqual(straight.LastChange.ManagedResult.HomeGoals, resumed.LastChange.ManagedResult.HomeGoals);
+            Assert.AreEqual(straight.LastChange.ManagedResult.AwayGoals, resumed.LastChange.ManagedResult.AwayGoals);
+
+            resumed.SaveTo(CareerSaveSlot.Manual2);
+            byte[] resumedSave = File.ReadAllBytes(temp.Slots.SavePath(CareerSaveSlot.Manual2));
+            CollectionAssert.AreEqual(straightSave, resumedSave,
+                "PM-2 criterion 2: the resumed career's save must be byte-identical to the uninterrupted one's.");
+        }
+
+        private static void PlayRound(CareerSession session)
+        {
+            CareerTestSupport.ProgressUntil(session, CareerProgressAction.PlayMatchday);
+            session.Progress();
+            Assert.IsTrue(session.LastChange.HasManagedResult, "a matchday must report the managed fixture's result.");
+        }
+    }
+}
+
+#region VersionHistory
+// | Version | Date       | Author | Notes                                                          |
+// | 1.0     | 2026-12-12 | —      | Initial creation: in-process ManagedThroughEngine resume lock  |
+// |         |            |        | (save after round 1; resumed round 2 matches the uninterrupted |
+// |         |            |        | career by state, snapshot and save bytes).                     |
+#endregion
