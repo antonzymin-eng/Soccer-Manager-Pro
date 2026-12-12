@@ -1,7 +1,7 @@
 # P-3 home-side scoring effect — preregistration
 
 **Created:** December 11, 2026
-**Status:** DRAFT v0.3 — awaiting owner approval. Nothing below has been run.
+**Status:** DRAFT v0.4 — awaiting owner approval. The run is on hold until this revision is accepted. Nothing below has been run.
 **Purpose:** Fix the design, seeds, primary outcome, practical threshold, analysis
 and stopping rule for a confirmatory test of pilot finding P-3 before any new match is run. The
 finding is a scoring advantage for the team in engine slot 0 ("home") after squad strength is
@@ -168,24 +168,30 @@ within simulation error: 66%, 82%, 52% and 31% at 144 and 210 pairs.
   result will usually read as Inconclusive. About 80% Negligible under no effect needs about 270
   pairs.
 
-**Sample size: 48 then 144 pairs**, for the replication goal (Codex's recommendation; to be confirmed when the owner approves). A later run
-that aims to rule out an effect of 0.5 is a separate preregistration (about 270 pairs). The seed
-generator extends deterministically, so the first 144 seeds do not change.
+**Sample size: 48 then 144 pairs**, for the replication goal. The owner confirmed this on
+December 12, 2026. A later run that aims to rule out an effect of 0.5 is a separate preregistration
+with fresh seeds (see the integrity rules).
 
 **Integrity rules.**
 - No seed is dropped, and the analysis script is committed before look 1 runs.
-- **A match that fails to complete** is re-run once, to rule out an infrastructure failure. The
-  engine is deterministic, so a second failure is a reproducible engine defect: it is filed, and
-  the pair is **permanently incomplete**.
-- **One or two incomplete pairs at a look:** the verdict is computed three ways:
-  1. with the incomplete pairs excluded;
-  2. with each incomplete pair set to the minimum observed D among the completed pairs at that look;
-  3. with each incomplete pair set to the maximum observed D among the completed pairs at that look.
-
-  If all three verdicts agree, that verdict stands. Otherwise the verdict is **Inconclusive**, and
-  a look-1 result continues to look 2.
-- **More than two incomplete pairs at a look:** P-3 pauses until the defect is fixed. No verdict
-  is issued from that run.
+- **A match that fails to complete** is re-run once. If it fails again, the failure is
+  **diagnosed** before anything is filed, because infrastructure failures can also recur. Only a
+  failure traced to the engine is filed as an engine defect. Either way, the pair is **permanently
+  incomplete** for this run.
+- **Look 1 with any permanently incomplete pair:** no stop. Look 2 runs.
+- **Look 2 with any permanently incomplete pair:** the final verdict is **Inconclusive**.
+  Imputation cannot bound the verdict, because each substituted value changes both the mean and the
+  CI width. A value inside the observed range can therefore produce a verdict that the minimum and
+  maximum substitutions both miss. The verdict is computed for three variants and reported **only
+  as sensitivity analyses**:
+  1. the incomplete pairs excluded;
+  2. each incomplete pair set to the minimum observed D;
+  3. each incomplete pair set to the maximum observed D.
+- **More than two permanently incomplete pairs at a look:** P-3 pauses until the cause is diagnosed.
+  No verdict is issued from that run.
+- **Later studies:** this run registers no extension rule. A later equivalence study (about 270
+  pairs to rule out an effect of 0.5) must use **fresh** seeds: seeds 145 and beyond from the same
+  generator, or a new root. It must not pool this run's pairs.
 
 ## 6. If Replicated or Reversed: localization (planned, not preregistered for inference)
 
@@ -220,6 +226,7 @@ Results go to `docs/tracking/evidence/p3-side-effect-<date>/`. The record holds:
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 0.4 | 2026-12-12 | — | Fourth Codex review; owner confirmed 144 pairs. A permanently incomplete final sample is Inconclusive, and imputations are sensitivity analyses only. A second failed run is diagnosed before any defect is filed. Look 1 never stops with an incomplete pair. A later equivalence study must use fresh seeds; no extension rule is registered. |
 | 0.3 | 2026-12-12 | — | Third Codex review. One five-row verdict rule at both looks (Replicated only in the pilot's direction; Reversed; Real but below threshold; Negligible; Inconclusive). Look 1 stops only on Replicated, Reversed or Negligible. Incomplete pairs defined (re-run once, file, three-way bounding by observed min and max D, pause above two). Operating characteristics re-simulated at 144, 210 and 270 pairs; 144 kept for replication. |
 | 0.2 | 2026-12-11 | — | Second Codex review. Practical threshold ±0.5 in either direction; futility only when the look's CI lies within ±0.5 (unreachable at look 1, stated); four-way look-2 verdict including **inconclusive**; operating characteristics simulated for the full two-look rule at 144 and 210 pairs; 48→144 kept, 210 offered as an owner choice. |
 | 0.1 | 2026-12-11 | — | Draft for owner approval, per the December 11 Codex review (fresh seed pairs, primary outcome, minimum effect, stopping rule). |

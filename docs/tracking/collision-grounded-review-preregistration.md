@@ -1,7 +1,7 @@
 # Collision → grounded → recovery review — preregistration
 
 **Created:** December 11, 2026
-**Status:** DRAFT v0.3 — awaiting owner approval. Nothing below has been run. Measurement also
+**Status:** DRAFT v0.4 — awaiting owner approval. Measurement is on hold until this revision is accepted. Nothing below has been run. Measurement also
 waits for the recording seam in §8, which is its own reviewed landing.
 **Purpose:** Fix, before any match is run, the questions, definitions, instrument, event ordering,
 seeds, decision rules and falsifiers for the second chain of the expanded engine review. The chain
@@ -57,10 +57,25 @@ It also records whether any consumer reads `ContactForceData.VictimHasBall` or
   - the ball's position, velocity and height;
   - every agent's position and velocity.
 
-  This is the only valid sample of ball context at contact. Physics(N) can already have changed
-  possession (keeper claims), and Resolve(N) changes it again after collisions: fouls are applied,
-  then first touch and loose-ball pickup run (`MatchEngine.cs:6076`, `:6158`, `:6166`). End-of-tick
-  samples, N−1 or N, are therefore **not** used to classify a contact.
+  Every capture is stamped with its tick. This is the only valid sample of ball context at
+  contact. Physics(N) can already have changed possession (keeper claims), and Resolve(N) changes it
+  again after collisions: fouls are applied, then first touch and loose-ball pickup run
+  (`MatchEngine.cs:6076`, `:6158`, `:6166`). End-of-tick samples, N−1 or N, are therefore **not** used
+  for the new classification (§4).
+- **Historical timestamp, recorded alongside.** The November fixture classified a GROUNDED entry
+  using the possessor after the tick in which the player entered GROUNDED: the end of tick N+1,
+  split into no holder, holder on the player's team, and holder on the other team
+  (`MarkingFlipMeasurementTests.cs:100`, `:115–124`). The trace records that classification for
+  every entry, so the historical counter can be reproduced exactly. The collision-phase P/L split
+  is reported on its own terms. The two classifications are never mixed in one table.
+- **Collision-pass status, per tick.** Each tick records one of three statuses:
+  - **Ran:** `UpdateCollisions` executed.
+  - **Skipped:** Resolve returned before `UpdateCollisions`, because the match had ended or a
+    pending keeper-handling whistle fired (`MatchEngine.cs:5995`, `:6014`).
+  - **Truncated:** the `MaxCollisionPairs` limit (50 confirmed contacts) stopped the pair loop
+    (`CollisionSystem.cs:373`). The record keeps how many candidate pairs went unexamined.
+
+  A pair that was not examined is **unobserved** on that tick, not separated.
 - **Per-pair response record.** It is written in Resolve(N) for every agent pair whose overlap is
   detected, including pairs the system then skips:
   - the pair and team relation;
@@ -71,11 +86,19 @@ It also records whether any consumer reads `ContactForceData.VictimHasBall` or
     made this tick, the probability used, and the outcome (fall, stumble, none).
 - **What the event stream is for.** The `CollisionEvent` stream (`TestOnly_SetCollisionObserver`)
   is used only to link contacts to foul candidates.
+- **Fall draw versus delivered knockdown.** A successful fall draw sets the knockdown flag in
+  Resolve(N). A keeper-handling whistle later in the same Resolve can clear every flag before
+  Physics(N+1) reads it: `FinishKeeperWhistle` clears them at `MatchEngine.KeeperHandlingLaw.cs:143`,
+  and it is reached after collisions through `ApplyPendingKeeperHandlingOffence` and
+  `ApplyKeeperHandControlOffence` (`MatchEngine.cs:6062–6064`). The seam records each such
+  cancellation and the agents whose flags it cleared. A cancelled fall is reported as a **draw
+  without delivery**, never as a knockdown.
 - **GROUNDED entry.** It appears at the end of tick N+1, because movement consumes the flag in
-  Physics(N+1). Each entry at N+1 is linked to the response record(s) at N that produced a fall for
-  that agent. If several contacts did, all are kept, and the one with the highest force is marked
-  (the engine keeps the maximum, `CollisionSystem.cs:457–463`). An entry with no such record is an
-  **integrity failure**: it is reported and stops the analysis until it is explained.
+  Physics(N+1). Each entry at N+1 is linked to the response record(s) at N that produced a delivered
+  fall for that agent. If several contacts did, all are kept, and the one with the highest force is marked
+  (the engine keeps the maximum, `CollisionSystem.cs:457–463`). Two cases are **integrity failures**, which are reported and stop the analysis until explained:
+  - an entry with no such record;
+  - a delivered fall with no entry.
 - **Agent intent at contact.** Read at the end of tick N: the held `MovementCommand`
   (`TestOnly_Command`), mark target (`TestOnly_MarkTarget`) and last DT action
   (`TestOnly_DtLastActionType`). Only the AI phase writes these, and it runs before Resolve, so the
@@ -88,27 +111,35 @@ It also records whether any consumer reads `ContactForceData.VictimHasBall` or
 
 **Units.**
 - **Processed-contact spell:** one pair's run of consecutive ticks with a detected overlap, from
-  onset to the first tick with no detection. Ticks where the pair was detected but skipped (both
-  grounded) stay inside the spell and are flagged. They are gaps in processing, not separation.
+  onset to the first **observed** tick with no detection.
+  - **Gaps inside a spell:** a tick where the pair was detected but skipped (both grounded), or was
+    unobserved because the pass was Skipped or Truncated, stays inside the spell and is flagged.
+  - **Not an end:** a gap is never treated as separation.
+  - **Reporting:** spell lengths and draw counts are reported twice: for all spells, and for spells
+    with no unobserved tick. Gaps are counted per spell.
 - **Episode:** a spell in which at least one fall draw succeeded.
 - **GROUNDED entry:** an actual transition into GROUNDED. This is the unit of the November 24
   baseline, so all comparisons with it (step-0 control, H4) use entries, not spells.
 
 Each episode records:
-- the spell length;
+- the spell length and its gap ticks, by kind;
 - the number of draws each participant received and the tick offset of each;
 - whether the successful draw was that participant's first eligible draw in the spell;
-- whether the other participant was grounded at the time (contact with a grounded player).
+- whether the other participant was grounded at the time (contact with a grounded player);
+- whether each successful draw was delivered or cancelled.
 
 Spells with no fall are counted (the contact denominator) but are not traced in detail.
 
 **Ball state at contact:** from the collision-phase capture only (§3).
 
-**Ball context at contact** (exactly one applies):
-- **C — carrier contest.** One participant is the possessor.
-- **P — pass in flight.** A receiver is set. Sub-split: a participant is the receiver, or neither is.
-- **L — loose.** No possessor and no pass in flight.
+**Ball context at contact.** Taken from the collision-phase capture. The categories are applied in
+this order, and the first that matches is used:
 - **D — dead ball.** The ball is not in play (restart pending).
+- **C — carrier contest.** One participant is the possessor.
+- **T — third-party holder.** The ball is live and held by a player who is not a participant.
+- **P — pass in flight.** No holder and a receiver is set. Sub-split: a participant is the
+  receiver, or neither is.
+- **L — loose.** Live ball, no holder, no pass in flight.
 
 **Ball relevance** (independent of context): the contact is a **ball contest** if any of these holds:
 - a participant is the possessor or the pass receiver;
@@ -164,8 +195,11 @@ H1 and H2 are reported on both entries and episodes. The thresholds apply to ent
 ### 5.4 H4 — what marking adds
 - **Measure:** per-category differences (off → on) on the same seeds. The categories are §4's
   context, contest and mark-target classes.
-- **Support:** using GROUNDED entries, the November 24 finding is reproduced (at least half of
-  the increase falls in P or L) **and** the split between P and L is reported.
+- **Reproduction:** using GROUNDED entries and the **historical timestamp**, the November 24
+  finding is reproduced: at least half of the off → on increase has no holder at the end of the
+  entry tick.
+- **New split:** the off → on increase by collision-phase category (D, C, T, P, L) is reported
+  separately. Its P/L split is the new information.
 - No defect is claimed from H4 alone. It informs the owner decision already open in
   `w13-loose-ball-knockdowns`.
 
@@ -219,15 +253,19 @@ P1c's recorded median, not a measurement.
 
 ## 8. Instrument
 
-- **Prerequisite: recording seam (production code, its own landing).** No existing accessor
-  exposes per-pair draws or ball context at the collision step. The engine buffers only per-agent
-  knockdown flags and the maximum force (`_isCollisionKnockdown`, `_collisionForces`), and the event
-  stream records only onsets. The seam has two parts, both off by default:
+- **Prerequisite: recording seam (production code, its own landing; owner-approved December 12,
+  2026).** No existing accessor exposes per-pair draws, ball context at the collision step,
+  collision-pass status or knockdown cancellation. The engine buffers only per-agent knockdown flags
+  and the maximum force (`_isCollisionKnockdown`, `_collisionForces`), and the event stream records
+  only onsets. The seam has two parts, both off by default:
   - **In `CollisionSystem`:** a preallocated per-pair record array (231 agent pairs), filled in
     `ProcessAgentAgent` with the §3 fields, including the draws reported by
-    `CollisionResponse.EvaluateFallOrStumble`.
-  - **In `MatchEngine`:** a preallocated capture of the §3 ball, possession and agent fields,
-    written immediately before `UpdateCollisions`.
+    `CollisionResponse.EvaluateFallOrStumble`. It also holds the pass's truncation flag and the
+    count of unexamined pairs.
+  - **In `MatchEngine`:** a preallocated, tick-stamped record. It holds the §3 ball, possession and
+    agent fields, written immediately before `UpdateCollisions`; the collision-pass status (Ran,
+    Skipped and why, Truncated); and any post-collision knockdown cancellation by
+    `FinishKeeperWhistle`, with the affected agents.
 
   Requirements for both parts:
   - **Hot-path rules:** a branch on a bool, with no interface call, virtual dispatch or allocation
@@ -277,6 +315,7 @@ and the goal-rate cause hunt (D-17).
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 0.4 | 2026-12-12 | — | Fourth Codex review. The historical (end of entry tick) possession timestamp is recorded alongside the collision-phase one, so the November counter reproduces. New category T (live ball held by a third player). The seam distinguishes a fall draw from a delivered knockdown (keeper-whistle clearing), stamps captures with their tick, and records collision-pass status (Ran, Skipped, Truncated at the 50-contact limit). Spells keep unobserved ticks as gaps, never as separation. |
 | 0.3 | 2026-12-12 | — | Third Codex review. Grounded participants get no draw, so the re-hit count is removed and replaced by "contact with a grounded player". H5 counts actual draws and is descriptive (#3 evaluates falls every frame). FR-07 event cadence vs the onset gate is recorded as a separate spec discrepancy to file. Ball context is captured at the collision step, not from tick-end samples. Unit is the processed-contact spell with skipped ticks flagged. H1/H2/H4 thresholds and the November comparison use GROUNDED entries. |
 | 0.2 | 2026-12-11 | — | Second Codex review. Contact and fall now come from a per-pair response record (new §8 prerequisite seam), because `CollisionEvent` records only an overlap's onset and the fall roll runs every closing tick. Episodes are contact spells. H1/H2/H4 cut-offs are descriptive; defect verdicts need a reproduced contract breach. New H5 (sustained-overlap re-roll). Ball state at contact specified. |
 | 0.1 | 2026-12-11 | — | Draft for owner approval. Scope per the December 11 Codex review: chain 1 narrowed to collision → grounded → recovery, foul census alongside. |

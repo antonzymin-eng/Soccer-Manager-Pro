@@ -1,6 +1,8 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 12, 2026 (v2.314) — **Review preregistrations v0.3.** No file added or removed. **Modified:** `docs/tracking/collision-grounded-review-preregistration.md` (v0.3), `docs/tracking/p3-side-effect-preregistration.md` (v0.3), `docs/tracking/CHANGELOG.md` (header entry).
+**Last Updated:** December 12, 2026 (later) (v2.315) — **Review preregistrations v0.4.** No file added or removed. **Modified:** `docs/tracking/collision-grounded-review-preregistration.md` (v0.4), `docs/tracking/p3-side-effect-preregistration.md` (v0.4), `docs/tracking/CHANGELOG.md` (header entry).
+
+**Last Updated (prior):** December 12, 2026 (v2.314) — **Review preregistrations v0.3.** No file added or removed. **Modified:** `docs/tracking/collision-grounded-review-preregistration.md` (v0.3), `docs/tracking/p3-side-effect-preregistration.md` (v0.3), `docs/tracking/CHANGELOG.md` (header entry).
 
 **Last Updated (prior):** December 11, 2026 (later) (v2.313) — **Review preregistrations v0.2.** No file added or removed. **Modified:** `docs/tracking/collision-grounded-review-preregistration.md` (v0.2), `docs/tracking/p3-side-effect-preregistration.md` (v0.2), `docs/tracking/CHANGELOG.md` (header entry).
 
