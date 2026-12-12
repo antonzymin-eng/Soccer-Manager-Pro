@@ -10,7 +10,28 @@
 
 ---
 
-> **UPDATED November 21, 2026 (W13 blockers fixed; default flipped ON), v1.56:** W13-F5..F10 fixed on branch
+> **UPDATED December 12, 2026 (status sync to main `7463566`), v1.57:** Documentation only.
+> - **W13:** the default-on switch merged to main in PR #562 (`2f513fb`, November 23, 2026). The v1.56
+>   note below called the branch unmerged; that is superseded. The pinned-host check closed with PR #564's
+>   receipt at `e6fe2224` ([receipt](evidence/host-w13fu-e6fe2224-20261124/README.md)). Still open: the
+>   §10 capture, stand-off calibration under KD-W1, and the loose-ball knockdown finding
+>   ([open issue](open-issues.md#w13-defender-marking)).
+> - **#441 (W3's Head side):** two contact-reachability repairs merged. PR #574 (December 4,
+>   `ERR-010-006`) keeps Heading attempts live through the contact window. PR #577 (December 8,
+>   `ERR-010-007`) forecasts header arrivals and schedules takeoff. #577's pinned Unity rerun at `657de028`
+>   passed, and its opt-in census found 2 executed outside-range headers in 6 matches
+>   ([receipt](evidence/host-err010007-35f4cc93-20261207/README.md)). **#441 stays open** on aerial
+>   positioning and contest frequency
+>   ([measurement record](header-reachability-441-counters.md#612-contact-regression-and-live-play-measurement--december-8-2026)).
+>   W3 stays WIRED BUT DORMANT until that evidence exists.
+> - **W9** keeps all three gates: #441 resolved, D-06 (the `ActionType` encoding decision), and the
+>   composure-noise rebaseline that ordinal 8 forces.
+> - **E5 (FR-PO-052):** the post-J-05 re-baseline ran December 4–5, 2026 on the pinned host (PR #576,
+>   merged December 7; [receipts](evidence/host-e5-1ba25e03-20261204/README.md)). Future re-baselines stay
+>   scheduled as per-tick cost moves. PR #580's perception cache merged after this baseline.
+> - KD-W1 is unchanged.
+
+> **UPDATED (prior) November 21, 2026 (W13 blockers fixed; default flipped ON), v1.56:** W13-F5..F10 fixed on branch
 > `claude/laughing-knuth-rj7vec` (unmerged): Agent Movement #2 §3.5.3.1 tracking command (`ERR-002-001`),
 > #8 §3.5.6 tracking MOVE (`ERR-008-029`), #14 Step 8a tackle reconciliation (`ERR-014-010` amendment 2) and
 > §3.13.1 contact floor (`ERR-014-012`); snapshot schema 29 → 30. `MarkMovementEnabled` now defaults to `true`
@@ -583,6 +604,8 @@ residual ([open issue](open-issues.md#d07-keeper-avoidance)). D-07 general outsi
 itself landed in PR #515 (`1a3b4271`). Current ordering belongs to roadmap §5.1a.
 
 ### W9 — DT-emitted HEADER
+**Status (v1.57, December 12, 2026):** still blocked on all three gates: #441 resolved (open after the
+PR #574 and #577 repairs), owner decision D-06, and the composure-noise rebaseline below.
 Already recorded in OPEN ISSUES. Headers are triggered by an engine-side proximity heuristic, not
 decided by the tree. Blocked on `ActionType` ordinal 8 overflowing the 3-bit composure-noise field,
 which forces a rebaseline — a real cost, and the reason it has not been done.
@@ -620,7 +643,7 @@ was a passive mirror of the incoming ball — `TargetIntent` computed a real aim
 nothing downstream. Resolved as of `ERR-010-002`; the detection gap that let it ship unnoticed is
 not.
 
-### W13 — Defensive AI #14's mark assignment never moves a defender — ⚠️ **W13.0 MERGED (PR #545); W13.1 AND W13.1c MERGED (PR #547, November 16, 2026); BLOCKERS F5–F10 FIXED AND DEFAULT FLIPPED ON (November 21, 2026, branch `claude/laughing-knuth-rj7vec`, unmerged); CALIBRATION, PINNED UNITY AND FROZEN LANE PENDING**
+### W13 — Defensive AI #14's mark assignment never moves a defender — ⚠️ **W13.0 MERGED (PR #545); W13.1 AND W13.1c MERGED (PR #547, November 16, 2026); BLOCKERS F5–F10 FIXED AND DEFAULT FLIPPED ON (November 21, 2026; merged to main in PR #562, November 23, 2026); PINNED-HOST CHECK CLOSED (PR #564); CALIBRATION AND §10 CAPTURE PENDING (v1.57)**
 **Evidence (plan §1.1, verified at main `d4b026aa`):** #14 assigns MAN_MARK / INTERCEPT_RUNNER / COVER_GK_ZONE every 10 Hz stride, but its assignments reach gameplay only through tackle intents (`TackleIntentEvaluator`, the assigned opponent within 3 m) and the trap's demotion of DEFENSE-line marks. The per-agent `GetAssignment` has no production caller, the team `MarkDirective` is read by nothing but a `TestOnly_` seam, and `MarkAssignment.TargetPosition` has no reader outside `defensive-ai` except the serializer. No invariant (1 back-line ZONAL, 2 ≤ 4 MAN_MARK, 3 20 m) constrains anything that moves today. **C10** (§4: `MarkAssigner` is ball-blind) is the same finding from the tackle side; no earlier item covered movement. The highest prior item was W12, so this is W13.
 
 **W13.0 — D1 (`b91a8ce`) and D2 (`5d99fa0`) merged to main in PR #545 (`c7ec1131`, November 10, 2026); the review fixes (`fd73de7`) are on branch `claude/great-sagan-rpcmhp`, unmerged.** Two live defects found while verifying the plan: **D1 `ERR-014-008`** (the away team's #14 defended the wrong goal: `DefendsX0(teamId)` against a snapshot already in the defending team's canonical frame) and **D2 `ERR-014-009`** (retained marks kept their commit-time `TargetPosition`, blinding Invariant 3). Both were fixed with their spec text (#14 §1/§2/§3/§5) and tests; KD-W1 exempts defect fixes. D-05 (no behaviour-changing landing inside an open A→B / B→C window) was **not verified** from this checkout (the plan's OD-1 says to check `path-to-playable-roadmap.md` at commit time); the owner approved landing W13.0 first. **Validation to date is the non-certifying Linux `dotnet-ci` gate only.** Pending hand-offs, none run: the frozen-lane (SDK 8.0.426 / CLR 8.0.32) six-seed characterization and digest adoption (plan §9 ④, owner decision), and the pinned Unity 6000.4.9f1 compile and EditMode validation (`src/CLAUDE.md`).
@@ -975,6 +998,7 @@ HISTORY v2.1 entry for the record of this update.
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 1.57 | 2026-12-12 | — | Status sync to main `7463566`, documentation only: W13 switch merged (PR #562) and pinned-host check closed (PR #564); #441 repairs PR #574 / #577 recorded, #441 open; W9's three gates restated; E5 re-baseline dated. No wiring or `[GT]` change. |
 | 1.56 | 2026-11-21 | — | W13 blockers F5–F10 fixed (`ERR-002-001`, `ERR-008-029`, `ERR-014-010` amendment 2, `ERR-014-012`); `MarkMovementEnabled` default flipped to true; 120-match flip measurement recorded; open-issue links repointed to the archive; sequence row 9 updated. |
 | 1.55 | 2026-11-20 | — | ERR-010-005 review P2: KD-7 latch cleared only on possession, landing or leaving range; physical-identity wording narrowed. Census unchanged. |
 | 1.54 | 2026-11-20 | — | ERR-010-005 (#441): header trigger skips an agent the ball is moving away from; commits 1,765 → 142, executed still 0. W3 status unchanged. |

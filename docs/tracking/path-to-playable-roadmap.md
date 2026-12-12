@@ -1,6 +1,8 @@
 # Path to Playable — Implementation Roadmap
 
-**Last Updated:** December 9, 2026 — v1.18: The PM-2 join now states D-17's condition (current quick-sim constants, scale mismatch stated as a known limitation) instead of the mean bar it replaced; step 11 already did. Flagged by the shot → goalkeeper review. No decision changed.
+**Last Updated:** December 12, 2026 — v1.19: Status sync to main `7463566`. PM-2 stays the next milestone. The December 10 pinned-host Career Home season at `239fdead` and the Linux cross-process resume probe are recorded as evidence. The 114 minutes is one measured run, and the 1.5–2× allowance is kept. Final-head acceptance stays open. New PM-2 acceptance checklist: remaining screens, final-head run with visible tie-break ordering, Unity quit-and-resume, owner play and S1's two participants. The season-end board verdict is recorded as a verification gap. T0b merged and T1 is the next UI gate; no T1 session is recorded without a receipt. PM-1 credits the accepted S0 demo and keeps team and formation selection open. E5 is dated, with future re-baselines kept. The C# version check is complete. The #441 repairs (PRs #574 and #577) are recorded, #441 stays open, and W9 keeps all three gates. §8 follows D-17. No decision changed.
+
+**Last Updated (prior):** December 9, 2026 — v1.18: The PM-2 join now states D-17's condition (current quick-sim constants, scale mismatch stated as a known limitation) instead of the mean bar it replaced; step 11 already did. Flagged by the shot → goalkeeper review. No decision changed.
 
 **Last Updated (prior):** November 30, 2026 — v1.17: The owner approved T0b at `e9a21326`. The #38 and master plan §3.4 amendments take effect on landing. Mixed Match View remains gated at T4.
 
@@ -170,6 +172,14 @@ each rung has a different blocker profile.
   `match-client-save-restore-replay`, both on the #19 `ScenarioRunner`, host-free and gate-checked.
   Note this is the *determinism* criterion only: the three above it still need UI.
 
+**Status (v1.19, December 12, 2026):** The S0 Unity demo passed S0 Gate J, and the owner accepted it on
+October 30, 2026 ([acceptance record](p5b-real-client-acceptance.md#19-gate-j-accepted-v015) §19). It
+supports live Mentality changes, substitutions and a post-match report. PM-1 as worded above stays open
+on team and formation selection: S0 offers no player-facing team or formation choice, and player-facing
+formation and Duty controls remain blocked by scoring sensitivity
+([open issue](open-issues.md#formation-duty-player-control-blocker)). This status line does not mark
+any further exit criterion met.
+
 ### PM-2 — **Playable Season**
 > Start a new game against a generated league, see a fixture list and a league table, advance
 > day-by-day to the next fixture, play (or quick-resolve) each round, watch the table update, serve
@@ -183,6 +193,21 @@ until staff ships; the standalone PM-1 interactive journey remains separate.
 - A season completes end-to-end from Career Home with the managed fixture engine-simulated.
 - Save mid-season → quit → resume is byte-identical to the uninterrupted run (the #30 T1 contract).
 - League table tie-breaks, board objectives, and suspensions are live.
+
+**Status (v1.19, December 12, 2026): evidence recorded; PM-2 is not accepted.**
+- **Season through the Unity client, at `239fdead` only.** On the pinned host, a built Win64 player at
+  PM-2 branch head `239fdead` (which contains main at `78445940`) ran one 38-matchday season. A scratch
+  driver clicked the real UGUI Career Home buttons in the production `ManagedThroughEngine` mode. The
+  season rolled into Season 2. It recorded 62 bans for 55 players at all 20 clubs, and 116 ban-matches
+  served with the player not fielded. No suspended player was fielded. Career Home showed the board
+  target and its live status. The run took 114 minutes
+  ([receipt](evidence/host-pm2-239fdead-20261210/README.md)). This is evidence for that revision. It is
+  not final-head acceptance, and later merges (for example PR #580's perception cache) are not covered.
+- **Save/resume below the UI.** A Linux probe of the session layer saved after round 3, resumed in a
+  fresh process in `ManagedThroughEngine`, and matched an uninterrupted run byte for byte after
+  round 6. A negative control fails as intended. The probe is non-certifying and runs outside CI. It does
+  not exercise Unity save/load or quit ([evidence](evidence/pm2-checks-20261210/README.md)).
+- **Open:** the PM-2 join checklist in §5.1a.
 
 ### PM-3 — **Playable Career**
 > Roll into a second season with squads that changed: players aged and progressed, some retired,
@@ -391,7 +416,7 @@ was already met at `5d112bab` on October 7; its exactly-once feedback, F-05 tele
 | 6 / engine baseline | ✅ **Frozen October 13, 2026 at `3974b78`** ([w8-stage-a-baseline-results.md](w8-stage-a-baseline-results.md), last section; `evidence/pre-b-anchor-3974b78-20261013/`): Linux .NET lane, frozen `520ba31c` W8 instrument, per-tick stall check clean. Step 2a is closed; settle pre-B behavior scope, land any selected pre-B changes independently, then freeze latest pre-B anchor | ~~D-03/D-04/D-05~~ decided October 10, 2026 with no pre-B behavior change; any relevant invalidator (substitution census done October 10: no affected requests) | Frozen seeds, outcome counts and fingerprints; baseline includes only the agreed pre-B behavior set |
 | 7 / W8 B | ✅ **Landed October 18, 2026 (UTC), PR #511, merge `c0ffd0d2`.** Six-policy canonical distribution and approved own-release law/avoidance; A→B, LongKick and restricted-spell records retained | Final-head Linux CI `39063246052` passed at `a43bbc1c`; pinned Unity `e58577de` met; #466 obligations closed; **no #7/#8 reaction gate** | Post-law six digests adopted as B→C baseline; exact keeper-release touch/team follow-up remains a C measurement requirement |
 | 8 / W8 C | ✅ **Landed November 6, 2026, PR #542, merge `d4b026aa`.** #11 Law-12 hand-control offence and snapshot v28; [implementation and paired comparison](w8-c-implementation-results.md) complete | Step 7, approved C contract, D-07 and re-handling dispositions met; exact touch/team comparison complete. Pinned-host compile and whole MatchEngine EditMode passed at `fdbbff5a`: 939 passed / 0 failed / 16 skipped / 1 existing inconclusive ([receipt](evidence/host-w8c-fdbbff5a-20261106/README.md)) | Exact-boundary/area/restart/restore locks, compile and isolated B→C evidence complete |
-| 9 / engine fidelity | Use the [post-C #441 diagnosis](header-reachability-441-counters.md#67-current-main-rerun--november-20-2026) to resolve Heading reachability before W9; implement W9 and W10 in their governed order | W9: resolved #441 and D-06. W10: #7/#8/#11 reaction corrections and closed B→C evidence. The engine lane below records the D-05 landings of #434 formation/Duty and #440 A′ | Included behavior is reachable, tested and separately attributable |
+| 9 / engine fidelity | Use the [post-C #441 diagnosis](header-reachability-441-counters.md#67-current-main-rerun--november-20-2026) to resolve Heading reachability before W9; implement W9 and W10 in their governed order | W9: resolved #441, D-06, and the composure-noise rebaseline that `ActionType` ordinal 8 forces ([backlog W9](match-engine-wiring-backlog.md#w9--dt-emitted-header)). W10: #7/#8/#11 reaction corrections and closed B→C evidence. The engine lane below records the D-05 landings of #434 formation/Duty and #440 A′ | Included behavior is reachable, tested and separately attributable |
 | 10 / engine and quick-sim | Freeze the **D-08 selected PM-2 engine anchor**, complete its included calibration, then recapture A4a/refit under [KD-7/KD-7a/KD-8](league-bootstrap-design.md) | Selected scope complete; D-09 shape disposition; declared compute slot | Current corpus, mean/shape verdicts, governed model and deterministic locks match that anchor. **Revised November 3, 2026 (D-08/D-09/D-14):** before PM-2, only a recapture and KD-8 mean-bar check (refit only on failure); the freeze, governed refit and D-09 resolution move to the depth phase. **Ran November 24, 2026: FAILED; D-17 keeps the current constants and records the scale mismatch as a known PM-2 limitation** |
 | 11 / PM-2 | C3/C4 converge: new game, fixtures, Career Home round resolution and result feedback, table/suspensions/board objectives, 38 rounds and save/resume | Client/season criteria in §1; D-08/D-09 and fit valid for selected anchor (revised November 3: mean bar passes on the PM-2 engine, D-09 shape limitation stated; **amended November 24 by D-17:** the mean-bar condition is replaced by a stated engine/quick-sim scale-mismatch limitation); final-head host acceptance | Existing playable-season criteria pass; D-10 save-compatibility decision is recorded |
 | 12 / PM-3 and maintenance | Multi-season progression, finances, training, medical, transfers, retirement/regeneration; localization/#488 and #19 A3.4 continue in parallel | Owning career contracts and host slots; release evidence follows acceptance | Multi-season acceptance, then stability/performance evidence; release evidence is parked by D-14 (November 3, 2026) |
@@ -402,6 +427,14 @@ on a tactical stride. The composed stride-aligned replay failed early. An experi
 off-stride start produced a header. #441 remains open and gates W9. The [October pre-C
 census](header-reachability-441-counters.md#64-run-3--october-20-2026-corrected-local-arrival-census)
 remains historical evidence.
+
+**#441 update (v1.19, December 12, 2026).** Two contact-reachability repairs have merged: PR #574
+(December 4, `ERR-010-006`) keeps Heading attempts live through the contact window, and PR #577
+(December 8, `ERR-010-007`) forecasts header arrivals and schedules takeoff. #577's pinned Unity rerun at
+`657de028` passed, and the opt-in census found 2 executed outside-range headers in 6 matches
+([receipt](evidence/host-err010007-35f4cc93-20261207/README.md)). **#441 stays open** on aerial
+positioning and contest frequency ([measurement record](header-reachability-441-counters.md#612-contact-regression-and-live-play-measurement--december-8-2026)). W9 still needs all three gates: #441
+resolved, D-06, and the composure-noise rebaseline.
 
 **Step 7 landing — October 18, 2026 (UTC):** PR #511 merged as `c0ffd0d25c5d17699397c5eb30252aa344db266c` after final-head CI passed at `a43bbc1c` ([run 39063246052](https://github.com/antonzymin-eng/Soccer-Manager-Pro/actions/runs/39063246052)). Governing Unity validation remains the source-equivalent `e58577de` host record. **Roadmap step 7 is landed.** Runtime trees match the validated host source; the seven EventSystem failures remain a separate live issue. The post-law baseline and limitations are owned by [results v1.5](w8-b-implementation-results.md).
 
@@ -427,6 +460,9 @@ and the final-head Unity compile requirement per PR. Keep that verification requ
 owning spec with references elsewhere. Host scheduling stays in this roadmap; the optional
 licensed-CI decision does not gate repairs or belong to the normative amendment's approval path.
 This roadmap does not approve those rules or imply unbuilt analyzers/profiling exist.
+**Update (v1.19):** the pinned host's C# language-version check is complete. Spec #20 D5 was resolved
+December 4, 2026 (`ERR-020-008` D5 closure, PR #572), and FR-CS-008 keeps its C# 9.0 working ceiling
+([§7.5](../specs/code-standards/section-7.md#75-deferred-decisions-tracker)).
 
 **Single-host operational queue (D-01a; owner-ratified October 10, 2026).** Prepare reviews and Linux
 checks before booking the host. First repair the known red EditMode cases (done: PR #494); next prioritize ready landings that open or close
@@ -595,6 +631,10 @@ decided.
 5. **#441, then W9/W10 (S/M, then conditional M/L).** See the [#441 post-C diagnosis](header-reachability-441-counters.md#67-current-main-rerun--november-20-2026). A
    gameplay repair needs a failing-before/passing-after composed regression. W9 after #441 and D-06;
    W10 after B→C closes. None of these blocks PM-2 (D-08).
+   **v1.19:** the #441 contact-reachability repairs merged in PR #574 (`ERR-010-006`) and PR #577
+   (`ERR-010-007`). #441 stays open on aerial positioning and contest frequency (see the #441 update
+   under §5.1). W9 needs all three gates: #441 resolved, D-06, and the composure-noise rebaseline that
+   `ActionType` ordinal 8 forces.
 
 **Career lane (starts now).**
 
@@ -625,6 +665,11 @@ decided.
    release. The owner approved the [T0b amendments](ui-toolkit-presentation-design.md#43-t0b-amendment-text-review--november-30-2026) on
    November 30, 2026. The approval gate is cleared. T1 follows landing with its two-host-session
    limit. Mixed Match View focus handoff remains a T4 entry condition.
+   **v1.19:** T0b merged November 30, 2026 (PR #571). **T1 is the next UI gate.** Its exit is a component
+   gallery captured on the host plus the contrast table at 100% and 200%. No T1 host receipt exists yet,
+   so no T1 sessions are recorded as used. The two-host-session fallback to UGUI above applies unchanged.
+   The December 10 season run used the existing UGUI Career Home. Squad/selection and availability
+   screens are still to build.
 5. **#44 T3 (M).** Quick-sim card synthesis for league-wide discipline is implemented in #30.
    This work is independent of D-16 T0a. Cards derive from separate keyed draws on the existing
    `0x22` domain. For a fixed key and XI ratings, the scoreline is identical. Later fixture
@@ -648,6 +693,12 @@ DEFERRED interactive career route. Current PM-2 runs rounds on Home without pace
 historical C1 ~2-minute engine-fixture estimate implies ~76 minutes for 38 rounds before UI/IO time.
 That is a planning estimate, not a host receipt; measure actual source/config/runtime and retain the
 1.5–2× allowance for repeated runs. Participant usability is one supported round, not a season soak.
+**Measured December 10, 2026 (v1.19):** one 38-matchday Career Home season in a built player at
+`239fdead`, driven by a script on the pinned host (i5-9300H), took **114 minutes**, about 3.0 minutes per
+round including 267 day steps ([receipt](evidence/host-pm2-239fdead-20261210/README.md)). Plan season
+acceptance from this single measured run and keep the 1.5–2× allowance. The run's managed club averaged
+about 11 goals a match (the D-17 limitation), and later engine changes such as PR #580 can move the time.
+A final-head run must measure again.
 
 **PM-2 join.** Both active lanes complete; a 38-round season through the Unity client with Career
 Home engine-backed round resolution, result/table feedback, objectives and league-wide discipline;
@@ -655,6 +706,29 @@ deterministic between-round save/resume; the quick-sim's current constants with 
 scale mismatch stated as a known limitation (D-17, which replaced the mean-bar condition on November 24,
 2026) beside the D-09 shape limitation; final-head host acceptance. PM-2 is accepted through owner play plus S1's
 participant round. Interactive career matches/delegation do not block it; no external alpha (D-14).
+
+**PM-2 acceptance checklist (v1.19, December 12, 2026).** The December 10 run at `239fdead` is evidence
+for that revision ([§1 PM-2 status](#pm-2--playable-season)). Still open:
+1. **Remaining season screens:** squad/selection and availability (injury/suspension), built under the
+   D-16 rules in career-lane item 4.
+2. **Final-head pinned-host acceptance:** repeat the Career Home season on the acceptance head. The
+   checklist for that run adds **visible tie-break ordering**: the league table on screen orders tied
+   clubs by FR-SN-007. The December 10 run checked tie-breaks only below the UI, in the Linux
+   session-layer probe.
+3. **Unity quit-and-resume** on the acceptance build: save mid-season through the client, quit, resume,
+   and match an uninterrupted run. The Linux probe does not cover the Unity save/load flow.
+4. **Owner play.**
+5. **S1 participant round:** two independent participants ([UX detailed plan](../design/ux-detailed-plan.md)
+   Gate G).
+
+**Verification gap (recorded, not a PM-2 requirement).** No run has checked the season-end board verdict:
+Career Home shows the objective and its live status, but not the season-1 verdict or the job-security
+change after the roll. The criterion "board objectives are live" is covered by the target and live
+status. Requiring the verdict on screen would be a new product decision.
+
+**Disclosed PM-2 limitations:** the failed quick-sim mean check and the engine/quick-sim scale mismatch
+(D-17), and ERR-030-034's distribution-shape gap (D-09). Interactive career matches and coach
+delegation stay deferred until staff ships (D-11).
 
 **After PM-2 (revised November 3, 2026).**
 
@@ -671,7 +745,12 @@ participant round. Interactive career matches/delegation do not block it; no ext
    - engine realism: perception P2–P4, governed calibration passes under KD-W1, then the single
      governed recapture/refit and lock, resolving D-09;
    - presentation: #48 match presentation depth, #51 audio;
-   - performance: E5/FR-PO-052 rebaselining as systems add per-tick cost.
+   - performance: E5/FR-PO-052 rebaselining as systems add per-tick cost. The post-J-05 re-baseline
+     ran December 4–5, 2026 on the pinned host (PR #576, merged December 7;
+     [receipts](evidence/host-e5-1ba25e03-20261204/README.md),
+     [certificate](../specs/performance-optimization/baselines/match-engine/kickoff-multi-second.cert.md) v1.3).
+     Future re-baselines stay scheduled here as later changes move per-tick cost; PR #580's perception
+     cache merged after this baseline.
 3. **Release-readiness checkpoint (owner-called; D-14).** Reopen D-10/#50, #39, store/legal, #49
    localization/accessibility, platforms/languages and an external-testing plan, starting from the
    parked list below.
@@ -940,7 +1019,10 @@ math are host-free and test-locked in `match-client-core` today.
 **Historical dependency sketch:** the graph and critical-path text below preserve the original
 phase sequencing. Current dependencies are owned by [§5.1](#51-current-implementation-lanes-and-decision-register--october-9-2026-evidence-anchor-refreshed-october-10).
 In particular, current PM-2 requires D-08's selected engine anchor, D-09's shape disposition and
-that anchor's A4a recapture/refit to converge with C3/C4 and client acceptance. The old C3 → C4
+D-17's condition to converge with C3/C4 and client acceptance (§5.1a PM-2 join). The A4a check on that
+anchor ran November 24, 2026 and failed. D-17 keeps the current quick-sim constants, states the scale
+mismatch as a known limitation, and allows no refit before PM-2 (v1.19). The A4a calibration and
+"recalibrated quick-sim" nodes below are historical. The old C3 → C4
 path alone does not describe today's PM-2 closeout; its original landing-count estimates are history.
 
 ```
@@ -1026,6 +1108,7 @@ which is now the critical path to **PM-1** and to any calibrated table:
 
 | Version | Date | Change |
 |---------|------|--------|
+| v1.19 | December 12, 2026 | Status sync to main `7463566`, documentation only. §1 PM-1 and PM-2 status notes. §5.1: the #441 update, W9's three gates in step 9, and the #19/#20 D5 closure. §5.1a: engine-lane item 5, career-lane item 4 (T0b merged, T1 next), the 114-minute measured season, the PM-2 acceptance checklist, the board-verdict verification gap, the disclosed limitations, and the dated E5 re-baseline. §8's PM-2 dependency text follows D-17. No decision, scope or order changed. |
 | v1.18 | December 9, 2026 | PM-2 join wording aligned with D-17 (current constants, scale mismatch stated) instead of the replaced mean-bar condition. No decision changed. |
 | v1.17 | November 30, 2026 | Record owner approval of the T0b text and distinguish it from landing. |
 | v1.16 | November 30, 2026 | Career-lane item 4: record the T0b technical review and pending owner approval, the untimed T0b gate, the T1 timebox and the mixed Match View T4 gate. |
