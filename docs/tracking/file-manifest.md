@@ -1,6 +1,6 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 14, 2026 (later) (v2.314) — **W13 open-issue entry synced to main (documentation only).** No path added or removed. **Modified:** `docs/tracking/open-issues.md` (`w13-defender-marking` December 14 update and annotations; header entry), `docs/agent-guides/project-reference.md` (W13 index title), `docs/tracking/CHANGELOG.md`, and this manifest.
+**Last Updated:** December 14, 2026 (later) (v2.314) — **W13 open-issue entry synced to main (documentation only).** No path added or removed. **Modified:** `docs/tracking/open-issues.md` (`w13-defender-marking` December 14 update and annotations; header entry), `docs/agent-guides/project-reference.md` (W13 index title; stale `w13-tight-goalward-contact` row replaced by `agent-launch-walk-acceleration`), `docs/tracking/match-engine-wiring-backlog.md` (v1.58 `fd73de7` correction), `docs/tracking/CHANGELOG.md`, and this manifest.
 
 **Last Updated (prior):** December 14, 2026 (v2.313) — **W13 merge-commit audit of the wiring backlog (documentation only).** No path added or removed. **Modified:** `docs/tracking/match-engine-wiring-backlog.md` (v1.58), `docs/tracking/CHANGELOG.md`, the maintained backlog-version pointers in `docs/tracking/open-issues.md` (one line) and `docs/tracking/CHANGELOG.md` (four older entries), and this manifest (two older entries and the backlog inventory row).
 
