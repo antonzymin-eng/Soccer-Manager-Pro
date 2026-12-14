@@ -1,11 +1,11 @@
 # PM-2 Acceptance — Pinned-Host Runbook
 
-**Created:** December 12, 2026 · **Version:** 0.4\
+**Created:** December 12, 2026 · **Version:** 0.5\
 **Purpose:** One host booking that covers PM-2 acceptance checklist items 2 and 3
 ([roadmap §5.1a](path-to-playable-roadmap.md#51a-working-sequence-to-early-access--november-2-2026), *PM-2 acceptance
 checklist*): the final-head Career Home season with visible tie-break ordering, and quit-and-resume through the Unity
 client. It records how to run them and what counts as a pass. It decides nothing and does not accept PM-2.\
-**Status:** READY TO RUN once an acceptance head is chosen. Driver v2.3 passes
+**Status:** READY TO RUN once an acceptance head is chosen. Driver v2.4 passes
 `bash tools/pm2-acceptance/check-driver.sh` on Linux (real assemblies, working Unity stubs, a behaviour harness).
 It has not yet been compiled by Unity.
 
@@ -41,16 +41,20 @@ The host run adds what those cannot show: UGUI shows those cells, and a resume s
 
 - **Acceptance head:** the commit to accept, chosen by the owner (normally `main` after the last PM-2 landing).
   Record its full SHA. A run on any other commit is evidence for that commit only.
-- **Driver:** [`tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt`](../../tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt) v2.3.
+- **Driver:** [`tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt`](../../tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt) v2.4.
   Run `bash tools/pm2-acceptance/check-driver.sh` at the acceptance head before booking (exit 0, `HARNESS OK`).
   It rebuilds the client assemblies on every run and prints the commit it checked; record that line.
 - **Probe directories:** every player run gets a **new, empty** `-probeDir`, including a retry. The driver refuses a
   non-empty one: it writes nothing and exits with code 2, so an old `PASS` cannot survive a failed retry.
-- **Player exit codes:** 0 = the mode finished and every check passed; 1 = a check failed, the run stalled or the
-  driver faulted; 2 = refused to start. Every finished or failed run writes `<probeDir>/<mode>.result`, whose first
-  line is `PASS` or `FAIL ...`.
-- **Stall deadline:** `-stallMinutes` (default 15). With no click or phase change for that long, for example a
-  missing button or a `Working...` that never clears, the driver dumps the screen, writes `FAIL` and quits.
+- **Player exit codes:** 0 = `PASS`: the mode finished, every check passed and no evidence is pending; 3 =
+  `INCOMPLETE`: no check failed, but some evidence is pending (a flagged truncation, or a tie-break key that no
+  displayed tie exercised); 1 = `FAIL`: a check failed, the run stalled or the driver faulted; 2 = refused to start.
+  Every finished or failed run writes `<probeDir>/<mode>.result`, whose first line is `PASS`, `INCOMPLETE: ...` or
+  `FAIL ...`. Only `PASS` counts as a pass.
+- **Stall deadline:** `-stallMinutes` (default 15). Only a change the player could see counts as progress: the
+  driver's phase, the Career Home status line (day, round, season) or the standings heading. Clicks do not count,
+  so a button that does nothing (a paging control that leaves the page unchanged, a missing button, a `Working...`
+  that never clears) runs into the deadline. The driver then dumps the screen, writes `FAIL` and quits.
 - **Host:** the owner's pinned Windows machine, Unity 6000.4.9f1 (f7258d6eebbe), Mono. Do not use the owner's open
   Editor.
 
@@ -106,7 +110,8 @@ The player writes to `<persistentDataPath>/careers`, the same folder as any real
 3. Run `SystemXI.exe -careerProbe season -probeDir <log-dir>/season-1`, with the player's own log beside it.
 4. **Pass** when every item holds:
    - the player exits with code 0, `season.result` starts with `PASS`, and `player-probe.log` has no `FAIL `,
-     `STALL` or `PROBE EXCEPTION` line;
+     `STALL` or `PROBE EXCEPTION` line. An `INCOMPLETE` result (exit code 3) is not a pass. Record what it names,
+     as the next two items say;
    - 38 matchdays were resolved through Career Home's own button, and every matchday advanced the autosave's round
      count (an operation the client catches and shows as an error is not an exception, so the outcome is checked);
    - the `ROLL` line passed: after `Start next season`, the autosave is one season on with 0 rounds played, Career
@@ -117,12 +122,17 @@ The player writes to `<persistentDataPath>/careers`, the same folder as any real
      on the screen's own values;
    - every cell and page heading was read while it rendered: the driver sweeps the Career Home scroll view, and a
      cell counts only if it is active, opaque, of non-zero size and wholly inside the viewport at some scroll
-     position. The sweep restores the scroll position. `SUMMARY` also reports `truncatedCells`: any nonzero count
-     needs its `TRUNCATED` lines checked against the screen dumps before PASS is accepted. The driver does not
-     fail on it, because Unity's visible-character count is not yet proven on this screen;
+     position. The sweep restores the scroll position;
+   - **Truncation:** `SUMMARY` reports `truncatedCells`. A nonzero count ends the run `INCOMPLETE`. Unity's
+     visible-character count is not yet proven on this screen, so it is not a `FAIL`, but the evidence this run
+     collects cannot settle it: the screen dumps record raw label text, and only for some matchdays. **Visible
+     standings acceptance then stays pending.** To clear it, either fix the cause and repeat the `season` run, or
+     have a person open the flagged page on the host at the logged matchday and capture a screenshot showing each
+     flagged cell whole, and add the screenshot to the evidence. The `TRUNCATED` lines name the row, column and the
+     characters Unity reported visible;
    - **Tie-break evidence:** the `TIEBREAK-EVIDENCE` line. `complete` means the screen showed at least one tie
-     settled by each key. `incomplete: ...` names the keys this randomly seeded season never needed. It does not
-     fail the run, but record the visible tie-break evidence as incomplete for those keys; the fixed-seed CI lock
+     settled by each key. `incomplete: ...` names the keys this randomly seeded season never needed, and ends the
+     run `INCOMPLETE`. Record the visible tie-break evidence as incomplete for those keys; the fixed-seed CI lock
      covers all three keys below the UI. A season with no displayed points tie at all is also incomplete;
    - `fieldedWhileSuspended=0`. Record bans issued, clubs reached and ban-matches served, as on December 10;
    - the `minutes=` figure is the new measured season time.
@@ -152,9 +162,12 @@ the mid-season save; process 2 is a fresh player process that loads that save.
 6. **Retries.** Every attempt gets a new probe directory, and every attempt's files are kept.
    - **`resume-b` retry** (`resume-b-2`, ...): a failed attempt may have written slot 3, and a retry refuses to start
      while slot 3 is occupied. First move that attempt's `careers` folder to `<log-dir>/careers-after-resume-b-<n>`
-     (keep it, and hash it). Then restore `careers` from `careers-after-resume-a-1` and check the restored hashes
-     against `careers-after-resume-a-1.sha256`. Then rerun step 4 with the new probe directory and the same
-     `-baselineDir`.
+     (keep it, and hash it). Then restore `careers` from the snapshot of **the `resume-a` attempt named by
+     `-baselineDir`**: `careers-after-resume-a-<k>` for `-baselineDir <log-dir>/resume-a-<k>`. Check the restored
+     hashes against `careers-after-resume-a-<k>.sha256`, then rerun step 4 with a new probe directory and that same
+     `-baselineDir`. A snapshot from another attempt holds a different career. `resume-b` refuses to start unless
+     manual slots 1 and 2 match the `-baselineDir` copies byte for byte, so a wrong restore fails at once and is not
+     reported as a resume mismatch.
    - **`resume-a` retry** (`resume-a-2`, ...): move the current `careers` aside the same way, start again from an
      empty `careers` at step 1, and take a new snapshot (`careers-after-resume-a-2`). A later `resume-b` uses that
      attempt's directory as `-baselineDir`.
@@ -186,6 +199,7 @@ the mid-season save; process 2 is a fresh player process that loads that save.
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.5 | December 14, 2026 | Codex review of `458d740` (PR #584): driver v2.4. The stall timer resets only on visible progress, so a paging button that does nothing times out. `INCOMPLETE` (exit code 3) for flagged truncation or incomplete tie-break evidence, with visible standings acceptance pending until a screenshot or a repeat run settles it. A `resume-b` retry restores the snapshot of the attempt named by `-baselineDir`, and the driver refuses mismatched slots. |
 | 0.4 | December 14, 2026 | Codex review of `e45acfb` (PR #584): driver v2.3 reads each cell only while it renders in the scroll viewport; a `careers` snapshot after `resume-a`, restored for each `resume-b` retry with the failed attempt kept; `check-driver.sh` always rebuilds. |
 | 0.3 | December 14, 2026 | Codex review of `5f0be99` (PR #584): driver v2.2 verifies every matchday and the season roll by their outcome, so an operation error the client catches cannot pass. |
 | 0.2 | December 12, 2026 | Codex review of `4e736d8`: driver v2.1 and `check-driver.sh`; a new probe directory per run and exit codes; resume-b saves to the empty slot 3 with `-baselineDir`; displayed-order and heading checks; per-key tie-break evidence; the stall deadline; §4.0 save protection with a restore on success and failure. |

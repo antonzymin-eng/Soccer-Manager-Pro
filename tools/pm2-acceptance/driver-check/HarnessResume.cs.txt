@@ -51,3 +51,80 @@ public static class HarnessRoll
         & Failures("roll failed (nothing changed)", 1, 0, "Club | Season 1, day 300 | Position 13 | Rounds 38/38", 0, 38, true) > 0
         & Failures("screen moved but save did not", 1, 0, "Club | Season 2, day 1 | Position 13 | Rounds 0/38", 0, 38, false) > 0;
 }
+
+public static class HarnessV24
+{
+    private static readonly BindingFlags F = BindingFlags.NonPublic | BindingFlags.Instance;
+    private static readonly Type T = typeof(CareerAcceptanceProbe);
+
+    private static string NewDir(string tag) { string d = Path.Combine(Path.GetTempPath(), tag + "-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(d); return d; }
+
+    /// <summary>Codex review of 458d740: a paging button that does nothing must still hit the stall deadline.</summary>
+    public static bool NoOpPagingStalls()
+    {
+        UnityEngine.Object.All.Clear();
+        var button = new GameObject("Button").AddComponent<UnityEngine.UI.Button>();
+        button.interactable = true;
+        var label = new GameObject("Text"); label.transform.parent = button.transform;
+        label.AddComponent<UnityEngine.UI.Text>().text = "Higher positions";
+        var probe = new GameObject("p").AddComponent<CareerAcceptanceProbe>();
+        string dir = NewDir("stall");
+        T.GetField("_dir", F).SetValue(probe, dir); T.GetField("_mode", F).SetValue(probe, "season");
+        T.GetField("_phase", F).SetValue(probe, 20); T.GetField("_stallSeconds", F).SetValue(probe, 15f);
+        MethodInfo update = T.GetMethod("Update", F);
+        UnityEngine.Time.unscaledDeltaTime = 0.1f;
+        for (int frame = 0; frame < 3000; frame++)   // 300 simulated seconds
+        {
+            UnityEngine.Time.realtimeSinceStartup = frame * 0.1f;
+            update.Invoke(probe, null);
+        }
+        int phase = (int)T.GetField("_phase", F).GetValue(probe);
+        string result = Path.Combine(dir, "season.result");
+        bool ok = phase == 99 && File.Exists(result) && File.ReadAllText(result).StartsWith("FAIL");
+        Console.WriteLine($"no-op paging button: phase={phase} result={(File.Exists(result) ? File.ReadAllText(result).Split('\n')[0] : "none")}");
+        return ok;
+    }
+
+    /// <summary>Codex review of 458d740: resume-b must refuse a careers folder restored from another attempt's snapshot.</summary>
+    public static bool WrongSnapshotRefused()
+    {
+        UnityEngine.Object.All.Clear();
+        var probe = new GameObject("p").AddComponent<CareerAcceptanceProbe>();
+        string dir = NewDir("resume-b"), baseline = NewDir("resume-a-2"), saves = NewDir("careers");
+        File.WriteAllText(Path.Combine(baseline, "resume-a.result"), "PASS\n");
+        File.WriteAllBytes(Path.Combine(baseline, "resume-a-manual-1.tdsave"), new byte[] { 2, 1 });
+        File.WriteAllBytes(Path.Combine(baseline, "resume-a-manual-2.tdsave"), new byte[] { 2, 2 });
+        File.WriteAllBytes(Path.Combine(saves, "manual-1.tdsave"), new byte[] { 1, 1 });   // attempt 1's career
+        File.WriteAllBytes(Path.Combine(saves, "manual-2.tdsave"), new byte[] { 1, 2 });
+        T.GetField("_dir", F).SetValue(probe, dir); T.GetField("_mode", F).SetValue(probe, "resume-b");
+        T.GetField("_baselineDir", F).SetValue(probe, baseline); T.GetField("_saveDir", F).SetValue(probe, saves);
+        T.GetField("_resumeAt", F).SetValue(probe, 5); T.GetField("_resumeTo", F).SetValue(probe, 8);
+        T.GetMethod("Validate", F).Invoke(probe, null);
+        bool refused = (int)T.GetField("_phase", F).GetValue(probe) == 98 && (int)T.GetField("_failures", F).GetValue(probe) == 1;
+        Console.WriteLine($"wrong snapshot restored: refused={refused}");
+        // Positive control: the right snapshot is accepted.
+        File.Copy(Path.Combine(baseline, "resume-a-manual-1.tdsave"), Path.Combine(saves, "manual-1.tdsave"), true);
+        File.Copy(Path.Combine(baseline, "resume-a-manual-2.tdsave"), Path.Combine(saves, "manual-2.tdsave"), true);
+        UnityEngine.Object.All.Clear();
+        var good = new GameObject("p").AddComponent<CareerAcceptanceProbe>();
+        T.GetField("_dir", F).SetValue(good, NewDir("resume-b")); T.GetField("_mode", F).SetValue(good, "resume-b");
+        T.GetField("_baselineDir", F).SetValue(good, baseline); T.GetField("_saveDir", F).SetValue(good, saves);
+        T.GetField("_resumeAt", F).SetValue(good, 5); T.GetField("_resumeTo", F).SetValue(good, 8);
+        T.GetMethod("Validate", F).Invoke(good, null);
+        bool accepted = (int)T.GetField("_phase", F).GetValue(good) == 0 && (int)T.GetField("_failures", F).GetValue(good) == 0;
+        Console.WriteLine($"matching snapshot restored: accepted={accepted}");
+        return refused && accepted;
+    }
+
+    /// <summary>Codex review of 458d740: a truncated cell must leave the result INCOMPLETE, never PASS.</summary>
+    public static bool TruncationIsIncomplete(CareerAcceptanceProbe probe)
+    {
+        T.GetField("_completed", F).SetValue(probe, true);
+        T.GetField("_mode", F).SetValue(probe, "season");
+        T.GetMethod("WriteResult", F).Invoke(probe, null);
+        string dir = (string)T.GetField("_dir", F).GetValue(probe);
+        string first = File.ReadAllText(Path.Combine(dir, "season.result")).Split('\n')[0];
+        Console.WriteLine("truncated club cell: result=" + first);
+        return first.StartsWith("INCOMPLETE");
+    }
+}

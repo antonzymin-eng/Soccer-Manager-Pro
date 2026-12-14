@@ -3,6 +3,7 @@
 // Purpose: Minimal working UnityEngine / UnityEngine.UI stand-ins so the acceptance driver compiles and runs on Linux. Not Unity's API surface; signatures match only what the driver calls.
 //          v2.3 (December 14, 2026): RectTransform world corners, a ScrollRect whose vertical position moves its
 //          content, CanvasGroup, Graphic colour and TextGenerator, so the driver's visibility checks can run.
+//          v2.4: GetComponentInChildren searches descendants, so the driver's button lookups work.
 //          Compiled only by tools/pm2-acceptance/check-driver.sh; the .txt extension keeps Unity and the gate away.
 using System;
 using System.Collections.Generic;
@@ -48,7 +49,17 @@ namespace UnityEngine
             for (Transform t = transform; t != null; t = t.parent) { T c = t.gameObject.GetComponent<T>(); if (c != null) found.Add(c); }
             return found.ToArray();
         }
-        public T GetComponentInChildren<T>() => default;
+        public T GetComponentInChildren<T>() where T : class
+        {
+            var pending = new Queue<Transform>(); pending.Enqueue(transform);
+            while (pending.Count > 0)
+            {
+                Transform t = pending.Dequeue();
+                T c = t.gameObject.GetComponent<T>(); if (c != null) return c;
+                for (int i = 0; i < t.childCount; i++) pending.Enqueue(t.GetChild(i));
+            }
+            return null;
+        }
     }
     public class Transform : Component
     {

@@ -3,7 +3,8 @@
 // Purpose: Runs the driver's standings readback (ReadPage) on a fake UGUI table inside a fake scroll view:
 //          in order must pass; swapped rows, a wrong heading and a page gap must fail (v2.1). A hidden cell, a
 //          transparent cell and a row no scroll position can bring into the viewport must fail, and a page taller
-//          than the viewport that scrolling reveals must pass (v2.3).
+//          than the viewport that scrolling reveals must pass (v2.3). A truncated cell ends INCOMPLETE, a paging button
+//          that does nothing stalls into FAIL, and a careers folder from another attempt is refused (v2.4).
 //          Compiled only by tools/pm2-acceptance/check-driver.sh; the .txt extension keeps Unity and the gate away.
 using System;
 using System.Collections.Generic;
@@ -33,7 +34,7 @@ public static class Harness
     /// <param name="rowHeight">Row pitch; 25 fits eight rows in the viewport, 60 does not.</param>
     /// <param name="scrollRange">How far the content can scroll up.</param>
     /// <param name="mutate">Changes one rendered cell, given the rows' cells.</param>
-    static int Run(string name, string heading, int[] order, float rowHeight = 25f, float scrollRange = 0f, Action<List<List<Text>>> mutate = null)
+    static int Run(string name, string heading, int[] order, float rowHeight = 25f, float scrollRange = 0f, Action<List<List<Text>>> mutate = null, Func<CareerAcceptanceProbe, bool> after = null)
     {
         UnityEngine.Object.All.Clear();
         var screen = new GameObject("Career home");
@@ -62,6 +63,7 @@ public static class Harness
         string log = Path.Combine(dir, "player-probe.log");
         if (File.Exists(log)) foreach (var l in File.ReadAllLines(log)) if (l.Contains("FAIL")) Console.WriteLine("   " + l.Substring(l.IndexOf("FAIL")));
         if (Math.Abs(scroll.verticalNormalizedPosition - 1f) > 1e-6f) { Console.WriteLine("   scroll position not restored"); failures += 1000; }
+        if (after != null && !after(probe)) failures += 1000;
         return failures;
     }
 
@@ -75,7 +77,12 @@ public static class Harness
             & Run("first club cell hidden", "Positions 1 to 8 of 20", inOrder, mutate: c => c[0][1].gameObject.activeInHierarchy = false) > 0
             & Run("first club cell transparent", "Positions 1 to 8 of 20", inOrder, mutate: c => c[0][1].color = new Color(0, 0, 0, 0)) > 0
             & Run("tall page, scrolling reveals every row", "Positions 1 to 8 of 20", inOrder, rowHeight: 60f, scrollRange: 200f) == 0
-            & Run("tall page, last rows never reachable", "Positions 1 to 8 of 20", inOrder, rowHeight: 60f, scrollRange: 0f) > 0;
+            & Run("tall page, last rows never reachable", "Positions 1 to 8 of 20", inOrder, rowHeight: 60f, scrollRange: 0f) > 0
+            & Run("truncated club cell (no failed check)", "Positions 1 to 8 of 20", inOrder,
+                  mutate: c => c[0][1].cachedTextGenerator = new TextGenerator { characterCountVisible = 0 },
+                  after: HarnessV24.TruncationIsIncomplete) == 0;
+        ok &= HarnessV24.NoOpPagingStalls();
+        ok &= HarnessV24.WrongSnapshotRefused();
         ok &= Harness2.StaleSlotCase() == 0;
         ok &= HarnessRoll.Cases();
         Console.WriteLine(ok ? "HARNESS OK" : "HARNESS MISMATCH");
