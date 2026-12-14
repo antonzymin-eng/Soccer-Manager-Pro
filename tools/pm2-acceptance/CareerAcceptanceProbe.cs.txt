@@ -1,6 +1,6 @@
 // tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt
 // Created: December 12, 2026
-// Purpose: PM-2 final-head acceptance driver (v2.2) for the pinned host. It extends the December 10 scratch
+// Purpose: PM-2 final-head acceptance driver (v2.3) for the pinned host. It extends the December 10 scratch
 //          driver (docs/tracking/evidence/host-pm2-239fdead-20261210/career-probe-driver.cs.txt) with two
 //          checks from the roadmap's PM-2 acceptance checklist: visible tie-break ordering, and quit-and-resume
 //          through the Unity client.
@@ -50,6 +50,11 @@
 // |         |                   | only if the autosave reached the next season with 0 rounds, Career Home      |
 // |         |                   | shows that season at "Rounds 0/38" and Start next season is gone; every      |
 // |         |                   | matchday must advance the autosave's round count.                            |
+// | 2.3     | December 14, 2026 | Codex review of e45acfb (PR #584, P2): a cell is read only while it renders. |
+// |         |                   | Each page is swept through the Career Home scroll view; every cell and the   |
+// |         |                   | page heading must be active, opaque, of non-zero size and wholly inside the  |
+// |         |                   | viewport at some scroll position, or the run fails. Cells whose text the     |
+// |         |                   | generator truncates are counted (TRUNCATED) for manual inspection.           |
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -104,6 +109,9 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
     private int _nextFirst;
     private bool _awaitPage;
     private int _readbacks, _readbackFailures, _pointsTies, _byGoalDifference, _byGoalsFor, _byClubId;
+    private int _truncatedCells;
+    private const int ScrollSweepSteps = 41;
+    private const float ViewportTolerance = 0.5f;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Boot()
@@ -142,7 +150,7 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
         if (to != null) probe._resumeTo = int.Parse(to, CultureInfo.InvariantCulture);
         if (stall != null) probe._stallSeconds = 60f * int.Parse(stall, CultureInfo.InvariantCulture);
         probe._lastProgress = Time.realtimeSinceStartup;
-        probe.Mark($"boot v2.2 mode={mode} saveDir={probe._saveDir} baselineDir={baseline} resumeAt={probe._resumeAt} " +
+        probe.Mark($"boot v2.3 mode={mode} saveDir={probe._saveDir} baselineDir={baseline} resumeAt={probe._resumeAt} " +
                    $"resumeTo={probe._resumeTo} stallSeconds={probe._stallSeconds}");
         probe.Validate();
     }
@@ -367,12 +375,13 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
             {
                 // Read each page once, and only page on after the screen shows a new heading; a page that never
                 // arrives ends the run through the stall deadline.
-                string heading = StandingsHeading();
+                Text headingText = StandingsHeading();
+                string heading = headingText == null ? null : headingText.text;
                 if (_awaitPage && (heading == null || heading == _lastHeading)) break;
                 _awaitPage = false;
                 _lastHeading = heading;
                 if (heading == null) { Fail($"matchday {_matchdays}: no standings heading on screen"); }
-                else ReadPage(heading, "matchday " + _matchdays);
+                else ReadPage(headingText, "matchday " + _matchdays);
                 if (Click(Lower, true)) { _awaitPage = true; break; }
                 CheckStandings("matchday " + _matchdays);
                 _phase = 22;
@@ -527,44 +536,114 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
         Mark("clubs=" + _clubIdByName.Count + " worldSeed=" + c.World.WorldSeed.ToString(CultureInfo.InvariantCulture));
     }
 
-    private static string StandingsHeading()
+    private static Text StandingsHeading()
     {
         foreach (var t in FindObjectsByType<Text>(FindObjectsSortMode.InstanceID))
-            if (t.isActiveAndEnabled && t.text.StartsWith(HeadingPrefix, StringComparison.Ordinal)) return t.text;
+            if (t.isActiveAndEnabled && t.text.StartsWith(HeadingPrefix, StringComparison.Ordinal)) return t;
         return null;
     }
 
     /// <summary>
-    /// v2.1: the visible table rows in displayed order. The rows sit under one vertical layout, so their sibling
-    /// order is their top-to-bottom order. Rows are never sorted by the Pos cell they print: a row printed in the
-    /// wrong place must fail, not be put back in order.
+    /// v2.1: the table rows on the current page in displayed order, as their cells (the header row excluded). The
+    /// rows sit under one vertical layout, so their sibling order is their top-to-bottom order. Rows are never sorted
+    /// by the Pos cell they print: a row printed in the wrong place must fail, not be put back in order.
     /// </summary>
-    private static List<string[]> VisibleTableRowsInLayoutOrder()
+    private static List<Text[]> TableRowsInLayoutOrder()
     {
         Transform container = null;
         foreach (var t in FindObjectsByType<Text>(FindObjectsSortMode.InstanceID))
         {
             Transform row = t.transform.parent;
-            if (t.isActiveAndEnabled && row != null && row.name == StandingsRowName) { container = row.parent; break; }
+            if (row != null && row.name == StandingsRowName && row.gameObject.activeInHierarchy) { container = row.parent; break; }
         }
-        var rows = new List<string[]>();
+        var rows = new List<Text[]>();
         if (container == null) return rows;
         for (int r = 0; r < container.childCount; r++)
         {
             Transform row = container.GetChild(r);
             if (row.name != StandingsRowName || !row.gameObject.activeInHierarchy || row.childCount != TableColumns) continue;
-            var cells = new string[TableColumns];
-            for (int i = 0; i < TableColumns; i++) cells[i] = row.GetChild(i).GetComponent<Text>().text;
+            var cells = new Text[TableColumns];
+            for (int i = 0; i < TableColumns; i++) cells[i] = row.GetChild(i).GetComponent<Text>();
             int position;
-            if (!int.TryParse(cells[0], NumberStyles.None, CultureInfo.InvariantCulture, out position)) continue; // header row
+            if (cells[0] == null || !int.TryParse(cells[0].text, NumberStyles.None, CultureInfo.InvariantCulture, out position)) continue; // header row
             rows.Add(cells);
         }
         return rows;
     }
 
-    private void ReadPage(string heading, string label)
+    /// <summary>
+    /// v2.3: true when <paramref name="t"/> renders: active and enabled, non-empty, opaque (its colour and every
+    /// enclosing CanvasGroup), of non-zero size, and wholly inside <paramref name="viewport"/>.
+    /// </summary>
+    private static bool IsRendered(Text t, RectTransform viewport)
     {
-        List<string[]> page = VisibleTableRowsInLayoutOrder();
+        if (t == null || !t.isActiveAndEnabled || string.IsNullOrEmpty(t.text) || t.color.a < 0.01f) return false;
+        foreach (CanvasGroup group in t.GetComponentsInParent<CanvasGroup>())
+            if (group.alpha < 0.01f) return false;
+        var cell = new Vector3[4];
+        t.rectTransform.GetWorldCorners(cell);
+        if (cell[2].x - cell[0].x < 1f || cell[2].y - cell[0].y < 1f) return false;
+        if (viewport == null) return false;
+        var view = new Vector3[4];
+        viewport.GetWorldCorners(view);
+        return cell[0].x >= view[0].x - ViewportTolerance && cell[0].y >= view[0].y - ViewportTolerance &&
+               cell[2].x <= view[2].x + ViewportTolerance && cell[2].y <= view[2].y + ViewportTolerance;
+    }
+
+    /// <summary>
+    /// v2.3: reads every cell of the page, and its heading, only while it renders. The Career Home scroll view is
+    /// swept from top to bottom, so a page taller than the window is read as a player would scroll it; the scroll
+    /// position is restored afterwards. A cell that never renders fails the run.
+    /// </summary>
+    private List<string[]> ReadRowsWhileRendered(Text heading, List<Text[]> rows, string label)
+    {
+        ScrollRect scroll = heading.GetComponentInParent<ScrollRect>();
+        RectTransform viewport = scroll == null ? null : (scroll.viewport != null ? scroll.viewport : scroll.transform as RectTransform);
+        if (scroll == null) Fail($"{label}: the standings are not inside a scroll view, so visibility cannot be checked");
+        var captured = new string[rows.Count][];
+        for (int r = 0; r < rows.Count; r++) captured[r] = new string[TableColumns];
+        bool headingRendered = false;
+        float original = scroll == null ? 0f : scroll.verticalNormalizedPosition;
+        for (int step = 0; scroll != null && step < ScrollSweepSteps; step++)
+        {
+            scroll.verticalNormalizedPosition = 1f - step / (float)(ScrollSweepSteps - 1);
+            Canvas.ForceUpdateCanvases();
+            headingRendered |= IsRendered(heading, viewport);
+            for (int r = 0; r < rows.Count; r++)
+                for (int c = 0; c < TableColumns; c++)
+                    if (captured[r][c] == null && IsRendered(rows[r][c], viewport)) captured[r][c] = rows[r][c].text;
+        }
+        if (scroll != null) { scroll.verticalNormalizedPosition = original; Canvas.ForceUpdateCanvases(); }
+
+        if (!headingRendered) Fail($"{label}: the heading '{heading.text}' never renders inside the viewport");
+        var page = new List<string[]>(rows.Count);
+        for (int r = 0; r < rows.Count; r++)
+        {
+            for (int c = 0; c < TableColumns; c++)
+            {
+                if (captured[r][c] != null) continue;
+                string raw = rows[r][c] == null ? null : rows[r][c].text;
+                Fail($"{label}: displayed row {r + 1}, column {c + 1} ('{raw}') never renders inside the viewport");
+                captured[r][c] = raw ?? "";
+            }
+            for (int c = 0; c < TableColumns; c++)
+            {
+                TextGenerator generator = rows[r][c] == null ? null : rows[r][c].cachedTextGenerator;
+                if (generator != null && generator.characterCountVisible < rows[r][c].text.Length)
+                {
+                    _truncatedCells++;
+                    Mark($"TRUNCATED {label}: displayed row {r + 1}, column {c + 1} '{rows[r][c].text}' shows {generator.characterCountVisible} characters");
+                }
+            }
+            page.Add(captured[r]);
+        }
+        return page;
+    }
+
+    private void ReadPage(Text headingText, string label)
+    {
+        string heading = headingText.text;
+        List<string[]> page = ReadRowsWhileRendered(headingText, TableRowsInLayoutOrder(), label);
         // "Positions X to Y of Z": the page must start where the previous page ended and name exactly its rows.
         string[] words = heading.Split(' ');
         int first, last, total;
@@ -586,7 +665,11 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
         _nextFirst = last + 1;
     }
 
-    private static int N(string s) => int.Parse(s, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);
+    private static int N(string s)
+    {
+        int value;
+        return int.TryParse(s, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out value) ? value : int.MinValue;
+    }
 
     private void CheckStandings(string label)
     {
@@ -721,7 +804,7 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
         string summary = $"SUMMARY matchdays={_matchdays} daySteps={_days} minutes={(DateTime.UtcNow - _started).TotalMinutes:F1} " +
             $"banEvents={_banEvents} distinctBannedPlayers={_bannedPlayers.Count} distinctClubsWithABan={_bannedClubs.Count} " +
             $"banMatchesServed={_servedDecrements} servedNotFielded={_servedNotFielded} fieldedWhileSuspended={_fieldedWhileSuspended} " +
-            $"peakSuspended={_peakSuspended} standingsReadbacks={_readbacks} readbacksWithFailures={_readbackFailures} " +
+            $"peakSuspended={_peakSuspended} standingsReadbacks={_readbacks} readbacksWithFailures={_readbackFailures} truncatedCells={_truncatedCells} " +
             $"pointsTies={_pointsTies} byGD={_byGoalDifference} byGF={_byGoalsFor} byClubId={_byClubId} failures={_failures}";
         Mark(summary);
         Mark(tieEvidence);

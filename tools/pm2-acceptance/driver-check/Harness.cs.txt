@@ -1,42 +1,81 @@
 // tools/pm2-acceptance/driver-check/Harness.cs.txt
 // Created: December 12, 2026
-// Purpose: Runs the driver's standings readback (ReadPage) on a fake UGUI table: in order must pass; swapped rows, a wrong heading and a page gap must fail.
+// Purpose: Runs the driver's standings readback (ReadPage) on a fake UGUI table inside a fake scroll view:
+//          in order must pass; swapped rows, a wrong heading and a page gap must fail (v2.1). A hidden cell, a
+//          transparent cell and a row no scroll position can bring into the viewport must fail, and a page taller
+//          than the viewport that scrolling reveals must pass (v2.3).
 //          Compiled only by tools/pm2-acceptance/check-driver.sh; the .txt extension keeps Unity and the gate away.
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using UnityEngine;
 using UnityEngine.UI;
 public static class Harness
 {
-    static Text Label(Transform parent, string s) { var go = new GameObject("Text"); go.transform.parent = parent; var t = go.AddComponent<Text>(); t.text = s; return t; }
-    static void Row(Transform rows, params string[] cells) { var r = new GameObject("Standings row"); r.transform.parent = rows; foreach (var c in cells) Label(r.transform, c); }
-    static int Run(string name, string heading, int[] order)
+    private const float ViewportTop = 400f, ColumnWidth = 90f;
+
+    static Text Label(Transform parent, string s, float y0, float y1, float x0, float x1)
+    {
+        var go = new GameObject("Text"); go.transform.parent = parent;
+        var rt = (RectTransform)go.transform; rt.X0 = x0; rt.X1 = x1; rt.Y0 = y0; rt.Y1 = y1;
+        var t = go.AddComponent<Text>(); t.text = s; return t;
+    }
+
+    static List<Text> Row(Transform rows, float y, float h, params string[] cells)
+    {
+        var r = new GameObject("Standings row"); r.transform.parent = rows;
+        var list = new List<Text>();
+        for (int k = 0; k < cells.Length; k++) list.Add(Label(r.transform, cells[k], y - h, y, 10 + ColumnWidth * k, 90 + ColumnWidth * k));
+        return list;
+    }
+
+    /// <param name="rowHeight">Row pitch; 25 fits eight rows in the viewport, 60 does not.</param>
+    /// <param name="scrollRange">How far the content can scroll up.</param>
+    /// <param name="mutate">Changes one rendered cell, given the rows' cells.</param>
+    static int Run(string name, string heading, int[] order, float rowHeight = 25f, float scrollRange = 0f, Action<List<List<Text>>> mutate = null)
     {
         UnityEngine.Object.All.Clear();
-        var region = new GameObject("Standings page");
-        Label(region.transform, heading);
-        var rows = new GameObject("Standings rows"); rows.transform.parent = region.transform;
-        Row(rows.transform, "Pos", "Club", "P", "W", "D", "L", "GF", "GA", "GD", "Pts");
-        foreach (int p in order) Row(rows.transform, p.ToString(), "Club " + p, "1", "0", "0", "1", "0", "1", "-1", (30 - p).ToString());
+        var screen = new GameObject("Career home");
+        var scroll = screen.AddComponent<ScrollRect>();
+        var viewport = new GameObject("Viewport"); viewport.transform.parent = screen.transform;
+        var vrt = (RectTransform)viewport.transform; vrt.X0 = 0; vrt.X1 = 1000; vrt.Y0 = 0; vrt.Y1 = ViewportTop;
+        var content = new GameObject("Content"); content.transform.parent = viewport.transform;
+        scroll.viewport = vrt; scroll.content = (RectTransform)content.transform; scroll.Range = scrollRange;
+
+        Text headingText = Label(content.transform, heading, 370, 390, 10, 400);
+        var rows = new GameObject("Standings rows"); rows.transform.parent = content.transform;
+        Row(rows.transform, 360, 20, "Pos", "Club", "P", "W", "D", "L", "GF", "GA", "GD", "Pts");
+        var cells = new List<List<Text>>();
+        float y = 330;
+        foreach (int p in order) { cells.Add(Row(rows.transform, y, rowHeight - 5, p.ToString(), "Club " + p, "1", "0", "0", "1", "0", "1", "-1", (30 - p).ToString())); y -= rowHeight; }
+        mutate?.Invoke(cells);
+
         var probe = new GameObject("p").AddComponent<CareerAcceptanceProbe>();
-        var T = typeof(CareerAcceptanceProbe);
+        var T = typeof(CareerAcceptanceProbe); var F = BindingFlags.NonPublic | BindingFlags.Instance;
         string dir = Path.Combine(Path.GetTempPath(), "probe-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(dir);
-        T.GetField("_dir", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(probe, dir);
-        T.GetField("_nextFirst", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(probe, 1);
-        T.GetMethod("ReadPage", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(probe, new object[] { heading, name });
-        int failures = (int)T.GetField("_failures", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(probe);
+        T.GetField("_dir", F).SetValue(probe, dir);
+        T.GetField("_nextFirst", F).SetValue(probe, 1);
+        T.GetMethod("ReadPage", F).Invoke(probe, new object[] { headingText, name });
+        int failures = (int)T.GetField("_failures", F).GetValue(probe);
         Console.WriteLine($"{name}: failures={failures}");
         string log = Path.Combine(dir, "player-probe.log");
         if (File.Exists(log)) foreach (var l in File.ReadAllLines(log)) if (l.Contains("FAIL")) Console.WriteLine("   " + l.Substring(l.IndexOf("FAIL")));
+        if (Math.Abs(scroll.verticalNormalizedPosition - 1f) > 1e-6f) { Console.WriteLine("   scroll position not restored"); failures += 1000; }
         return failures;
     }
+
     public static int Main()
     {
-        bool ok = Run("in order", "Positions 1 to 8 of 20", new[] { 1, 2, 3, 4, 5, 6, 7, 8 }) == 0
+        int[] inOrder = { 1, 2, 3, 4, 5, 6, 7, 8 };
+        bool ok = Run("in order", "Positions 1 to 8 of 20", inOrder) == 0
             & Run("rows 1 and 2 swapped", "Positions 1 to 8 of 20", new[] { 2, 1, 3, 4, 5, 6, 7, 8 }) > 0
-            & Run("heading names 9 rows", "Positions 1 to 9 of 20", new[] { 1, 2, 3, 4, 5, 6, 7, 8 }) > 0
-            & Run("page starts at 9", "Positions 9 to 16 of 20", new[] { 9, 10, 11, 12, 13, 14, 15, 16 }) > 0;
+            & Run("heading names 9 rows", "Positions 1 to 9 of 20", inOrder) > 0
+            & Run("page starts at 9", "Positions 9 to 16 of 20", new[] { 9, 10, 11, 12, 13, 14, 15, 16 }) > 0
+            & Run("first club cell hidden", "Positions 1 to 8 of 20", inOrder, mutate: c => c[0][1].gameObject.activeInHierarchy = false) > 0
+            & Run("first club cell transparent", "Positions 1 to 8 of 20", inOrder, mutate: c => c[0][1].color = new Color(0, 0, 0, 0)) > 0
+            & Run("tall page, scrolling reveals every row", "Positions 1 to 8 of 20", inOrder, rowHeight: 60f, scrollRange: 200f) == 0
+            & Run("tall page, last rows never reachable", "Positions 1 to 8 of 20", inOrder, rowHeight: 60f, scrollRange: 0f) > 0;
         ok &= Harness2.StaleSlotCase() == 0;
         ok &= HarnessRoll.Cases();
         Console.WriteLine(ok ? "HARNESS OK" : "HARNESS MISMATCH");

@@ -1,11 +1,11 @@
 # PM-2 Acceptance — Pinned-Host Runbook
 
-**Created:** December 12, 2026 · **Version:** 0.3\
+**Created:** December 12, 2026 · **Version:** 0.4\
 **Purpose:** One host booking that covers PM-2 acceptance checklist items 2 and 3
 ([roadmap §5.1a](path-to-playable-roadmap.md#51a-working-sequence-to-early-access--november-2-2026), *PM-2 acceptance
 checklist*): the final-head Career Home season with visible tie-break ordering, and quit-and-resume through the Unity
 client. It records how to run them and what counts as a pass. It decides nothing and does not accept PM-2.\
-**Status:** READY TO RUN once an acceptance head is chosen. Driver v2.2 passes
+**Status:** READY TO RUN once an acceptance head is chosen. Driver v2.3 passes
 `bash tools/pm2-acceptance/check-driver.sh` on Linux (real assemblies, working Unity stubs, a behaviour harness).
 It has not yet been compiled by Unity.
 
@@ -41,8 +41,9 @@ The host run adds what those cannot show: UGUI shows those cells, and a resume s
 
 - **Acceptance head:** the commit to accept, chosen by the owner (normally `main` after the last PM-2 landing).
   Record its full SHA. A run on any other commit is evidence for that commit only.
-- **Driver:** [`tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt`](../../tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt) v2.2.
+- **Driver:** [`tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt`](../../tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt) v2.3.
   Run `bash tools/pm2-acceptance/check-driver.sh` at the acceptance head before booking (exit 0, `HARNESS OK`).
+  It rebuilds the client assemblies on every run and prints the commit it checked; record that line.
 - **Probe directories:** every player run gets a **new, empty** `-probeDir`, including a retry. The driver refuses a
   non-empty one: it writes nothing and exits with code 2, so an old `PASS` cannot survive a failed retry.
 - **Player exit codes:** 0 = the mode finished and every check passed; 1 = a check failed, the run stalled or the
@@ -114,6 +115,11 @@ The player writes to `<persistentDataPath>/careers`, the same folder as any real
      displayed top-to-bottom order (never sorted by the printed Pos), checked each page heading against its rows
      and that the pages were contiguous from 1 to 20, matched every row to the autosave's table, and held FR-SN-007
      on the screen's own values;
+   - every cell and page heading was read while it rendered: the driver sweeps the Career Home scroll view, and a
+     cell counts only if it is active, opaque, of non-zero size and wholly inside the viewport at some scroll
+     position. The sweep restores the scroll position. `SUMMARY` also reports `truncatedCells`: any nonzero count
+     needs its `TRUNCATED` lines checked against the screen dumps before PASS is accepted. The driver does not
+     fail on it, because Unity's visible-character count is not yet proven on this screen;
    - **Tie-break evidence:** the `TIEBREAK-EVIDENCE` line. `complete` means the screen showed at least one tie
      settled by each key. `incomplete: ...` names the keys this randomly seeded season never needed. It does not
      fail the run, but record the visible tie-break evidence as incomplete for those keys; the fixed-seed CI lock
@@ -132,17 +138,27 @@ the mid-season save; process 2 is a fresh player process that loads that save.
    slot 1 after matchday 5, plays on to matchday 8 in the same process, saves to manual slot 2, copies both saves
    into its probe directory and quits. It fails if manual slot 3 holds a save. Pass: exit code 0 and
    `resume-a.result` starts with `PASS`.
-3. **Do not touch `careers`.** Run `SystemXI.exe -careerProbe resume-b -probeDir <log-dir>/resume-b-1
+3. **Snapshot `careers` after `resume-a` passes.** Copy the whole folder to `<log-dir>/careers-after-resume-a-1`
+   and record each file's SHA-256 in `careers-after-resume-a-1.sha256`. This snapshot holds manual slots 1 and 2, an
+   empty slot 3 and the autosave, exactly as process 2 must find them. Do not edit it.
+4. **Do not touch `careers`.** Run `SystemXI.exe -careerProbe resume-b -probeDir <log-dir>/resume-b-1
    -baselineDir <log-dir>/resume-a-1 -resumeAt 5 -resumeTo 8`. It refuses to start unless the baseline run passed and
    manual slot 3 is empty. It loads manual slot 1 through Load career, plays matchdays 6–8, saves to **manual slot
    3**, and compares those bytes. Process 1's save stays in slot 2, so a write that fails cannot be mistaken for
    the resumed result. Save bytes do not depend on the slot: the slot and its sequence number are in the sidecar.
-4. **Pass:** exit code 0 and `resume-b.result` starts with `PASS`. Its `RESUME` line shows `identical=True` (process
+5. **Pass:** exit code 0 and `resume-b.result` starts with `PASS`. Its `RESUME` line shows `identical=True` (process
    2's save is byte-identical to process 1's uninterrupted save) and `negativeControlDiffers=True` (it differs from
    the mid-season save, so the comparison can fail). Each `ROUNDS` line shows the expected round count.
-5. A retry of either step gets new probe directories (`resume-a-2`, `resume-b-2`) and, for a `resume-a` retry, an
-   emptied `careers`. Keep every attempt's directory.
-6. Hash every save into `save-hashes.txt`, then finish §4.0's restore.
+6. **Retries.** Every attempt gets a new probe directory, and every attempt's files are kept.
+   - **`resume-b` retry** (`resume-b-2`, ...): a failed attempt may have written slot 3, and a retry refuses to start
+     while slot 3 is occupied. First move that attempt's `careers` folder to `<log-dir>/careers-after-resume-b-<n>`
+     (keep it, and hash it). Then restore `careers` from `careers-after-resume-a-1` and check the restored hashes
+     against `careers-after-resume-a-1.sha256`. Then rerun step 4 with the new probe directory and the same
+     `-baselineDir`.
+   - **`resume-a` retry** (`resume-a-2`, ...): move the current `careers` aside the same way, start again from an
+     empty `careers` at step 1, and take a new snapshot (`careers-after-resume-a-2`). A later `resume-b` uses that
+     attempt's directory as `-baselineDir`.
+7. Hash every save into `save-hashes.txt`, then finish §4.0's restore.
 
 ### 4.5 Evidence
 
@@ -170,6 +186,7 @@ the mid-season save; process 2 is a fresh player process that loads that save.
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.4 | December 14, 2026 | Codex review of `e45acfb` (PR #584): driver v2.3 reads each cell only while it renders in the scroll viewport; a `careers` snapshot after `resume-a`, restored for each `resume-b` retry with the failed attempt kept; `check-driver.sh` always rebuilds. |
 | 0.3 | December 14, 2026 | Codex review of `5f0be99` (PR #584): driver v2.2 verifies every matchday and the season roll by their outcome, so an operation error the client catches cannot pass. |
 | 0.2 | December 12, 2026 | Codex review of `4e736d8`: driver v2.1 and `check-driver.sh`; a new probe directory per run and exit codes; resume-b saves to the empty slot 3 with `-baselineDir`; displayed-order and heading checks; per-key tie-break evidence; the stall deadline; §4.0 save protection with a restore on success and failure. |
 | 0.1 | December 12, 2026 | Created with driver v2.0 and the two host-free locks. Not yet run on the host. |
