@@ -118,14 +118,19 @@ def analyze(loc: Dict[Key, Tuple[int, int, int, int, int]],
         m, sd, lo, hi = describe(vals)
         lines.append(f"{name}: mean {m:+.3f}, SD {sd:.3f}, 95% CI [{lo:+.3f}, {hi:+.3f}]")
 
-    # Paired margin of the §6.1 rule, |k| < |s|/2, read here as s/2 - k per seed. Its interval shows
-    # how firmly the data support the decision; the decision itself uses the point estimates.
-    margin = [sv / 2.0 - kv for sv, kv in zip(s_comp, k_comp)]
-    mm, msd, mlo, mhi = describe(margin)
-    lines.append(f"s/2 - k (paired margin of the rule): mean {mm:+.3f}, SD {msd:.3f}, 95% CI [{mlo:+.3f}, {mhi:+.3f}]")
-
     sm, _, slo, shi = describe(s_comp)
     km, _, klo, khi = describe(k_comp)
+
+    # Paired margin of the §6.1 rule |k| < |s|/2, sign-aligned to the point estimates:
+    # m_i = sgn(s̄)·s_i/2 − sgn(k̄)·k_i, so mean(m) = |s̄|/2 − |k̄| exactly (a reversed k counts
+    # against the margin, not for it). The interval is conditional on those signs. It shows how
+    # firmly the data support the decision; the decision itself uses the point estimates.
+    sgn_s = 1.0 if sm >= 0 else -1.0
+    sgn_k = 1.0 if km >= 0 else -1.0
+    margin = [sgn_s * sv / 2.0 - sgn_k * kv for sv, kv in zip(s_comp, k_comp)]
+    mm, msd, mlo, mhi = describe(margin)
+    lines.append(f"|s|/2 - |k| (paired margin of the rule, sign-aligned to the point estimates): "
+                 f"mean {mm:+.3f}, SD {msd:.3f}, 95% CI [{mlo:+.3f}, {mhi:+.3f}]")
     if excludes_zero(slo, shi) and abs(km) < abs(sm) / 2:
         reading = ("DECISION: investigate step 2 (mirrored fixtures) next; the kick-off sequence is not "
                    "prioritized (point estimates: s excludes 0 and |k| < |s|/2). This does not establish "
@@ -165,3 +170,4 @@ if __name__ == "__main__":
 # | Version | Date       | Author | Notes                                                      |
 # | 1.0     | 2026-12-12 | —      | P-3 §6.1 step-1 descriptive analysis, committed before run. |
 # | 1.1     | 2026-12-14 | —      | Codex review: reject missed/impossible scores (0 <= HT <= FT per team); report the paired s/2 - k interval; phrase the result as a decision about what to investigate next. |
+# | 1.2     | 2026-12-14 | —      | Codex re-review: the paired margin is sign-aligned to the point estimates, so its mean is |s|/2 − |k| (s = 2, k = −2 gives −1, not +3). |

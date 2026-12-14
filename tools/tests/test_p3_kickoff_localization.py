@@ -60,8 +60,14 @@ class KickoffLocalizationTests(unittest.TestCase):
 
     def test_reports_paired_margin_and_decision_wording(self):
         out = loc.analyze(*_build(1, 1))
-        self.assertIn("s/2 - k (paired margin of the rule): mean +0.500", out)
+        self.assertIn("|s|/2 - |k| (paired margin of the rule, sign-aligned to the point estimates): mean +0.500", out)
         self.assertIn("DECISION: investigate step 2", out)
+
+    def test_reversed_kickoff_counts_against_the_margin(self):
+        # H_K0 = 0, H_K1 = 4 -> s = +2, k = -2: |s|/2 - |k| = -1 (not s/2 - k = +3).
+        out = loc.analyze(*_build(0, 4))
+        self.assertIn("sign-aligned to the point estimates): mean -1.000", out)
+        self.assertIn("DECISION: examine the kick-off sequence first", out)
 
     def test_taker_must_match_the_arm(self):
         with self.assertRaises(loc.LocalizationError):
@@ -75,3 +81,4 @@ if __name__ == "__main__":
 # | Version | Date       | Author | Notes                               |
 # | 1.0     | 2026-12-12 | —      | Locks for the P-3 step-1 analysis.  |
 # | 1.1     | 2026-12-14 | —      | Missed/impossible score rejection; paired margin; decision wording. |
+# | 1.2     | 2026-12-14 | —      | Reversed k counts against the sign-aligned margin. |

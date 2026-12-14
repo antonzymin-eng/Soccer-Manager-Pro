@@ -297,8 +297,9 @@ public class CollisionSystem
                 InstigatorPlayingBall = false // TODO: Query tactical system
             };
             
-            // Contact-onset event gate (FR-07, ERR-003-011). The response above runs on every frame
-            // the overlap persists; the event is emitted only when the pair was not recorded on the
+            // Contact-onset event gate (FR-07, ERR-003-011). The response above runs on every executed
+            // pass that processes this overlap (not on a frame with no pass, a both-grounded skip, or
+            // a pair beyond the ceiling); the event is emitted only when the pair was not recorded on the
             // previous EXECUTED pass. A pair skipped (both grounded) or not reached (ceiling) on that
             // pass emits again even if it never separated; a frame with no pass changes nothing.
             int lo = id1 < id2 ? id1 : id2;
@@ -571,6 +572,7 @@ public static class BallCollisionHandler
 
 | Date | ERR | Change |
 |---|---|---|
+| 2026-12-14 | ERR-003-011 amendment 3 | The onset-gate comment scopes the response to overlaps processed in an executed pass, matching FR-07 as narrowed by amendment 2. |
 | 2026-12-12 (later) | ERR-003-011 amendment | Onset is defined over executed passes. The pseudocode gains the both-grounded skip that production has (`CollisionSystem.ProcessAgentAgent`) and comments on when a still-overlapping pair re-emits. |
 | 2026-12-12 | ERR-003-011 | §3.4.1 pseudocode gains the contact-onset event gate and the two pair bitfields that FR-07 now specifies, matching `CollisionSystem.ProcessAgentAgent`. The response pseudocode is unchanged. |
 

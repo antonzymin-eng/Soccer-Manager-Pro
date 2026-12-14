@@ -28,7 +28,8 @@ prioritize the kick-off sequence. The rule reads the point estimates: `s`'s inte
 |k| = 0.28 < |s|/2 = 0.44.
 
 **What the data do not establish:** that kick-off is a minor cause. The paired margin of the rule,
-s/2 − k per seed, has mean +0.161 and 95% CI **[−0.267, +0.590]** goals per first half. The data
+|s|/2 − |k|, has mean +0.161 and 95% CI **[−0.267, +0.590]** goals per first half. It is
+sign-aligned to the point estimates; both are positive here, so it equals s/2 − k per seed. The data
 therefore still allow a kick-off effect larger than half the slot/direction effect. The result
 decides what to investigate next. It is not a finding that kick-off is ruled out. (Wording
 corrected December 14, 2026, after Codex's review of `99cf23c`; the rule and the numbers are
@@ -66,7 +67,7 @@ unchanged.)
 
 The run used `tools/p3_kickoff_localization.py` v1.0 (`850b648a…`). v1.1 (December 14, 2026) adds
 three things: it rejects missed or impossible scores (0 ≤ HT ≤ FT for each team), it prints the
-paired margin, and it states the decision wording above. Re-analysing the retained logs with v1.1
+paired margin, and it states the decision wording above. v1.2 aligns the margin to the signs of the point estimates, so a reversed kick-off effect counts against it. Both estimates are positive here, so the figures are unchanged. Re-analysing the retained logs with v1.1
 gives the same figures, passes every new check, and gives the same decision.
 
 ## Reproduce

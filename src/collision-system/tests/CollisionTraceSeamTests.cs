@@ -167,6 +167,48 @@ namespace TacticalDirector.CollisionSystem.Tests
             Assert.LessOrEqual(system.ContactRecordCount, SpatialHashConstants.MaxCollisionPairs);
         }
 
+        // Tight clusters far apart: every broad-phase candidate is an overlapping pair inside a cluster.
+        private static Scene Clusters(params int[] sizes)
+        {
+            var s = new Scene(SpatialHashConstants.AgentCapacity);
+            int agent = 0;
+            for (int c = 0; c < sizes.Length; c++)
+            {
+                for (int m = 0; m < sizes[c]; m++, agent++)
+                {
+                    float dx = (m % 4) * 0.05f, dy = (m / 4) * 0.05f;
+                    s.Place(agent, new Vector2(15f + c * 15f + dx, 30f + dy), Vector2.zero, team: agent % 2);
+                }
+            }
+            for (; agent < SpatialHashConstants.AgentCapacity; agent++)
+            {
+                s.Place(agent, new Vector2(10f + agent * 4f, 60f), Vector2.zero, team: agent % 2); // isolated
+            }
+            return s;
+        }
+
+        [Test]
+        public void CeilingReachedOnTheLastCandidate_IsNotATruncation()
+        {
+            // 10 + 3 + 2 + 2 agents: 45 + 3 + 1 + 1 = exactly MaxCollisionPairs (50) overlapping pairs,
+            // and no other broad-phase candidate. The 50th confirmed contact is the last candidate.
+            Assume.That(SpatialHashConstants.MaxCollisionPairs == 50, "fixture sized for the shipped ceiling");
+            Scene s = Clusters(10, 3, 2, 2);
+            var system = new CollisionSystem();
+            system.SetContactRecording(true);
+            s.Run(system, 1, null);
+            Assert.AreEqual(50, system.ContactRecordCount, "setup: every pair overlaps and is processed");
+            Assert.IsFalse(system.LastPassTruncated,
+                "no candidate was left unexamined, so the analyzer must not mark other pairs unknown");
+
+            // One more overlapping pair beyond the ceiling (10 + 3 + 3 + 2 = 52 pairs): truncated.
+            Scene t = Clusters(10, 3, 3, 2);
+            var system2 = new CollisionSystem();
+            system2.SetContactRecording(true);
+            t.Run(system2, 1, null);
+            Assert.IsTrue(system2.LastPassTruncated, "an overlapping pair beyond the ceiling stays unexamined");
+        }
+
         [Test]
         public void StillOverlappingPair_ReEmitsOnset_AfterBothGroundedSkip()
         {
@@ -220,4 +262,5 @@ namespace TacticalDirector.CollisionSystem.Tests
 #region VersionHistory
 // | Version | Date       | Author | Notes                                                                        |
 // | 1.0     | 2026-12-12 | —      | Collision trace seam locks: observation only, truncation, re-emitted onset. |
+// | 1.1     | 2026-12-14 | —      | Codex re-review: reaching the ceiling on the last candidate is not a truncation (exact-50 and 52-pair cases). |
 #endregion

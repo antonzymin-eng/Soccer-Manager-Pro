@@ -249,7 +249,8 @@ slot 0 minus slot 1:
   `|k| < |s| / 2` at the point estimate. Step 2 (mirrored fixtures) then decides between
   direction-dependent and slot-indexed behaviour. This is a decision about what to investigate next,
   read from point estimates. It does not establish that kick-off is minor; the paired interval of
-  `s/2 − k` is reported alongside.
+  `|s|/2 − |k|` is reported alongside, aligned to the signs of the point estimates, so a reversed `k`
+  counts against the margin.
 - **Examine the kick-off sequence first:** `k`'s interval excludes 0 and `|k| ≥ |s| / 2`. The
   kick-off sequence (restart handling, first possession) is examined first, before step 2.
 - **Otherwise:** report both components; step 2 runs anyway.
@@ -311,6 +312,7 @@ Results go to `docs/tracking/evidence/p3-side-effect-<date>/`. The record holds:
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 0.5c | 2026-12-14 | — | Codex re-review: the reported paired margin is `|s|/2 − |k|`, sign-aligned to the point estimates. The rule is unchanged, and the archived figures are unchanged because both estimates are positive. |
 | 0.5b | 2026-12-14 | — | Codex review of `99cf23c`: §6.1's reading labels are reworded as decisions about what to investigate next, and the paired `s/2 − k` interval is reported. The rule's conditions are unchanged. |
 | 0.5a | 2026-12-12 | — | Status only: §6.1 step 1 run and recorded. No rule changed. |
 | 0.5 | 2026-12-12 | — | §6.1 fixes the step-1 localization design before any run: the K0/K1 first-half kick-off arms, the boot-designation-only intervention, the exact half-time capture, the K0 = look-1 validation gate, the `s`/`k` decomposition with a worked example, and the reading rules. P-3's verdict is unchanged and closed. |

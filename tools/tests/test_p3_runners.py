@@ -39,6 +39,10 @@ FAKE_DOTNET = textwrap.dedent(r'''
         print("Build succeeded."); sys.exit(0)
     if args[:1] == ["test"]:
         drop = os.environ.get("FAKE_DROP_SEED", "")
+        empty = os.environ.get("FAKE_EMPTY_SEED", "")
+        seeds_env = os.environ.get("TD_PILOT_SEEDS") or os.environ.get("TD_P3_SEEDS") or ""
+        if empty and empty in seeds_env.split(","):
+            sys.exit(0)  # a batch that runs but prints no result at all
         if os.environ.get("TD_PILOT_TRACE") == "1":
             swap = os.environ["TD_PILOT_SWAP"]
             for s in os.environ["TD_PILOT_SEEDS"].split(","):
@@ -99,10 +103,12 @@ class P3RunnerExitStatusTests(unittest.TestCase):
         (out / "TacticalDirector.MatchEngine.dll").write_bytes(b"fake")
         return w
 
-    def _run(self, args, drop=None):
+    def _run(self, args, drop=None, empty=None):
         env = dict(self.env)
         if drop:
             env["FAKE_DROP_SEED"] = drop
+        if empty:
+            env["FAKE_EMPTY_SEED"] = empty
         return subprocess.run(["bash"] + args, cwd=ROOT, env=env, capture_output=True, text=True, timeout=600)
 
     def test_look_runner_exits_0_when_every_batch_succeeds(self):
@@ -117,6 +123,21 @@ class P3RunnerExitStatusTests(unittest.TestCase):
                       drop="2F7FE1DAE798E276")
         self.assertEqual(2, r.returncode, r.stdout[-2000:] + r.stderr[-2000:])
         self.assertIn("permanent_batch_failures=2", r.stdout)  # both orientations of batch 00
+
+    def test_look_runner_survives_a_zero_output_retry(self):
+        w = self._measured_worktree()
+        r = self._run([str(ROOT / "tools/p3-run-look.sh"), "1", str(w), str(ROOT), str(self.tmp)],
+                      empty="2F7FE1DAE798E276")
+        self.assertEqual(2, r.returncode, r.stdout[-2000:] + r.stderr[-2000:])
+        self.assertIn("attempt=2 FAILED rc=0 summaries=0/4", r.stdout)
+        self.assertIn("permanent_batch_failures=2", r.stdout)
+
+    def test_localization_runner_survives_a_zero_output_retry(self):
+        r = self._run([str(ROOT / "tools/p3-run-localization.sh"), str(ROOT), str(self.tmp)],
+                      empty="2F7FE1DAE798E276")
+        self.assertEqual(2, r.returncode, r.stdout[-2000:] + r.stderr[-2000:])
+        self.assertIn("attempt=2 FAILED rc=0 results=0/4", r.stdout)
+        self.assertIn("analysis_exit=2", r.stdout)
 
     def test_localization_runner_exits_0_when_every_batch_succeeds(self):
         r = self._run([str(ROOT / "tools/p3-run-localization.sh"), str(ROOT), str(self.tmp)])
@@ -136,3 +157,4 @@ if __name__ == "__main__":
 # VERSION HISTORY
 # | Version | Date       | Author | Notes                                                   |
 # | 1.0     | 2026-12-14 | —      | Exit-status checks for the P-3 runners (fake dotnet). |
+# | 1.1     | 2026-12-14 | —      | Codex re-review: zero-output retry must not abort either runner. |

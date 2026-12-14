@@ -78,7 +78,8 @@ run_job() {
   local rc=$?
   set -e
   local expected; expected="$(echo "$seeds" | tr ',' '\n' | grep -c .)"
-  local got; got="$(grep -oE "P3LOC seed=[0-9A-F]{16} swap=${swap} kickoff=${ko} " "$log" | sort -u | wc -l)"
+  local got; # A batch with zero output must count as 0, not abort the retry under pipefail.
+  got="$( { grep -oE "P3LOC seed=[0-9A-F]{16} swap=${swap} kickoff=${ko} " "$log" || true; } | sort -u | wc -l)"
   if [ "$rc" -eq 0 ] && [ "$got" -eq "$expected" ]; then
     echo "$name attempt=$attempt ok results=$got"
   else

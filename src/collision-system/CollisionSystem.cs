@@ -1,4 +1,5 @@
 // File:     src/collision-system/CollisionSystem.cs
+// Modified: 2026-12-14  [v1.14] (LastPassTruncated only when a candidate pair stays unexamined; read-only rescan)
 // Modified: 2026-12-12  [v1.13] (collision trace seam: off-by-default per-pair contact records, pass truncation flag, examined-pair set; ERR-003-011 onset citation)
 // Modified: 2026-10-16 (owner-approved re-handling fix)
 // Created:  2026-05-25
@@ -111,7 +112,8 @@ namespace TacticalDirector.CollisionSystem
 
         /// <summary>
         /// True when the last <see cref="UpdateCollisions"/> call stopped its pair loop at the
-        /// MaxCollisionPairs ceiling, leaving later candidate pairs unexamined. Per-call output.
+        /// MaxCollisionPairs ceiling while at least one broad-phase candidate pair was still
+        /// unexamined. Reaching the ceiling on the final candidate is not a truncation. Per-call output.
         /// </summary>
         public bool LastPassTruncated { get; private set; }
 
@@ -440,10 +442,17 @@ namespace TacticalDirector.CollisionSystem
                         Debug.LogWarning($"[CollisionSystem] MaxCollisionPairs ({SpatialHashConstants.MaxCollisionPairs}) reached; remaining pairs skipped this frame");
 #endif
                         pairLimitReached = true;
-                        LastPassTruncated = true;
                         break;
                     }
                 }
+            }
+
+            // Trace accuracy only: the pass is truncated iff the ceiling stopped the loop while a
+            // candidate pair was still unexamined. Reaching the ceiling on the last candidate is not a
+            // truncation. Read-only scan: no pair is processed, marked or drawn, so behaviour is unchanged.
+            if (pairLimitReached)
+            {
+                LastPassTruncated = AnyCandidatePairUnexamined(count);
             }
 
             // Apply accumulated impulses and corrections to agent states.
@@ -482,6 +491,28 @@ namespace TacticalDirector.CollisionSystem
             {
                 eventConsumer?.OnCollisionEvent(in _eventBuffer[i]);
             }
+        }
+
+        // Broad-phase candidates left unexamined after the MaxCollisionPairs break: any pair the spatial
+        // hash offers that the per-pass dedupe bitfield has not recorded. Rare (ceiling reached);
+        // allocation-free (the grid's query buffer is reused).
+        private bool AnyCandidatePairUnexamined(int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                if (!_snapshotValid[i]) continue;
+                AgentPhysicalProperties snapI = _snapshots[i];
+                List<int> nearby = _spatialHash.Query(snapI.Position, snapI.HitboxRadius);
+                for (int k = 0; k < nearby.Count; k++)
+                {
+                    int j = nearby[k];
+                    if (j == i) continue;
+                    int lo = j < i ? j : i;
+                    int hi = j < i ? i : j;
+                    if (!_processedPairs.IsSet(lo, hi)) return true;
+                }
+            }
+            return false;
         }
 
         /// <returns>True when a collision was confirmed and processed (counts toward the
@@ -789,4 +820,5 @@ namespace TacticalDirector.CollisionSystem
 // | 1.11    | 2026-09-22 | —      | W3 review: read-only observation events now use the same canonical min/max entity ordering as Resolve; feed is explicitly non-authoritative for W3 membership. (Renumbered from a duplicate "1.9" at the #439 close-out.) |
 // | 1.12 | 2026-10-16 | — | Own-release re-handling: physical touch / law contact gate and canonical v27 restart history; focused regression coverage. |
 // | 1.13 | 2026-12-12 | — | Collision trace seam (off by default; observation only): per-pair AgentAgentContactRecord buffer incl. both-grounded skips, LastPassTruncated, CaptureExaminedPairs. The both-grounded skip now reads the team relation first (pure lookup, no behaviour change). Onset comment cites FR-07 as amended by ERR-003-011. No RNG, event, response or serialized-state change. |
+// | 1.14 | 2026-12-14 | — | Codex re-review: LastPassTruncated is set only when a candidate pair was left unexamined after the MaxCollisionPairs break (read-only rescan, AnyCandidatePairUnexamined); reaching the ceiling on the last candidate no longer reports truncation. No behaviour, RNG or event change. |
 #endregion
