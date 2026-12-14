@@ -1,9 +1,9 @@
 # Event System Specification #17 — Section 1: Purpose & Scope
 
 **Created:** May 13, 2026
-**Last Updated:** May 13, 2026
-**Version:** 1.0.1
-**Status:** DRAFT — section-file authoring per `outline-detailed.md` v1.1.
+**Last Updated:** December 14, 2026 (v1.0.2 — Status header corrected DRAFT → APPROVED; prior May 13, 2026, v1.0.1)
+**Version:** 1.0.2
+**Status:** APPROVED (May 13, 2026, per `SPEC_INDEX.md`)
 `SPEC_INDEX.md` row 17 = `IN PROGRESS`.
 **Companion documents:** `outline.md` (v1.0 + May 6 adversarial review),
 `outline-detailed.md` (v1.1 + May 12 PASS 2 adversarial review).
@@ -176,3 +176,4 @@ activation (Stage 0 → 1 transition) does.
 | 0.1     | May 13, 2026 | Claude Code | Initial section-file draft from `outline-detailed.md` v1.1.           |
 | 0.2     | May 13, 2026 | Claude Code | PASS 1 critique resolution. No content change to §1 — `[CROSS-PENDING]` qualifier mentioned in §1.4 + KD-2 is now formally sanctioned in CLAUDE.md "Constant Tags" table (M1; landed in the same revision). |
 | 1.0.1   | May 15, 2026 | Claude Code | Patch revision (no behavioral change). §1.4 "Cross-spec constants imported" updated: `DOMAIN_TAG_EVENT_LEDGER` `[CROSS-PENDING]` → `[CROSS]`, literal value `0x15` inlined, ERR-017-001 marked RESOLVED. Reflects #16 §3.4 v1.0.1 allocation (May 14, 2026). |
+| 1.0.2   | December 14, 2026 | Claude Code | Header correction only (no content change). `**Status:**` read `DRAFT` although `SPEC_INDEX.md` records Spec #17 as **APPROVED (May 13, 2026)** and `section-9-approval-checklist.md` reads APPROVED; all nine Spec #17 section files (sections 1–8 and the appendices) are corrected together so that none reads as not-approved. Found by the PR #581 review. APPROVED does not mean implemented; check `SPEC_INDEX.md` and `docs/tracking/data-contract-index.md`. |

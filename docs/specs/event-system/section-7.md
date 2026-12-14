@@ -1,9 +1,9 @@
 # Event System Specification #17 — Section 7: Future Extensions
 
 **Created:** May 13, 2026
-**Last Updated:** May 13, 2026
-**Version:** 1.0.1
-**Status:** DRAFT
+**Last Updated:** December 14, 2026 (v1.0.2 — Status header corrected DRAFT → APPROVED; prior May 13, 2026, v1.0.1)
+**Version:** 1.0.2
+**Status:** APPROVED (May 13, 2026, per `SPEC_INDEX.md`)
 
 > Section heading order follows `outline-detailed.md` v1.1
 > §"SECTION 7" (Stage 0+1 → Stage 1 → Stage 5+ → Permanent Exclusions
@@ -113,3 +113,4 @@ Pending decisions, owned tracker per item:
 |---------|--------------|-------------|-----------------------------------------------------------------------|
 | 0.1     | May 13, 2026 | Claude Code | Initial section-file draft from `outline-detailed.md` v1.1. Six permanent exclusions, nine deferred decisions (D1–D9) registered. Section heading order superseded the v0.0 stub. |
 | 1.0.1   | May 15, 2026 | Claude Code | Patch revision (no behavioral change). D9 marked RESOLVED with `DOMAIN_TAG_EVENT_LEDGER = 0x15` per #16 §3.4 v1.0.1 (ERR-017-001 RESOLVED May 14, 2026). |
+| 1.0.2   | December 14, 2026 | Claude Code | Header correction only (no content change). `**Status:**` read `DRAFT` although `SPEC_INDEX.md` records Spec #17 as **APPROVED (May 13, 2026)** and `section-9-approval-checklist.md` reads APPROVED; all nine Spec #17 section files (sections 1–8 and the appendices) are corrected together so that none reads as not-approved. Found by the PR #581 review. APPROVED does not mean implemented; check `SPEC_INDEX.md` and `docs/tracking/data-contract-index.md`. |

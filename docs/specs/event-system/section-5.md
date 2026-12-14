@@ -1,9 +1,9 @@
 # Event System Specification #17 — Section 5: Test Plan
 
 **Created:** May 13, 2026
-**Last Updated:** May 13, 2026
-**Version:** 0.3 (PASS 2 adversarial review applied)
-**Status:** DRAFT
+**Last Updated:** December 14, 2026 (v0.3.1 — Status header corrected DRAFT → APPROVED; prior May 13, 2026, v0.3 (PASS 2 adversarial review applied))
+**Version:** 0.3.1
+**Status:** APPROVED (May 13, 2026, per `SPEC_INDEX.md`)
 
 > Section heading order follows `outline-detailed.md` v1.1
 > §"SECTION 5" (Test Strategy → Stage-Gated Activation → Catalogue
@@ -291,3 +291,4 @@ visible).
 | 0.1     | May 13, 2026 | Claude Code | Initial section-file draft from `outline-detailed.md` v1.1. Pyramid ratios, P1/P2/P3 property tests, G1/G2 golden fixtures, stage-gated activation table published. Section heading order superseded the v0.0 stub. |
 | 0.2     | May 13, 2026 | Claude Code | PASS 1 critique H3 resolution. §5.4 expanded from 6 example rows to the full FR-to-verification table — 82 base FRs + 3 added FRs (FR-EVT-046a, 046b, 009a), partitioned into §5.4.1 … §5.4.10. Every FR row has Tooling + Activation + Artifact columns populated. §9.2 Q2 evidence row updated. |
 | 0.3     | May 13, 2026 | Claude Code | PASS 2 critique resolution. H-2-2: §5.3 unit-layer example list replaced runtime `ERR_EVT_TIER_MISMATCH` reject with compile-time lint description; §5.4.9 FR-EVT-076 traceability row retargeted to Spec #20 lint (tier-constraint rule) and renamed test artifact. |
+| 0.3.1   | December 14, 2026 | Claude Code | Header correction only (no content change). `**Status:**` read `DRAFT` although `SPEC_INDEX.md` records Spec #17 as **APPROVED (May 13, 2026)** and `section-9-approval-checklist.md` reads APPROVED; all nine Spec #17 section files (sections 1–8 and the appendices) are corrected together so that none reads as not-approved. Found by the PR #581 review. APPROVED does not mean implemented; check `SPEC_INDEX.md` and `docs/tracking/data-contract-index.md`. |
