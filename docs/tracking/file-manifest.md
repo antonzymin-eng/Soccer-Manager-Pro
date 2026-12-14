@@ -1,6 +1,8 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 14, 2026 (v2.313) — **W13 merge-commit audit of the wiring backlog (documentation only).** No path added or removed. **Modified:** `docs/tracking/match-engine-wiring-backlog.md` (v1.58), `docs/tracking/CHANGELOG.md`, the maintained backlog-version pointers in `docs/tracking/open-issues.md` (one line) and `docs/tracking/CHANGELOG.md` (four older entries), and this manifest (two older entries and the backlog inventory row).
+**Last Updated:** December 14, 2026 (later) (v2.314) — **W13 open-issue entry synced to main (documentation only).** No path added or removed. **Modified:** `docs/tracking/open-issues.md` (`w13-defender-marking` December 14 update and annotations; header entry), `docs/agent-guides/project-reference.md` (W13 index title), `docs/tracking/CHANGELOG.md`, and this manifest.
+
+**Last Updated (prior):** December 14, 2026 (v2.313) — **W13 merge-commit audit of the wiring backlog (documentation only).** No path added or removed. **Modified:** `docs/tracking/match-engine-wiring-backlog.md` (v1.58), `docs/tracking/CHANGELOG.md`, the maintained backlog-version pointers in `docs/tracking/open-issues.md` (one line) and `docs/tracking/CHANGELOG.md` (four older entries), and this manifest (two older entries and the backlog inventory row).
 
 **Last Updated (prior):** December 12, 2026 (v2.312) — **Roadmap status sync to main `7463566` (documentation only).** **Modified:** `docs/tracking/path-to-playable-roadmap.md` (v1.19), `docs/tracking/match-engine-wiring-backlog.md` (v1.57), `docs/planning/master-development-plan.md` (header D-14 pointer only; base text unchanged), `docs/tracking/CHANGELOG.md`, `docs/tracking/open-issues.md` (one maintained backlog pointer, v1.56 → v1.57). Pointers here and in `CHANGELOG.md` advance the same way. No new files.
 
