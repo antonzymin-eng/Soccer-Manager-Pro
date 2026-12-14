@@ -28,8 +28,9 @@ and do not wire or harden an assembly-less specification ahead of its T0 landing
 Authoritative indexes:
 
 - Spec number, folder, and status: `docs/specs/SPEC_INDEX.md`.
-- Implementation order and milestones: `docs/tracking/path-to-playable-roadmap.md` (`PROGRESS.md` is
-  historical except its Stage 0 spec count).
+- Implementation order and milestones: `docs/tracking/path-to-playable-roadmap.md`. `PROGRESS.md` is
+  historical except its Stage 0 spec count and the Spec #20 §7.5 deferred-decision resolutions its
+  resolution protocol still records there.
 - Entity ownership and implementation pointer: `docs/tracking/data-contract-index.md`.
 - Match-engine dormant capabilities and tuning freeze: `docs/tracking/match-engine-wiring-backlog.md`.
 - File inventory: `docs/tracking/file-manifest.md`.
