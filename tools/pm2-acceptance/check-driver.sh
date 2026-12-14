@@ -5,7 +5,8 @@
 #          It compiles the driver under C# 9 against the real ClientApp, SeasonSave and Discipline
 #          assemblies with small working Unity stubs (driver-check/UnityStubs.cs.txt), then runs a harness
 #          that must see: in-order standings pass; swapped rows, a heading that does not match its rows and a
-#          page gap each fail; and a resume-b run with no fresh manual-3 save reports FAIL.
+#          page gap each fail; a resume-b run with no fresh manual-3 save reports FAIL; and a season
+#          roll that did not happen fails while a real one passes (v2.2).
 #          Not a Unity compile: Unity API signatures and the real screen layout are checked only on the host.
 # Usage:   bash tools/pm2-acceptance/check-driver.sh      (exit 0 = HARNESS OK)
 set -euo pipefail

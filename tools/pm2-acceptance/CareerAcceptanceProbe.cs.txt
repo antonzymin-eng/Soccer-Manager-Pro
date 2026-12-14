@@ -1,6 +1,6 @@
 // tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt
 // Created: December 12, 2026
-// Purpose: PM-2 final-head acceptance driver (v2.1) for the pinned host. It extends the December 10 scratch
+// Purpose: PM-2 final-head acceptance driver (v2.2) for the pinned host. It extends the December 10 scratch
 //          driver (docs/tracking/evidence/host-pm2-239fdead-20261210/career-probe-driver.cs.txt) with two
 //          checks from the roadmap's PM-2 acceptance checklist: visible tie-break ordering, and quit-and-resume
 //          through the Unity client.
@@ -45,6 +45,11 @@
 // |         |                   | evidence reported as complete or incomplete. P2: stall deadline, one result  |
 // |         |                   | file per run, exit codes, and a refusal to reuse a non-empty -probeDir.      |
 // |         |                   | Type-checked on Linux with Unity stubs; still never compiled by Unity.       |
+// | 2.2     | December 14, 2026 | Codex review of 5f0be99 (PR #584, P2): an operation the client catches       |
+// |         |                   | (ClientCareerCoordinator.LastError) must not pass. The season run completes  |
+// |         |                   | only if the autosave reached the next season with 0 rounds, Career Home      |
+// |         |                   | shows that season at "Rounds 0/38" and Start next season is gone; every      |
+// |         |                   | matchday must advance the autosave's round count.                            |
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -82,6 +87,7 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
     private int _failures;
     private bool _completed, _resultWritten;
     private string _resultDetail = "";
+    private int _shownSeasonBeforeRoll = -1, _savedSeasonBeforeRoll = -1;
     private readonly DateTime _started = DateTime.UtcNow;
 
     // Discipline (season mode), unchanged from the December 10 driver except that a fielded suspended player fails.
@@ -136,7 +142,7 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
         if (to != null) probe._resumeTo = int.Parse(to, CultureInfo.InvariantCulture);
         if (stall != null) probe._stallSeconds = 60f * int.Parse(stall, CultureInfo.InvariantCulture);
         probe._lastProgress = Time.realtimeSinceStartup;
-        probe.Mark($"boot v2.1 mode={mode} saveDir={probe._saveDir} baselineDir={baseline} resumeAt={probe._resumeAt} " +
+        probe.Mark($"boot v2.2 mode={mode} saveDir={probe._saveDir} baselineDir={baseline} resumeAt={probe._resumeAt} " +
                    $"resumeTo={probe._resumeTo} stallSeconds={probe._stallSeconds}");
         probe.Validate();
     }
@@ -337,6 +343,8 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
                 break;
             case 4: HomeLoop(); break;
             case 10:
+                // v2.2: the client reports a failed operation on screen, not as an exception, so check its result.
+                CheckRoundsPlayed("autosave", _matchdays, "the autosave after matchday " + _matchdays);
                 if (_mode == "season")
                 {
                     Analyse("matchday " + _matchdays, true);
@@ -384,10 +392,17 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
                 break;
             case 33: FinishResume(); _phase = 98; break;
             case 5:
+            {
                 Dump("career home after Start next season");
+                SeasonSaveContents c = new CareerSaveSlots(_saveDir).Load(CareerSaveSlot.Autosave);
+                int failuresBefore = _failures;
+                CheckRoll(_shownSeasonBeforeRoll, _savedSeasonBeforeRoll, OverviewText(),
+                    c.Season.SeasonNumber, c.Season.TableOrdered()[0].Played, Enabled(NextSeason));
+                _resultDetail += $"ROLL savedSeason {_savedSeasonBeforeRoll}->{c.Season.SeasonNumber} ok={_failures == failuresBefore}\n";
                 _completed = true;
                 _phase = 98;
                 break;
+            }
         }
     }
 
@@ -410,11 +425,48 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
             if (_mode != "season") { Stop("season ended before resumeTo"); return; }
             Dump("career home at season end (" + _matchdays + " matchdays, " + _days + " day steps)");
             Summary();
+            _shownSeasonBeforeRoll = ShownSeason(OverviewText());
+            _savedSeasonBeforeRoll = new CareerSaveSlots(_saveDir).Load(CareerSaveSlot.Autosave).Season.SeasonNumber;
+            if (_shownSeasonBeforeRoll < 0) Fail("Career Home shows no readable season before the roll");
             if (Click(NextSeason)) _phase = 5;
             return;
         }
         if (Click(Matchday)) { _matchdays++; _phase = 10; return; }
         if (Click(Day, true)) { _days++; }
+    }
+
+    // ----- season roll (v2.2) -----
+
+    /// <summary>The Career Home status line, "{club} | Season {n}, day {d} | Position {p} | Rounds {r}/{t}", or null.</summary>
+    private static string OverviewText()
+    {
+        foreach (var t in FindObjectsByType<Text>(FindObjectsSortMode.InstanceID))
+            if (t.isActiveAndEnabled && t.text.Contains(" | Season ") && t.text.Contains(" | Rounds ")) return t.text;
+        return null;
+    }
+
+    private static int ShownSeason(string overview)
+    {
+        if (overview == null) return -1;
+        int start = overview.IndexOf(" | Season ", StringComparison.Ordinal) + " | Season ".Length;
+        int end = overview.IndexOf(',', start);
+        int season;
+        return end > start && int.TryParse(overview.Substring(start, end - start), NumberStyles.None, CultureInfo.InvariantCulture, out season) ? season : -1;
+    }
+
+    /// <summary>
+    /// Fails unless the roll really happened: the autosave moved to the next season with no round played, Career
+    /// Home shows that season at "Rounds 0/38", and Start next season is no longer offered.
+    /// </summary>
+    private void CheckRoll(int shownBefore, int savedBefore, string overviewAfter, int savedAfter, int playedAfter, bool nextSeasonStillOffered)
+    {
+        Mark($"ROLL shownSeason {shownBefore}->{ShownSeason(overviewAfter)} savedSeason {savedBefore}->{savedAfter} " +
+             $"playedAfter={playedAfter} nextSeasonStillOffered={nextSeasonStillOffered} overview='{overviewAfter}'");
+        if (savedAfter != savedBefore + 1) Fail($"the autosave is in season {savedAfter} after the roll, expected {savedBefore + 1}");
+        if (playedAfter != 0) Fail($"the autosave shows {playedAfter} rounds played after the roll, expected 0");
+        if (shownBefore < 0 || ShownSeason(overviewAfter) != shownBefore + 1) Fail($"Career Home shows '{overviewAfter}' after the roll, expected season {shownBefore + 1}");
+        if (overviewAfter == null || !overviewAfter.Contains(" | Rounds 0/" + Season)) Fail($"Career Home does not show Rounds 0/{Season} after the roll");
+        if (nextSeasonStillOffered) Fail("Start next season is still offered after the roll");
     }
 
     // ----- resume modes -----

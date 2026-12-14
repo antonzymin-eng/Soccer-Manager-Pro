@@ -1,11 +1,11 @@
 # PM-2 Acceptance — Pinned-Host Runbook
 
-**Created:** December 12, 2026 · **Version:** 0.2\
+**Created:** December 12, 2026 · **Version:** 0.3\
 **Purpose:** One host booking that covers PM-2 acceptance checklist items 2 and 3
 ([roadmap §5.1a](path-to-playable-roadmap.md#51a-working-sequence-to-early-access--november-2-2026), *PM-2 acceptance
 checklist*): the final-head Career Home season with visible tie-break ordering, and quit-and-resume through the Unity
 client. It records how to run them and what counts as a pass. It decides nothing and does not accept PM-2.\
-**Status:** READY TO RUN once an acceptance head is chosen. Driver v2.1 passes
+**Status:** READY TO RUN once an acceptance head is chosen. Driver v2.2 passes
 `bash tools/pm2-acceptance/check-driver.sh` on Linux (real assemblies, working Unity stubs, a behaviour harness).
 It has not yet been compiled by Unity.
 
@@ -41,7 +41,7 @@ The host run adds what those cannot show: UGUI shows those cells, and a resume s
 
 - **Acceptance head:** the commit to accept, chosen by the owner (normally `main` after the last PM-2 landing).
   Record its full SHA. A run on any other commit is evidence for that commit only.
-- **Driver:** [`tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt`](../../tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt) v2.1.
+- **Driver:** [`tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt`](../../tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt) v2.2.
   Run `bash tools/pm2-acceptance/check-driver.sh` at the acceptance head before booking (exit 0, `HARNESS OK`).
 - **Probe directories:** every player run gets a **new, empty** `-probeDir`, including a retry. The driver refuses a
   non-empty one: it writes nothing and exits with code 2, so an old `PASS` cannot survive a failed retry.
@@ -106,7 +106,10 @@ The player writes to `<persistentDataPath>/careers`, the same folder as any real
 4. **Pass** when every item holds:
    - the player exits with code 0, `season.result` starts with `PASS`, and `player-probe.log` has no `FAIL `,
      `STALL` or `PROBE EXCEPTION` line;
-   - 38 matchdays were resolved through Career Home's own button, and `Start next season` rolled to Season 2;
+   - 38 matchdays were resolved through Career Home's own button, and every matchday advanced the autosave's round
+     count (an operation the client catches and shows as an error is not an exception, so the outcome is checked);
+   - the `ROLL` line passed: after `Start next season`, the autosave is one season on with 0 rounds played, Career
+     Home shows that season with `Rounds 0/38`, and `Start next season` is no longer offered;
    - `SUMMARY` shows `standingsReadbacks=38` and `readbacksWithFailures=0`. Each readback read every row in its
      displayed top-to-bottom order (never sorted by the printed Pos), checked each page heading against its rows
      and that the pages were contiguous from 1 to 20, matched every row to the autosave's table, and held FR-SN-007
@@ -167,5 +170,6 @@ the mid-season save; process 2 is a fresh player process that loads that save.
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.3 | December 14, 2026 | Codex review of `5f0be99` (PR #584): driver v2.2 verifies every matchday and the season roll by their outcome, so an operation error the client catches cannot pass. |
 | 0.2 | December 12, 2026 | Codex review of `4e736d8`: driver v2.1 and `check-driver.sh`; a new probe directory per run and exit codes; resume-b saves to the empty slot 3 with `-baselineDir`; displayed-order and heading checks; per-key tie-break evidence; the stall deadline; §4.0 save protection with a restore on success and failure. |
 | 0.1 | December 12, 2026 | Created with driver v2.0 and the two host-free locks. Not yet run on the host. |

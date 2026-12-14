@@ -29,3 +29,25 @@ public static class Harness2
         return result.StartsWith("FAIL") ? 0 : 1;
     }
 }
+
+public static class HarnessRoll
+{
+    // v2.2 (Codex review of 5f0be99): a Start next season that the client catches must not pass.
+    private static int Failures(string name, int shownBefore, int savedBefore, string overviewAfter, int savedAfter, int playedAfter, bool stillOffered)
+    {
+        UnityEngine.Object.All.Clear();
+        var probe = new GameObject("p").AddComponent<CareerAcceptanceProbe>();
+        var T = typeof(CareerAcceptanceProbe); var F = BindingFlags.NonPublic | BindingFlags.Instance;
+        string dir = Path.Combine(Path.GetTempPath(), "roll-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(dir);
+        T.GetField("_dir", F).SetValue(probe, dir);
+        T.GetMethod("CheckRoll", F).Invoke(probe, new object[] { shownBefore, savedBefore, overviewAfter, savedAfter, playedAfter, stillOffered });
+        int failures = (int)T.GetField("_failures", F).GetValue(probe);
+        Console.WriteLine($"{name}: failures={failures}");
+        return failures;
+    }
+
+    public static bool Cases() =>
+        Failures("roll happened", 1, 0, "Club | Season 2, day 1 | Position 13 | Rounds 0/38", 1, 0, false) == 0
+        & Failures("roll failed (nothing changed)", 1, 0, "Club | Season 1, day 300 | Position 13 | Rounds 38/38", 0, 38, true) > 0
+        & Failures("screen moved but save did not", 1, 0, "Club | Season 2, day 1 | Position 13 | Rounds 0/38", 0, 38, false) > 0;
+}
