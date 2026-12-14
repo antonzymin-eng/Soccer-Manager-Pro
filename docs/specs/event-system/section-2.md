@@ -1,9 +1,9 @@
 # Event System Specification #17 — Section 2: Functional Requirements & Data Structures
 
 **Created:** May 13, 2026
-**Last Updated:** May 13, 2026
-**Version:** 1.0.1
-**Status:** DRAFT
+**Last Updated:** December 14, 2026 (v1.0.2 — Status header corrected DRAFT → APPROVED; prior May 13, 2026, v1.0.1)
+**Version:** 1.0.2
+**Status:** APPROVED (May 13, 2026, per `SPEC_INDEX.md`)
 
 > Section-heading layout follows `outline-detailed.md` v1.1 §"SECTION 2"
 > (Conformance Levels → FR Catalogue → Failure-to-Comply → Data
@@ -320,3 +320,4 @@ recorded in §3.10 constants catalogue.
 | 0.2     | May 13, 2026 | Claude Code | PASS 1 critique resolution. Added FR-EVT-046a/046b (per-handler out-degree cap = 1; H1) and FR-EVT-009a (single-marker constraint; L6). Reworded FR-EVT-002 for canonical-vs-in-memory layout (M5). Renamed `producerSubsystem` → `subsystemOrdinal` in §2.4.1 (M4). Replaced `[TBD-CITE]` with `TBD-NORMATIVE` at FR-EVT-026 (M2). FR-EVT-021 retargeted at new `ERR_EVT_REGISTRATION_PHASE = 0x1705`; §2.5 grew the new error row (L3). Updated TickHeartbeatEvent registry row to `AI_NoOp` (H2). |
 | 0.3     | May 13, 2026 | Claude Code | PASS 2 critique resolution. H-2-1: reverted TickHeartbeatEvent producer phase to `Snapshot` in §2.4.2 seed table; updated FR-EVT-038 to name `Snapshot` as canonical producer with `AI_NoOp` as non-binding example. H-2-2: removed `ERR_EVT_TIER_MISMATCH` runtime code; `0x1702` slot marked reserved in §2.5; FR-EVT-016 / FR-EVT-076 retargeted to compile-time / Spec #20 lint only. M-2-1/M-2-2: §2.3 prose corrected post-init lifecycle route to `ERR_EVT_REGISTRATION_PHASE`; routing table gained a "Post-init Tier A/B registration" row and corrected the "Tier-mismatch" row to lint-only. M-2-3: FR-EVT-052 reworded to carve out struct-ref delegates with `in T` parameter (§3.5.4 exempt). M-2-5: FR-EVT-046a/046b moved before FR-EVT-047 (ID-sort order). |
 | 1.0.1   | May 15, 2026 | Claude Code | Patch revision (no behavioral change). §2.4.4 `DOMAIN_TAG_EVENT_LEDGER` `[CROSS-PENDING]` → `[CROSS]`, literal value `0x15` inlined per #16 §3.4 v1.0.1 (ERR-017-001 RESOLVED May 14, 2026). |
+| 1.0.2   | December 14, 2026 | Claude Code | Header correction only (no content change). `**Status:**` read `DRAFT` although `SPEC_INDEX.md` records Spec #17 as **APPROVED (May 13, 2026)** and `section-9-approval-checklist.md` reads APPROVED; all nine Spec #17 section files (sections 1–8 and the appendices) are corrected together so that none reads as not-approved. Found by the PR #581 review. APPROVED does not mean implemented; check `SPEC_INDEX.md` and `docs/tracking/data-contract-index.md`. |
