@@ -49,6 +49,10 @@ def parse_loc(text: str) -> Dict[Key, Tuple[int, int, int, int, int]]:
     for m in _LOC.finditer(text):
         key = (int(m.group(1), 16), int(m.group(2)), int(m.group(3)))
         val = (int(m.group(5)), int(m.group(6)), int(m.group(7)), int(m.group(8)), int(m.group(9)))
+        _, ht_h, ht_a, ft_h, ft_a = val
+        # A score is valid only if both halves were captured: 0 <= HT <= FT for each team.
+        if not (0 <= ht_h <= ft_h and 0 <= ht_a <= ft_a):
+            raise LocalizationError(f"invalid half-time/full-time scores {ht_h}-{ht_a} / {ft_h}-{ft_a} for {key}")
         if key in found and found[key] != val:
             raise LocalizationError(f"conflicting results for {key}")
         found[key] = val
@@ -114,16 +118,23 @@ def analyze(loc: Dict[Key, Tuple[int, int, int, int, int]],
         m, sd, lo, hi = describe(vals)
         lines.append(f"{name}: mean {m:+.3f}, SD {sd:.3f}, 95% CI [{lo:+.3f}, {hi:+.3f}]")
 
+    # Paired margin of the §6.1 rule, |k| < |s|/2, read here as s/2 - k per seed. Its interval shows
+    # how firmly the data support the decision; the decision itself uses the point estimates.
+    margin = [sv / 2.0 - kv for sv, kv in zip(s_comp, k_comp)]
+    mm, msd, mlo, mhi = describe(margin)
+    lines.append(f"s/2 - k (paired margin of the rule): mean {mm:+.3f}, SD {msd:.3f}, 95% CI [{mlo:+.3f}, {mhi:+.3f}]")
+
     sm, _, slo, shi = describe(s_comp)
     km, _, klo, khi = describe(k_comp)
     if excludes_zero(slo, shi) and abs(km) < abs(sm) / 2:
-        reading = ("READING: kick-off ruled out as the main cause (s excludes 0, |k| < |s|/2). "
-                   "Step 2 (mirrored fixtures) decides direction-dependent vs slot-indexed.")
+        reading = ("DECISION: investigate step 2 (mirrored fixtures) next; the kick-off sequence is not "
+                   "prioritized (point estimates: s excludes 0 and |k| < |s|/2). This does not establish "
+                   "that kick-off is minor: see the paired margin.")
     elif excludes_zero(klo, khi) and abs(km) >= abs(sm) / 2:
-        reading = ("READING: kick-off is a material part (k excludes 0, |k| >= |s|/2). "
-                   "Examine the kick-off sequence first, then step 2.")
+        reading = ("DECISION: examine the kick-off sequence first, then step 2 "
+                   "(k excludes 0 and |k| >= |s|/2).")
     else:
-        reading = "READING: neither rule applies; both components reported; step 2 runs."
+        reading = "DECISION: neither rule applies; both components reported; step 2 runs."
     lines.append(reading)
     return "\n".join(lines)
 
@@ -153,3 +164,4 @@ if __name__ == "__main__":
 # VERSION HISTORY
 # | Version | Date       | Author | Notes                                                      |
 # | 1.0     | 2026-12-12 | —      | P-3 §6.1 step-1 descriptive analysis, committed before run. |
+# | 1.1     | 2026-12-14 | —      | Codex review: reject missed/impossible scores (0 <= HT <= FT per team); report the paired s/2 - k interval; phrase the result as a decision about what to investigate next. |

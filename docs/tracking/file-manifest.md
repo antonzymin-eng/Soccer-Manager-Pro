@@ -1,6 +1,8 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 14, 2026 (v2.326) — **Merge `main` `d59866c` into the review branch.** No file added or removed. Header-chain conflict resolved: main's v2.312 kept, branch rows renumbered to v2.313–v2.325.
+**Last Updated:** December 14, 2026 (review fixes) (v2.327) — **Codex review fixes.** **New (3):** `tools/p3-run-look.sh`, `tools/p3-run-localization.sh`, `tools/tests/test_p3_runners.py` (all v1.0). **Modified:** `src/match-engine/tests/P3KickoffLocalizationTests.cs` (v1.1), `tools/p3_kickoff_localization.py` (v1.1), `tools/tests/test_p3_kickoff_localization.py` (v1.1), `docs/specs/collision-system/section-2.md` (v1.6), `docs/tracking/spec-error-log.md` (v3.26), `docs/tracking/p3-side-effect-preregistration.md` (v0.5b), both P-3 evidence READMEs and their `SHA256SUMS`, `docs/tracking/open-issues.md`, `docs/tracking/CHANGELOG-src.md` (v2.274), `docs/tracking/CHANGELOG.md` (header entry).
+
+**Last Updated (prior):** December 14, 2026 (v2.326) — **Merge `main` `d59866c` into the review branch.** No file added or removed. Header-chain conflict resolved: main's v2.312 kept, branch rows renumbered to v2.313–v2.325.
 
 **Last Updated (prior):** December 12, 2026 (P-3 step 1) (v2.325) — **P-3 localization step 1 evidence.** **New evidence directory** `docs/tracking/evidence/p3-localization-step1-20261212/` (`README.md`, `SHA256SUMS`, `analysis.txt`, `jobs.txt`, `logs.tar.xz`, `planned-seeds.txt`, `provenance.txt`, `raw-log-digests.txt`, `results.txt`, `run-loc.sh`, `status.txt`). **Modified:** `tools/dotnet-ci/check_evidence_manifests.py` (registration), `tools/tests/test_evidence_manifests.py` (78), `docs/tracking/open-issues.md`, `docs/tracking/p3-side-effect-preregistration.md` (v0.5a), `docs/tracking/CHANGELOG.md` (header entry).
 

@@ -23,14 +23,20 @@ squad orientations, with 95% t intervals.
 | Second half, K0 (descriptive) | +0.750 | 1.663 | [+0.267, +1.233] |
 | Second half, K1 (descriptive) | +0.531 | 1.883 | [−0.016, +1.078] |
 
-**Reading, by the rule fixed in §6.1:** kick-off is ruled out as the main cause. `s`'s interval
-excludes 0, and |k| = 0.28 < |s|/2 = 0.44. Step 2 (mirrored fixtures) decides between
-direction-dependent and slot-indexed behaviour.
+**Decision, by the rule fixed in §6.1:** investigate step 2 (mirrored fixtures) next, and do not
+prioritize the kick-off sequence. The rule reads the point estimates: `s`'s interval excludes 0, and
+|k| = 0.28 < |s|/2 = 0.44.
+
+**What the data do not establish:** that kick-off is a minor cause. The paired margin of the rule,
+s/2 − k per seed, has mean +0.161 and 95% CI **[−0.267, +0.590]** goals per first half. The data
+therefore still allow a kick-off effect larger than half the slot/direction effect. The result
+decides what to investigate next. It is not a finding that kick-off is ruled out. (Wording
+corrected December 14, 2026, after Codex's review of `99cf23c`; the rule and the numbers are
+unchanged.)
 
 **Caveats:**
-- **Kick-off is not shown to be zero.** Its point estimate is +0.28 goals per first half, about a
-  third of `s`, and its interval reaches +0.62. A minority contribution from kick-off remains
-  possible.
+- **Kick-off is not shown to be zero or minor.** Its point estimate is +0.28 goals per first half,
+  about a third of `s`, and its interval reaches +0.62. See the paired margin above.
 - **s and k assume additivity.** The decomposition assumes the slot/direction and kick-off effects
   add. It is descriptive, as §6.1 states.
 - **Consistency checks:**
@@ -56,13 +62,25 @@ direction-dependent and slot-indexed behaviour.
 - **Input:** only this run's logs (`logs.tar.xz`; `raw-log-digests.txt` hashes them before
   compression). `results.txt` holds the 192 unique result lines.
 
+## Analysis versions
+
+The run used `tools/p3_kickoff_localization.py` v1.0 (`850b648a…`). v1.1 (December 14, 2026) adds
+three things: it rejects missed or impossible scores (0 ≤ HT ≤ FT for each team), it prints the
+paired margin, and it states the decision wording above. Re-analysing the retained logs with v1.1
+gives the same figures, passes every new check, and gives the same decision.
+
 ## Reproduce
 
+`run-loc.sh` here is the **as-run copy**. Its exit status does not reflect an analysis rejection
+(it exits 0 after the analysis exits 2), and it pins the v1.0 instrument. Use the corrected
+`tools/p3-run-localization.sh`. It pins the v1.1 instrument, which fails on a missed half-time
+capture, and it exits with the analysis status, or 4 if a batch fails twice:
+
 ```bash
-bash docs/tracking/evidence/p3-localization-step1-20261212/run-loc.sh "$PWD" <fresh-output-root>
+bash tools/p3-run-localization.sh "$PWD" <fresh-output-root>
 ```
 
-`run-loc.sh` creates and removes its own worktree. To re-analyse the retained logs:
+The runner creates and removes its own worktree. To re-analyse the retained logs:
 
 ```bash
 mkdir /tmp/loc && tar -xJf docs/tracking/evidence/p3-localization-step1-20261212/logs.tar.xz -C /tmp/loc

@@ -1,7 +1,7 @@
 # P-3 home-side scoring effect — preregistration
 
 **Created:** December 11, 2026
-**Status:** APPROVED v0.4 (owner, December 12, 2026; reviewed at `d7a7221`). **Look 1 run December 12, 2026: Replicated; the run stopped at look 1** (D = +1.917, 99% CI [+0.936, +2.898]; [evidence](evidence/p3-side-effect-20261212/README.md)). §6.1 step 1 run December 12, 2026: kick-off ruled out as the main cause (s = +0.885, k = +0.281; [evidence](evidence/p3-localization-step1-20261212/README.md)). Step 2 (mirrored fixtures) is next.
+**Status:** APPROVED v0.4 (owner, December 12, 2026; reviewed at `d7a7221`). **Look 1 run December 12, 2026: Replicated; the run stopped at look 1** (D = +1.917, 99% CI [+0.936, +2.898]; [evidence](evidence/p3-side-effect-20261212/README.md)). §6.1 step 1 run December 12, 2026: decision to investigate step 2 next, kick-off not prioritized (s = +0.885, k = +0.281; paired s/2 − k 95% CI [−0.267, +0.590], so kick-off is not shown to be minor; [evidence](evidence/p3-localization-step1-20261212/README.md)). Step 2 (mirrored fixtures) is next.
 **Purpose:** Fix the design, seeds, primary outcome, practical threshold, analysis
 and stopping rule for a confirmatory test of pilot finding P-3 before any new match is run. The
 finding is a scoring advantage for the team in engine slot 0 ("home") after squad strength is
@@ -245,11 +245,13 @@ slot 0 minus slot 1:
 - **Worked example:** `H_K0 = +1.0` and `H_K1 = +0.6` give `s = +0.8` and `k = +0.2`.
 
 **Reading (fixed now):**
-- **Kick-off ruled out as the main cause:** `s`'s interval excludes 0, and `|k| < |s| / 2` at the
-  point estimate. Step 2 (mirrored fixtures) then decides between direction-dependent and
-  slot-indexed behaviour.
-- **Kick-off is a material part:** `k`'s interval excludes 0 and `|k| ≥ |s| / 2`. The kick-off
-  sequence (restart handling, first possession) is examined first, before step 2.
+- **Investigate step 2 next; kick-off not prioritized:** `s`'s interval excludes 0, and
+  `|k| < |s| / 2` at the point estimate. Step 2 (mirrored fixtures) then decides between
+  direction-dependent and slot-indexed behaviour. This is a decision about what to investigate next,
+  read from point estimates. It does not establish that kick-off is minor; the paired interval of
+  `s/2 − k` is reported alongside.
+- **Examine the kick-off sequence first:** `k`'s interval excludes 0 and `|k| ≥ |s| / 2`. The
+  kick-off sequence (restart handling, first possession) is examined first, before step 2.
 - **Otherwise:** report both components; step 2 runs anyway.
 
 **Descriptive only:** second-half goals for K0 and K1.
@@ -309,6 +311,7 @@ Results go to `docs/tracking/evidence/p3-side-effect-<date>/`. The record holds:
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 0.5b | 2026-12-14 | — | Codex review of `99cf23c`: §6.1's reading labels are reworded as decisions about what to investigate next, and the paired `s/2 − k` interval is reported. The rule's conditions are unchanged. |
 | 0.5a | 2026-12-12 | — | Status only: §6.1 step 1 run and recorded. No rule changed. |
 | 0.5 | 2026-12-12 | — | §6.1 fixes the step-1 localization design before any run: the K0/K1 first-half kick-off arms, the boot-designation-only intervention, the exact half-time capture, the K0 = look-1 validation gate, the `s`/`k` decomposition with a worked example, and the reading rules. P-3's verdict is unchanged and closed. |
 | 0.4d | 2026-12-12 | — | Status only: look 1 run and recorded (Replicated; stop). No rule changed. |

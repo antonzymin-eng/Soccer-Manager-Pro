@@ -67,8 +67,13 @@ From the script checkout, with `<W>` a clean worktree at `d59866c` built with
 `dotnet build src/match-engine/tests/match-engine-tests.gen.csproj -c Release`:
 
 ```bash
-bash docs/tracking/evidence/p3-side-effect-20261212/run-look.sh 1 <W> "$PWD" <fresh-output-root>
+bash tools/p3-run-look.sh 1 <W> "$PWD" <fresh-output-root>
 ```
+
+`run-look.sh` in this directory is the **as-run copy**. It exits 1 after a clean run, because of
+deviation 1 above. `tools/p3-run-look.sh` is the corrected runner (December 14, 2026). It
+tolerates an empty failure list, writes `raw-log-digests.txt`, and exits with the analyzer's status,
+or 4 if a batch fails twice. `tools/tests/test_p3_runners.py` locks both exit paths.
 
 To re-analyse the retained logs:
 

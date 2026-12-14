@@ -5,13 +5,17 @@ and failure mode recovery for Collision System Specification #3 (Stage 0 Physics
 This section establishes the "what" and "why" before Section 3 defines the "how."
 
 **Created:** February 15, 2026, 3:30 PM PST
-**Revised:** December 12, 2026 (ERR-003-011 amendment); prior: December 12, 2026 (ERR-003-011)
-**Version:** 1.5
+**Revised:** December 14, 2026 (ERR-003-011 amendment 2); prior: December 12, 2026 (ERR-003-011 amendment)
+**Version:** 1.6
 **Status:** Draft â€” Revised
 **Author:** Claude (AI) with Anton (Lead Developer)
 **Specification:** #3 of 20 (Stage 0 Physics Foundation)
 **Prerequisite:** Section 1 (Purpose & Scope) v1.1
 **Changelog:**
+- v1.6 (Dec 14, 2026): ERR-003-011 amendment 2 (Codex review of PR #583). The physical
+  response and the `AGENT_BALL` event are scoped to overlaps processed in an executed pass, not
+  "every frame a pair overlaps". This matches the both-grounded skip and pair ceiling the same
+  section defines. Documentation only.
 - v1.5 (Dec 12, 2026, later): ERR-003-011 amendment. Onset is defined by consecutive executed
   collision passes, not by physical separation. A pair absent from the previous executed pass
   (both participants grounded, or the pass stopped at the ceiling before reaching it) emits again
@@ -219,10 +223,13 @@ statistics, and UI, at this cadence (ERR-003-011):
   - A pair can therefore emit again **while still overlapping**, if it was not recorded on the
     previous executed pass. Two cases: both participants were grounded on that pass, or that pass
     stopped at the `MaxCollisionPairs` ceiling before reaching the pair.
-- **`AGENT_BALL`:** one event per detected agent-ball contact per frame.
+- **`AGENT_BALL`:** one event per agent-ball contact processed in an executed pass.
 
-The physical response (FR-04, FR-05: separation, impulse, and the fall/stumble evaluation) still runs
-on **every** frame a pair overlaps. Only the event is onset-gated.
+The physical response (FR-04, FR-05: separation, impulse, and the fall/stumble evaluation) runs for
+every overlap **processed in an executed pass**. That excludes a frame with no pass, a pair skipped
+because both participants are grounded, and a pair not reached before the `MaxCollisionPairs`
+ceiling. Within those passes the response is not onset-gated: a sustained overlap is processed on
+every executed pass. Only the event is onset-gated.
 
 **Rationale:** Per Master Vol 1 Â§1.3, every simulation event must be reconstructable from the
 event log for replay. `CollisionEvent` records also feed the statistics system (tackles, fouls,
@@ -246,7 +253,7 @@ That inflated every consumer counting contacts, including foul detection
   - **Worked example 3:** a pair overlaps on frames 100–110, and no pass executes on frame 105.
     One event is emitted, on frame 100: frame 106's previous executed pass is frame 104, which
     recorded the pair.
-- `AGENT_BALL`: one event per detected contact per frame
+- `AGENT_BALL`: one event per contact processed in an executed pass (not onset-gated)
 - The set of pairs in contact on the previous frame is cross-frame state, so it must survive
   snapshot/restore. Otherwise a restore mid-contact re-emits an onset that the uninterrupted run
   had already emitted. Stage 0 carries it as `CollisionContactState` (four 64-bit words over the

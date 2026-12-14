@@ -74,6 +74,12 @@ namespace TacticalDirector.MatchEngine
                     htAway = engine.AwayScore;
                 }
             }
+            // A missed half-time capture must never reach the analysis as a score (Codex review of
+            // 99cf23c: a -1 was accepted and could flip the reading).
+            if (htHome < 0 || htAway < 0)
+            {
+                Assert.Fail(Inv($"half-time score not captured for seed {seed:X16} swap={(swap ? 1 : 0)} kickoff={kickoffTeam}"));
+            }
             int takerTeam = engine.AgentTeamId(designated);
             r.AppendLine(Inv($"  P3LOC seed={seed:X16} swap={(swap ? 1 : 0)} kickoff={kickoffTeam} taker={designated} takerTeam={takerTeam} htHome={htHome} htAway={htAway} ftHome={engine.HomeScore} ftAway={engine.AwayScore}"));
         }
@@ -116,4 +122,5 @@ namespace TacticalDirector.MatchEngine
 #region VersionHistory
 // | Version | Date       | Author | Notes                                                                |
 // | 1.0     | 2026-12-12 | —      | P-3 §6.1 step-1 instrument: K0/K1 first-half kick-off, exact HT/FT. |
+// | 1.1     | 2026-12-14 | —      | Codex review: fail the test on a missed half-time capture instead of printing -1. |
 #endregion

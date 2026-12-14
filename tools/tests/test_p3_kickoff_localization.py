@@ -40,11 +40,28 @@ class KickoffLocalizationTests(unittest.TestCase):
         out = loc.analyze(*_build(1, 1))
         self.assertIn("s = (H_K0 + H_K1)/2  slot/direction: mean +1.000", out)
         self.assertIn("k = (H_K0 - H_K1)/2  kick-off: mean +0.000", out)
-        self.assertIn("kick-off ruled out", out)
+        self.assertIn("DECISION: investigate step 2", out)
 
     def test_validation_gate_fails_on_any_mismatch(self):
         with self.assertRaises(loc.LocalizationError):
             loc.analyze(*_build(1, 1, break_gate=True))
+
+    def test_missed_half_time_capture_is_rejected(self):
+        text = ("P3LOC seed=2F7FE1DAE798E276 swap=0 kickoff=0 taker=3 takerTeam=0 "
+                "htHome=-1 htAway=-1 ftHome=3 ftAway=1\n")
+        with self.assertRaises(loc.LocalizationError):
+            loc.parse_loc(text)
+
+    def test_half_time_above_full_time_is_rejected(self):
+        text = ("P3LOC seed=2F7FE1DAE798E276 swap=0 kickoff=0 taker=3 takerTeam=0 "
+                "htHome=4 htAway=0 ftHome=3 ftAway=1\n")
+        with self.assertRaises(loc.LocalizationError):
+            loc.parse_loc(text)
+
+    def test_reports_paired_margin_and_decision_wording(self):
+        out = loc.analyze(*_build(1, 1))
+        self.assertIn("s/2 - k (paired margin of the rule): mean +0.500", out)
+        self.assertIn("DECISION: investigate step 2", out)
 
     def test_taker_must_match_the_arm(self):
         with self.assertRaises(loc.LocalizationError):
@@ -57,3 +74,4 @@ if __name__ == "__main__":
 # VERSION HISTORY
 # | Version | Date       | Author | Notes                               |
 # | 1.0     | 2026-12-12 | —      | Locks for the P-3 step-1 analysis.  |
+# | 1.1     | 2026-12-14 | —      | Missed/impossible score rejection; paired margin; decision wording. |
