@@ -1,9 +1,9 @@
 # Event System Specification #17 — Section 6: Performance Analysis & Budgets
 
 **Created:** May 13, 2026
-**Last Updated:** May 13, 2026
-**Version:** 0.3 (PASS 2 adversarial review applied)
-**Status:** DRAFT
+**Last Updated:** December 14, 2026 (v0.3.1 — Status header corrected DRAFT → APPROVED; prior May 13, 2026, v0.3 (PASS 2 adversarial review applied))
+**Version:** 0.3.1
+**Status:** APPROVED (May 13, 2026, per `SPEC_INDEX.md`)
 
 > **Slot reconciliation.** This section IS the CLAUDE.md 9-section
 > template's "Performance Analysis" slot. `outline.md` v1.0 placed
@@ -250,3 +250,4 @@ Stage 1 deliverables:
 | 0.1     | May 13, 2026 | Claude Code | Initial section-file draft from `outline-detailed.md` v1.1. Complexity, allocation budget, worst-case publish-rate derivation (`64 × 8 × 2 = 1024`), frame-budget contribution (≤ 0.5 ms / frame ≈ 3%), instrumentation channel registry published. Section heading order superseded the v0.0 stub. |
 | 0.2     | May 13, 2026 | Claude Code | PASS 1 critique resolution. §6.2 added registration-time delegate-allocation acknowledgement (M7). §6.3.1 stated "≤ 1 AI event per agent per stride tick" invariant (L1) and marked AI-cadence ceiling provisional pending #13–#15 (L2). §6.3.2 BFS derivation rewritten to show additivity is load-bearing under FR-EVT-046a out-degree cap (H1). §6.3.4 re-tuning trigger expanded with explicit per-spec hooks (L2). §6.5.1 added `event-system.registration-phase` channel and renamed `producer` column to `subsystemOrdinal` (L3 / M4). |
 | 0.3     | May 13, 2026 | Claude Code | PASS 2 critique resolution. M-2-6: §6.3.2 pass-label corrected from "PASS 3 finding H1" to "section-files PASS 1 finding H1" (vocabulary standardisation). H-2-2: §6.5.1 `event-system.tier-mismatch` trace channel removed (tier-marker mismatch is compile-time only; no runtime trace path). |
+| 0.3.1   | December 14, 2026 | Claude Code | Header correction only (no content change). `**Status:**` read `DRAFT` although `SPEC_INDEX.md` records Spec #17 as **APPROVED (May 13, 2026)** and `section-9-approval-checklist.md` reads APPROVED; all nine Spec #17 section files (sections 1–8 and the appendices) are corrected together so that none reads as not-approved. Found by the PR #581 review. APPROVED does not mean implemented; check `SPEC_INDEX.md` and `docs/tracking/data-contract-index.md`. |

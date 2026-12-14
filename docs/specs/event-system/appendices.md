@@ -1,9 +1,9 @@
 # Event System Specification #17 — Appendices
 
 **Created:** May 13, 2026
-**Last Updated:** August 15, 2026, later
-**Version:** 1.0.3
-**Status:** DRAFT
+**Last Updated:** December 14, 2026 (v1.0.4 — Status header corrected DRAFT → APPROVED; prior August 15, 2026, later, v1.0.3)
+**Version:** 1.0.4
+**Status:** APPROVED (May 13, 2026, per `SPEC_INDEX.md`)
 
 > Appendix layout follows `outline-detailed.md` v1.1 §"APPENDICES"
 > (A Registry → B Byte Encoding → C Migration Recipes → D Glossary →
@@ -296,3 +296,4 @@ Cross-references for each row land in §3.8 (mechanics) and §2.5
 | 1.0.1   | May 15, 2026 | Claude Code | Patch revision (no behavioral change). Appendix B preamble + B.1 / B.2 / B.3 byte streams inline `DOMAIN_TAG_EVENT_LEDGER = 0x15` (allocated in #16 §3.4 v1.0.1, May 14, 2026 per ERR-017-001 RESOLVED). Appendix D glossary row updated to `0x15` / `[CROSS]`. Replaces the symbolic `DT` placeholder used while #17 was drafted against `[CROSS-PENDING]`. |
 | 1.0.2   | August 15, 2026 | Claude Code | ERR-017-004 back-prop (Discipline & Suspensions #44 adversarial review round 4, M24). Appendix A.1 gained a note under the registry table pointing `0x06`'s `cardKind` payload values at §3.10's new catalogue rows (`CARD_KIND_YELLOW`/`RED`/`SECOND_YELLOW`) — the encoding was normative in the row's own comment ("0=Yellow, 1=Red, 2=SecondYellow") but had no catalogue home anywhere in this spec, and two downstream implementation catalogues (`MatchEngineConstants`, `DisciplineConstants`) had each declared it independently under two different tags. No table-row change; no behavioral change. Header version corrected 0.3 → 1.0.2 to match this file's own version-history chain, which the header had fallen out of sync with. |
 | 1.0.3   | August 15, 2026, later | Claude Code | ERR-017-005 (reviewed-findings pass, M2/M3). Two corrections the v1.0.2 note left behind: (1) it read "design-fixed `[GT]`" for `0x06`'s `cardKind` values, already stale against §3.10's own same-day `[FIXED]` retag at ERR-017-004 — corrected to `[FIXED]`, with a note explaining the two never actually disagreed anywhere but this prose. (2) Appendix A.1's row 0x06 payload field list still read `foulOrdinal: byte`, six weeks stale against `CardIssuedEvent.FoulOrdinal`'s widening to `ushort` (AR-5 L-1, `CardIssuedEvent.cs` v1.2, 2026-06-02) — corrected to `ushort`, with a new note recording the widening, its `0xFFFF` sentinel, and that every current producer/consumer already uses the `ushort` form so `Current version` stays `1` (documentation correction, not an Appendix C migration). No code change — both corrections bring this registry into line with code and with §3.10 that were already right. |
+| 1.0.4   | December 14, 2026 | Claude Code | Header correction only (no content change). `**Status:**` read `DRAFT` although `SPEC_INDEX.md` records Spec #17 as **APPROVED (May 13, 2026)** and `section-9-approval-checklist.md` reads APPROVED; all nine Spec #17 section files (sections 1–8 and the appendices) are corrected together so that none reads as not-approved. Found by the PR #581 review. APPROVED does not mean implemented; check `SPEC_INDEX.md` and `docs/tracking/data-contract-index.md`. |
