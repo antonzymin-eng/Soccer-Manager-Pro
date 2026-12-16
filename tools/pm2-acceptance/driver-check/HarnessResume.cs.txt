@@ -135,20 +135,47 @@ public static class HarnessV25
     private static readonly Type T = typeof(CareerAcceptanceProbe);
     public static bool LastScreenshotOk;
 
-    /// <summary>Codex review of 6ceb5f3 (P3): the flagged cell is captured when detected, where it renders.</summary>
+    public static UnityEngine.UI.Text FlaggedCell;
+    public static bool LastMissingOk;
+
+    /// <summary>
+    /// Codex reviews of 6ceb5f3 (P3) and 8e6dead (P3): the flagged cell is captured when detected, at a scroll position
+    /// where it renders, asserted from the position the stub saw at the capture call (not from the log), and a file
+    /// that arrives two frames late still counts as written.
+    /// </summary>
     public static bool ScreenshotTakenAndScrollRestored(CareerAcceptanceProbe probe)
     {
         string dir = (string)T.GetField("_dir", F).GetValue(probe);
         string log = File.ReadAllText(Path.Combine(dir, "player-probe.log"));
         bool shot = File.Exists(Path.Combine(dir, "shot-1.png")) && log.Contains("SCREENSHOT shot-1.png written=True");
-        // The flagged cell is in the last row, which renders only once the view has scrolled down.
-        int at = log.IndexOf("SCREENSHOT shot-1.png scroll=", StringComparison.Ordinal);
-        float scroll = at < 0 ? 1f : float.Parse(log.Substring(at + "SCREENSHOT shot-1.png scroll=".Length, 5), System.Globalization.CultureInfo.InvariantCulture);
         var view = (UnityEngine.UI.ScrollRect)T.GetField("_shotScroll", F).GetValue(probe);
+        bool one = UnityEngine.ScreenCapture.ScrollAtCapture.Count == 1;
+        float at = one ? UnityEngine.ScreenCapture.ScrollAtCapture[0] : float.NaN;
         bool restored = view != null && Math.Abs(view.verticalNormalizedPosition - 1f) < 1e-6f;
-        LastScreenshotOk = shot && scroll < 1f && restored;
-        Console.WriteLine($"truncated cell captured: shot={shot} scrollAtShot={scroll:F3} restored={restored}");
+        bool rendersThere = false;
+        if (one && view != null)
+        {
+            view.verticalNormalizedPosition = at;
+            var cell = new UnityEngine.Vector3[4]; var port = new UnityEngine.Vector3[4];
+            FlaggedCell.rectTransform.GetWorldCorners(cell); view.viewport.GetWorldCorners(port);
+            rendersThere = cell[0].y >= port[0].y && cell[2].y <= port[2].y;
+            view.verticalNormalizedPosition = 1f;
+        }
+        LastScreenshotOk = shot && one && at < 1f && rendersThere && restored;
+        Console.WriteLine($"truncated cell captured: written={shot} captures={UnityEngine.ScreenCapture.ScrollAtCapture.Count} " +
+                          $"scrollAtCapture={at.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)} cellInViewThere={rendersThere} restored={restored}");
         return LastScreenshotOk;
+    }
+
+    /// <summary>Codex review of 8e6dead: a screenshot that never arrives is recorded after the timeout, not waited on forever.</summary>
+    public static bool MissingScreenshotRecorded(CareerAcceptanceProbe probe)
+    {
+        string dir = (string)T.GetField("_dir", F).GetValue(probe);
+        string log = File.ReadAllText(Path.Combine(dir, "player-probe.log"));
+        int written = (int)T.GetField("_shotsWritten", F).GetValue(probe);
+        LastMissingOk = log.Contains("SCREENSHOT shot-1.png written=False") && written == 0;
+        Console.WriteLine($"screenshot never written: recordedMissing={LastMissingOk}");
+        return LastMissingOk;
     }
 
     /// <summary>Codex review of 6ceb5f3 (P2): a matchday that does not advance a real career's autosave ends the run.</summary>

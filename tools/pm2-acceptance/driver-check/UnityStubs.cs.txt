@@ -5,6 +5,7 @@
 //          content, CanvasGroup, Graphic colour and TextGenerator, so the driver's visibility checks can run.
 //          v2.4: GetComponentInChildren searches descendants, so the driver's button lookups work.
 //          v2.5: ScreenCapture.CaptureScreenshot writes an empty placeholder file.
+//          v2.6: ScreenCapture records the scroll position at the call and writes the file a few frames later.
 //          Compiled only by tools/pm2-acceptance/check-driver.sh; the .txt extension keeps Unity and the gate away.
 using System;
 using System.Collections.Generic;
@@ -92,8 +93,35 @@ namespace UnityEngine
     public static class Application { public static bool runInBackground; public static string persistentDataPath = ""; public static void Quit() { } public static void Quit(int c) { } }
     public static class Time { public static int frameCount; public static float unscaledDeltaTime; public static float realtimeSinceStartup; }
     public static class Debug { public static void LogError(object m) { } }
-    /// <summary>v2.5: writes an empty file where Unity would write the PNG at the end of the frame.</summary>
-    public static class ScreenCapture { public static void CaptureScreenshot(string path) { System.IO.File.WriteAllBytes(path, new byte[0]); } }
+    /// <summary>
+    /// v2.6: records the scroll position at the moment of each capture call, and writes an empty file in place of the
+    /// PNG after <see cref="WriteDelayFrames"/> calls to <see cref="Tick"/> (one per simulated frame), as Unity writes
+    /// the file only after the frame ends. A delay of int.MaxValue never writes.
+    /// </summary>
+    public static class ScreenCapture
+    {
+        public static int WriteDelayFrames = 2;
+        public static readonly List<float> ScrollAtCapture = new List<float>();
+        private static readonly List<KeyValuePair<string, int>> Pending = new List<KeyValuePair<string, int>>();
+        public static void CaptureScreenshot(string path)
+        {
+            UnityEngine.UI.ScrollRect scroll = Object.All.OfType<UnityEngine.UI.ScrollRect>().FirstOrDefault();
+            ScrollAtCapture.Add(scroll == null ? float.NaN : scroll.verticalNormalizedPosition);
+            Pending.Add(new KeyValuePair<string, int>(path, WriteDelayFrames));
+        }
+        public static void Tick()
+        {
+            for (int i = Pending.Count - 1; i >= 0; i--)
+            {
+                if (Pending[i].Value == int.MaxValue) continue;
+                int left = Pending[i].Value - 1;
+                if (left > 0) { Pending[i] = new KeyValuePair<string, int>(Pending[i].Key, left); continue; }
+                System.IO.File.WriteAllBytes(Pending[i].Key, new byte[0]);
+                Pending.RemoveAt(i);
+            }
+        }
+        public static void Reset() { ScrollAtCapture.Clear(); Pending.Clear(); WriteDelayFrames = 2; }
+    }
 }
 namespace UnityEngine.Events { public class UnityEvent { public void Invoke() { } } }
 namespace UnityEngine.UI

@@ -1,11 +1,11 @@
 # PM-2 Acceptance — Pinned-Host Runbook
 
-**Created:** December 12, 2026 · **Version:** 0.6\
+**Created:** December 12, 2026 · **Version:** 0.7\
 **Purpose:** One host booking that covers PM-2 acceptance checklist items 2 and 3
 ([roadmap §5.1a](path-to-playable-roadmap.md#51a-working-sequence-to-early-access--november-2-2026), *PM-2 acceptance
 checklist*): the final-head Career Home season with visible tie-break ordering, and quit-and-resume through the Unity
 client. It records how to run them and what counts as a pass. It decides nothing and does not accept PM-2.\
-**Status:** READY TO RUN once an acceptance head is chosen. Driver v2.5 passes
+**Status:** READY TO RUN once an acceptance head is chosen. Driver v2.6 passes
 `bash tools/pm2-acceptance/check-driver.sh` on Linux (real assemblies, working Unity stubs, a behaviour harness).
 It has not yet been compiled by Unity.
 
@@ -41,7 +41,7 @@ The host run adds what those cannot show: UGUI shows those cells, and a resume s
 
 - **Acceptance head:** the commit to accept, chosen by the owner (normally `main` after the last PM-2 landing).
   Record its full SHA. A run on any other commit is evidence for that commit only.
-- **Driver:** [`tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt`](../../tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt) v2.5.
+- **Driver:** [`tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt`](../../tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt) v2.6.
   Run `bash tools/pm2-acceptance/check-driver.sh` at the acceptance head before booking (exit 0, `HARNESS OK`).
   It rebuilds the client assemblies on every run and prints the commit it checked; record that line.
 - **Probe directories:** every player run gets a **new, empty** `-probeDir`, including a retry. The driver refuses a
@@ -50,7 +50,9 @@ The host run adds what those cannot show: UGUI shows those cells, and a resume s
   `INCOMPLETE`: no check failed, but some evidence is pending (a flagged truncation, or a tie-break key that no
   displayed tie exercised); 1 = `FAIL`: a check failed, the run stalled or the driver faulted; 2 = refused to start.
   Every finished or failed run writes `<probeDir>/<mode>.result`, whose first line is `PASS`, `INCOMPLETE: ...` or
-  `FAIL ...`. Only `PASS` counts as a pass.
+  `FAIL ...`. `INCOMPLETE` lists its reasons separated by `; `, each in a fixed form: `truncation: flagged=F
+  captured=C skipped=S` and `tie-break evidence: no displayed tie settled by ...`. Only `PASS` is a pass without
+  further steps; §4.3 step 5 defines the one recorded exception.
 - **Stall deadline:** `-stallMinutes` (default 15). Only a change the player could see counts as progress: the
   driver's phase, the Career Home status line (day, round, season) or the standings heading. Clicks do not count,
   so a button that does nothing (a paging control that leaves the page unchanged, a missing button, a `Working...`
@@ -112,8 +114,8 @@ The player writes to `<persistentDataPath>/careers`, the same folder as any real
    rendered frame.
 4. **Pass** when every item holds:
    - the player exits with code 0, `season.result` starts with `PASS`, and `player-probe.log` has no `FAIL `,
-     `STALL` or `PROBE EXCEPTION` line. An `INCOMPLETE` result (exit code 3) is not a pass. Record what it names,
-     as the next two items say;
+     `STALL` or `PROBE EXCEPTION` line. An `INCOMPLETE` result (exit code 3) is not a pass by itself; step 5 says
+     how each of its reasons is settled;
    - 38 matchdays were resolved through Career Home's own button, and every matchday advanced the autosave's round
      count. An operation the client catches and shows as an error is not an exception, so the outcome is checked:
      a matchday that does not advance the autosave dumps the screen and ends the run `FAIL` at once;
@@ -128,21 +130,34 @@ The player writes to `<persistentDataPath>/careers`, the same folder as any real
      cell counts only if it is active, opaque, of non-zero size and wholly inside the viewport at some scroll
      position. The sweep restores the scroll position;
    - **Truncation:** `SUMMARY` reports `truncatedCells`, which counts data cells and page headings. A nonzero count
-     ends the run `INCOMPLETE`. Unity's visible-character count is not yet proven on this screen, so it is not a
-     `FAIL`, and the screen dumps cannot settle it, because they record raw label text. **The driver therefore
-     captures each flagged cell or heading when it detects it:** it scrolls to the position where the item renders,
-     writes `shot-<n>.png` to the probe directory (at most 12 per run) and restores the scroll position. The log
-     pairs each `SCREENSHOT` line with its `TRUNCATED` line and records `written=True` once the file exists.
-     **Visible standings acceptance stays pending** until a person has checked every screenshot. If each flagged
-     item shows whole, record that check with the screenshots in the evidence, and the item is cleared. If any item
-     is cut off, a screenshot is missing, or more items were flagged than were captured, fix the cause and repeat
-     the `season` run;
+     adds the reason `truncation: flagged=F captured=C skipped=S`. Unity's visible-character count is not yet proven
+     on this screen, so it is not a `FAIL`, and the screen dumps cannot settle it, because they record raw label
+     text. **The driver therefore captures each flagged cell or heading when it detects it:** it scrolls to the
+     position where the item renders, writes `shot-<n>.png` to the probe directory (at most 12 per run), waits up to
+     5 s for the file, logs `written=True` or `written=False`, and restores the scroll position. `captured` counts
+     the files written; `skipped` counts items past the limit. Step 5 says how to settle it;
    - **Tie-break evidence:** the `TIEBREAK-EVIDENCE` line. `complete` means the screen showed at least one tie
-     settled by each key. `incomplete: ...` names the keys this randomly seeded season never needed, and ends the
-     run `INCOMPLETE`. Record the visible tie-break evidence as incomplete for those keys; the fixed-seed CI lock
-     covers all three keys below the UI. A season with no displayed points tie at all is also incomplete;
+     settled by each key. `incomplete: ...` names the keys this randomly seeded season never needed, and adds the
+     reason `tie-break evidence: ...`. A season with no displayed points tie at all is also incomplete. Step 5 says
+     how to settle it;
    - `fieldedWhileSuspended=0`. Record bans issued, clubs reached and ban-matches served, as on December 10;
    - the `minutes=` figure is the new measured season time.
+5. **Settling an `INCOMPLETE` result.** Every other pass condition in step 4 must already hold. Each reason is then
+   settled on its own:
+   - **`truncation:` (accepted after review).** This is the only route by which a truncation flag can be accepted
+     without a repeat run. It needs all of: `captured` equal to `flagged`; `skipped=0`; and a file
+     `truncation-review.md` in the evidence. That file has one row per screenshot: the file name, the flagged item
+     (from its `SCREENSHOT` and `TRUNCATED` lines), the verdict `whole` or `cut off`, the reviewer and the date. If
+     every verdict is `whole`, record visible standings for this run as **accepted after review**, citing that
+     file. If any verdict is `cut off`, `captured` is less than `flagged`, or `skipped` is not 0, visible standings
+     acceptance stays pending: fix the cause and repeat the `season` run.
+   - **`tie-break evidence:`.** The run cannot settle this, because the season's seed decides which ties occur.
+     Record visible tie-break evidence as incomplete for the named keys. The fixed-seed CI lock
+     (`CareerStandingsOrderTests`) covers all three keys below the UI. Checklist item 2's visible tie-break part
+     stays open for those keys until the owner either accepts the CI lock for them, recorded in the roadmap, or a
+     repeat run shows them.
+   A run whose only reason is `truncation:` and which is accepted after review satisfies step 4 for this head. A run
+   with a `tie-break evidence:` reason satisfies every part of step 4 except the visible tie-break part.
 
 ### 4.4 Quit and resume
 
@@ -185,7 +200,8 @@ the mid-season save; process 2 is a fresh player process that loads that save.
 1. Directory: `docs/tracking/evidence/host-pm2-accept-<sha8>-<yyyymmdd>/`, laid out like
    [`host-pm2-239fdead-20261210`](evidence/host-pm2-239fdead-20261210/README.md): `README.md` with a result table,
    `source-identity.txt`, compile and EditMode excerpts, `player-probe.log` for each mode, the driver as
-   `career-acceptance-probe.cs.txt`, `save-hashes.txt` and `SHA256SUMS`. Replace host paths with `<worktree>`,
+   `career-acceptance-probe.cs.txt`, `save-hashes.txt` and `SHA256SUMS`, plus any `shot-<n>.png` and the
+   `truncation-review.md` of §4.3 step 5. Replace host paths with `<worktree>`,
    `<log-dir>`, `<player-dir>` and `<persistentDataPath>`.
 2. Register the directory in `tools/dotnet-ci/check_evidence_manifests.py`, and update the expected count in
    `tools/tests/test_evidence_manifests.py`.
@@ -206,6 +222,7 @@ the mid-season save; process 2 is a fresh player process that loads that save.
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.7 | December 16, 2026 | Codex review of `8e6dead` (PR #584): driver v2.6 waits up to 5 s for each screenshot file and gives `INCOMPLETE` reasons a fixed form. New §4.3 step 5 settles each reason: truncation is *accepted after review* only with every flagged item captured, nothing skipped and a recorded review of each screenshot; the tie-break evidence gap stays open for the named keys until the owner accepts the CI lock or a repeat run shows them. This removes the conflict with the `PASS` and exit-code-0 rule. |
 | 0.6 | December 16, 2026 | Codex review of `6ceb5f3` (PR #584): driver v2.5. A matchday that does not advance the autosave ends the run `FAIL`. Rows are ordered by their laid-out coordinates, and overlapping rows fail. Headings get the truncation check. Flagged items are captured with screenshots when detected, so the player must run with graphics; this replaces reopening the matchday, which the rest of the season overwrites. |
 | 0.5 | December 14, 2026 | Codex review of `458d740` (PR #584): driver v2.4. The stall timer resets only on visible progress, so a paging button that does nothing times out. `INCOMPLETE` (exit code 3) for flagged truncation or incomplete tie-break evidence, with visible standings acceptance pending until a screenshot or a repeat run settles it. A `resume-b` retry restores the snapshot of the attempt named by `-baselineDir`, and the driver refuses mismatched slots. |
 | 0.4 | December 14, 2026 | Codex review of `e45acfb` (PR #584): driver v2.3 reads each cell only while it renders in the scroll viewport; a `careers` snapshot after `resume-a`, restored for each `resume-b` retry with the failed attempt kept; `check-driver.sh` always rebuilds. |

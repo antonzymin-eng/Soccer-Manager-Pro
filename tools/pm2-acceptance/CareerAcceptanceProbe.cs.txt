@@ -1,6 +1,6 @@
 // tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt
 // Created: December 12, 2026
-// Purpose: PM-2 final-head acceptance driver (v2.5) for the pinned host. It extends the December 10 scratch
+// Purpose: PM-2 final-head acceptance driver (v2.6) for the pinned host. It extends the December 10 scratch
 //          driver (docs/tracking/evidence/host-pm2-239fdead-20261210/career-probe-driver.cs.txt) with two
 //          checks from the roadmap's PM-2 acceptance checklist: visible tie-break ordering, and quit-and-resume
 //          through the Unity client.
@@ -69,6 +69,11 @@
 // |         |                   | fail. P2: the heading gets the cells' truncation check. P3: a flagged cell or |
 // |         |                   | heading is captured with ScreenCapture when it is detected, at the scroll    |
 // |         |                   | position where it renders (shot-<n>.png in the probe directory, at most 12). |
+// | 2.6     | December 16, 2026 | Codex review of 8e6dead (PR #584). P3: the driver waits for each screenshot   |
+// |         |                   | file, up to 5 s, before recording written=True/False. P2: the INCOMPLETE line |
+// |         |                   | names each reason in a fixed form ("truncation: flagged=F captured=C          |
+// |         |                   | skipped=S"; "tie-break evidence: ..."), so the runbook's manual-acceptance    |
+// |         |                   | rule can be applied from the result file. Scroll positions log invariantly.   |
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -133,7 +138,9 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
     private ScrollRect _shotScroll;
     private float _shotRestore;
     private string _shotPath;
-    private int _shots;
+    private int _shots, _shotsWritten, _shotsSkipped;
+    private float _shotRequestedAt;
+    private const float ShotTimeoutSeconds = 5f;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Boot()
@@ -172,7 +179,7 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
         if (to != null) probe._resumeTo = int.Parse(to, CultureInfo.InvariantCulture);
         if (stall != null) probe._stallSeconds = 60f * int.Parse(stall, CultureInfo.InvariantCulture);
         probe._lastProgress = Time.realtimeSinceStartup;
-        probe.Mark($"boot v2.5 mode={mode} saveDir={probe._saveDir} baselineDir={baseline} resumeAt={probe._resumeAt} " +
+        probe.Mark($"boot v2.6 mode={mode} saveDir={probe._saveDir} baselineDir={baseline} resumeAt={probe._resumeAt} " +
                    $"resumeTo={probe._resumeTo} stallSeconds={probe._stallSeconds}");
         probe.Validate();
     }
@@ -310,8 +317,9 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
     {
         if (_resultWritten) return;
         _resultWritten = true;
+        // v2.6: a fixed form, so the runbook's manual-acceptance rule can be read off the result file.
         if (_truncatedCells > 0)
-            _incomplete.Add($"{_truncatedCells} standings cell(s) or heading(s) flagged TRUNCATED ({_shots} screenshot(s) taken); visible standings acceptance stays pending");
+            _incomplete.Add($"truncation: flagged={_truncatedCells} captured={_shotsWritten} skipped={_shotsSkipped}");
         string first = ResultLine();
         File.WriteAllText(Path.Combine(_dir, _mode + ".result"), first + "\n" + _resultDetail);
         Mark("RESULT " + first);
@@ -456,17 +464,25 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
                 _shots++;
                 _shotPath = Path.Combine(_dir, "shot-" + _shots.ToString(CultureInfo.InvariantCulture) + ".png");
                 ScreenCapture.CaptureScreenshot(_shotPath);
-                Mark($"SCREENSHOT {Path.GetFileName(_shotPath)} scroll={shot.Value:F3} for {shot.Key}");
+                _shotRequestedAt = Time.realtimeSinceStartup;
+                _wait = 0;   // v2.6: the next check comes at least ten frames later
+                Mark($"SCREENSHOT {Path.GetFileName(_shotPath)} scroll={shot.Value.ToString("F3", CultureInfo.InvariantCulture)} for {shot.Key}");
                 _phase = 24;
                 break;
             }
-            case 24: // the capture is written after the frame ends; Step runs at least ten frames later
-                Mark($"SCREENSHOT {Path.GetFileName(_shotPath)} written={File.Exists(_shotPath)}");
+            case 24: // the capture is written after the frame ends: wait for the file, up to ShotTimeoutSeconds
+            {
+                bool written = File.Exists(_shotPath);
+                float waited = Time.realtimeSinceStartup - _shotRequestedAt;
+                if (!written && waited < ShotTimeoutSeconds) break;   // the scroll position stays where the item renders
+                if (written) _shotsWritten++;
+                Mark($"SCREENSHOT {Path.GetFileName(_shotPath)} written={written} after {waited.ToString("F1", CultureInfo.InvariantCulture)} s");
                 _shotScroll.verticalNormalizedPosition = _shotRestore;
                 Canvas.ForceUpdateCanvases();
                 _pendingShots.RemoveAt(0);
                 _phase = 26;
                 break;
+            }
             case 22: Click(Own, true); _phase = 4; break;
             case 30: // resume-a: the mid-season save
                 if (Click("Save to manual slot 1")) _phase = 31;
@@ -750,7 +766,7 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
         int shown = Math.Max(0, generator.characterCountVisible);
         Mark($"TRUNCATED {what} '{t.text}' shows {shown} characters ('{t.text.Substring(0, Math.Min(shown, t.text.Length))}')");
         if (renderedAt < 0f || _shotScroll == null) return;
-        if (_shots + _pendingShots.Count >= MaxScreenshots) { Mark("SCREENSHOT skipped: the limit of " + MaxScreenshots + " is reached"); return; }
+        if (_shots + _pendingShots.Count >= MaxScreenshots) { _shotsSkipped++; Mark("SCREENSHOT skipped: the limit of " + MaxScreenshots + " is reached"); return; }
         _pendingShots.Add(new KeyValuePair<string, float>(what, renderedAt));
     }
 
