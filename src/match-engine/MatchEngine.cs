@@ -1,4 +1,5 @@
 // File:     src/match-engine/MatchEngine.cs
+// Modified: 2026-12-12 (collision trace seam: null-by-default recorder hooks in Physics/Resolve; observation only, no schema/RNG/digest change)
 // Modified: 2026-12-07 (ERR-010-007 review: protect live header attempts and skip movement projection above jump reach)
 // Modified: 2026-12-07 (#441: forecast loose aerial arrivals and schedule takeoff within the tactical stride)
 // Modified: 2026-11-21 (W13 blockers + flip: MarkTargetVelocity writer (ERR-008-029); stand-off contact floor MarkContactFloorM (ERR-014-012); snapshot v30 trailing tracking block (ERR-002-001); + TestOnly_TackleIntents / TestOnly_MarkTargetVelocity)
@@ -5737,6 +5738,7 @@ namespace TacticalDirector.MatchEngine
         private void RunPhysicsPhase()
         {
             EventBus.BeginPhase(PhaseId.Physics);
+            if (_collisionTrace != null) TracePhysicsBegin((long)_clock.CurrentTick);
             if (_matchEnded)
             {
                 return;
@@ -5788,6 +5790,7 @@ namespace TacticalDirector.MatchEngine
             // Agents: the batch seam skips goalkeepers (Stage 0 — GK locomotion is Spec #11).
             // currentTime is the seconds-domain match clock (step B1), as OscillationGuard compares
             // elapsed transition times against WindowSeconds.
+            if (_collisionTrace != null) TraceMovementRead();
             _movement.UpdateAllAgents(
                 _agents, _attrs, _perfs, _commands, _isGoalkeeper,
                 _isCollisionKnockdown, _collisionForces, dt, _clock.CurrentMatchTimeSeconds,
@@ -5994,6 +5997,8 @@ namespace TacticalDirector.MatchEngine
 #endif
             if (_matchEnded)
             {
+                if (_collisionTrace != null)
+                    TraceResolveSkipped((long)_clock.CurrentTick, CollisionPassStatus.SkippedMatchEnded);
                 return;
             }
 
@@ -6014,6 +6019,8 @@ namespace TacticalDirector.MatchEngine
             if (ApplyPendingKeeperHandlingOffence())
             {
                 // The whistle ends this frame before stale collision/strike executors can act.
+                if (_collisionTrace != null)
+                    TraceResolveSkipped((long)_clock.CurrentTick, CollisionPassStatus.SkippedPendingWhistle);
                 return;
             }
 
@@ -6029,6 +6036,7 @@ namespace TacticalDirector.MatchEngine
 
             // C2 — physical collision remains in Resolve. W3's Physics feed is detection-only and
             // cannot mutate ball/agent state, so pre-W3 response ordering is preserved.
+            if (_collisionTrace != null) TraceBeforeCollisions(frameNumber);
             _collisionSystem.UpdateCollisions(
                 _agents, _attrs, _teamIds, _isGoalkeeper,
                 knockdownOut: _isCollisionKnockdown,
@@ -6040,6 +6048,7 @@ namespace TacticalDirector.MatchEngine
                 matchTime: matchTime,
                 eventConsumer: _eventConsumer,
                 ballDeflected: out bool ballDeflected);
+            if (_collisionTrace != null) TraceAfterCollisions();
             uint touches = _collisionSystem.AppliedBallTouchMask;
             for (int i = 0; i < MatchEngineConstants.SQUAD_SIZE; i++)
                 if ((touches & (1u << i)) != 0u) RecordPlayerBallTouch(i);
@@ -11754,4 +11763,5 @@ namespace TacticalDirector.MatchEngine
 // | 2.30    | 2026-12-04 | —      | Clarify the Stage 0 header and GK triggers at the existing tactical call site. |
 // | 2.31    | 2026-12-07 | —      | #441: forecast aerial arrivals outside proximity range and commit one scheduled takeoff on the tactical stride. |
 // | 2.32    | 2026-12-07 | —      | ERR-010-007 review: protect live attempts and skip movement projection for flights above jump reach. |
+// | 2.33    | 2026-12-12 | —      | Collision trace seam: Physics/Resolve call MatchEngine.CollisionTrace.cs helpers only when _collisionTrace != null (null by default). Records pass status, pre-collision capture, examined pairs, whistle cancellation and the movement read. Not serialized; no schema, RNG, event or behaviour change. |
 #endregion

@@ -1,9 +1,9 @@
 # Event System Specification #17 — Section 8: References & Citation Audit
 
 **Created:** May 13, 2026
-**Last Updated:** May 13, 2026
-**Version:** 1.0.1
-**Status:** DRAFT
+**Last Updated:** December 14, 2026 (v1.0.2 — §8.1.1 milestone source routed to the roadmap; Status header corrected DRAFT → APPROVED; prior May 13, 2026, v1.0.1)
+**Version:** 1.0.2
+**Status:** APPROVED (May 13, 2026, per `SPEC_INDEX.md`)
 
 > **Slot reconciliation.** This section IS the CLAUDE.md 9-section
 > template's "References" slot. `outline.md` v1.0 placed
@@ -22,8 +22,9 @@
 | Root `CLAUDE.md` | Project invariants: "When Writing Code" struct-based zero-allocation rule; "Heartbeat Tick Rate" (10 Hz tactical / 60 Hz physics); "Interface Design Principle"; "Constant Tags" rules. | Authoritative. |
 | `docs/planning/development-best-practices.md` | Engineering practices baseline. | Authoritative. |
 | `docs/planning/master-development-plan.md` | Stage / phase progression. | Authoritative. |
-| `docs/specs/SPEC_INDEX.md` | Canonical spec numbering and approval status; Spec #17 row = `IN PROGRESS`. | Authoritative. |
-| `docs/tracking/PROGRESS.md` | Schedule and milestone log. | Authoritative. |
+| `docs/specs/SPEC_INDEX.md` | Canonical spec numbering and approval status; Spec #17 row = `APPROVED` (May 13, 2026; read `IN PROGRESS` when this section was drafted). | Authoritative. |
+| `docs/tracking/path-to-playable-roadmap.md` | Implementation order and milestones. | Authoritative. |
+| `docs/tracking/PROGRESS.md` | Stage 0 spec tracker and the Spec #20 §7.5 deferred-decision resolution record; its schedule and milestone log is historical (not maintained since July 10, 2026). | Historical, except its Stage 0 spec count and the Spec #20 §7.5 resolutions (§7.5 resolution protocol, step 4). |
 | `docs/tracking/spec-error-log.md` | ERR-017-001 (`DOMAIN_TAG_EVENT_LEDGER` back-prop into #16 §3.4). | Authoritative. |
 | `docs/tracking/certification-platform.md` | Stage 0 host-platform pins. | Placeholder (Stage 0 pins TBD per CLAUDE.md OPEN ISSUES). |
 
@@ -152,3 +153,4 @@ No other `[CROSS]` constants declared.
 | 0.2     | May 13, 2026 | Claude Code | PASS 1 critique resolution. §8.1.2 updated `#16 §3.10` row to drop `[TBD-CITE]` (M2). §8.4 added `ERR_EVT_REGISTRATION_PHASE = 0x1705` row (L3) and `[GT]` tag-subclass notes (M8). §8.4 `EVENT_QUEUE_CAPACITY` rationale notes FR-EVT-046a additivity (H1). |
 | 0.3     | May 13, 2026 | Claude Code | PASS 2 critique resolution. H-2-2: §8.4 `ERR_EVT_TIER_MISMATCH = 0x1702` row replaced with reserved-slot note. |
 | 1.0.1   | May 15, 2026 | Claude Code | Patch revision (no behavioral change). §8.1.4 ERR-017-001 row marked RESOLVED; §8.3.4 renamed "`[CROSS]` constants imported" and updated `DOMAIN_TAG_EVENT_LEDGER` to value `0x15` / tag `[CROSS]`; §8.4 row likewise updated. Reflects #16 §3.4 v1.0.1 allocation (May 14, 2026). |
+| 1.0.2   | December 14, 2026 | Claude Code | Reference routing only (no behavioral change). §8.1.1 named `PROGRESS.md` as authoritative for schedule and milestones; the owner moved that routing to `path-to-playable-roadmap.md` (approved November 25, 2026; root `CLAUDE.md`, PR #581). The roadmap row is added and the `PROGRESS.md` row marked historical except its Stage 0 spec count and the Spec #20 §7.5 deferred-decision resolutions it still records. Found by the PR #581 review. Also, per the PR #581 review: the `**Status:**` header read `DRAFT` and §8.1.1 recorded the `SPEC_INDEX.md` row as `IN PROGRESS`, although `SPEC_INDEX.md` records Spec #17 as **APPROVED (May 13, 2026)**; both now say APPROVED. Sections 1–7 and the appendices got the same header correction in the same change, so no Spec #17 section file reads as not-approved. APPROVED does not mean implemented. |

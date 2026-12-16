@@ -1,0 +1,27 @@
+# Source identity - pinned-host Unity run of claude/relaxed-turing-s6xu5p at 38e2ba0c (PR #583 head)
+# Created December 16, 2026. Compile and both EditMode runs used one new detached worktree.
+
+commit: 38e2ba0c66dcfd3060e7c96e8bf219a722905e27 ("Address Codex re-review of PR #583 at a928eb0")
+contains origin/main 28ae0835 (PR #581 merge): yes
+tree (root): e3e0aad21568f0fd6fe9f26b25233f14733f8ddf
+tree src: e4dc1df6cd19b4af161cd3b27f814ed394e25022
+tree Packages: d71ce2b8dcdf897a4088717b7847023315f9423b
+tree ProjectSettings: 5dec802e2a7397b9e02b933200a8db0860bc5eea
+tree Assets: 070170334b81ce03dfccc4f26025f1cbfd7a0f63
+src changes against origin/main: 17 files, all in src/collision-system and src/match-engine (with their tests)
+
+worktree: detached git worktree, sparse: everything except docs/tracking/evidence/; Git LFS content pulled for
+  src/ and Assets/ before the compile (src/deterministic-sim/native/td_mxcsr.dll, 102,912 bytes)
+Assets/Scripts: directory junction -> <worktree>/src (created after checkout; deliberately untracked)
+Library before the compile: absent
+worktree modifications after the compile and after both EditMode runs: none (git status --porcelain: 0 lines)
+TD_* environment variables: none set, so every opt-in diagnostic was skipped
+
+run: compile start 2026-12-16T14:52:31Z; end 2026-12-16T14:54:15Z exit=0
+run: editmode TacticalDirector.CollisionSystem.Tests start 2026-12-16T14:54:43Z head=38e2ba0c66dcfd3060e7c96e8bf219a722905e27
+run: editmode TacticalDirector.CollisionSystem.Tests end 2026-12-16T14:55:04Z exit=0
+run: editmode TacticalDirector.MatchEngine.Tests start 2026-12-16T14:55:14Z head=38e2ba0c66dcfd3060e7c96e8bf219a722905e27
+run: editmode TacticalDirector.MatchEngine.Tests end 2026-12-16T15:28:56Z exit=2
+
+unity: 6000.4.9f1 (f7258d6eebbe), revision 16197005
+host: owner's Windows 11 Home 10.0.26300 (x64) machine, Mono scripting backend; owner's open Editor not used
