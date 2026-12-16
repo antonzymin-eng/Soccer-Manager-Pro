@@ -1,0 +1,222 @@
+// tools/pm2-acceptance/driver-check/HarnessResume.cs.txt
+// Created: December 12, 2026
+// Purpose: Runs the driver's resume-b finish with process 1's save left in manual-2 and no manual-3: the result must be FAIL.
+//          Compiled only by tools/pm2-acceptance/check-driver.sh; the .txt extension keeps Unity and the gate away.
+using System;
+using System.IO;
+using System.Reflection;
+using UnityEngine;
+public static class Harness2
+{
+    public static int StaleSlotCase()
+    {
+        UnityEngine.Object.All.Clear();
+        var probe = new GameObject("p").AddComponent<CareerAcceptanceProbe>();
+        var T = typeof(CareerAcceptanceProbe); var F = BindingFlags.NonPublic | BindingFlags.Instance;
+        string root = Path.Combine(Path.GetTempPath(), "resume-" + Guid.NewGuid().ToString("N"));
+        string dir = Path.Combine(root, "b"), baseline = Path.Combine(root, "a"), saves = Path.Combine(root, "careers");
+        Directory.CreateDirectory(dir); Directory.CreateDirectory(baseline); Directory.CreateDirectory(saves);
+        // Process A's files: its final save also sits in manual-2, as a stale copy would.
+        File.WriteAllBytes(Path.Combine(baseline, "resume-a-manual-2.tdsave"), new byte[] { 1, 2, 3 });
+        File.WriteAllBytes(Path.Combine(baseline, "resume-a-manual-1.tdsave"), new byte[] { 9 });
+        File.WriteAllBytes(Path.Combine(saves, "manual-2.tdsave"), new byte[] { 1, 2, 3 });
+        T.GetField("_dir", F).SetValue(probe, dir); T.GetField("_mode", F).SetValue(probe, "resume-b");
+        T.GetField("_baselineDir", F).SetValue(probe, baseline); T.GetField("_saveDir", F).SetValue(probe, saves);
+        T.GetMethod("FinishResume", F).Invoke(probe, null);
+        T.GetMethod("WriteResult", F).Invoke(probe, null);
+        string result = File.ReadAllText(Path.Combine(dir, "resume-b.result"));
+        Console.WriteLine("stale manual-2, no manual-3: result=" + result.Split('\n')[0]);
+        return result.StartsWith("FAIL") ? 0 : 1;
+    }
+}
+
+public static class HarnessRoll
+{
+    // v2.2 (Codex review of 5f0be99): a Start next season that the client catches must not pass.
+    private static int Failures(string name, int shownBefore, int savedBefore, string overviewAfter, int savedAfter, int playedAfter, bool stillOffered)
+    {
+        UnityEngine.Object.All.Clear();
+        var probe = new GameObject("p").AddComponent<CareerAcceptanceProbe>();
+        var T = typeof(CareerAcceptanceProbe); var F = BindingFlags.NonPublic | BindingFlags.Instance;
+        string dir = Path.Combine(Path.GetTempPath(), "roll-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(dir);
+        T.GetField("_dir", F).SetValue(probe, dir);
+        T.GetMethod("CheckRoll", F).Invoke(probe, new object[] { shownBefore, savedBefore, overviewAfter, savedAfter, playedAfter, stillOffered });
+        int failures = (int)T.GetField("_failures", F).GetValue(probe);
+        Console.WriteLine($"{name}: failures={failures}");
+        return failures;
+    }
+
+    public static bool Cases() =>
+        Failures("roll happened", 1, 0, "Club | Season 2, day 1 | Position 13 | Rounds 0/38", 1, 0, false) == 0
+        & Failures("roll failed (nothing changed)", 1, 0, "Club | Season 1, day 300 | Position 13 | Rounds 38/38", 0, 38, true) > 0
+        & Failures("screen moved but save did not", 1, 0, "Club | Season 2, day 1 | Position 13 | Rounds 0/38", 0, 38, false) > 0;
+}
+
+public static class HarnessV24
+{
+    private static readonly BindingFlags F = BindingFlags.NonPublic | BindingFlags.Instance;
+    private static readonly Type T = typeof(CareerAcceptanceProbe);
+
+    private static string NewDir(string tag) { string d = Path.Combine(Path.GetTempPath(), tag + "-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(d); return d; }
+
+    /// <summary>Codex review of 458d740: a paging button that does nothing must still hit the stall deadline.</summary>
+    public static bool NoOpPagingStalls()
+    {
+        UnityEngine.Object.All.Clear();
+        var button = new GameObject("Button").AddComponent<UnityEngine.UI.Button>();
+        button.interactable = true;
+        var label = new GameObject("Text"); label.transform.parent = button.transform;
+        label.AddComponent<UnityEngine.UI.Text>().text = "Higher positions";
+        var probe = new GameObject("p").AddComponent<CareerAcceptanceProbe>();
+        string dir = NewDir("stall");
+        T.GetField("_dir", F).SetValue(probe, dir); T.GetField("_mode", F).SetValue(probe, "season");
+        T.GetField("_phase", F).SetValue(probe, 20); T.GetField("_stallSeconds", F).SetValue(probe, 15f);
+        MethodInfo update = T.GetMethod("Update", F);
+        UnityEngine.Time.unscaledDeltaTime = 0.1f;
+        for (int frame = 0; frame < 3000; frame++)   // 300 simulated seconds
+        {
+            UnityEngine.Time.realtimeSinceStartup = frame * 0.1f;
+            update.Invoke(probe, null);
+        }
+        int phase = (int)T.GetField("_phase", F).GetValue(probe);
+        string result = Path.Combine(dir, "season.result");
+        bool ok = phase == 99 && File.Exists(result) && File.ReadAllText(result).StartsWith("FAIL");
+        Console.WriteLine($"no-op paging button: phase={phase} result={(File.Exists(result) ? File.ReadAllText(result).Split('\n')[0] : "none")}");
+        return ok;
+    }
+
+    /// <summary>Codex review of 458d740: resume-b must refuse a careers folder restored from another attempt's snapshot.</summary>
+    public static bool WrongSnapshotRefused()
+    {
+        UnityEngine.Object.All.Clear();
+        var probe = new GameObject("p").AddComponent<CareerAcceptanceProbe>();
+        string dir = NewDir("resume-b"), baseline = NewDir("resume-a-2"), saves = NewDir("careers");
+        File.WriteAllText(Path.Combine(baseline, "resume-a.result"), "PASS\n");
+        File.WriteAllBytes(Path.Combine(baseline, "resume-a-manual-1.tdsave"), new byte[] { 2, 1 });
+        File.WriteAllBytes(Path.Combine(baseline, "resume-a-manual-2.tdsave"), new byte[] { 2, 2 });
+        File.WriteAllBytes(Path.Combine(saves, "manual-1.tdsave"), new byte[] { 1, 1 });   // attempt 1's career
+        File.WriteAllBytes(Path.Combine(saves, "manual-2.tdsave"), new byte[] { 1, 2 });
+        T.GetField("_dir", F).SetValue(probe, dir); T.GetField("_mode", F).SetValue(probe, "resume-b");
+        T.GetField("_baselineDir", F).SetValue(probe, baseline); T.GetField("_saveDir", F).SetValue(probe, saves);
+        T.GetField("_resumeAt", F).SetValue(probe, 5); T.GetField("_resumeTo", F).SetValue(probe, 8);
+        T.GetMethod("Validate", F).Invoke(probe, null);
+        bool refused = (int)T.GetField("_phase", F).GetValue(probe) == 98 && (int)T.GetField("_failures", F).GetValue(probe) == 1;
+        Console.WriteLine($"wrong snapshot restored: refused={refused}");
+        // Positive control: the right snapshot is accepted.
+        File.Copy(Path.Combine(baseline, "resume-a-manual-1.tdsave"), Path.Combine(saves, "manual-1.tdsave"), true);
+        File.Copy(Path.Combine(baseline, "resume-a-manual-2.tdsave"), Path.Combine(saves, "manual-2.tdsave"), true);
+        UnityEngine.Object.All.Clear();
+        var good = new GameObject("p").AddComponent<CareerAcceptanceProbe>();
+        T.GetField("_dir", F).SetValue(good, NewDir("resume-b")); T.GetField("_mode", F).SetValue(good, "resume-b");
+        T.GetField("_baselineDir", F).SetValue(good, baseline); T.GetField("_saveDir", F).SetValue(good, saves);
+        T.GetField("_resumeAt", F).SetValue(good, 5); T.GetField("_resumeTo", F).SetValue(good, 8);
+        T.GetMethod("Validate", F).Invoke(good, null);
+        bool accepted = (int)T.GetField("_phase", F).GetValue(good) == 0 && (int)T.GetField("_failures", F).GetValue(good) == 0;
+        Console.WriteLine($"matching snapshot restored: accepted={accepted}");
+        return refused && accepted;
+    }
+
+    /// <summary>Codex review of 458d740: a truncated cell must leave the result INCOMPLETE, never PASS.</summary>
+    public static bool TruncationIsIncomplete(CareerAcceptanceProbe probe)
+    {
+        T.GetField("_completed", F).SetValue(probe, true);
+        T.GetField("_mode", F).SetValue(probe, "season");
+        T.GetMethod("WriteResult", F).Invoke(probe, null);
+        string dir = (string)T.GetField("_dir", F).GetValue(probe);
+        string first = File.ReadAllText(Path.Combine(dir, "season.result")).Split('\n')[0];
+        Console.WriteLine("truncated club cell: result=" + first);
+        return first.StartsWith("INCOMPLETE");
+    }
+}
+
+public static class HarnessV25
+{
+    private static readonly BindingFlags F = BindingFlags.NonPublic | BindingFlags.Instance;
+    private static readonly Type T = typeof(CareerAcceptanceProbe);
+    public static bool LastScreenshotOk;
+
+    public static UnityEngine.UI.Text FlaggedCell;
+    /// <summary>The simulated time at which the driver left phase 24, having recorded the screenshot's outcome.</summary>
+    public static float ShotRecordedAt = float.NaN;
+    private const float ShotTimeoutSeconds = 5f, FrameSeconds = 0.1f;
+    public static bool LastMissingOk;
+
+    /// <summary>
+    /// Codex reviews of 6ceb5f3 (P3) and 8e6dead (P3): the flagged cell is captured when detected, at a scroll position
+    /// where it renders, asserted from the position the stub saw at the capture call (not from the log), and a file
+    /// that arrives two frames late still counts as written.
+    /// </summary>
+    public static bool ScreenshotTakenAndScrollRestored(CareerAcceptanceProbe probe)
+    {
+        string dir = (string)T.GetField("_dir", F).GetValue(probe);
+        string log = File.ReadAllText(Path.Combine(dir, "player-probe.log"));
+        bool shot = File.Exists(Path.Combine(dir, "shot-1.png")) && log.Contains("SCREENSHOT shot-1.png written=True");
+        var view = (UnityEngine.UI.ScrollRect)T.GetField("_shotScroll", F).GetValue(probe);
+        bool one = UnityEngine.ScreenCapture.ScrollAtCapture.Count == 1;
+        float at = one ? UnityEngine.ScreenCapture.ScrollAtCapture[0] : float.NaN;
+        bool restored = view != null && Math.Abs(view.verticalNormalizedPosition - 1f) < 1e-6f;
+        bool rendersThere = false;
+        if (one && view != null)
+        {
+            view.verticalNormalizedPosition = at;
+            var cell = new UnityEngine.Vector3[4]; var port = new UnityEngine.Vector3[4];
+            FlaggedCell.rectTransform.GetWorldCorners(cell); view.viewport.GetWorldCorners(port);
+            rendersThere = cell[0].y >= port[0].y && cell[2].y <= port[2].y;
+            view.verticalNormalizedPosition = 1f;
+        }
+        // Codex review of 0f0c256: the file arrives 20 frames after the capture, after the driver's first check at ten,
+        // so written=True proves the driver kept polling; it must record the outcome only once the file exists.
+        float capturedAt = one ? UnityEngine.ScreenCapture.TimeAtCapture[0] : float.NaN;
+        float arrival = capturedAt + UnityEngine.ScreenCapture.WriteDelayFrames * FrameSeconds;
+        bool recordedAfterArrival = ShotRecordedAt >= arrival - 1e-3f && ShotRecordedAt < capturedAt + ShotTimeoutSeconds;
+        LastScreenshotOk = shot && one && at < 1f && rendersThere && restored && recordedAfterArrival;
+        Console.WriteLine($"truncated cell captured: written={shot} captures={UnityEngine.ScreenCapture.ScrollAtCapture.Count} " +
+                          $"scrollAtCapture={at.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)} cellInViewThere={rendersThere} restored={restored} " +
+                          $"recordedAfterArrival={recordedAfterArrival} (captured {capturedAt.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)} s, " +
+                          $"recorded {ShotRecordedAt.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)} s)");
+        return LastScreenshotOk;
+    }
+
+    /// <summary>Codex review of 8e6dead: a screenshot that never arrives is recorded after the timeout, not waited on forever.</summary>
+    public static bool MissingScreenshotRecorded(CareerAcceptanceProbe probe)
+    {
+        string dir = (string)T.GetField("_dir", F).GetValue(probe);
+        string log = File.ReadAllText(Path.Combine(dir, "player-probe.log"));
+        int written = (int)T.GetField("_shotsWritten", F).GetValue(probe);
+        // Codex review of 0f0c256: a missing file may be recorded only once the deadline has passed.
+        float capturedAt = UnityEngine.ScreenCapture.TimeAtCapture.Count == 1 ? UnityEngine.ScreenCapture.TimeAtCapture[0] : float.NaN;
+        bool afterDeadline = ShotRecordedAt >= capturedAt + ShotTimeoutSeconds - 1e-3f;
+        LastMissingOk = log.Contains("SCREENSHOT shot-1.png written=False") && written == 0 && afterDeadline;
+        Console.WriteLine($"screenshot never written: recordedMissing={LastMissingOk} afterDeadline={afterDeadline} " +
+                          $"(captured {capturedAt.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)} s, recorded {ShotRecordedAt.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)} s)");
+        return LastMissingOk;
+    }
+
+    /// <summary>Codex review of 6ceb5f3 (P2): a matchday that does not advance a real career's autosave ends the run.</summary>
+    public static bool StalledMatchdayEndsTheRun()
+    {
+        UnityEngine.Object.All.Clear();
+        string root = Path.Combine(Path.GetTempPath(), "matchday-" + Guid.NewGuid().ToString("N"));
+        string saves = Path.Combine(root, "careers"), dir = Path.Combine(root, "probe");
+        Directory.CreateDirectory(saves); Directory.CreateDirectory(dir);
+        TacticalDirector.ClientApp.CareerSession.StartNew(0xC3C4UL, 3, new TacticalDirector.ClientApp.CareerSaveSlots(saves),
+            TacticalDirector.SeasonSave.RoundResolutionMode.QuickSimAll);   // a real autosave at round 0
+        var button = new GameObject("Button").AddComponent<UnityEngine.UI.Button>();
+        button.interactable = true;   // its click does nothing, like a matchday the client catches and reports
+        var label = new GameObject("Text"); label.transform.parent = button.transform;
+        label.AddComponent<UnityEngine.UI.Text>().text = "Resolve matchday (on Career Home)";
+        var probe = new GameObject("p").AddComponent<CareerAcceptanceProbe>();
+        T.GetField("_dir", F).SetValue(probe, dir); T.GetField("_mode", F).SetValue(probe, "resume-a");
+        T.GetField("_saveDir", F).SetValue(probe, saves); T.GetField("_phase", F).SetValue(probe, 4);
+        T.GetField("_resumeAt", F).SetValue(probe, 5); T.GetField("_resumeTo", F).SetValue(probe, 8);
+        MethodInfo update = T.GetMethod("Update", F);
+        UnityEngine.Time.unscaledDeltaTime = 0.1f;
+        for (int frame = 0; frame < 3000; frame++) { UnityEngine.Time.realtimeSinceStartup = frame * 0.1f; update.Invoke(probe, null); }
+        string log = File.ReadAllText(Path.Combine(dir, "player-probe.log"));
+        int clicks = 0; for (int i = log.IndexOf("click 'Resolve matchday"); i >= 0; i = log.IndexOf("click 'Resolve matchday", i + 1)) clicks++;
+        string result = Path.Combine(dir, "resume-a.result");
+        bool ended = (int)T.GetField("_phase", F).GetValue(probe) == 99 && File.Exists(result) && File.ReadAllText(result).StartsWith("FAIL");
+        Console.WriteLine($"matchday that does not advance the autosave: clicks={clicks} ended={ended}");
+        return ended && clicks == 1;
+    }
+}

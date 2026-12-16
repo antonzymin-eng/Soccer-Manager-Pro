@@ -1,0 +1,153 @@
+// tools/pm2-acceptance/driver-check/UnityStubs.cs.txt
+// Created: December 12, 2026
+// Purpose: Minimal working UnityEngine / UnityEngine.UI stand-ins so the acceptance driver compiles and runs on Linux. Not Unity's API surface; signatures match only what the driver calls.
+//          v2.3 (December 14, 2026): RectTransform world corners, a ScrollRect whose vertical position moves its
+//          content, CanvasGroup, Graphic colour and TextGenerator, so the driver's visibility checks can run.
+//          v2.4: GetComponentInChildren searches descendants, so the driver's button lookups work.
+//          v2.5: ScreenCapture.CaptureScreenshot writes an empty placeholder file.
+//          v2.6: ScreenCapture records the scroll position and time at the call and writes the file 20 frames later,
+//          after the driver's first file check (ten frames after the capture).
+//          Compiled only by tools/pm2-acceptance/check-driver.sh; the .txt extension keeps Unity and the gate away.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+namespace UnityEngine
+{
+    public enum RuntimeInitializeLoadType { AfterSceneLoad }
+    [AttributeUsage(AttributeTargets.Method)] public sealed class RuntimeInitializeOnLoadMethodAttribute : Attribute { public RuntimeInitializeOnLoadMethodAttribute(RuntimeInitializeLoadType t) { } }
+    public enum FindObjectsSortMode { None, InstanceID }
+    public struct Vector3 { public float x, y, z; public Vector3(float x, float y, float z) { this.x = x; this.y = y; this.z = z; } }
+    public struct Color { public float r, g, b, a; public Color(float r, float g, float b, float a) { this.r = r; this.g = g; this.b = b; this.a = a; } }
+    public class Object
+    {
+        public static readonly List<Object> All = new List<Object>();
+        private string _name;
+        public Object() { All.Add(this); }
+        public virtual string name { get => _name; set => _name = value; }
+        public static T[] FindObjectsByType<T>(FindObjectsSortMode m) where T : Object => All.OfType<T>().ToArray();
+        public static void DontDestroyOnLoad(Object o) { }
+    }
+    public class GameObject : Object
+    {
+        private readonly List<Component> _components = new List<Component>();
+        public bool activeInHierarchy = true;
+        public readonly Transform transform;
+        public GameObject(string n) { name = n; transform = AddComponent<RectTransform>(); }
+        public T AddComponent<T>() where T : Component, new() { var c = new T(); c.gameObject = this; _components.Add(c); return c; }
+        public T GetComponent<T>() => _components.OfType<T>().FirstOrDefault();
+    }
+    public class Component : Object
+    {
+        public GameObject gameObject;
+        public Transform transform => gameObject.transform;
+        public T GetComponent<T>() => gameObject.GetComponent<T>();
+        public T GetComponentInParent<T>() where T : class
+        {
+            for (Transform t = transform; t != null; t = t.parent) { T c = t.gameObject.GetComponent<T>(); if (c != null) return c; }
+            return null;
+        }
+        public T[] GetComponentsInParent<T>() where T : class
+        {
+            var found = new List<T>();
+            for (Transform t = transform; t != null; t = t.parent) { T c = t.gameObject.GetComponent<T>(); if (c != null) found.Add(c); }
+            return found.ToArray();
+        }
+        public T GetComponentInChildren<T>() where T : class
+        {
+            var pending = new Queue<Transform>(); pending.Enqueue(transform);
+            while (pending.Count > 0)
+            {
+                Transform t = pending.Dequeue();
+                T c = t.gameObject.GetComponent<T>(); if (c != null) return c;
+                for (int i = 0; i < t.childCount; i++) pending.Enqueue(t.GetChild(i));
+            }
+            return null;
+        }
+    }
+    public class Transform : Component
+    {
+        private readonly List<Transform> _children = new List<Transform>();
+        private Transform _parent;
+        public override string name { get => gameObject.name; set => gameObject.name = value; }
+        public Transform parent { get => _parent; set { _parent = value; value._children.Add(this); } }
+        public int childCount => _children.Count;
+        public Transform GetChild(int i) => _children[i];
+        public int GetSiblingIndex() => _parent == null ? 0 : _parent._children.IndexOf(this);
+        public bool IsChildOf(Transform ancestor) { for (Transform t = this; t != null; t = t.parent) if (t == ancestor) return true; return false; }
+    }
+    /// <summary>A rectangle in world units; content under a ScrollRect moves up as the view scrolls down.</summary>
+    public class RectTransform : Transform
+    {
+        public float X0, Y0, X1, Y1;
+        public void GetWorldCorners(Vector3[] corners)
+        {
+            float dy = UnityEngine.UI.ScrollRect.OffsetFor(this);
+            corners[0] = new Vector3(X0, Y0 + dy, 0); corners[1] = new Vector3(X0, Y1 + dy, 0);
+            corners[2] = new Vector3(X1, Y1 + dy, 0); corners[3] = new Vector3(X1, Y0 + dy, 0);
+        }
+    }
+    public class Behaviour : Component { public bool isActiveAndEnabled => gameObject.activeInHierarchy; }
+    public class MonoBehaviour : Behaviour { }
+    public class CanvasGroup : Component { public float alpha = 1f; }
+    public class Canvas : Behaviour { public static void ForceUpdateCanvases() { } }
+    public class TextGenerator { public int characterCountVisible; }
+    public static class Application { public static bool runInBackground; public static string persistentDataPath = ""; public static void Quit() { } public static void Quit(int c) { } }
+    public static class Time { public static int frameCount; public static float unscaledDeltaTime; public static float realtimeSinceStartup; }
+    public static class Debug { public static void LogError(object m) { } }
+    /// <summary>
+    /// v2.6: records the scroll position at the moment of each capture call, and writes an empty file in place of the
+    /// PNG after <see cref="WriteDelayFrames"/> calls to <see cref="Tick"/> (one per simulated frame), as Unity writes
+    /// the file only after the frame ends. A delay of int.MaxValue never writes.
+    /// </summary>
+    public static class ScreenCapture
+    {
+        public static int WriteDelayFrames = 20;
+        public static readonly List<float> ScrollAtCapture = new List<float>();
+        public static readonly List<float> TimeAtCapture = new List<float>();
+        private static readonly List<KeyValuePair<string, int>> Pending = new List<KeyValuePair<string, int>>();
+        public static void CaptureScreenshot(string path)
+        {
+            UnityEngine.UI.ScrollRect scroll = Object.All.OfType<UnityEngine.UI.ScrollRect>().FirstOrDefault();
+            ScrollAtCapture.Add(scroll == null ? float.NaN : scroll.verticalNormalizedPosition);
+            TimeAtCapture.Add(Time.realtimeSinceStartup);
+            Pending.Add(new KeyValuePair<string, int>(path, WriteDelayFrames));
+        }
+        public static void Tick()
+        {
+            for (int i = Pending.Count - 1; i >= 0; i--)
+            {
+                if (Pending[i].Value == int.MaxValue) continue;
+                int left = Pending[i].Value - 1;
+                if (left > 0) { Pending[i] = new KeyValuePair<string, int>(Pending[i].Key, left); continue; }
+                System.IO.File.WriteAllBytes(Pending[i].Key, new byte[0]);
+                Pending.RemoveAt(i);
+            }
+        }
+        public static void Reset() { ScrollAtCapture.Clear(); TimeAtCapture.Clear(); Pending.Clear(); WriteDelayFrames = 20; }
+    }
+}
+namespace UnityEngine.Events { public class UnityEvent { public void Invoke() { } } }
+namespace UnityEngine.UI
+{
+    public class Graphic : UnityEngine.MonoBehaviour
+    {
+        public UnityEngine.Color color = new UnityEngine.Color(0, 0, 0, 1);
+        public UnityEngine.RectTransform rectTransform => (UnityEngine.RectTransform)transform;
+    }
+    public class Text : Graphic { public string text; public UnityEngine.TextGenerator cachedTextGenerator; }
+    public class Button : UnityEngine.MonoBehaviour { public bool interactable; public UnityEngine.Events.UnityEvent onClick = new UnityEngine.Events.UnityEvent(); }
+    /// <summary>verticalNormalizedPosition 1 = top, 0 = bottom; content moves up by (1 - v) * Range.</summary>
+    public class ScrollRect : UnityEngine.MonoBehaviour
+    {
+        public UnityEngine.RectTransform viewport;
+        public UnityEngine.RectTransform content;
+        public float verticalNormalizedPosition = 1f;
+        public float Range;
+        public static float OffsetFor(UnityEngine.RectTransform rt)
+        {
+            foreach (ScrollRect s in UnityEngine.Object.All.OfType<ScrollRect>())
+                if (s.content != null && rt.IsChildOf(s.content)) return (1f - s.verticalNormalizedPosition) * s.Range;
+            return 0f;
+        }
+    }
+}
