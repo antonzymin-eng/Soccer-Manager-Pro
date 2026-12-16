@@ -1,7 +1,7 @@
 # Collision → grounded → recovery review — preregistration
 
 **Created:** December 11, 2026
-**Status:** DRAFT v0.6. Approved in principle; measurement is on hold until the §8 recording seam passes the mirrored per-tick digest checks and the pinned-host Unity compile. Nothing below has been run. Measurement also
+**Status:** DRAFT v0.6a. Approved in principle; measurement is on hold until the §8 recording seam passes the mirrored per-tick digest checks and the pinned-host Unity compile. Nothing below has been run. Measurement also
 waits for the recording seam in §8, which is its own reviewed landing.
 **Purpose:** Fix, before any match is run, the questions, definitions, instrument, event ordering,
 seeds, decision rules and falsifiers for the second chain of the expanded engine review. The chain
@@ -323,6 +323,10 @@ P1c's recorded median, not a measurement.
     Criteria 1–5 pass on the non-certifying Linux shim, including the full-match digest check for
     both kick-off teams, and the whole-tree PR gate passed. Criterion 6 (pinned-host Unity compile)
     is owed, and so is review and merge.
+  - **Status (December 16, 2026):** criterion 6 is met at `38e2ba0c`: Unity 6000.4.9f1 compile with
+    0 errors, and EditMode `CollisionSystem.Tests` and `MatchEngine.Tests` with 0 failures
+    ([evidence](evidence/host-pr583-38e2ba0c-20261216/README.md)). The full-match digest check (criterion 1)
+    was not run on Unity. Review and merge are still owed, so the hold stands.
 - **New fixture:** a new env-gated, assertion-free fixture `CollisionGroundedTraceTests`
   (`TD_COLLISION_TRACE=1`) in `src/match-engine/tests/`. It reads the response record and the
   existing `TestOnly_*` accessors named in §3. It changes no production code beyond the seam.
@@ -364,6 +368,7 @@ and the goal-rate cause hunt (D-17).
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 0.6a | 2026-12-16 | — | Status only: §8 records criterion 6 (pinned-host Unity compile) as met at `38e2ba0c`. Review and merge still owed; the hold stands. No rule changed. |
 | 0.6 | 2026-12-12 | — | Sixth Codex review (hook at `743c7bf`). D is defined at the collision step as out of play, or a possessor with a non-`Controlled` ball (a designated restart taker), and is checked before C/T. The integrity rule requires a delivered flag to be a new `COLLISION` entry. Both are implemented and locked in the hook. |
 | 0.5a | 2026-12-12 | — | Status only: §8 records the seam at `743c7bf`, Linux criteria 1–5 passed, Unity compile owed. No rule changed. |
 | 0.5 | 2026-12-12 | — | Fifth Codex review (of v0.4 and ERR-003-011). Delivery means movement read the flag; full time is a second expected non-delivery, beside whistle cancellation. Per-pair examination state from the examined-pair set, so a pair beyond a ceiling cut-off is Unknown, not apart. Unknown gaps give spells unknown continuity, reported three ways. The event-emission row cites ERR-003-011 as resolved, with onset over executed passes. The seam gains six acceptance criteria. Measurement held for the seam's digest checks and Unity compile. |
