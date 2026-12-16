@@ -4,6 +4,7 @@
 //          v2.3 (December 14, 2026): RectTransform world corners, a ScrollRect whose vertical position moves its
 //          content, CanvasGroup, Graphic colour and TextGenerator, so the driver's visibility checks can run.
 //          v2.4: GetComponentInChildren searches descendants, so the driver's button lookups work.
+//          v2.5: ScreenCapture.CaptureScreenshot writes an empty placeholder file.
 //          Compiled only by tools/pm2-acceptance/check-driver.sh; the .txt extension keeps Unity and the gate away.
 using System;
 using System.Collections.Generic;
@@ -91,6 +92,8 @@ namespace UnityEngine
     public static class Application { public static bool runInBackground; public static string persistentDataPath = ""; public static void Quit() { } public static void Quit(int c) { } }
     public static class Time { public static int frameCount; public static float unscaledDeltaTime; public static float realtimeSinceStartup; }
     public static class Debug { public static void LogError(object m) { } }
+    /// <summary>v2.5: writes an empty file where Unity would write the PNG at the end of the frame.</summary>
+    public static class ScreenCapture { public static void CaptureScreenshot(string path) { System.IO.File.WriteAllBytes(path, new byte[0]); } }
 }
 namespace UnityEngine.Events { public class UnityEvent { public void Invoke() { } } }
 namespace UnityEngine.UI

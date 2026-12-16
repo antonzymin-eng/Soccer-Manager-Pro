@@ -128,3 +128,54 @@ public static class HarnessV24
         return first.StartsWith("INCOMPLETE");
     }
 }
+
+public static class HarnessV25
+{
+    private static readonly BindingFlags F = BindingFlags.NonPublic | BindingFlags.Instance;
+    private static readonly Type T = typeof(CareerAcceptanceProbe);
+    public static bool LastScreenshotOk;
+
+    /// <summary>Codex review of 6ceb5f3 (P3): the flagged cell is captured when detected, where it renders.</summary>
+    public static bool ScreenshotTakenAndScrollRestored(CareerAcceptanceProbe probe)
+    {
+        string dir = (string)T.GetField("_dir", F).GetValue(probe);
+        string log = File.ReadAllText(Path.Combine(dir, "player-probe.log"));
+        bool shot = File.Exists(Path.Combine(dir, "shot-1.png")) && log.Contains("SCREENSHOT shot-1.png written=True");
+        // The flagged cell is in the last row, which renders only once the view has scrolled down.
+        int at = log.IndexOf("SCREENSHOT shot-1.png scroll=", StringComparison.Ordinal);
+        float scroll = at < 0 ? 1f : float.Parse(log.Substring(at + "SCREENSHOT shot-1.png scroll=".Length, 5), System.Globalization.CultureInfo.InvariantCulture);
+        var view = (UnityEngine.UI.ScrollRect)T.GetField("_shotScroll", F).GetValue(probe);
+        bool restored = view != null && Math.Abs(view.verticalNormalizedPosition - 1f) < 1e-6f;
+        LastScreenshotOk = shot && scroll < 1f && restored;
+        Console.WriteLine($"truncated cell captured: shot={shot} scrollAtShot={scroll:F3} restored={restored}");
+        return LastScreenshotOk;
+    }
+
+    /// <summary>Codex review of 6ceb5f3 (P2): a matchday that does not advance a real career's autosave ends the run.</summary>
+    public static bool StalledMatchdayEndsTheRun()
+    {
+        UnityEngine.Object.All.Clear();
+        string root = Path.Combine(Path.GetTempPath(), "matchday-" + Guid.NewGuid().ToString("N"));
+        string saves = Path.Combine(root, "careers"), dir = Path.Combine(root, "probe");
+        Directory.CreateDirectory(saves); Directory.CreateDirectory(dir);
+        TacticalDirector.ClientApp.CareerSession.StartNew(0xC3C4UL, 3, new TacticalDirector.ClientApp.CareerSaveSlots(saves),
+            TacticalDirector.SeasonSave.RoundResolutionMode.QuickSimAll);   // a real autosave at round 0
+        var button = new GameObject("Button").AddComponent<UnityEngine.UI.Button>();
+        button.interactable = true;   // its click does nothing, like a matchday the client catches and reports
+        var label = new GameObject("Text"); label.transform.parent = button.transform;
+        label.AddComponent<UnityEngine.UI.Text>().text = "Resolve matchday (on Career Home)";
+        var probe = new GameObject("p").AddComponent<CareerAcceptanceProbe>();
+        T.GetField("_dir", F).SetValue(probe, dir); T.GetField("_mode", F).SetValue(probe, "resume-a");
+        T.GetField("_saveDir", F).SetValue(probe, saves); T.GetField("_phase", F).SetValue(probe, 4);
+        T.GetField("_resumeAt", F).SetValue(probe, 5); T.GetField("_resumeTo", F).SetValue(probe, 8);
+        MethodInfo update = T.GetMethod("Update", F);
+        UnityEngine.Time.unscaledDeltaTime = 0.1f;
+        for (int frame = 0; frame < 3000; frame++) { UnityEngine.Time.realtimeSinceStartup = frame * 0.1f; update.Invoke(probe, null); }
+        string log = File.ReadAllText(Path.Combine(dir, "player-probe.log"));
+        int clicks = 0; for (int i = log.IndexOf("click 'Resolve matchday"); i >= 0; i = log.IndexOf("click 'Resolve matchday", i + 1)) clicks++;
+        string result = Path.Combine(dir, "resume-a.result");
+        bool ended = (int)T.GetField("_phase", F).GetValue(probe) == 99 && File.Exists(result) && File.ReadAllText(result).StartsWith("FAIL");
+        Console.WriteLine($"matchday that does not advance the autosave: clicks={clicks} ended={ended}");
+        return ended && clicks == 1;
+    }
+}

@@ -1,11 +1,11 @@
 # PM-2 Acceptance — Pinned-Host Runbook
 
-**Created:** December 12, 2026 · **Version:** 0.5\
+**Created:** December 12, 2026 · **Version:** 0.6\
 **Purpose:** One host booking that covers PM-2 acceptance checklist items 2 and 3
 ([roadmap §5.1a](path-to-playable-roadmap.md#51a-working-sequence-to-early-access--november-2-2026), *PM-2 acceptance
 checklist*): the final-head Career Home season with visible tie-break ordering, and quit-and-resume through the Unity
 client. It records how to run them and what counts as a pass. It decides nothing and does not accept PM-2.\
-**Status:** READY TO RUN once an acceptance head is chosen. Driver v2.4 passes
+**Status:** READY TO RUN once an acceptance head is chosen. Driver v2.5 passes
 `bash tools/pm2-acceptance/check-driver.sh` on Linux (real assemblies, working Unity stubs, a behaviour harness).
 It has not yet been compiled by Unity.
 
@@ -41,7 +41,7 @@ The host run adds what those cannot show: UGUI shows those cells, and a resume s
 
 - **Acceptance head:** the commit to accept, chosen by the owner (normally `main` after the last PM-2 landing).
   Record its full SHA. A run on any other commit is evidence for that commit only.
-- **Driver:** [`tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt`](../../tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt) v2.4.
+- **Driver:** [`tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt`](../../tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt) v2.5.
   Run `bash tools/pm2-acceptance/check-driver.sh` at the acceptance head before booking (exit 0, `HARNESS OK`).
   It rebuilds the client assemblies on every run and prints the commit it checked; record that line.
 - **Probe directories:** every player run gets a **new, empty** `-probeDir`, including a retry. The driver refuses a
@@ -107,29 +107,36 @@ The player writes to `<persistentDataPath>/careers`, the same folder as any real
    third batch process, for example with `-buildWindows64Player <player-dir>/SystemXI.exe`. Record the exact
    command. Pass: `Build Finished, Result: Success.`, 0 `error CS`.
 2. `<persistentDataPath>/careers` must not exist or must be empty (§4.0).
-3. Run `SystemXI.exe -careerProbe season -probeDir <log-dir>/season-1`, with the player's own log beside it.
+3. Run `SystemXI.exe -careerProbe season -probeDir <log-dir>/season-1`, with the player's own log beside it. Run
+   the player **with graphics**, not with `-batchmode` or `-nographics`: the driver's screenshots (below) need a
+   rendered frame.
 4. **Pass** when every item holds:
    - the player exits with code 0, `season.result` starts with `PASS`, and `player-probe.log` has no `FAIL `,
      `STALL` or `PROBE EXCEPTION` line. An `INCOMPLETE` result (exit code 3) is not a pass. Record what it names,
      as the next two items say;
    - 38 matchdays were resolved through Career Home's own button, and every matchday advanced the autosave's round
-     count (an operation the client catches and shows as an error is not an exception, so the outcome is checked);
+     count. An operation the client catches and shows as an error is not an exception, so the outcome is checked:
+     a matchday that does not advance the autosave dumps the screen and ends the run `FAIL` at once;
    - the `ROLL` line passed: after `Start next season`, the autosave is one season on with 0 rounds played, Career
      Home shows that season with `Rounds 0/38`, and `Start next season` is no longer offered;
    - `SUMMARY` shows `standingsReadbacks=38` and `readbacksWithFailures=0`. Each readback read every row in its
-     displayed top-to-bottom order (never sorted by the printed Pos), checked each page heading against its rows
+     displayed top-to-bottom order, taken from the rows' laid-out coordinates (not the hierarchy, and never sorted
+     by the printed Pos; rows that overlap on screen fail), checked each page heading against its rows
      and that the pages were contiguous from 1 to 20, matched every row to the autosave's table, and held FR-SN-007
      on the screen's own values;
    - every cell and page heading was read while it rendered: the driver sweeps the Career Home scroll view, and a
      cell counts only if it is active, opaque, of non-zero size and wholly inside the viewport at some scroll
      position. The sweep restores the scroll position;
-   - **Truncation:** `SUMMARY` reports `truncatedCells`. A nonzero count ends the run `INCOMPLETE`. Unity's
-     visible-character count is not yet proven on this screen, so it is not a `FAIL`, but the evidence this run
-     collects cannot settle it: the screen dumps record raw label text, and only for some matchdays. **Visible
-     standings acceptance then stays pending.** To clear it, either fix the cause and repeat the `season` run, or
-     have a person open the flagged page on the host at the logged matchday and capture a screenshot showing each
-     flagged cell whole, and add the screenshot to the evidence. The `TRUNCATED` lines name the row, column and the
-     characters Unity reported visible;
+   - **Truncation:** `SUMMARY` reports `truncatedCells`, which counts data cells and page headings. A nonzero count
+     ends the run `INCOMPLETE`. Unity's visible-character count is not yet proven on this screen, so it is not a
+     `FAIL`, and the screen dumps cannot settle it, because they record raw label text. **The driver therefore
+     captures each flagged cell or heading when it detects it:** it scrolls to the position where the item renders,
+     writes `shot-<n>.png` to the probe directory (at most 12 per run) and restores the scroll position. The log
+     pairs each `SCREENSHOT` line with its `TRUNCATED` line and records `written=True` once the file exists.
+     **Visible standings acceptance stays pending** until a person has checked every screenshot. If each flagged
+     item shows whole, record that check with the screenshots in the evidence, and the item is cleared. If any item
+     is cut off, a screenshot is missing, or more items were flagged than were captured, fix the cause and repeat
+     the `season` run;
    - **Tie-break evidence:** the `TIEBREAK-EVIDENCE` line. `complete` means the screen showed at least one tie
      settled by each key. `incomplete: ...` names the keys this randomly seeded season never needed, and ends the
      run `INCOMPLETE`. Record the visible tie-break evidence as incomplete for those keys; the fixed-seed CI lock
@@ -199,6 +206,7 @@ the mid-season save; process 2 is a fresh player process that loads that save.
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.6 | December 16, 2026 | Codex review of `6ceb5f3` (PR #584): driver v2.5. A matchday that does not advance the autosave ends the run `FAIL`. Rows are ordered by their laid-out coordinates, and overlapping rows fail. Headings get the truncation check. Flagged items are captured with screenshots when detected, so the player must run with graphics; this replaces reopening the matchday, which the rest of the season overwrites. |
 | 0.5 | December 14, 2026 | Codex review of `458d740` (PR #584): driver v2.4. The stall timer resets only on visible progress, so a paging button that does nothing times out. `INCOMPLETE` (exit code 3) for flagged truncation or incomplete tie-break evidence, with visible standings acceptance pending until a screenshot or a repeat run settles it. A `resume-b` retry restores the snapshot of the attempt named by `-baselineDir`, and the driver refuses mismatched slots. |
 | 0.4 | December 14, 2026 | Codex review of `e45acfb` (PR #584): driver v2.3 reads each cell only while it renders in the scroll viewport; a `careers` snapshot after `resume-a`, restored for each `resume-b` retry with the failed attempt kept; `check-driver.sh` always rebuilds. |
 | 0.3 | December 14, 2026 | Codex review of `5f0be99` (PR #584): driver v2.2 verifies every matchday and the season roll by their outcome, so an operation error the client catches cannot pass. |

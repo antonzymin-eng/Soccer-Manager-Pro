@@ -4,7 +4,10 @@
 //          in order must pass; swapped rows, a wrong heading and a page gap must fail (v2.1). A hidden cell, a
 //          transparent cell and a row no scroll position can bring into the viewport must fail, and a page taller
 //          than the viewport that scrolling reveals must pass (v2.3). A truncated cell ends INCOMPLETE, a paging button
-//          that does nothing stalls into FAIL, and a careers folder from another attempt is refused (v2.4).
+//          that does nothing stalls into FAIL, and a careers folder from another attempt is refused (v2.4). Rows laid
+//          out bottom to top fail whatever their hierarchy order; a truncated heading ends INCOMPLETE; a flagged cell
+//          is captured at the scroll position where it renders, and the scroll position is restored; and a matchday
+//          that does not advance a real career's autosave ends the run within a few clicks (v2.5).
 //          Compiled only by tools/pm2-acceptance/check-driver.sh; the .txt extension keeps Unity and the gate away.
 using System;
 using System.Collections.Generic;
@@ -26,6 +29,7 @@ public static class Harness
     static List<Text> Row(Transform rows, float y, float h, params string[] cells)
     {
         var r = new GameObject("Standings row"); r.transform.parent = rows;
+        var rrt = (RectTransform)r.transform; rrt.X0 = 0; rrt.X1 = 1000; rrt.Y0 = y - h; rrt.Y1 = y;
         var list = new List<Text>();
         for (int k = 0; k < cells.Length; k++) list.Add(Label(r.transform, cells[k], y - h, y, 10 + ColumnWidth * k, 90 + ColumnWidth * k));
         return list;
@@ -34,7 +38,10 @@ public static class Harness
     /// <param name="rowHeight">Row pitch; 25 fits eight rows in the viewport, 60 does not.</param>
     /// <param name="scrollRange">How far the content can scroll up.</param>
     /// <param name="mutate">Changes one rendered cell, given the rows' cells.</param>
-    static int Run(string name, string heading, int[] order, float rowHeight = 25f, float scrollRange = 0f, Action<List<List<Text>>> mutate = null, Func<CareerAcceptanceProbe, bool> after = null)
+    /// <param name="reverseY">Lays the rows out bottom to top while keeping their hierarchy order (v2.5).</param>
+    /// <param name="viaUpdate">Drives the probe's own Update loop from phase 21 instead of calling ReadPage (v2.5).</param>
+    static int Run(string name, string heading, int[] order, float rowHeight = 25f, float scrollRange = 0f, Action<List<List<Text>>> mutate = null,
+        Func<CareerAcceptanceProbe, bool> after = null, bool reverseY = false, Action<Text> mutateHeading = null, bool viaUpdate = false)
     {
         UnityEngine.Object.All.Clear();
         var screen = new GameObject("Career home");
@@ -48,16 +55,25 @@ public static class Harness
         var rows = new GameObject("Standings rows"); rows.transform.parent = content.transform;
         Row(rows.transform, 360, 20, "Pos", "Club", "P", "W", "D", "L", "GF", "GA", "GD", "Pts");
         var cells = new List<List<Text>>();
-        float y = 330;
-        foreach (int p in order) { cells.Add(Row(rows.transform, y, rowHeight - 5, p.ToString(), "Club " + p, "1", "0", "0", "1", "0", "1", "-1", (30 - p).ToString())); y -= rowHeight; }
+        var ys = new List<float>();
+        for (int i = 0; i < order.Length; i++) ys.Add(330 - rowHeight * i);
+        if (reverseY) ys.Reverse();
+        for (int i = 0; i < order.Length; i++) { int p = order[i]; cells.Add(Row(rows.transform, ys[i], rowHeight - 5, p.ToString(), "Club " + p, "1", "0", "0", "1", "0", "1", "-1", (30 - p).ToString())); }
         mutate?.Invoke(cells);
+        mutateHeading?.Invoke(headingText);
 
         var probe = new GameObject("p").AddComponent<CareerAcceptanceProbe>();
         var T = typeof(CareerAcceptanceProbe); var F = BindingFlags.NonPublic | BindingFlags.Instance;
         string dir = Path.Combine(Path.GetTempPath(), "probe-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(dir);
         T.GetField("_dir", F).SetValue(probe, dir);
         T.GetField("_nextFirst", F).SetValue(probe, 1);
-        T.GetMethod("ReadPage", F).Invoke(probe, new object[] { headingText, name });
+        if (!viaUpdate) T.GetMethod("ReadPage", F).Invoke(probe, new object[] { headingText, name });
+        else
+        {
+            T.GetField("_mode", F).SetValue(probe, "season"); T.GetField("_phase", F).SetValue(probe, 21);
+            MethodInfo update = T.GetMethod("Update", F);
+            for (int frame = 0; frame < 200; frame++) { UnityEngine.Time.realtimeSinceStartup = frame * 0.1f; update.Invoke(probe, null); }
+        }
         int failures = (int)T.GetField("_failures", F).GetValue(probe);
         Console.WriteLine($"{name}: failures={failures}");
         string log = Path.Combine(dir, "player-probe.log");
@@ -81,6 +97,15 @@ public static class Harness
             & Run("truncated club cell (no failed check)", "Positions 1 to 8 of 20", inOrder,
                   mutate: c => c[0][1].cachedTextGenerator = new TextGenerator { characterCountVisible = 0 },
                   after: HarnessV24.TruncationIsIncomplete) == 0;
+        ok &= Run("rows laid out bottom to top, hierarchy in order", "Positions 1 to 8 of 20", inOrder, reverseY: true) > 0
+            & Run("truncated heading (no failed check)", "Positions 1 to 8 of 20", inOrder,
+                  mutateHeading: h => h.cachedTextGenerator = new TextGenerator { characterCountVisible = 0 },
+                  after: HarnessV24.TruncationIsIncomplete) == 0
+            & Run("truncated cell is captured when detected", "Positions 1 to 8 of 20", inOrder, rowHeight: 60f, scrollRange: 200f,
+                  mutate: c => c[7][1].cachedTextGenerator = new TextGenerator { characterCountVisible = 2 },
+                  after: HarnessV25.ScreenshotTakenAndScrollRestored, viaUpdate: true) >= 0;
+        ok &= HarnessV25.LastScreenshotOk;
+        ok &= HarnessV25.StalledMatchdayEndsTheRun();
         ok &= HarnessV24.NoOpPagingStalls();
         ok &= HarnessV24.WrongSnapshotRefused();
         ok &= Harness2.StaleSlotCase() == 0;

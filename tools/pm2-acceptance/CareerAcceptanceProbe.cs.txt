@@ -1,6 +1,6 @@
 // tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt
 // Created: December 12, 2026
-// Purpose: PM-2 final-head acceptance driver (v2.4) for the pinned host. It extends the December 10 scratch
+// Purpose: PM-2 final-head acceptance driver (v2.5) for the pinned host. It extends the December 10 scratch
 //          driver (docs/tracking/evidence/host-pm2-239fdead-20261210/career-probe-driver.cs.txt) with two
 //          checks from the roadmap's PM-2 acceptance checklist: visible tie-break ordering, and quit-and-resume
 //          through the Unity client.
@@ -63,6 +63,12 @@
 // |         |                   | to start unless manual slots 1 and 2 are byte-identical to -baselineDir's     |
 // |         |                   | copies. A run with no failed check but a flagged truncation or incomplete     |
 // |         |                   | tie-break evidence ends INCOMPLETE (exit code 3), not PASS.                   |
+// | 2.5     | December 16, 2026 | Codex review of 6ceb5f3 (PR #584). P2: a matchday, load or save whose saved  |
+// |         |                   | round count is wrong ends the run (FAIL) instead of looping. P2: rows are     |
+// |         |                   | ordered by their laid-out coordinates, top to bottom, and overlapping rows    |
+// |         |                   | fail. P2: the heading gets the cells' truncation check. P3: a flagged cell or |
+// |         |                   | heading is captured with ScreenCapture when it is detected, at the scroll    |
+// |         |                   | position where it renders (shot-<n>.png in the probe directory, at most 12). |
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -122,6 +128,12 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
     private int _truncatedCells;
     private const int ScrollSweepSteps = 41;
     private const float ViewportTolerance = 0.5f;
+    private const int MaxScreenshots = 12;
+    private readonly List<KeyValuePair<string, float>> _pendingShots = new List<KeyValuePair<string, float>>();
+    private ScrollRect _shotScroll;
+    private float _shotRestore;
+    private string _shotPath;
+    private int _shots;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Boot()
@@ -160,7 +172,7 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
         if (to != null) probe._resumeTo = int.Parse(to, CultureInfo.InvariantCulture);
         if (stall != null) probe._stallSeconds = 60f * int.Parse(stall, CultureInfo.InvariantCulture);
         probe._lastProgress = Time.realtimeSinceStartup;
-        probe.Mark($"boot v2.4 mode={mode} saveDir={probe._saveDir} baselineDir={baseline} resumeAt={probe._resumeAt} " +
+        probe.Mark($"boot v2.5 mode={mode} saveDir={probe._saveDir} baselineDir={baseline} resumeAt={probe._resumeAt} " +
                    $"resumeTo={probe._resumeTo} stallSeconds={probe._stallSeconds}");
         probe.Validate();
     }
@@ -299,7 +311,7 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
         if (_resultWritten) return;
         _resultWritten = true;
         if (_truncatedCells > 0)
-            _incomplete.Add($"{_truncatedCells} standings cell(s) flagged TRUNCATED; visible standings acceptance stays pending");
+            _incomplete.Add($"{_truncatedCells} standings cell(s) or heading(s) flagged TRUNCATED ({_shots} screenshot(s) taken); visible standings acceptance stays pending");
         string first = ResultLine();
         File.WriteAllText(Path.Combine(_dir, _mode + ".result"), first + "\n" + _resultDetail);
         Mark("RESULT " + first);
@@ -383,14 +395,20 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
                 break;
             case 41:
                 Dump("career home after loading Manual slot 1");
-                CheckRoundsPlayed("manual-1", _resumeAt, "the loaded save");
+                if (!CheckRoundsPlayed("manual-1", _resumeAt, "the loaded save")) { Stop("the loaded save is not at matchday " + _resumeAt); break; }
                 _matchdays = _resumeAt;
                 _phase = 4;
                 break;
             case 4: HomeLoop(); break;
             case 10:
                 // v2.2: the client reports a failed operation on screen, not as an exception, so check its result.
-                CheckRoundsPlayed("autosave", _matchdays, "the autosave after matchday " + _matchdays);
+                // v2.5: a matchday that did not advance the save ends the run; carrying on would only repeat it.
+                if (!CheckRoundsPlayed("autosave", _matchdays, "the autosave after matchday " + _matchdays))
+                {
+                    Dump("matchday " + _matchdays + " did not advance the autosave");
+                    Stop("matchday " + _matchdays + " did not advance the autosave");
+                    break;
+                }
                 if (_mode == "season")
                 {
                     Analyse("matchday " + _matchdays, true);
@@ -420,18 +438,42 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
                 _lastHeading = heading;
                 if (heading == null) { Fail($"matchday {_matchdays}: no standings heading on screen"); }
                 else ReadPage(headingText, "matchday " + _matchdays);
-                if (Click(Lower, true)) { _awaitPage = true; break; }
+                _phase = 26;
+                break;
+            }
+            case 26: // after a page: screenshots of flagged cells first, then the next page or the check
+                if (_pendingShots.Count > 0) { _phase = 23; break; }
+                if (Click(Lower, true)) { _awaitPage = true; _phase = 21; break; }
                 CheckStandings("matchday " + _matchdays);
                 _phase = 22;
                 break;
+            case 23: // v2.5: show the flagged cell where it renders and capture the screen at the end of this frame
+            {
+                KeyValuePair<string, float> shot = _pendingShots[0];
+                _shotRestore = _shotScroll.verticalNormalizedPosition;
+                _shotScroll.verticalNormalizedPosition = shot.Value;
+                Canvas.ForceUpdateCanvases();
+                _shots++;
+                _shotPath = Path.Combine(_dir, "shot-" + _shots.ToString(CultureInfo.InvariantCulture) + ".png");
+                ScreenCapture.CaptureScreenshot(_shotPath);
+                Mark($"SCREENSHOT {Path.GetFileName(_shotPath)} scroll={shot.Value:F3} for {shot.Key}");
+                _phase = 24;
+                break;
             }
+            case 24: // the capture is written after the frame ends; Step runs at least ten frames later
+                Mark($"SCREENSHOT {Path.GetFileName(_shotPath)} written={File.Exists(_shotPath)}");
+                _shotScroll.verticalNormalizedPosition = _shotRestore;
+                Canvas.ForceUpdateCanvases();
+                _pendingShots.RemoveAt(0);
+                _phase = 26;
+                break;
             case 22: Click(Own, true); _phase = 4; break;
             case 30: // resume-a: the mid-season save
                 if (Click("Save to manual slot 1")) _phase = 31;
                 break;
             case 31:
                 Copy("manual-1", "resume-a-manual-1.tdsave");
-                CheckRoundsPlayed("manual-1", _resumeAt, "the mid-season save");
+                if (!CheckRoundsPlayed("manual-1", _resumeAt, "the mid-season save")) { Stop("the mid-season save is not at matchday " + _resumeAt); break; }
                 _phase = 4;
                 break;
             case 32: // the final save: slot 2 in process 1, the initially empty slot 3 in process 2
@@ -526,12 +568,14 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
     }
 
     /// <summary>Every club plays every round, so the table's Played column counts the rounds in a save.</summary>
-    private void CheckRoundsPlayed(string stem, int rounds, string what)
+    private bool CheckRoundsPlayed(string stem, int rounds, string what)
     {
         SeasonSaveContents c = new CareerSaveSlots(_saveDir).Load(SlotOf(stem));
         int played = c.Season.TableOrdered()[0].Played;
         Mark($"ROUNDS {stem} played={played} expected={rounds}");
-        if (played != rounds) Fail($"{what} holds {played} rounds, expected {rounds}");
+        if (played == rounds) return true;
+        Fail($"{what} holds {played} rounds, expected {rounds}");
+        return false;
     }
 
     private void FinishResume()
@@ -582,11 +626,12 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
     }
 
     /// <summary>
-    /// v2.1: the table rows on the current page in displayed order, as their cells (the header row excluded). The
-    /// rows sit under one vertical layout, so their sibling order is their top-to-bottom order. Rows are never sorted
-    /// by the Pos cell they print: a row printed in the wrong place must fail, not be put back in order.
+    /// v2.5: the table rows on the current page in displayed order, top to bottom, as their cells (the header row
+    /// excluded). The order comes from each row's laid-out coordinates, not from the hierarchy, and rows whose
+    /// vertical extents overlap fail. Rows are never sorted by the Pos cell they print: a row printed in the wrong
+    /// place must fail, not be put back in order.
     /// </summary>
-    private static List<Text[]> TableRowsInLayoutOrder()
+    private List<Text[]> TableRowsInDisplayOrder(string label)
     {
         Transform container = null;
         foreach (var t in FindObjectsByType<Text>(FindObjectsSortMode.InstanceID))
@@ -594,8 +639,9 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
             Transform row = t.transform.parent;
             if (row != null && row.name == StandingsRowName && row.gameObject.activeInHierarchy) { container = row.parent; break; }
         }
-        var rows = new List<Text[]>();
-        if (container == null) return rows;
+        var rows = new List<KeyValuePair<float[], Text[]>>();
+        if (container == null) return new List<Text[]>();
+        var corners = new Vector3[4];
         for (int r = 0; r < container.childCount; r++)
         {
             Transform row = container.GetChild(r);
@@ -604,9 +650,20 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
             for (int i = 0; i < TableColumns; i++) cells[i] = row.GetChild(i).GetComponent<Text>();
             int position;
             if (cells[0] == null || !int.TryParse(cells[0].text, NumberStyles.None, CultureInfo.InvariantCulture, out position)) continue; // header row
-            rows.Add(cells);
+            var rect = row as RectTransform;
+            if (rect == null) { Fail($"{label}: a standings row has no RectTransform, so its displayed order is unknown"); continue; }
+            rect.GetWorldCorners(corners);
+            rows.Add(new KeyValuePair<float[], Text[]>(new[] { corners[1].y, corners[0].y }, cells)); // top, bottom
         }
-        return rows;
+        rows.Sort((a, b) => b.Key[0].CompareTo(a.Key[0])); // higher on screen first
+        var ordered = new List<Text[]>(rows.Count);
+        for (int i = 0; i < rows.Count; i++)
+        {
+            if (i > 0 && rows[i].Key[0] > rows[i - 1].Key[1] + ViewportTolerance)
+                Fail($"{label}: displayed rows {i} and {i + 1} overlap on screen (tops {rows[i - 1].Key[0]:F1} and {rows[i].Key[0]:F1})");
+            ordered.Add(rows[i].Value);
+        }
+        return ordered;
     }
 
     /// <summary>
@@ -639,21 +696,30 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
         RectTransform viewport = scroll == null ? null : (scroll.viewport != null ? scroll.viewport : scroll.transform as RectTransform);
         if (scroll == null) Fail($"{label}: the standings are not inside a scroll view, so visibility cannot be checked");
         var captured = new string[rows.Count][];
-        for (int r = 0; r < rows.Count; r++) captured[r] = new string[TableColumns];
+        var renderedAt = new float[rows.Count][];
+        for (int r = 0; r < rows.Count; r++) { captured[r] = new string[TableColumns]; renderedAt[r] = new float[TableColumns]; }
         bool headingRendered = false;
+        float headingAt = 1f;
         float original = scroll == null ? 0f : scroll.verticalNormalizedPosition;
         for (int step = 0; scroll != null && step < ScrollSweepSteps; step++)
         {
             scroll.verticalNormalizedPosition = 1f - step / (float)(ScrollSweepSteps - 1);
             Canvas.ForceUpdateCanvases();
-            headingRendered |= IsRendered(heading, viewport);
+            if (!headingRendered && IsRendered(heading, viewport)) { headingRendered = true; headingAt = scroll.verticalNormalizedPosition; }
             for (int r = 0; r < rows.Count; r++)
                 for (int c = 0; c < TableColumns; c++)
-                    if (captured[r][c] == null && IsRendered(rows[r][c], viewport)) captured[r][c] = rows[r][c].text;
+                    if (captured[r][c] == null && IsRendered(rows[r][c], viewport))
+                    {
+                        captured[r][c] = rows[r][c].text;
+                        renderedAt[r][c] = scroll.verticalNormalizedPosition;
+                    }
         }
         if (scroll != null) { scroll.verticalNormalizedPosition = original; Canvas.ForceUpdateCanvases(); }
 
         if (!headingRendered) Fail($"{label}: the heading '{heading.text}' never renders inside the viewport");
+        _shotScroll = scroll;
+        // v2.5: the heading gets the same truncation check as the cells.
+        CheckTruncation(heading, $"{label}: the heading", headingRendered ? headingAt : -1f);
         var page = new List<string[]>(rows.Count);
         for (int r = 0; r < rows.Count; r++)
         {
@@ -665,25 +731,33 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
                 captured[r][c] = raw ?? "";
             }
             for (int c = 0; c < TableColumns; c++)
-            {
-                TextGenerator generator = rows[r][c] == null ? null : rows[r][c].cachedTextGenerator;
-                if (generator != null && generator.characterCountVisible < rows[r][c].text.Length)
-                {
-                    _truncatedCells++;
-                    int shown = Math.Max(0, generator.characterCountVisible);
-                    Mark($"TRUNCATED {label}: displayed row {r + 1}, column {c + 1} '{rows[r][c].text}' shows {shown} " +
-                         $"characters ('{rows[r][c].text.Substring(0, Math.Min(shown, rows[r][c].text.Length))}')");
-                }
-            }
+                CheckTruncation(rows[r][c], $"{label}: displayed row {r + 1}, column {c + 1}", renderedAt[r][c]);
             page.Add(captured[r]);
         }
         return page;
     }
 
+    /// <summary>
+    /// Counts and logs <paramref name="t"/> if Unity's generator shows fewer characters than its text holds, and queues a
+    /// screenshot at <paramref name="renderedAt"/>, the scroll position where it renders (v2.5). A negative position
+    /// means it never rendered, which has already failed the run.
+    /// </summary>
+    private void CheckTruncation(Text t, string what, float renderedAt)
+    {
+        TextGenerator generator = t == null ? null : t.cachedTextGenerator;
+        if (generator == null || generator.characterCountVisible >= t.text.Length) return;
+        _truncatedCells++;
+        int shown = Math.Max(0, generator.characterCountVisible);
+        Mark($"TRUNCATED {what} '{t.text}' shows {shown} characters ('{t.text.Substring(0, Math.Min(shown, t.text.Length))}')");
+        if (renderedAt < 0f || _shotScroll == null) return;
+        if (_shots + _pendingShots.Count >= MaxScreenshots) { Mark("SCREENSHOT skipped: the limit of " + MaxScreenshots + " is reached"); return; }
+        _pendingShots.Add(new KeyValuePair<string, float>(what, renderedAt));
+    }
+
     private void ReadPage(Text headingText, string label)
     {
         string heading = headingText.text;
-        List<string[]> page = ReadRowsWhileRendered(headingText, TableRowsInLayoutOrder(), label);
+        List<string[]> page = ReadRowsWhileRendered(headingText, TableRowsInDisplayOrder(label), label);
         // "Positions X to Y of Z": the page must start where the previous page ended and name exactly its rows.
         string[] words = heading.Split(' ');
         int first, last, total;
