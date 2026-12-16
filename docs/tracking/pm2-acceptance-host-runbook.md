@@ -1,6 +1,6 @@
 # PM-2 Acceptance — Pinned-Host Runbook
 
-**Created:** December 12, 2026 · **Version:** 0.9\
+**Created:** December 12, 2026 · **Version:** 0.10\
 **Purpose:** One host booking that covers PM-2 acceptance checklist items 2 and 3
 ([roadmap §5.1a](path-to-playable-roadmap.md#51a-working-sequence-to-early-access--november-2-2026), *PM-2 acceptance
 checklist*): the final-head Career Home season with visible tie-break ordering, and quit-and-resume through the Unity
@@ -116,9 +116,10 @@ The player writes to `<persistentDataPath>/careers`, the same folder as any real
 4. **Pass** when every item holds:
    - **the outcome is one of:** (a) exit code 0, with `season.result` starting `PASS`; or (b) exit code 3, with
      `season.result` starting `INCOMPLETE`, and **every** reason it names cleared under step 5. In both cases
-     `player-probe.log` has no `FAIL `, `STALL` or `PROBE EXCEPTION` line. Keep the driver's original
-     `season.result`, its exit code and the log unchanged in the evidence. Record a clearing only in
-     `truncation-review.md` and the evidence `README.md`, never by editing the result file;
+     `player-probe.log` has no `FAIL `, `STALL` or `PROBE EXCEPTION` line. Keep the driver's raw `season.result`
+     and log unchanged, and record the exit code; §4.5 says how the committed copies redact host paths without
+     changing any recorded outcome. Record a clearing only in `truncation-review.md` and the evidence
+     `README.md`, never by editing a result file or log;
    - 38 matchdays were resolved through Career Home's own button, and every matchday advanced the autosave's round
      count. An operation the client catches and shows as an error is not an exception, so the outcome is checked:
      a matchday that does not advance the autosave dumps the screen and ends the run `FAIL` at once;
@@ -208,15 +209,21 @@ the mid-season save; process 2 is a fresh player process that loads that save.
    [`host-pm2-239fdead-20261210`](evidence/host-pm2-239fdead-20261210/README.md): `README.md` with a result table,
    `source-identity.txt`, compile and EditMode excerpts, `player-probe.log` for each mode, the driver as
    `career-acceptance-probe.cs.txt`, `save-hashes.txt` and `SHA256SUMS`, plus any `shot-<n>.png` and the
-   `truncation-review.md` of §4.3 step 5. Keep every `<mode>.result` exactly as the driver wrote it, and record
-   each player run's exit code in `source-identity.txt`. Replace host paths with `<worktree>`,
-   `<log-dir>`, `<player-dir>` and `<persistentDataPath>`.
+   `truncation-review.md` of §4.3 step 5. Record each player run's exit code in `source-identity.txt`.
+   **Raw files and committed copies.** The driver writes real host paths into `player-probe.log` (for example the
+   save directory and `-baselineDir`). The raw `player-probe.log` and `<mode>.result` of every run stay unchanged
+   on the host, archived outside the repository with the rest of `<log-dir>`. Before redacting, record each raw
+   file's SHA-256 in `raw-hashes.txt`. The committed copies differ from the raw files only in host paths, which
+   are replaced with `<worktree>`, `<log-dir>`, `<player-dir>`, `<persistentDataPath>` and `<baseline-dir>`.
+   Every outcome stays as recorded: result lines, `FAIL`/`STALL`/`PROBE EXCEPTION` lines, counts, save hashes,
+   timestamps and the order of lines. Check this by diffing each raw file against its copy: only path text may
+   differ, and the diff is saved as `redaction.diff.txt`. `SHA256SUMS` covers the committed copies.
 2. Register the directory in `tools/dotnet-ci/check_evidence_manifests.py`, and update the expected count in
    `tools/tests/test_evidence_manifests.py`.
 3. Update the roadmap's PM-2 checklist: items 2 and 3 move to done for that head only if every pass condition holds
    (§4.2, §4.3 step 4, §4.4 step 5). For the `season` run, step 4's outcome must be (a) `PASS` or (b) an
    `INCOMPLETE` whose every reason is cleared. The evidence `README.md` states which, quotes the driver's original
-   result line, and gives each reason's disposition. A failure is recorded as measured, with its log line; it is
+   result line (it carries no host path), and gives each reason's disposition. A failure is recorded as measured, with its log line; it is
    not retried silently.
 
 ## 5. If something fails
@@ -233,6 +240,7 @@ the mid-season save; process 2 is a fresh player process that loads that save.
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.10 | December 16, 2026 | Codex review of `6ecbe10` (PR #584, P3): step 4's "unchanged" and §4.5's path redaction no longer conflict. The raw log and result files stay unchanged on the host, archived outside the repository with their SHA-256 in `raw-hashes.txt`. The committed copies replace only host paths, every recorded outcome is preserved, and `redaction.diff.txt` shows the difference. |
 | 0.9 | December 16, 2026 | Codex review of `45596b7` (PR #584): one closure rule everywhere. A `season` run closes with `PASS` (exit 0) or with an `INCOMPLETE` (exit 3) whose every reason step 5 has cleared, in the Inputs exit-code note, §4.3 step 4 and §4.5. The driver's original result file, exit code and log are kept unchanged, and the README quotes the original result line. |
 | 0.8 | December 16, 2026 | Codex review of `0f0c256` (PR #584): step 5 requires every reason in the result line to be cleared on its own before checklist item 2 closes. The closing sentence that let a run with a tie-break reason count for the rest of step 4 is removed, with a worked example of two reasons. Harness: screenshot timing is asserted (driver v2.6 unchanged). |
 | 0.7 | December 16, 2026 | Codex review of `8e6dead` (PR #584): driver v2.6 waits up to 5 s for each screenshot file and gives `INCOMPLETE` reasons a fixed form. New §4.3 step 5 settles each reason: truncation is *accepted after review* only with every flagged item captured, nothing skipped and a recorded review of each screenshot; the tie-break evidence gap stays open for the named keys until the owner accepts the CI lock or a repeat run shows them. This removes the conflict with the `PASS` and exit-code-0 rule. |
