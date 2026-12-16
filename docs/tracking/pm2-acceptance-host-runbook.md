@@ -1,6 +1,6 @@
 # PM-2 Acceptance — Pinned-Host Runbook
 
-**Created:** December 12, 2026 · **Version:** 0.10\
+**Created:** December 12, 2026 · **Version:** 0.11\
 **Purpose:** One host booking that covers PM-2 acceptance checklist items 2 and 3
 ([roadmap §5.1a](path-to-playable-roadmap.md#51a-working-sequence-to-early-access--november-2-2026), *PM-2 acceptance
 checklist*): the final-head Career Home season with visible tie-break ordering, and quit-and-resume through the Unity
@@ -213,11 +213,16 @@ the mid-season save; process 2 is a fresh player process that loads that save.
    **Raw files and committed copies.** The driver writes real host paths into `player-probe.log` (for example the
    save directory and `-baselineDir`). The raw `player-probe.log` and `<mode>.result` of every run stay unchanged
    on the host, archived outside the repository with the rest of `<log-dir>`. Before redacting, record each raw
-   file's SHA-256 in `raw-hashes.txt`. The committed copies differ from the raw files only in host paths, which
+   file's SHA-256 in `raw-hashes.txt`, naming each file by its path relative to `<log-dir>` (no host path), and
+   commit that file. The committed copies differ from the raw files only in host paths, which
    are replaced with `<worktree>`, `<log-dir>`, `<player-dir>`, `<persistentDataPath>` and `<baseline-dir>`.
    Every outcome stays as recorded: result lines, `FAIL`/`STALL`/`PROBE EXCEPTION` lines, counts, save hashes,
    timestamps and the order of lines. Check this by diffing each raw file against its copy: only path text may
-   differ, and the diff is saved as `redaction.diff.txt`. `SHA256SUMS` covers the committed copies.
+   differ. The diff's removed lines contain the original host paths, so **`redaction.diff.txt` is host-only:**
+   save it in `<log-dir>` beside the raw files, outside the repository, and never commit it. The committed
+   `README.md` records only that the path-only comparison passed: which files were compared, that every differing
+   line differed only in path text, and the number of such lines per file. `SHA256SUMS` covers the committed
+   copies.
 2. Register the directory in `tools/dotnet-ci/check_evidence_manifests.py`, and update the expected count in
    `tools/tests/test_evidence_manifests.py`.
 3. Update the roadmap's PM-2 checklist: items 2 and 3 move to done for that head only if every pass condition holds
@@ -240,6 +245,7 @@ the mid-season save; process 2 is a fresh player process that loads that save.
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.11 | December 16, 2026 | Codex review of `b8f5470` (PR #584, P3): `redaction.diff.txt` holds the original host paths, so it is host-only, saved in `<log-dir>` beside the raw files and never committed. The committed README records only that the path-only comparison passed, per file, with the count of differing lines. `raw-hashes.txt` names files relative to `<log-dir>` and is committed. |
 | 0.10 | December 16, 2026 | Codex review of `6ecbe10` (PR #584, P3): step 4's "unchanged" and §4.5's path redaction no longer conflict. The raw log and result files stay unchanged on the host, archived outside the repository with their SHA-256 in `raw-hashes.txt`. The committed copies replace only host paths, every recorded outcome is preserved, and `redaction.diff.txt` shows the difference. |
 | 0.9 | December 16, 2026 | Codex review of `45596b7` (PR #584): one closure rule everywhere. A `season` run closes with `PASS` (exit 0) or with an `INCOMPLETE` (exit 3) whose every reason step 5 has cleared, in the Inputs exit-code note, §4.3 step 4 and §4.5. The driver's original result file, exit code and log are kept unchanged, and the README quotes the original result line. |
 | 0.8 | December 16, 2026 | Codex review of `0f0c256` (PR #584): step 5 requires every reason in the result line to be cleared on its own before checklist item 2 closes. The closing sentence that let a run with a tie-break reason count for the rest of step 4 is removed, with a worked example of two reasons. Harness: screenshot timing is asserted (driver v2.6 unchanged). |
