@@ -1,6 +1,6 @@
 # PM-2 Acceptance — Pinned-Host Runbook
 
-**Created:** December 12, 2026 · **Version:** 0.7\
+**Created:** December 12, 2026 · **Version:** 0.8\
 **Purpose:** One host booking that covers PM-2 acceptance checklist items 2 and 3
 ([roadmap §5.1a](path-to-playable-roadmap.md#51a-working-sequence-to-early-access--november-2-2026), *PM-2 acceptance
 checklist*): the final-head Career Home season with visible tie-break ordering, and quit-and-resume through the Unity
@@ -142,8 +142,11 @@ The player writes to `<persistentDataPath>/careers`, the same folder as any real
      how to settle it;
    - `fieldedWhileSuspended=0`. Record bans issued, clubs reached and ban-matches served, as on December 10;
    - the `minutes=` figure is the new measured season time.
-5. **Settling an `INCOMPLETE` result.** Every other pass condition in step 4 must already hold. Each reason is then
-   settled on its own:
+5. **Settling an `INCOMPLETE` result.** Every other pass condition in step 4 must already hold. The result line can
+   name more than one reason. **Each reason is cleared on its own terms, and checklist item 2 closes for this head
+   only when every reason named in the result line has been cleared.** Clearing one reason never clears another,
+   and no reason waives a pass condition. Record each reason's disposition (cleared and how, or open) in the
+   evidence `README.md`:
    - **`truncation:` (accepted after review).** This is the only route by which a truncation flag can be accepted
      without a repeat run. It needs all of: `captured` equal to `flagged`; `skipped=0`; and a file
      `truncation-review.md` in the evidence. That file has one row per screenshot: the file name, the flagged item
@@ -156,8 +159,9 @@ The player writes to `<persistentDataPath>/careers`, the same folder as any real
      (`CareerStandingsOrderTests`) covers all three keys below the UI. Checklist item 2's visible tie-break part
      stays open for those keys until the owner either accepts the CI lock for them, recorded in the roadmap, or a
      repeat run shows them.
-   A run whose only reason is `truncation:` and which is accepted after review satisfies step 4 for this head. A run
-   with a `tie-break evidence:` reason satisfies every part of step 4 except the visible tie-break part.
+   For example, `INCOMPLETE: tie-break evidence: no displayed tie settled by ClubId; truncation: flagged=1
+   captured=0 skipped=0` leaves item 2 open twice over. The truncation needs a repeat run (nothing was captured), and
+   the ClubId gap needs the owner's decision or a repeat run. A repeat run is judged afresh on all of steps 4 and 5.
 
 ### 4.4 Quit and resume
 
@@ -222,6 +226,7 @@ the mid-season save; process 2 is a fresh player process that loads that save.
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.8 | December 16, 2026 | Codex review of `0f0c256` (PR #584): step 5 requires every reason in the result line to be cleared on its own before checklist item 2 closes. The closing sentence that let a run with a tie-break reason count for the rest of step 4 is removed, with a worked example of two reasons. Harness: screenshot timing is asserted (driver v2.6 unchanged). |
 | 0.7 | December 16, 2026 | Codex review of `8e6dead` (PR #584): driver v2.6 waits up to 5 s for each screenshot file and gives `INCOMPLETE` reasons a fixed form. New §4.3 step 5 settles each reason: truncation is *accepted after review* only with every flagged item captured, nothing skipped and a recorded review of each screenshot; the tie-break evidence gap stays open for the named keys until the owner accepts the CI lock or a repeat run shows them. This removes the conflict with the `PASS` and exit-code-0 rule. |
 | 0.6 | December 16, 2026 | Codex review of `6ceb5f3` (PR #584): driver v2.5. A matchday that does not advance the autosave ends the run `FAIL`. Rows are ordered by their laid-out coordinates, and overlapping rows fail. Headings get the truncation check. Flagged items are captured with screenshots when detected, so the player must run with graphics; this replaces reopening the matchday, which the rest of the season overwrites. |
 | 0.5 | December 14, 2026 | Codex review of `458d740` (PR #584): driver v2.4. The stall timer resets only on visible progress, so a paging button that does nothing times out. `INCOMPLETE` (exit code 3) for flagged truncation or incomplete tie-break evidence, with visible standings acceptance pending until a screenshot or a repeat run settles it. A `resume-b` retry restores the snapshot of the attempt named by `-baselineDir`, and the driver refuses mismatched slots. |

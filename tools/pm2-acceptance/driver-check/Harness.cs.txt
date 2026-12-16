@@ -8,8 +8,9 @@
 //          out bottom to top fail whatever their hierarchy order; a truncated heading ends INCOMPLETE; a flagged cell
 //          is captured at the scroll position where it renders, and the scroll position is restored; and a matchday
 //          that does not advance a real career's autosave ends the run within a few clicks (v2.5). The capture's
-//          scroll position is asserted from the stub, the file arrives two frames late and must still count, a file
-//          that never arrives is recorded, and every case runs under de-DE (v2.6).
+//          scroll position is asserted from the stub; the file arrives 20 frames late, after the driver's first check,
+//          and must still count, recorded only once it exists; a file that never arrives is recorded only after the
+//          5 s deadline; and every case runs under de-DE (v2.6).
 //          Compiled only by tools/pm2-acceptance/check-driver.sh; the .txt extension keeps Unity and the gate away.
 using System;
 using System.Collections.Generic;
@@ -74,7 +75,18 @@ public static class Harness
         {
             T.GetField("_mode", F).SetValue(probe, "season"); T.GetField("_phase", F).SetValue(probe, 21);
             MethodInfo update = T.GetMethod("Update", F);
-            for (int frame = 0; frame < 200; frame++) { UnityEngine.Time.realtimeSinceStartup = frame * 0.1f; update.Invoke(probe, null); ScreenCapture.Tick(); }
+            FieldInfo phase = T.GetField("_phase", F);
+            HarnessV25.ShotRecordedAt = float.NaN;
+            for (int frame = 0; frame < 200; frame++)
+            {
+                UnityEngine.Time.realtimeSinceStartup = frame * 0.1f;
+                int before = (int)phase.GetValue(probe);
+                update.Invoke(probe, null);
+                // When the driver leaves phase 24 it has recorded the screenshot's outcome.
+                if (before == 24 && (int)phase.GetValue(probe) != 24 && float.IsNaN(HarnessV25.ShotRecordedAt))
+                    HarnessV25.ShotRecordedAt = UnityEngine.Time.realtimeSinceStartup;
+                ScreenCapture.Tick();
+            }
         }
         int failures = (int)T.GetField("_failures", F).GetValue(probe);
         Console.WriteLine($"{name}: failures={failures}");
@@ -88,6 +100,7 @@ public static class Harness
     public static int Main()
     {
         // v2.6: run every case under a comma-decimal culture, so no check depends on the host's locale.
+        ScreenCapture.Reset();
         var german = new System.Globalization.CultureInfo("de-DE");
         System.Globalization.CultureInfo.CurrentCulture = german;
         System.Globalization.CultureInfo.DefaultThreadCurrentCulture = german;
@@ -111,7 +124,7 @@ public static class Harness
                   mutate: c => { c[7][1].cachedTextGenerator = new TextGenerator { characterCountVisible = 2 }; HarnessV25.FlaggedCell = c[7][1]; },
                   after: HarnessV25.ScreenshotTakenAndScrollRestored, viaUpdate: true) >= 0;
         ok &= HarnessV25.LastScreenshotOk;
-        ScreenCapture.Reset(); ScreenCapture.WriteDelayFrames = int.MaxValue;
+        ScreenCapture.Reset(); ScreenCapture.WriteDelayFrames = int.MaxValue;   // the file never arrives
         Run("screenshot never written", "Positions 1 to 8 of 20", inOrder, rowHeight: 60f, scrollRange: 200f,
             mutate: c => { c[7][1].cachedTextGenerator = new TextGenerator { characterCountVisible = 2 }; HarnessV25.FlaggedCell = c[7][1]; },
             after: HarnessV25.MissingScreenshotRecorded, viaUpdate: true);

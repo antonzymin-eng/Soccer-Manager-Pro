@@ -136,6 +136,9 @@ public static class HarnessV25
     public static bool LastScreenshotOk;
 
     public static UnityEngine.UI.Text FlaggedCell;
+    /// <summary>The simulated time at which the driver left phase 24, having recorded the screenshot's outcome.</summary>
+    public static float ShotRecordedAt = float.NaN;
+    private const float ShotTimeoutSeconds = 5f, FrameSeconds = 0.1f;
     public static bool LastMissingOk;
 
     /// <summary>
@@ -161,9 +164,16 @@ public static class HarnessV25
             rendersThere = cell[0].y >= port[0].y && cell[2].y <= port[2].y;
             view.verticalNormalizedPosition = 1f;
         }
-        LastScreenshotOk = shot && one && at < 1f && rendersThere && restored;
+        // Codex review of 0f0c256: the file arrives 20 frames after the capture, after the driver's first check at ten,
+        // so written=True proves the driver kept polling; it must record the outcome only once the file exists.
+        float capturedAt = one ? UnityEngine.ScreenCapture.TimeAtCapture[0] : float.NaN;
+        float arrival = capturedAt + UnityEngine.ScreenCapture.WriteDelayFrames * FrameSeconds;
+        bool recordedAfterArrival = ShotRecordedAt >= arrival - 1e-3f && ShotRecordedAt < capturedAt + ShotTimeoutSeconds;
+        LastScreenshotOk = shot && one && at < 1f && rendersThere && restored && recordedAfterArrival;
         Console.WriteLine($"truncated cell captured: written={shot} captures={UnityEngine.ScreenCapture.ScrollAtCapture.Count} " +
-                          $"scrollAtCapture={at.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)} cellInViewThere={rendersThere} restored={restored}");
+                          $"scrollAtCapture={at.ToString("F3", System.Globalization.CultureInfo.InvariantCulture)} cellInViewThere={rendersThere} restored={restored} " +
+                          $"recordedAfterArrival={recordedAfterArrival} (captured {capturedAt.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)} s, " +
+                          $"recorded {ShotRecordedAt.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)} s)");
         return LastScreenshotOk;
     }
 
@@ -173,8 +183,12 @@ public static class HarnessV25
         string dir = (string)T.GetField("_dir", F).GetValue(probe);
         string log = File.ReadAllText(Path.Combine(dir, "player-probe.log"));
         int written = (int)T.GetField("_shotsWritten", F).GetValue(probe);
-        LastMissingOk = log.Contains("SCREENSHOT shot-1.png written=False") && written == 0;
-        Console.WriteLine($"screenshot never written: recordedMissing={LastMissingOk}");
+        // Codex review of 0f0c256: a missing file may be recorded only once the deadline has passed.
+        float capturedAt = UnityEngine.ScreenCapture.TimeAtCapture.Count == 1 ? UnityEngine.ScreenCapture.TimeAtCapture[0] : float.NaN;
+        bool afterDeadline = ShotRecordedAt >= capturedAt + ShotTimeoutSeconds - 1e-3f;
+        LastMissingOk = log.Contains("SCREENSHOT shot-1.png written=False") && written == 0 && afterDeadline;
+        Console.WriteLine($"screenshot never written: recordedMissing={LastMissingOk} afterDeadline={afterDeadline} " +
+                          $"(captured {capturedAt.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)} s, recorded {ShotRecordedAt.ToString("F1", System.Globalization.CultureInfo.InvariantCulture)} s)");
         return LastMissingOk;
     }
 

@@ -5,7 +5,8 @@
 //          content, CanvasGroup, Graphic colour and TextGenerator, so the driver's visibility checks can run.
 //          v2.4: GetComponentInChildren searches descendants, so the driver's button lookups work.
 //          v2.5: ScreenCapture.CaptureScreenshot writes an empty placeholder file.
-//          v2.6: ScreenCapture records the scroll position at the call and writes the file a few frames later.
+//          v2.6: ScreenCapture records the scroll position and time at the call and writes the file 20 frames later,
+//          after the driver's first file check (ten frames after the capture).
 //          Compiled only by tools/pm2-acceptance/check-driver.sh; the .txt extension keeps Unity and the gate away.
 using System;
 using System.Collections.Generic;
@@ -100,13 +101,15 @@ namespace UnityEngine
     /// </summary>
     public static class ScreenCapture
     {
-        public static int WriteDelayFrames = 2;
+        public static int WriteDelayFrames = 20;
         public static readonly List<float> ScrollAtCapture = new List<float>();
+        public static readonly List<float> TimeAtCapture = new List<float>();
         private static readonly List<KeyValuePair<string, int>> Pending = new List<KeyValuePair<string, int>>();
         public static void CaptureScreenshot(string path)
         {
             UnityEngine.UI.ScrollRect scroll = Object.All.OfType<UnityEngine.UI.ScrollRect>().FirstOrDefault();
             ScrollAtCapture.Add(scroll == null ? float.NaN : scroll.verticalNormalizedPosition);
+            TimeAtCapture.Add(Time.realtimeSinceStartup);
             Pending.Add(new KeyValuePair<string, int>(path, WriteDelayFrames));
         }
         public static void Tick()
@@ -120,7 +123,7 @@ namespace UnityEngine
                 Pending.RemoveAt(i);
             }
         }
-        public static void Reset() { ScrollAtCapture.Clear(); Pending.Clear(); WriteDelayFrames = 2; }
+        public static void Reset() { ScrollAtCapture.Clear(); TimeAtCapture.Clear(); Pending.Clear(); WriteDelayFrames = 20; }
     }
 }
 namespace UnityEngine.Events { public class UnityEvent { public void Invoke() { } } }
