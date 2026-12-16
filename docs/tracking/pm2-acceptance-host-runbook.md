@@ -1,6 +1,6 @@
 # PM-2 Acceptance — Pinned-Host Runbook
 
-**Created:** December 12, 2026 · **Version:** 0.8\
+**Created:** December 12, 2026 · **Version:** 0.9\
 **Purpose:** One host booking that covers PM-2 acceptance checklist items 2 and 3
 ([roadmap §5.1a](path-to-playable-roadmap.md#51a-working-sequence-to-early-access--november-2-2026), *PM-2 acceptance
 checklist*): the final-head Career Home season with visible tie-break ordering, and quit-and-resume through the Unity
@@ -51,8 +51,9 @@ The host run adds what those cannot show: UGUI shows those cells, and a resume s
   displayed tie exercised); 1 = `FAIL`: a check failed, the run stalled or the driver faulted; 2 = refused to start.
   Every finished or failed run writes `<probeDir>/<mode>.result`, whose first line is `PASS`, `INCOMPLETE: ...` or
   `FAIL ...`. `INCOMPLETE` lists its reasons separated by `; `, each in a fixed form: `truncation: flagged=F
-  captured=C skipped=S` and `tie-break evidence: no displayed tie settled by ...`. Only `PASS` is a pass without
-  further steps; §4.3 step 5 defines the one recorded exception.
+  captured=C skipped=S` and `tie-break evidence: no displayed tie settled by ...`. A `season` run closes in one of
+  two ways only: `PASS` with exit code 0, or `INCOMPLETE` with exit code 3 once every reason it names is cleared
+  under §4.3 step 5. `FAIL` never closes. The resume modes never return `INCOMPLETE`.
 - **Stall deadline:** `-stallMinutes` (default 15). Only a change the player could see counts as progress: the
   driver's phase, the Career Home status line (day, round, season) or the standings heading. Clicks do not count,
   so a button that does nothing (a paging control that leaves the page unchanged, a missing button, a `Working...`
@@ -113,9 +114,11 @@ The player writes to `<persistentDataPath>/careers`, the same folder as any real
    the player **with graphics**, not with `-batchmode` or `-nographics`: the driver's screenshots (below) need a
    rendered frame.
 4. **Pass** when every item holds:
-   - the player exits with code 0, `season.result` starts with `PASS`, and `player-probe.log` has no `FAIL `,
-     `STALL` or `PROBE EXCEPTION` line. An `INCOMPLETE` result (exit code 3) is not a pass by itself; step 5 says
-     how each of its reasons is settled;
+   - **the outcome is one of:** (a) exit code 0, with `season.result` starting `PASS`; or (b) exit code 3, with
+     `season.result` starting `INCOMPLETE`, and **every** reason it names cleared under step 5. In both cases
+     `player-probe.log` has no `FAIL `, `STALL` or `PROBE EXCEPTION` line. Keep the driver's original
+     `season.result`, its exit code and the log unchanged in the evidence. Record a clearing only in
+     `truncation-review.md` and the evidence `README.md`, never by editing the result file;
    - 38 matchdays were resolved through Career Home's own button, and every matchday advanced the autosave's round
      count. An operation the client catches and shows as an error is not an exception, so the outcome is checked:
      a matchday that does not advance the autosave dumps the screen and ends the run `FAIL` at once;
@@ -205,12 +208,16 @@ the mid-season save; process 2 is a fresh player process that loads that save.
    [`host-pm2-239fdead-20261210`](evidence/host-pm2-239fdead-20261210/README.md): `README.md` with a result table,
    `source-identity.txt`, compile and EditMode excerpts, `player-probe.log` for each mode, the driver as
    `career-acceptance-probe.cs.txt`, `save-hashes.txt` and `SHA256SUMS`, plus any `shot-<n>.png` and the
-   `truncation-review.md` of §4.3 step 5. Replace host paths with `<worktree>`,
+   `truncation-review.md` of §4.3 step 5. Keep every `<mode>.result` exactly as the driver wrote it, and record
+   each player run's exit code in `source-identity.txt`. Replace host paths with `<worktree>`,
    `<log-dir>`, `<player-dir>` and `<persistentDataPath>`.
 2. Register the directory in `tools/dotnet-ci/check_evidence_manifests.py`, and update the expected count in
    `tools/tests/test_evidence_manifests.py`.
-3. Update the roadmap's PM-2 checklist: items 2 and 3 move to done for that head only if every pass condition above
-   holds. A failure is recorded as measured, with its log line; it is not retried silently.
+3. Update the roadmap's PM-2 checklist: items 2 and 3 move to done for that head only if every pass condition holds
+   (§4.2, §4.3 step 4, §4.4 step 5). For the `season` run, step 4's outcome must be (a) `PASS` or (b) an
+   `INCOMPLETE` whose every reason is cleared. The evidence `README.md` states which, quotes the driver's original
+   result line, and gives each reason's disposition. A failure is recorded as measured, with its log line; it is
+   not retried silently.
 
 ## 5. If something fails
 
@@ -226,6 +233,7 @@ the mid-season save; process 2 is a fresh player process that loads that save.
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.9 | December 16, 2026 | Codex review of `45596b7` (PR #584): one closure rule everywhere. A `season` run closes with `PASS` (exit 0) or with an `INCOMPLETE` (exit 3) whose every reason step 5 has cleared, in the Inputs exit-code note, §4.3 step 4 and §4.5. The driver's original result file, exit code and log are kept unchanged, and the README quotes the original result line. |
 | 0.8 | December 16, 2026 | Codex review of `0f0c256` (PR #584): step 5 requires every reason in the result line to be cleared on its own before checklist item 2 closes. The closing sentence that let a run with a tie-break reason count for the rest of step 4 is removed, with a worked example of two reasons. Harness: screenshot timing is asserted (driver v2.6 unchanged). |
 | 0.7 | December 16, 2026 | Codex review of `8e6dead` (PR #584): driver v2.6 waits up to 5 s for each screenshot file and gives `INCOMPLETE` reasons a fixed form. New §4.3 step 5 settles each reason: truncation is *accepted after review* only with every flagged item captured, nothing skipped and a recorded review of each screenshot; the tie-break evidence gap stays open for the named keys until the owner accepts the CI lock or a repeat run shows them. This removes the conflict with the `PASS` and exit-code-0 rule. |
 | 0.6 | December 16, 2026 | Codex review of `6ceb5f3` (PR #584): driver v2.5. A matchday that does not advance the autosave ends the run `FAIL`. Rows are ordered by their laid-out coordinates, and overlapping rows fail. Headings get the truncation check. Flagged items are captured with screenshots when detected, so the player must run with graphics; this replaces reopening the matchday, which the rest of the season overwrites. |
