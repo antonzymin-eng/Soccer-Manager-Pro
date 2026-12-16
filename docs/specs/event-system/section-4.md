@@ -1,9 +1,9 @@
 # Event System Specification #17 — Section 4: Architecture & Integration
 
 **Created:** May 13, 2026
-**Last Updated:** May 13, 2026
-**Version:** 0.3 (PASS 2 adversarial review applied)
-**Status:** DRAFT
+**Last Updated:** December 14, 2026 (v0.3.1 — Status header corrected DRAFT → APPROVED; prior May 13, 2026, v0.3 (PASS 2 adversarial review applied))
+**Version:** 0.3.1
+**Status:** APPROVED (May 13, 2026, per `SPEC_INDEX.md`)
 
 > Section heading order follows `outline-detailed.md` v1.1
 > §"SECTION 4" (Module Layout → Interfaces → Subscriber Registration
@@ -286,3 +286,4 @@ The manifest update lands at the §9 IN REVIEW commit.
 | 0.1     | May 13, 2026 | Claude Code | Initial section-file draft from `outline-detailed.md` v1.1. Five integration entry points pinned (`DrainTick`, `SerializeLedger`, `OnTickBoundary`, `RegisterStartupSubscribers`, `CosmeticChannel.Subscribe`). Section heading order superseded the v0.0 stub. |
 | 0.2     | May 13, 2026 | Claude Code | PASS 1 critique resolution. §4.2.1 added single-marker constraint bullet (L6). §4.3.3 rejection-paths table now routes post-init Tier A/B register to `ERR_EVT_REGISTRATION_PHASE` (L3). §4.4.3 / §4.4.4 added `Events` phase to the per-phase `intraPhaseDrawIndex` reset enumeration (M3). |
 | 0.3     | May 13, 2026 | Claude Code | PASS 2 critique resolution. M-2-4: §4.2.4 added `IBootSubscriberRegistration` as explicitly deferred phantom (CLAUDE.md "Interface Design Principle"); §4.3.1 `RegisterStartupSubscribers(IBootSubscriberRegistration)` replaced with direct `EventBus.Subscribe<T>` call pattern and explanatory prose. |
+| 0.3.1   | December 14, 2026 | Claude Code | Header correction only (no content change). `**Status:**` read `DRAFT` although `SPEC_INDEX.md` records Spec #17 as **APPROVED (May 13, 2026)** and `section-9-approval-checklist.md` reads APPROVED; all nine Spec #17 section files (sections 1–8 and the appendices) are corrected together so that none reads as not-approved. Found by the PR #581 review. APPROVED does not mean implemented; check `SPEC_INDEX.md` and `docs/tracking/data-contract-index.md`. |

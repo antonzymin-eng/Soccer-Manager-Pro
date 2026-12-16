@@ -1,0 +1,15 @@
+PR #583 head 38e2ba0c compile excerpt (created December 16, 2026)
+
+Built from '6000.4/staging' branch; Version is '6000.4.9f1 (f7258d6eebbe) revision 16197005'; Using compiler version '194234433'; Build Type 'Release'
+Batch mode: -batchmode -nographics -quit -projectPath <worktree>, Library absent before the run.
+
+compile start 2026-12-16T14:52:31Z; end 2026-12-16T14:54:15Z exit=0
+*** Tundra build success (32.16 seconds), 1150 items updated, 1203 evaluated
+TacticalDirector assemblies built: 75
+error CS: 0
+Warnings (the six known ones, each reported twice in the log):
+      2 warning CS0219
+      4 warning CS0618
+  ball-physics/tests/BallIntegrationTests.cs(330,19): warning CS0219 (variable 'radius' assigned but never used)
+  match-client-unity/ClientShellBehaviour.cs(172,34): warning CS0618 ('Object.GetInstanceID()' is obsolete)
+  match-client-unity/ClientShellBehaviour.cs(180,17): warning CS0618 ('Object.GetInstanceID()' is obsolete)
