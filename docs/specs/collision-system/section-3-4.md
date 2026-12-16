@@ -24,6 +24,12 @@ public class CollisionSystem
     private CollisionPairBitfield _processedPairs;
     private DeterministicRNG _rng;
     
+    // Contact-onset tracking (FR-07, ERR-003-011). Pairs in agent-agent contact this frame and on
+    // the previous frame. The only cross-frame state in this class; serialized through
+    // CollisionContactState so a restore mid-contact does not re-emit a spent onset.
+    private CollisionPairBitfield _contactPairsThisFrame;
+    private CollisionPairBitfield _contactPairsPrevFrame;
+    
     // Buffers for collision events (reused each frame)
     private readonly List<CollisionEvent> _collisionEvents;
     private int _collisionEventCount;
@@ -91,6 +97,10 @@ public class CollisionSystem
         // Reset frame state
         _processedPairs.Clear();
         _collisionEventCount = 0;
+        
+        // Roll contact-onset state forward (FR-07, ERR-003-011). Runs once per executed pass only.
+        _contactPairsPrevFrame = _contactPairsThisFrame;
+        _contactPairsThisFrame.Clear();
         
         // ============================================================
         // PHASE 1: Populate spatial hash
@@ -230,6 +240,13 @@ public class CollisionSystem
             return false; // No collision
         }
         
+        // Two grounded agents do not interact. The pair is not recorded in the onset set on this
+        // pass, so it emits a new onset on the next pass that processes it (FR-07, ERR-003-011).
+        if (props1.IsGrounded && props2.IsGrounded)
+        {
+            return false;
+        }
+        
         manifold.Entity1ID = id1;
         manifold.Entity2ID = id2;
         
@@ -280,10 +297,22 @@ public class CollisionSystem
                 InstigatorPlayingBall = false // TODO: Query tactical system
             };
             
-            // Record collision event
-            RecordCollisionEvent(matchTime, CollisionType.AGENT_AGENT, id1, id2,
-                new Vector3(manifold.ContactPoint.x, manifold.ContactPoint.y, 0),
-                response.ImpactForce, foulData);
+            // Contact-onset event gate (FR-07, ERR-003-011). The response above runs on every executed
+            // pass that processes this overlap (not on a frame with no pass, a both-grounded skip, or
+            // a pair beyond the ceiling); the event is emitted only when the pair was not recorded on the
+            // previous EXECUTED pass. A pair skipped (both grounded) or not reached (ceiling) on that
+            // pass emits again even if it never separated; a frame with no pass changes nothing.
+            int lo = id1 < id2 ? id1 : id2;
+            int hi = id1 < id2 ? id2 : id1;
+            bool wasInContact = _contactPairsPrevFrame.IsSet(lo, hi);
+            _contactPairsThisFrame.Set(lo, hi);
+            
+            if (!wasInContact)
+            {
+                RecordCollisionEvent(matchTime, CollisionType.AGENT_AGENT, id1, id2,
+                    new Vector3(manifold.ContactPoint.x, manifold.ContactPoint.y, 0),
+                    response.ImpactForce, foulData);
+            }
         }
         
         return true;
@@ -536,6 +565,16 @@ public static class BallCollisionHandler
 | Ball Physics Â§3.1.10.1 (BodyPart enum, OnCollision) | âœ“ | Interface matches |
 | Ball Physics Â§3.1.1 (Coordinate system) | âœ“ | Origin, axes consistent |
 | Master Vol 1 Â§1.3 (Determinism) | âœ“ | Deterministic RNG implemented |
+
+---
+
+### Revision history
+
+| Date | ERR | Change |
+|---|---|---|
+| 2026-12-14 | ERR-003-011 amendment 3 | The onset-gate comment scopes the response to overlaps processed in an executed pass, matching FR-07 as narrowed by amendment 2. |
+| 2026-12-12 (later) | ERR-003-011 amendment | Onset is defined over executed passes. The pseudocode gains the both-grounded skip that production has (`CollisionSystem.ProcessAgentAgent`) and comments on when a still-overlapping pair re-emits. |
+| 2026-12-12 | ERR-003-011 | §3.4.1 pseudocode gains the contact-onset event gate and the two pair bitfields that FR-07 now specifies, matching `CollisionSystem.ProcessAgentAgent`. The response pseudocode is unchanged. |
 
 ---
 

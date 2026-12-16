@@ -1,0 +1,9 @@
+P-3 side-effect analysis (p3-side-effect-preregistration.md v0.4)
+measured main SHA: d59866c4b19b68ce24afb04cfeb02f0acda1db8a
+look 1: planned pairs 48, completed 48, permanently incomplete 0
+primary D (goals/match, slot 0 minus slot 1): mean +1.917, SD 2.531, t +5.246 (critical 2.685), 99% CI [+0.936, +2.898]
+sign test: 40 positive / 6 negative, two-sided p 0.0000
+secondary D (shots/match, exploratory, no decision): mean +3.073, 99% CI [+0.776, +5.369]
+verdict rule on complete pairs: Replicated
+STOP at look 1: Replicated.
+analyzer_exit=0
