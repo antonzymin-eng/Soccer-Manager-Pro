@@ -14,7 +14,9 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 17, 2026 (Collision #3 audit) — **v2.281.** `CollisionSystem.cs` v1.15 documents the Stage 0 MatchEngine stumble scratch output under ERR-003-012. XML comment only.
+> **Last Updated:** December 17, 2026 (Collision #3 regression) — **v2.282.** `MatchEngineCollisionTraceTests.cs` v1.2 adds a mirrored pending-whistle test for first delivery, unsaturated normalized force and continued dwell after Resolve skips the collision pass (ERR-003-012). Test only.
+
+> **Last Updated (prior):** December 17, 2026 (Collision #3 audit) — **v2.281.** `CollisionSystem.cs` v1.15 documents the Stage 0 MatchEngine stumble scratch output under ERR-003-012. XML comment only.
 
 > **Last Updated (prior):** December 17, 2026 (latest) — **v2.280 — ERR-008-030 exception approved (comments and output tag only).** The owner approved the exception as proposed. `MatchEngineShotOutcomeScenarios.cs` v1.6 and `MatchEngineShotOutcomeTests.cs` v1.6 change the wording from proposed to owner-approved; the output tag reads `exception=applied(ERR-008-030, owner-approved)`. Behaviour, scope (`IsCertifiedUnityConfiguration`) and the exact total (11) are unchanged. No production code, schema, constant or RNG-site change.
 
@@ -3054,6 +3056,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.282 | 2026-12-17 | — | ERR-003-012: MatchEngineCollisionTraceTests v1.2 covers one-time knockdown delivery across a pending keeper whistle for both teams. |
 | 2.281 | 2026-12-17 | — | ERR-003-012: describe the Stage 0 stumble scratch output in the CollisionSystem v1.15 XML comment. |
 | 2.280 | 2026-12-17 | — | ERR-008-030 exception approved by the owner: wording and output tag only (MatchEngineShotOutcomeScenarios v1.6, MatchEngineShotOutcomeTests v1.6). |
 | 2.279 | 2026-12-17 | — | ERR-008-030 exception, tests only: scoped to the certified Unity configuration (MatchEngineShotOutcomeScenarios v1.5) and marked proposed; configuration case in MatchEngineShotOutcomeTests v1.5. |

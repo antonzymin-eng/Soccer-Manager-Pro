@@ -637,7 +637,7 @@ Step 3: Compare to same turn while sprinting (no decel modifier)
 | Single turn rate governs path + facing | 3.3.4 | Same Ï‰_max passed to both systems | âœ“ PASS |
 | Signed-angle rotation (not Lerp) | 3.3.4 | Atan2-based SignedAngleDeg() | âœ“ PASS |
 | Turn radius formula equivalence | FR-5 | r = v/Ï‰ equivalent to r = vÂ²/(a_lat Ã— agi) | âœ“ PASS |
-| Collision handoff | 3.1.5 | Next-Physics knockdown flag and normalized entry force | ✓ PASS ([mirrored probes](../../tracking/evidence/collision-grounded-review-20261216/focused-probes.txt)) |
+| Collision handoff | 3.1.5 | Next-Physics knockdown flag and normalized entry force | ✓ PASS ([mirrored `PendingKeeperWhistle_SkipsCollisionPassWithoutRedeliveringKnockdown` cases](../../src/match-engine/tests/MatchEngineCollisionTraceTests.cs)) |
 | Facing rate limitation documented | Architecture | Stage 1 facing multiplier path identified | âœ“ PASS |
 | Speed preserved during turns | Momentum | No auto-deceleration; AI decides speed reduction | âœ“ PASS |
 | Stumble preserves velocity vector | Momentum | Direction locked, friction drag bleeds speed | âœ“ PASS |
@@ -670,4 +670,4 @@ Step 3: Compare to same turn while sprinting (no decel modifier)
 
 | Date | Erratum | Change |
 |---|---|---|
-| 2026-12-17 | ERR-003-012 | Align the reciprocal Stage 0 collision handoff with #3. |
+| 2026-12-17 | ERR-003-012 | Align the reciprocal Stage 0 handoff with #3 and cite the mirrored regression. |
