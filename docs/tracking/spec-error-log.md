@@ -6,8 +6,10 @@ approach, and every file requiring revision. Fixes are deferred — this log is 
 authoritative remediation backlog.
 
 **Created:** February 19, 2026, 5:00 PM PST
-**Version:** 3.28
-**Updated:** December 16, 2026 (v3.28 — ERR-008-030 corrects the shot-placement frame used by Decision Tree #8.)
+**Version:** 3.29
+**Updated:** December 17, 2026 (v3.29 — ERR-008-030 status: the pinned-host Unity run at `3ea196ef` fails one existing goal-rate sanity ceiling.)
+
+**Updated (prior):** December 16, 2026 (v3.28 — ERR-008-030 corrects the shot-placement frame used by Decision Tree #8.)
 
 **Updated (prior):** December 14, 2026, later (v3.27 — ERR-003-011 amendment 3: the §3.4.1 pseudocode comment scopes the response to processed overlaps in executed passes.)
 
@@ -4100,8 +4102,11 @@ Both away flank cases failed before the correction. Both home flank cases and bo
 cases passed before the correction. All six passed after it on the Linux shim.
 
 **Determinism impact.** The different away aims can change trajectories and downstream digests.
-The snapshot schema and RNG streams and draw sites are unchanged. Pinned-host verification is
-pending.
+The snapshot schema and RNG streams and draw sites are unchanged. The pinned-host Unity run at
+`3ea196ef` (December 17, 2026) compiles, and the mirrored regression passes. The fix is not
+host-cleared: `sim_match_engine_shot_outcomes` exceeds its goal-rate sanity ceiling (2.75 against
+2.4 goals per window) and passes at the base `8ceb65ac`. The disposition needs an owner decision.
+[Receipt](evidence/host-audit-3ea196ef-20261217/README.md)
 
 ---
 

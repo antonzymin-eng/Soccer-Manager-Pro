@@ -1,6 +1,8 @@
 # Open Issues
 
-**Last Updated:** December 16, 2026 (second review follow-up) — Recorded the limits of the matched shot-placement repeat and kept P-3 open for a fresh-seed estimate. 48 active / 90 archived.
+**Last Updated:** December 17, 2026 — ERR-008-030 pinned-host Unity run at `3ea196ef`: the compile and Decision Tree tests pass, but the fix pushes `sim_match_engine_shot_outcomes` over its goal-rate sanity ceiling (2.75 against 2.4), so the branch is not host-cleared. 48 active / 90 archived. [Receipt](evidence/host-audit-3ea196ef-20261217/README.md)
+
+**Last Updated (prior):** December 16, 2026 (second review follow-up) — Recorded the limits of the matched shot-placement repeat and kept P-3 open for a fresh-seed estimate. 48 active / 90 archived.
 
 **Last Updated (prior):** December 16, 2026 — Recorded the exploratory collision audit, the P-3 mirrored shot-placement defect, and the current W13 collision census. 47 active / 90 archived. [Audit evidence](evidence/collision-grounded-review-20261216/README.md)
 
@@ -116,7 +118,7 @@ history by the original convention; they were not merged.
 
 <a id="away-shot-placement-frame"></a>
 
-- **Decision Tree #8 away-shot placement used world Y — ERR-008-030.** *Recorded December 16, 2026.* Mirrored off-centre attackers aimed at the same world-side post, which was far for home and near for away. Option generation now chooses the post in #6's canonical attacking frame, with a consistent centre-line tie-break. The composed regression drives selection and dispatch, then checks the executor's pre-error aim on both flanks and the centre line for both teams. Pinned-host Unity verification is pending. The aggregate slot-0 scoring effect is tracked under [P-3](#p3-slot0-scoring-advantage). [ERR-008-030](spec-error-log.md#err-008-030) · [Follow-up evidence](evidence/collision-grounded-review-20261216/p3-shot-placement-follow-up.md)
+- **Decision Tree #8 away-shot placement used world Y — ERR-008-030.** *Recorded December 16, 2026.* Mirrored off-centre attackers aimed at the same world-side post, which was far for home and near for away. Option generation now chooses the post in #6's canonical attacking frame, with a consistent centre-line tie-break. The composed regression drives selection and dispatch, then checks the executor's pre-error aim on both flanks and the centre line for both teams. **Pinned-host Unity run, December 17, 2026 (`3ea196ef`): not host-cleared.** The compile, the Decision Tree tests and all six mirrored cases pass. The fix pushes `sim_match_engine_shot_outcomes` over its goal-rate sanity ceiling (2.75 against 2.4 goals per window); the same fixture passes at the base `8ceb65ac`. The disposition needs an owner decision ([receipt](evidence/host-audit-3ea196ef-20261217/README.md)). The aggregate slot-0 scoring effect is tracked under [P-3](#p3-slot0-scoring-advantage). [ERR-008-030](spec-error-log.md#err-008-030) · [Follow-up evidence](evidence/collision-grounded-review-20261216/p3-shot-placement-follow-up.md)
 
   **Design follow-up.** #8 and `ShotWorldAdapter` each encode the team-to-attack-frame rule. A shared transform would keep the rule in one place. Any move into the adapter needs an explicit frame contract for existing canonical shot callers. [Mirror design §5.Z.12](match-engine-design.md#5z12-per-side-constant-pairs-removed-from-boot-placement)
 
