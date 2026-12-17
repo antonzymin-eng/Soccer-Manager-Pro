@@ -1,0 +1,123 @@
+// Created: 2026-12-16. Read-only MatchEngine audit probe.
+using System;
+using System.Globalization;
+using System.IO;
+using System.Reflection;
+using NUnit.Framework;
+using UnityEngine;
+using TacticalDirector.DeterministicSim;
+using TacticalDirector.FirstTouch;
+using TacticalDirector.PassMechanics;
+using TacticalDirector.PlayerDatabase;
+
+namespace TacticalDirector.MatchEngine
+{
+    [TestFixture]
+    public sealed class AuditPassPath
+    {
+        [Test]
+        public void Trace()
+        {
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
+            string file = Environment.GetEnvironmentVariable("AUDIT_PASS_FILE");
+            using var writer = new StreamWriter(file);
+            writer.WriteLine("seed,launch,team,type,result,recipient,reception,firstTouchRole,firstTouchResult,intendedTouch,intendedPressure,interceptorPressRole,interceptorAction,latchClearedTick,end");
+            foreach (ulong seed in new[] { 0x0F1E2D3C4B5A6978UL, 0x00000000D1A6D05EUL })
+            {
+                var e = new MatchEngine(seed);
+                e.ConfigureSquads(BuildSquad(seed, 1), BuildSquad(seed, 2));
+                var pressure = (Func<Vector2, int, float>)typeof(MatchEngine)
+                    .GetMethod("ComputeOpponentPressureScalar", BindingFlags.Instance | BindingFlags.NonPublic)
+                    .CreateDelegate(typeof(Func<Vector2, int, float>), e);
+                Pending p = null;
+                int total = 0;
+                e.TestOnly_W8StageAObserver = evt =>
+                {
+                    if (evt.Kind == W8StageAKind.PassKick)
+                    {
+                        Finish("superseded", -1, evt.Frame);
+                        int team = e.AgentTeamId(evt.Agent);
+                        bool finalThird = team == 0 ? evt.BallPosition.x >= 70f : evt.BallPosition.x <= 35f;
+                        if (!finalThird || evt.Other < 0) return;
+                        PassExecutorState executor = e.TestOnly_PassExecutorState(evt.Agent);
+                        p = new Pending { Frame = evt.Frame, Team = team, Target = evt.Other, Type = executor.Request.PassType.ToString() };
+                        total++;
+                    }
+                    if (p == null) return;
+                    if (evt.Kind == W8StageAKind.FirstTouch || evt.Kind == W8StageAKind.LoosePickup || evt.Kind == W8StageAKind.HandClaim)
+                    {
+                        p.LastAcquisitionHint = evt.Kind.ToString();
+                        p.LastHeightClaimActor = evt.Agent;
+                        p.LastHeightClaimFrame = evt.Frame;
+                    }
+                };
+                e.TestOnly_BallLooseStageAObserver = evt =>
+                {
+                    if (p == null) return;
+                    if (evt.Kind == BallLooseStageAKind.Restart) { Finish("dead", -1, evt.Frame); return; }
+                    if (evt.Kind == BallLooseStageAKind.FirstTouch)
+                    {
+                        if (p.FirstTouchRole == "-")
+                        {
+                            p.FirstTouchRole = evt.Actor == p.Target ? "intended" : e.AgentTeamId(evt.Actor) == p.Team ? "teammate" : "opponent";
+                            p.FirstTouchResult = ((TouchResult)evt.Detail).ToString();
+                        }
+                        if (evt.Actor == p.Target && !p.IntendedTouch)
+                        {
+                            p.IntendedTouch = true;
+                            p.IntendedPressure = pressure(e.TestOnly_AgentSnapshot(evt.Actor).Position, p.Team);
+                        }
+                    }
+                    if (evt.Kind == BallLooseStageAKind.Possession && evt.Next >= 0)
+                    {
+                        string result = evt.Next == p.Target ? "completed" : e.AgentTeamId(evt.Next) == p.Team ? "other-teammate" : "opponent";
+                        Finish(result, evt.Next, evt.Frame);
+                    }
+                };
+                for (int tick = 1; tick <= (int)MatchEngineConstants.MATCH_TICKS_TOTAL; tick++)
+                {
+                    e.RunTick();
+                    if (p != null && p.LatchClearedTick == 0 && e.TestOnly_PassInFlightReceiverId < 0) p.LatchClearedTick = tick;
+                }
+                Finish("unresolved", -1, (int)e.CurrentTick);
+                writer.Flush();
+                TestContext.Progress.WriteLine(FormattableString.Invariant($"PASS-PATH {seed:X16} launches={total} score={e.HomeScore}-{e.AwayScore}"));
+
+                void Finish(string result, int recipient, int frame)
+                {
+                    if (p == null) return;
+                    string reception = recipient < 0 ? "-" : p.LastHeightClaimActor == recipient && p.LastHeightClaimFrame == frame ? p.LastAcquisitionHint : "other";
+                    var role = recipient >= 0 ? e.TestOnly_PressRole(recipient).ToString() : "-";
+                    var action = recipient >= 0 ? e.TestOnly_DtLastActionType(recipient).ToString() : "-";
+                    writer.WriteLine(FormattableString.Invariant($"{seed:X16},{p.Frame},{p.Team},{p.Type},{result},{recipient},{reception},{p.FirstTouchRole},{p.FirstTouchResult},{p.IntendedTouch},{p.IntendedPressure:F4},{role},{action},{p.LatchClearedTick},{frame}"));
+                    p = null;
+                }
+            }
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = false;
+        }
+
+        private sealed class Pending
+        {
+            public int Frame, Team, Target, LastHeightClaimActor = -1, LastHeightClaimFrame = -1, LatchClearedTick;
+            public string Type, LastAcquisitionHint, FirstTouchRole = "-", FirstTouchResult = "-";
+            public bool IntendedTouch;
+            public float IntendedPressure = -1f;
+        }
+
+        private static Squad BuildSquad(ulong seed, int clubId)
+        {
+            var rng = new DeterministicRngService(seed ^ (ulong)clubId);
+            int stream = rng.RegisterStream(
+                "diagnostic.roster", SubsystemOrdinals.PlayerDatabase, entityId: clubId, streamVersion: 1);
+
+            var template = new PlayerPosition[PlayerDatabaseConstants.CLUB_SQUAD_SIZE];
+            int i = 0;
+            for (int k = 0; k < 3; k++) template[i++] = PlayerPosition.Goalkeeper;
+            for (int k = 0; k < 8; k++) template[i++] = PlayerPosition.Defender;
+            for (int k = 0; k < 8; k++) template[i++] = PlayerPosition.Midfielder;
+            while (i < template.Length) template[i++] = PlayerPosition.Forward;
+
+            return RosterGenerator.Generate(rng, stream, clubId, template);
+        }
+    }
+}

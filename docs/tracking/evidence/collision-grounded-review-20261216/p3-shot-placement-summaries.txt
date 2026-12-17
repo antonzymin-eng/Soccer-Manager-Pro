@@ -1,0 +1,16 @@
+SUMMARY seed=1F2A0D4C2920F3C4 swap=0 home=6 away=13 shotsH=25 shotsA=26
+SUMMARY seed=CD0F6FD4BDC45E8C swap=0 home=4 away=4 shotsH=25 shotsA=13
+SUMMARY seed=7D549568BD17D14A swap=0 home=7 away=10 shotsH=18 shotsA=24
+SUMMARY seed=06DCC8B6D1794127 swap=0 home=3 away=9 shotsH=5 shotsA=19
+SUMMARY seed=A5D882822293F480 swap=0 home=9 away=6 shotsH=19 shotsA=22
+SUMMARY seed=D6F06CB616130539 swap=0 home=9 away=1 shotsH=13 shotsA=17
+SUMMARY seed=DD2385F971F8A7F6 swap=0 home=11 away=6 shotsH=20 shotsA=16
+SUMMARY seed=3A021B166FC1C9B0 swap=0 home=5 away=3 shotsH=10 shotsA=11
+SUMMARY seed=1F2A0D4C2920F3C4 swap=1 home=8 away=7 shotsH=18 shotsA=20
+SUMMARY seed=CD0F6FD4BDC45E8C swap=1 home=7 away=1 shotsH=22 shotsA=17
+SUMMARY seed=7D549568BD17D14A swap=1 home=12 away=7 shotsH=26 shotsA=16
+SUMMARY seed=06DCC8B6D1794127 swap=1 home=4 away=10 shotsH=16 shotsA=18
+SUMMARY seed=A5D882822293F480 swap=1 home=9 away=3 shotsH=31 shotsA=16
+SUMMARY seed=D6F06CB616130539 swap=1 home=2 away=10 shotsH=22 shotsA=21
+SUMMARY seed=DD2385F971F8A7F6 swap=1 home=5 away=10 shotsH=8 shotsA=16
+SUMMARY seed=3A021B166FC1C9B0 swap=1 home=2 away=6 shotsH=7 shotsA=15
