@@ -1,6 +1,8 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 16, 2026 (v2.343) — **Matched ERR-008-030 evidence.** Added the [follow-up report](evidence/collision-grounded-review-20261216/p3-shot-placement-follow-up.md), `p3-shot-placement-pairs.tsv`, and `p3-shot-placement-summaries.txt` in the registered audit evidence directory. Updated its README and manifest, the P-3 measurement and issue records, the ERR detail and the changelog.
+**Last Updated:** December 16, 2026 (v2.344) — Updated Decision Tree #8 §3.5 to v1.2, noted completion and interpretation in the P-3 preregistration v0.5e history, and clarified the P-3 issue and audit evidence. No paths added or removed.
+
+**Last Updated (prior):** December 16, 2026 (v2.343) — **Matched ERR-008-030 evidence.** Added the [follow-up report](evidence/collision-grounded-review-20261216/p3-shot-placement-follow-up.md), `p3-shot-placement-pairs.tsv`, and `p3-shot-placement-summaries.txt` in the registered audit evidence directory. Updated its README and manifest, the P-3 measurement and issue records, the ERR detail and the changelog.
 
 **Last Updated (prior):** December 16, 2026 (v2.342) — **ERR-008-030 and audit review corrections.** Updated OptionGenerator v1.13, MatchEngineShotOutcomeTests v1.3, Decision Tree #8 §3.1 v1.11 and §3.5 v1.1, the spec error log v3.28, the P-3 preregistration §6.2, the audit report and evidence manifest, and the tracking entries.
 

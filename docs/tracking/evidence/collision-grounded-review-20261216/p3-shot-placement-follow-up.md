@@ -27,11 +27,18 @@ missing pairs. [Goals and shots by seed and orientation](p3-shot-placement-pairs
 | Slot-0 margin after | −0.19 | [−2.94, +2.57] | 3 / 2 / 3 |
 | Paired change (after − before) | −2.44 | [−5.88, +1.01] | 2 / 0 / 6 |
 
-The mean slot-0 margin fell in this sample, and six of the eight seed-level margins moved down.
-The paired interval spans zero, and the after interval still includes substantial margins in both
-directions. These eight pairs leave the size of the broader scoring effect and residual asymmetry
-uncertain. The original 48-pair P-3 verdict remains closed at look 1. Seeds 49–56
-remain excluded from future independent confirmation. [Look 1 evidence](../p3-side-effect-20261212/README.md)
+The mirrored regression verifies the shot-placement fix. Its share of the P-3 scoring gap is
+unknown. Across the eight reused seeds, the before and after margins had a sample correlation of
+−0.11. The paired changes had a standard deviation of 4.12 goals versus 2.14 in the before arm.
+Pairing therefore provided little precision in this sample. The starting margin of +2.25 was
+also higher than the original 48-pair estimate of +1.92, so sampling variation could account for
+part of the drop. The paired interval spans zero and the after interval still includes substantial
+margins in both directions. [Matched data](p3-shot-placement-pairs.tsv) ·
+[Look 1 evidence](../p3-side-effect-20261212/README.md)
+
+P-3 remains open on the fixed tree. A new study with fresh seeds can estimate the residual slot-0
+margin. The original 48-pair verdict remains closed at look 1, and seeds 49–56 are excluded from
+future independent confirmation. [P-3 issue](../../open-issues.md#p3-slot0-scoring-advantage)
 
 From a Release build of the after tree, run the following from the repository root. Change
 `TD_PILOT_SWAP` to `1` for the second orientation.

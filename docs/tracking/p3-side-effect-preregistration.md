@@ -278,7 +278,8 @@ comparison estimates the change in this corpus and leaves the original P-3 verdi
 [Audit controls](evidence/collision-grounded-review-20261216/p3-pairs.tsv)
 
 **Completed December 16, 2026.** The matched change was −2.44 goals per match (descriptive 95% CI
-−5.88 to +1.01). [Follow-up evidence](evidence/collision-grounded-review-20261216/p3-shot-placement-follow-up.md)
+−5.88 to +1.01). The fixed tree’s residual slot-0 margin remains an open question for a fresh-seed study.
+[Follow-up evidence](evidence/collision-grounded-review-20261216/p3-shot-placement-follow-up.md)
 
 ## 7. Scope
 
@@ -328,6 +329,7 @@ Results go to `docs/tracking/evidence/p3-side-effect-<date>/`. The record holds:
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 0.5e | 2026-12-16 | — | §6.2 records the completed matched repeat (`9ff75ca`) and its interpretation. The original study design and look-1 verdict are unchanged. |
 | 0.5d | 2026-12-16 | — | §6.2 records 49–56 as exposed and fixes the matched ERR-008-030 intervention. The look-1 verdict is unchanged. |
 | 0.5c | 2026-12-14 | — | Codex re-review: the reported paired margin is `|s|/2 − |k|`, sign-aligned to the point estimates. The rule is unchanged, and the archived figures are unchanged because both estimates are positive. |
 | 0.5b | 2026-12-14 | — | Codex review of `99cf23c`: §6.1's reading labels are reworded as decisions about what to investigate next, and the paired `s/2 − k` interval is reported. The rule's conditions are unchanged. |

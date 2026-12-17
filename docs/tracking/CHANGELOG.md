@@ -12,7 +12,9 @@ break it, and do not edit historical entries.
 
 ---
 
-> **Last Updated:** December 16, 2026 (matched shot-placement repeat) — **ERR-008-030 measured.** The Linux PR-equivalent gate passed across all 37 test projects (4,978 passed, 236 skipped, zero failures, empty quarantine and owner-held RED). The same eight exposed squad-swap pairs moved from +2.25 to −0.19 slot-0 goals per match, a paired change of −2.44 (descriptive 95% CI −5.88 to +1.01). Pinned-host verification is pending. [Matched evidence](evidence/collision-grounded-review-20261216/p3-shot-placement-follow-up.md)
+> **Last Updated:** December 16, 2026 (second shot-placement review) — Removed the duplicate placement assignment from #8 §3.5.3. The matched repeat leaves ERR-008-030’s share of the P-3 scoring gap unknown. P-3 stays open for a fresh-seed study. [Matched evidence](evidence/collision-grounded-review-20261216/p3-shot-placement-follow-up.md)
+
+> **Last Updated (prior):** December 16, 2026 (matched shot-placement repeat) — **ERR-008-030 measured.** The Linux PR-equivalent gate passed across all 37 test projects (4,978 passed, 236 skipped, zero failures, empty quarantine and owner-held RED). The same eight exposed squad-swap pairs moved from +2.25 to −0.19 slot-0 goals per match, a paired change of −2.44 (descriptive 95% CI −5.88 to +1.01). Pinned-host verification is pending. [Matched evidence](evidence/collision-grounded-review-20261216/p3-shot-placement-follow-up.md)
 
 > **Last Updated (prior):** December 16, 2026 (review follow-up) — **ERR-008-030.** The Decision Tree now chooses the far post in the canonical attack frame. The composed mirrored test failed on both away flanks before the correction and passes on both flanks and the centre line for both teams after it. The audit corrections clarify the exploratory collision scope, B4, the marking owner decision, the recipient-state base rates, and the P-3 seed exposure. The shot correction changes away off-centre aims and downstream trajectories without changing the snapshot schema or the RNG sites. [Audit evidence](evidence/collision-grounded-review-20261216/README.md)
 

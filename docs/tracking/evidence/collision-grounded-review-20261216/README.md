@@ -112,7 +112,8 @@ fixtures.
 
 The subsequent ERR-008-030 fix passed the mirrored regression. On the same eight squad-swap
 pairs, the mean slot-0 margin moved from +2.25 to −0.19 goals per match. The paired change
-was −2.44 (descriptive 95% CI −5.88 to +1.01), leaving the broader effect uncertain.
+was −2.44 (descriptive 95% CI −5.88 to +1.01). The shot-placement defect is fixed. Its share of
+the P-3 scoring gap is unknown, and P-3 remains open.
 [Shot-placement follow-up](p3-shot-placement-follow-up.md)
 
 ## Pass, first touch, depth, and arrival
