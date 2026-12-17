@@ -1,0 +1,50 @@
+Source: mirrored and arrival audit probes.
+
+HANDOFF side=0 fall=2 entry=3 exit=125 strength=10 balance=10 normalizedForce=1.000000 dwellRequired=2.000000 lastDwell=2.016665 doc3Dwell=0.900000
+HANDOFF side=1 fall=2 entry=3 exit=125 strength=10 balance=10 normalizedForce=1.000000 dwellRequired=2.000000 lastDwell=2.016665 doc3Dwell=0.900000
+STUMBLE side=0 force=1791.057 pWithCarrier=1.000000 pWithoutCarrier=1.000000 next=SPRINTING
+STUMBLE side=1 force=1791.057 pWithCarrier=1.000000 pWithoutCarrier=1.000000 next=SPRINTING
+MIRROR x=48 y=34 held=True stage=score8 tick=6 role=0 home=(MOVE_TO_POSITION, -1, 0.04847058) away=(MOVE_TO_POSITION, -1, -0.05535439)
+MIRROR x=48 y=34 held=True stage=slot12 tick=30 role=0 home=(4.87, 34.04) away=(4.87, 34.04)
+MIRROR x=48 y=34 held=True stage=command tick=30 role=0 home=(False, WALKING, (4.87, 34.04)) away=(False, WALKING, (4.87, 34.04))
+MIRROR x=48 y=34 held=True stage=pos tick=51 role=0 home=(5.02, 34.23) away=(5.02, 34.23)
+MIRROR x=73 y=14 held=True stage=score8 tick=6 role=0 home=(MOVE_TO_POSITION, -1, 0.0574432) away=(MOVE_TO_POSITION, -1, -0.046381768)
+MIRROR x=73 y=14 held=True stage=slot12 tick=30 role=0 home=(5.50, 31.94) away=(5.50, 31.94)
+MIRROR x=73 y=14 held=True stage=command tick=30 role=0 home=(False, WALKING, (5.50, 31.94)) away=(False, WALKING, (5.50, 31.94))
+MIRROR x=73 y=14 held=True stage=action8 tick=30 role=15 home=(MOVE_TO_POSITION, -1, (80.36, 11.88), 0.21389839) away=(INTERCEPT, -1, (75.99, 17.14), 0.26307696)
+MIRROR x=73 y=14 held=True stage=pos tick=31 role=15 home=(78.07, 17.82) away=(78.07, 17.82)
+MIRROR x=82 y=29 held=True stage=score8 tick=6 role=0 home=(MOVE_TO_POSITION, -1, 0.04847058) away=(MOVE_TO_POSITION, -1, -0.05535439)
+MIRROR x=82 y=29 held=True stage=placement8 tick=6 role=9 home=0.9 away=0.1
+MIRROR x=82 y=29 held=True stage=slot12 tick=24 role=0 home=(5.50, 33.51) away=(5.50, 33.49)
+MIRROR x=82 y=29 held=True stage=command tick=24 role=0 home=(False, WALKING, (5.50, 33.51)) away=(False, WALKING, (5.50, 33.49))
+MIRROR x=82 y=29 held=True stage=action8 tick=24 role=8 home=(PRESS, 18, (78.66, 22.68), 0.3278678) away=(MOVE_TO_POSITION, -1, (55.32, 60.63), 0.26077697)
+MIRROR x=82 y=29 held=True stage=pos tick=24 role=8 home=(75.99, 20.10) away=(75.99, 20.10)
+MIRROR x=82 y=29 held=True stage=mark14 tick=54 role=9 home=(-1, False, (0.00, 0.00)) away=(18, True, (76.13, 22.98))
+MIRROR x=87 y=40 held=True stage=score8 tick=6 role=0 home=(MOVE_TO_POSITION, -1, 0.04847058) away=(MOVE_TO_POSITION, -1, -0.05535439)
+MIRROR x=87 y=40 held=True stage=placement8 tick=6 role=9 home=0.1 away=0.9
+MIRROR x=87 y=40 held=True stage=slot12 tick=24 role=0 home=(5.50, 34.57) away=(5.50, 34.61)
+MIRROR x=87 y=40 held=True stage=command tick=24 role=0 home=(False, WALKING, (5.50, 34.57)) away=(False, WALKING, (5.50, 34.61))
+MIRROR x=87 y=40 held=True stage=pos tick=33 role=12 home=(78.96, 56.61) away=(78.96, 56.61)
+MIRROR x=87 y=40 held=True stage=action8 tick=36 role=8 home=(PRESS, 16, (78.59, 34.20), 0.22192508) away=(MOVE_TO_POSITION, -1, (57.58, 63.23), 0.23320082)
+MIRROR x=87 y=40 held=True stage=mark14 tick=54 role=9 home=(17, True, (76.20, 28.81)) away=(17, True, (76.20, 28.82))
+MIRROR x=94 y=30 held=True stage=score8 tick=6 role=0 home=(MOVE_TO_POSITION, -1, 0.04847058) away=(MOVE_TO_POSITION, -1, -0.05535439)
+MIRROR x=94 y=30 held=True stage=placement8 tick=6 role=9 home=0.9 away=0.1
+MIRROR x=94 y=30 held=True stage=slot12 tick=24 role=0 home=(5.50, 33.64) away=(5.50, 33.60)
+MIRROR x=94 y=30 held=True stage=command tick=24 role=0 home=(False, WALKING, (5.50, 33.64)) away=(False, WALKING, (5.50, 33.60))
+MIRROR x=94 y=30 held=True stage=action8 tick=24 role=15 home=(INTERCEPT, -1, (99.17, 32.91), 0.37850797) away=(MOVE_TO_POSITION, -1, (100.45, 37.73), 0.1347789)
+MIRROR x=94 y=30 held=True stage=pos tick=24 role=15 home=(98.75, 33.94) away=(98.75, 33.94)
+MIRROR x=94 y=30 held=True stage=possessor tick=39 role=0 home=11 away=-1
+MIRROR x=94 y=30 held=True stage=phase12 tick=54 role=0 home=OutOfPoss away=TransToAtk
+MIRROR x=94 y=30 held=True stage=mark14 tick=54 role=10 home=(15, True, (96.37, 33.56)) away=(15, True, (96.33, 33.73))
+MIRROR x=60 y=23 held=False stage=score8 tick=6 role=0 home=(MOVE_TO_POSITION, -1, 0.05816102) away=(MOVE_TO_POSITION, -1, -0.045663953)
+MIRROR x=60 y=23 held=False stage=action8 tick=18 role=15 home=(INTERCEPT, -1, (63.74, 24.00), 0.30301407) away=(MOVE_TO_POSITION, -1, (82.47, 9.38), 0.2921953)
+MIRROR x=60 y=23 held=False stage=command tick=18 role=15 home=(False, SPRINTING, (63.74, 24.00)) away=(False, SPRINTING, (82.47, 9.38))
+MIRROR x=60 y=23 held=False stage=pos tick=19 role=15 home=(65.04, 26.96) away=(65.04, 26.96)
+ARRIVAL track=False finishSpeed=2.2000 finishDistance=0.5055 minLast10=0.0021 maxLast10=0.8621 pathLast10=22.0000
+ARRIVAL track=True finishSpeed=0.0000 finishDistance=0.0786 minLast10=0.0786 maxLast10=0.1624 pathLast10=0.0950
+CARRIER side=0 force=1366.444 p=0.732889 with and without Controlled possession
+CARRIER side=1 force=1366.444 p=0.732889 with and without Controlled possession
+SHOT side=0 worldShooter=(82,29) tick=6 canonicalU=0.90 worldTargetY=36.928 farPost=True
+SHOT side=1 worldShooter=(23,39) tick=6 canonicalU=0.10 worldTargetY=36.928 farPost=False
+SHOT side=0 worldShooter=(87,40) tick=6 canonicalU=0.10 worldTargetY=31.072 farPost=True
+SHOT side=1 worldShooter=(18,28) tick=6 canonicalU=0.90 worldTargetY=31.072 farPost=False

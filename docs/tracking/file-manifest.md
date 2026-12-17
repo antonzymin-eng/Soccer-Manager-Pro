@@ -1,6 +1,8 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 16, 2026 (runbook v0.11) (v2.340) — **PM-2 acceptance runbook v0.11 (Codex review of `b8f5470`).** **Modified:** `docs/tracking/pm2-acceptance-host-runbook.md` (v0.11), `docs/tracking/CHANGELOG.md`. No file added or removed.
+**Last Updated:** December 16, 2026 (v2.341) — **Match-engine audit findings.** New registered evidence directory [collision-grounded-review-20261216](evidence/collision-grounded-review-20261216/README.md) with the audit report, collision and pass traces, census and squad-swap tables, focused probe output and sources, and `SHA256SUMS`. Updated the evidence registry and directory-count test, `open-issues.md`, and `CHANGELOG.md`.
+
+**Last Updated (prior):** December 16, 2026 (runbook v0.11) (v2.340) — **PM-2 acceptance runbook v0.11 (Codex review of `b8f5470`).** **Modified:** `docs/tracking/pm2-acceptance-host-runbook.md` (v0.11), `docs/tracking/CHANGELOG.md`. No file added or removed.
 
 **Last Updated (prior):** December 16, 2026 (runbook v0.10) (v2.339) — **PM-2 acceptance runbook v0.10 (Codex review of `6ecbe10`).** **Modified:** `docs/tracking/pm2-acceptance-host-runbook.md` (v0.10), `docs/tracking/CHANGELOG.md`. No file added or removed.
 

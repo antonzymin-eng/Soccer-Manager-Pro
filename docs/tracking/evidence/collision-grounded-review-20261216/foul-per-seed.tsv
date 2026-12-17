@@ -1,0 +1,8 @@
+scope	seed	fromBehindCandidates	fromBehindPricedCandidates	fromBehindCalled	fromBehindWavedOn	fromBehindCandidatesDroppedByStrongerSameTick	fromBehindSentOffSlotOccupancies	fromBehindCandidatesShadowedBySentOffWinner	candidateDisplacedByDecided	foulCooldownSuppressionsFromBehind	pricedCandidateIdentityChecks	pricedCandidateIdentityMismatches	slideTackleCandidates	slideTackleCalled	slideTackleCallsDuringFoulCooldown	slideTackleRaisedDuringCooldownApplied	slideTackleCallsDuringCollisionSuppressionWindow	slideTackleRaisedDuringCollisionSuppressionApplied	totalFouls	yellowCards	straightReds	secondYellowDismissals	totalDismissals	playedTicks	agentBallFanoutEvents	claimEligibilityEpisodes	registeredDuelParticipants	resolvedHandContactDuels	successfulKeeperClaims	crossAttempts	crossCompletions	loftedAttempts	loftedCompletions	headerAttempts	headerContacts
+seed	0x0F1E2D3C4B5A6978	142	139	4	135	0	0	0	0	3	4	0	1	1	0	0	0	0	5	1	0	0	0	323999	32960	13	12	12	9	200	8	358	9	28	1
+seed	0x00000000D1A6D05E	131	128	5	123	0	0	0	0	3	5	0	1	1	0	0	0	0	6	1	0	0	0	323999	29976	7	6	6	2	196	8	342	7	40	0
+seed	0x0000000000000001	126	119	8	111	0	0	0	0	7	8	0	0	0	0	0	0	0	8	1	0	0	0	323999	33779	6	6	6	4	194	6	358	14	27	0
+seed	0x00000000ABCDEF12	157	155	5	150	0	0	0	0	2	5	0	0	0	0	0	0	0	5	2	0	0	0	323999	34292	15	10	10	5	171	9	362	4	38	0
+seed	0x0000000099887766	148	147	7	140	0	0	0	0	1	7	0	1	1	0	0	0	0	8	2	0	0	0	323999	31697	11	8	8	5	192	6	394	15	39	1
+seed	0x000000005A5A5A5A	114	109	9	100	0	0	0	0	5	9	0	1	1	0	0	0	0	10	0	1	0	1	323999	36635	30	25	25	15	139	12	331	10	18	1
+aggregate	ALL	818	797	38	759	0	0	0	0	21	38	0	4	4	0	0	0	0	42	7	1	0	1	1943994	199339	82	67	67	40	1092	49	2145	59	190	3
