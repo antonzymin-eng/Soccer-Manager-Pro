@@ -7,6 +7,7 @@
 //           the goal-rate line and per-seed home-away scores are always written to the test output)
 // Modified: 2026-12-17 (v1.5: exception marked PROPOSED pending owner approval, and scoped to the certified
 //           Unity configuration instead of every Unity build; the detected runtime is written with the rate)
+// Modified: 2026-12-17 (v1.6: the owner approved the exception as proposed; wording and output tag updated)
 // Modified: 2026-08-08 (predicate-shape repair: "fast-balls-deflect-off-bodies" demoted from an
 //           asserted natural-occurrence count to a reported figure — measured 4 events at ba4e194,
 //           0 at HEAD, moved by a positioning fix that never touched the collision code, so the
@@ -101,8 +102,8 @@ namespace TacticalDirector.MatchEngine
         private const float MaxMeanGoalsPerWindow = 2.4f;
 
         /// <summary>
-        /// PROPOSED exception to <see cref="MaxMeanGoalsPerWindow"/>, pending the owner's explicit
-        /// approval (recommended by Codex, December 17, 2026; ERR-008-030). On the certified Unity
+        /// Owner-approved exception to <see cref="MaxMeanGoalsPerWindow"/> (ERR-008-030; recommended
+        /// by Codex and approved by the owner on December 17, 2026, as proposed). On the certified Unity
         /// configuration the corrected away-shot aim re-rolls the four windows from 5 goals to exactly
         /// this total (2.75 per window); the .NET shim scores 9 (2.25) and stays under the ceiling.
         /// The probe could not attribute the extra goals to the changed aim
@@ -157,7 +158,7 @@ namespace TacticalDirector.MatchEngine
         /// <summary>
         /// The goal-rate ceiling verdict. Passes at or under the ceiling. Over it, passes only on
         /// the certified Unity configuration at exactly <see cref="CertifiedUnityExceptionTotalGoals"/>,
-        /// and reports that the proposed exception was applied.
+        /// and reports that the approved exception was applied.
         /// </summary>
         internal static bool GoalRateWithinCeiling(
             int totalGoals, int windows, bool certifiedUnity, out bool exceptionApplied)
@@ -305,7 +306,7 @@ namespace TacticalDirector.MatchEngine
 
             // Loose sanity ceiling — fails the pre-fix engine (~1.5 goals per window), pins no
             // calibration claim. The predicate runs on every platform; only the certified Unity
-            // configuration may pass over the ceiling, and only at the proposed exact total
+            // configuration may pass over the ceiling, and only at the owner-approved exact total
             // (CertifiedUnityExceptionTotalGoals). The measured rate, per-seed scores and detected
             // runtime are written to the test output on every run, pass or fail.
             float meanGoalsPerWindow = (float)totalGoals / Seeds.Length;
@@ -320,7 +321,7 @@ namespace TacticalDirector.MatchEngine
                 + " perSeedHomeAway=" + perSeedHomeAway
                 + " certifiedUnity=" + (certifiedUnity ? "true" : "false")
                 + " runtime=[" + DescribeRuntimeConfiguration() + "]"
-                + (exceptionApplied ? " exception=applied(ERR-008-030, proposed)" : string.Empty);
+                + (exceptionApplied ? " exception=applied(ERR-008-030, owner-approved)" : string.Empty);
             NUnit.Framework.TestContext.WriteLine("[match-engine-shot-outcomes] " + goalRate);
             context.Envelope.CheckTrue("goal-rate-below-pre-fix-sanity-ceiling", withinCeiling, goalRate);
 
@@ -496,4 +497,7 @@ namespace TacticalDirector.MatchEngine
 // |         |            |        | (Unity 6000.4.9f1, Windows editor, Mono, x64, Windows 11). Renamed |
 // |         |            |        | to CertifiedUnityExceptionTotalGoals; the runtime description is   |
 // |         |            |        | written with the goal-rate line. Ceiling and total unchanged.      |
+// | 1.6     | 2026-12-17 | —      | The owner approved the exception as proposed ("Yes, I approve the  |
+// |         |            |        | exception as proposed", December 17, 2026). Comments and the output |
+// |         |            |        | tag now read owner-approved. Behaviour, scope and total unchanged.  |
 #endregion

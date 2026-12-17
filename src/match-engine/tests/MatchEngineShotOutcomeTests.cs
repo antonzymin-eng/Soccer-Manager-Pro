@@ -1,5 +1,6 @@
 // File:     src/match-engine/tests/MatchEngineShotOutcomeTests.cs
 // Created:  2026-07-27
+// Modified: 2026-12-17 (v1.6: comment reads owner-approved; the owner approved the exception as proposed)
 // Modified: 2026-12-17 (v1.5: verdict cases scoped to the certified Unity configuration; the shim is never it)
 // Modified: 2026-12-17 (v1.4: verdict cases for the Unity-only goal-rate exception)
 // Modified: 2026-12-16 (ERR-008-030: mirrored Decision Tree shot placement)
@@ -96,7 +97,7 @@ namespace TacticalDirector.MatchEngine
             Assert.AreEqual(expectedY, actualY, 0.0001f, "The executor must aim at the same canonical post.");
         }
 
-        // The proposed goal-rate exception must stay exact: one total, the certified Unity
+        // The owner-approved goal-rate exception must stay exact: one total, the certified Unity
         // configuration only.
         [TestCase(9, false, true, false)]   // 2.25 per window: under the ceiling everywhere
         [TestCase(9, true, true, false)]
@@ -152,4 +153,5 @@ namespace TacticalDirector.MatchEngine
 // | 1.3     | 2026-12-16 | —      | ERR-008-030: composed mirrored flank and centre-line shot placement. |
 // | 1.4     | 2026-12-17 | —      | Verdict cases for the owner-approved Unity-only goal-rate exception (exact total 11). |
 // | 1.5     | 2026-12-17 | —      | Exception PROPOSED (pending owner approval) and scoped to the certified Unity configuration; flag test replaced by a configuration test. |
+// | 1.6     | 2026-12-17 | —      | The owner approved the exception as proposed; comment updated. No test change. |
 #endregion

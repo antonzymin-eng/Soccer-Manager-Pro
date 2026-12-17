@@ -1,7 +1,7 @@
 # Shot Outcome Distribution — Design Supplement
 
 > **Created:** July 27, 2026
-> **Version:** 1.5
+> **Version:** 1.6
 > **Status:** DESIGN SUPPLEMENT (class (b) — governs a cross-spec balance/correctness pass;
 > the owning specs are #6 Shot Mechanics, #1 Ball Physics, #3 Collision System, #8 Decision Tree,
 > and the match-engine composition root)
@@ -296,3 +296,4 @@ that predicate as the pass's proof — the three zero-based reachability predica
 | 1.3 | 2026-12-09 | — | Erratum extended with the v1.6 re-measurement (98 / 58 / 81 contact events after the Codex cross-review corrections). |
 | 1.4 | 2026-12-17 | — | ERR-008-030: owner-approved Unity-only exception to the §5 goal-rate sanity ceiling. The ceiling stays 2.4; on Unity builds the predicate passes over it only at exactly 11 goals (the pinned-host total after the away-aim fix, 2.75 per window), and the scenario writes the rate and per-seed home–away scores on every run. A per-team probe could not attribute the extra goals to the changed aim. Revisit after a paired Unity run with shot-contact logging. Header version brought from 1.1 to 1.4. |
 | 1.5 | 2026-12-17 | — | Correction to 1.4: the goal-rate exception is PROPOSED, pending the owner's explicit approval, not owner-approved. Its scope narrows from every Unity build to the certified configuration (Unity 6000.4.9f1, Windows editor, Mono, x64, Windows 11); the ceiling and the exact total (11) are unchanged. |
+| 1.6 | 2026-12-17 | — | The owner approved the 1.5 exception as proposed ("Yes, I approve the exception as proposed"): certified Unity configuration only, exactly 11 goals, ceiling 2.4 unchanged, revisited after a paired Unity run with shot-contact logging. |
