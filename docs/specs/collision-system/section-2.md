@@ -5,8 +5,8 @@ and failure mode recovery for Collision System Specification #3 (Stage 0 Physics
 This section establishes the "what" and "why" before Section 3 defines the "how."
 
 **Created:** February 15, 2026, 3:30 PM PST
-**Revised:** December 14, 2026 (ERR-003-011 amendment 2); prior: December 12, 2026 (ERR-003-011 amendment)
-**Version:** 1.6
+**Revised:** December 17, 2026 (FR-05 audit); prior: December 14, 2026 (ERR-003-011 amendment 2)
+**Version:** 1.7
 **Status:** Draft â€” Revised
 **Author:** Claude (AI) with Anton (Lead Developer)
 **Specification:** #3 of 20 (Stage 0 Physics Foundation)
@@ -165,23 +165,29 @@ because it is instantaneous, numerically stable at 60Hz, and analytically verifi
 
 ### FR-05 â€” State Change Triggers
 
-**Statement:** The system shall signal Agent Movement when collision impulse exceeds configured
-thresholds, triggering GROUNDED (fall) or STUMBLING state transitions via `CollisionResponse`.
-
-**Rationale:** Fall and stumble states are the primary visible and tactically significant
-consequences of physical contact. The Collision System computes the force; Agent Movement owns
-the state machine. This separation allows state logic to evolve independently of physics.
+**Statement:** Collision shall publish each agent's knockdown flag and normalized knockdown
+force to MatchEngine. Agent Movement owns the resulting GROUNDED transition and recovery
+(§3.4.1, ERR-003-012).
 
 **Acceptance Criteria:**
-- Fall probability: function of impact force magnitude, agent Strength (1â€“20), and possession
-  status (ball-carrier has reduced fall resistance â€” modelled as reduced effective Strength)
-- Stumble probability: calculated independently using a lower force threshold than fall
-- All probability sampling uses DeterministicRNG (FR-08)
-- Output fields: `CollisionResponse.TriggerGrounded` (bool), `CollisionResponse.TriggerStumble`
-  (bool), `CollisionResponse.GroundedDuration` (seconds; range 0.5â€“3.0, force-dependent)
-- Agent Movement applies state transition upon receiving trigger; duration managed by Agent Movement
 
-**Failure consequence:** No fall or stumble animations; contact has no visible player consequence.
+- Collision evaluates fall and stumble using impact force and Strength (1–20). An opposing-team
+  contact can produce a knockdown. A same-team contact can produce a stumble signal.
+- FR-08 governs deterministic sampling. The fall and stumble branches use at most one draw
+  per active agent per response (§3.3.2, ERR-003-013).
+- The Resolve pass publishes `knockdownOut`, `knockdownForceOut` and `stumbleOut`. A knockdown
+  takes precedence over a stumble signal for the agent. MatchEngine forwards the knockdown
+  flag and force to the next eligible Physics update. The Stage 0 stumble buffer is scratch.
+- Agent Movement computes dwell using Strength, Balance and the cached entry force under
+  [Spec #2 §3.1.5](../agent-movement/section-3-1-part-3.md).
+- **Open conformance gap (ERR-003-014):** Controlled possession shall reduce a carrier's fall
+  resistance through reduced effective Strength. The shipped evaluator uses the same Strength
+  for a carrier and a non-carrier. The effective-Strength rule and its collision-time input
+  need to be specified before implementation. See the
+  [open issue](../../tracking/open-issues.md#collision-movement-handoff-contract).
+
+**Failure consequence:** A qualifying knockdown can be lost at the handoff, or recovery can
+use the wrong force.
 
 ---
 
@@ -391,7 +397,7 @@ is defined in Section 1.1. Key sequencing constraints:
 | Target | Interface | Trigger |
 |--------|-----------|---------|
 | Ball Physics (Spec #1) | `Ball.OnCollision(AgentBallCollisionData)` | Agent-ball contact (FR-03) |
-| Agent Movement (Spec #2) | `CollisionResponse` per agent | Agent-agent contact (FR-04, FR-05) |
+| Agent Movement (Spec #2) | `knockdownOut` and `knockdownForceOut` via MatchEngine | Agent-agent contact (FR-04, FR-05) |
 | Event System (Spec #17) | `CollisionEvent` queue | Any confirmed collision (FR-07) |
 | Referee System (TBD) | via `CollisionEvent.FoulData` | Agent-agent contact (FR-06) |
 
@@ -422,7 +428,7 @@ Ball Physics (Â§3.4) per Section 1.2.1 and is not represented in this matrix.
 
 | Type | Entities | Detection | Response | Foul Data Generated |
 |------|----------|-----------|----------|---------------------|
-| **Agent-Agent** | 2 agents (any team mix) | Circle-circle, XY plane | Impulse + MTV; GROUNDED/STUMBLING trigger | Yes (FR-06) |
+| **Agent-Agent** | 2 agents (any team mix) | Circle-circle, XY plane | Impulse + MTV; knockdown and stumble signals | Yes (FR-06) |
 | **Agent-Ball** | 1 agent + ball | Circle-sphere; Z height filter | `Ball.OnCollision()` callback only | No |
 
 ### 2.4.2 Agent-Agent Collision
@@ -439,7 +445,7 @@ Same-team impulse scaling: `momentumScale = (sameTeam) ? 0.3f : 1.0f`
 Models natural spatial awareness â€” teammates avoid hard contact but are not frictionless.
 
 Grounded agent rule: `IsGrounded == true` â†’ agent is a static obstacle; receives no impulse;
-other agents can collide with and stumble over them.
+a moving agent can receive a collision response when contacting the obstacle.
 
 ### 2.4.3 Agent-Ball Collision
 
@@ -729,5 +735,11 @@ public struct DeterministicRNG
 **End of Section 2**
 
 **Page Count:** ~10 pages (expanded from v1.0 ~8 pages)
-**Version:** 1.1
+**Version:** 1.7
 **Next Section:** Section 3 â€” Core Systems (Spatial Partitioning, Collision Detection, Collision Response)
+
+### Revision history (collision handoff audit)
+
+| Date | Erratum | Change |
+|---|---|---|
+| 2026-12-17 | ERR-003-012 through ERR-003-014 | v1.7. State the Stage 0 handoff and retain the open carrier requirement. |

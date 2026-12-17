@@ -232,12 +232,13 @@ Per confirmed collision:
 | Fall/stumble thresholds | 4 mul, 2 add | 4 |
 | **RNG: NextFloat() (Ã—2)** | **20 (xorshift128+)** | **0** |
 | Probability compare (Ã—2) | 0 | 2 |
-| GroundedDuration calc | 2 mul, 1 sub | 2 |
-| **Subtotal per collision** | **~65** | **~23** |
+| **Subtotal per collision** | **~62** | **~21** |
 
 Note: RNG operations count as ~10 ops per call (shifts, XOR, multiply, float conversion per Section 4.7.2).
 
-Typical: 5 collisions Ã— 65 ops = 325 float ops, 115 branches
+Typical estimate for five pairs: 310 float ops and 105 branches. The per-agent output pass
+normalizes the strongest knockdown-producing impact after the pair loop. Dwell is computed in
+Agent Movement.
 
 ### 6.1.4 Per-Frame Operation Summary
 
@@ -249,8 +250,8 @@ Typical: 5 collisions Ã— 65 ops = 325 float ops, 115 branches
 | Broad Phase | 46 | 1,012 | N queries, E â‰ˆ 4 |
 | Deduplication | 320 | 280 | ~40 candidates |
 | Narrow Phase | 320 | 35 | ~40 candidates, ~5 collisions |
-| Response | 325 | 115 | ~5 collisions (incl. RNG) |
-| **Total** | **~1,393** | **~1,871** | |
+| Response | 310 | 105 | ~5 collisions (incl. RNG) |
+| **Total** | **~1,378** | **~1,861** | |
 
 **Equivalent operation cost:** Using Ball Physics Â§6.1.3 weighting (1 sqrt â‰ˆ 15 float ops), add ~75 ops for 5 sqrt calls.
 
@@ -682,3 +683,9 @@ All analysis targets desktop (Intel/AMD x86-64). ARM (mobile, Apple Silicon) and
 **Ready for:** Review and approval
 
 **Next Section:** Section 7 â€” Future Extensions
+
+### Revision history (collision handoff audit)
+
+| Date | Erratum | Change |
+|---|---|---|
+| 2026-12-17 | ERR-003-012 | Remove obsolete duration work from the pair-level estimate. |

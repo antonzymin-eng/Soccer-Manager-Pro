@@ -591,7 +591,6 @@ The outline (Section 7.2) listed "soft-body approximation for realistic deformat
 | `ContactForceData` struct | Section 4.2.5 | Foul detection interface | 1+ |
 | `CollisionEvent.ContactPoint.Z` | Section 4.2.3 | Aerial collision height | 1 |
 | `CELL_SIZE` constant | Section 3.1.1 | Adjustable grid resolution | 2+ |
-| `CollisionResponseData.GroundedDuration` | Section 4.2.2 | Injury severity modulation | 3 |
 | `DeterministicRNG` | Section 4.7 | Seeded randomness for multiplayer | 5 |
 
 ### 7.5.2 Architecture Gaps
@@ -798,3 +797,9 @@ This is a minor breaking change from Stage 0 but prevents larger breaking change
 **Ready for:** Review and approval
 
 **Next Section:** Section 8 â€” References
+
+### Revision history (collision handoff audit)
+
+| Date | Erratum | Change |
+|---|---|---|
+| 2026-12-17 | ERR-003-012 | Remove the old duration field from the list of available extension hooks. |

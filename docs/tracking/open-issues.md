@@ -1,6 +1,8 @@
 # Open Issues
 
-**Last Updated:** December 17, 2026 (exception approved) — ERR-008-030: the owner approved the goal-rate exception as proposed ("Yes, I approve the exception as proposed"). It applies on the certified Unity configuration only, at exactly 11 goals; the fix, the 2.4 ceiling and the per-seed logging are unchanged, and it is revisited after a paired Unity run with shot-contact logging. 48 active / 90 archived.
+**Last Updated:** December 17, 2026 (Collision #3 audit) — ERR-003-014 tracks controlled-carrier fall resistance. The handoff and sampling errata are documented under ERR-003-012 and ERR-003-013. 48 active / 90 archived.
+
+**Last Updated (prior):** December 17, 2026 (exception approved) — ERR-008-030: the owner approved the goal-rate exception as proposed ("Yes, I approve the exception as proposed"). It applies on the certified Unity configuration only, at exactly 11 goals; the fix, the 2.4 ceiling and the per-seed logging are unchanged, and it is revisited after a paired Unity run with shot-contact logging. 48 active / 90 archived.
 
 **Last Updated (prior):** December 17, 2026 (exception proposed) — ERR-008-030: the goal-rate exception is recorded as PROPOSED, awaiting the owner's explicit approval (the previous entry called it owner-approved), and is scoped to the certified Unity configuration (Unity 6000.4.9f1, Windows editor, Mono, x64, Windows 11) instead of every Unity build. 48 active / 90 archived.
 
@@ -156,7 +158,7 @@ The [tight goalward contact issue](open-issues-resolved.md#w13-tight-goalward-co
 
 <a id="collision-movement-handoff-contract"></a>
 
-- **Collision #3 stale handoff text and missing carrier resistance — OPEN.** *Recorded December 16, 2026.* FR-05 assigns duration to Agent Movement. Collision stopped emitting a duration in result v1.1, while #3 §3.3/§3.4 still describe producing and passing one. B4 explicitly discards stumble output in Stage 0 while FR-05 still promises a transition. The missing runtime requirement is reduced fall resistance under controlled possession: the mirrored 1,366 N probe returned 0.732889 with and without a carrier. Route the wording and carrier requirement through ERR-003 work. The exploratory C0 trace covered 28,702 successful next-tick deliveries and five recovery windows cut short at full time. The preregistered measurement remains on hold. [Audit evidence](evidence/collision-grounded-review-20261216/README.md#collision-grounded-recovery)
+- **Collision #3 controlled carriers use unadjusted fall resistance — OPEN (ERR-003-014).** *Recorded December 16, 2026.* FR-05 requires reduced effective Strength for the controlled carrier. The mirrored opposing-team probes measured `P(fall) = 0.732889` at 1,366.444 N both with and without controlled possession. MatchEngine has the carrier identity at collision time but supplies no possession input to Collision. Specify the effective-Strength reduction and the possession input before changing the evaluator. Then verify mirrored carrier and control cases in the unsaturated fall band and use the existing fall-rate evidence to measure the change. The documentation corrections to the knockdown handoff and draw order are recorded under ERR-003-012 and ERR-003-013. [Audit evidence](evidence/collision-grounded-review-20261216/README.md#3-specification-staleness-and-missing-carrier-resistance)
 
 <a id="w13-loose-ball-knockdowns"></a>
 

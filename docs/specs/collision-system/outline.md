@@ -3,7 +3,7 @@
 **Purpose:** Detailed outline for Specification #3 (Collision System) of Stage 0 Physics Foundation. Review and approve this outline before any full section drafting begins.
 
 **Created:** February 15, 2026, 11:30 AM PST  
-**Version:** Draft Outline v1.0  
+**Version:** Draft Outline v1.1
 **Status:** Awaiting Review  
 **Author:** Claude (AI) with Anton (Lead Developer)  
 **Target Duration:** Weeks 3-4 of 20-week specification phase  
@@ -65,7 +65,7 @@ The Collision System is the **spatial reasoning layer** for the simulation. It a
 | Target Spec | Interface | Data Provided |
 |-------------|-----------|---------------|
 | **Ball Physics (#1)** | `Ball.OnCollision(AgentCollisionData)` | Collision point, agent velocity, body part |
-| **Agent Movement (#2)** | `CollisionResponse` | Velocity impulse, GROUNDED trigger, stumble trigger |
+| **Agent Movement (#2)** | MatchEngine next-Physics handoff | Knockdown flag and normalized force |
 | **Event System (#17)** | `CollisionEvent` | For replay, statistics, foul detection |
 | **Referee System (TBD)** | `ContactForceData` | Force magnitude, contact type, direction |
 
@@ -311,7 +311,7 @@ Not every collision causes a fall. Criteria:
 
 ```
 // Impact force
-F_impact = j / dt  (where dt = 1/60 s)
+F_impact = abs(j) / contactDuration  // default contactDuration = 0.15 s [GT]
 
 // Threshold based on Strength attribute
 F_threshold_fall = 500 + (Strength Ã— 50)  // Newtons
@@ -320,24 +320,20 @@ F_threshold_fall = 500 + (Strength Ã— 50)  // Newtons
 // Strength 20: 1500 N threshold
 
 // Probability of falling
-if (F_impact > F_threshold_fall):
+if (opposing_teams AND F_impact > F_threshold_fall):
     P_fall = clamp((F_impact - F_threshold_fall) / 500, 0, 1)
     if (random() < P_fall):
-        trigger GROUNDED state
+        record knockdown signal
+    else:
+        record stumble signal and end evaluation
 ```
 
 **3.3.3 Stumble vs Fall**
 
-Below fall threshold, check stumble threshold:
-
-```
-F_threshold_stumble = F_threshold_fall Ã— 0.5
-
-if (F_impact > F_threshold_stumble AND F_impact <= F_threshold_fall):
-    P_stumble = (F_impact - F_threshold_stumble) / (F_threshold_fall - F_threshold_stumble)
-    if (random() < P_stumble):
-        trigger STUMBLING state in Agent Movement
-```
+See §3.3.2 for the exclusive fall and stumble branches. A failed fall roll yields a stumble
+signal without another draw. A successful knockdown in Resolve supplies a flag and normalized
+force to Agent Movement in the next Physics phase. MatchEngine discards the Stage 0 collision
+stumble signal.
 
 **3.3.4 Separation (Penetration Resolution)**
 
@@ -421,7 +417,7 @@ Frame N:
      5c. Broad phase: query collision pairs
      5d. Narrow phase: intersection tests
      5e. Collision response: apply impulses
-     5f. Trigger state changes (GROUNDED, STUMBLING)
+     5f. Publish knockdown flag and normalized force for the next Physics phase
      5g. Package collision events for Event System
   6. Event System processing
   7. Rendering (decoupled, may interpolate)
@@ -493,17 +489,10 @@ public struct CollisionManifold
 }
 ```
 
-**4.2 CollisionResponse**
-```csharp
-public struct CollisionResponse
-{
-    public Vector3 VelocityImpulse;  // Add to agent velocity
-    public Vector3 PositionCorrection; // Add to agent position (separation)
-    public bool TriggerGrounded;     // Set GROUNDED state
-    public bool TriggerStumble;      // Set STUMBLING state
-    public float GroundedDuration;   // How long to stay down (seconds)
-}
-```
+**4.2 Collision response**
+
+`AgentAgentCollisionResult` carries per-agent impulses, corrections and outcome flags and the
+pair impact force. Section 3.4.1 describes the normalization and per-pass handoff.
 
 **4.3 CollisionEvent**
 ```csharp
@@ -546,10 +535,6 @@ public static class CollisionConstants
     public const float STUMBLE_THRESHOLD_FRACTION = 0.5f; // Stumble at 50% of fall threshold
     public const float FALL_PROBABILITY_RANGE = 500f;    // Force range over which P(fall) goes 0â†’1
     
-    // Grounded duration
-    public const float GROUNDED_DURATION_MIN = 0.5f;     // Seconds
-    public const float GROUNDED_DURATION_MAX = 2.0f;     // Seconds
-    
     // Safety limits
     public const float MAX_PENETRATION = 0.5f;           // Flag if exceeded
     public const int MAX_COLLISION_PAIRS_PER_FRAME = 50; // Sanity check
@@ -581,8 +566,8 @@ public static class CollisionConstants
 | Response | CR-004 | Separation resolves penetration completely |
 | Response | CR-005 | Zero relative velocity (parallel motion), no impulse |
 | Fall Logic | FL-001 | Force below stumble threshold, no state change |
-| Fall Logic | FL-002 | Force at stumble threshold, P(stumble) > 0 |
-| Fall Logic | FL-003 | Force at fall threshold, P(fall) > 0 |
+| Fall Logic | FL-002 | Force within stumble band, P(stumble) > 0 |
+| Fall Logic | FL-003 | Force above fall threshold, P(fall) > 0 |
 | Fall Logic | FL-004 | Strength 20 requires more force than Strength 1 |
 | Integration | INT-001 | 22 agents random positions, no crashes |
 | Integration | INT-002 | Two agents collide mid-pitch, correct response |
@@ -598,7 +583,7 @@ public static class CollisionConstants
 | IT-002 | Sprinting agent hits stationary agent | Stationary agent knocked back, may fall |
 | IT-003 | Agent runs into ball | Ball.OnCollision called, ball deflects |
 | IT-004 | Three agents cluster | All three processed without infinite loop |
-| IT-005 | Agent falls, another agent runs over | Grounded agent is obstacle, runner stumbles |
+| IT-005 | Agent falls, another agent runs over | Grounded agent is an obstacle, runner receives collision response |
 | IT-006 | Full match simulation (90 min) | No crashes, no NaN propagation |
 | IT-007 | Corner kick scenario (clustered agents) | Performance <0.5ms |
 | IT-008 | Same-team collision | Reduced momentum, no fall |
@@ -735,7 +720,7 @@ Follow Ball Physics Approval Checklist format exactly.
 
 - [ ] Ball Physics Â§3.1.10: Confirm `Ball.OnCollision()` interface matches our `AgentBallCollisionData`
 - [ ] Agent Movement Â§3.5.4: Verify `AgentPhysicalProperties` fields match what we consume
-- [ ] Agent Movement Â§3.1: Verify GROUNDED and STUMBLING state trigger interface
+- [ ] Agent Movement §3.1: Verify the next-Physics knockdown flag and force handoff
 - [ ] Master Vol 1 Â§6.10: Verify foul detection thresholds align with physical contests description
 
 ---
@@ -774,3 +759,9 @@ Compared to Agent Movement (~80 hours), this is significantly smaller because:
 ---
 
 **END OF OUTLINE**
+
+### Revision history (collision handoff audit)
+
+| Date | Erratum | Change |
+|---|---|---|
+| 2026-12-17 | ERR-003-012 / ERR-003-013 | v1.1. Summarize the handoff and response branches. |
