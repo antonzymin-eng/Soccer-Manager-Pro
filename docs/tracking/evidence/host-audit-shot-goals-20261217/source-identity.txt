@@ -1,0 +1,26 @@
+# Source identity - per-team goal probe for match-engine-shot-outcomes, base 8ceb65ac vs head 23c29277
+# Created December 17, 2026. Every run used one new detached worktree on the pinned host.
+
+head: 23c292772ffb5cef1dc0f8adf89e4c719c61c58c (codex/match-engine-audit-findings; src tree identical to 3ea196ef,
+  the commit the host receipt ../host-audit-3ea196ef-20261217/ ran)
+base: 8ceb65ac6bc4c7fea5b8ce4ecdd2be3999d2779c (main at the branch's merge base)
+src changes base -> head: src/decision-tree/OptionGenerator.cs (ERR-008-030) and
+  src/match-engine/tests/MatchEngineShotOutcomeTests.cs (test only; not used by the probe)
+
+worktree: detached git worktree, sparse: everything except docs/tracking/evidence/; Git LFS content pulled for
+  src/ and Assets/ (src/deterministic-sim/native/td_mxcsr.dll, 102,912 bytes)
+Assets/Scripts: directory junction -> <worktree>/src (deliberately untracked)
+probe: Assets/ShotGoalProbe/Editor/ShotGoalProbe.cs, untracked, copied here as ShotGoalProbe.cs.txt;
+  run with -batchmode -nographics -executeMethod ShotGoalProbe.Run -probeOut <file> [-traceDir <dir>]
+Library before the first run: absent. Tracked files unmodified throughout (git status shows only the probe).
+TD_* environment variables: none set.
+
+run: head probe start 2026-12-17T19:02:13Z end 2026-12-17T19:04:38Z exit=0 (includes the empty-Library compile)
+run: base probe start 2026-12-17T19:04:46Z end 2026-12-17T19:06:10Z exit=0
+run: base traced probe start 2026-12-17T19:06:45Z end 2026-12-17T19:08:08Z exit=0
+run: head traced probe start 2026-12-17T19:08:09Z end 2026-12-17T19:09:36Z exit=0
+error CS in every probe log: 0
+The traced runs report the same goals per seed and team as the untraced runs at the same commit.
+
+unity: 6000.4.9f1 (f7258d6eebbe), Mono, batch mode
+host: owner's Windows 11 Home 10.0.26300 (x64) machine; owner's open Editor not used

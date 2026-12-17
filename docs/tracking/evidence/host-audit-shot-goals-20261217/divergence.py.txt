@@ -1,0 +1,29 @@
+# Analysis for host-audit-shot-goals-20261217 (created December 17, 2026).
+# usage: python -I divergence.py <evidence-dir>
+# Reads ball-trace-{base,head}.tar.xz and goals-*.tsv; prints, per seed, the first tick at which the
+# post-tick ball position differs between base and head, the ball position there, and the goals of
+# each arm with the ball x on the tick before each score (home scores at x = 105, away at x = 0).
+import sys, os, io, tarfile, struct
+d = sys.argv[1]
+def flt(h): return struct.unpack('>f', bytes.fromhex(h))[0]
+def traces(arm):
+    with tarfile.open(os.path.join(d, f'ball-trace-{arm}.tar.xz')) as tf:
+        return {os.path.basename(m.name)[5:21]: tf.extractfile(m).read().decode().split('\n') for m in tf.getmembers() if m.isfile()}
+def goals(fn):
+    rows = open(os.path.join(d, fn), encoding='utf-8').read().splitlines()[1:-1]
+    return {r.split('\t')[0][2:]: r.split('\t')[4] for r in rows}
+tb, th = traces('base'), traces('head')
+gb, gh = goals('goals-base-8ceb65ac.tsv'), goals('goals-head-23c29277.tsv')
+print('seed\tfirst_divergence_tick\tseconds\tball_before(x,y,z)\tbase_after\thead_after\tbase_goals\thead_goals')
+for seed in sorted(tb):
+    a, b = tb[seed], th[seed]
+    i = next((k for k in range(min(len(a), len(b))) if a[k] != b[k]), None)
+    def p(line): return '(' + ','.join(f'{flt(x):.2f}' for x in line.split()) + ')'
+    def g(gs, tr):
+        if gs == '-': return '-'
+        out = []
+        for e in gs.split():
+            side, tick = e.split('@'); x = flt(tr[int(tick) - 1].split()[0])
+            out.append(f'{side}@{tick}[x={x:.1f}]')
+        return ' '.join(out)
+    print('\t'.join([seed, str(i), f'{i/60:.1f}', p(a[i-1]), p(a[i]), p(b[i]), g(gb[seed], a), g(gh[seed], b)]))

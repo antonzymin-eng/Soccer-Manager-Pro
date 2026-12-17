@@ -107,6 +107,7 @@ DIRECTORY_CONTRACTS: dict[str, tuple[str, str]] = {
     "host-pr583-38e2ba0c-20261216": ("manifest", FULL_MANIFEST),
     "collision-grounded-review-20261216": ("manifest", FULL_MANIFEST),
     "host-audit-3ea196ef-20261217": ("manifest", FULL_MANIFEST),
+    "host-audit-shot-goals-20261217": ("manifest", FULL_MANIFEST),
 }
 
 # Standalone root metadata is outside a directory-manifest contract but must be

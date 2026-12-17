@@ -1,0 +1,89 @@
+// Throwaway, untracked host probe (December 17, 2026). Replays the four windows of the
+// match-engine-shot-outcomes scenario (MatchEngineShotOutcomeScenarios.PlayOne: same seeds,
+// 64,800 ticks each, one RunTick per tick, goals as HomeScore/AwayScore deltas) and reports
+// goals per seed and per team, with the tick of each goal. With -traceDir it also writes the
+// ball position after every tick (float bit patterns) per seed, to locate base/head divergence. The scenario's DeflectionObserver
+// is internal and observation-only, so it is not attached here. Reads only public engine API.
+// Usage: Unity -batchmode -nographics -projectPath <worktree> -executeMethod ShotGoalProbe.Run -probeOut <file>
+using System;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using UnityEditor;
+using Engine = TacticalDirector.MatchEngine.MatchEngine;
+
+public static class ShotGoalProbe
+{
+    private static readonly ulong[] Seeds =
+    {
+        0x0005107705107705UL, // ShotOutcomeSeed
+        0x0F1E2D3C4B5A6978UL,
+        0x00000000D1A6D05EUL,
+        0x5EED000000000003UL,
+    };
+    private const int NumTicks = 64800;
+
+    public static void Run()
+    {
+        string outPath = null, traceDir = null;
+        string[] args = Environment.GetCommandLineArgs();
+        for (int i = 0; i < args.Length - 1; i++)
+        {
+            if (args[i] == "-probeOut") outPath = args[i + 1];
+            if (args[i] == "-traceDir") traceDir = args[i + 1];
+        }
+        var ci = CultureInfo.InvariantCulture;
+        var sb = new StringBuilder();
+        sb.AppendLine("seed\thome\taway\ttotal\tgoal_ticks(side@tick)");
+        int sumHome = 0, sumAway = 0;
+        int rc = 0;
+        try
+        {
+            foreach (ulong seed in Seeds)
+            {
+                var engine = new Engine(seed);
+                int prevHome = 0, prevAway = 0;
+                var events = new StringBuilder();
+                var trace = traceDir != null ? new StringBuilder(NumTicks * 32) : null;
+                for (int tick = 0; tick < NumTicks; tick++)
+                {
+                    engine.RunTick();
+                    if (trace != null)
+                    {
+                        // Ball position after the tick, as exact float bit patterns (x y z).
+                        UnityEngine.Vector3 b = engine.BallView.Position;
+                        trace.Append(BitConverter.ToInt32(BitConverter.GetBytes(b.x), 0).ToString("X8", ci)).Append(' ')
+                             .Append(BitConverter.ToInt32(BitConverter.GetBytes(b.y), 0).ToString("X8", ci)).Append(' ')
+                             .Append(BitConverter.ToInt32(BitConverter.GetBytes(b.z), 0).ToString("X8", ci)).Append('\n');
+                    }
+                    if (engine.HomeScore != prevHome)
+                    {
+                        for (int g = prevHome; g < engine.HomeScore; g++) events.Append(events.Length > 0 ? " " : "").Append("H@").Append(tick.ToString(ci));
+                        prevHome = engine.HomeScore;
+                    }
+                    if (engine.AwayScore != prevAway)
+                    {
+                        for (int g = prevAway; g < engine.AwayScore; g++) events.Append(events.Length > 0 ? " " : "").Append("A@").Append(tick.ToString(ci));
+                        prevAway = engine.AwayScore;
+                    }
+                }
+                if (trace != null)
+                    File.WriteAllText(Path.Combine(traceDir, "ball-" + seed.ToString("X16", ci) + ".txt"), trace.ToString());
+                sumHome += prevHome; sumAway += prevAway;
+                sb.Append("0x").Append(seed.ToString("X16", ci)).Append('\t').Append(prevHome.ToString(ci)).Append('\t')
+                  .Append(prevAway.ToString(ci)).Append('\t').Append((prevHome + prevAway).ToString(ci)).Append('\t')
+                  .Append(events.Length > 0 ? events.ToString() : "-").AppendLine();
+            }
+            sb.Append("TOTAL\t").Append(sumHome.ToString(ci)).Append('\t').Append(sumAway.ToString(ci)).Append('\t')
+              .Append((sumHome + sumAway).ToString(ci)).Append("\tmeanGoalsPerWindow=")
+              .Append(((float)(sumHome + sumAway) / Seeds.Length).ToString("F2", ci)).AppendLine();
+        }
+        catch (Exception e)
+        {
+            sb.AppendLine("EXCEPTION " + e);
+            rc = 1;
+        }
+        File.WriteAllText(outPath ?? "shot-goal-probe.tsv", sb.ToString().Replace("\r\n", "\n"));
+        EditorApplication.Exit(rc);
+    }
+}
