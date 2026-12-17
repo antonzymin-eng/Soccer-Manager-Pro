@@ -7,7 +7,7 @@
 **Version:** 1.4
 **Status:** Draft  
 **Author:** Claude (AI) with Anton (Lead Developer)  
-**Dependencies:** Section 3 (Core Systems v1.0), Section 4 (Data Structures v1.0), Section 5 (Testing v1.0), Section 6 (Performance Analysis v1.1), Section 7 (Future Extensions v1.1), Ball Physics Spec #1 (v1.x approved), Agent Movement Spec #2 (in review), Master Vol 1 (Physics Core)
+**Dependencies:** Section 3 (Core Systems v1.0), Section 4 (Data Structures v1.0), Section 5 (Testing v1.0), Section 6 (Performance Analysis v1.3), Section 7 (Future Extensions v1.2), Ball Physics Spec #1 (v1.x approved), Agent Movement Spec #2 (in review), Master Vol 1 (Physics Core)
 
 **Rendering note:** This document contains mathematical symbols (Ã—, â‰ˆ, Ï€, etc.) that require UTF-8 encoding to display correctly. If symbols appear garbled, verify the file is being read with UTF-8 encoding.
 

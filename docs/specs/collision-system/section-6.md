@@ -3,8 +3,10 @@
 **Purpose:** Authoritative performance analysis for the Collision System â€” computational complexity, memory budget, profiling targets, and optimization roadmap. All operation counts are derived from the implementations in Sections 3.1â€“3.4, following the methodology established in Ball Physics Spec #1 Section 6 and Agent Movement Spec #2 Section 5.
 
 **Created:** February 16, 2026, 10:45 AM PST  
-**Updated:** February 16, 2026, 11:15 AM PST  
-**Version:** 1.1  
+**Updated:** December 17, 2026
+
+**Version:** 1.3
+
 **Status:** Draft  
 **Author:** Claude (AI) with Anton (Lead Developer)  
 **Dependencies:** Section 3 (Core Systems v1.0), Section 4 (Data Structures v1.0), Section 5 (Testing v1.0), Ball Physics Spec #1 Section 6 (budget allocation), Agent Movement Spec #2 Section 5 (pattern reference)
@@ -688,4 +690,4 @@ All analysis targets desktop (Intel/AMD x86-64). ARM (mobile, Apple Silicon) and
 
 | Date | Erratum | Change |
 |---|---|---|
-| 2026-12-17 | ERR-003-012 | Remove obsolete duration work from the pair-level estimate. |
+| 2026-12-17 | ERR-003-012 | v1.3. Remove obsolete duration work from the pair-level estimate. |

@@ -481,9 +481,15 @@ deliver 0.75. A knockdown at 2,400 N delivers 1.0.
 MatchEngine B4 passes the Resolve(N) knockdown arrays to eligible Agent Movement recipients
 during Physics(N+1). Knockdown enters `GROUNDED` with reason `COLLISION`. Agent Movement
 caches entry force and computes recovery using Strength and Balance under
-[Spec #2 §3.1.5](../agent-movement/section-3-1-part-3.md#315-state-transition-logic). MatchEngine uses `stumbleOut` as
-scratch. The movement state machine continues to evaluate turn-induced stumbling.
+[Spec #2 §3.1.5](../agent-movement/section-3-1-part-3.md#315-state-transition-logic).
+MatchEngine uses `stumbleOut` as scratch. The movement state machine continues to evaluate
+turn-induced stumbling.
 
+A keeper-handling whistle clears all three output arrays in `FinishKeeperWhistle`.
+When a pending whistle skips the collision pass, Physics in that tick has already consumed
+the preceding pass's outputs. The clear prevents their delivery on the following tick.
+A whistle after an executed collision pass clears that pass's outputs before any delivery.
+At full time, Physics returns before the movement update.
 
 ### 3.4.2 Collision Event Interface
 
@@ -623,6 +629,7 @@ public static class BallCollisionHandler
 
 | Date | ERR | Change |
 |---|---|---|
+| 2026-12-17 | ERR-003-012 | Specify the accumulated outputs, strongest knockdown force and Resolve-to-Physics handoff, including keeper-whistle clearing. |
 | 2026-12-14 | ERR-003-011 amendment 3 | The onset-gate comment scopes the response to overlaps processed in an executed pass, matching FR-07 as narrowed by amendment 2. |
 | 2026-12-12 (later) | ERR-003-011 amendment | Onset is defined over executed passes. The pseudocode gains the both-grounded skip that production has (`CollisionSystem.ProcessAgentAgent`) and comments on when a still-overlapping pair re-emits. |
 | 2026-12-12 | ERR-003-011 | §3.4.1 pseudocode gains the contact-onset event gate and the two pair bitfields that FR-07 now specifies, matching `CollisionSystem.ProcessAgentAgent`. The response pseudocode is unchanged. |
@@ -633,9 +640,3 @@ public static class BallCollisionHandler
 
 **Page Count:** ~18 pages  
 **Next Section:** Section 4 â€” Data Structures (comprehensive struct definitions)
-
-### Revision history (collision handoff audit)
-
-| Date | Erratum | Change |
-|---|---|---|
-| 2026-12-17 | ERR-003-012 | Specify accumulated outputs, strongest knockdown force, and the Resolve-to-Physics handoff. |

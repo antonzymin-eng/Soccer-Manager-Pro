@@ -1,4 +1,5 @@
 // File:     src/collision-system/CollisionSystem.cs
+// Modified: 2026-12-17 [v1.15] (ERR-003-012: document the Stage 0 stumble scratch output)
 // Modified: 2026-12-14  [v1.14] (LastPassTruncated only when a candidate pair stays unexamined; read-only rescan)
 // Modified: 2026-12-12  [v1.13] (collision trace seam: off-by-default per-pair contact records, pass truncation flag, examined-pair set; ERR-003-011 onset citation)
 // Modified: 2026-10-16 (owner-approved re-handling fix)
@@ -821,4 +822,5 @@ namespace TacticalDirector.CollisionSystem
 // | 1.12 | 2026-10-16 | — | Own-release re-handling: physical touch / law contact gate and canonical v27 restart history; focused regression coverage. |
 // | 1.13 | 2026-12-12 | — | Collision trace seam (off by default; observation only): per-pair AgentAgentContactRecord buffer incl. both-grounded skips, LastPassTruncated, CaptureExaminedPairs. The both-grounded skip now reads the team relation first (pure lookup, no behaviour change). Onset comment cites FR-07 as amended by ERR-003-011. No RNG, event, response or serialized-state change. |
 // | 1.14 | 2026-12-14 | — | Codex re-review: LastPassTruncated is set only when a candidate pair was left unexamined after the MaxCollisionPairs break (read-only rescan, AnyCandidatePairUnexamined); reaching the ceiling on the last candidate no longer reports truncation. No behaviour, RNG or event change. |
+// | 1.15 | 2026-12-17 | — | ERR-003-012: document per-agent stumble signal priority and its Stage 0 scratch consumer. XML comment only. |
 #endregion

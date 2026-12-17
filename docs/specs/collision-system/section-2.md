@@ -171,13 +171,16 @@ force to MatchEngine. Agent Movement owns the resulting GROUNDED transition and 
 
 **Acceptance Criteria:**
 
-- Collision evaluates fall and stumble using impact force and Strength (1–20). An opposing-team
-  contact can produce a knockdown. A same-team contact can produce a stumble signal.
+- Collision evaluates fall and stumble using impact force and Strength (1–20). Opposing-team
+  contacts can yield knockdowns or stumble signals. A failed fall roll yields a stumble
+  signal, and contacts in the stumble band make a stumble roll. Same-team contacts can
+  yield stumble signals through the stumble branch (§3.3.2).
 - FR-08 governs deterministic sampling. The fall and stumble branches use at most one draw
   per active agent per response (§3.3.2, ERR-003-013).
-- The Resolve pass publishes `knockdownOut`, `knockdownForceOut` and `stumbleOut`. A knockdown
-  takes precedence over a stumble signal for the agent. MatchEngine forwards the knockdown
-  flag and force to the next eligible Physics update. The Stage 0 stumble buffer is scratch.
+- An executed collision pass in Resolve publishes `knockdownOut`, `knockdownForceOut` and
+  `stumbleOut`. A knockdown takes precedence over a stumble signal for the agent. MatchEngine
+  forwards the flag and force to the next eligible Physics update when the output survives
+  the keeper-whistle clear (§3.4.1). The Stage 0 stumble buffer is scratch.
 - Agent Movement computes dwell using Strength, Balance and the cached entry force under
   [Spec #2 §3.1.5](../agent-movement/section-3-1-part-3.md).
 - **Open conformance gap (ERR-003-014):** Controlled possession shall reduce a carrier's fall

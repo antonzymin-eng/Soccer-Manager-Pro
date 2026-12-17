@@ -3,11 +3,13 @@
 **Purpose:** Authoritative roadmap for all planned collision system extensions â€” what changes at each stage, what architectural hooks exist today, what risks each extension introduces, and what is permanently excluded. This section is the single source of truth for collision system evolution.
 
 **Created:** February 16, 2026, 12:30 PM PST  
-**Updated:** February 16, 2026, 1:15 PM PST  
-**Version:** 1.1  
+**Updated:** December 17, 2026
+
+**Version:** 1.2
+
 **Status:** Draft  
 **Author:** Claude (AI) with Anton (Lead Developer)  
-**Dependencies:** Section 1 (Purpose & Scope v1.0), Section 2 (System Overview v1.0), Section 3 (Core Systems v1.0), Section 4 (Data Structures v1.0), Section 5 (Testing v1.0), Section 6 (Performance Analysis v1.1), Agent Movement Spec #2 Section 6 (Future Extensions), Ball Physics Spec #1 Section 7 (Future Extensions), Master Development Plan v1.0
+**Dependencies:** Section 1 (Purpose & Scope v1.0), Section 2 (System Overview v1.0), Section 3 (Core Systems v1.0), Section 4 (Data Structures v1.0), Section 5 (Testing v1.0), Section 6 (Performance Analysis v1.3), Agent Movement Spec #2 Section 6 (Future Extensions), Ball Physics Spec #1 Section 7 (Future Extensions), Master Development Plan v1.0
 
 ---
 
@@ -802,4 +804,4 @@ This is a minor breaking change from Stage 0 but prevents larger breaking change
 
 | Date | Erratum | Change |
 |---|---|---|
-| 2026-12-17 | ERR-003-012 | Remove the old duration field from the list of available extension hooks. |
+| 2026-12-17 | ERR-003-012 | v1.2. Remove the old duration field from the list of available extension hooks. |

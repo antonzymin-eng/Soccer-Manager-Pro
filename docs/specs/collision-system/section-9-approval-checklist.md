@@ -150,7 +150,7 @@ thresholds. See §8.6.4 and ERR-003-001.
 | STUMBLE_THRESHOLD_FRACTION | 0.5 (stumble at 50% of fall threshold) | Section 4.3 FallThresholds | âœ… |
 | FALL_PROBABILITY_RANGE | 500 N [GT] | Section 4.3 FallThresholds | âœ… |
 | Strength attribute range | [1, 20] | Agent Movement Spec Â§3.5 | âœ… |
-| Historical Collision output targets | 5% fall, 25% stumble signal, 70% none | Section 8.2.3, Section 8.6.4 | âœ… |
+| Historical Collision output targets | 5% fall, 25% stumble signal, 70% none | Section 8.2.3, Section 8.6.4 | Calibration pending |
 
 ### Performance Budget (Section 6 â†” Ball Physics â†” Agent Movement)
 
