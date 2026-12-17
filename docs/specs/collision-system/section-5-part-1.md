@@ -644,7 +644,7 @@ on the recipient.
 The [two mirrored probe cases and outputs](../../tracking/evidence/collision-grounded-review-20261216/focused-probes.txt)
 provide exploratory evidence for these expectations.
 
-The mirrored [`PendingKeeperWhistle_SkipsCollisionPassWithoutRedeliveringKnockdown` cases](../../src/match-engine/tests/MatchEngineCollisionTraceTests.cs)
+The mirrored [`PendingKeeperWhistle_SkipsCollisionPassWithoutRedeliveringKnockdown` cases](../../../src/match-engine/tests/MatchEngineCollisionTraceTests.cs)
 verify next-Physics delivery with an unsaturated normalized force. A pending keeper
 whistle skips Resolve's collision pass after Physics accepts the knockdown.
 On the following tick movement receives no knockdown flag and the grounded dwell advances.
