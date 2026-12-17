@@ -1,5 +1,8 @@
 ## 3.5 Execution Dispatch
 
+**Version:** 1.1
+**Updated:** December 16, 2026 (ERR-008-030)
+
 ### 3.5.1 Dispatch Overview
 
 `DispatchAction()` (Step 6 of the pipeline, §2.1.2) receives the `AgentAction` selected
@@ -239,12 +242,12 @@ ShotRequest request = new ShotRequest
     //   u = [0.0, 1.0]: left post → right post
     //   v = [0.0, 1.0]: ground → crossbar
     // Source: AgentAction.Payload.PlacementTarget
-    //   Derived in GenerateOptions §3.1 using goal geometry:
-    //     1. Identify visible goal mouth extent from PerceptionSnapshot.
-    //     2. Identify highest-value unguarded zone (fewest goalkeeper/defender
-    //        positions in the visible path).
-    //     3. Select corner of highest-value zone:
-    //        PlacementTarget = unguardedCorner + PLACEMENT_CORNER_OFFSET [GT]
+    //   Stage 0: §3.1.4.4 selects the far post in #6's canonical attacking frame.
+    //   The candidate resolves the home/away sign before dispatch. An unguarded
+    //   goal-zone selector is a future extension to candidate generation.
+    //   Shot Mechanics adds execution error. The dispatch gate in §3.5.9
+    //   sanitizes and clamps each component to [0, 1].
+    PlacementTarget = unguardedCorner + PLACEMENT_CORNER_OFFSET [GT]
     //        PLACEMENT_CORNER_OFFSET nudges target inward from posts/bar by 0.1
     //        to avoid near-post/crossbar clipping in error scenarios.
     //   Error is applied by Shot Mechanics §3.3 in placement-target space —
@@ -633,3 +636,8 @@ implementation begins.
 
 ---
 
+### 3.5 Version History
+
+| Version | Date | Author | Changes |
+| --- | --- | --- | --- |
+| 1.1 | December 16, 2026 | — | ERR-008-030: §3.5.3 specifies forwarding the canonical Stage 0 placement emitted by §3.1.4.4. |

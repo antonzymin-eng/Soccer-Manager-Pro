@@ -1,7 +1,7 @@
 # P-3 home-side scoring effect — preregistration
 
 **Created:** December 11, 2026
-**Status:** APPROVED v0.4 (owner, December 12, 2026; reviewed at `d7a7221`). **Look 1 run December 12, 2026: Replicated; the run stopped at look 1** (D = +1.917, 99% CI [+0.936, +2.898]; [evidence](evidence/p3-side-effect-20261212/README.md)). §6.1 step 1 run December 12, 2026: decision to investigate step 2 next, kick-off not prioritized (s = +0.885, k = +0.281; paired s/2 − k 95% CI [−0.267, +0.590], so kick-off is not shown to be minor; [evidence](evidence/p3-localization-step1-20261212/README.md)). Step 2 (mirrored fixtures) is next.
+**Status:** APPROVED v0.4 (owner, December 12, 2026; reviewed at `d7a7221`). **Look 1 run December 12, 2026: Replicated; the run stopped at look 1** (D = +1.917, 99% CI [+0.936, +2.898]; [evidence](evidence/p3-side-effect-20261212/README.md)). §6.1 step 1 run December 12, 2026: decision to investigate step 2 next, kick-off not prioritized (s = +0.885, k = +0.281; paired s/2 − k 95% CI [−0.267, +0.590], so kick-off is not shown to be minor; [evidence](evidence/p3-localization-step1-20261212/README.md)). Step 2 reproduced the #8 shot-placement asymmetry, tracked as ERR-008-030. Section 6.2 records its descriptive follow-up.
 **Purpose:** Fix the design, seeds, primary outcome, practical threshold, analysis
 and stopping rule for a confirmatory test of pilot finding P-3 before any new match is run. The
 finding is a scoring advantage for the team in engine slot 0 ("home") after squad strength is
@@ -264,6 +264,20 @@ slot 0 minus slot 1:
 - **Batches:** bounded batches, with one retry for a failed batch.
 - **Analysis input:** only the new logs.
 
+### 6.2 Shot-placement intervention (fixed December 16, 2026, before the post-fix run)
+
+The exploratory audit exposed seeds 49–56 from the original planned second look. The original
+study stopped at look 1. These eight seeds are now ineligible for an independent confirmatory
+sample. They can serve as matched controls for the one-change ERR-008-030 intervention.
+
+Replay both squad orientations for those eight seeds, with the same defaults and the unchanged
+`PilotShotGkTrace_Report` instrument. Compare each seed's slot-0-minus-slot-1 difference, averaged
+over the two squad orientations, with its published audit pair from `8ceb65a`. Report the before
+and after goals and shots, the paired mean goal change, and its descriptive 95% t interval. The
+comparison estimates the change in this corpus and leaves the original P-3 verdict closed.
+[Audit controls](evidence/collision-grounded-review-20261216/p3-pairs.tsv)
+
+
 ## 7. Scope
 
 Out of scope:
@@ -324,3 +338,4 @@ Results go to `docs/tracking/evidence/p3-side-effect-<date>/`. The record holds:
 | 0.3 | 2026-12-12 | — | Third Codex review. One five-row verdict rule at both looks (Replicated only in the pilot's direction; Reversed; Real but below threshold; Negligible; Inconclusive). Look 1 stops only on Replicated, Reversed or Negligible. Incomplete pairs defined (re-run once, file, three-way bounding by observed min and max D, pause above two). Operating characteristics re-simulated at 144, 210 and 270 pairs; 144 kept for replication. |
 | 0.2 | 2026-12-11 | — | Second Codex review. Practical threshold ±0.5 in either direction; futility only when the look's CI lies within ±0.5 (unreachable at look 1, stated); four-way look-2 verdict including **inconclusive**; operating characteristics simulated for the full two-look rule at 144 and 210 pairs; 48→144 kept, 210 offered as an owner choice. |
 | 0.1 | 2026-12-11 | — | Draft for owner approval, per the December 11 Codex review (fresh seed pairs, primary outcome, minimum effect, stopping rule). |
+| 0.5d | 2026-12-16 | — | §6.2 records 49–56 as exposed and fixes the matched ERR-008-030 intervention. The look-1 verdict is unchanged. |
