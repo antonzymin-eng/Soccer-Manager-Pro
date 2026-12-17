@@ -59,7 +59,7 @@ passed in both directions. [Recorded entries](collision-entries.csv.xz) ·
 
 | Finding | Evidence |
 | --- | --- |
-| Stale recovery-duration text | FR-05 assigns duration to Agent Movement. The shipped collision result has carried no duration field since v1.1. #3 §3.3 still gives 0.90 s for the Strength-as-Agility example and §3.4 still passes the duration to movement. FR-05's own duration description says 0.5–3.0 s and force-dependent. In the mirrored case #2 owned the 2.0 s dwell at Strength 10, Balance 10, and normalized force 1.0. |
+| Stale recovery-duration text | FR-05 assigns duration to Agent Movement. The shipped collision result has carried no duration field since v1.1. #3 §3.3 still gives 0.90 s for the Strength-as-Agility example and §3.4 still passes the duration to movement. FR-05 gives a force-dependent 0.5–3.0 s range, §3.3 derives duration from Agility alone, and the outline caps duration at 2.0 s. In the mirrored case #2 owned the 2.0 s dwell at Strength 10, Balance 10, and normalized force 1.0. |
 | FR-05 stumble wording conflicts with the documented B4 decision | B4 discards collision stumble output at the MatchEngine boundary in Stage 0. A 1,791 N same-team contact emitted the stumble signal on both sides and both recipients remained `SPRINTING` on the next tick. The runtime follows B4. FR-05 still promises a movement transition. |
 | Missing carrier-resistance requirement | At 1,366 N the mirrored probes returned 0.732889 both with and without controlled possession. Collision uses unadjusted Strength and receives no possession input, despite FR-05's reduced effective Strength requirement. |
 
@@ -67,6 +67,7 @@ These findings belong to Collision System #3 errata work. The first two concern 
 existing ownership and Stage-0 decision. Carrier resistance is a missing behavior.
 [#3 FR-05](../../../specs/collision-system/section-2.md) ·
 [#3 duration text](../../../specs/collision-system/section-3-3.md) ·
+[#3 outline](../../../specs/collision-system/outline.md) ·
 [B4 decision](../../match-engine-design.md) · [Probe output](focused-probes.txt)
 
 ## #14 tackles and match-flow fouls
@@ -104,10 +105,15 @@ canonical shot frame. The away adapter then rotated the resulting shot back to w
 In the `(82,29) ↔ (23,39)` mirror, both shots aimed at world Y = 36.928 m. The home agent aimed
 far post and the away agent aimed near post. The opposite flank reproduced the same far/near
 pattern. The #12 slot and #14 marking differences followed the changed play in these shot
-fixtures. The placement defect's share of the aggregate scoring effect remains unmeasured.
+fixtures.
 [#8 option](https://github.com/antonzymin-eng/Soccer-Manager-Pro/blob/8ceb65ac6bc4c7fea5b8ce4ecdd2be3999d2779c/src/decision-tree/OptionGenerator.cs#L379) ·
 [#6 placement](https://github.com/antonzymin-eng/Soccer-Manager-Pro/blob/8ceb65ac6bc4c7fea5b8ce4ecdd2be3999d2779c/src/shot-mechanics/ShotPlacementResolver.cs#L24) ·
 [Shot adapter](https://github.com/antonzymin-eng/Soccer-Manager-Pro/blob/8ceb65ac6bc4c7fea5b8ce4ecdd2be3999d2779c/src/match-engine/MatchEngine.cs#L10035) · [Probe output](focused-probes.txt)
+
+The subsequent ERR-008-030 fix passed the mirrored regression. On the same eight squad-swap
+pairs, the mean slot-0 margin moved from +2.25 to −0.19 goals per match. The paired change
+was −2.44 (descriptive 95% CI −5.88 to +1.01), leaving the broader effect uncertain.
+[Shot-placement follow-up](p3-shot-placement-follow-up.md)
 
 ## Pass, first touch, depth, and arrival
 

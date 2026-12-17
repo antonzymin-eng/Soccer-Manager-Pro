@@ -1,6 +1,6 @@
 # Open Issues
 
-**Last Updated:** December 16, 2026 (review follow-up) — Clarified the exploratory collision audit and recorded the P-3 shot-placement correction separately as ERR-008-030. 48 active / 90 archived.
+**Last Updated:** December 16, 2026 (review follow-up) — Clarified the exploratory collision audit and recorded ERR-008-030 and the matched P-3 shot-placement repeat. 48 active / 90 archived.
 
 **Last Updated (prior):** December 16, 2026 — Recorded the exploratory collision audit, the P-3 mirrored shot-placement defect, and the current W13 collision census. 47 active / 90 archived. [Audit evidence](evidence/collision-grounded-review-20261216/README.md)
 
@@ -112,9 +112,11 @@ history by the original convention; they were not merged.
 
   **December 16, 2026 — Mirrored localization.** Eight additional squad-swap pairs on `8ceb65a` gave +2.25 slot-0 goals per match (descriptive 95% CI +0.46 to +4.04). At tick 6, #8 chose shot placement from world Y and modelled it as a canonical coordinate. Two mirrored flank fixtures aimed at the far post for home and the near post for away. The placement defect is tracked separately as [ERR-008-030](#away-shot-placement-frame). [Audit evidence](evidence/collision-grounded-review-20261216/README.md#p-3-team-symmetry)
 
+  **December 16, 2026 — Matched repeat after ERR-008-030.** The same eight exposed seeds gave a mean slot-0 margin of −0.19 after correction, down from +2.25. The paired change was −2.44 goals per match (descriptive 95% CI −5.88 to +1.01). The broader effect remains uncertain. [Follow-up evidence](evidence/collision-grounded-review-20261216/p3-shot-placement-follow-up.md)
+
 <a id="away-shot-placement-frame"></a>
 
-- **Decision Tree #8 away-shot placement used world Y — ERR-008-030.** *Recorded December 16, 2026.* Mirrored off-centre attackers aimed at the same world-side post, which was far for home and near for away. Option generation now chooses the post in #6's canonical attacking frame, with a consistent centre-line tie-break. The composed regression drives selection and dispatch, then checks the executor's pre-error aim on both flanks and the centre line for both teams. Pinned-host Unity verification is pending. The aggregate slot-0 scoring effect is tracked under [P-3](#p3-slot0-scoring-advantage). [ERR-008-030](spec-error-log.md#err-008-030) · [Audit evidence](evidence/collision-grounded-review-20261216/README.md#p-3-team-symmetry)
+- **Decision Tree #8 away-shot placement used world Y — ERR-008-030.** *Recorded December 16, 2026.* Mirrored off-centre attackers aimed at the same world-side post, which was far for home and near for away. Option generation now chooses the post in #6's canonical attacking frame, with a consistent centre-line tie-break. The composed regression drives selection and dispatch, then checks the executor's pre-error aim on both flanks and the centre line for both teams. Pinned-host Unity verification is pending. The aggregate slot-0 scoring effect is tracked under [P-3](#p3-slot0-scoring-advantage). [ERR-008-030](spec-error-log.md#err-008-030) · [Follow-up evidence](evidence/collision-grounded-review-20261216/p3-shot-placement-follow-up.md)
 
 <a id="gk-rush-on-shot"></a>
 

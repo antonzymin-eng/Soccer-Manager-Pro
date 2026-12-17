@@ -4088,14 +4088,22 @@ re-run on a post-W2 tree.
 
 ## ERR-008-030
 
-The P-3 mirror fixture on `8ceb65a` selected a far-post target for home and a near-post
-target for the equivalent away shot. Both targeted the same world-side post after the adapter
-rotated the away trajectory back from #6. #8 now supplies a canonical `PlacementTarget` at
-option generation, so every producer of already-canonical #6 requests keeps its existing behavior.
+**Filed:** December 16, 2026. **Status:** Code and spec corrected in `0b1b923`.
 
-The composed MatchEngine test reached the real shot executor in six cases. Before the correction,
-both away flank cases failed and the home and centre-line controls passed. After the correction,
-all six passed on the Linux shim. [Audit evidence](evidence/collision-grounded-review-20261216/README.md#p-3-team-symmetry)
+**How found.** The P-3 mirror fixture on `8ceb65a` selected a far-post target for home and a
+near-post target for the equivalent away shot. Both targeted the same world-side post after the
+adapter rotated the away trajectory back from #6. [Audit evidence](evidence/collision-grounded-review-20261216/README.md#p-3-team-symmetry)
+
+**Fix.** #8 §3.1.4.4 specifies the canonical lateral offset for placement. §3.5.3 forwards that
+placement to #6. The composed MatchEngine regression reached the real shot executor in six cases.
+Both away flank cases failed before the correction. Both home flank cases and both centre-line
+cases passed before the correction. All six passed after it on the Linux shim.
+
+**Determinism impact.** The different away aims can change trajectories and downstream digests.
+The snapshot schema and RNG streams and draw sites are unchanged. Pinned-host verification is
+pending.
+
+---
 
 ## ERR-008-022: Decision Tree #8 §3.1.4.3 / §3.2.3.2 — the shot lane threw away the far post before the occlusion model ever ran
 

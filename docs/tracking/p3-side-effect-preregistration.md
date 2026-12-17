@@ -277,6 +277,8 @@ and after goals and shots, the paired mean goal change, and its descriptive 95% 
 comparison estimates the change in this corpus and leaves the original P-3 verdict closed.
 [Audit controls](evidence/collision-grounded-review-20261216/p3-pairs.tsv)
 
+**Completed December 16, 2026.** The matched change was −2.44 goals per match (descriptive 95% CI
+−5.88 to +1.01). [Follow-up evidence](evidence/collision-grounded-review-20261216/p3-shot-placement-follow-up.md)
 
 ## 7. Scope
 
@@ -326,6 +328,7 @@ Results go to `docs/tracking/evidence/p3-side-effect-<date>/`. The record holds:
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 0.5d | 2026-12-16 | — | §6.2 records 49–56 as exposed and fixes the matched ERR-008-030 intervention. The look-1 verdict is unchanged. |
 | 0.5c | 2026-12-14 | — | Codex re-review: the reported paired margin is `|s|/2 − |k|`, sign-aligned to the point estimates. The rule is unchanged, and the archived figures are unchanged because both estimates are positive. |
 | 0.5b | 2026-12-14 | — | Codex review of `99cf23c`: §6.1's reading labels are reworded as decisions about what to investigate next, and the paired `s/2 − k` interval is reported. The rule's conditions are unchanged. |
 | 0.5a | 2026-12-12 | — | Status only: §6.1 step 1 run and recorded. No rule changed. |
@@ -338,4 +341,3 @@ Results go to `docs/tracking/evidence/p3-side-effect-<date>/`. The record holds:
 | 0.3 | 2026-12-12 | — | Third Codex review. One five-row verdict rule at both looks (Replicated only in the pilot's direction; Reversed; Real but below threshold; Negligible; Inconclusive). Look 1 stops only on Replicated, Reversed or Negligible. Incomplete pairs defined (re-run once, file, three-way bounding by observed min and max D, pause above two). Operating characteristics re-simulated at 144, 210 and 270 pairs; 144 kept for replication. |
 | 0.2 | 2026-12-11 | — | Second Codex review. Practical threshold ±0.5 in either direction; futility only when the look's CI lies within ±0.5 (unreachable at look 1, stated); four-way look-2 verdict including **inconclusive**; operating characteristics simulated for the full two-look rule at 144 and 210 pairs; 48→144 kept, 210 offered as an owner choice. |
 | 0.1 | 2026-12-11 | — | Draft for owner approval, per the December 11 Codex review (fresh seed pairs, primary outcome, minimum effect, stopping rule). |
-| 0.5d | 2026-12-16 | — | §6.2 records 49–56 as exposed and fixes the matched ERR-008-030 intervention. The look-1 verdict is unchanged. |
