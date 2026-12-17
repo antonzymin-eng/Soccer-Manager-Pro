@@ -1,7 +1,7 @@
 # Shot Outcome Distribution — Design Supplement
 
 > **Created:** July 27, 2026
-> **Version:** 1.1
+> **Version:** 1.4
 > **Status:** DESIGN SUPPLEMENT (class (b) — governs a cross-spec balance/correctness pass;
 > the owning specs are #6 Shot Mechanics, #1 Ball Physics, #3 Collision System, #8 Decision Tree,
 > and the match-engine composition root)
@@ -294,3 +294,4 @@ that predicate as the pass's proof — the three zero-based reachability predica
 | 1.1 | 2026-07-27 | — | Implementation + measurement folded in: §4.1 measured table (goals 15.3 → 12.3, conversion 0.24–0.29 → 0.14–0.25, deflections 0 → 560–612/match), AR-3 (deflection gate 18 → 10 off measurement; scenario determinism run sequentially), §5 pre-fix execution evidence (3 of 8 predicates fail, two at `cue=None`/0-0 and one at exactly zero). Residual levers recorded: shot volume, shot speed, keeper conversion. |
 | 1.2 | 2026-12-09 | — | Erratum: the §4.1 in-window fast-contact figure and on-target crossing row came from two `ShotOutcomeDiagnosticTests` attribution defects (overflowing `int.MinValue` sentinel; ball-centre line test) and are withdrawn. Goals, goals/shot, speeds and total fast contacts stand. Instrument fixed in v1.5. |
 | 1.3 | 2026-12-09 | — | Erratum extended with the v1.6 re-measurement (98 / 58 / 81 contact events after the Codex cross-review corrections). |
+| 1.4 | 2026-12-17 | — | ERR-008-030: owner-approved Unity-only exception to the §5 goal-rate sanity ceiling. The ceiling stays 2.4; on Unity builds the predicate passes over it only at exactly 11 goals (the pinned-host total after the away-aim fix, 2.75 per window), and the scenario writes the rate and per-seed home–away scores on every run. A per-team probe could not attribute the extra goals to the changed aim. Revisit after a paired Unity run with shot-contact logging. Header version brought from 1.1 to 1.4. |

@@ -6,8 +6,10 @@ approach, and every file requiring revision. Fixes are deferred — this log is 
 authoritative remediation backlog.
 
 **Created:** February 19, 2026, 5:00 PM PST
-**Version:** 3.29
-**Updated:** December 17, 2026 (v3.29 — ERR-008-030 status: the pinned-host Unity run at `3ea196ef` fails one existing goal-rate sanity ceiling.)
+**Version:** 3.30
+**Updated:** December 17, 2026, later (v3.30 — ERR-008-030 status: owner-approved Unity-only exception to the goal-rate sanity ceiling at exactly 11 goals.)
+
+**Updated (prior):** December 17, 2026 (v3.29 — ERR-008-030 status: the pinned-host Unity run at `3ea196ef` fails one existing goal-rate sanity ceiling.)
 
 **Updated (prior):** December 16, 2026 (v3.28 — ERR-008-030 corrects the shot-placement frame used by Decision Tree #8.)
 
@@ -4103,10 +4105,14 @@ cases passed before the correction. All six passed after it on the Linux shim.
 
 **Determinism impact.** The different away aims can change trajectories and downstream digests.
 The snapshot schema and RNG streams and draw sites are unchanged. The pinned-host Unity run at
-`3ea196ef` (December 17, 2026) compiles, and the mirrored regression passes. The fix is not
-host-cleared: `sim_match_engine_shot_outcomes` exceeds its goal-rate sanity ceiling (2.75 against
-2.4 goals per window) and passes at the base `8ceb65ac`. The disposition needs an owner decision.
-[Receipt](evidence/host-audit-3ea196ef-20261217/README.md)
+`3ea196ef` (December 17, 2026) compiles, and the mirrored regression passes.
+`sim_match_engine_shot_outcomes` exceeded its goal-rate sanity ceiling there (2.75 against 2.4
+goals per window) and passes at the base `8ceb65ac`. A per-team probe could not attribute the extra
+goals to the changed aim. On December 17, 2026 the owner approved a Unity-only exception at exactly
+that total (11 goals); the fix and the ceiling are unchanged. The exception is revisited after a
+paired Unity run with shot-contact logging.
+[Receipt](evidence/host-audit-3ea196ef-20261217/README.md) ·
+[Per-team evidence](evidence/host-audit-shot-goals-20261217/README.md)
 
 ---
 

@@ -3,6 +3,8 @@
 // Modified: 2026-07-27
 // Modified: 2026-07-28 (shot-volume pass: windows 9 -> 18 min per seed — the calibrated goal rate needs a longer corpus for the goals-still-scored reachability predicate; sanity ceiling rescaled to the new window length)
 // Modified: 2026-12-09 (shots-are-taken liveness counts genuine #6 strikes via TestOnly_ShotContacts, not keeper detection-stamp edges)
+// Modified: 2026-12-17 (v1.4: owner-approved Unity-only exception to the goal-rate ceiling at exactly 11 goals, ERR-008-030;
+//           the goal-rate line and per-seed home-away scores are always written to the test output)
 // Modified: 2026-08-08 (predicate-shape repair: "fast-balls-deflect-off-bodies" demoted from an
 //           asserted natural-occurrence count to a reported figure — measured 4 events at ba4e194,
 //           0 at HEAD, moved by a positioning fix that never touched the collision code, so the
@@ -96,6 +98,49 @@ namespace TacticalDirector.MatchEngine
         /// </summary>
         private const float MaxMeanGoalsPerWindow = 2.4f;
 
+        /// <summary>
+        /// Owner-approved exception to <see cref="MaxMeanGoalsPerWindow"/>, for Unity builds only
+        /// (December 17, 2026, ERR-008-030). On the pinned Unity host the corrected away-shot aim
+        /// re-rolls the four windows from 5 goals to exactly this total (2.75 per window); the
+        /// Linux shim stays under the ceiling. The probe could not attribute the extra goals to the
+        /// changed aim (docs/tracking/evidence/host-audit-shot-goals-20261217/). The exception holds
+        /// at this exact total only: any other total over the ceiling still fails, and the ceiling
+        /// itself is unchanged. Revisit after a fresh paired Unity run with shot-contact logging
+        /// (open-issues.md#away-shot-placement-frame).
+        /// </summary>
+        internal const int UnityHostExceptionTotalGoals = 11;
+
+        /// <summary>True when compiled by Unity (the certifying host's build), false on the .NET shim.</summary>
+        internal static readonly bool IsUnityBuild =
+#if UNITY_5_3_OR_NEWER
+            true;
+#else
+            false;
+#endif
+
+        /// <summary>
+        /// The goal-rate ceiling verdict. Passes at or under the ceiling. Over it, passes only on a
+        /// Unity build at exactly <see cref="UnityHostExceptionTotalGoals"/>, and reports that the
+        /// exception was applied.
+        /// </summary>
+        internal static bool GoalRateWithinCeiling(
+            int totalGoals, int windows, bool unityBuild, out bool unityExceptionApplied)
+        {
+            unityExceptionApplied = false;
+            if ((float)totalGoals / windows <= MaxMeanGoalsPerWindow)
+            {
+                return true;
+            }
+
+            if (unityBuild && totalGoals == UnityHostExceptionTotalGoals)
+            {
+                unityExceptionApplied = true;
+                return true;
+            }
+
+            return false;
+        }
+
         // Owning specs: the outcome distribution runs through #6 (placement/error/velocity), #1
         // (boundary adjudication + deflection response), #3 (contact detection + routing), #8 (the
         // SHOOT gate), #16 (determinism) and #19 (the harness).
@@ -125,6 +170,7 @@ namespace TacticalDirector.MatchEngine
             int totalDeflections = 0;
             int totalGoals = 0;
             int totalShotsNotified = 0;
+            var perSeedHomeAway = new System.Text.StringBuilder();
 
             foreach (ulong seed in Seeds)
             {
@@ -132,6 +178,8 @@ namespace TacticalDirector.MatchEngine
                 totalAirborneExits += t.AirborneExits;
                 totalDeflections += t.Deflections;
                 totalGoals += t.Goals;
+                if (perSeedHomeAway.Length > 0) perSeedHomeAway.Append(',');
+                perSeedHomeAway.Append(Inv(t.HomeGoals)).Append('-').Append(Inv(t.AwayGoals));
                 totalShotsNotified += t.ShotsNotified;
             }
 
@@ -220,12 +268,22 @@ namespace TacticalDirector.MatchEngine
             context.Envelope.CheckTrue("goals-still-scored", totalGoals > 0, Inv(totalGoals));
 
             // Loose sanity ceiling — fails the pre-fix engine (~1.5 goals per window), pins no
-            // calibration claim.
+            // calibration claim. The predicate runs on every platform; Unity builds may pass over
+            // the ceiling only at the owner-approved exact total (UnityHostExceptionTotalGoals).
+            // The measured rate is written to the test output on every run, pass or fail.
             float meanGoalsPerWindow = (float)totalGoals / Seeds.Length;
-            context.Envelope.CheckTrue("goal-rate-below-pre-fix-sanity-ceiling",
-                meanGoalsPerWindow <= MaxMeanGoalsPerWindow,
-                "meanGoalsPerWindow=" + meanGoalsPerWindow.ToString(
-                    "F2", System.Globalization.CultureInfo.InvariantCulture));
+            bool withinCeiling = GoalRateWithinCeiling(
+                totalGoals, Seeds.Length, IsUnityBuild, out bool unityExceptionApplied);
+            string goalRate = "meanGoalsPerWindow=" + meanGoalsPerWindow.ToString(
+                    "F2", System.Globalization.CultureInfo.InvariantCulture)
+                + " totalGoals=" + Inv(totalGoals)
+                + " ceiling=" + MaxMeanGoalsPerWindow.ToString(
+                    "F2", System.Globalization.CultureInfo.InvariantCulture)
+                + " perSeedHomeAway=" + perSeedHomeAway
+                + " unityBuild=" + (IsUnityBuild ? "true" : "false")
+                + (unityExceptionApplied ? " unityHostException=applied(ERR-008-030)" : string.Empty);
+            NUnit.Framework.TestContext.WriteLine("[match-engine-shot-outcomes] " + goalRate);
+            context.Envelope.CheckTrue("goal-rate-below-pre-fix-sanity-ceiling", withinCeiling, goalRate);
 
             // Two-run digest determinism over live play (the standing acceptance-scenario lock).
             // SEQUENTIAL runs, deliberately not interleaved: the process-static EventBus makes
@@ -311,8 +369,8 @@ namespace TacticalDirector.MatchEngine
                     }
                 }
 
-                if (engine.HomeScore != prevHome) { tally.Goals += engine.HomeScore - prevHome; prevHome = engine.HomeScore; }
-                if (engine.AwayScore != prevAway) { tally.Goals += engine.AwayScore - prevAway; prevAway = engine.AwayScore; }
+                if (engine.HomeScore != prevHome) { tally.Goals += engine.HomeScore - prevHome; tally.HomeGoals += engine.HomeScore - prevHome; prevHome = engine.HomeScore; }
+                if (engine.AwayScore != prevAway) { tally.Goals += engine.AwayScore - prevAway; tally.AwayGoals += engine.AwayScore - prevAway; prevAway = engine.AwayScore; }
             }
 
             return tally;
@@ -349,6 +407,8 @@ namespace TacticalDirector.MatchEngine
             public int AirborneExits;
             public int Deflections;
             public int Goals;
+            public int HomeGoals;
+            public int AwayGoals;
         }
     }
 }
@@ -385,4 +445,10 @@ namespace TacticalDirector.MatchEngine
 // | 1.3     | 2026-12-09 | —      | "shots-are-taken" counts genuine #6 strikes (TestOnly_ShotContacts)|
 // |         |            |        | instead of keeper ShotDetectedTickMs edges, which the ERR-011-006  |
 // |         |            |        | fallback and W4 deflection resets also write. Predicate unchanged. |
+// | 1.4     | 2026-12-17 | —      | Owner-approved Unity-only exception (ERR-008-030): the goal-rate   |
+// |         |            |        | ceiling (2.4, unchanged) passes over the bound only on a Unity     |
+// |         |            |        | build at exactly 11 goals, the pinned-host total after the away-   |
+// |         |            |        | aim fix. GoalRateWithinCeiling holds the verdict; the goal-rate    |
+// |         |            |        | line (mean, total, ceiling, per-seed home-away) is written to the  |
+// |         |            |        | test output on every run. Linux verdict unchanged.                 |
 #endregion
