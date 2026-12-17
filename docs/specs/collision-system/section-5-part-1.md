@@ -3,7 +3,7 @@
 **Purpose:** Defines test requirements, acceptance criteria, and validation methodology for the Collision System (Spec #3). Establishes comprehensive test coverage for spatial partitioning, collision detection, collision response, and system integration.
 
 **Created:** February 15, 2026, 6:30 PM PST  
-**Version:** 1.0  
+**Version:** 1.1
 **Status:** Draft  
 **Author:** Claude (AI) with Anton (Lead Developer)  
 **Prerequisites:** Sections 1â€“4 (v1.0)
@@ -362,7 +362,7 @@ Test data based on professional match parameters:
 **Method:** Run 10,000 iterations with deterministic RNG seeds  
 **Expected:**
 - Fall triggered in approximately 50% of cases
-- Stumble NOT triggered (fall takes precedence)  
+- For each failed fall roll, the stumble flag is set and the draw count stays at one per active agent.
 **Tolerance:** Â±4% of expected probability
 
 ---
@@ -381,19 +381,13 @@ Test data based on professional match parameters:
 
 ---
 
-**Test ID: FL-005**  
-**Name:** `FallLogic_GroundedDurationUsesStrengthAsAgilityProxy`  
-**Purpose:** Validate Stage 0 grounded duration calculation uses Strength (not Agility)  
-**Setup:**
-- Agent A: Strength 5 (proxy Agility 5) â†’ duration = 1.2 - (5 Ã— 0.03) = 1.05s
-- Agent B: Strength 15 (proxy Agility 15) â†’ duration = 1.2 - (15 Ã— 0.03) = 0.75s
-- Both agents fall from collision  
-**Expected:**
-- Agent A grounded duration â‰ˆ 1.05s
-- Agent B grounded duration â‰ˆ 0.75s
-- Higher Strength (as proxy) = faster recovery  
-**Tolerance:** Duration Â±0.05s  
-**Rationale:** Section 3.3.2 documents that Strength is used as Agility proxy in Stage 0 because AgentPhysicalProperties does not expose Agility. This test validates the proxy behavior is implemented correctly.
+**Test ID: FL-005**
+**Name:** `FallLogic_GroundedTriggered_WhenForceExceedsFallThreshold`
+**Purpose:** Validate the Collision knockdown flag on a guaranteed fall.
+**Setup:** Use an opposing-team contact in the saturated fall band for the tested agent.
+**Expected:** The pair result sets the knockdown flag and carries raw impact force. A knockdown
+and stumble are mutually exclusive for the agent. Section 3.4.1 governs force normalization
+at publication. Agent Movement's [test plan](../agent-movement/test-plan.md) covers dwell.
 
 ---
 
@@ -576,7 +570,7 @@ Test data based on professional match parameters:
 **Expected:**
 - Agent 2 collides with Agent 1
 - Agent 1 position unchanged (infinite mass)
-- Agent 2 velocity reversed, may trigger stumble
+- Agent 2 velocity responds to contact and may receive a collision stumble signal
 - Grounded duration of Agent 1 unaffected  
 **Tolerance:** Agent 1 position unchanged Â±0.01m
 
@@ -626,25 +620,34 @@ Test data based on professional match parameters:
 **Expected:**
 - Momentum transfer = 30% of opposing team
 - Neither agent falls (same-team collision cannot trigger GROUNDED)
-- Stumble possible but less likely than opposing team  
+- A stumble signal is possible. MatchEngine discards it in Stage 0.
 **Tolerance:** No GROUNDED state triggered
 
 ---
 
 ### 5.3.2 Cross-System Integration (4 tests)
 
-**Test ID: IT-009**  
-**Name:** `CrossSystem_CollisionTriggersAgentMovementState`  
-**Purpose:** Validate state trigger interface to Agent Movement  
-**Setup:**
-- Agent 1 (Strength 5) stationary
-- Agent 2 (Strength 15) sprinting at 9 m/s into Agent 1
-- Force exceeds Agent 1 fall threshold  
+**Test ID: IT-009**
+**Name:** `CrossSystem_CollisionTriggersAgentMovementState`
+**Purpose:** Validate the Resolve-to-Physics handoff (ERR-003-012).
+**Setup:** Reproduce the mirrored opposing-team head-on fixture with Strength 10 and Balance 10
+on the recipient.
 **Expected:**
-- Agent 1 transitions to GROUNDED state via `TriggerGroundedState()`
-- GroundedReason = COLLISION
-- GroundedDuration set per Agility calculation  
-**Tolerance:** State transition occurs within same frame
+
+- Resolve(N) publishes a knockdown and normalized force 1.0.
+- Physics(N+1) enters GROUNDED with reason COLLISION and caches force 1.0.
+- The required dwell is 2.0 s under Agent Movement's formula. Recovery returns to IDLE and
+  clears the cached reason and force. Compare dwell at physics-tick resolution.
+- In the same-team 1,791 N control, Collision sets the stumble signal and the recipient
+  remains SPRINTING on the following tick.
+
+The [two mirrored probe cases and outputs](../../tracking/evidence/collision-grounded-review-20261216/focused-probes.txt)
+provide exploratory evidence for these expectations.
+
+The mirrored [`PendingKeeperWhistle_SkipsCollisionPassWithoutRedeliveringKnockdown` cases](../../../src/match-engine/tests/MatchEngineCollisionTraceTests.cs)
+verify next-Physics delivery with an unsaturated normalized force. A pending keeper
+whistle skips Resolve's collision pass after Physics accepts the knockdown.
+On the following tick movement receives no knockdown flag and the grounded dwell advances.
 
 ---
 
@@ -1166,3 +1169,8 @@ Target: <0.15ms mean, <0.50ms p99
 
 ---
 
+### Revision history (collision handoff audit)
+
+| Date | Erratum | Change |
+|---|---|---|
+| 2026-12-17 | ERR-003-012 / ERR-003-013 | v1.1. Update FL-003/005 and IT-005/008/009 for the shipped signal and timing. Link the mirrored pending-whistle regression. |

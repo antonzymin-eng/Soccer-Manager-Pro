@@ -3,8 +3,10 @@
 **Purpose:** Authoritative performance analysis for the Collision System â€” computational complexity, memory budget, profiling targets, and optimization roadmap. All operation counts are derived from the implementations in Sections 3.1â€“3.4, following the methodology established in Ball Physics Spec #1 Section 6 and Agent Movement Spec #2 Section 5.
 
 **Created:** February 16, 2026, 10:45 AM PST  
-**Updated:** February 16, 2026, 11:15 AM PST  
-**Version:** 1.1  
+**Updated:** December 17, 2026
+
+**Version:** 1.3
+
 **Status:** Draft  
 **Author:** Claude (AI) with Anton (Lead Developer)  
 **Dependencies:** Section 3 (Core Systems v1.0), Section 4 (Data Structures v1.0), Section 5 (Testing v1.0), Ball Physics Spec #1 Section 6 (budget allocation), Agent Movement Spec #2 Section 5 (pattern reference)
@@ -232,12 +234,13 @@ Per confirmed collision:
 | Fall/stumble thresholds | 4 mul, 2 add | 4 |
 | **RNG: NextFloat() (Ã—2)** | **20 (xorshift128+)** | **0** |
 | Probability compare (Ã—2) | 0 | 2 |
-| GroundedDuration calc | 2 mul, 1 sub | 2 |
-| **Subtotal per collision** | **~65** | **~23** |
+| **Subtotal per collision** | **~62** | **~21** |
 
 Note: RNG operations count as ~10 ops per call (shifts, XOR, multiply, float conversion per Section 4.7.2).
 
-Typical: 5 collisions Ã— 65 ops = 325 float ops, 115 branches
+Typical estimate for five pairs: 310 float ops and 105 branches. The per-agent output pass
+normalizes the strongest knockdown-producing impact after the pair loop. Dwell is computed in
+Agent Movement.
 
 ### 6.1.4 Per-Frame Operation Summary
 
@@ -249,8 +252,8 @@ Typical: 5 collisions Ã— 65 ops = 325 float ops, 115 branches
 | Broad Phase | 46 | 1,012 | N queries, E â‰ˆ 4 |
 | Deduplication | 320 | 280 | ~40 candidates |
 | Narrow Phase | 320 | 35 | ~40 candidates, ~5 collisions |
-| Response | 325 | 115 | ~5 collisions (incl. RNG) |
-| **Total** | **~1,393** | **~1,871** | |
+| Response | 310 | 105 | ~5 collisions (incl. RNG) |
+| **Total** | **~1,378** | **~1,861** | |
 
 **Equivalent operation cost:** Using Ball Physics Â§6.1.3 weighting (1 sqrt â‰ˆ 15 float ops), add ~75 ops for 5 sqrt calls.
 
@@ -682,3 +685,9 @@ All analysis targets desktop (Intel/AMD x86-64). ARM (mobile, Apple Silicon) and
 **Ready for:** Review and approval
 
 **Next Section:** Section 7 â€” Future Extensions
+
+### Revision history (collision handoff audit)
+
+| Date | Erratum | Change |
+|---|---|---|
+| 2026-12-17 | ERR-003-012 | v1.3. Remove obsolete duration work from the pair-level estimate. |

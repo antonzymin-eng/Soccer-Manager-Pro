@@ -94,34 +94,6 @@ public static class CollisionResponseConstants
     public const float FALL_PROBABILITY_RANGE = 500f;
     
     // ================================================================
-    // GROUNDED DURATION
-    // ================================================================
-    
-    /// <summary>
-    /// Minimum time on ground after collision-induced fall (seconds).
-    /// Modified by agent attributes â€” see CalculateGroundedDuration().
-    /// </summary>
-    public const float GROUNDED_DURATION_MIN = 0.5f;
-    
-    /// <summary>
-    /// Maximum time on ground after collision-induced fall (seconds).
-    /// </summary>
-    public const float GROUNDED_DURATION_MAX = 2.0f;
-    
-    /// <summary>
-    /// Base duration on ground for collision falls (seconds).
-    /// Modified by Agility attribute.
-    /// </summary>
-    public const float GROUNDED_DURATION_BASE = 1.2f;
-    
-    /// <summary>
-    /// Duration reduction per Agility point (seconds per point).
-    /// Agility 20 agent: 1.2 - (20 Ã— 0.03) = 0.6s
-    /// Agility 1 agent:  1.2 - (1 Ã— 0.03) = 1.17s
-    /// </summary>
-    public const float GROUNDED_DURATION_PER_AGILITY = 0.03f;
-    
-    // ================================================================
     // SAFETY LIMITS
     // ================================================================
     
@@ -301,34 +273,19 @@ public static class CollisionResponse
         
         result.ImpactForce = impactForce;
         
-        // Determine fall/stumble for each active agent
-        // 
-        // STAGE 0 SIMPLIFICATION: Agility attribute is not exposed in AgentPhysicalProperties.
-        // For grounded duration calculation, we use Strength as a proxy for Agility.
-        // Rationale: Stronger players tend to have slower recovery (heavier build),
-        // while weaker/lighter players recover faster. This approximation is acceptable
-        // for Stage 0. In Stage 1+, AgentPhysicalProperties should be extended to include
-        // Agility, or the collision system should access the full Agent class.
-        //
-        // Impact: Grounded duration will be slightly different than if using true Agility.
-        // A Strength 20 player uses duration calculation as if Agility = 20, giving 0.6s.
-        // If their true Agility is 10, the correct duration would be 0.9s.
-        // This 0.3s difference is acceptable for Stage 0 prototype.
-        
+        // Evaluate one response for each active agent using its Strength.
         if (a1Active)
         {
             DetermineFallOrStumble(a1.Strength, impactForce, isSameTeam, ref rng,
-                out result.TriggerGrounded1, out result.TriggerStumble1,
-                out result.GroundedDuration1, a1.Strength); // Using Strength as Agility proxy (Stage 0)
+                out result.TriggerGrounded1, out result.TriggerStumble1);
         }
-        
+
         if (a2Active)
         {
             DetermineFallOrStumble(a2.Strength, impactForce, isSameTeam, ref rng,
-                out result.TriggerGrounded2, out result.TriggerStumble2,
-                out result.GroundedDuration2, a2.Strength); // Using Strength as Agility proxy (Stage 0)
+                out result.TriggerGrounded2, out result.TriggerStumble2);
         }
-        
+
         return result;
     }
     
@@ -390,13 +347,10 @@ public static class CollisionResponse
         bool isSameTeam,
         ref DeterministicRNG rng,
         out bool triggerGrounded,
-        out bool triggerStumble,
-        out float groundedDuration,
-        int agility)
+        out bool triggerStumble)
     {
         triggerGrounded = false;
         triggerStumble = false;
-        groundedDuration = 0f;
         
         // Same-team collisions cannot trigger GROUNDED (design decision Â§1.6.4)
         // but can trigger STUMBLE
@@ -414,20 +368,16 @@ public static class CollisionResponse
             float fallProbability = Mathf.Clamp01(
                 excessForce / CollisionResponseConstants.FALL_PROBABILITY_RANGE);
             
-            float roll = rng.NextFloat();
-            if (roll < fallProbability)
-            {
-                triggerGrounded = true;
-                groundedDuration = CalculateGroundedDuration(agility);
-                return; // Fall takes precedence over stumble
-            }
+            triggerGrounded = rng.NextFloat() < fallProbability;
+            triggerStumble = !triggerGrounded;
+            return; // A failed fall draw yields a stumble signal without a second draw.
         }
         
         // Check stumble condition
         // ERR-003-003 (June 10, 2026): no upper force gate, probability clamped to 1 instead.
         // The original `&& impactForce <= fallThreshold` made same-team contacts ABOVE
         // fallThreshold (which skip the opposing-team-only fall branch) consequence-free
-        // while softer same-team hits could stumble.
+        // while softer same-team hits could produce a stumble signal.
         if (impactForce > stumbleThreshold)
         {
             float stumbleProbability = Mathf.Clamp01((impactForce - stumbleThreshold) / 
@@ -441,32 +391,22 @@ public static class CollisionResponse
         }
     }
     
-    /// <summary>
-    /// Calculates how long an agent stays on the ground after falling.
-    /// Based on Agility attribute.
-    /// 
-    /// Formula:
-    ///   duration = GROUNDED_DURATION_BASE - (Agility Ã— GROUNDED_DURATION_PER_AGILITY)
-    ///   Clamped to [GROUNDED_DURATION_MIN, GROUNDED_DURATION_MAX]
-    /// 
-    /// Examples:
-    ///   Agility 1:  1.2 - 0.03 = 1.17s
-    ///   Agility 10: 1.2 - 0.30 = 0.90s
-    ///   Agility 20: 1.2 - 0.60 = 0.60s
-    /// </summary>
-    private static float CalculateGroundedDuration(int agility)
-    {
-        float duration = CollisionResponseConstants.GROUNDED_DURATION_BASE - 
-                         (agility * CollisionResponseConstants.GROUNDED_DURATION_PER_AGILITY);
-        
-        return Mathf.Clamp(duration,
-            CollisionResponseConstants.GROUNDED_DURATION_MIN,
-            CollisionResponseConstants.GROUNDED_DURATION_MAX);
-    }
 }
 ```
 
+The decision branches are mutually exclusive (ERR-003-013). For an opposing-team impact above
+the fall threshold, the fall draw decides between knockdown and a guaranteed stumble signal.
+For all other contacts above the stumble threshold, the stumble branch draws once, including
+same-team contacts whose probability has saturated at 1. At or below the stumble threshold,
+neither branch draws. For example, with Strength 10 and a 1,250 N opposing-team impact, the
+1,000 N fall threshold and 500 N ramp give a fall probability of 0.5. A roll of 0.75 sets the
+stumble signal and ends evaluation.
+
 ### 3.3.3 Agent-Agent Collision Result Structure
+
+`AgentAgentCollisionResult` reports the impulse, correction and two outcome flags per participant
+and a shared impact force in newtons. [Section 3.4.1](section-3-4.md#341-collisionsystem-class)
+defines how the pass reduces those results to movement inputs (ERR-003-012).
 
 ```csharp
 /// <summary>
@@ -488,11 +428,8 @@ public struct AgentAgentCollisionResult
     /// <summary>True if agent 1 should enter GROUNDED state.</summary>
     public bool TriggerGrounded1;
     
-    /// <summary>True if agent 1 should enter STUMBLING state.</summary>
+    /// <summary>Collision stumble signal for agent 1. Stage 0 MatchEngine discards it.</summary>
     public bool TriggerStumble1;
-    
-    /// <summary>Duration agent 1 stays grounded (seconds). Valid only if TriggerGrounded1.</summary>
-    public float GroundedDuration1;
     
     // ================================================================
     // AGENT 2 RESPONSE
@@ -507,17 +444,14 @@ public struct AgentAgentCollisionResult
     /// <summary>True if agent 2 should enter GROUNDED state.</summary>
     public bool TriggerGrounded2;
     
-    /// <summary>True if agent 2 should enter STUMBLING state.</summary>
+    /// <summary>Collision stumble signal for agent 2. Stage 0 MatchEngine discards it.</summary>
     public bool TriggerStumble2;
-    
-    /// <summary>Duration agent 2 stays grounded (seconds). Valid only if TriggerGrounded2.</summary>
-    public float GroundedDuration2;
     
     // ================================================================
     // SHARED DATA
     // ================================================================
     
-    /// <summary>Impact force in Newtons. Used for foul detection.</summary>
+    /// <summary>Impact force in newtons. Used for knockdown normalization and foul detection.</summary>
     public float ImpactForce;
 }
 ```
@@ -794,3 +728,8 @@ public static class ContactTypeClassifier
 
 ---
 
+### Revision history (collision handoff audit)
+
+| Date | Erratum | Change |
+|---|---|---|
+| 2026-12-17 | ERR-003-012 / ERR-003-013 | Use pair impact force and document the single-draw fall fallback. |

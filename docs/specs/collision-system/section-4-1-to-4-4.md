@@ -3,8 +3,10 @@
 **Purpose:** Defines the comprehensive data structures, constants organization, memory layout, configuration management, and code architecture for the Collision System. This section consolidates all struct definitions referenced throughout Sections 1â€“3 and establishes the implementation blueprint for Stage 0.
 
 **Created:** February 15, 2026, 5:30 PM PST  
-**Revised:** October 18, 2026 (ERR-003-010); prior: March 05, 2026, audit session  
-**Version:** 1.2  
+**Revised:** December 17, 2026 (FR-05 audit); prior: October 18, 2026 (ERR-003-010)
+
+**Version:** 1.3
+
 **Status:** Draft — Revised  
 **Author:** Claude (AI) with Anton (Lead Developer)  
 **Prerequisites:** Section 1 (Purpose & Scope) v1.1, Section 2 (System Overview) v1.2, Section 3 (Core Systems) v1.1
@@ -52,7 +54,7 @@ Core/Physics/Collision/
 â”‚   â””â”€â”€ ClassifyContactType()       // Foul data: shoulder, behind, side
 â”œâ”€â”€ CollisionConstants.cs           // All constants organized by category
 â”œâ”€â”€ CollisionManifold.cs            // Collision geometry struct
-â”œâ”€â”€ CollisionResponseData.cs        // Response output struct
+â”œâ”€â”€ AgentAgentCollisionResult.cs        // Response output struct
 â”œâ”€â”€ CollisionEvent.cs               // Event struct + CollisionType enum
 â”œâ”€â”€ AgentBallCollisionData.cs       // Ball Physics callback data
 â”œâ”€â”€ ContactForceData.cs             // Foul detection data struct
@@ -217,101 +219,13 @@ public struct CollisionManifold
 }
 ```
 
-### 4.2.2 CollisionResponseData
+### 4.2.2 AgentAgentCollisionResult
 
-```csharp
-/// <summary>
-/// Output from collision response calculation.
-/// 
-/// Describes the effects to apply to an agent after collision:
-/// velocity change, position correction, and state triggers.
-/// 
-/// One instance per agent per collision (a collision produces two responses,
-/// one for each agent involved).
-/// 
-/// Lifetime: Consumed immediately after collision processing.
-/// Memory: 32 bytes (two Vector3 + two bool + float)
-/// </summary>
-public struct CollisionResponseData
-{
-    // ================================================================
-    // VELOCITY & POSITION CHANGES
-    // ================================================================
-    
-    /// <summary>
-    /// Velocity impulse to add to agent velocity (m/s).
-    /// 
-    /// Computed from momentum conservation:
-    ///   Î”v = (j / mass) Ã— normal
-    /// 
-    /// Where j = impulse magnitude, computed from relative velocity,
-    /// masses, and coefficient of restitution (0.3 for agents).
-    /// 
-    /// Positive impulse pushes agent away from collision.
-    /// Zero impulse if agents are separating (not approaching).
-    /// </summary>
-    public Vector3 VelocityImpulse;
-    
-    /// <summary>
-    /// Position correction to add to agent position (meters).
-    /// 
-    /// Computed from minimum translation vector (MTV):
-    ///   PositionCorrection = normal Ã— (penetration Ã— mass_ratio)
-    /// 
-    /// Where mass_ratio = (other_mass / total_mass).
-    /// Heavier agents move less; lighter agents move more.
-    /// 
-    /// Applied after impulse to ensure agents are no longer overlapping.
-    /// </summary>
-    public Vector3 PositionCorrection;
-    
-    // ================================================================
-    // STATE TRIGGERS
-    // ================================================================
-    
-    /// <summary>
-    /// If true, agent should transition to GROUNDED state.
-    /// 
-    /// Triggered when impact force exceeds fall threshold:
-    ///   F_impact > F_threshold_fall = 500 + (Strength Ã— 50) Newtons
-    /// 
-    /// AND random roll succeeds (probability increases with force excess).
-    /// 
-    /// Only one of TriggerGrounded/TriggerStumble can be true.
-    /// GROUNDED takes priority if both conditions met.
-    /// </summary>
-    public bool TriggerGrounded;
-    
-    /// <summary>
-    /// If true, agent should transition to STUMBLING state.
-    /// 
-    /// Triggered when impact force exceeds stumble threshold but not fall:
-    ///   F_threshold_stumble < F_impact â‰¤ F_threshold_fall
-    /// 
-    /// Where F_threshold_stumble = F_threshold_fall Ã— 0.5.
-    /// 
-    /// STUMBLING is a brief balance recovery (300â€“800ms based on Balance).
-    /// Agent continues moving but at reduced effectiveness.
-    /// </summary>
-    public bool TriggerStumble;
-    
-    /// <summary>
-    /// Duration to remain in GROUNDED state (seconds).
-    /// 
-    /// Only valid if TriggerGrounded is true.
-    /// Range: [0.5, 2.0] seconds.
-    /// 
-    /// Formula:
-    ///   duration = GROUNDED_DURATION_MAX - (strengthProxy Ã— duration_range)
-    /// 
-    /// Where strengthProxy approximates Agility (Stage 0 simplification).
-    /// Stronger/more agile players recover faster.
-    /// 
-    /// Stage 1: Replace with actual Agility attribute.
-    /// </summary>
-    public float GroundedDuration;
-}
-```
+The response type is `AgentAgentCollisionResult` (§3.3.3), one result per pair. It holds a
+velocity impulse, position correction, knockdown flag and stumble flag for each agent, plus a
+shared impact force in newtons. `UpdateCollisions` reduces the two flag types and force across
+the pass as described in §3.4.1. The Stage 0 movement inputs are the knockdown flag and
+normalized force. MatchEngine discards the separate stumble signal under B4 (ERR-003-012).
 
 ### 4.2.3 CollisionEvent
 
@@ -365,8 +279,7 @@ public struct CollisionEvent
     /// <summary>
     /// Impact force in Newtons.
     /// 
-    /// Computed from impulse and timestep:
-    ///   F_impact = j / dt (where dt = 1/60 s)
+    /// Computed as impulse magnitude divided by contact duration (§3.3.2, ERR-003-001).
     /// 
     /// Used for foul severity assessment.
     /// Range: [0, ~5000N] for typical football collisions.
@@ -820,9 +733,9 @@ public static class CollisionConstants
         /// <summary>
         /// Stumble threshold as fraction of fall threshold.
         /// 
-        /// Stumble occurs when:
-        ///   F_threshold_stumble < F_impact â‰¤ F_threshold_fall
-        /// 
+        /// The stumble branch evaluates when force exceeds its threshold and the fall
+        /// branch is ineligible. A failed fall draw also produces a stumble signal (see §3.3.2).
+        ///
         /// Where: F_threshold_stumble = F_threshold_fall Ã— STUMBLE_THRESHOLD_FRACTION
         /// </summary>
         public const float STUMBLE_THRESHOLD_FRACTION = 0.5f;
@@ -838,33 +751,6 @@ public static class CollisionConstants
         /// Linear interpolation between.
         /// </summary>
         public const float FALL_PROBABILITY_RANGE = 500f;
-    }
-    
-    // ================================================================
-    // GROUNDED STATE PARAMETERS
-    // ================================================================
-    
-    /// <summary>
-    /// Grounded state duration parameters.
-    /// </summary>
-    public static class GroundedState
-    {
-        /// <summary>
-        /// Minimum time on ground (seconds).
-        /// Even strongest/most agile players need this to recover.
-        /// </summary>
-        public const float DURATION_MIN = 0.5f;
-        
-        /// <summary>
-        /// Maximum time on ground (seconds).
-        /// Weakest/least agile players stay down this long.
-        /// </summary>
-        public const float DURATION_MAX = 2.0f;
-        
-        /// <summary>
-        /// Duration range (for interpolation).
-        /// </summary>
-        public const float DURATION_RANGE = DURATION_MAX - DURATION_MIN; // 1.5f
     }
     
     // ================================================================
@@ -992,11 +878,10 @@ CollisionDetection (static)
     â””â”€> CollisionConstants.Physics (static)
 
 CollisionResponse (static)
-    â”œâ”€> CollisionResponseData (output struct)
+    â”œâ”€> AgentAgentCollisionResult (output struct)
     â”œâ”€> ContactForceData (output struct)
     â”œâ”€> CollisionConstants.Physics (static)
     â”œâ”€> CollisionConstants.FallThresholds (static)
-    â””â”€> CollisionConstants.GroundedState (static)
 
 DeterministicRNG
     â””â”€> (no dependencies â€” standalone value type)
@@ -1087,3 +972,8 @@ public class MatchSimulator
 
 ---
 
+### Revision history (collision handoff audit)
+
+| Date | Erratum | Change |
+|---|---|---|
+| 2026-12-17 | ERR-003-012 / ERR-003-013 | v1.3. Reference the paired result and clarify the stumble branch. |
