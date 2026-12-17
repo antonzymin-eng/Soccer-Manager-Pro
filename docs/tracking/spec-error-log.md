@@ -2744,7 +2744,7 @@ Spec #20 §3.2.3 (Tag → C# Storage Class Mapping) is the authoritative naming 
 ## ERR-003-012 — Collision recovery ownership and the Stage 0 stumble boundary
 
 **Status:** Resolved in the December 17, 2026 FR-05 documentation audit. Sections 1–8, the
-outline and the reciprocal Agent Movement §3.4.4 wording now describe the shipped handoff.
+outline and Agent Movement §§3.1.5 and 3.4.4 now describe the shipped handoff and cached-force recovery. The Collision API comment describes the Stage 0 scratch output.
 
 Resolve writes the knockdown flag and the strongest knockdown-producing impact, normalized
 by the configured reference. Physics on the next tick forwards both to eligible Agent Movement

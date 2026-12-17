@@ -62,6 +62,11 @@ All valid state transitions with conditions. Invalid transitions (not listed) ar
 
 ### 3.1.5 State Transition Logic
 
+Agent Movement caches the reason and normalized force at knockdown entry. Subsequent
+dwell evaluations use the cached fields. If a fresh knockdown is delivered while the
+recipient is grounded, its reason and force are recorded and the dwell restarts
+([Collision #3 §3.4.1](../collision-system/section-3-4.md#341-collisionsystem-class), ERR-003-012).
+
 ```csharp
 /// <summary>
 /// Evaluates and applies movement state transitions.
@@ -86,8 +91,9 @@ public static class AgentStateMachine
     /// <param name="strength">Agent Strength attribute (1Ã¢â‚¬â€œ20)</param>
     /// <param name="sprintReservoir">Current sprint reservoir level (1.0 = full, 0.0 = empty)</param>
     /// <param name="aerobicPool">Current aerobic pool level (1.0 = fresh, 0.0 = spent)</param>
-    /// <param name="isCollisionKnockdown">External flag from Collision System</param>
-    /// <param name="collisionForce">Normalized collision force (0.0Ã¢â‚¬â€œ1.0), only valid when isCollisionKnockdown=true</param>
+    /// <param name="isCollisionKnockdown">Knockdown from the preceding collision pass</param>
+    /// <param name="collisionForce">Cached entry force in [0, 1], used during GROUNDED recovery</param>
+    /// <param name="groundedReason">Cached GROUNDED entry reason</param>
     /// <returns>New state (may be same as current if no transition)</returns>
     public static AgentMovementState EvaluateState(
         AgentMovementState current,
@@ -101,11 +107,12 @@ public static class AgentStateMachine
         float sprintReservoir,
         float aerobicPool,
         bool isCollisionKnockdown,
-        float collisionForce = 0.0f)
+        float collisionForce,
+        GroundedReason groundedReason)
     {
         // Ã¢â€â‚¬Ã¢â€â‚¬ Priority 1: External collision knockdown overrides everything Ã¢â€â‚¬Ã¢â€â‚¬
         // Collision System (Spec #3) determines knockdown; we just respond.
-        if (isCollisionKnockdown && current != AgentMovementState.GROUNDED)
+        if (isCollisionKnockdown)
         {
             return AgentMovementState.GROUNDED;
         }
@@ -135,7 +142,7 @@ public static class AgentStateMachine
                 return EvaluateFromStumbling(speed, dwellTimer, balance);
 
             case AgentMovementState.GROUNDED:
-                return EvaluateFromGrounded(dwellTimer, balance, strength);
+                return EvaluateFromGrounded(dwellTimer, balance, strength, groundedReason, collisionForce);
 
             default:
                 // Safety: unknown state Ã¢â€ â€™ force IDLE
@@ -275,9 +282,10 @@ public static class AgentStateMachine
     }
 
     private static AgentMovementState EvaluateFromGrounded(
-        float dwellTimer, int balance, int strength)
+        float dwellTimer, int balance, int strength,
+        GroundedReason groundedReason, float collisionForce)
     {
-        float requiredDwell = CalculateGroundedDwell(balance, strength);
+        float requiredDwell = CalculateGroundedDwell(balance, strength, groundedReason, collisionForce);
 
         if (dwellTimer < requiredDwell)
             return AgentMovementState.GROUNDED;  // Still recovering
@@ -367,8 +375,8 @@ public static class AgentStateMachine
     ///
     /// Step 3 Ã¢â‚¬â€ Collision force scaling (COLLISION reason only):
     ///   final = scaled Ãƒâ€” (COLLISION_DWELL_MIN + (1.0 - COLLISION_DWELL_MIN) Ãƒâ€” collisionForce)
-    ///   At force 0.0 (light nudge): final = scaled Ãƒâ€” 0.5
-    ///   At force 0.5 (standing tackle): final = scaled Ãƒâ€” 0.75
+    ///   At force 0.0: final = scaled × 0.65
+    ///   At force 0.5: final = scaled × 0.825
     ///   At force 1.0 (full-speed collision): final = scaled Ãƒâ€” 1.0
     ///   For voluntary actions (slide, header): force scaling skipped (controlled landing)
     ///
@@ -391,8 +399,8 @@ public static class AgentStateMachine
     /// </summary>
     private static float CalculateGroundedDwell(
         int balance, int strength,
-        GroundedReason reason = GroundedReason.COLLISION,
-        float collisionForce = 1.0f)
+        GroundedReason reason,
+        float collisionForce)
     {
         float reasonMultiplier = reason switch
         {
@@ -422,3 +430,8 @@ public static class AgentStateMachine
 }
 ```
 
+### Revision history (collision handoff audit)
+
+| Date | Erratum | Change |
+|---|---|---|
+| 2026-12-17 | ERR-003-012 | Forward the cached reason and force through grounded recovery pseudocode and correct the force-scale examples. |

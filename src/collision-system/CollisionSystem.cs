@@ -267,7 +267,7 @@ namespace TacticalDirector.CollisionSystem
         /// <param name="agentIsGoalkeeper">Read-only goalkeeper flags per agent.</param>
         /// <param name="knockdownOut">Out: true when collision triggers GROUNDED. Consumed by AgentMovementSystem.UpdateAllAgents().</param>
         /// <param name="knockdownForceOut">Out: normalised impact force [0,1] for GROUNDED dwell scaling. Consumed by AgentMovementSystem.</param>
-        /// <param name="stumbleOut">Out: true when collision triggers STUMBLING (not GROUNDED). Consumed by AgentMovementSystem.UpdateAllAgents().</param>
+        /// <param name="stumbleOut">Out: per-agent collision stumble signal with knockdown priority. Stage 0 MatchEngine uses this as scratch (B4).</param>
         /// <param name="ball">In/out: modified when agent-ball contact is detected.</param>
         /// <param name="matchSeed">Match-level seed for deterministic RNG.</param>
         /// <param name="frameNumber">Current frame index for per-frame RNG seeding.</param>
