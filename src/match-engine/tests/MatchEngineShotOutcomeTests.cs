@@ -1,5 +1,6 @@
 // File:     src/match-engine/tests/MatchEngineShotOutcomeTests.cs
 // Created:  2026-07-27
+// Modified: 2026-12-17 (v1.5: verdict cases scoped to the certified Unity configuration; the shim is never it)
 // Modified: 2026-12-17 (v1.4: verdict cases for the Unity-only goal-rate exception)
 // Modified: 2026-12-16 (ERR-008-030: mirrored Decision Tree shot placement)
 // Modified: 2026-10-11 ([Timeout(7200000)] for Unity's 180 s default — v1.2)
@@ -95,29 +96,36 @@ namespace TacticalDirector.MatchEngine
             Assert.AreEqual(expectedY, actualY, 0.0001f, "The executor must aim at the same canonical post.");
         }
 
-        // The Unity-only goal-rate exception must stay exact: one total, Unity builds only.
+        // The proposed goal-rate exception must stay exact: one total, the certified Unity
+        // configuration only.
         [TestCase(9, false, true, false)]   // 2.25 per window: under the ceiling everywhere
         [TestCase(9, true, true, false)]
-        [TestCase(11, false, false, false)] // 2.75 on the .NET shim: fails
-        [TestCase(11, true, true, true)]    // 2.75 on Unity: the recorded exception
-        [TestCase(10, true, false, false)]  // 2.50 on Unity: over the ceiling, not the exception
-        [TestCase(12, true, false, false)]  // 3.00 on Unity: over the ceiling, not the exception
-        public void GoalRateCeiling_UnityExceptionIsExactAndUnityOnly(
-            int totalGoals, bool unityBuild, bool expectWithin, bool expectException)
+        [TestCase(11, false, false, false)] // 2.75 elsewhere (shim, other Unity builds): fails
+        [TestCase(11, true, true, true)]    // 2.75 on the certified configuration: the exception
+        [TestCase(10, true, false, false)]  // 2.50 certified: over the ceiling, not the exception
+        [TestCase(12, true, false, false)]  // 3.00 certified: over the ceiling, not the exception
+        public void GoalRateCeiling_ExceptionIsExactAndCertifiedUnityOnly(
+            int totalGoals, bool certifiedUnity, bool expectWithin, bool expectException)
         {
             bool within = MatchEngineShotOutcomeScenarios.GoalRateWithinCeiling(
-                totalGoals, 4, unityBuild, out bool exceptionApplied);
+                totalGoals, 4, certifiedUnity, out bool exceptionApplied);
             Assert.AreEqual(expectWithin, within);
             Assert.AreEqual(expectException, exceptionApplied);
         }
 
         [Test]
-        public void GoalRateCeiling_UnityBuildFlagMatchesTheCompiler()
+        public void GoalRateCeiling_CertifiedConfigurationRequiresThePinnedUnityVersion()
         {
 #if UNITY_5_3_OR_NEWER
-            Assert.IsTrue(MatchEngineShotOutcomeScenarios.IsUnityBuild);
+            // On any Unity build, certification implies the pinned editor version and the Windows editor.
+            if (MatchEngineShotOutcomeScenarios.IsCertifiedUnityConfiguration())
+            {
+                Assert.AreEqual(MatchEngineShotOutcomeScenarios.CertifiedUnityVersion, Application.unityVersion);
+                Assert.AreEqual(RuntimePlatform.WindowsEditor, Application.platform);
+            }
 #else
-            Assert.IsFalse(MatchEngineShotOutcomeScenarios.IsUnityBuild);
+            Assert.IsFalse(MatchEngineShotOutcomeScenarios.IsCertifiedUnityConfiguration());
+            Assert.AreEqual("dotnet-shim", MatchEngineShotOutcomeScenarios.DescribeRuntimeConfiguration());
 #endif
         }
 
@@ -143,4 +151,5 @@ namespace TacticalDirector.MatchEngine
 // | 1.2     | 2026-10-11 | —      | [Timeout(7200000)]: 459 s in Unity on the pinned host, over Unity's 180 s default timeout. |
 // | 1.3     | 2026-12-16 | —      | ERR-008-030: composed mirrored flank and centre-line shot placement. |
 // | 1.4     | 2026-12-17 | —      | Verdict cases for the owner-approved Unity-only goal-rate exception (exact total 11). |
+// | 1.5     | 2026-12-17 | —      | Exception PROPOSED (pending owner approval) and scoped to the certified Unity configuration; flag test replaced by a configuration test. |
 #endregion

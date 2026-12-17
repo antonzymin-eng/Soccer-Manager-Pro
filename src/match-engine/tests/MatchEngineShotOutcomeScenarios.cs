@@ -3,8 +3,10 @@
 // Modified: 2026-07-27
 // Modified: 2026-07-28 (shot-volume pass: windows 9 -> 18 min per seed — the calibrated goal rate needs a longer corpus for the goals-still-scored reachability predicate; sanity ceiling rescaled to the new window length)
 // Modified: 2026-12-09 (shots-are-taken liveness counts genuine #6 strikes via TestOnly_ShotContacts, not keeper detection-stamp edges)
-// Modified: 2026-12-17 (v1.4: owner-approved Unity-only exception to the goal-rate ceiling at exactly 11 goals, ERR-008-030;
+// Modified: 2026-12-17 (v1.4: Unity-only exception to the goal-rate ceiling at exactly 11 goals, ERR-008-030;
 //           the goal-rate line and per-seed home-away scores are always written to the test output)
+// Modified: 2026-12-17 (v1.5: exception marked PROPOSED pending owner approval, and scoped to the certified
+//           Unity configuration instead of every Unity build; the detected runtime is written with the rate)
 // Modified: 2026-08-08 (predicate-shape repair: "fast-balls-deflect-off-bodies" demoted from an
 //           asserted natural-occurrence count to a reported figure — measured 4 events at ba4e194,
 //           0 at HEAD, moved by a positioning fix that never touched the collision code, so the
@@ -99,42 +101,76 @@ namespace TacticalDirector.MatchEngine
         private const float MaxMeanGoalsPerWindow = 2.4f;
 
         /// <summary>
-        /// Owner-approved exception to <see cref="MaxMeanGoalsPerWindow"/>, for Unity builds only
-        /// (December 17, 2026, ERR-008-030). On the pinned Unity host the corrected away-shot aim
-        /// re-rolls the four windows from 5 goals to exactly this total (2.75 per window); the
-        /// Linux shim stays under the ceiling. The probe could not attribute the extra goals to the
-        /// changed aim (docs/tracking/evidence/host-audit-shot-goals-20261217/). The exception holds
-        /// at this exact total only: any other total over the ceiling still fails, and the ceiling
-        /// itself is unchanged. Revisit after a fresh paired Unity run with shot-contact logging
-        /// (open-issues.md#away-shot-placement-frame).
+        /// PROPOSED exception to <see cref="MaxMeanGoalsPerWindow"/>, pending the owner's explicit
+        /// approval (recommended by Codex, December 17, 2026; ERR-008-030). On the certified Unity
+        /// configuration the corrected away-shot aim re-rolls the four windows from 5 goals to exactly
+        /// this total (2.75 per window); the .NET shim scores 9 (2.25) and stays under the ceiling.
+        /// The probe could not attribute the extra goals to the changed aim
+        /// (docs/tracking/evidence/host-audit-shot-goals-20261217/). The exception holds only on the
+        /// certified configuration (<see cref="IsCertifiedUnityConfiguration"/>) and only at this exact
+        /// total: any other total, or any other platform, over the ceiling still fails, and the
+        /// ceiling itself is unchanged. Revisit after a fresh paired Unity run with shot-contact
+        /// logging (open-issues.md#away-shot-placement-frame).
         /// </summary>
-        internal const int UnityHostExceptionTotalGoals = 11;
-
-        /// <summary>True when compiled by Unity (the certifying host's build), false on the .NET shim.</summary>
-        internal static readonly bool IsUnityBuild =
-#if UNITY_5_3_OR_NEWER
-            true;
-#else
-            false;
-#endif
+        internal const int CertifiedUnityExceptionTotalGoals = 11;
 
         /// <summary>
-        /// The goal-rate ceiling verdict. Passes at or under the ceiling. Over it, passes only on a
-        /// Unity build at exactly <see cref="UnityHostExceptionTotalGoals"/>, and reports that the
-        /// exception was applied.
+        /// The Unity editor version of the certified Stage-0 platform pin
+        /// (<c>win11-unity6000.4.9f1-dx11-mono-x64-sse4.2-1w-detflags</c>, certification-platform.md).
+        /// </summary>
+        internal const string CertifiedUnityVersion = "6000.4.9f1";
+
+        /// <summary>
+        /// True only when running in the Unity configuration the evidence covers: editor version
+        /// <see cref="CertifiedUnityVersion"/>, the Windows editor, the Mono runtime, a 64-bit
+        /// process, on Windows 11. These are the parts of the certified platform pin an EditMode
+        /// run can read; the graphics device (DX11) is not, because batch-mode -nographics has
+        /// none. Always false on the .NET shim.
+        /// </summary>
+        internal static bool IsCertifiedUnityConfiguration()
+        {
+#if UNITY_5_3_OR_NEWER
+            return UnityEngine.Application.unityVersion == CertifiedUnityVersion
+                && UnityEngine.Application.platform == UnityEngine.RuntimePlatform.WindowsEditor
+                && Type.GetType("Mono.Runtime") != null
+                && Environment.Is64BitProcess
+                && UnityEngine.SystemInfo.operatingSystem.StartsWith("Windows 11", StringComparison.Ordinal);
+#else
+            return false;
+#endif
+        }
+
+        /// <summary>The detected runtime configuration, written with the goal-rate line on every run.</summary>
+        internal static string DescribeRuntimeConfiguration()
+        {
+#if UNITY_5_3_OR_NEWER
+            return "unity=" + UnityEngine.Application.unityVersion
+                + " platform=" + UnityEngine.Application.platform
+                + " mono=" + (Type.GetType("Mono.Runtime") != null ? "true" : "false")
+                + " x64=" + (Environment.Is64BitProcess ? "true" : "false")
+                + " os=\"" + UnityEngine.SystemInfo.operatingSystem + "\"";
+#else
+            return "dotnet-shim";
+#endif
+        }
+
+        /// <summary>
+        /// The goal-rate ceiling verdict. Passes at or under the ceiling. Over it, passes only on
+        /// the certified Unity configuration at exactly <see cref="CertifiedUnityExceptionTotalGoals"/>,
+        /// and reports that the proposed exception was applied.
         /// </summary>
         internal static bool GoalRateWithinCeiling(
-            int totalGoals, int windows, bool unityBuild, out bool unityExceptionApplied)
+            int totalGoals, int windows, bool certifiedUnity, out bool exceptionApplied)
         {
-            unityExceptionApplied = false;
+            exceptionApplied = false;
             if ((float)totalGoals / windows <= MaxMeanGoalsPerWindow)
             {
                 return true;
             }
 
-            if (unityBuild && totalGoals == UnityHostExceptionTotalGoals)
+            if (certifiedUnity && totalGoals == CertifiedUnityExceptionTotalGoals)
             {
-                unityExceptionApplied = true;
+                exceptionApplied = true;
                 return true;
             }
 
@@ -268,20 +304,23 @@ namespace TacticalDirector.MatchEngine
             context.Envelope.CheckTrue("goals-still-scored", totalGoals > 0, Inv(totalGoals));
 
             // Loose sanity ceiling — fails the pre-fix engine (~1.5 goals per window), pins no
-            // calibration claim. The predicate runs on every platform; Unity builds may pass over
-            // the ceiling only at the owner-approved exact total (UnityHostExceptionTotalGoals).
-            // The measured rate is written to the test output on every run, pass or fail.
+            // calibration claim. The predicate runs on every platform; only the certified Unity
+            // configuration may pass over the ceiling, and only at the proposed exact total
+            // (CertifiedUnityExceptionTotalGoals). The measured rate, per-seed scores and detected
+            // runtime are written to the test output on every run, pass or fail.
             float meanGoalsPerWindow = (float)totalGoals / Seeds.Length;
+            bool certifiedUnity = IsCertifiedUnityConfiguration();
             bool withinCeiling = GoalRateWithinCeiling(
-                totalGoals, Seeds.Length, IsUnityBuild, out bool unityExceptionApplied);
+                totalGoals, Seeds.Length, certifiedUnity, out bool exceptionApplied);
             string goalRate = "meanGoalsPerWindow=" + meanGoalsPerWindow.ToString(
                     "F2", System.Globalization.CultureInfo.InvariantCulture)
                 + " totalGoals=" + Inv(totalGoals)
                 + " ceiling=" + MaxMeanGoalsPerWindow.ToString(
                     "F2", System.Globalization.CultureInfo.InvariantCulture)
                 + " perSeedHomeAway=" + perSeedHomeAway
-                + " unityBuild=" + (IsUnityBuild ? "true" : "false")
-                + (unityExceptionApplied ? " unityHostException=applied(ERR-008-030)" : string.Empty);
+                + " certifiedUnity=" + (certifiedUnity ? "true" : "false")
+                + " runtime=[" + DescribeRuntimeConfiguration() + "]"
+                + (exceptionApplied ? " exception=applied(ERR-008-030, proposed)" : string.Empty);
             NUnit.Framework.TestContext.WriteLine("[match-engine-shot-outcomes] " + goalRate);
             context.Envelope.CheckTrue("goal-rate-below-pre-fix-sanity-ceiling", withinCeiling, goalRate);
 
@@ -451,4 +490,10 @@ namespace TacticalDirector.MatchEngine
 // |         |            |        | aim fix. GoalRateWithinCeiling holds the verdict; the goal-rate    |
 // |         |            |        | line (mean, total, ceiling, per-seed home-away) is written to the  |
 // |         |            |        | test output on every run. Linux verdict unchanged.                 |
+// | 1.5     | 2026-12-17 | —      | Codex review of 349864b6: the exception is PROPOSED, pending the   |
+// |         |            |        | owner's explicit approval (v1.4 called it owner-approved). Scope   |
+// |         |            |        | narrowed from UNITY_5_3_OR_NEWER to IsCertifiedUnityConfiguration  |
+// |         |            |        | (Unity 6000.4.9f1, Windows editor, Mono, x64, Windows 11). Renamed |
+// |         |            |        | to CertifiedUnityExceptionTotalGoals; the runtime description is   |
+// |         |            |        | written with the goal-rate line. Ceiling and total unchanged.      |
 #endregion

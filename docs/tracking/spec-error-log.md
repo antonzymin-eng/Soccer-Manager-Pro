@@ -6,8 +6,10 @@ approach, and every file requiring revision. Fixes are deferred — this log is 
 authoritative remediation backlog.
 
 **Created:** February 19, 2026, 5:00 PM PST
-**Version:** 3.30
-**Updated:** December 17, 2026, later (v3.30 — ERR-008-030 status: owner-approved Unity-only exception to the goal-rate sanity ceiling at exactly 11 goals.)
+**Version:** 3.31
+**Updated:** December 17, 2026, latest (v3.31 — ERR-008-030 status: the goal-rate exception is proposed, not approved, and is scoped to the certified Unity configuration.)
+
+**Updated (prior):** December 17, 2026, later (v3.30 — ERR-008-030 status: owner-approved Unity-only exception to the goal-rate sanity ceiling at exactly 11 goals.)
 
 **Updated (prior):** December 17, 2026 (v3.29 — ERR-008-030 status: the pinned-host Unity run at `3ea196ef` fails one existing goal-rate sanity ceiling.)
 
@@ -4108,9 +4110,10 @@ The snapshot schema and RNG streams and draw sites are unchanged. The pinned-hos
 `3ea196ef` (December 17, 2026) compiles, and the mirrored regression passes.
 `sim_match_engine_shot_outcomes` exceeded its goal-rate sanity ceiling there (2.75 against 2.4
 goals per window) and passes at the base `8ceb65ac`. A per-team probe could not attribute the extra
-goals to the changed aim. On December 17, 2026 the owner approved a Unity-only exception at exactly
-that total (11 goals); the fix and the ceiling are unchanged. The exception is revisited after a
-paired Unity run with shot-contact logging.
+goals to the changed aim. A narrow exception is proposed, pending the owner's explicit approval:
+on the certified Unity configuration only (Unity 6000.4.9f1, Windows editor, Mono, x64, Windows
+11), the predicate passes at exactly that total (11 goals). The fix and the ceiling are unchanged.
+If approved, the exception is revisited after a paired Unity run with shot-contact logging.
 [Receipt](evidence/host-audit-3ea196ef-20261217/README.md) ·
 [Per-team evidence](evidence/host-audit-shot-goals-20261217/README.md)
 
