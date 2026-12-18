@@ -1,0 +1,23 @@
+import post 2026-12-04T23:44:12Z 2026-12-04T23:45:31Z exit=0 errCS=0
+import pre 2026-12-04T23:45:32Z 2026-12-04T23:46:46Z exit=0 errCS=0
+import cert 2026-12-04T23:46:46Z 2026-12-04T23:47:15Z exit=0 errCS=0
+perf post r1 2026-12-04T23:47:31Z 2026-12-04T23:48:06Z exit=0 cpuLoadAfter=16 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2273 ms  p99=0.7819 ms
+perf pre r1 2026-12-04T23:48:08Z 2026-12-04T23:49:15Z exit=0 cpuLoadAfter=12 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.6068 ms  p99=2.7351 ms
+perf cert r1 2026-12-04T23:49:17Z 2026-12-04T23:50:11Z exit=0 cpuLoadAfter=11 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.5132 ms  p99=2.6178 ms
+perf pre r2 2026-12-04T23:50:13Z 2026-12-04T23:51:23Z exit=0 cpuLoadAfter=25 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.6356 ms  p99=3.0512 ms
+perf cert r2 2026-12-04T23:51:25Z 2026-12-04T23:52:21Z exit=0 cpuLoadAfter=26 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.5293 ms  p99=2.6613 ms
+perf post r2 2026-12-04T23:52:23Z 2026-12-04T23:52:59Z exit=0 cpuLoadAfter=23 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2449 ms  p99=0.9995 ms
+perf cert r3 2026-12-04T23:53:00Z 2026-12-04T23:53:58Z exit=0 cpuLoadAfter=7 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.5325 ms  p99=2.6996 ms
+perf post r3 2026-12-04T23:53:59Z 2026-12-04T23:54:34Z exit=0 cpuLoadAfter=3 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2328 ms  p99=0.8310 ms
+perf pre r3 2026-12-04T23:54:35Z 2026-12-04T23:55:39Z exit=0 cpuLoadAfter=7 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.5937 ms  p99=2.2911 ms
+branch-tests 2026-12-04T23:57:48Z 2026-12-04T23:58:12Z exit=0
+import j05 2026-12-04T23:59:07Z 2026-12-04T23:59:31Z exit=1 errCS=0
+perf j05 r4 2026-12-04T23:59:31Z 2026-12-05T00:00:54Z exit=0 cpuLoadAfter=23 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2277 ms  p99=0.8335 ms
+perf pre r4 2026-12-05T00:00:56Z 2026-12-05T00:02:05Z exit=0 cpuLoadAfter=24 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.6224 ms  p99=2.7304 ms
+perf post r4 2026-12-05T00:02:07Z 2026-12-05T00:02:41Z exit=0 cpuLoadAfter=48 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2436 ms  p99=0.9422 ms
+perf pre r5 2026-12-05T00:02:43Z 2026-12-05T00:03:54Z exit=0 cpuLoadAfter=29 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.6458 ms  p99=2.9554 ms
+perf post r5 2026-12-05T00:03:55Z 2026-12-05T00:04:28Z exit=0 cpuLoadAfter=1 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2259 ms  p99=0.7251 ms
+perf j05 r5 2026-12-05T00:04:30Z 2026-12-05T00:05:01Z exit=0 cpuLoadAfter=18 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2244 ms  p99=0.7983 ms
+perf post r6 2026-12-05T00:05:03Z 2026-12-05T00:05:35Z exit=0 cpuLoadAfter=0 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2229 ms  p99=0.7188 ms
+perf j05 r6 2026-12-05T00:05:36Z 2026-12-05T00:06:08Z exit=0 cpuLoadAfter=6 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2242 ms  p99=0.8132 ms
+perf pre r6 2026-12-05T00:06:09Z 2026-12-05T00:07:13Z exit=0 cpuLoadAfter=4 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.5963 ms  p99=2.3206 ms

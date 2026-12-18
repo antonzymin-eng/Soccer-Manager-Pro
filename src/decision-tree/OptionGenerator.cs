@@ -9,6 +9,7 @@
 // Modified: 2026-08-07 (ERR-008-023 — the keeper occludes with a BODY radius; his reach is #11's under P3. Fixes goals-still-scored = 0)
 // Modified: 2026-11-11 (W13.1 / ERR-008-027 — MOVE targets the per-agent mark point when TacticalContext.HasMarkTarget; a marking agent generates PRESS only via priority 1 (the carrier))
 // Modified: 2026-08-09 (ERR-008-024 — §3.1.5.2 sector scan breaks EXACT space ties by DirectionQuality_DRIBBLE; the strict > on saturated space always kept sector 0 = AgentFacingDirection. Wider product-ranking form reverted at the gate: it stalled play and scored 0 goals)
+// Modified: 2026-12-16 (ERR-008-030: select shot placement in the canonical attacking frame)
 // Author:   —
 // Spec:     Decision Tree #8 §3.1, Code Standards #20
 // Purpose:  Step 3 of the 6-step pipeline. Generates all eligible ActionOption
@@ -376,9 +377,11 @@ namespace TacticalDirector.DecisionTree
                 + (1.0f - UtilityWeights.POWER_INTENT_FLOOR) * goalOpeningScore * ctx.A_Finishing,
                 UtilityWeights.POWER_INTENT_FLOOR, 1.0f);
 
-            // PlacementTarget: aim toward far post based on agent position relative to goal centre
-            float agentGoalRelY = ctx.AgentPosition.y - ctx.OpponentGoalCentre.y;
-            float u = agentGoalRelY >= 0.0f
+            // ERR-008-030: #6 interprets u in its canonical attack-+X frame. The away
+            // pitch rotation reverses Y, so choose the far post after applying that sign.
+            float goalRelativeY = ctx.AgentPosition.y - ctx.OpponentGoalCentre.y;
+            float canonicalGoalRelativeY = ctx.AgentTeamId == 0 ? goalRelativeY : -goalRelativeY;
+            float u = canonicalGoalRelativeY >= 0.0f
                 ? TacticalWeights.PlacementCornerOffset                        // aim low side
                 : 1.0f - TacticalWeights.PlacementCornerOffset;                // aim high side
             float v = 0.5f; // mid-height default
@@ -1058,4 +1061,5 @@ namespace TacticalDirector.DecisionTree
 // |         |            |        | depth adjustment) when HasMarkTarget; a marking agent generates PRESS only via      |
 // |         |            |        | priority 1 (carrier within PRESS_TRIGGER_DISTANCE), skipping priority 2. Unset =    |
 // |         |            |        | bit-identical to before.                                                           |
+// | 1.13    | 2026-12-16 | —      | ERR-008-030: mirrored far-post placement in the canonical shot frame. |
 #endregion

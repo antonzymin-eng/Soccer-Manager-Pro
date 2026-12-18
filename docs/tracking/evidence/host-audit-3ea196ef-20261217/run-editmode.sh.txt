@@ -1,0 +1,14 @@
+#!/bin/bash
+# usage: run-editmode.sh <assembly> <tag> <logdir-windows-path>
+U="/c/Program Files/Unity/Hub/Editor/6000.4.9f1/Editor/Unity.exe"
+P="<worktree>"
+echo "$1 start $(date -u +%FT%TZ) head=$(git -C "$P" rev-parse HEAD)"
+"$U" -batchmode -nographics -projectPath "$P" -runTests -testPlatform EditMode -assemblyNames "$1" -testResults "$3/$2-results.xml" -logFile "$3/$2.log"
+rc=$?
+echo "$1 end $(date -u +%FT%TZ) exit=$rc"
+grep -aoE '<test-run [^>]*>' "$3/$2-results.xml" | head -1
+
+# The two single-fixture runs (base 8ceb65ac, then the head repeat) used the same command with
+#   -assemblyNames TacticalDirector.MatchEngine.Tests
+#   -testFilter 'TacticalDirector.MatchEngine.MatchEngineShotOutcomeTests'
+# and results files base-shotoutcome-results.xml and head-repeat-shotoutcome-results.xml.

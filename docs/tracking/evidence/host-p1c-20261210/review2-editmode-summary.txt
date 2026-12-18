@@ -1,0 +1,14 @@
+EditMode summary - P1c head f1630641 (created December 10, 2026)
+Scope: PerceptionSystem.Tests (test file changed) and EventSystem.Tests (the perception registrar changed).
+Production code outside src/perception-system/EventBusRegistrar.cs is identical to b7509699 and f0aa983f.
+test-run: total="140" passed="114" failed="0" inconclusive="1" skipped="25" start-time="2026-12-10 22:45:03Z" end-time="2026-12-10 22:45:06Z"
+TacticalDirector.EventSystem.Tests.dll: total 66, passed 55, failed 0, inconclusive 1, skipped 10
+TacticalDirector.PerceptionSystem.Tests.dll: total 74, passed 59, failed 0, inconclusive 0, skipped 15
+- Inconclusive: Boot_PublishOnePerSpec_DrainTick_SerializeLedger_DigestStable
+- Passed: P1c_CachedGeometry_MatchesPerPairFunctions_OnSeededLayouts
+- Passed: P1c_ForcedRefresh_SeesTargetMovedIntoFieldOfView(21,0)
+- Passed: P1c_ForcedRefresh_SeesTargetMovedIntoFieldOfView(0,11)
+- Passed: P1c_ForcedRefresh_SeesTargetOnceOccluderMovesAway(21,0,1)
+- Passed: P1c_ForcedRefresh_SeesTargetOnceOccluderMovesAway(0,11,12)
+The inconclusive case is the wiring smoke test, inconclusive by design (golden digest not yet pinned).
+Unity exit code 2, which the runner returns whenever a case is inconclusive; failed=0.

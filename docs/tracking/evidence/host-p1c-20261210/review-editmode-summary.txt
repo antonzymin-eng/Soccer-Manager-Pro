@@ -1,0 +1,33 @@
+EditMode summaries - P1c review-fix heads (created December 10, 2026)
+
+## f0aa983f
+Scope: PerceptionSystem.Tests, EventSystem.Tests (perception registrar changed; the wiring smoke test boots it), whole MatchEngine.Tests
+test-run: total="1311" passed="1261" failed="1" inconclusive="2" skipped="47" start-time="2026-12-10 21:46:45Z" end-time="2026-12-10 22:17:04Z"
+TacticalDirector.EventSystem.Tests.dll: total 66, passed 55, failed 0, inconclusive 1, skipped 10
+TacticalDirector.MatchEngine.Tests.dll: total 1171, passed 1148, failed 0, inconclusive 1, skipped 22
+TacticalDirector.PerceptionSystem.Tests.dll: total 74, passed 58, failed 1, inconclusive 0, skipped 15
+- Inconclusive: Boot_PublishOnePerSpec_DrainTick_SerializeLedger_DigestStable
+    Golden digest not yet pinned. Observed sha256=de1e5d82327d5b74e5b9483ac04fd277862847b77c54157eca0702c583d2faa6 — pin atomically with the AM #2 registrar landing.
+- Inconclusive: ATackleFoulIsGivenAsASlideTackleAndNotJudgedTwice
+    too few connecting challenges to judge the share (won=5 loose=13 foul=4 missed=74 dispossessions=18) Expected: greater than 30 But was: 22
+- Failed: P1c_CachedGeometry_MatchesPerPairFunctions_OnSeededLayouts
+    layout 0 observer 0 target 1: cached separation -27.53096 != -27.53096 Expected: -1042530455 But was: -1042530456
+- Passed: P1c_ForcedRefresh_SeesTargetMovedIntoFieldOfView(21,0)
+- Passed: P1c_ForcedRefresh_SeesTargetMovedIntoFieldOfView(0,11)
+- Passed: P1c_ForcedRefresh_SeesTargetOnceOccluderMovesAway(21,0,1)
+- Passed: P1c_ForcedRefresh_SeesTargetOnceOccluderMovesAway(0,11,12)
+Notes: the P1c lock failed here because it still asserted bit equality; Unity's Mono differs by 1 ulp once
+ComputeAngularSeparationDeg is inline again. b7509699 makes the lock runtime-aware. The smoke test is
+inconclusive by design (golden digest not pinned); the tackle-share inconclusive is the existing one.
+Unity exit code 2 (inconclusive and failed cases).
+
+## b7509699
+Scope: PerceptionSystem.Tests (only the test file changed since f0aa983f; production code identical)
+test-run: total="74" passed="59" failed="0" inconclusive="0" skipped="15" start-time="2026-12-10 22:31:32Z" end-time="2026-12-10 22:31:35Z"
+TacticalDirector.PerceptionSystem.Tests.dll: total 74, passed 59, failed 0, inconclusive 0, skipped 15
+- Passed: P1c_CachedGeometry_MatchesPerPairFunctions_OnSeededLayouts
+- Passed: P1c_ForcedRefresh_SeesTargetMovedIntoFieldOfView(21,0)
+- Passed: P1c_ForcedRefresh_SeesTargetMovedIntoFieldOfView(0,11)
+- Passed: P1c_ForcedRefresh_SeesTargetOnceOccluderMovesAway(21,0,1)
+- Passed: P1c_ForcedRefresh_SeesTargetOnceOccluderMovesAway(0,11,12)
+Unity exit code 0.

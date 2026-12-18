@@ -1,6 +1,7 @@
 // File:     src/heading-mechanics/HeaderContactState.cs
 // Created:  2026-05-28
-// Modified: 2026-05-28
+// Modified: 2026-12-07 (#441: document a planned apex before takeoff)
+// Modified: 2026-12-04 (#441: use the existing timing offset to report an observed early overlap)
 // Author:   —
 // Spec:     Heading Mechanics #10 §2.2, §3.3, §3.4, §3.6, Code Standards #20
 // Purpose:  Per-frame mutable state for a single agent's heading attempt across 60 Hz ticks.
@@ -19,15 +20,16 @@ namespace TacticalDirector.HeadingMechanics
         /// <summary>
         /// 60 Hz frame index at which the agent first left the ground for this header.
         /// Written exactly once by §4.6 on the first frame where: HeaderIntent is latched AND
-        /// agent.movementState ∉ {GROUNDED, STUMBLING} AND currentFrame ≥ intent.AttemptCommittedTick × 6.
-        /// -1 means not yet set. §3.3 / v0.2 M-3.
+        /// agent.movementState ∉ {GROUNDED, STUMBLING} AND currentFrame is at or after
+        /// the committed tactical tick and any planned takeoff. -1 means not yet set. §3.3 / §4.6.
         /// </summary>
         public int JumpStartFrame;
 
         /// <summary>Re-evaluated every 60 Hz tick: the frame at which the ball is predicted to enter HEAD_CONTACT_VOLUME. §3.2.</summary>
         public int PredictedContactFrame;
 
-        /// <summary>Apex-aligned ideal contact frame against which timingOffsetMs is measured. §3.2 / §3.4.</summary>
+        /// <summary>Before takeoff, the planned apex or -1 if none was scheduled.
+        /// After takeoff, the apex used for contact timing. §3.2 / §4.6.</summary>
         public int IdealContactFrame;
 
         /// <summary>
@@ -36,7 +38,8 @@ namespace TacticalDirector.HeadingMechanics
         /// </summary>
         public int ActualContactFrame;
 
-        /// <summary>Signed timing offset in ms (positive = late). Computed and stored at the contact frame. §3.4.</summary>
+        /// <summary>Signed timing offset in ms (positive = late). Holds an observed early overlap for
+        /// failure reporting until an in-window contact supplies its own offset. §3.4 / §4.6.</summary>
         public float TimingOffsetMs;
 
         /// <summary>2-D head-local contact point error (m). Computed and stored at the contact frame. §3.4.</summary>
@@ -85,4 +88,6 @@ namespace TacticalDirector.HeadingMechanics
 // | Version | Date       | Author | Notes                                                                            |
 // | 1.0     | 2026-05-28 | —      | Initial implementation. Added JumpReachM (FR-HE-031 once-per-jump cache) and     |
 // |         |            |        | PrevFrameFacingDirection (§3.6 finite-difference angular velocity, FR-HE-032).   |
+// | 1.1     | 2026-12-04 | —      | TimingOffsetMs can retain the latest observed early overlap until the attempt resolves. |
+// | 1.2     | 2026-12-07 | —      | #441: the existing ideal frame stores the planned apex while waiting to take off. |
 #endregion

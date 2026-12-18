@@ -1,0 +1,228 @@
+// Scratch host-validation driver. Never committed. Active only with -careerProbe season -probeDir <dir>.
+// PM-2 Career Home season: New career -> first club -> Start career, then clicks Career Home's own action
+// button ("Advance one day" / "Resolve matchday (on Career Home)") until "Start next season" is offered,
+// clicks that once, dumps the screen and quits. The managed fixture runs through the engine (production
+// default, ManagedThroughEngine).
+// After every resolved matchday it reads the autosave the client just wrote (read-only, its own
+// CareerSaveSlots instance) and logs league-wide discipline: suspended players and their clubs, bans
+// issued and served this round, and whether any player suspended going into the round was fielded
+// (AppearanceState changed on the round day). It changes no game state.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Security.Cryptography;
+using System.Text;
+using TacticalDirector.ClientApp;
+using TacticalDirector.Discipline;
+using TacticalDirector.SeasonSave;
+using UnityEngine;
+using UnityEngine.UI;
+
+public sealed class CareerProbe : MonoBehaviour
+{
+    private const string Matchday = "Resolve matchday (on Career Home)";
+    private const string Day = "Advance one day";
+    private const string NextSeason = "Start next season";
+
+    private string _dir, _saveDir;
+    private int _phase, _wait, _matchdays, _days;
+    private float _idle;
+    private string _lastSaveSha;
+
+    private Dictionary<int, int> _prevBan = new Dictionary<int, int>();
+    private Dictionary<int, AppearanceState> _prevApp = new Dictionary<int, AppearanceState>();
+    private readonly HashSet<int> _bannedPlayers = new HashSet<int>();
+    private readonly HashSet<int> _bannedClubs = new HashSet<int>();
+    private int _banEvents, _servedDecrements, _servedNotFielded, _fieldedWhileSuspended, _peakSuspended;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void Boot()
+    {
+        string[] args = Environment.GetCommandLineArgs();
+        string mode = null, dir = null;
+        for (int i = 0; i < args.Length - 1; i++)
+        {
+            if (args[i] == "-careerProbe") mode = args[i + 1];
+            if (args[i] == "-probeDir") dir = args[i + 1];
+        }
+        if (mode != "season" || dir == null) return;
+        Application.runInBackground = true;
+        var go = new GameObject("CareerProbe");
+        DontDestroyOnLoad(go);
+        var probe = go.AddComponent<CareerProbe>();
+        probe._dir = dir;
+        probe._saveDir = Path.Combine(Application.persistentDataPath, "careers");
+        probe.Mark("boot saveDir=" + probe._saveDir);
+    }
+
+    private void Mark(string s) => File.AppendAllText(Path.Combine(_dir, "player-probe.log"),
+        DateTime.UtcNow.ToString("o") + " frame=" + Time.frameCount + " " + s + Environment.NewLine);
+
+    private void Dump(string label)
+    {
+        var sb = new StringBuilder();
+        foreach (var t in FindObjectsByType<Text>(FindObjectsSortMode.InstanceID))
+            if (t.isActiveAndEnabled && !string.IsNullOrEmpty(t.text))
+            {
+                var b = t.GetComponentInParent<Button>();
+                string tag = b == null ? "text" : (b.interactable ? "button" : "button(disabled)");
+                sb.Append("    [").Append(tag).Append("] ").Append(t.text.Replace("\n", " / ")).Append('\n');
+            }
+        Mark("DUMP " + label + "\n" + sb);
+    }
+
+    private static Button Find(string label)
+    {
+        foreach (var b in FindObjectsByType<Button>(FindObjectsSortMode.InstanceID))
+        {
+            var t = b.GetComponentInChildren<Text>();
+            if (b.isActiveAndEnabled && t != null && t.text == label) return b;
+        }
+        return null;
+    }
+
+    private static bool Busy()
+    {
+        foreach (var t in FindObjectsByType<Text>(FindObjectsSortMode.None))
+            if (t.isActiveAndEnabled && t.text.StartsWith("Working...", StringComparison.Ordinal)) return true;
+        return false;
+    }
+
+    private bool Click(string label, bool quiet = false)
+    {
+        Button b = Find(label);
+        if (b == null || !b.interactable) return false;
+        if (!quiet) Mark("click '" + label + "'");
+        b.onClick.Invoke();
+        _wait = 0;
+        return true;
+    }
+
+    private void Quit()
+    {
+        _idle += Time.unscaledDeltaTime;
+        if (_idle > 1f) { Mark("Application.Quit"); _phase = 99; Application.Quit(); }
+    }
+
+    private void Update()
+    {
+        if (_phase == 99) return;
+        if (++_wait < 10 || Busy()) return;
+        try { Step(); }
+        catch (Exception e) { Mark("PROBE EXCEPTION " + e); _phase = 98; }
+        if (_phase == 98) Quit();
+    }
+
+    private void Step()
+    {
+        switch (_phase)
+        {
+            case 0: Dump("main menu"); if (Click("New career")) _phase = 1; break;
+            case 1:
+                foreach (var b in FindObjectsByType<Button>(FindObjectsSortMode.InstanceID))
+                {
+                    var t = b.GetComponentInChildren<Text>();
+                    if (b.isActiveAndEnabled && b.interactable && t != null && t.text.StartsWith("Select ", StringComparison.Ordinal))
+                    { if (Click(t.text)) _phase = 2; break; }
+                }
+                break;
+            case 2: if (Click("Start career")) _phase = 3; break;
+            case 3: Dump("career home at start"); Analyse("start", false); _phase = 4; break;
+            case 4:
+                if (Find(NextSeason) != null && Find(NextSeason).interactable)
+                {
+                    Dump("career home at season end (" + _matchdays + " matchdays, " + _days + " day steps)");
+                    Summary();
+                    if (Click(NextSeason)) _phase = 5;
+                    break;
+                }
+                if (Click(Matchday)) { _matchdays++; _phase = 10; break; }
+                if (Click(Day, true)) { _days++; break; }
+                break;
+            case 10:
+                Analyse("matchday " + _matchdays, true);
+                if (_matchdays == 1 || _matchdays % 10 == 0 || _matchdays == 38) Dump("career home after matchday " + _matchdays);
+                _phase = 4;
+                break;
+            case 5: Dump("career home after Start next season"); File.WriteAllText(Path.Combine(_dir, "season.done"), "ok"); _phase = 6; break;
+            case 6: Quit(); break;
+        }
+    }
+
+    private void Analyse(string label, bool afterRound)
+    {
+        string path = Path.Combine(_saveDir, "autosave.tdsave");
+        byte[] bytes = File.ReadAllBytes(path);
+        string sha;
+        using (var h = SHA256.Create()) sha = BitConverter.ToString(h.ComputeHash(bytes)).Replace("-", "");
+        bool changed = sha != _lastSaveSha;
+        _lastSaveSha = sha;
+
+        SeasonSaveContents c = new CareerSaveSlots(_saveDir).Load(CareerSaveSlot.Autosave);
+        var club = new Dictionary<int, int>();
+        var app = new Dictionary<int, AppearanceState>();
+        foreach (var ca in c.AppearanceClubs)
+            for (int i = 0; i < ca.Count; i++) { club[ca.PlayerIds[i]] = ca.ClubId; app[ca.PlayerIds[i]] = ca.States[i]; }
+
+        var ban = new Dictionary<int, int>();
+        int yellowPlayers = 0, yellowsTotal = 0;
+        for (int i = 0; i < c.Discipline.Count; i++)
+        {
+            DisciplineEntry e = c.Discipline.EntryAt(i);
+            int prev; ban.TryGetValue(e.PlayerId, out prev);
+            ban[e.PlayerId] = prev + e.BanMatchesRemaining;
+            if (e.Yellows > 0) { yellowPlayers++; yellowsTotal += e.Yellows; }
+        }
+
+        int suspendedNow = 0, newBans = 0, served = 0, fieldedSusp = 0, servedNotFielded = 0;
+        var clubsNow = new HashSet<int>();
+        var notes = new StringBuilder();
+        foreach (var kv in ban)
+        {
+            int prevBan; _prevBan.TryGetValue(kv.Key, out prevBan);
+            int cl; club.TryGetValue(kv.Key, out cl);
+            if (kv.Value > 0) { suspendedNow++; clubsNow.Add(cl); }
+            if (!afterRound) continue;
+            if (kv.Value > prevBan) { newBans++; _banEvents++; _bannedPlayers.Add(kv.Key); _bannedClubs.Add(cl); notes.Append(" +ban p").Append(kv.Key).Append("/c").Append(cl).Append('=').Append(kv.Value); }
+        }
+        if (afterRound)
+        {
+            foreach (var kv in _prevBan)
+            {
+                if (kv.Value <= 0) continue;
+                int now; ban.TryGetValue(kv.Key, out now);
+                bool fielded = Fielded(kv.Key, app);
+                int cl; club.TryGetValue(kv.Key, out cl);
+                if (now < kv.Value) { served++; _servedDecrements++; if (!fielded) servedNotFielded++; notes.Append(" -served p").Append(kv.Key).Append("/c").Append(cl).Append(' ').Append(kv.Value).Append("->").Append(now).Append(fielded ? " FIELDED" : " out"); }
+                if (fielded) { fieldedSusp++; notes.Append(" !fielded-while-suspended p").Append(kv.Key); }
+            }
+            _servedNotFielded += servedNotFielded;
+            _fieldedWhileSuspended += fieldedSusp;
+        }
+        if (suspendedNow > _peakSuspended) _peakSuspended = suspendedNow;
+
+        Mark($"DISCIPLINE {label} saveChanged={changed} saveBytes={bytes.Length} entries={c.Discipline.Count} " +
+             $"yellowPlayers={yellowPlayers} yellows={yellowsTotal} suspendedNow={suspendedNow} clubsWithSuspended={clubsNow.Count} " +
+             $"newBans={newBans} served={served} servedNotFielded={servedNotFielded} fieldedWhileSuspended={fieldedSusp}" + notes);
+
+        _prevBan = ban;
+        _prevApp = app;
+    }
+
+    private bool Fielded(int playerId, Dictionary<int, AppearanceState> now)
+    {
+        AppearanceState a, b;
+        if (!now.TryGetValue(playerId, out a)) return false;
+        if (!_prevApp.TryGetValue(playerId, out b)) return (a.RecentBits & 1u) != 0;
+        // Appearances are recorded only when fielded (bit-OR at the fixture day, re-anchored): an
+        // unchanged state means the player was not fielded in this round.
+        return (a.RecentBits != b.RecentBits || a.BitsAsOfWorldDay != b.BitsAsOfWorldDay) && (a.RecentBits & 1u) != 0;
+    }
+
+    private void Summary()
+    {
+        Mark($"SUMMARY matchdays={_matchdays} daySteps={_days} banEvents={_banEvents} distinctBannedPlayers={_bannedPlayers.Count} " +
+             $"distinctClubsWithABan={_bannedClubs.Count} banMatchesServed={_servedDecrements} servedNotFielded={_servedNotFielded} " +
+             $"fieldedWhileSuspended={_fieldedWhileSuspended} peakSuspended={_peakSuspended}");
+    }
+}

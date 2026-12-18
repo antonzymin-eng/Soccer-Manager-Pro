@@ -1,0 +1,102 @@
+# Scratch instrumentation used for the head-diag run (December 10, 2026). Applied to
+# src/perception-system/PerceptionSystem.cs at f0bbec0b in a scratch worktree only; never committed.
+# Enabled by TD_P1C_DIAG=<file>; it reads values and changes no state (head-diag digests equal head-1).
+--- a/src/perception-system/PerceptionSystem.cs
++++ b/src/perception-system/PerceptionSystem.cs
+@@ -299,6 +299,52 @@
+         /// Writes results into _filteredViews[agentId] and _diagnostics[agentId].
+         /// Perception System #7 §3.0–§3.8.
+         /// </summary>
++        // ── SCRATCH P1c DIAGNOSTIC (not for commit) ──────────────────────────────────
++        private static readonly string DiagPath = System.Environment.GetEnvironmentVariable("TD_P1C_DIAG");
++        private static int _diagValueLines, _diagFlipLines;
++        private static long _diagValueMismatches, _diagFlips;
++        private static void Diag(bool flip, string line)
++        {
++            if (DiagPath == null) return;
++            if (flip) { _diagFlips++; if (_diagFlipLines++ >= 60) return; }
++            else { _diagValueMismatches++; if (_diagValueLines++ >= 20) return; }
++            System.IO.File.AppendAllText(DiagPath, (flip ? "FLIP " : "VALUE ") + line + "\n");
++        }
++        public static string DiagSummary() { return "valueMismatches=" + _diagValueMismatches + " flips=" + _diagFlips; }
++        private static string B(float f) { return f.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + "/" + System.BitConverter.SingleToInt32Bits(f).ToString("X8"); }
++        private static float BaseAngSep(Vector2 observerPos, Vector2 facingDir, Vector2 entityPos)
++        {
++            Vector2 delta = entityPos - observerPos;
++            float bearingToEntity = Mathf.Atan2(delta.y, delta.x) * PerceptionConstants.RAD_TO_DEG;
++            float facingAngle     = Mathf.Atan2(facingDir.y, facingDir.x) * PerceptionConstants.RAD_TO_DEG;
++            float separation = bearingToEntity - facingAngle;
++            if (separation > PerceptionConstants.HALF_CIRCLE_DEG) separation -= PerceptionConstants.FULL_CIRCLE_DEG;
++            else if (separation < -PerceptionConstants.HALF_CIRCLE_DEG) separation += PerceptionConstants.FULL_CIRCLE_DEG;
++            return separation;
++        }
++        private static bool BaseOccluded(Vector2 observerPos, Vector2 targetPos, int targetId, AgentState[] agentStates,
++            int[] candidateIds, int candidateCount, int observerTeamId, PerceptionAgentAttributes[] agentAttrs, out int byId)
++        {
++            byId = -1;
++            float targetDistSq = (targetPos - observerPos).sqrMagnitude;
++            float targetBearing = Mathf.Atan2(targetPos.y - observerPos.y, targetPos.x - observerPos.x) * PerceptionConstants.RAD_TO_DEG;
++            for (int i = 0; i < candidateCount; i++)
++            {
++                int occluderId = candidateIds[i];
++                if (occluderId < 0 || occluderId == targetId) continue;
++                if (agentAttrs[occluderId].TeamId == observerTeamId) continue;
++                Vector2 occluderPos  = agentStates[occluderId].Position;
++                float occluderDistSq = (occluderPos - observerPos).sqrMagnitude;
++                if (occluderDistSq >= targetDistSq) continue;
++                float shadowHalfAngle = OcclusionFilter.ComputeShadowHalfAngleDeg(observerPos, occluderPos);
++                float occluderBearing = Mathf.Atan2(occluderPos.y - observerPos.y, occluderPos.x - observerPos.x) * PerceptionConstants.RAD_TO_DEG;
++                float bearingDiff = Mathf.Abs(targetBearing - occluderBearing);
++                if (bearingDiff > PerceptionConstants.HALF_CIRCLE_DEG) bearingDiff = PerceptionConstants.FULL_CIRCLE_DEG - bearingDiff;
++                if (bearingDiff <= shadowHalfAngle) { byId = occluderId; return true; }
++            }
++            return false;
++        }
++
+         private void RunAgentPipeline(
+             int                       agentId,
+             int                       currentFrame,
+@@ -413,12 +459,29 @@
+                 float   angSep      = FovCalculator.SeparationFromBearingDeg(_bearingDeg[targetId], facingAngleDeg);
+                 float   angSepAbs   = Mathf.Abs(angSep);
+                 bool    inFoV       = angSepAbs <= effectiveFoVHalfAngle;
++                if (DiagPath != null)
++                {
++                    float bSep = BaseAngSep(observerPos, facingDir, agentStates[targetId].Position);
++                    bool bIn = Mathf.Abs(bSep) <= effectiveFoVHalfAngle;
++                    if (System.BitConverter.SingleToInt32Bits(bSep) != System.BitConverter.SingleToInt32Bits(angSep) || bIn != inFoV)
++                        Diag(bIn != inFoV, "fov frame=" + currentFrame + " obs=" + agentId + " tgt=" + targetId + " head=" + B(angSep) + " base=" + B(bSep) + " half=" + B(effectiveFoVHalfAngle)
++                            + " cachedBearing=" + B(_bearingDeg[targetId]) + " facing=" + B(facingAngleDeg));
++                }
+ 
+                 if (!inFoV) continue;
+ 
+                 bool occluded = OcclusionFilter.IsOccludedPrecomputed(
+                     targetId, _candidateIds, _candidateCount, attrs.TeamId, agentAttrs,
+                     _bearingDeg, _distSq, _shadowHalfAngleDeg);
++                if (DiagPath != null)
++                {
++                    int byId;
++                    bool bOcc = BaseOccluded(observerPos, agentStates[targetId].Position, targetId, agentStates, _candidateIds, _candidateCount, attrs.TeamId, agentAttrs, out byId);
++                    if (bOcc != occluded)
++                        Diag(true, "occ frame=" + currentFrame + " obs=" + agentId + " tgt=" + targetId + " head=" + occluded + " base=" + bOcc + " baseBy=" + byId
++                            + (byId >= 0 ? " occBearingCached=" + B(_bearingDeg[byId]) + " occShadowCached=" + B(_shadowHalfAngleDeg[byId]) + " occDistSqCached=" + B(_distSq[byId]) : "")
++                            + " tgtBearingCached=" + B(_bearingDeg[targetId]) + " tgtDistSqCached=" + B(_distSq[targetId]));
++                }
+ 
+                 if (occluded) continue;
+ 
+@@ -514,6 +577,13 @@
+                     // FovCalculator.IsInBlindSide over the cached bearing: |separation| > half-angle.
+                     float angSep    = FovCalculator.SeparationFromBearingDeg(_bearingDeg[targetId], facingAngleDeg);
+                     float angSepAbs = Mathf.Abs(angSep);
++                    if (DiagPath != null)
++                    {
++                        float bSep = BaseAngSep(observerPos, facingDir, agentStates[targetId].Position);
++                        bool bBlind = Mathf.Abs(bSep) > effectiveFoVHalfAngle;
++                        if (System.BitConverter.SingleToInt32Bits(bSep) != System.BitConverter.SingleToInt32Bits(angSep) || bBlind != (angSepAbs > effectiveFoVHalfAngle))
++                            Diag(bBlind != (angSepAbs > effectiveFoVHalfAngle), "blind frame=" + currentFrame + " obs=" + agentId + " tgt=" + targetId + " head=" + B(angSep) + " base=" + B(bSep));
++                    }
+ 
+                     if (!(angSepAbs > effectiveFoVHalfAngle))
+                     {

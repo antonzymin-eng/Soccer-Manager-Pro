@@ -9,6 +9,12 @@ below is preserved verbatim, the amendment owns the §3 Month-11–12 "UI & Poli
 audio bullets and the Stage-6 "Deterministic netcode" bullet.
 [Amendment 02 (November 30, 2026) — User Interface and Rendering](master-plan-amendment-02-ui-rendering.md)
 supersedes §3.4 on landing.\
+**D-14 release note (December 12, 2026; pointer only, base text below unchanged):** owner decision
+D-14 (November 3, 2026) plans no Early Access. The base text's Early Access assumptions do not drive
+current planning: the "Early Access model from Stage 2 onward" principle, the Stage 2 "Early Access
+launch" and its pricing, and Early Access revenue as funding. Release assumptions are reopened only at
+the owner-called release-readiness checkpoint. See the
+[path-to-playable roadmap §5.1a](../tracking/path-to-playable-roadmap.md#51a-working-sequence-to-early-access--november-2-2026).\
 **Project Type:** Full-Scale Football Management Simulation  
 **Development Approach:** Staged releases over 10+ years  
 **Target:** Dethrone Football Manager as the definitive football sim  

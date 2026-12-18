@@ -1,0 +1,74 @@
+E2 per-tick digest comparison - P1c, pinned host (created December 10, 2026)
+Each .bin holds one 32-byte snapshot digest per tick (324,000 ticks = 10,368,000 bytes). The .bin files
+are not committed; their SHA-256 values are listed so a rerun can be checked against them.
+Arms: base = 78445940 (src identical to main 9f4207c8 outside tests); head = f0bbec0b (src identical to the
+PR outside tests and the v1.3/v1.8 comments). Runs: base-1, head-1, head-2 (December 9 UTC session),
+base-2 and head-diag (December 10). head-2 was stopped during its seventh match; base-2 and head-diag
+played W8 seed 000000005A5A5A5A only. head-diag is head with the scratch instrumentation in
+diag-instrumentation.diff.txt, which reads values and changes no state.
+
+## File SHA-256 (complete 324,000-tick runs)
+e4aef8ab25fdaa67c6db466d585b194ea3b6df9659bd9574fe9a781116ad29c5  base-1-cfg-000000005A5A5A5A.bin
+2bd236cc40da81601de915d8eaf4c66437973377137611a92f058dc75845e92a  base-1-cfg-9E3779B97F4A7C15.bin
+eb62548f22e3e2a63f0811402c4c22c5eb16156ec3aecce2ad653743d1436125  base-1-w8-0000000000000001.bin
+cf1d79805d6a249db50e372227499723871869570656b0b2aa21e7b8550ea3ae  base-1-w8-000000005A5A5A5A.bin
+83d599d078a242863ef416f9d439af7e899f027cff988dfe624a655efba9365d  base-1-w8-0000000099887766.bin
+3c22a8af3460be8103195aa6a3117ad0f2b06572b6047bded9779eaadc0f40c7  base-1-w8-00000000ABCDEF12.bin
+c6b475abf7a99951bf05db9cf07a0c05268e623617ef46388ea97b7304cbdf8e  base-1-w8-00000000D1A6D05E.bin
+8cf9877bf3bf9f9490e1049db4d545d6ac0652fbc90aee7f30908cd350af0d45  base-1-w8-0F1E2D3C4B5A6978.bin
+cf1d79805d6a249db50e372227499723871869570656b0b2aa21e7b8550ea3ae  base-2-w8-000000005A5A5A5A.bin
+e4aef8ab25fdaa67c6db466d585b194ea3b6df9659bd9574fe9a781116ad29c5  head-1-cfg-000000005A5A5A5A.bin
+2bd236cc40da81601de915d8eaf4c66437973377137611a92f058dc75845e92a  head-1-cfg-9E3779B97F4A7C15.bin
+eb62548f22e3e2a63f0811402c4c22c5eb16156ec3aecce2ad653743d1436125  head-1-w8-0000000000000001.bin
+77baec2c2da1859cc3b3ec04c2267fc7511d175fc5aad42fbeb93010629cb101  head-1-w8-000000005A5A5A5A.bin
+83d599d078a242863ef416f9d439af7e899f027cff988dfe624a655efba9365d  head-1-w8-0000000099887766.bin
+3c22a8af3460be8103195aa6a3117ad0f2b06572b6047bded9779eaadc0f40c7  head-1-w8-00000000ABCDEF12.bin
+c6b475abf7a99951bf05db9cf07a0c05268e623617ef46388ea97b7304cbdf8e  head-1-w8-00000000D1A6D05E.bin
+8cf9877bf3bf9f9490e1049db4d545d6ac0652fbc90aee7f30908cd350af0d45  head-1-w8-0F1E2D3C4B5A6978.bin
+eb62548f22e3e2a63f0811402c4c22c5eb16156ec3aecce2ad653743d1436125  head-2-w8-0000000000000001.bin
+77baec2c2da1859cc3b3ec04c2267fc7511d175fc5aad42fbeb93010629cb101  head-2-w8-000000005A5A5A5A.bin
+83d599d078a242863ef416f9d439af7e899f027cff988dfe624a655efba9365d  head-2-w8-0000000099887766.bin
+3c22a8af3460be8103195aa6a3117ad0f2b06572b6047bded9779eaadc0f40c7  head-2-w8-00000000ABCDEF12.bin
+c6b475abf7a99951bf05db9cf07a0c05268e623617ef46388ea97b7304cbdf8e  head-2-w8-00000000D1A6D05E.bin
+8cf9877bf3bf9f9490e1049db4d545d6ac0652fbc90aee7f30908cd350af0d45  head-2-w8-0F1E2D3C4B5A6978.bin
+77baec2c2da1859cc3b3ec04c2267fc7511d175fc5aad42fbeb93010629cb101  head-diag-w8-000000005A5A5A5A.bin
+(incomplete, not hashed) head-2-cfg-9E3779B97F4A7C15.bin 2600960 bytes
+
+## Comparisons
+cfg-000000005A5A5A5A: base-1 vs head-1: identical at all 324,000 ticks
+cfg-9E3779B97F4A7C15: base-1 vs head-1: identical at all 324,000 ticks
+w8-0000000000000001: base-1 vs head-1: identical at all 324,000 ticks
+w8-0000000000000001: head-1 vs head-2: identical at all 324,000 ticks
+w8-000000005A5A5A5A: base-1 vs head-1: first differing tick index 227915 (tick 227916, heartbeat 37986); no later tick equal
+w8-000000005A5A5A5A: base-1 vs base-2: identical at all 324,000 ticks
+w8-000000005A5A5A5A: head-1 vs head-2: identical at all 324,000 ticks
+w8-000000005A5A5A5A: head-1 vs head-diag: identical at all 324,000 ticks
+w8-0000000099887766: base-1 vs head-1: identical at all 324,000 ticks
+w8-0000000099887766: head-1 vs head-2: identical at all 324,000 ticks
+w8-00000000ABCDEF12: base-1 vs head-1: identical at all 324,000 ticks
+w8-00000000ABCDEF12: head-1 vs head-2: identical at all 324,000 ticks
+w8-00000000D1A6D05E: base-1 vs head-1: identical at all 324,000 ticks
+w8-00000000D1A6D05E: head-1 vs head-2: identical at all 324,000 ticks
+w8-0F1E2D3C4B5A6978: base-1 vs head-1: identical at all 324,000 ticks
+w8-0F1E2D3C4B5A6978: head-1 vs head-2: identical at all 324,000 ticks
+
+## Per-match summary lines written by the probe
+base-1 w8-0F1E2D3C4B5A6978 ticks=324000 ended=True final=D38C05FEADF4D2E68069CBFFEE79987808411C234DCBD7C9168D5CFA1CE5838F runTickSeconds=104.20 cards: kind0=2
+base-1 w8-00000000D1A6D05E ticks=324000 ended=True final=5D8A53011A7D9CDB398E763BD1B0D69B7008C674F99A19989F045DD1F365D67F runTickSeconds=103.62 cards: kind0=1
+base-1 w8-0000000000000001 ticks=324000 ended=True final=DAC26FF77CA49EC98459E02FD2B78B39F32D521ECC24D356F197562831C64561 runTickSeconds=103.88 cards: none
+base-1 w8-00000000ABCDEF12 ticks=324000 ended=True final=3F6D2FFB67B3A0174A792DB886DB6A653EA3E52DD332137AE90FED4A08912045 runTickSeconds=102.67 cards: kind0=2
+base-1 w8-0000000099887766 ticks=324000 ended=True final=645582ED247731062F2F2BD911DDA0CAB8568476A86B103638B2B9298D43A323 runTickSeconds=102.85 cards: kind0=2
+base-1 w8-000000005A5A5A5A ticks=324000 ended=True final=6EEAEB889C1F76EF5F7A8B67379CC5A935388625C7087FA403715CA13B04F392 runTickSeconds=103.40 cards: kind1=1
+base-1 cfg-9E3779B97F4A7C15 ticks=324000 ended=True final=1CB1A1108643454F85B9CCF2C17C27E768A9E8010FDC37D153089CCDC39A17FB runTickSeconds=102.94 cards: kind1=1
+base-1 cfg-000000005A5A5A5A ticks=324000 ended=True final=5D82C633B04073810F10821124D41674B691014236885B6446D02592BC791423 runTickSeconds=105.99 cards: kind1=1
+head-1 w8-0F1E2D3C4B5A6978 ticks=324000 ended=True final=D38C05FEADF4D2E68069CBFFEE79987808411C234DCBD7C9168D5CFA1CE5838F runTickSeconds=95.30 cards: kind0=2
+head-1 w8-00000000D1A6D05E ticks=324000 ended=True final=5D8A53011A7D9CDB398E763BD1B0D69B7008C674F99A19989F045DD1F365D67F runTickSeconds=95.89 cards: kind0=1
+head-1 w8-0000000000000001 ticks=324000 ended=True final=DAC26FF77CA49EC98459E02FD2B78B39F32D521ECC24D356F197562831C64561 runTickSeconds=93.92 cards: none
+head-1 w8-00000000ABCDEF12 ticks=324000 ended=True final=3F6D2FFB67B3A0174A792DB886DB6A653EA3E52DD332137AE90FED4A08912045 runTickSeconds=94.99 cards: kind0=2
+head-1 w8-0000000099887766 ticks=324000 ended=True final=645582ED247731062F2F2BD911DDA0CAB8568476A86B103638B2B9298D43A323 runTickSeconds=93.25 cards: kind0=2
+head-1 w8-000000005A5A5A5A ticks=324000 ended=True final=B8DF1BAF946AB7E30A25C89161D8BCDE65129F934AD027427E5C3C2393A4341B runTickSeconds=93.82 cards: kind1=1
+head-1 cfg-9E3779B97F4A7C15 ticks=324000 ended=True final=1CB1A1108643454F85B9CCF2C17C27E768A9E8010FDC37D153089CCDC39A17FB runTickSeconds=93.60 cards: kind1=1
+head-1 cfg-000000005A5A5A5A ticks=324000 ended=True final=5D82C633B04073810F10821124D41674B691014236885B6446D02592BC791423 runTickSeconds=92.25 cards: kind1=1
+base-2 w8-000000005A5A5A5A ticks=324000 ended=True final=6EEAEB889C1F76EF5F7A8B67379CC5A935388625C7087FA403715CA13B04F392 runTickSeconds=103.81 cards: kind1=1
+head-diag w8-000000005A5A5A5A ticks=324000 ended=True final=B8DF1BAF946AB7E30A25C89161D8BCDE65129F934AD027427E5C3C2393A4341B runTickSeconds=162.45 cards: kind1=1
+p1c-diag valueMismatches=8710105 flips=1

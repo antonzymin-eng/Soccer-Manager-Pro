@@ -1,0 +1,19 @@
+PR #577 compile excerpt (created December 7, 2026)
+
+Built from '6000.4/staging' branch; Version is '6000.4.9f1 (f7258d6eebbe) revision 16197005'; Using compiler version '194234433'; Build Type 'Release'
+Batch mode: -batchmode -nographics -quit -projectPath <scratch>/<arm>, empty Library.
+
+import head try1 2026-12-08T00:42:16Z 2026-12-08T00:42:43Z exit=1 errCS=0
+import head try2 2026-12-08T00:42:43Z 2026-12-08T00:43:59Z exit=0 errCS=0
+import base try1 2026-12-08T00:43:59Z 2026-12-08T00:45:17Z exit=0 errCS=0
+[head] Csc invocations: 179; error CS: 0; TacticalDirector assemblies built: 75
+      2 warning CS0219
+      4 warning CS0618
+*** Tundra build success (31.49 seconds), 1150 items updated, 1203 evaluated
+[base] Csc invocations: 179; error CS: 0; TacticalDirector assemblies built: 75
+      2 warning CS0219
+      4 warning CS0618
+*** Tundra build success (33.05 seconds), 1150 items updated, 1203 evaluated
+
+[head try1] exit 1 before compiling: the package manager could not rename temporary folders into
+  Library/PackageCache (EPERM, transient lock: com.unity.ai.assistant, com.unity.ide.rider). The relaunch imported cleanly.

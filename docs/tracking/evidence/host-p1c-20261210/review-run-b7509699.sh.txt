@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# P1c head b75096991adfe4f5d4439e4a5a7b9c1b599a8a72 (lock made runtime-aware): empty-Library compile; EditMode PerceptionSystem.Tests.
+U="/c/Program Files/Unity/Hub/Editor/6000.4.9f1/Editor/Unity.exe"
+W=/c/Users/azymi/sx441; O=$W/p1c/hfix2; H=$W/head
+log() { echo "$*" | tee -a "$O/runs.txt"; }
+git -C $H checkout -q --detach b75096991adfe4f5d4439e4a5a7b9c1b599a8a72 || { log "checkout failed"; exit 1; }
+rm -rf $H/Library
+log "head $(git -C $H rev-parse HEAD) src-tree $(git -C $H rev-parse HEAD:src) porcelain=$(git -C $H status --short | wc -l) library-present=$([ -d $H/Library ] && echo yes || echo no)"
+s=$(date -u +%FT%TZ)
+"$U" -batchmode -nographics -projectPath "C:/Users/azymi/sx441/head" -quit -logFile "C:/Users/azymi/sx441/p1c/hfix2/compile.log"
+rc=$?; log "compile $s $(date -u +%FT%TZ) exit=$rc errorCS=$(grep -c 'error CS' $O/compile.log) tundra-success=$(grep -c 'Tundra build success' $O/compile.log)"
+s=$(date -u +%FT%TZ)
+"$U" -batchmode -nographics -projectPath "C:/Users/azymi/sx441/head" -runTests -testPlatform EditMode   -assemblyNames "TacticalDirector.PerceptionSystem.Tests"   -testResults "C:/Users/azymi/sx441/p1c/hfix2/editmode-results.xml" -logFile "C:/Users/azymi/sx441/p1c/hfix2/editmode-editor.log"
+rc=$?; log "editmode $s $(date -u +%FT%TZ) exit=$rc errorCS=$(grep -c 'error CS' $O/editmode-editor.log) porcelain=$(git -C $H status --short | wc -l)"
+log "done $(date -u +%FT%TZ)"

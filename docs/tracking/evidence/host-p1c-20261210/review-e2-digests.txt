@@ -1,0 +1,22 @@
+E2 per-tick digests - P1c head f0aa983f (created December 10, 2026)
+The production code of f0aa983f equals b7509699's. Compared with base-1 (78445940) and head-1 (f0bbec0b, production
+code equal to 1984bf09 apart from comments) from e2-digests.txt. .bin files not committed.
+
+w8-0F1E2D3C4B5A6978: sha256 8cf9877bf3bf9f9490e1049db4d545d6ac0652fbc90aee7f30908cd350af0d45 ticks=324000; vs base-1: identical; vs head-1 (1984bf09-equivalent): identical
+w8-00000000D1A6D05E: sha256 c6b475abf7a99951bf05db9cf07a0c05268e623617ef46388ea97b7304cbdf8e ticks=324000; vs base-1: identical; vs head-1 (1984bf09-equivalent): identical
+w8-0000000000000001: sha256 eb62548f22e3e2a63f0811402c4c22c5eb16156ec3aecce2ad653743d1436125 ticks=324000; vs base-1: identical; vs head-1 (1984bf09-equivalent): identical
+w8-00000000ABCDEF12: sha256 3c22a8af3460be8103195aa6a3117ad0f2b06572b6047bded9779eaadc0f40c7 ticks=324000; vs base-1: identical; vs head-1 (1984bf09-equivalent): identical
+w8-0000000099887766: sha256 83d599d078a242863ef416f9d439af7e899f027cff988dfe624a655efba9365d ticks=324000; vs base-1: identical; vs head-1 (1984bf09-equivalent): identical
+w8-000000005A5A5A5A: sha256 77baec2c2da1859cc3b3ec04c2267fc7511d175fc5aad42fbeb93010629cb101 ticks=324000; vs base-1: first differing tick index 227915; vs head-1 (1984bf09-equivalent): identical
+cfg-9E3779B97F4A7C15: sha256 2bd236cc40da81601de915d8eaf4c66437973377137611a92f058dc75845e92a ticks=324000; vs base-1: identical; vs head-1 (1984bf09-equivalent): identical
+cfg-000000005A5A5A5A: sha256 e4aef8ab25fdaa67c6db466d585b194ea3b6df9659bd9574fe9a781116ad29c5 ticks=324000; vs base-1: identical; vs head-1 (1984bf09-equivalent): identical
+
+Probe summary lines:
+headfix-1 w8-0F1E2D3C4B5A6978 ticks=324000 ended=True final=D38C05FEADF4D2E68069CBFFEE79987808411C234DCBD7C9168D5CFA1CE5838F runTickSeconds=90.15 cards: kind0=2
+headfix-1 w8-00000000D1A6D05E ticks=324000 ended=True final=5D8A53011A7D9CDB398E763BD1B0D69B7008C674F99A19989F045DD1F365D67F runTickSeconds=89.96 cards: kind0=1
+headfix-1 w8-0000000000000001 ticks=324000 ended=True final=DAC26FF77CA49EC98459E02FD2B78B39F32D521ECC24D356F197562831C64561 runTickSeconds=91.73 cards: none
+headfix-1 w8-00000000ABCDEF12 ticks=324000 ended=True final=3F6D2FFB67B3A0174A792DB886DB6A653EA3E52DD332137AE90FED4A08912045 runTickSeconds=112.17 cards: kind0=2
+headfix-1 w8-0000000099887766 ticks=324000 ended=True final=645582ED247731062F2F2BD911DDA0CAB8568476A86B103638B2B9298D43A323 runTickSeconds=91.10 cards: kind0=2
+headfix-1 w8-000000005A5A5A5A ticks=324000 ended=True final=B8DF1BAF946AB7E30A25C89161D8BCDE65129F934AD027427E5C3C2393A4341B runTickSeconds=90.06 cards: kind1=1
+headfix-1 cfg-9E3779B97F4A7C15 ticks=324000 ended=True final=1CB1A1108643454F85B9CCF2C17C27E768A9E8010FDC37D153089CCDC39A17FB runTickSeconds=90.42 cards: kind1=1
+headfix-1 cfg-000000005A5A5A5A ticks=324000 ended=True final=5D82C633B04073810F10821124D41674B691014236885B6446D02592BC791423 runTickSeconds=90.29 cards: kind1=1

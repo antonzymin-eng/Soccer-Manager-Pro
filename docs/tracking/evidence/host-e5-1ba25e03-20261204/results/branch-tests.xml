@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="13" result="Passed" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-04 23:58:07Z" end-time="2026-12-04 23:58:08Z" duration="1.1170044">
+  <test-suite type="TestSuite" id="1000" name="System XI" fullname="System XI" runstate="Runnable" testcasecount="5186" result="Passed" start-time="2026-12-04 23:58:07Z" end-time="2026-12-04 23:58:08Z" duration="1.117004" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="5120" name="TacticalDirector.MatchEngine.Tests.dll" fullname="&lt;scratch&gt;/post/Library/ScriptAssemblies/TacticalDirector.MatchEngine.Tests.dll" runstate="Runnable" testcasecount="1155" result="Passed" start-time="2026-12-04 23:58:07Z" end-time="2026-12-04 23:58:08Z" duration="0.946516" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="25108" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="5121" name="TacticalDirector" fullname="TacticalDirector" runstate="Runnable" testcasecount="1155" result="Passed" start-time="2026-12-04 23:58:07Z" end-time="2026-12-04 23:58:08Z" duration="0.935762" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="5122" name="MatchEngine" fullname="TacticalDirector.MatchEngine" runstate="Runnable" testcasecount="1155" result="Passed" start-time="2026-12-04 23:58:07Z" end-time="2026-12-04 23:58:08Z" duration="0.917939" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="3721" name="CertifiedPerfBaselineTests" fullname="TacticalDirector.MatchEngine.CertifiedPerfBaselineTests" classname="TacticalDirector.MatchEngine.CertifiedPerfBaselineTests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-12-04 23:58:08Z" end-time="2026-12-04 23:58:08Z" duration="0.052090" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="3728" name="Certified_RejectsDegenerateMetrics" fullname="TacticalDirector.MatchEngine.CertifiedPerfBaselineTests.Certified_RejectsDegenerateMetrics" methodname="Certified_RejectsDegenerateMetrics" classname="TacticalDirector.MatchEngine.CertifiedPerfBaselineTests" runstate="Runnable" seed="343926136" result="Passed" start-time="2026-12-04 23:58:08Z" end-time="2026-12-04 23:58:08Z" duration="0.015359" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="3729" name="Certified_RejectsIncompleteManifest" fullname="TacticalDirector.MatchEngine.CertifiedPerfBaselineTests.Certified_RejectsIncompleteManifest" methodname="Certified_RejectsIncompleteManifest" classname="TacticalDirector.MatchEngine.CertifiedPerfBaselineTests" runstate="Runnable" seed="300691972" result="Passed" start-time="2026-12-04 23:58:08Z" end-time="2026-12-04 23:58:08Z" duration="0.000458" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="3726" name="CertifiedBaseline_BuildsCompleteRecord" fullname="TacticalDirector.MatchEngine.CertifiedPerfBaselineTests.CertifiedBaseline_BuildsCompleteRecord" methodname="CertifiedBaseline_BuildsCompleteRecord" classname="TacticalDirector.MatchEngine.CertifiedPerfBaselineTests" runstate="Runnable" seed="1445625393" result="Passed" start-time="2026-12-04 23:58:08Z" end-time="2026-12-04 23:58:08Z" duration="0.007801" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="3724" name="CertifiedKickoffBaseline_BuildsRecord" fullname="TacticalDirector.MatchEngine.CertifiedPerfBaselineTests.CertifiedKickoffBaseline_BuildsRecord" methodname="CertifiedKickoffBaseline_BuildsRecord" classname="TacticalDirector.MatchEngine.CertifiedPerfBaselineTests" runstate="Runnable" seed="1645884279" result="Passed" start-time="2026-12-04 23:58:08Z" end-time="2026-12-04 23:58:08Z" duration="0.001851" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="3725" name="CertifiedKickoffRecord_FlowsThroughPerfGate_SelfComparePasses" fullname="TacticalDirector.MatchEngine.CertifiedPerfBaselineTests.CertifiedKickoffRecord_FlowsThroughPerfGate_SelfComparePasses" methodname="CertifiedKickoffRecord_FlowsThroughPerfGate_SelfComparePasses" classname="TacticalDirector.MatchEngine.CertifiedPerfBaselineTests" runstate="Runnable" seed="599634502" result="Passed" start-time="2026-12-04 23:58:08Z" end-time="2026-12-04 23:58:08Z" duration="0.002941" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="3727" name="CertifiedRecord_FlowsThroughPerfGate_SelfComparePasses" fullname="TacticalDirector.MatchEngine.CertifiedPerfBaselineTests.CertifiedRecord_FlowsThroughPerfGate_SelfComparePasses" methodname="CertifiedRecord_FlowsThroughPerfGate_SelfComparePasses" classname="TacticalDirector.MatchEngine.CertifiedPerfBaselineTests" runstate="Runnable" seed="890343250" result="Passed" start-time="2026-12-04 23:58:08Z" end-time="2026-12-04 23:58:08Z" duration="0.000296" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="3723" name="KickoffBaseline_CarriesRealMonoFloatModelHash_NotPlaceholder" fullname="TacticalDirector.MatchEngine.CertifiedPerfBaselineTests.KickoffBaseline_CarriesRealMonoFloatModelHash_NotPlaceholder" methodname="KickoffBaseline_CarriesRealMonoFloatModelHash_NotPlaceholder" classname="TacticalDirector.MatchEngine.CertifiedPerfBaselineTests" runstate="Runnable" seed="827128713" result="Passed" start-time="2026-12-04 23:58:08Z" end-time="2026-12-04 23:58:08Z" duration="0.000605" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="3722" name="KickoffBaseline_IsCertified_CarriesRealMetric" fullname="TacticalDirector.MatchEngine.CertifiedPerfBaselineTests.KickoffBaseline_IsCertified_CarriesRealMetric" methodname="KickoffBaseline_IsCertified_CarriesRealMetric" classname="TacticalDirector.MatchEngine.CertifiedPerfBaselineTests" runstate="Runnable" seed="1421097530" result="Passed" start-time="2026-12-04 23:58:08Z" end-time="2026-12-04 23:58:08Z" duration="0.000407" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="3730" name="Pending_RejectsEmptyArguments" fullname="TacticalDirector.MatchEngine.CertifiedPerfBaselineTests.Pending_RejectsEmptyArguments" methodname="Pending_RejectsEmptyArguments" classname="TacticalDirector.MatchEngine.CertifiedPerfBaselineTests" runstate="Runnable" seed="1202165237" result="Passed" start-time="2026-12-04 23:58:08Z" end-time="2026-12-04 23:58:08Z" duration="0.000374" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="3731" name="PlatformPinTokens_MatchDocumentedTuple" fullname="TacticalDirector.MatchEngine.CertifiedPerfBaselineTests.PlatformPinTokens_MatchDocumentedTuple" methodname="PlatformPinTokens_MatchDocumentedTuple" classname="TacticalDirector.MatchEngine.CertifiedPerfBaselineTests" runstate="Runnable" seed="1950927085" result="Passed" start-time="2026-12-04 23:58:08Z" end-time="2026-12-04 23:58:08Z" duration="0.000128" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+          </test-suite>
+          <test-suite type="TestFixture" id="4123" name="MatchEngineCapstoneTests" fullname="TacticalDirector.MatchEngine.MatchEngineCapstoneTests" classname="TacticalDirector.MatchEngine.MatchEngineCapstoneTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-04 23:58:08Z" end-time="2026-12-04 23:58:08Z" duration="0.817233" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="4126" name="PerfGate_KickoffLoop_PassesAgainstStage0Anchor" fullname="TacticalDirector.MatchEngine.MatchEngineCapstoneTests.PerfGate_KickoffLoop_PassesAgainstStage0Anchor" methodname="PerfGate_KickoffLoop_PassesAgainstStage0Anchor" classname="TacticalDirector.MatchEngine.MatchEngineCapstoneTests" runstate="Runnable" seed="932010263" result="Passed" start-time="2026-12-04 23:58:08Z" end-time="2026-12-04 23:58:08Z" duration="0.354840" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="4124" name="sim_crossspec_match_engine_kickoff_multi_second" fullname="TacticalDirector.MatchEngine.MatchEngineCapstoneTests.sim_crossspec_match_engine_kickoff_multi_second" methodname="sim_crossspec_match_engine_kickoff_multi_second" classname="TacticalDirector.MatchEngine.MatchEngineCapstoneTests" runstate="Runnable" seed="897062717" result="Passed" start-time="2026-12-04 23:58:08Z" end-time="2026-12-04 23:58:08Z" duration="0.373766" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+            </test-case>
+            <test-case id="4125" name="TwoSameSeedRuns_ProduceIdenticalDigestChains" fullname="TacticalDirector.MatchEngine.MatchEngineCapstoneTests.TwoSameSeedRuns_ProduceIdenticalDigestChains" methodname="TwoSameSeedRuns_ProduceIdenticalDigestChains" classname="TacticalDirector.MatchEngine.MatchEngineCapstoneTests" runstate="Runnable" seed="1523824321" result="Passed" start-time="2026-12-04 23:58:08Z" end-time="2026-12-04 23:58:08Z" duration="0.086014" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[Saving results to: &lt;scratch&gt;/out/branch-tests.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

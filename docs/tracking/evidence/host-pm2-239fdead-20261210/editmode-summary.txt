@@ -1,0 +1,36 @@
+EditMode summary - PM-2 branch head 239fdead (created December 10, 2026)
+D-01a filtered scope: the three test assemblies the branch changes. MatchEngine.Tests is filtered to the
+fixtures covering its changed files (test-only change; no whole-assembly MatchEngine run is owed).
+
+Run: -runTests -testPlatform EditMode -assemblyNames "TacticalDirector.ClientApp.Tests;TacticalDirector.ShotMechanics.Tests"
+test-run: total="410" passed="393" failed="0" inconclusive="1" skipped="16" start-time="2026-12-10 05:24:47Z" end-time="2026-12-10 05:31:46Z" duration="418.9001033"
+TacticalDirector.ClientApp.Tests.dll: total 308, passed 304, failed 0, inconclusive 0, skipped 4
+TacticalDirector.ShotMechanics.Tests.dll: total 102, passed 89, failed 0, inconclusive 1, skipped 12
+Non-passing (failed/inconclusive):
+- Inconclusive: TacticalDirector.ShotMechanics.Tests.BodyMechanicsTests.BM007_PoorMechanicsHighPower_StumbleTriggered
+    BM-007: Could not produce Score < StumbleThreshold under test inputs; skip stumble check.
+Skipped by fixture: PilotPm2ResumeProbeTests 1, S0MovementDiagnosticTests 1, S0SimThroughputDiagnosticTests 2, ShotMechanicsIntegrationTests 12
+Cases in changed files:
+- Skipped: PilotPm2ResumeProbeTests.Pm2ResumeProbe_Run (0.0 s)
+- Passed: VelocityModelTests.SV004_MinPowerMinAttributes_VelocityAtOrAboveAbsoluteMin (0.0 s)
+
+Run: -runTests -testPlatform EditMode -assemblyNames TacticalDirector.MatchEngine.Tests -testFilter "MatchEngineShotOutcomeTests|PilotShotGkTraceTests|ShotOutcomeDiagnosticTests"
+test-run: total="14" passed="10" failed="0" inconclusive="0" skipped="4" start-time="2026-12-10 05:31:59Z" end-time="2026-12-10 05:33:18Z" duration="79.7152762"
+TacticalDirector.MatchEngine.Tests.dll: total 14, passed 10, failed 0, inconclusive 0, skipped 4
+Non-passing (failed/inconclusive): none
+Skipped by fixture: PilotShotGkTraceTests 3, ShotOutcomeDiagnosticTests 1
+Cases in changed files:
+- Passed: MatchEngineShotOutcomeTests.sim_match_engine_shot_outcomes (79.4 s)
+- Skipped: PilotShotGkTraceTests.Pilot_GoalBoundLongShot_DoesNotArmRush(1,83.0f,104.0f,20.0f) (0.0 s)
+- Skipped: PilotShotGkTraceTests.Pilot_GoalBoundLongShot_DoesNotArmRush(0,22.0f,1.0f,-20.0f) (0.0 s)
+- Skipped: PilotShotGkTraceTests.PilotShotGkTrace_Report (0.0 s)
+- Passed: ShotOutcomeDiagnosticTests.EpisodeTally_AfterExitResolves_LaterRestartsAreNotAttributed (0.0 s)
+- Passed: ShotOutcomeDiagnosticTests.EpisodeTally_FastContacts_CountEventsAndPrecedeSameTickStrike (0.0 s)
+- Passed: ShotOutcomeDiagnosticTests.EpisodeTally_FreeKickOnStrikeTick_ClosesPreviousEpisodeNotTheNewShot (0.0 s)
+- Passed: ShotOutcomeDiagnosticTests.EpisodeTally_GoalWithKickoffReset_IsAttributedToTheShot(0) (0.0 s)
+- Passed: ShotOutcomeDiagnosticTests.EpisodeTally_GoalWithKickoffReset_IsAttributedToTheShot(1) (0.0 s)
+- Passed: ShotOutcomeDiagnosticTests.EpisodeTally_RealEngineGoal_IsCountedFromPreResetAdjudication (0.0 s)
+- Passed: ShotOutcomeDiagnosticTests.EpisodeTally_RestartWithNoShotLive_IsNotAttributed (0.0 s)
+- Passed: ShotOutcomeDiagnosticTests.EpisodeTally_ThrowInClosesEpisode_LaterCornerIsNotAttributed (0.0 s)
+- Passed: ShotOutcomeDiagnosticTests.EpisodeTally_ThrowInOnStrikeTick_ResolvesTheNewShot (0.0 s)
+- Skipped: ShotOutcomeDiagnosticTests.ShotOutcomeDiagnostic_ReportsDistribution (0.0 s)

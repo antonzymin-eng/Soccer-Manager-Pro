@@ -1,0 +1,21 @@
+PM-2 branch head 239fdead compile excerpt (created December 10, 2026)
+
+Built from '6000.4/staging' branch; Version is '6000.4.9f1 (f7258d6eebbe) revision 16197005'; Using compiler version '194234433'; Build Type 'Release'
+Batch mode: -batchmode -nographics -quit -projectPath <worktree>, empty Library.
+
+import head try1 2026-12-10T05:12:11Z 2026-12-10T05:13:32Z exit=0 errCS=0
+import head (LFS + contract doc) try1 2026-12-10T05:23:26Z 2026-12-10T05:24:36Z exit=0 errCS=0
+[head, final] error CS: 0; TacticalDirector assemblies built: 75
+      2 warning CS0219
+      4 warning CS0618
+  ball-physics\tests\BallIntegrationTests.cs(330,19): warning CS0219: The variable 'radius' is assigned but its 
+  match-client-unity\ClientShellBehaviour.cs(172,34): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'Get
+  match-client-unity\ClientShellBehaviour.cs(180,17): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'Get
+*** Tundra build success (28.64 seconds), 1150 items updated, 1203 evaluated
+
+[first import, superseded] The first worktree was checked out without Git LFS content, so
+  src/deterministic-sim/native/td_mxcsr.dll was an LFS pointer, and the sparse checkout omitted
+  docs/design/ux-s0-binding-contracts.md. That compile also had 0 error CS. Its EditMode run failed
+  3 ClientApp cases and the shot-outcome scenario on exactly those two gaps ("Failed to load ...td_mxcsr.dll";
+  "Could not locate repository root"). The LFS file and the contract doc were added, Library deleted,
+  and the compile and both EditMode runs repeated; only the repeated runs are recorded here.

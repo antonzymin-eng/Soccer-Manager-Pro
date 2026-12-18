@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="1" result="Passed" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-04 23:47:44Z" end-time="2026-12-04 23:48:04Z" duration="19.1927445">
+  <test-suite type="TestSuite" id="1000" name="System XI" fullname="System XI" runstate="Runnable" testcasecount="5186" result="Passed" start-time="2026-12-04 23:47:44Z" end-time="2026-12-04 23:48:04Z" duration="19.192745" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="5120" name="TacticalDirector.MatchEngine.Tests.dll" fullname="&lt;scratch&gt;/post/Library/ScriptAssemblies/TacticalDirector.MatchEngine.Tests.dll" runstate="Runnable" testcasecount="1155" result="Passed" start-time="2026-12-04 23:47:44Z" end-time="2026-12-04 23:48:04Z" duration="19.072465" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="34144" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="5121" name="TacticalDirector" fullname="TacticalDirector" runstate="Runnable" testcasecount="1155" result="Passed" start-time="2026-12-04 23:47:45Z" end-time="2026-12-04 23:48:04Z" duration="19.046364" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="5122" name="MatchEngine" fullname="TacticalDirector.MatchEngine" runstate="Runnable" testcasecount="1155" result="Passed" start-time="2026-12-04 23:47:45Z" end-time="2026-12-04 23:48:04Z" duration="19.031128" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestFixture" id="4121" name="MatchEngineCapstonePerfHarnessTests" fullname="TacticalDirector.MatchEngine.MatchEngineCapstonePerfHarnessTests" classname="TacticalDirector.MatchEngine.MatchEngineCapstonePerfHarnessTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-04 23:47:45Z" end-time="2026-12-04 23:48:04Z" duration="19.003006" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-case id="4122" name="Harness_RunsRealEngine_ProducesFiniteMetrics" fullname="TacticalDirector.MatchEngine.MatchEngineCapstonePerfHarnessTests.Harness_RunsRealEngine_ProducesFiniteMetrics" methodname="Harness_RunsRealEngine_ProducesFiniteMetrics" classname="TacticalDirector.MatchEngine.MatchEngineCapstonePerfHarnessTests" runstate="Runnable" seed="630277969" result="Passed" start-time="2026-12-04 23:47:45Z" end-time="2026-12-04 23:48:04Z" duration="18.987151" asserts="0">
+              <properties>
+                <property name="retryIteration" value="0" />
+                <property name="repeatIteration" value="0" />
+              </properties>
+              <output><![CDATA[FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2273 ms  p99=0.7819 ms
+Saving results to: &lt;scratch&gt;/out/perf-post-r1.xml
+]]></output>
+            </test-case>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -1,7 +1,7 @@
 # Shot Outcome Distribution — Design Supplement
 
 > **Created:** July 27, 2026
-> **Version:** 1.1
+> **Version:** 1.6
 > **Status:** DESIGN SUPPLEMENT (class (b) — governs a cross-spec balance/correctness pass;
 > the owning specs are #6 Shot Mechanics, #1 Ball Physics, #3 Collision System, #8 Decision Tree,
 > and the match-engine composition root)
@@ -228,6 +228,8 @@ easy contacts they still rarely hold; (c) the keeper's catch/parry conversion (�
 Each is recorded as the follow-up lever set, deliberately not folded into this pass so its own
 effect stays attributable.
 
+> **Erratum (December 9, 2026, v1.2).** `ShotOutcomeDiagnosticTests` v1.0–v1.4 had two attribution defects (review pilot, December 9, 2026; fixed in v1.5, evidence `evidence/review-pilot-shot-gk-20261209/`). (1) Its `int.MinValue` "no shot" sentinel made `tick - lastShotTick` overflow and pass, so goal-kick/corner exits and fast contacts were attributed to shots before the first strike and after every exit. (2) Its on-target test compared the ball **centre** with the goal line after `RunTick`: it counted most goals one to five ticks before Law 10's whole-ball adjudication, plus balls resting on the line, and saw nothing on ticks where a goal had already reset the ball. In the §4.1 table, the **"77–196 inside the 10 s post-shot window"** figure and the **on-target goal-mouth crossings** row (and its comparison with football's ~12 shots on target) are therefore **not valid and are withdrawn**; they cannot be re-measured at the July commits from a shallow clone. Goals, goals per shot, shot speeds and the match total of fast-ball contacts (0 → 560–612) came from independent counters and **stand**. No conclusion of this pass depended on the withdrawn figures. Re-measured on the same three seeds at `7844594`: fast contacts inside a live shot episode 98 / 58 / 93 with v1.5 and 98 / 58 / 81 contact events with v1.6 (episodes also close at the first other stoppage), against the old instrument's 629 / 418 / 353 ticks.
+
 ## 5. Acceptance
 
 New #19 ScenarioRunner scenario `match-engine-shot-outcomes` (Tier B, cross-spec, owning specs
@@ -290,3 +292,8 @@ that predicate as the pass's proof — the three zero-based reachability predica
 |---|---|---|---|
 | 1.0 | 2026-07-27 | — | Initial converged design: KD-1..KD-8 for the §7.1–§7.4 shot-outcome defects, measurement + acceptance plan, four ERR back-props. |
 | 1.1 | 2026-07-27 | — | Implementation + measurement folded in: §4.1 measured table (goals 15.3 → 12.3, conversion 0.24–0.29 → 0.14–0.25, deflections 0 → 560–612/match), AR-3 (deflection gate 18 → 10 off measurement; scenario determinism run sequentially), §5 pre-fix execution evidence (3 of 8 predicates fail, two at `cue=None`/0-0 and one at exactly zero). Residual levers recorded: shot volume, shot speed, keeper conversion. |
+| 1.2 | 2026-12-09 | — | Erratum: the §4.1 in-window fast-contact figure and on-target crossing row came from two `ShotOutcomeDiagnosticTests` attribution defects (overflowing `int.MinValue` sentinel; ball-centre line test) and are withdrawn. Goals, goals/shot, speeds and total fast contacts stand. Instrument fixed in v1.5. |
+| 1.3 | 2026-12-09 | — | Erratum extended with the v1.6 re-measurement (98 / 58 / 81 contact events after the Codex cross-review corrections). |
+| 1.4 | 2026-12-17 | — | ERR-008-030: owner-approved Unity-only exception to the §5 goal-rate sanity ceiling. The ceiling stays 2.4; on Unity builds the predicate passes over it only at exactly 11 goals (the pinned-host total after the away-aim fix, 2.75 per window), and the scenario writes the rate and per-seed home–away scores on every run. A per-team probe could not attribute the extra goals to the changed aim. Revisit after a paired Unity run with shot-contact logging. Header version brought from 1.1 to 1.4. |
+| 1.5 | 2026-12-17 | — | Correction to 1.4: the goal-rate exception is PROPOSED, pending the owner's explicit approval, not owner-approved. Its scope narrows from every Unity build to the certified configuration (Unity 6000.4.9f1, Windows editor, Mono, x64, Windows 11); the ceiling and the exact total (11) are unchanged. |
+| 1.6 | 2026-12-17 | — | The owner approved the 1.5 exception as proposed ("Yes, I approve the exception as proposed"): certified Unity configuration only, exactly 11 goals, ceiling 2.4 unchanged, revisited after a paired Unity run with shot-contact logging. |

@@ -1,5 +1,6 @@
 // File:     src/heading-mechanics/HeadingMechanics.cs
 // Created:  2026-05-28
+// Modified: 2026-12-07 (ERR-010-007: honor a forecast takeoff within the tactical stride)
 // Modified: 2026-06-14
 // Modified: 2026-07-23 (GK/Heading engine-integration Phase 2: CaptureState/RestoreState snapshot seam over
 //           the per-agent cross-tick arrays, for the Match Engine v18 save/restore path)
@@ -8,6 +9,7 @@
 // Modified: 2026-08-09 (ERR-010-002: contact-geometry rewritten around a single ResolveContactGeometry
 //           owner read by both Update passes, carrying the 3-D contact point directly; see §3.5.1 / HeadingAim.cs)
 // Modified: 2026-10-10 (#441: internal, null-by-default reachability observer; observation only, no behavior change)
+// Modified: 2026-12-04 (#441: re-evaluate attempts through the last legal contact frame, including landing)
 // Author:   —
 // Spec:     Heading Mechanics #10 §3.2–§3.9 dispatch, §4.6, KD-9, KD-17, KD-18, Code Standards #20
 // Purpose:  60 Hz physics-tick orchestrator. Manages per-agent intent tracking, jump kinematics,
@@ -222,12 +224,20 @@ namespace TacticalDirector.HeadingMechanics
         /// targetIntent is clamped to the pitch bounding box per FR-HE-029.
         /// contactPointIntent is clamped to the head-local envelope per FR-HE-030.
         /// </summary>
+        /// <param name="agentId">Agent who will attempt the header.</param>
+        /// <param name="intent">Intent committed by the tactical producer.</param>
+        /// <param name="attrs">Attributes used to resolve the attempt.</param>
+        /// <param name="currentBall">Ball state at commit.</param>
+        /// <param name="currentFrame">Physics frame at commit.</param>
+        /// <param name="earliestJumpFrame">Optional takeoff frame at or after commit. The default uses
+        /// the first eligible frame from the committed tactical tick.</param>
         public void CommitIntent(
             int agentId,
             HeaderIntent intent,
             HeadingAgentAttributes attrs,
             BallState currentBall,
-            int currentFrame)
+            int currentFrame,
+            int earliestJumpFrame = -1)
         {
             if ((uint)agentId >= (uint)HeadingMechanicsConstants.MaxAgents)
             {
@@ -254,7 +264,15 @@ namespace TacticalDirector.HeadingMechanics
             _intentActive[agentId]      = true;
             _ballSnapshotFrames[agentId] = currentFrame;
             _contactStates[agentId]     = HeaderContactState.CreateNew();
+            if (earliestJumpFrame > currentFrame)
+            {
+                _contactStates[agentId].IdealContactFrame = HeadingJumpKinematics.ComputeApexFrame(earliestJumpFrame);
+            }
         }
+
+        /// <summary>Reports whether the agent still has a committed header attempt.</summary>
+        public bool HasActiveIntent(int agentId) =>
+            (uint)agentId < (uint)_intentActive.Length && _intentActive[agentId];
 
         /// <summary>
         /// Cancels any active HeaderIntent for an agent (e.g. tackle interrupt).
@@ -361,14 +379,26 @@ namespace TacticalDirector.HeadingMechanics
                 HeadingAgentAttributes attrs        = _agentAttrs[agentId];
                 AgentState             agentState   = agentStates[agentId];
 
-                // Set jumpStartFrame on the first eligible frame after commit (§3.3 / §4.6 / v0.2 M-3).
+                // Start on the first eligible frame at or after the producer's planned takeoff (§4.6).
                 if (contactState.JumpStartFrame < 0)
                 {
+                    if (contactState.IdealContactFrame >= 0 &&
+                        currentFrame < contactState.IdealContactFrame - HeadingJumpKinematics.ComputeApexFrame(0))
+                    {
+                        // Update already receives a fresh ball each frame while we wait for takeoff.
+                        _ballSnapshotFrames[agentId] = currentFrame;
+                        continue;
+                    }
+
                     if (currentFrame >= intent.AttemptCommittedTick * HeadingMechanicsConstants.FramesPerTacticalTick &&
                         agentState.CurrentState != AgentMovementState.GROUNDED &&
                         agentState.CurrentState != AgentMovementState.STUMBLING)
                     {
                         contactState.JumpStartFrame      = currentFrame;
+                        if (contactState.IdealContactFrame >= 0)
+                        {
+                            contactState.IdealContactFrame = HeadingJumpKinematics.ComputeApexFrame(currentFrame);
+                        }
                         contactState.JumpReachM          = HeadingJumpKinematics.ComputeJumpReach(attrs);
                         contactState.PrevFrameFacingDirection = agentState.FacingDirection;
                         if (TestOnly_ReachabilityObserver != null)
@@ -382,20 +412,6 @@ namespace TacticalDirector.HeadingMechanics
                     {
                         continue;
                     }
-                }
-
-                // Aerial-phase exit: if agent has landed, deactivate intent.
-                int landingFrame = HeadingJumpKinematics.ComputeLandingFrame(contactState.JumpStartFrame);
-                if (currentFrame > landingFrame)
-                {
-                    if (TestOnly_ReachabilityObserver != null)
-                    {
-                        ObserveReachability(HeadingReachabilityKind.LandingDrop, agentId, currentFrame, true,
-                            in agentState, in currentBall, 0.0f, contactState.JumpStartFrame,
-                            contactState.JumpReachM, default, default);
-                    }
-                    _intentActive[agentId] = false;
-                    continue;
                 }
 
                 // Compute current head Z from synthetic trajectory.
@@ -428,14 +444,33 @@ namespace TacticalDirector.HeadingMechanics
 
                 if (!eligibility.IsEligible)
                 {
-                    // Emit failed event per §3.9 / v0.2 M-2.
-                    if (eligibility.MistimedDirection != MistimedDirection.None)
+                    // An early forecast is provisional. Remember an observed early passage for
+                    // failure telemetry, and keep evaluating in case the ball overlaps on a legal frame.
+                    if (eligibility.MistimedDirection == MistimedDirection.Early
+                        && eligibility.PredictedContactFrame == currentFrame)
                     {
-                        FailureCause cause = eligibility.MistimedDirection == MistimedDirection.Early
-                            ? FailureCause.MistimedEarly
-                            : FailureCause.MistimedLate;
-
-                        EmitFailedAttempt(agentId, cause, currentBall, currentMatchTime, contactState.TimingOffsetMs, agentStates);
+                        contactState.TimingOffsetMs = (currentFrame - eligibility.IdealContactFrame)
+                                                     * HeadingMechanicsConstants.FrameMs;
+                    }
+                    // Grounded eligibility may return an unset cached ideal frame.
+                    int apexFrame = HeadingJumpKinematics.ComputeApexFrame(contactState.JumpStartFrame);
+                    int lastContactFrame = HeadingJumpKinematics.ComputeLastContactFrame(
+                        contactState.JumpStartFrame, apexFrame);
+                    if (currentFrame >= lastContactFrame)
+                    {
+                        FailureCause cause = FailureCause.PositionedPoorly;
+                        float timingOffsetMs = contactState.TimingOffsetMs;
+                        if (timingOffsetMs < 0f)
+                        {
+                            cause = FailureCause.MistimedEarly;
+                        }
+                        else if (eligibility.MistimedDirection == MistimedDirection.Late)
+                        {
+                            cause = FailureCause.MistimedLate;
+                            timingOffsetMs = (eligibility.PredictedContactFrame - eligibility.IdealContactFrame)
+                                             * HeadingMechanicsConstants.FrameMs;
+                        }
+                        EmitFailedAttempt(agentId, cause, currentBall, currentMatchTime, timingOffsetMs, agentStates);
                         _intentActive[agentId] = false;
                         if (TestOnly_ReachabilityObserver != null)
                         {
@@ -444,23 +479,7 @@ namespace TacticalDirector.HeadingMechanics
                                 contactState.JumpReachM, in eligibility, cause);
                         }
                     }
-                    else if (eligibility.PredictedContactFrame < 0)
-                    {
-                        // Ball never enters contact volume — PositionedPoorly if past apex.
-                        if (currentFrame > eligibility.IdealContactFrame)
-                        {
-                            EmitFailedAttempt(agentId, FailureCause.PositionedPoorly, currentBall, currentMatchTime, 0.0f, agentStates);
-                            _intentActive[agentId] = false;
-                            if (TestOnly_ReachabilityObserver != null)
-                            {
-                                ObserveReachability(HeadingReachabilityKind.Failed, agentId, currentFrame, true,
-                                    in agentState, in freshBall, agentHeadZ, contactState.JumpStartFrame,
-                                    contactState.JumpReachM, in eligibility, FailureCause.PositionedPoorly);
-                            }
-                        }
-                    }
-
-                    if (_intentActive[agentId] && TestOnly_ReachabilityObserver != null)
+                    else if (TestOnly_ReachabilityObserver != null)
                     {
                         ObserveReachability(HeadingReachabilityKind.Pending, agentId, currentFrame, true,
                             in agentState, in freshBall, agentHeadZ, contactState.JumpStartFrame,
@@ -995,4 +1014,8 @@ namespace TacticalDirector.HeadingMechanics
 // | 1.8     | 2026-09-22 | —      | W3: prepared Head geometry hook runs between #10 contact qualification and duel/application; host may suppress only already-prepared participants, preserving direct-call behavior when no arbiter is supplied. |
 // | 1.9     | 2026-09-22 | —      | W3 provenance: a Head surviving mixed Hand/Head arbitration retains the cross-system duel id in HeaderExecutedEvent instead of being mislabeled uncontested after loser suppression. Frame-local only; no snapshot/RNG change. |
 // | 1.10    | 2026-10-10 | —      | #441 counters: internal TestOnly_ReachabilityObserver (null in production) receives a copied HeadingReachabilitySample at commit, cancel, jump start, each Pass-1 evaluation, prepared contact, failure, landing drop and execution. Every call site is guarded by a null check; no state, snapshot, RNG, event or ball path reads it. |
+// | 1.11    | 2026-12-04 | —      | #441 / ERR-010-006: early predictions and misses remain pending through the inclusive contact window, bounded by landing. |
+// | 1.12    | 2026-12-04 | —      | PR #574 review: derive attempt expiry from the jump start frame. |
+// | 1.13    | 2026-12-07 | —      | #441: a forecast apex can hold an attempt until takeoff within the tactical stride. |
+// | 1.14    | 2026-12-07 | —      | ERR-010-007 review: expose the active attempt to the Stage 0 producer. |
 #endregion

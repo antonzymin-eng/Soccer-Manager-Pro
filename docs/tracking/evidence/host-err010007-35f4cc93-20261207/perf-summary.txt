@@ -1,0 +1,23 @@
+FR-PO-052 capstone capture for PR #577 (created December 7, 2026)
+MatchEngineCapstonePerfHarnessTests, TD_PERF_RUN_COUNT=100 (100 engines x 600 kickoff ticks = 60,000 timed RunTick calls per run).
+Head 35f4cc93 vs base 79d439a6, one session, six rounds, arm order alternating each round (measure.sh.txt).
+Certified reference: kickoff-multi-second.cert.md v1.3, p50 0.2328 / p99 0.8310 ms at 1ba25e03 (src identical to base).
+
+| Round | Arm | p50 ms | p99 ms | exit |
+| 1 | head | 0.2222 | 0.7084 | 0 |
+| 1 | base | 0.2194 | 0.7477 | 0 |
+| 2 | base | 0.2152 | 0.7292 | 0 |
+| 2 | head | 0.2165 | 0.7071 | 0 |
+| 3 | head | 0.2138 | 0.7042 | 0 |
+| 3 | base | 0.2159 | 0.7032 | 0 |
+| 4 | base | 0.2153 | 0.6907 | 0 |
+| 4 | head | 0.2151 | 0.6926 | 0 |
+| 5 | head | 0.2198 | 0.7305 | 0 |
+| 5 | base | 0.2171 | 0.7026 | 0 |
+| 6 | base | 0.2160 | 0.6964 | 0 |
+| 6 | head | 0.2162 | 0.7007 | 0 |
+
+head: p50 median 0.2163 (0.2138-0.2222); p99 median 0.7056 (0.6926-0.7305)
+base: p50 median 0.2160 (0.2152-0.2194); p99 median 0.7029 (0.6907-0.7477)
+p50: head vs base +0.2%; head vs certified -7.1%; base vs certified -7.2%
+p99: head vs base +0.4%; head vs certified -15.1%; base vs certified -15.4%

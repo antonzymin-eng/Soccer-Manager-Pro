@@ -1,0 +1,267 @@
+// Created: 2026-12-16. Read-only MatchEngine audit probe.
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using TacticalDirector.AgentMovement;
+using TacticalDirector.CollisionSystem;
+using TacticalDirector.EventSystem;
+using TacticalDirector.TacticalInstructions;
+
+namespace TacticalDirector.MatchEngine
+{
+    [TestFixture]
+    public sealed class AuditContactMatch
+    {
+        private const int AgentCount = 22;
+        private static readonly byte FoulOrdinal = EventRegistry.GetOrdinal<FoulCommittedEvent>();
+        private static readonly string[] AllSeeds = { "0123456789ABCDEF", "1111111111111111", "2222222222222222",
+            "3333333333333333", "DEADBEEFCAFEBABE", "0F0F0F0F0F0F0F0F" };
+
+        [Test]
+        public void Trace()
+        {
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
+            string prefix = Environment.GetEnvironmentVariable("AUDIT_CONTACT_PREFIX");
+            var selected = Environment.GetEnvironmentVariable("AUDIT_CONTACT_SEEDS")?.Split(',') ?? AllSeeds;
+            using var summary = new StreamWriter(prefix + "-summary.csv");
+            using var entries = new StreamWriter(prefix + "-entries.csv");
+            summary.WriteLine("seed,arm,entries,looseAtEntry,falls,delivered,whistle,fullTime,overlapSpells,fallSpells,unknownPasses,truncatedPasses,unlinked,unmatched,wrongRecovery,censored,goals0,goals1,digest");
+            entries.WriteLine("seed,arm,fallTick,entryTick,exitTick,dwellSeconds,team,keeper,agent,other,context,contest,markEither,mutualMark,otherGrounded,closing,force,firstFallDraw,firstAnyDraw,onset,repeat,foulStatus,entryLoose,action,tracking,threshold");
+            foreach (string s in selected)
+            {
+                ulong seed = ulong.Parse(s, NumberStyles.HexNumber, CultureInfo.InvariantCulture);
+                Run(seed, false, summary, entries);
+                Run(seed, true, summary, entries);
+            }
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = false;
+        }
+
+        private static void Run(ulong seed, bool marking, TextWriter summary, TextWriter entries)
+        {
+            var e = new MatchEngine(seed);
+            e.EnableGkHeading();
+            e.TestOnly_ArmMarkMovement(marking);
+            var tactic = new TeamTactic(Mentality.Balanced, TacticFormation.F442, Tempo.Standard,
+                TacticWidth.Standard, TacticPassing.Mixed, TacticPressing.Medium, LineOfEngagement.Standard,
+                0.5f, TacticDefWidth.Standard, TransitionPlan.HoldShape, TransitionPlan.Regroup, false,
+                TacticTriggerMask.None, FocusPlay.Mixed, GkDistributionPolicy.SlowDown, 0, markingScheme: MarkingScheme.Mixed);
+            e.SetTeamTactic(0, tactic);
+            e.SetTeamTactic(1, tactic);
+            var trace = e.TestOnly_ArmCollisionTrace();
+            int ticks = (int)MatchEngineConstants.MATCH_TICKS_TOTAL;
+            var observer = new Observer(e, ticks);
+            e.TestOnly_SetCollisionObserver(observer);
+            var pair = new Spell[AgentCount, AgentCount];
+            var previousGrounded = new bool[AgentCount];
+            var pending = new Entry[AgentCount];
+            var recovering = new Entry[AgentCount];
+            var all = new List<Entry>();
+            var examined = new Dictionary<int, CollisionPairBitfield>();
+            var skipped = new HashSet<int>();
+            int falls = 0, delivered = 0, whistle = 0, fullTime = 0, spellCount = 0, fallSpells = 0;
+            int unlinked = 0, unmatched = 0, wrongRecovery = 0, historicalLoose = 0;
+            for (int tick = 1; tick <= ticks; tick++)
+            {
+                observer.Tick = tick;
+                observer.Onsets.Clear();
+                e.RunTick();
+                Assert.AreEqual(tick, trace.PhysicsTick);
+                Assert.AreEqual(tick, trace.ResolveTick);
+                for (int a = 0; a < AgentCount; a++)
+                {
+                    uint bit = 1u << a;
+                    var state = e.TestOnly_AgentSnapshot(a);
+                    bool grounded = state.CurrentState == AgentMovementState.GROUNDED;
+                    bool entered = grounded && !previousGrounded[a] && state.GroundedReason == GroundedReason.COLLISION;
+                    bool consumed = (trace.DeliveredKnockdownMask & bit) != 0;
+                    if (consumed) delivered++;
+                    if (entered)
+                    {
+                        if (!consumed || pending[a] == null) unlinked++;
+                        else
+                        {
+                            Entry entry = pending[a];
+                            entry.Tick = tick;
+                            entry.Loose = e.PossessingAgentId < 0;
+                            if (entry.Loose) historicalLoose++;
+                            recovering[a] = entry;
+                            var attrs = e.TestOnly_MovementAttributes(a);
+                            entry.Required = AgentStateMachine.CalculateGroundedDwell(
+                                attrs.Balance, attrs.Strength, GroundedReason.COLLISION, state.CollisionForce);
+                            all.Add(entry);
+                        }
+                    }
+                    if (consumed && (!entered || pending[a] == null)) unmatched++;
+                    if (!trace.MovementRan && pending[a] != null) fullTime++;
+                    if (!grounded && recovering[a] != null)
+                    {
+                        Entry entry = recovering[a];
+                        entry.Exit = tick;
+                        entry.Dwell = (tick - entry.Tick) / 60.0;
+                        if (state.CurrentState != AgentMovementState.IDLE || state.GroundedReason != GroundedReason.NONE ||
+                            state.CollisionForce != 0f || entry.Dwell < entry.Required - 0.018 || entry.Dwell > entry.Required + 0.035)
+                            wrongRecovery++;
+                        recovering[a] = null;
+                    }
+                    previousGrounded[a] = grounded;
+                    pending[a] = null;
+                }
+
+                if (!trace.PassExecuted)
+                {
+                    skipped.Add(tick);
+                    continue;
+                }
+                if (trace.PassStatus == CollisionPassStatus.Truncated)
+                {
+                    var bits = new CollisionPairBitfield();
+                    bits.RestoreWords(trace.ExaminedPairs0, trace.ExaminedPairs1, trace.ExaminedPairs2, trace.ExaminedPairs3);
+                    examined.Add(tick, bits);
+                }
+
+                int calledPair = -1;
+                for (int i = 0; i < e.TickLedgerCount; i++)
+                {
+                    if (e.TickLedgerOrdinal(i) != FoulOrdinal) continue;
+                    var foul = e.TickLedgerRecord<FoulCommittedEvent>(i);
+                    if (foul.FoulKind == (byte)ContactType.FROM_BEHIND) calledPair = Pair(foul.Offender, foul.Victim);
+                }
+                var context = trace.BallContextAtCollision();
+                for (int i = 0; i < e.TestOnly_CollisionContactRecordCount; i++)
+                {
+                    var r = e.TestOnly_CollisionContactRecord(i);
+                    int lo = r.LowAgentId, hi = r.HighAgentId;
+                    ref Spell s = ref pair[lo, hi];
+                    if (s.LastTick != tick - 1 || s.LastTick == 0)
+                    {
+                        bool knownApart = s.LastTick == 0;
+                        for (int gap = s.LastTick + 1; gap < tick && !knownApart; gap++)
+                            knownApart = !skipped.Contains(gap) && (!examined.TryGetValue(gap, out var bits) || bits.IsSet(lo, hi));
+                        if (knownApart)
+                        {
+                            s.PreviousFallTick = s.FallTick != 0 ? s.FallTick : s.PreviousFallTick;
+                            s.FallTick = s.LowAny = s.HighAny = s.LowFall = s.HighFall = 0;
+                            spellCount++;
+                        }
+                    }
+                    s.LastTick = tick;
+                    if (r.LowDrawZone != CollisionDrawZone.None) s.LowAny++;
+                    if (r.HighDrawZone != CollisionDrawZone.None) s.HighAny++;
+                    if (r.LowDrawZone == CollisionDrawZone.Fall) s.LowFall++;
+                    if (r.HighDrawZone == CollisionDrawZone.Fall) s.HighFall++;
+                    if (!r.LowFell && !r.HighFell) continue;
+                    if (s.FallTick == 0)
+                    {
+                        s.FallTick = tick;
+                        fallSpells++;
+                    }
+                    bool repeat = s.PreviousFallTick > 0 && tick - s.PreviousFallTick <= 60;
+                    if (r.LowFell) Capture(lo, hi, r.LowWasGrounded, r.HighWasGrounded, s.LowFall, s.LowAny);
+                    if (r.HighFell) Capture(hi, lo, r.HighWasGrounded, r.LowWasGrounded, s.HighFall, s.HighAny);
+
+                    void Capture(int a, int other, bool wasGrounded, bool otherGrounded, int nFall, int nAny)
+                    {
+                        Assert.IsFalse(wasGrounded);
+                        if (pending[a] != null && pending[a].Force >= r.ImpactForce) return;
+                        int holder = trace.PossessingAgentIdAtCollision, receiver = trace.PassReceiverIdAtCollision;
+                        bool participantHolder = holder == a || holder == other;
+                        bool participantReceiver = receiver == a || receiver == other;
+                        var ballPos = new Vector2(trace.BallAtCollision.Position.x, trace.BallAtCollision.Position.y);
+                        float range = MatchEngineConstants.LooseBallPickupRadiusM;
+                        bool close = (ballPos - trace.AgentPositionsAtCollision[a]).sqrMagnitude <= range * range ||
+                            (ballPos - trace.AgentPositionsAtCollision[other]).sqrMagnitude <= range * range;
+                        char kind = context switch { CollisionBallContext.Dead => 'D', CollisionBallContext.Held => participantHolder ? 'C' : 'T',
+                            CollisionBallContext.PassInFlight => 'P', _ => 'L' };
+                        bool aMarksOther = e.TestOnly_MarkTarget(a).HasTarget && e.TestOnly_MarkAssignment(a).TargetEntityId == other;
+                        bool otherMarksA = e.TestOnly_MarkTarget(other).HasTarget && e.TestOnly_MarkAssignment(other).TargetEntityId == a;
+                        int key = Pair(a, other);
+                        string foulStatus = calledPair == key ? "called" : observer.Onsets.TryGetValue(key, out string value) ? value : "no-onset";
+                        pending[a] = new Entry { Fall = tick, Agent = a, Other = other, Team = e.AgentTeamId(a),
+                            Keeper = e.TestOnly_IsGoalkeeper(a), Context = kind, Contest = participantHolder || participantReceiver || close,
+                            MarkEither = aMarksOther || otherMarksA, Mutual = aMarksOther && otherMarksA, OtherGrounded = otherGrounded,
+                            Closing = r.ClosingSpeed, Force = r.ImpactForce, FirstFall = nFall == 1, FirstAny = nAny == 1,
+                            Onset = r.IsOnset, Repeat = repeat,
+                            FoulStatus = foulStatus, Action = e.TestOnly_DtLastActionType(a).ToString(), Tracking = e.TestOnly_Command(a).IsTracking };
+                    }
+                }
+
+                for (int a = 0; a < AgentCount; a++)
+                {
+                    bool generated = pending[a] != null;
+                    uint bit = 1u << a;
+                    if (generated != ((trace.KnockdownMaskAfterPass & bit) != 0)) unmatched++;
+                    if (generated) falls++;
+                    if ((trace.CancelledKnockdownMask & bit) != 0)
+                    {
+                        whistle++;
+                        pending[a] = null;
+                    }
+                }
+            }
+            int censored = recovering.Count(item => item != null);
+            string arm = marking ? "on" : "off";
+            string digest = Convert.ToHexString(e.CurrentSnapshotDigest);
+            var row = FormattableString.Invariant($"{seed:X16},{arm},{all.Count},{historicalLoose},{falls},{delivered},{whistle},{fullTime},{spellCount},{fallSpells},{skipped.Count},{examined.Count},{unlinked},{unmatched},{wrongRecovery},{censored},{e.HomeScore},{e.AwayScore},{digest}");
+            summary.WriteLine(row);
+            summary.Flush();
+            foreach (var v in all)
+            {
+                for (int t = Math.Max(1, v.Fall - 6); t <= Math.Min(ticks, v.Fall + 6) && !v.Contest; t++)
+                    v.Contest = (observer.Ball[t] & ((1u << v.Agent) | (1u << v.Other))) != 0u;
+                entries.WriteLine(FormattableString.Invariant(
+                    $"{seed:X16},{arm},{v.Fall},{v.Tick},{v.Exit},{v.Dwell:F6},{v.Team},{v.Keeper},{v.Agent},{v.Other},{v.Context},{v.Contest},{v.MarkEither},{v.Mutual},{v.OtherGrounded},{v.Closing:F4},{v.Force:F2},{v.FirstFall},{v.FirstAny},{v.Onset},{v.Repeat},{v.FoulStatus},{v.Loose},{v.Action},{v.Tracking},{v.Required:F6}"));
+            }
+            entries.Flush();
+            TestContext.Progress.WriteLine("TRACE " + row);
+            Assert.AreEqual(falls, delivered + whistle + fullTime);
+            Assert.AreEqual(all.Count, delivered);
+            Assert.AreEqual(0, unlinked + unmatched + wrongRecovery, "handoff or recovery integrity");
+        }
+
+        private static int Pair(int a, int b) => Math.Min(a, b) * AgentCount + Math.Max(a, b);
+
+        private struct Spell
+        {
+            public int LastTick, PreviousFallTick, FallTick, LowAny, HighAny, LowFall, HighFall;
+        }
+
+        private sealed class Entry
+        {
+            public int Fall, Tick, Exit, Team, Agent, Other;
+            public float Force, Closing, Required;
+            public double Dwell;
+            public char Context;
+            public bool Keeper, Contest, MarkEither, Mutual, OtherGrounded, FirstFall, FirstAny, Onset, Repeat, Loose, Tracking;
+            public string FoulStatus, Action;
+        }
+
+        private sealed class Observer : ICollisionEventConsumer
+        {
+            public readonly uint[] Ball;
+            public readonly Dictionary<int, string> Onsets = new Dictionary<int, string>();
+            public int Tick;
+            private readonly MatchEngine engine;
+
+            public Observer(MatchEngine e, int ticks) { engine = e; Ball = new uint[ticks + 1]; }
+
+            public void OnCollisionEvent(in CollisionEvent evt)
+            {
+                if (evt.Type == CollisionType.AGENT_BALL)
+                {
+                    Ball[Tick] |= 1u << evt.Entity2ID;
+                    return;
+                }
+                if (evt.Type != CollisionType.AGENT_AGENT) return;
+                Onsets[Pair(evt.Entity1ID, evt.Entity2ID)] =
+                    evt.FoulData.Type != ContactType.FROM_BEHIND ? "not-behind"
+                    : evt.ImpactForce < MatchEngineConstants.FoulImpactForceThresholdN ? "under-force"
+                    : engine.AgentTeamId(evt.Entity1ID) == engine.AgentTeamId(evt.Entity2ID) ? "same-team"
+                    : engine.TestOnly_FoulCooldownRemaining > 0 ? "cooldown" : "qualified";
+            }
+        }
+    }
+}

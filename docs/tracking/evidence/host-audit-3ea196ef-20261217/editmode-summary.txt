@@ -1,0 +1,49 @@
+EditMode summary - codex/match-engine-audit-findings head 3ea196ef (created December 17, 2026)
+D-01a scope: the two assemblies the branch changes, each run whole at the head. The base 8ceb65ac
+was then run for DecisionTree.Tests (whole) and for the failing fixture, followed by a repeat of
+that fixture at the head.
+
+Run: -runTests -testPlatform EditMode -assemblyNames "TacticalDirector.DecisionTree.Tests" (head 3ea196ef)
+test-run: total="158" passed="154" failed="0" inconclusive="0" skipped="4" start-time="2026-12-17 17:40:28Z" end-time="2026-12-17 17:40:28Z" duration="0.2242407"
+Non-passing (failed/inconclusive): none
+Skipped by fixture: BalanceValidationTests 4 (BAL-DT-01..04, which need full-match infrastructure)
+
+Run: -runTests -testPlatform EditMode -assemblyNames "TacticalDirector.MatchEngine.Tests" (head 3ea196ef)
+test-run: total="1188" passed="1161" failed="1" inconclusive="1" skipped="25" start-time="2026-12-17 17:40:43Z" end-time="2026-12-17 18:11:13Z" duration="1830.6204539"
+Non-passing (failed/inconclusive):
+- FAILED: TacticalDirector.MatchEngine.MatchEngineShotOutcomeTests.sim_match_engine_shot_outcomes
+    scenario=match-engine-shot-outcomes run_seed=1425478255671045 predicates_total=9 predicates_failed=1
+    failed predicate=goal-rate-below-pre-fix-sanity-ceiling expected=true meanGoalsPerWindow=2.75
+    (ceiling MaxMeanGoalsPerWindow = 2.4 over four seeds of 64,800 ticks each: 11 goals against at most 9.6)
+    New: this case passed in the December 16 host run at 38e2ba0c (host-pr583-38e2ba0c-20261216).
+- Inconclusive: TacticalDirector.MatchEngine.MatchEngineTackleTests.ATackleFoulIsGivenAsASlideTackleAndNotJudgedTwice
+    too few connecting challenges to judge the share (won=5 loose=15 foul=4 missed=87 dispossessions=20) Expected: greater than 30 But was: 24
+    Existing: inconclusive on December 10 (22) and December 16 (22); the count moved to 24 on this head.
+Skipped by fixture: CloseChanceDiagnosticTests 1, FoulRateDiagnosticTests 1, GkContactRateDiagnosticTests 1, GkRushDiagnosticTests 1, GkSaveDiagnosticTests 2, GoalConversionDiagnosticTests 1, HeaderReachabilityDiagnosticTests 1, MarkingFlipMeasurementTests 2, MatchBalanceDiagnosticTests 2, MatchEngineCollisionTraceTests 2, MatchEngineMarkingTests 1, P3KickoffLocalizationTests 1, PilotShotGkTraceTests 3, PlatformDivergenceDiagnosticTests 1, ShotOutcomeDiagnosticTests 1, TackleIntentDiagnosticTests 1, W12GateFiringDiagnosticTests 1, W8BDistributionDiagnosticTests 1, W8StageADiagnosticTests 1
+Cases the branch adds:
+- Passed: MatchEngineShotOutcomeTests.DecisionTreeShot_AimsAtSameCanonicalPostForMirroredAttackers(0,82.0f,29.0f)
+- Passed: MatchEngineShotOutcomeTests.DecisionTreeShot_AimsAtSameCanonicalPostForMirroredAttackers(1,82.0f,29.0f)
+- Passed: MatchEngineShotOutcomeTests.DecisionTreeShot_AimsAtSameCanonicalPostForMirroredAttackers(0,87.0f,40.0f)
+- Passed: MatchEngineShotOutcomeTests.DecisionTreeShot_AimsAtSameCanonicalPostForMirroredAttackers(1,87.0f,40.0f)
+- Passed: MatchEngineShotOutcomeTests.DecisionTreeShot_AimsAtSameCanonicalPostForMirroredAttackers(0,87.0f,34.0f)
+- Passed: MatchEngineShotOutcomeTests.DecisionTreeShot_AimsAtSameCanonicalPostForMirroredAttackers(1,87.0f,34.0f)
+
+Comparison with the previous whole-assembly host run (MatchEngine.Tests at 38e2ba0c,
+../host-pr583-38e2ba0c-20261216/editmode-matchengine-results.xml.xz): 1182 cases then, 1188 now;
+0 removed, 6 added (all pass), 1 changed result:
+  MatchEngineShotOutcomeTests.sim_match_engine_shot_outcomes  Passed -> Failed
+
+Attribution runs (same host, same worktree, same session):
+Run: base 8ceb65ac, -assemblyNames "TacticalDirector.DecisionTree.Tests"
+test-run: total="158" passed="154" failed="0" inconclusive="0" skipped="4" duration="0.2322677"
+  Against the head run: 158 cases each, 0 added, 0 removed, 0 changed result.
+Run: base 8ceb65ac, -testFilter 'TacticalDirector.MatchEngine.MatchEngineShotOutcomeTests'
+test-run: total="1" passed="1" failed="0" duration="76.2151535"
+  sim_match_engine_shot_outcomes: Passed (the mirrored cases do not exist at the base).
+Run: head 3ea196ef repeat, -testFilter 'TacticalDirector.MatchEngine.MatchEngineShotOutcomeTests'
+test-run: total="7" passed="6" failed="1" duration="76.2613286"
+  sim_match_engine_shot_outcomes: Failed, the same predicate with the same value (meanGoalsPerWindow=2.75).
+  The six mirrored cases pass.
+
+Unity exit codes: DecisionTree.Tests 0 (head and base); MatchEngine.Tests 2 (head, whole assembly);
+the filtered runs 0 (Unity's -runTests exit code here does not reflect the single failure; the XML does).

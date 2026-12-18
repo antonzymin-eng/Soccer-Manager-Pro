@@ -11,10 +11,11 @@ selected downstream. All attribute references are cross-referenced to `PlayerAtt
 as DT requirements pending Spec #20 master attribute registry.
 
 **Created:** March 01, 2026, 3:30 PM PST
-**Updated:** November 11, 2026 (v1.10 — `ERR-008-027` (W13.1; spec + code, same commit): §3.1.7.2 gains the mark-point MOVE override (`TacticalContext.HasMarkTarget` / `MarkTarget`, pitch-clamped, no depth adjustment) and §3.1.8.2 states that a marking agent generates PRESS only via priority 1; defaults leave both sections unchanged.)
+**Updated:** December 16, 2026 (v1.11 — ERR-008-030 defines Stage 0 shot placement in the canonical attacking frame.)
+**Updated (prior):** November 11, 2026 (v1.10 — `ERR-008-027` (W13.1; spec + code, same commit): §3.1.7.2 gains the mark-point MOVE override (`TacticalContext.HasMarkTarget` / `MarkTarget`, pitch-clamped, no depth adjustment) and §3.1.8.2 states that a marking agent generates PRESS only via priority 1; defaults leave both sections unchanged.)
 **Updated (prior):** October 10, 2026 (v1.9 — `ERR-008-025`: §3.1.13 names the real `SaveAvailable` producer, `KeeperPerceptionGate` (raw `SaveArmed` geometry plus current-frame all-body line of sight), and states that the rush veto stays on raw geometry. Spec text only; the code already does this. Prior update below.)
 **Updated (prior):** August 9, 2026 (v1.8 — CORRECTION to v1.7: `ERR-008-024`'s fix was implemented, measured, and REFUSED, not landed. §3.1.5.2's pseudocode reverted to match the shipped code — `best_direction = argmax(space_in_dir)`, ties to the earliest sector — and the ERR-008-024 callout now records a KNOWN, MEASURED, UNFIXED defect with the refusal evidence. See the version-history table.)
-**Version:** 1.10
+**Version:** 1.11
 **Status:** ✅ APPROVED — Lead developer signed off April 27, 2026 (draft-level quality gate; see §9 approval checklist). v1.1.1 (May 15, 2026): ERR-012-002 stale spec ref correction (§3.1.7.2 "Spec #14" → "Positioning AI, Spec #12"). v1.1.2 (May 17, 2026): ERR-013-004 stale spec name correction (§3.1.8.1 "Fatigue System #13" → "Pressing AI #13"). Both are single-token non-behavioral patches; no formula, contract, or pipeline change. Approval status preserved.
 **Specification Number:** 8 of 20 (Stage 0 — Physics Foundation)
 **Author:** Claude (AI) with Anton (Lead Developer)
@@ -646,6 +647,22 @@ It also gates option existence here (§3.1.4.1 condition 4, `MIN_GOAL_VISIBILITY
 > downstream; §3.2.3.2, the code, and the option struct all use `GoalOpeningScore`, so this
 > section is unified onto that name.
 
+### 3.1.4.4 Stage 0 shot placement (ERR-008-030)
+
+The SHOOT candidate emits `PlacementTarget = (u, v)` in Shot Mechanics #6's canonical
+attack-toward-+X frame. Let `d_y` be shooter world Y minus opponent goal-centre world Y, in metres
+(`−34 ≤ d_y ≤ 34` on the standard pitch). Use `d_y` for home and `−d_y` for away to obtain
+`canonical_d_y`, because MatchEngine rotates the away team's pitch geometry by 180 degrees.
+
+- When `canonical_d_y ≥ 0`, use `u = PLACEMENT_CORNER_OFFSET` (§3.4.7), toward the low canonical post.
+- When `canonical_d_y < 0`, use `u = 1 − PLACEMENT_CORNER_OFFSET`, toward the high canonical post.
+- Use `v = 0.5` (mid-height). Both components are dimensionless in `[0, 1]`.
+
+A home shooter at Y = 29 m and the mirrored away shooter at Y = 39 m each have
+`canonical_d_y = −5 m`, so both emit `u = 0.9`. Their world aim points are Y = 36.928 m
+and Y = 31.072 m, respectively. On the centre line, both teams use the low canonical post as a
+deterministic tie-break. Section 3.5.3 forwards this placement to #6.
+
 ---
 
 ## 3.1.5 DRIBBLE Candidate Generation
@@ -1113,3 +1130,4 @@ scoring is §3.2 (unchanged — it is an INTERCEPT), dispatch §3.5.
 | 1.8 | August 9, 2026 | — | CORRECTION to v1.7: `ERR-008-024`'s tie-break fix was implemented, measured, and REFUSED — not landed. §3.1.5.2's pseudocode reverted to `best_direction = argmax(space_in_dir)`, ties to the earliest sector — the code `OptionGenerator.cs` actually runs, byte-identical in logic to the pre-fix baseline. The "sector selection is no longer space-only" claim and the ERR-008-024 callout are corrected to record a KNOWN, MEASURED, UNFIXED defect with the refusal evidence: the tie-break form passes `sim_match_engine_close_chance` (meanCosine −0.165 → PASS, goalwardShare 0.407 → PASS) but stalls play outright (`sim_match_engine_play_develops` fails, ball last moving at tick 18465 of 32400) and zeroes `goals-still-scored`; a wider `space × DirectionQuality` form produced the identical stall at the identical tick, plus mean-shot-distance 25.41 m against a 24.00 m ceiling. Kept, behaviour-neutral: `UtilityWeights.DribbleDirectionQuality(Vector2, Vector2)` (the hoisted §3.2.4.1 formula) and `UtilityScorer`'s delegation to it. The two v1.7 unit locks are REMOVED. `DecisionTree.Tests` 129 passed / 4 skipped / 0 failed. See `spec-error-log.md` ERR-008-024 and `close-chance-creation-design.md` §7 item 6 (reopened). |
 | 1.9 | October 10, 2026 | — | `ERR-008-025` (spec-text drift; no code change). §3.1.13 said `SaveAvailable` came from `GkHeadingIntentSource.SaveArmed` geometry. Since W4 (PR #403, September 13, 2026), the producer has been `KeeperPerceptionGate.SaveAvailable`: raw `SaveArmed` AND current-frame all-body line of sight via `OcclusionFilter.IsOccludedByAnyAgent`, with balls above `AgentReachHeight` never screened. §3.1.13 now names that producer, says the rush veto stays on raw `SaveArmed`, and adds a worked example. SAVE generation, scoring and dispatch are unchanged. Determinism impact: none (text only). |
 | 1.10 | November 11, 2026 | — | `ERR-008-027` (W13.1; spec + code, same commit). §3.1.7.2: when `TacticalContext.HasMarkTarget`, the MOVE target is the host-composed per-agent mark point `MarkTarget` (pitch-clamped; the §3.4.5 depth adjustment is not applied); §3.1.8.2: a marking agent skips priority 2 (nearest opponent) and generates PRESS only for the carrier within `PRESS_TRIGGER_DISTANCE`. Both flag-gated: false (the default) is the prior text exactly. Producer: Defensive AI #14 §3.13.1 via `MatchEngine.RunMechanicsAI`. Code: `OptionGenerator.GenerateMoveCandidate` / `GeneratePressCandidate`. |
+| 1.11 | December 16, 2026 | — | ERR-008-030: §3.1.4.4 defines mirrored Stage 0 placement and its centre-line tie-break. |

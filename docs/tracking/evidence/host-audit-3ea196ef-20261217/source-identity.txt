@@ -1,0 +1,37 @@
+# Source identity - pinned-host Unity run of codex/match-engine-audit-findings at 3ea196ef
+# Created December 17, 2026. The compile and every EditMode run used one new detached worktree.
+
+commit: 3ea196efb9f715b3db2678d97c8369e52fd1238e ("Correct shot dispatch spec and qualify P-3 remeasurement")
+branch: codex/match-engine-audit-findings (no pull request open at the time of the run)
+merge base with origin/main: 8ceb65ac6bc4c7fea5b8ce4ecdd2be3999d2779c (PR #584 merge); origin/main had not moved past it
+tree (root): e926183b00c62cecdd5887227776269915adce28
+tree src: 7485416dfcf39c063051b5f4dd6de4924a15968f
+tree Packages: d71ce2b8dcdf897a4088717b7847023315f9423b
+tree ProjectSettings: 5dec802e2a7397b9e02b933200a8db0860bc5eea
+tree Assets: 070170334b81ce03dfccc4f26025f1cbfd7a0f63
+src changes against 8ceb65ac: 2 files - src/decision-tree/OptionGenerator.cs (ERR-008-030) and
+  src/match-engine/tests/MatchEngineShotOutcomeTests.cs (the mirrored regression)
+
+worktree: detached git worktree, sparse: everything except docs/tracking/evidence/; Git LFS content pulled for
+  src/ and Assets/ before the compile (src/deterministic-sim/native/td_mxcsr.dll, 102,912 bytes)
+Assets/Scripts: directory junction -> <worktree>/src (created after checkout; deliberately untracked)
+Library before the compile: absent
+worktree modifications after the head runs and after the base runs: none (git status --porcelain: 0 lines)
+TD_* environment variables: none set, so every opt-in diagnostic was skipped
+
+run: compile start 2026-12-17T17:38:42Z; end 2026-12-17T17:40:04Z exit=0 (head 3ea196ef)
+run: editmode TacticalDirector.DecisionTree.Tests start 2026-12-17T17:40:17Z head=3ea196efb9f715b3db2678d97c8369e52fd1238e
+run: editmode TacticalDirector.DecisionTree.Tests end 2026-12-17T17:40:29Z exit=0
+run: editmode TacticalDirector.MatchEngine.Tests start 2026-12-17T17:40:32Z head=3ea196efb9f715b3db2678d97c8369e52fd1238e
+run: editmode TacticalDirector.MatchEngine.Tests end 2026-12-17T18:11:16Z exit=2
+-- worktree switched to the base, git checkout --detach 8ceb65ac (Unity recompiled the two changed files on launch) --
+run: editmode TacticalDirector.DecisionTree.Tests start 2026-12-17T18:12:02Z head=8ceb65ac6bc4c7fea5b8ce4ecdd2be3999d2779c
+run: editmode TacticalDirector.DecisionTree.Tests end 2026-12-17T18:12:19Z exit=0
+run: editmode MatchEngineShotOutcomeTests (filtered) start 2026-12-17T18:12:19Z head=8ceb65ac6bc4c7fea5b8ce4ecdd2be3999d2779c
+run: editmode MatchEngineShotOutcomeTests (filtered) end 2026-12-17T18:13:49Z exit=0
+-- worktree switched back to 3ea196ef --
+run: editmode MatchEngineShotOutcomeTests (filtered) start 2026-12-17T18:14:00Z head=3ea196efb9f715b3db2678d97c8369e52fd1238e
+run: editmode MatchEngineShotOutcomeTests (filtered) end 2026-12-17T18:15:33Z exit=0
+
+unity: 6000.4.9f1 (f7258d6eebbe), revision 16197005
+host: owner's Windows 11 Home 10.0.26300 (x64) machine, Mono scripting backend; owner's open Editor not used

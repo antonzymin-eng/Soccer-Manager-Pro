@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Single-seed E2 rerun: $1=arm worktree (base|head), $2=run label, $3=seed label
+U="/c/Program Files/Unity/Hub/Editor/6000.4.9f1/Editor/Unity.exe"
+W=/c/Users/azymi/sx441; OUT=$W/p1c
+a=$1; n=$2; only=$3; s=$(date -u +%FT%TZ)
+TD_E2_ONLY="$only" TD_E2_OUT="C:/Users/azymi/sx441/p1c/e2" TD_E2_ARM="$a-$n" "$U" -batchmode -nographics -projectPath "C:/Users/azymi/sx441/$a" \
+  -runTests -testPlatform EditMode -testFilter "TacticalDirector.MatchEngine.E2PerTickDigestProbeTests" \
+  -testResults "C:/Users/azymi/sx441/p1c/e2-$a-$n.xml" -logFile "C:/Users/azymi/sx441/p1c/e2-$a-$n.log"
+rc=$?
+echo "e2 $a-$n only=$only $(git -C $W/$a rev-parse --short HEAD) $s $(date -u +%FT%TZ) exit=$rc errorCS=$(grep -c 'error CS' $OUT/e2-$a-$n.log)" | tee -a "$OUT/runs.txt"

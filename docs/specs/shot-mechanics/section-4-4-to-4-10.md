@@ -39,9 +39,16 @@ List<AgentId> nearbyOpponents = queriedEntities
 **When the Collision System is amended** (dynamic neighbourhood size based on radius),
 remove the `.Where()` filter above — `QueryRadius` will return the correct set directly.
 
-**Timing constraint:** The query runs at `CONTACT` state, not at `INITIATING`. This
-captures pressure at the moment of ball contact. A shooter who steps away from pressure
-during `WINDUP` benefits from reduced pressure error — this is the physically correct model.
+**Timing constraint:** The query runs at `CONTACT` state, not at `INITIATING`, so it reads
+the **opponents'** positions at the moment of ball contact. Its **origin** is the shooter's
+position captured at `INITIATING` (§4.3.2 — agent state is read once and held constant for the
+execution pipeline; `ShotExecutor` passes its cached position). At Stage 0 a defender who closes
+in during `WINDUP` therefore raises the pressure error, but a shooter who moves during `WINDUP`
+does not change the query origin. `WINDUP` lasts 7–17 frames (0.12–0.28 s, §3.9, including the spin bonus), which bounds
+the shooter's displacement. (Corrected December 9, 2026, ERR-006-005: this paragraph previously
+said a shooter stepping away from pressure during `WINDUP` benefits, which contradicted §4.3.2
+and the implementation. Re-sampling the shooter's position at `CONTACT` is a possible Stage 1
+change, not a Stage 0 contract.)
 
 **Collision System Query() defect:** `PRESSURE_RADIUS_MAX` (3.0m) exceeds the spatial hash
 cell size (1.0m). The `Query()` implementation ignores its radius argument and always queries
@@ -380,6 +387,7 @@ Goalkeeper Mechanics Spec #11 and does not block Shot Mechanics approval.
 | 1.3 | February 23, 2026 | Claude (AI) / Anton | Cross-spec audit resolutions. 7 defects closed: (A1) `ApplyKick()` 6th parameter `BallEventLogger logger = null` added to §4.2.1; production logger constraint documented. (A2) `SPIN_ABSOLUTE_MAX` corrected 150→80 rad/s in §3.4.10 to match Ball Physics `MAX_SPIN`; marked `[VER]`. (A3) §4.2.2 possession check comment corrected to ERR-008 Option B — no `PossessingAgentId` on `BallState`; uses `AgentSystem.GetPossessor()`. (A4) §4.3.2 `MovementState` → `agent.CurrentState` (`AgentMovementState`); approved shot initiation state set documented (IDLE, WALKING, JOGGING, SPRINTING, DECELERATING; GROUNDED and STUMBLING rejected). (A5) Tackle interrupt API corrected: two-call pattern replaced with `CollisionSystem.GetAndClearTackleFlag(agentId)` — aligned with Pass Mechanics §4.4.2. (A6) Pressure query §4.4.1: caller-side distance filter workaround applied pending Collision System §3.1 amendment (tracked ERR-011). (A7) Stumble mechanism §4.3.3: Mechanism C adopted — Agent Movement subscribes to `ShotExecutedEvent.StumbleTriggered`; write prohibition preserved; cross-spec action item flagged for Agent Movement Spec #2. All 9 non-deferred XC checks resolved or confirmed. |
 | 1.4 | March 6, 2026 | Claude (AI) / Anton | Comprehensive audit corrections: (1) Version header corrected 1.2→1.3 to match filename. (2) Duplicate Purpose text removed. (3) Decision Tree #7→#8, Goalkeeper Mechanics #10→#11. (4) ERR-009→ERR-011 per Spec Error Log v1.4 renumbering. |
 | 1.5 | September 28, 2026 | OpenAI / Anton | **Owner-directed amendment:** the September 28 FM-03 closeout instruction explicitly requires §4.2.4 to reclassify CONTACT-time possession loss from an error-only race-condition signal to an ordinary active-W2 cancellation. Required diagnostic is Warning; `ShotOutcome.Cancelled`, return to IDLE, no `ApplyKick()`, and no `ShotCancelledEvent` are unchanged semantics. |
+| 1.6 | December 9, 2026 | — | **ERR-006-005.** §4.4.1 timing constraint: the CONTACT-time pressure query reads opponents' current positions around the shooter position cached at INITIATING (§4.3.2), as implemented; the former claim that a shooter stepping away during WINDUP reduces pressure contradicted §4.3.2 and is withdrawn. No code change. |
 
 ---
 
