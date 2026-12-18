@@ -61,7 +61,10 @@ Reading headings use 12px padding. Focusable table rows use 8px plus their cell 
 
 ## Pinned-host procedure
 
-**Sessions used for this candidate: 0 of 2.** Use Windows 11 and Unity **6000.4.9f1** (`f7258d6eebbe`)
+**T1 host sessions used: 0 of 2.** The count covers every T1 candidate, including the unused rewrite
+`6bd478d2` and any T1 host session documented elsewhere ([presentation design §4.1 rule 4](../tracking/ui-toolkit-presentation-design.md#41-pm-2-dependency-and-fallbacks)); none had been recorded on
+December 18, 2026. Validate the head of `codex/ui-toolkit-t1` after its merge of main `0af83dd2`, not
+the December 1 commit `984e481f`. Use Windows 11 and Unity **6000.4.9f1** (`f7258d6eebbe`)
 with the [standard checkout setup](../../Assets/README.md). Record the commit, working tree state, Unity
 version, session number, and result for each check. The scene is
 `Assets/Scenes/ComponentGallery.unity`. Open it directly and enter Play Mode.
@@ -78,6 +81,11 @@ version, session number, and result for each check. The scene is
    table and dialog as needed to show the stacked labels, long names, disabled action, accented glyphs,
    focus, and the readability of every contrast-table state. Check header and column alignment at
    100% and the repeated per-row headings at 200%. Keep the full viewport geometry in the evidence.
+   The gallery theme imports Unity's default runtime theme, whose button rules can outrank the
+   component selectors. Sample the rendered colours of a secondary and a primary button at rest, on
+   hover, while pressed and after a mouse click, and of the disabled action and the selected tab, and
+   compare them with the tokens in the contrast table. Record any state where Unity's colour or focus
+   border appears; the contrast table holds only for the colours actually rendered.
 3. With the Game view focused and no control clicked, Tab to the heading and confirm one keyboard
    indicator. Tab and Shift+Tab through the screen in both directions. Click the text-size control and
    activate it with Enter in separate checks. Each gesture should change the scale once, with a visible
