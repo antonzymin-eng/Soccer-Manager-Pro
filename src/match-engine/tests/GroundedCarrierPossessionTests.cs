@@ -28,6 +28,10 @@ namespace TacticalDirector.MatchEngine
         private const int MaxObservedTicks = 1200;      // 20 s at 60 Hz; far above any grounded dwell
         private const int SuppressedCooldownStrides = 100000;
         private const float PinToleranceM = 1e-3f;
+        // A grounded carrier is stationary, so a ball that merely stopped where it was would also
+        // pass the position check. Displacing the carrier mid-spell makes the check prove attachment.
+        private const int DisplaceAtGroundedTick = 10;
+        private const float DisplacementM = 1.0f;
 
         [TestCase(0)]
         [TestCase(1)]
@@ -52,6 +56,8 @@ namespace TacticalDirector.MatchEngine
 
             int groundedTicks = 0;
             bool recovered = false;
+            bool displaced = false;
+            Vector2 ballBeforeDisplacement = Vector2.zero;
             for (int t = 0; t < MaxObservedTicks; t++)
             {
                 engine.RunTick();
@@ -80,9 +86,29 @@ namespace TacticalDirector.MatchEngine
                     "ball stays Controlled under a grounded carrier, grounded tick " + groundedTicks);
                 Assert.AreEqual(s.Position.x, ball.Position.x, PinToleranceM, "ball x pinned to grounded carrier");
                 Assert.AreEqual(s.Position.y, ball.Position.y, PinToleranceM, "ball y pinned to grounded carrier");
+
+                if (displaced && groundedTicks == DisplaceAtGroundedTick + 1)
+                {
+                    float moved = (new Vector2(ball.Position.x, ball.Position.y) - ballBeforeDisplacement).magnitude;
+                    Assert.AreEqual(DisplacementM, moved, PinToleranceM,
+                        "the ball followed the displaced grounded carrier");
+                }
+
+                if (groundedTicks == DisplaceAtGroundedTick)
+                {
+                    // Move the grounded carrier 1 m across the pitch, away from the opponent on the
+                    // x axis; state and timers are untouched, so the carrier stays GROUNDED.
+                    ballBeforeDisplacement = new Vector2(ball.Position.x, ball.Position.y);
+                    Vector2 shifted = s.Position + new Vector2(0f, -DisplacementM);
+                    s.Position = shifted;
+                    s.LastValidPosition = shifted;
+                    engine.TestOnly_SetAgent(carrier, in s);
+                    displaced = true;
+                }
             }
 
-            Assert.Greater(groundedTicks, 0, "setup: the head-on contact must knock the carrier down");
+            Assert.Greater(groundedTicks, DisplaceAtGroundedTick,
+                "setup: the carrier must stay grounded past the displacement tick");
             Assert.IsTrue(recovered, "the carrier must leave GROUNDED within the observation window");
             Assert.AreEqual(carrier, engine.TestOnly_PossessingAgentId,
                 "carrier still holds the ball on recovery");
@@ -130,4 +156,5 @@ namespace TacticalDirector.MatchEngine
 #region VersionHistory
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-12-18 | —      | Initial characterization: a collision-knocked-down carrier keeps possession and the pinned Controlled ball for the whole GROUNDED spell (tackles suppressed), home/away mirrored. |
+// | 1.1     | 2026-12-18 | —      | Codex review of 855819f (P2): the position check could not detect a missing attachment, because a grounded carrier is stationary. The carrier is now moved 1 m at grounded tick 10, and the ball must follow it. |
 #endregion

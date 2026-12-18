@@ -1,6 +1,8 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 18, 2026 (v2.350) — **Grounded-carrier possession characterization (test only).** **New (2):** `src/match-engine/tests/GroundedCarrierPossessionTests.cs` (v1.0) + `.meta`. No production file changed.
+**Last Updated:** December 18, 2026, later (v2.351) — **Grounded-carrier test: attachment check made effective (Codex review of `855819f`, P2).** **Modified:** `src/match-engine/tests/GroundedCarrierPossessionTests.cs` (v1.1). No file added or removed.
+
+**Last Updated (prior):** December 18, 2026 (v2.350) — **Grounded-carrier possession characterization (test only).** **New (2):** `src/match-engine/tests/GroundedCarrierPossessionTests.cs` (v1.0) + `.meta`. No production file changed.
 
 **Last Updated (prior):** December 17, 2026 (v2.349) — **ERR-008-030 exception approved by the owner.** **Modified:** `src/match-engine/tests/MatchEngineShotOutcomeScenarios.cs` (v1.6), `src/match-engine/tests/MatchEngineShotOutcomeTests.cs` (v1.6), `docs/tracking/spec-error-log.md` (v3.32, ERR-008-030 status; maintained pointers here advanced), `docs/tracking/shot-outcome-distribution-design.md` (v1.6), `docs/tracking/open-issues.md`, `docs/agent-guides/project-reference.md` (index bullet), `docs/tracking/CHANGELOG.md`, `docs/tracking/CHANGELOG-src.md` (v2.280). No path added or removed.
 
