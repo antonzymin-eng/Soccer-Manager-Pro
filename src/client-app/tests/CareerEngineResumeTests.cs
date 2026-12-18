@@ -1,7 +1,7 @@
 // File:     src/client-app/tests/CareerEngineResumeTests.cs
 // Created:  2026-12-12
-// Modified: 2026-12-12 (v1.1: the resumed career saves to an initially empty slot — Codex review of 4e736d8)
-// Modified: 2026-12-12
+// Modified: 2026-12-18 (v1.2: [Timeout(7200000)] for Unity's 180 s default per-test limit)
+// Modified (prior): 2026-12-12 (v1.1: the resumed career saves to an initially empty slot — Codex review of 4e736d8)
 // Author:   —
 // Spec:     docs/tracking/path-to-playable-roadmap.md PM-2 exit criterion 2 (#30 T1 contract),
 //           Season & Competition Loop #30 §4 (save/resume), Code Standards #20
@@ -12,7 +12,9 @@
 //           for one round of a four-club league (SeasonLoopTests). This lock runs in one process, so it
 //           cannot see process-static state surviving a quit. The cross-process check is the env-gated
 //           PilotPm2ResumeProbeTests, and the Unity check is the PM-2 acceptance host runbook.
-//           Three engine-played rounds, about one minute on the Linux shim, hence the sim_ tier.
+//           Three engine-played rounds, about one minute on the Linux shim, hence the sim_ tier. Unity's
+//           default per-test limit is 180 s, and the full main run of December 18, 2026 exceeded it
+//           (298.8 s), so the test carries the same two-hour timeout as the real-engine SeasonSave tests.
 
 using System.IO;
 
@@ -26,6 +28,7 @@ namespace TacticalDirector.ClientApp.Tests
     public sealed class CareerEngineResumeTests
     {
         [Test]
+        [Timeout(7200000)]
         public void sim_ResumedEngineCareer_ContinuesExactlyAsTheUninterruptedOne()
         {
             using var temp = new TempSlots();
@@ -95,4 +98,8 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.1     | 2026-12-12 | —      | Codex review of 4e736d8 (P1): the resumed save goes to the     |
 // |         |            |        | empty Manual3, asserted absent before and present after, so a  |
 // |         |            |        | failed write cannot reuse the uninterrupted career's Manual2.  |
+// | 1.2     | 2026-12-18 | —      | [Timeout(7200000)]: the test exceeded Unity's 180 s default    |
+// |         |            |        | (298.8 s) in the full EditMode run on main d6d5b889, and Unity |
+// |         |            |        | reported no comparison result. SeasonSave precedent of         |
+// |         |            |        | 2026-10-09; assertions unchanged.                              |
 #endregion

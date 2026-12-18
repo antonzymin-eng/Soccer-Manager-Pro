@@ -1,6 +1,10 @@
 # Open Issues
 
-**Last Updated:** December 17, 2026 (exception approved) — ERR-008-030: the owner approved the goal-rate exception as proposed ("Yes, I approve the exception as proposed"). It applies on the certified Unity configuration only, at exactly 11 goals; the fix, the 2.4 ceiling and the per-seed logging are unchanged, and it is revisited after a paired Unity run with shot-contact logging. 48 active / 90 archived.
+**Last Updated:** December 18, 2026 (later) — `career-engine-resume-unity-timeout` closed and archived: with `[Timeout(7200000)]` at `e8d15d0f`, Unity 6000.4.9f1 compiled cleanly and `TacticalDirector.ClientApp.Tests` gave 306 passed / 0 failed / 4 skipped; the resume test passes in 396.7 s ([receipt](evidence/host-main-d6d5b889-20261218/README.md#rerun-at-e8d15d0f)). 48 active / 91 archived.
+
+**Last Updated (prior):** December 18, 2026 — New entry `career-engine-resume-unity-timeout`: the full EditMode run on main `d6d5b889` ([receipt](evidence/host-main-d6d5b889-20261218/README.md)) has one failure. PR #584's resume lock exceeded Unity's 180 s default timeout, and Unity timed out before reporting a comparison result, so its claim is still unshown on Unity. 49 active / 90 archived.
+
+**Last Updated (prior):** December 17, 2026 (exception approved) — ERR-008-030: the owner approved the goal-rate exception as proposed ("Yes, I approve the exception as proposed"). It applies on the certified Unity configuration only, at exactly 11 goals; the fix, the 2.4 ceiling and the per-seed logging are unchanged, and it is revisited after a paired Unity run with shot-contact logging. 48 active / 90 archived.
 
 **Last Updated (prior):** December 17, 2026 (exception proposed) — ERR-008-030: the goal-rate exception is recorded as PROPOSED, awaiting the owner's explicit approval (the previous entry called it owner-approved), and is scoped to the certified Unity configuration (Unity 6000.4.9f1, Windows editor, Mono, x64, Windows 11) instead of every Unity build. 48 active / 90 archived.
 
@@ -247,6 +251,10 @@ The [tight goalward contact issue](open-issues-resolved.md#w13-tight-goalward-co
 <a id="career-save-body-not-verified-on-load"></a>
 
 **Closed record:** career save digest checked on load, accepted on the pinned host November 30, 2026; [archived entry](open-issues-resolved.md#career-save-body-not-verified-on-load).
+
+<a id="career-engine-resume-unity-timeout"></a>
+
+**Closed record:** `CareerEngineResumeTests` Unity timeout, fixed and passing on the pinned host December 18, 2026; [archived entry](open-issues-resolved.md#career-engine-resume-unity-timeout).
 
 <a id="spec20-unity-language-evidence"></a>
 
