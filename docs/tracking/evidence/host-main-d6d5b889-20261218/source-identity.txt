@@ -1,0 +1,28 @@
+# Source identity — pinned-host full EditMode run of main at d6d5b889
+
+commit: d6d5b889d0febad38e1ec38e70c239740845160e ("Merge pull request #586 from antonzymin-eng/codex/match-engine-audit-findings")
+parents: 8ceb65ac6bc4c7fea5b8ce4ecdd2be3999d2779c (main after PR #584), 2fcfb571693acfbe496613da2386bfc4ff98f485 (PR #586 head)
+tree (root): 4bf12ea3f7cf8a351ab549bd9dc40b8e2f0d8b95
+tree src: 10df2d15281ab31eca3430063bcbb83564e70f51
+tree Packages: d71ce2b8dcdf897a4088717b7847023315f9423b
+tree ProjectSettings: 5dec802e2a7397b9e02b933200a8db0860bc5eea
+tree Assets: 070170334b81ce03dfccc4f26025f1cbfd7a0f63
+
+worktree: detached git worktree of origin/main, sparse (no-cone patterns "/*" and "!/docs/tracking/evidence/*":
+          everything except the evidence directories); Git LFS objects pulled for src/** and Assets/**
+          (src/deterministic-sim/native/td_mxcsr.dll present as the 102,912-byte binary, not a pointer)
+Assets/Scripts: directory junction -> <worktree>/src (created after checkout; deliberately untracked)
+Library before compile: absent (new worktree; the compile rebuilt 1,150 of 1,203 build items)
+environment: no TD_* variable set (opt-in diagnostics at their defaults)
+
+run order (same worktree and Library):
+1. compile: 2026-12-18T17:30:48Z – 2026-12-18T17:32:08Z, exit 0
+2. full EditMode, every assembly, no -assemblyNames and no -testFilter: start 2026-12-18T17:32:09Z,
+   NUnit 2026-12-18T17:32:19Z to 18:21:16Z (2,936.96 s), end 2026-12-18T18:21:21Z,
+   exit 2 ("Test run completed. Exiting with code 2 (Failed). One or more tests failed."):
+   1 failed (CareerEngineResumeTests timeout) and 3 inconclusive
+git status --short --untracked-files=no after both runs: 0 lines
+
+unity: 6000.4.9f1 (f7258d6eebbe), revision 16197005
+host: owner's Windows 11 Home 10.0.26300 (x64) machine, Mono scripting backend
+owner's Editor: open on the main checkout throughout; not attached to this worktree; Unity MCP not used

@@ -1,6 +1,8 @@
 # Open Issues
 
-**Last Updated:** December 17, 2026 (exception approved) — ERR-008-030: the owner approved the goal-rate exception as proposed ("Yes, I approve the exception as proposed"). It applies on the certified Unity configuration only, at exactly 11 goals; the fix, the 2.4 ceiling and the per-seed logging are unchanged, and it is revisited after a paired Unity run with shot-contact logging. 48 active / 90 archived.
+**Last Updated:** December 18, 2026 — New entry `career-engine-resume-unity-timeout`: the full EditMode run on main `d6d5b889` ([receipt](evidence/host-main-d6d5b889-20261218/README.md)) has one failure. PR #584's resume lock exceeded Unity's 180 s default timeout, and Unity timed out before reporting a comparison result, so its claim is still unshown on Unity. 49 active / 90 archived.
+
+**Last Updated (prior):** December 17, 2026 (exception approved) — ERR-008-030: the owner approved the goal-rate exception as proposed ("Yes, I approve the exception as proposed"). It applies on the certified Unity configuration only, at exactly 11 goals; the fix, the 2.4 ceiling and the per-seed logging are unchanged, and it is revisited after a paired Unity run with shot-contact logging. 48 active / 90 archived.
 
 **Last Updated (prior):** December 17, 2026 (exception proposed) — ERR-008-030: the goal-rate exception is recorded as PROPOSED, awaiting the owner's explicit approval (the previous entry called it owner-approved), and is scoped to the certified Unity configuration (Unity 6000.4.9f1, Windows editor, Mono, x64, Windows 11) instead of every Unity build. 48 active / 90 archived.
 
@@ -115,6 +117,10 @@ genuine open remainder — those belong here. A few are near-duplicates retained
 history by the original convention; they were not merged.
 
 ---
+
+<a id="career-engine-resume-unity-timeout"></a>
+
+- **`CareerEngineResumeTests` times out under Unity's 180 s default, so the PM-2 resume lock has never completed on the pinned host. OPEN.** *Opened December 18, 2026 (full EditMode on main `d6d5b889`, [receipt](evidence/host-main-d6d5b889-20261218/README.md)).* `sim_ResumedEngineCareer_ContinuesExactlyAsTheUninterruptedOne` (PR #584, `src/client-app/tests/CareerEngineResumeTests.cs`) has no `[Timeout]`. On the pinned host it exceeded Unity's default 180,000 ms limit (298.8 s recorded), and Unity timed out before reporting a comparison result. The Editor log shows engine output from all three rounds the test plays, the resumed one included, but not whether the state, snapshot and save-byte comparisons ran. It is the only failure in the run (5,240 results: 4,982 passed / 1 failed / 3 inconclusive / 254 skipped). On Linux it takes about 70 s. **What it does not show:** neither a match nor a divergence under Unity Mono; the in-process resume claim is still Linux-only. **Fix:** `[Timeout(7200000)]`, which the real-engine SeasonSave tests have carried for the same limit since October 9, 2026, then a pinned-host `ClientApp.Tests` run that lets the comparison finish. The PM-2 runbook lists this lock among the host-free checks to run before booking the host for checklist items 2 and 3.
 
 <a id="p3-slot0-scoring-advantage"></a>
 
