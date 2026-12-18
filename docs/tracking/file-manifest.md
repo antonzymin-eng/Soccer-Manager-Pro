@@ -1,6 +1,8 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 18, 2026, later (v2.351) — **Grounded-carrier test: attachment check made effective (Codex review of `855819f`, P2).** **Modified:** `src/match-engine/tests/GroundedCarrierPossessionTests.cs` (v1.1). No file added or removed.
+**Last Updated:** December 18, 2026, latest (v2.352) — **ERR-003-014 design proposal and grounded-pass gap.** **New (1):** `docs/tracking/collision-carrier-resistance-design.md` (v0.1, DRAFT design supplement). **Modified:** `docs/tracking/open-issues.md` (new `grounded-carrier-pass` entry; design pointer on `collision-movement-handoff-contract`), `docs/tracking/CHANGELOG.md` (new entry; two maintained `CHANGELOG-src.md` pointers advanced from v2.280 to v2.282, which v2.350–v2.351 had left stale), `.claude/skills/adversarial-review/SKILL.md` (design-supplement count 67 → 68). No `src/` change.
+
+**Last Updated (prior):** December 18, 2026, later (v2.351) — **Grounded-carrier test: attachment check made effective (Codex review of `855819f`, P2).** **Modified:** `src/match-engine/tests/GroundedCarrierPossessionTests.cs` (v1.1). No file added or removed.
 
 **Last Updated (prior):** December 18, 2026 (v2.350) — **Grounded-carrier possession characterization (test only).** **New (2):** `src/match-engine/tests/GroundedCarrierPossessionTests.cs` (v1.0) + `.meta`. No production file changed.
 
