@@ -2,7 +2,7 @@
 
 Created November 20, 2026. Purpose: record owner decision D-16 (UI Toolkit for menus and management
 screens) and lay out the questions, phases and governance changes needed before any migration code lands.
-Version 0.11.
+Version 0.12.
 Status: **DRAFT design supplement.** D-16, Q1, Q5 and Q6 are owner decisions. T0a gave a
 **Go for screens built wholly in UI Toolkit** (§4.2). The owner approved the T0b amendment text
 on November 30, 2026 (§4.3), and the amendments landed in PR #571. The T1 gallery and contrast
@@ -195,8 +195,10 @@ keyboard, reflow and glyph checks for the capture.
 
 **Host sessions used: 0 of 2.** The count covers every T1 candidate. On December 18, 2026 the owner
 chose this implementation (`codex/ui-toolkit-t1`) over a later rewrite (`6bd478d2`), which no host
-session exercised and which is kept only as a reference, and the branch merged main `0af83dd2` with
-no source conflict. The host session validates that integrated revision. Unity import, EditMode and gallery capture are pending. The T1 exit
+session exercised, then authorized deleting the rewrite's branch `ui-toolkit-t1`. No copy of it will
+remain on the remote ([deletion record](branch-cleanup-disposition.md#december-18-2026-deletion)).
+This branch merged main `0af83dd2` with no source conflict, and the host session validates that
+integrated revision. Unity import, EditMode and gallery capture are pending. The T1 exit
 and PM-2 fallback remain governed by §4.1. The host guide records the explicit Win64 script
 compilation check for gallery exclusion and the controller Cancel check. T3 owns keyboard traversal
 for long tables and the outline placement for compound controls with internal focus. [T3 compound-control checks](../agent-guides/ui-toolkit-t1-host.md#t3-compound-controls)
@@ -234,6 +236,7 @@ for long tables and the outline placement for compound controls with internal fo
 
 | Version | Date | Change |
 |---|---|---|
+| 0.12 | December 18, 2026 | §4.4: the rewrite is no longer kept as a reference; the owner authorized deleting its branch, with no copy on the remote. |
 | 0.11 | December 18, 2026 | §4.4: the owner chose this branch over the rewrite `6bd478d2`; the branch merged main `0af83dd2`; the two-session count covers every T1 candidate and the host validates the integrated revision. |
 | 0.10 | November 30, 2026 | Record Win64 script compilation, controller Cancel and T3 compound-control checks. |
 | 0.9 | November 30, 2026 | Record the T1 implementation, theme ownership and pending host exit. |

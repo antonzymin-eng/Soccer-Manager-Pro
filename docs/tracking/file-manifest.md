@@ -1,6 +1,8 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 18, 2026 (latest) (v2.355) — **T1 host preparation after the main merge, documentation only.** No file added or removed. **Modified:** `docs/agent-guides/ui-toolkit-t1-host.md` (T1 session count across every candidate; validate the integrated revision; rendered-colour check against the default runtime theme), `docs/tracking/ui-toolkit-presentation-design.md` (v0.11), `docs/tracking/CHANGELOG.md` and this manifest.
+**Last Updated:** December 18, 2026 (latest) (v2.356) — **Rewrite branch `ui-toolkit-t1` authorized for deletion, documentation only.** No file added or removed. **Modified:** `docs/tracking/branch-cleanup-disposition.md` (v0.7, December 18 deletion record; execution pending, by the owner), `docs/tracking/ui-toolkit-presentation-design.md` (v0.12), `docs/agent-guides/ui-toolkit-t1-host.md`, `docs/tracking/CHANGELOG.md` and this manifest.
+
+**Last Updated (prior):** December 18, 2026 (T1 host preparation) (v2.355) — **T1 host preparation after the main merge, documentation only.** No file added or removed. **Modified:** `docs/agent-guides/ui-toolkit-t1-host.md` (T1 session count across every candidate; validate the integrated revision; rendered-colour check against the default runtime theme), `docs/tracking/ui-toolkit-presentation-design.md` (v0.11), `docs/tracking/CHANGELOG.md` and this manifest.
 
 **Last Updated (prior):** December 18, 2026 (merge) (v2.354) — **`codex/ui-toolkit-t1` merges main `0af83dd2`.** No file added or removed by the merge. **Modified (conflict resolution):** `docs/specs/code-standards/section-3.md` (v1.22: main's v1.21 `ERR-020-008` D5 row kept, the T1 tier-9 row renumbered), `docs/tracking/CHANGELOG-src.md` (T1 entry renumbered v2.254 → v2.282), `docs/tracking/CHANGELOG.md`, and this manifest (T1 entry renumbered v2.282 → v2.353; the August 17 record keeps main's later "since advanced to" counters).
 
@@ -4502,10 +4504,10 @@ account: `docs/tracking/spec-error-log.md` v2.39.
 |------|---------|
 | `docs/tracking/a3.4-reapproval-review.md` | v0.3 current-main A3.4 author reconciliation with corrected tracked source counts, measured structural debt, retained R1–R8 acceptance/reapproval requirements and validation limits |
 | `docs/tracking/ERR-019-001-status.md` | Current-state successor for ERR-019-001/003; implementation present, host acceptance and coordinated reapproval remain open |
-| `docs/tracking/branch-cleanup-disposition.md` | v0.6 audited branch dispositions (December 10 audit of 33 remote branches: seven deletion candidates; October 30 A3.4 author reconciliation; independent review still open), provenance archive messages and gates, plus the executed record: owner authorization, verified annotated archive tags, eight lease-protected deletions and post-delete remote checks; deferred-work reviewer assignments open |
+| `docs/tracking/branch-cleanup-disposition.md` | v0.7 audited branch dispositions (December 18 owner-authorized deletion of `ui-toolkit-t1`, execution pending; December 10 audit of 33 remote branches: seven deletion candidates; October 30 A3.4 author reconciliation; independent review still open), provenance archive messages and gates, plus the executed record: owner authorization, verified annotated archive tags, eight lease-protected deletions and post-delete remote checks; deferred-work reviewer assignments open |
 | `docs/tracking/PROGRESS.md` | Stage progress, milestones, and current status notes |
 | `docs/tracking/spec-error-log.md` | Cross-spec error tracking (`ERR-*`) |
-| `docs/tracking/ui-toolkit-presentation-design.md` | UI Toolkit presentation track v0.11. Records D-16, T0a and T0b, T1 implementation and host status, PM-2 fallback, and the proposed T2–T5 plan. |
+| `docs/tracking/ui-toolkit-presentation-design.md` | UI Toolkit presentation track v0.12. Records D-16, T0a and T0b, T1 implementation and host status, PM-2 fallback, and the proposed T2–T5 plan. |
 | `docs/agent-guides/ui-toolkit-t1-host.md` | T1 provisional theme, measured contrast, and two-session pinned-host gallery procedure. |
 | `docs/tracking/tackle-duel-design.md` | Tackle duel design note v0.8 (DRAFT, November 16, 2026, revised November 19; D1 approved and A′ merged in PR #549; design supplement, not an approved spec). Scales #440 back to a geometry-derived BallLoose knock plus a one-frame carrier fence (A′); proposes a slim Duel v2 for #14 §3.6.5 (side of approach, heavy touch as exposure, timing via closing speed; same eligibility, one target, one draw) (B′); defers a carried-ball/touch model (C′). Proposed `[GT]` constants with worked examples; owner decisions D1–D6. Only A′ is implemented. |
 | `docs/tracking/w-defender-marking-wiring-plan.md` | W13 defender-marking wiring plan v0.11 (APPROVED FOR IMPLEMENTATION). W13.0 merged in PR #545; W13.1 and W13.1c merged in PR #547 (switched off by default); §3 diagnosis has no recorded result |
@@ -5129,7 +5131,7 @@ Current approved-spec / tracking amendments in the same review-fix landing:
 | Revision | Date | Author | Notes |
 |---|---|---|---|
 | 2.263 | 2026-11-20 | — | #44 T3 fixture synthesis, validation and reproducible scoreline comparison. |
-| 2.262 | 2026-11-20 | — | Owner decision D-16: new `docs/tracking/ui-toolkit-presentation-design.md` v0.5, now v0.11 (DRAFT design supplement). Documentation only. |
+| 2.262 | 2026-11-20 | — | Owner decision D-16: new `docs/tracking/ui-toolkit-presentation-design.md` v0.5, now v0.12 (DRAFT design supplement). Documentation only. |
 | 2.256 | 2026-11-20 | — | Career on at startup: pinned-host evidence `host-52d1f000-20261120`. |
 | 2.255 | 2026-11-19 | — | Career Home round scores and standings: add `CareerFixtureResult.cs` (+ `.meta`). |
 | 2.254 | 2026-11-19 | — | Status sync: #434, #440 A′ and W13.1/W13.1c merged; eight tracking documents updated. Documentation only. |

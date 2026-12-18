@@ -62,7 +62,7 @@ Reading headings use 12px padding. Focusable table rows use 8px plus their cell 
 ## Pinned-host procedure
 
 **T1 host sessions used: 0 of 2.** The count covers every T1 candidate, including the unused rewrite
-`6bd478d2` and any T1 host session documented elsewhere ([presentation design §4.1 rule 4](../tracking/ui-toolkit-presentation-design.md#41-pm-2-dependency-and-fallbacks)); none had been recorded on
+`6bd478d2` (its branch is authorized for deletion) and any T1 host session documented elsewhere ([presentation design §4.1 rule 4](../tracking/ui-toolkit-presentation-design.md#41-pm-2-dependency-and-fallbacks)); none had been recorded on
 December 18, 2026. Validate the head of `codex/ui-toolkit-t1` after its merge of main `0af83dd2`, not
 the December 1 commit `984e481f`. Use Windows 11 and Unity **6000.4.9f1** (`f7258d6eebbe`)
 with the [standard checkout setup](../../Assets/README.md). Record the commit, working tree state, Unity
