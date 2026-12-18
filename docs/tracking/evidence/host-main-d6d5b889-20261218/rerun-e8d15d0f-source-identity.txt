@@ -1,0 +1,27 @@
+# Source identity — pinned-host rerun of TacticalDirector.ClientApp.Tests at e8d15d0f
+
+commit: e8d15d0f8c65af8641c7b02d01a0f4e2d37cdf61 ("test(client-app): give CareerEngineResumeTests a Unity timeout")
+parent: 517a26a865c7a98ad353d7a79b1717704656c689 (this receipt's first commit, on main d6d5b889)
+tree (root): ef979d25e76ccb267dd431630b505bad10e1efb6
+tree src: d5a5b8c485f70d3d116c83bd2c242ac4e582ea91
+tree Packages: d71ce2b8dcdf897a4088717b7847023315f9423b
+tree ProjectSettings: 5dec802e2a7397b9e02b933200a8db0860bc5eea
+tree Assets: 070170334b81ce03dfccc4f26025f1cbfd7a0f63
+src change against d6d5b889: src/client-app/tests/CareerEngineResumeTests.cs only (v1.2, [Timeout(7200000)])
+
+worktree: the same sparse detached worktree as the full run (no-cone patterns "/*" and "!/docs/tracking/evidence/*"),
+          moved to e8d15d0f; Git LFS objects for src/** and Assets/** present (td_mxcsr.dll 102,912 bytes)
+Assets/Scripts: directory junction -> <worktree>/src (untracked)
+Library before compile: deleted before this run (with Temp, Logs and UserSettings), so the compile rebuilt from empty
+environment: no TD_* variable set
+
+run order (same worktree and Library):
+1. compile: 2026-12-18T18:46:15Z – 2026-12-18T18:47:54Z, exit 0
+2. EditMode, -assemblyNames "TacticalDirector.ClientApp.Tests", no -testFilter: start 2026-12-18T18:47:54Z,
+   NUnit 2026-12-18T18:48:09Z to 19:03:38Z (928.80 s), end 2026-12-18T19:03:40Z,
+   exit 0 ("Test run completed. Exiting with code 0 (Ok). Run completed.")
+git status --short --untracked-files=no after both runs: 0 lines
+
+unity: 6000.4.9f1 (f7258d6eebbe), revision 16197005
+host: owner's Windows 11 Home 10.0.26300 (x64) machine, Mono scripting backend
+owner's Editor: open on the main checkout throughout; not attached to this worktree; Unity MCP not used

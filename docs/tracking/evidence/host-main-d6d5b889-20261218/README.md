@@ -1,7 +1,7 @@
 # Pinned-host Unity validation — full EditMode on main (`d6d5b889`)
 
 **Captured:** December 18, 2026, 17:30–18:21 UTC.\
-**Created:** December 18, 2026.\
+**Created:** December 18, 2026. **Amended:** December 18, 2026 (v1.1), to attach the rerun at `e8d15d0f`.\
 **Purpose:** The once-per-host-cycle full EditMode run on `main` that `path-to-playable-roadmap.md` §5.1 D-01a keeps
 outside the per-PR gate. The previous one was [`host-main-a73f5089-20261204`](../host-main-a73f5089-20261204/README.md).
 Since then PRs #574 and #577 (#441), #579 (shot/keeper review pilot), #580 (P1c), #583 (collision trace seam, P-3 instrument),
@@ -16,7 +16,10 @@ determinism host.\
 **Integrity:** `SHA256SUMS` covers every other file in this directory and is verified by
 `tools/dotnet-ci/check_evidence_manifests.py`.
 
-## Result: one failure, a Unity test timeout
+## Result: one failure, a Unity test timeout; fixed and rerun at `e8d15d0f`
+
+The full run below is the record for `main` at `d6d5b889` and is kept unchanged. The [rerun](#rerun-at-e8d15d0f) at the
+PR head that adds the missing timeout passes, so the failure does not survive the fix.
 
 | Check | Result |
 | --- | --- |
@@ -80,6 +83,34 @@ counts; every other assembly is identical:
 | `MatchEngine.Tests` | 1,153: 1,115 / 1 inconclusive / 37 skipped | 1,195: 1,151 / 1 inconclusive / 43 skipped | #574, #577, #579, #583, #586; the two `HeaderTrigger_BallLeavesHeadRange_NewEpisodeCommitsAgain` cases are gone, replaced in #577 |
 | `PerceptionSystem.Tests` | 69: 54 / 15 skipped | 74: 59 / 15 skipped | #580 (`PerceptionGeometryCacheTests`) |
 
+<a id="rerun-at-e8d15d0f"></a>
+
+## Rerun at `e8d15d0f`: the timeout fix passes
+
+**Source:** `e8d15d0f8c65af8641c7b02d01a0f4e2d37cdf61`, `src` tree `d5a5b8c485f70d3d116c83bd2c242ac4e582ea91`. Its only
+`src`, `Packages`, `ProjectSettings` or `Assets` change against `d6d5b889` is `CareerEngineResumeTests.cs` v1.2, which adds
+`[Timeout(7200000)]` (the value the real-engine SeasonSave tests carry). Later commits on the PR change only
+documents and evidence, so this is the PR head's source tree. `rerun-e8d15d0f-source-identity.txt` has the details.
+
+**Captured:** December 18, 2026, 18:46–19:03 UTC, on the same host and the same sparse worktree, moved to `e8d15d0f`
+with its `Library` deleted first. Graded per roadmap §5.1 D-01a: a compile, then EditMode for the changed assembly.
+
+| Check | Result |
+| --- | --- |
+| Compile, empty `Library` | `Tundra build success` (33.26 s, 1,150 of 1,203 items), **0 `error CS`**, 179 `Csc` invocations, 75 `TacticalDirector.*` assemblies, exit 0, the same three warnings |
+| EditMode, `TacticalDirector.ClientApp.Tests` (whole assembly) | 310: 306 passed / **0 failed** / 0 inconclusive / 4 skipped, 928.80 s, exit 0 |
+| Source porcelain | 0 lines after both runs |
+
+- `CareerEngineResumeTests.sim_ResumedEngineCareer_ContinuesExactlyAsTheUninterruptedOne` **passes in 396.7 s**. Under
+  Unity Mono, a `ManagedThroughEngine` career saved after round 1 and resumed in the same process matches the
+  uninterrupted career by season state, snapshot, round-2 result and byte-identical save. This is in-process parity
+  only. PM-2 checklist item 3, the two-process quit-and-resume through the Unity player, is still open.
+- The 310 `ClientApp.Tests` cases are the same as in the full run above. The resume test is the only one whose result
+  changed (Failed → Passed). The four skips are the env-gated diagnostics (`PilotPm2ResumeProbeTests`,
+  `S0MovementDiagnosticTests`, two `S0SimThroughputDiagnosticTests`).
+- The full 37-assembly suite was not rerun. The change touches one test attribute in one assembly, and the next
+  scheduled full run on `main` will cover it.
+
 ## Method
 
 `Unity.exe -batchmode -quit -nographics` compiled a new detached worktree of `origin/main` with no `Library`. The
@@ -101,9 +132,14 @@ written as `&lt;worktree&gt;` so that it stays well-formed; nothing else in it i
 | `editmode-results.xml.xz` | NUnit 3.5 XML for the full EditMode run |
 | `editmode-editor-log.txt.xz` | The full redacted Editor log of that run |
 | `editmode-summary.txt` | Per-assembly counts and every non-passed case with its message |
+| `rerun-e8d15d0f-source-identity.txt` | The rerun's commit and tree hashes, worktree, run order, times and exit codes |
+| `rerun-e8d15d0f-compile-editor-log.txt.xz` | The full redacted compile Editor log of the rerun |
+| `rerun-e8d15d0f-editmode-results.xml.xz` | NUnit 3.5 XML for the rerun's `ClientApp.Tests` EditMode |
+| `rerun-e8d15d0f-editmode-editor-log.txt.xz` | The full redacted Editor log of that run |
 
 ## Version History
 
 | Version | Date | Notes |
 | --- | --- | --- |
 | 1.0 | December 18, 2026 | Initial host evidence for main `d6d5b889`: clean Unity compile; full EditMode 4,982 passed / 1 failed / 3 inconclusive / 254 skipped. The failure is `CareerEngineResumeTests` exceeding Unity's 180 s default timeout before reporting a comparison result. |
+| 1.1 | December 18, 2026 | Rerun at `e8d15d0f` (`[Timeout(7200000)]`): clean compile; `ClientApp.Tests` 306 passed / 0 failed / 4 skipped; the resume test passes in 396.7 s. The full run's record is unchanged. |
