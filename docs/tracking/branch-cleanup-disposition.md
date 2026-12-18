@@ -2,9 +2,9 @@
 
 **Created:** October 6, 2026  
 **Purpose:** Record deletion candidates, preserve cited provenance, and track retained work branches.  
-**Version:** 0.7
+**Version:** 0.8
 
-**Status:** EXECUTED October 6, 2026 — owner-authorized; both annotated archive tags published and verified; all eight candidate branches deleted; the fourteen retained snapshot refs remain. Deferred-work reviewer assignments remain open. **December 10, 2026:** a second audit of all 33 remote branches authorized seven more deletions, all executed and verified; see [December 10, 2026 audit](#december-10-2026-audit). **December 18, 2026:** the owner authorized deleting `ui-toolkit-t1`; execution is pending because this session's GitHub proxy refuses branch deletion; see [December 18, 2026 deletion](#december-18-2026-deletion).
+**Status:** EXECUTED October 6, 2026 — owner-authorized; both annotated archive tags published and verified; all eight candidate branches deleted; the fourteen retained snapshot refs remain. Deferred-work reviewer assignments remain open. **December 10, 2026:** a second audit of all 33 remote branches authorized seven more deletions, all executed and verified; see [December 10, 2026 audit](#december-10-2026-audit). **December 18, 2026:** the owner authorized deleting `ui-toolkit-t1` and deleted it on GitHub after this session's proxy refused the agent's attempt; the deletion is verified; see [December 18, 2026 deletion](#december-18-2026-deletion).
 
 ## Audited snapshot
 
@@ -244,7 +244,7 @@ choosing `codex/ui-toolkit-t1` over this rewrite for UI Toolkit T1
 
 **No copy is retained on the remote.** Unlike the December 10 deletions, the head is not an
 ancestor of main, no other branch contains it, and no `refs/pull/*/head` holds it. Once the branch
-is deleted, `6bd478d2` is reachable only from local clones that fetched it, and GitHub may
+was deleted, `6bd478d2` is reachable only from local clones that fetched it, and GitHub may
 garbage-collect it. The owner accepted this when authorizing the deletion. The review of the rewrite is
 not recorded in the repository. Its one finding that applies to the retained branch, that Unity's
 default runtime theme can outrank the component selectors, is a check in the
@@ -256,8 +256,9 @@ default runtime theme can outrank the component selectors, is a check in the
 |---|---|
 | Pre-delete check | `git ls-remote origin` on December 18, 2026 showed `refs/heads/ui-toolkit-t1` at the audited head and no `refs/pull/*/head` equal to it. The GitHub API listed no pull request from this branch in any state. |
 | Agent attempt | Refused by the session's GitHub proxy: `git push --delete` disconnected on four attempts, and `DELETE git/refs/heads/ui-toolkit-t1` returned HTTP 403. The branch was not deleted. |
-| Deletion | **Pending, by the owner:** `git push --force-with-lease=refs/heads/ui-toolkit-t1:6bd478d249e4f30c0f4068ae4bc5a784c2c8ca63 origin :refs/heads/ui-toolkit-t1` |
-| Post-delete check | **Pending:** `git ls-remote origin refs/heads/ui-toolkit-t1` returns nothing. |
+| Earlier reports | Two earlier reported deletions had not taken effect on this repository; the cause was not established. At 23:36 UTC `git ls-remote`, `git/matching-refs/heads/ui-toolkit` and the branch list still showed the branch at the audited head. |
+| Deletion | **Done:** the owner deleted the branch in the GitHub web interface on December 18, 2026. |
+| Post-delete check | **Passed, 23:37 UTC:** `git ls-remote origin refs/heads/ui-toolkit-t1` returns nothing; no remote ref holds `6bd478d2`; `git/matching-refs/heads/ui-toolkit` returns no ref and the branch list omits `ui-toolkit-t1`. The remote holds 28 branches, down from 29. `main` (`0af83dd2`), `codex/ui-toolkit-t1` (`fd8856d9`), `codex/ui-toolkit-t0a` (`b9c17075`) and `claude/zen-dijkstra-tpq2hu` (`fd8856d9`) are unchanged. The other 24 heads were not compared one by one. |
 
 ## Version history
 
@@ -268,5 +269,6 @@ default runtime theme can outrank the component selectors, is a check in the
 | 0.3 | October 6, 2026 | Execution recorded: owner authorization, PR #480 landing, pre-execution checks (ordering against audited and refreshed main stated), published tag-object and peeled OIDs, eight lease-protected deletions and post-delete remote verification. Audited table and gates unchanged. |
 | 0.4 | October 10, 2026 | PR #434 closed unmerged under owner decision D-05; `codex/trace-variable-in-positioning-ai-system` kept until the re-authored formation/Duty PR lands, then deleted after a fresh head check. |
 | 0.5 | October 30, 2026 | Record user-requested A3.4 author reconciliation with main `068851a2`; preserve the audited snapshot and retention, with independent review and reapproval still open. |
+| 0.8 | December 18, 2026 | `ui-toolkit-t1` deletion executed by the owner in the GitHub web interface and verified: the ref is absent, no remote ref holds `6bd478d2`, 28 branches remain. |
 | 0.7 | December 18, 2026 | Record the owner-authorized deletion of `ui-toolkit-t1` (`6bd478d2`), the rewrite superseded by `codex/ui-toolkit-t1`. No copy is retained on the remote. The agent's attempt was refused by the session's GitHub proxy; deletion and the post-delete check are pending, by the owner. |
 | 0.6 | December 10, 2026 | Add the December 10 audit of all 33 remote branches: seven owner-authorized deletion candidates with audited heads and reasons, and the reasons for keeping the other 25. Mark the #434 retention condition as met. Record the execution: seven lease-protected deletions and the post-delete remote check. |
