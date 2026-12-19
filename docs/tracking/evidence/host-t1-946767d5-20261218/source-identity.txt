@@ -1,0 +1,26 @@
+T1 host session 1 source identity (paths redacted).
+commit: 946767d59921c458d812a1113b28afa725fe2d6c
+parents: fd8856d988cee16586779c8bc76d61fd252b9f4f
+tree (root): 2691fa74a2bb491981b05ab903f9383ebc8d1076
+tree src: 3ce20407fe9f5262779467328a6d18ce1fded4a3
+tree Packages: d71ce2b8dcdf897a4088717b7847023315f9423b
+tree ProjectSettings: 5dec802e2a7397b9e02b933200a8db0860bc5eea
+tree Assets: 59605cb658b051be53d5d7dc1b224ebe3965caa1
+sparse patterns: /* !/docs/tracking/evidence/* 
+junction: Junction -> <worktree>\src
+working tree: detached worktree, sparse (evidence folder excluded), git lfs pull --include=src/**,Assets/**, td_mxcsr.dll 102,912 bytes; Assets/Scripts junction -> <worktree>/src; Library empty at start
+
+Batch runs (UTC; porcelain = git status --porcelain line count after the run):
+start 2026-12-19T00:05:36Z head=946767d59921c458d812a1113b28afa725fe2d6c src-tree=3ce20407fe9f5262779467328a6d18ce1fded4a3 library-present=no
+compile 2026-12-19T00:05:36Z 2026-12-19T00:06:54Z exit=0 errorCS=0 tundra-success=1
+editmode 2026-12-19T00:06:54Z 2026-12-19T00:07:29Z exit=2 errorCS=0 porcelain=0
+explicit 2026-12-19T00:07:29Z 2026-12-19T00:07:48Z exit=0 errorCS=0 porcelain=0
+done 2026-12-19T00:07:49Z
+editmode-gfx 2026-12-19T00:08:07Z 2026-12-19T00:08:27Z exit=2 errorCS=0 porcelain=0 head=946767d59921c458d812a1113b28afa725fe2d6c
+dialog-rerun1 2026-12-19T00:08:39Z 2026-12-19T00:08:56Z exit=2 result=Failed UiComponentTests.cs:284
+dialog-rerun2 2026-12-19T00:08:56Z 2026-12-19T00:09:13Z exit=2 result=Failed UiComponentTests.cs:284
+
+Interactive Editor session (same worktree, same commit, Library from the batch runs):
+launch 2026-12-19T03:25:41Z  -projectPath <worktree> -logFile <log-dir>/interactive-editor.log (interactive-editor-log.txt.xz)
+close  2026-12-19T04:41Z (window close request, exited normally); porcelain after close: 0 lines
+Local date for both parts: December 18, 2026 (UTC-5). No code change between the batch and interactive parts.
