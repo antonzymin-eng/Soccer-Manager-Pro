@@ -1,0 +1,5 @@
+param([string]$Name)
+# Grab the 1366x768 viewport and report the focus-ring box.
+$d = '<captures>'
+powershell -NoProfile -ExecutionPolicy Bypass -File <scratch>\grab.ps1 -Out "$d\$Name.png" -X 4 -Y 198 -W 1366 -H 768 | Out-Null
+"$Name " + (& powershell -NoProfile -File <scratch>\pix.ps1 -Png "$d\$Name.png" -Mode focus)
