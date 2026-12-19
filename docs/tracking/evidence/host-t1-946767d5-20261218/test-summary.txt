@@ -1,26 +1,26 @@
 == editmode-nographics-results.xml: Whole assembly, -nographics
    total=8 passed=3 failed=5 inconclusive=0 skipped=0 duration=22.4184338
    Failed     0.22s  DialogTrapsFocusAndRestoresTheOpener  Unhandled log message: '[Error] No graphic device is available to initialize the view.'. Use UnityEngine.TestTools.LogAssert.Expect
-   Passed     0.10s  GallerySceneResolvesItsAssets  
+   Passed     0.10s  GallerySceneResolvesItsAssets
    Failed     0.01s  KeyboardFocusRecoversFromDisabledHiddenAndRemovedStops  Unhandled log message: '[Error] No graphic device is available to initialize the view.'. Use UnityEngine.TestTools.LogAssert.Expect
    Failed     0.01s  LargeTextStacksTableAndKeepsFocusedRowInView  Unhandled log message: '[Error] No graphic device is available to initialize the view.'. Use UnityEngine.TestTools.LogAssert.Expect
-   Passed    21.93s  PlayerCompilationExcludesTheGallery  
-   Passed     0.07s  PlayerConfigurationExcludesTheGallery  
+   Passed    21.93s  PlayerCompilationExcludesTheGallery
+   Passed     0.07s  PlayerConfigurationExcludesTheGallery
    Failed     0.01s  SelectedTabKeepsItsBorderWhenKeyboardOutlineAppears  Unhandled log message: '[Error] No graphic device is available to initialize the view.'. Use UnityEngine.TestTools.LogAssert.Expect
    Failed     0.01s  TabArrowsMoveOnceAndSubmitSelectsOnce  Unhandled log message: '[Error] No graphic device is available to initialize the view.'. Use UnityEngine.TestTools.LogAssert.Expect
 == explicit-results.xml: PlayerCompilationExcludesTheGallery alone, -nographics
    total=1 passed=1 failed=0 inconclusive=0 skipped=0 duration=4.0285178
-   Passed     3.89s  PlayerCompilationExcludesTheGallery  
+   Passed     3.89s  PlayerCompilationExcludesTheGallery
 == editmode-gfx-results.xml: Whole assembly, Direct3D 11
    total=8 passed=7 failed=1 inconclusive=0 skipped=0 duration=6.672289
    Failed     1.99s  DialogTrapsFocusAndRestoresTheOpener  Expected: True   But was:  False
-   Passed     0.09s  GallerySceneResolvesItsAssets  
-   Passed     0.16s  KeyboardFocusRecoversFromDisabledHiddenAndRemovedStops  
-   Passed     0.14s  LargeTextStacksTableAndKeepsFocusedRowInView  
-   Passed     4.01s  PlayerCompilationExcludesTheGallery  
-   Passed     0.07s  PlayerConfigurationExcludesTheGallery  
-   Passed     0.08s  SelectedTabKeepsItsBorderWhenKeyboardOutlineAppears  
-   Passed     0.05s  TabArrowsMoveOnceAndSubmitSelectsOnce  
+   Passed     0.09s  GallerySceneResolvesItsAssets
+   Passed     0.16s  KeyboardFocusRecoversFromDisabledHiddenAndRemovedStops
+   Passed     0.14s  LargeTextStacksTableAndKeepsFocusedRowInView
+   Passed     4.01s  PlayerCompilationExcludesTheGallery
+   Passed     0.07s  PlayerConfigurationExcludesTheGallery
+   Passed     0.08s  SelectedTabKeepsItsBorderWhenKeyboardOutlineAppears
+   Passed     0.05s  TabArrowsMoveOnceAndSubmitSelectsOnce
 == dialog-rerun1-results.xml: DialogTrapsFocusAndRestoresTheOpener alone, Direct3D 11, rerun 1
    total=1 passed=0 failed=1 inconclusive=0 skipped=0 duration=1.2314836
    Failed     1.07s  DialogTrapsFocusAndRestoresTheOpener  Expected: True   But was:  False

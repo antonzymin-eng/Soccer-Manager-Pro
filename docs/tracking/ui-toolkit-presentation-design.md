@@ -203,12 +203,14 @@ integrated revision.
 Session 1 ran on December 18, 2026 at `946767d5` ([receipt](evidence/host-t1-946767d5-20261218/README.md)).
 
 - **Compile:** clean. `PlayerCompilationExcludesTheGallery` and `PlayerConfigurationExcludesTheGallery` pass.
-- **EditMode:** 7 of 8 tests pass with a graphics device. `DialogTrapsFocusAndRestoresTheOpener` fails 3 of 3,
-  although the runtime dialog behaviour it stands for passed with physical Escape.
-- **Contrast:** the table holds for the colours actually rendered. Two tokens render 1/255 off, and their ratios
-  are equal or higher.
+- **EditMode:** 7 of 8 tests pass with a graphics device. `DialogTrapsFocusAndRestoresTheOpener` fails 3 of 3.
+  In Play Mode the dialog handled Escape as expected, but the input came from Claude's computer-use tool,
+  and the captures do not show which event arrived first. They therefore cannot resolve the Cancel-before-KeyDown
+  case the test sends. The physical-key check is pending for session 2.
+- **Contrast:** the table holds for every sampled state. Two tokens render 1/255 off, and their ratios are equal
+  or higher. The selected tab was not rendered under hover or press, so those two rows are pending for session 2.
 - **Captures:** taken at both resolutions and both text sizes.
-- **Keyboard behaviour:** order, activation, scrolling, the tab group and dialog Escape pass.
+- **Keyboard behaviour:** order, activation, scrolling, the tab group and dialog Escape pass with computer-use OS input.
 
 The exit is not met:
 
@@ -216,7 +218,7 @@ The exit is not met:
   measured as text, so each focused button and label collapses.
 - **D2:** the gallery Back probe counts one Escape twice.
 
-Session 2 is the rerun after those fixes and the EditMode test fix. The T1 exit and PM-2 fallback remain
+Session 2 is the rerun after those fixes and the EditMode test fix. It also owes the physical-key Escape check and the selected-tab hover and press captures. The T1 exit and PM-2 fallback remain
 governed by §4.1. The host guide records the explicit Win64 script
 compilation check for gallery exclusion and the controller Cancel check. T3 owns keyboard traversal
 for long tables and the outline placement for compound controls with internal focus. [T3 compound-control checks](../agent-guides/ui-toolkit-t1-host.md#t3-compound-controls)
@@ -254,7 +256,7 @@ for long tables and the outline placement for compound controls with internal fo
 
 | Version | Date | Change |
 |---|---|---|
-| 0.14 | December 18, 2026 | §4.4: T1 host session 1 recorded at `946767d5`. The contrast table holds for the rendered colours; the exit is not met (D1 focus-ring collapse, D2 Back double count, one EditMode dialog test failure); 1 of 2 sessions used. |
+| 0.14 | December 18, 2026 | §4.4: T1 host session 1 recorded at `946767d5`. The contrast table holds for every sampled state (selected-tab hover and press pending); the exit is not met (D1 focus-ring collapse, D2 Back double count, one EditMode dialog test failure); 1 of 2 sessions used. |
 | 0.13 | December 18, 2026 | §4.4: the rewrite's branch is deleted. |
 | 0.12 | December 18, 2026 | §4.4: the rewrite is no longer kept as a reference; the owner authorized deleting its branch, with no copy on the remote. |
 | 0.11 | December 18, 2026 | §4.4: the owner chose this branch over the rewrite `6bd478d2`; the branch merged main `0af83dd2`; the two-session count covers every T1 candidate and the host validates the integrated revision. |

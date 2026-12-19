@@ -27,9 +27,9 @@ They are stored LF-normalised and `xz`-compressed. The helper scripts (`tool-*.t
 | Compile, empty `Library` | PASS: exit 0, **0 `error CS`**, only the three known warnings (`compile.txt`) |
 | `TacticalDirector.UiToolkit.Tests`, Direct3D 11 | **7 passed / 1 failed** (`test-summary.txt`) |
 | `PlayerConfigurationExcludesTheGallery`, `PlayerCompilationExcludesTheGallery` (`[Explicit]`, run alone) | PASS, PASS |
-| Rendered colours against the contrast table | PASS: the table holds for the rendered colours |
+| Rendered colours against the contrast table | PASS for every sampled state. Selected-tab hover and press were not rendered: **pending for session 2** |
 | Captures at 1366×768 and 1920×1080, 100% and 200% | Taken; layout, stacking and glyphs PASS |
-| Keyboard order, activation, scrolling, tab group, dialog Escape | Behaviour PASS except the gallery Back probe (D2) |
+| Keyboard order, activation, scrolling, tab group, dialog Escape | Behaviour PASS with computer-use OS input, except the gallery Back probe (D2). The guide's physical-key Escape check is **pending for session 2** |
 | Keyboard focus appearance | **FAIL (D1)**: every focused button and label collapses |
 
 The contrast table is recorded and confirmed. The gallery capture cannot serve as the exit while D1 stands:
@@ -51,11 +51,14 @@ the keyboard states it would show are broken. Session 2 is left for the rerun af
   `NavigationCancelEvent` and then a `KeyDownEvent(Escape)` to **Close details**, which carries a
   propagation-stopping callback, and expects the dialog to stay open after one frame.
 
-The runtime behaviour this test stands for **passed** in step 5: a physical Escape on the consuming control left the
-dialog open with focus in place. The cause of the test failure is not established. One hypothesis, not verified:
-in an Editor-window panel, Unity synthesizes a further `NavigationCancelEvent` from the test's KeyDown Escape. That
-cancel would arrive without the pairing state `UiDialog.RememberEscape` sets and schedule the deferred close. Either
-way the test or its harness needs work before it can lock the behaviour.
+In step 5 the dialog handled the same gesture as expected: an Escape on the consuming control, sent as OS-level input
+by Claude's computer-use tool (see steps 3–5), left the dialog open with focus in place. That does not settle this
+failure. The captures show the outcome, not which of the two events arrived first, so they cannot tell whether the
+Cancel-before-KeyDown order the test sends was exercised at all. The guide's physical-key check also remains
+pending for session 2. The cause of the test failure is not established. One hypothesis, not verified: in an
+Editor-window panel, Unity synthesizes a further `NavigationCancelEvent` from the test's KeyDown Escape. That cancel
+would arrive without the pairing state `UiDialog.RememberEscape` sets and schedule the deferred close. Either way the
+test or its harness needs work before it can lock the behaviour.
 
 ## Step 2 — captures and rendered colours
 
@@ -81,8 +84,22 @@ Colours were sampled at 1×, taking the dominant colour inside each control's re
 | Selected tab | text and border `#f0cc4a` on `#0d2e4c` | accent on raised | exact |
 | Table header and neutral chip | `#0d2e4c` with `#bdccdc` | raised, secondary | exact |
 | Text, line, primary text, keyboard ring | `#f2f6ee`, `#607995`, `#ffffff`, `#9ed6ff` | text, line, primary text, focus | exact |
+| Success chip | text `#2ee572` on `#0d2e4c` | success on raised | exact |
+| Error chip | text `#ff9a9e` on `#0d2e4c` | error on raised | exact |
+| Statistic values | `#f0cc4a` on `#0d2e4c` | accent on raised | exact |
+| Attribute bar: fill, track | `#f0cc4a`, `#071a2b` | accent, inset | exact |
 
-No Unity default-theme colour or default focus border appeared in any sampled state. Recomputed with the two
+The last four rows were sampled from capture `01` when PR #589 was reviewed, not during the session. No host
+run was added.
+
+Not rendered, so not confirmed:
+
+- **Selected tab, hover and press** (Accent / hover 7.28, Accent / pressed 5.67). No capture shows the selected
+  tab under the pointer or pressed. These are **pending for session 2**.
+- **Unselected tab, hover and press** share the `.ui-button` `:hover` and `:active` rules that were sampled on the
+  secondary buttons (`02`, `03`), but no tab was captured in those states. Capture them in session 2 as well.
+
+No Unity default-theme colour or default focus border appeared in any sampled state. For the sampled states, recomputed with the two
 1/255 deviations, every affected ratio is equal to or above the table: Text/surface 14.89 (table 14.76),
 Secondary/surface 9.96 (9.87), Focus/surface 10.49 (10.40), Line/surface 3.62 (3.59), Primary text/primary 7.70
 (7.70), Focus/primary 4.96 (4.95).
@@ -97,9 +114,11 @@ Layout:
 
 ## Steps 3–5 — keyboard, tab group and dialog
 
-Keys and clicks came from Claude's computer-use tool as OS-level input through the Windows input queue, which
-reaches Unity's Play Mode input path the way a physical key does. They were not typed by a person, and they were
-not UI Toolkit `SendEvent` synthesis either, which the EditMode suite already covers. A controller was not
+Keys and clicks came from Claude's computer-use tool as OS-level input injected into the Windows input queue. They
+were not typed by a person on a physical keyboard, and they were not UI Toolkit `SendEvent` synthesis either, which
+the EditMode suite already covers. Whether Unity orders the events from this input exactly as it would a physical key
+was not measured. Every keyboard PASS below is therefore a PASS for this input method. The guide's step 5
+physical-key Escape check is still owed in session 2. A controller was not
 attached (Device Manager lists no game controller), so the controller Cancel check was not run.
 
 | Check | Behaviour | Appearance | Captures |
@@ -143,7 +162,7 @@ EditMode window tests passed, so none of them asserts the focused control's laid
 ### D2: the gallery Back probe counts one Escape twice
 
 `GalleryView.cs` lines 97–103 increment "Background Back actions" on both `NavigationCancelEvent` and
-`KeyDownEvent(Escape)` at the root. One physical Escape in a runtime panel delivers both. The dialog suppresses
+`KeyDownEvent(Escape)` at the root. One Escape tap from the computer-use tool delivered both. The dialog suppresses
 both correctly: Back stayed 0 when Escape closed it. The probe should count one Back per gesture. Whatever
 screen-level Back routing is built later must answer the same pairing question.
 

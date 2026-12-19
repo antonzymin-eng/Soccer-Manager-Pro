@@ -6,7 +6,7 @@ tree src: 3ce20407fe9f5262779467328a6d18ce1fded4a3
 tree Packages: d71ce2b8dcdf897a4088717b7847023315f9423b
 tree ProjectSettings: 5dec802e2a7397b9e02b933200a8db0860bc5eea
 tree Assets: 59605cb658b051be53d5d7dc1b224ebe3965caa1
-sparse patterns: /* !/docs/tracking/evidence/* 
+sparse patterns: /* !/docs/tracking/evidence/*
 junction: Junction -> <worktree>\src
 working tree: detached worktree, sparse (evidence folder excluded), git lfs pull --include=src/**,Assets/**, td_mxcsr.dll 102,912 bytes; Assets/Scripts junction -> <worktree>/src; Library empty at start
 

@@ -64,10 +64,13 @@ Reading headings use 12px padding. Focusable table rows use 8px plus their cell 
 **T1 host sessions used: 1 of 2.** The count covers every T1 candidate, including the unused rewrite
 `6bd478d2` (its branch was deleted on December 18, 2026) and any T1 host session documented elsewhere ([presentation design §4.1 rule 4](../tracking/ui-toolkit-presentation-design.md#41-pm-2-dependency-and-fallbacks)).
 Session 1 ran steps 1–5 on December 18, 2026 at `946767d5` ([receipt](../tracking/evidence/host-t1-946767d5-20261218/README.md)).
-The contrast table holds for the rendered colours, but the exit is not met. Each keyboard-focused button
+The contrast table holds for every sampled state, but the exit is not met. Each keyboard-focused button
 and label collapses, because the ring is added as its child (D1). The gallery Back probe counts one
-Escape twice (D2). `DialogTrapsFocusAndRestoresTheOpener` fails in EditMode, although the runtime dialog
-behaviour it stands for passed. Session 2 is for the rerun after those fixes.
+Escape twice (D2). `DialogTrapsFocusAndRestoresTheOpener` fails in EditMode. Session 1's keyboard input came
+from Claude's computer-use tool, not a physical keyboard, and the dialog handled it as expected. That does not
+show which Escape event arrived first, so it does not explain the test failure. Session 2 is for the rerun
+after those fixes. It still owes the step 5 physical-key Escape check and captures of the selected tab
+under hover and press, which session 1 never rendered.
 Validate the head of `codex/ui-toolkit-t1` after its merge of main `0af83dd2`, not
 the December 1 commit `984e481f`. Use Windows 11 and Unity **6000.4.9f1** (`f7258d6eebbe`)
 with the [standard checkout setup](../../Assets/README.md). Record the commit, working tree state, Unity
