@@ -32,7 +32,7 @@ They are stored LF-normalised and `xz`-compressed. The helper scripts (`tool-*.t
 | Keyboard order, activation, scrolling, tab group, dialog Escape | Behaviour PASS with computer-use OS input, except the gallery Back probe (D2). The guide's physical-key Escape check is **pending for session 2** |
 | Keyboard focus appearance | **FAIL (D1)**: every focused button and label collapses |
 
-The contrast table is recorded and confirmed. The gallery capture cannot serve as the exit while D1 stands:
+The rendered samples confirm the recorded contrast table for the states measured. The gallery capture cannot serve as the exit while D1 stands:
 the keyboard states it would show are broken. Session 2 is left for the rerun after the fixes.
 
 ## Step 1 — compile and EditMode (batch)
