@@ -1,6 +1,6 @@
 // File:     src/ui-toolkit-gallery/GalleryView.cs
 // Created:  2026-11-30
-// Modified:  2026-12-01
+// Modified:  2026-12-20
 // Author:   —
 // Spec:     UI / Client Framework #38 §7.2, UI Toolkit presentation design T1
 // Purpose:  Compose the gallery with fixed display fixtures and observable keyboard interactions.
@@ -94,13 +94,9 @@ namespace TacticalDirector.UiToolkit
 
             int backActions = 0;
             var backStatus = UiComponents.Text("Background Back actions: 0");
+            // The Input Manager maps both Escape and controller Cancel to this navigation event.
             root.RegisterCallback<NavigationCancelEvent>(_ =>
                 backStatus.text = $"Background Back actions: {++backActions}");
-            root.RegisterCallback<KeyDownEvent>(evt =>
-            {
-                if (evt.keyCode == KeyCode.Escape)
-                    backStatus.text = $"Background Back actions: {++backActions}";
-            });
             actions.Add(backStatus);
 
             var currentTab = UiComponents.Text("Showing: Squad");
@@ -162,4 +158,5 @@ namespace TacticalDirector.UiToolkit
 // | 1.0     | 2026-11-30 | —      | Initial T1 component gallery fixtures.                  |
 // | 1.1     | 2026-11-30 | —      | Move to the Unity source tree.                          |
 // | 1.2     | 2026-12-01 | —      | Expose Escape and background Back in Play Mode.         |
+// | 1.3     | 2026-12-20 | —      | Count Back once through the mapped Cancel event.        |
 #endregion

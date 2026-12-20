@@ -1,6 +1,6 @@
 // File:     src/ui-toolkit/tests/UiComponentTests.cs
 // Created:  2026-11-30
-// Modified:  2026-12-01
+// Modified:  2026-12-20
 // Author:   —
 // Spec:     UI / Client Framework #38 §7.2, UI Toolkit presentation design T1
 // Purpose:  Verify the gallery's serialized bindings and the components' focus and reflow contracts.
@@ -160,16 +160,19 @@ namespace TacticalDirector.UiToolkit.Tests
                 root.Add(tabs);
                 var selected = (Button)tabs[0];
                 using var keyboard = new UiKeyboardScope(root, selected);
-                yield return WaitForLayout(root);
+                yield return WaitForLayout(selected);
 
+                Rect initialLayout = selected.layout;
                 Color selectedBorder = selected.resolvedStyle.borderBottomColor;
                 float selectedWidth = selected.resolvedStyle.borderBottomWidth;
                 selected.Focus();
-                Assert.That(selected.Q<VisualElement>(className: FOCUS_RING), Is.Null);
+                Assert.That(root.Q<VisualElement>(className: FOCUS_RING), Is.Null);
                 SendKey(selected, KeyCode.F8);
-                VisualElement ring = selected.Q<VisualElement>(className: FOCUS_RING);
+                VisualElement ring = root.Q<VisualElement>(className: FOCUS_RING);
                 Assert.That(ring, Is.Not.Null);
                 yield return WaitForLayout(ring);
+                Assert.That(selected.layout, Is.EqualTo(initialLayout));
+                Assert.That(selected.Q<VisualElement>(className: FOCUS_RING), Is.Null);
                 Assert.That(ring.resolvedStyle.position, Is.EqualTo(Position.Absolute));
                 Assert.That(ring.resolvedStyle.borderBottomWidth, Is.GreaterThan(0f));
                 Assert.That(ring.pickingMode, Is.EqualTo(PickingMode.Ignore));
@@ -179,6 +182,17 @@ namespace TacticalDirector.UiToolkit.Tests
                 Assert.That(selected.resolvedStyle.borderBottomColor, Is.EqualTo(selectedBorder));
                 Assert.That(selected.resolvedStyle.borderBottomWidth, Is.EqualTo(selectedWidth));
                 Assert.That(root.Query<VisualElement>(className: FOCUS_RING).ToList().Count, Is.EqualTo(1));
+
+                UiTheme.SetLargeText(root, true);
+                var ringHost = ring.hierarchy.parent;
+                double deadline = EditorApplication.timeSinceStartup + 3;
+                while (EditorApplication.timeSinceStartup < deadline &&
+                    (selected.layout.height <= initialLayout.height || ringHost.layout.size != selected.layout.size))
+                    yield return null;
+
+                Assert.That(selected.layout.height, Is.GreaterThan(initialLayout.height));
+                Assert.That(ringHost.worldBound, Is.EqualTo(selected.worldBound));
+                AssertFocus(selected);
             }
             finally
             {
@@ -200,15 +214,23 @@ namespace TacticalDirector.UiToolkit.Tests
                 Button action = UiComponents.Action("Action", null);
                 root.Add(action);
                 using var keyboard = new UiKeyboardScope(root, heading);
-                yield return WaitForLayout(root);
+                yield return WaitForLayout(heading);
+                Rect headingLayout = heading.layout;
 
                 action.Focus();
-                Assert.That(action.Q<VisualElement>(className: FOCUS_RING), Is.Null);
+                Assert.That(root.Q<VisualElement>(className: FOCUS_RING), Is.Null);
                 SendKey(action, KeyCode.F8);
-                Assert.That(action.Q<VisualElement>(className: FOCUS_RING), Is.Not.Null);
+                var ring = root.Q<VisualElement>(className: FOCUS_RING);
+                Assert.That(ring, Is.Not.Null);
                 action.SetEnabled(false);
                 yield return WaitForFocus(heading);
-                Assert.That(action.Q<VisualElement>(className: FOCUS_RING), Is.Null);
+                double deadline = EditorApplication.timeSinceStartup + 3;
+                while (EditorApplication.timeSinceStartup < deadline &&
+                    ring.hierarchy.parent.worldBound != heading.worldBound)
+                    yield return null;
+
+                Assert.That(heading.layout, Is.EqualTo(headingLayout));
+                Assert.That(ring.hierarchy.parent.worldBound, Is.EqualTo(heading.worldBound));
 
                 action.SetEnabled(true);
                 action.Focus();
@@ -260,10 +282,8 @@ namespace TacticalDirector.UiToolkit.Tests
                 Assert.That(background.enabledInHierarchy, Is.False);
 
                 SendKey(heading, KeyCode.Tab);
-                SendMove(heading, NavigationMoveEvent.Direction.Next);
                 AssertFocus(close);
                 SendKey(close, KeyCode.Tab);
-                SendMove(close, NavigationMoveEvent.Direction.Next);
                 AssertFocus(heading);
                 SendMove(heading, NavigationMoveEvent.Direction.Previous);
                 AssertFocus(close);
@@ -274,17 +294,20 @@ namespace TacticalDirector.UiToolkit.Tests
                         evt.StopPropagation();
                 };
                 close.RegisterCallback(consumeEscape);
+                // The Editor panel generates the matching Cancel from this KeyDown.
                 SendKey(close, KeyCode.Escape);
-                SendCancel(close);
+                yield return WaitForPanelUpdate(root);
                 Assert.That(dialog.IsOpen, Is.True);
+                AssertFocus(close);
 
                 SendCancel(close);
-                SendKey(close, KeyCode.Escape);
-                yield return null;
+                SendEscapeWithoutEditorCancel(close);
+                yield return WaitForPanelUpdate(root);
                 Assert.That(dialog.IsOpen, Is.True);
+                AssertFocus(close);
 
                 close.UnregisterCallback(consumeEscape);
-                SendKey(close, KeyCode.Escape);
+                SendEscapeWithoutEditorCancel(close);
                 Assert.That(dialog.IsOpen, Is.False);
                 Assert.That(background.enabledInHierarchy, Is.True);
                 AssertFocus(opener);
@@ -306,6 +329,7 @@ namespace TacticalDirector.UiToolkit.Tests
                 Assert.That(dialog.IsOpen, Is.False);
                 Assert.That(background.enabledInHierarchy, Is.True);
                 AssertFocus(opener);
+                Assert.That(backgroundBackActions, Is.EqualTo(1));
             }
             finally
             {
@@ -394,12 +418,34 @@ namespace TacticalDirector.UiToolkit.Tests
             AssertFocus(element);
         }
 
+        private static IEnumerator WaitForPanelUpdate(VisualElement element)
+        {
+            bool updated = false;
+            element.schedule.Execute(() => updated = true);
+            double deadline = EditorApplication.timeSinceStartup + 3;
+            while (!updated && EditorApplication.timeSinceStartup < deadline)
+                yield return null;
+
+            Assert.That(updated, Is.True);
+        }
+
         private static void AssertFocus(VisualElement element) =>
             Assert.That(element.focusController?.focusedElement, Is.SameAs(element));
 
         private static void SendKey(VisualElement target, KeyCode key)
         {
             using var evt = KeyDownEvent.GetPooled('\0', key, EventModifiers.None);
+            evt.target = target;
+            target.SendEvent(evt);
+        }
+
+        private static void SendEscapeWithoutEditorCancel(VisualElement target)
+        {
+            var source = new Event { type = EventType.KeyDown, keyCode = KeyCode.Escape };
+            using var evt = KeyDownEvent.GetPooled(source);
+            // An IMGUI event marked Used suppresses the Editor's automatic navigation event.
+            // The actual KeyDown still reaches the dialog, with Cancel supplied explicitly by the test.
+            evt.imguiEvent.Use();
             evt.target = target;
             target.SendEvent(evt);
         }
@@ -429,4 +475,5 @@ namespace TacticalDirector.UiToolkit.Tests
 // | 1.1     | 2026-11-30 | —      | Check the moved scene, selected focus and Escape.       |
 // | 1.2     | 2026-11-30 | —      | Exercise controller Cancel and compile player scripts.  |
 // | 1.3     | 2026-12-01 | —      | Cover configuration, Cancel order and Back routing.    |
+// | 1.4     | 2026-12-20 | —      | Check focus geometry and isolate paired Escape events. |
 #endregion

@@ -95,7 +95,8 @@ version, session number, and result for each check. The scene is
    compare them with the tokens in the contrast table. Record any state where Unity's colour or focus
    border appears; the contrast table holds only for the colours actually rendered.
 3. With the Game view focused and no control clicked, Tab to the heading and confirm one keyboard
-   indicator. Tab and Shift+Tab through the screen in both directions. Click the text-size control and
+   indicator. Tab and Shift+Tab through the screen in both directions. Verify that the outline moves
+   without shrinking headings, buttons or tabs. Click the text-size control and
    activate it with Enter in separate checks. Each gesture should change the scale once, with a visible
    indicator for keyboard input. Check that focus stays visible as layout changes. Reach the bottom
    action and verify arrow and Page Up/Down scrolling from a reading stop.
@@ -108,7 +109,8 @@ version, session number, and result for each check. The scene is
    tap physical Escape once. The dialog should stay open, focus should stay on that control, and
    **Escapes handled here** should read 1. Tab to **Close details** and tap Escape once. The dialog
    should close, focus should return to the opener, and **Background Back actions** should still read
-   0. Tap Escape again with the dialog closed to confirm the Back counter can increment. Also check
+   0. With the dialog closed, tap Escape twice separately. Verify that **Background Back actions**
+   advances from 0 to 1 on the first tap and from 1 to 2 on the second. Also check
    Tab and Shift+Tab wrapping, the close button, and clicks on the scrim. If a controller is
    connected, reopen the dialog and press Cancel. It should close and restore focus without
    incrementing the Back counter. Record both counters and inspect the Console.

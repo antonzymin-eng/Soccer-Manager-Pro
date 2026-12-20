@@ -1,6 +1,6 @@
 // File:     src/ui-toolkit/UiKeyboardScope.cs
 // Created:  2026-11-30
-// Modified: 2026-11-30
+// Modified: 2026-12-20
 // Author:   —
 // Spec:     UI / Client Framework #38 §7.2, UI Toolkit presentation design T1
 // Purpose:  Track keyboard modality and recover a screen's focus when its focused stop disappears.
@@ -16,16 +16,20 @@ namespace TacticalDirector.UiToolkit
     {
         private readonly VisualElement _root;
         private readonly IVisualElementScheduledItem _recovery;
+        private readonly VisualElement _ringHost = new() { pickingMode = PickingMode.Ignore };
         private VisualElement _panelRoot;
         private VisualElement _lastFocused;
-        private readonly VisualElement _focusRing = new() { pickingMode = PickingMode.Ignore };
+        private VisualElement _indicatorTarget;
         private bool _isKeyboard;
 
         /// <summary>Observes input and uses a reading stop as the screen's focus recovery target.</summary>
         public UiKeyboardScope(VisualElement root, VisualElement recoveryTarget)
         {
             _root = root;
-            _focusRing.AddToClassList("ui-focus-ring");
+            _ringHost.style.position = Position.Absolute;
+            var ring = new VisualElement { pickingMode = PickingMode.Ignore };
+            ring.AddToClassList("ui-focus-ring");
+            _ringHost.Add(ring);
             RecoveryTarget = recoveryTarget;
             _root.RegisterCallback<AttachToPanelEvent>(OnAttach);
             _root.RegisterCallback<DetachFromPanelEvent>(OnDetach);
@@ -150,17 +154,56 @@ namespace TacticalDirector.UiToolkit
             // Losing focus to another panel or window is intentional when the old stop is still usable.
             if (!ReferenceEquals(current, _lastFocused))
                 TrackFocus(current);
+            else if (_indicatorTarget != null && _ringHost.hierarchy.parent != IndicatorParent)
+                AttachIndicator();
         }
 
         private void SetIndicator(VisualElement focus)
         {
-            if (_focusRing.hierarchy.parent == focus)
+            if (_indicatorTarget == focus)
                 return;
 
-            if (_focusRing.hierarchy.parent != null)
-                _focusRing.RemoveFromHierarchy();
-            if (focus != null)
-                focus.hierarchy.Add(_focusRing);
+            _indicatorTarget?.UnregisterCallback<GeometryChangedEvent>(OnIndicatorGeometryChanged);
+            _ringHost.RemoveFromHierarchy();
+            _indicatorTarget = focus;
+            if (focus == null)
+                return;
+
+            focus.RegisterCallback<GeometryChangedEvent>(OnIndicatorGeometryChanged);
+            AttachIndicator();
+        }
+
+        private VisualElement IndicatorParent => _indicatorTarget == _root ? _root : _indicatorTarget.hierarchy.parent;
+
+        private void AttachIndicator()
+        {
+            // Share the target's scroll and clipping hierarchy, leaving its text measurement untouched.
+            VisualElement parent = IndicatorParent;
+            if (parent != null)
+                parent.hierarchy.Add(_ringHost);
+            PositionIndicator();
+        }
+
+        private void OnIndicatorGeometryChanged(GeometryChangedEvent evt) => PositionIndicator();
+
+        private void PositionIndicator()
+        {
+            VisualElement parent = _ringHost.hierarchy.parent;
+            if (parent == null)
+                return;
+
+            var bounds = _indicatorTarget.layout;
+            bool hasLayout = bounds.width > 0f && bounds.height > 0f;
+            _ringHost.style.display = hasLayout ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!hasLayout)
+                return;
+
+            if (_indicatorTarget == _root)
+                bounds.position = default;
+            _ringHost.style.left = bounds.x - parent.resolvedStyle.borderLeftWidth;
+            _ringHost.style.top = bounds.y - parent.resolvedStyle.borderTopWidth;
+            _ringHost.style.width = bounds.width;
+            _ringHost.style.height = bounds.height;
         }
     }
 }
@@ -169,4 +212,5 @@ namespace TacticalDirector.UiToolkit
 // | Version | Date       | Author | Notes                                                   |
 // | 1.0     | 2026-11-30 | —      | Initial keyboard scope and focus recovery.              |
 // | 1.1     | 2026-11-30 | —      | Render an independent keyboard focus outline.           |
+// | 1.2     | 2026-12-20 | —      | Keep the focus outline outside measured text controls.  |
 #endregion
