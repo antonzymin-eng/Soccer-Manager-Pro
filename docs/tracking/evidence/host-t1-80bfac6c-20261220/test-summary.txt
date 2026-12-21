@@ -1,0 +1,13 @@
+== editmode-gfx-results.xml: Whole assembly, Direct3D 11
+   total=8 passed=7 failed=1 inconclusive=0 skipped=0 duration=24.3215512
+   Failed      2.03s  DialogTrapsFocusAndRestoresTheOpener  System.ArgumentOutOfRangeException : Index was out of range. Must be non-negative and less than the size of the collection. Parameter name: index
+   Passed      0.13s  GallerySceneResolvesItsAssets
+   Passed      0.20s  KeyboardFocusRecoversFromDisabledHiddenAndRemovedStops
+   Passed      0.15s  LargeTextStacksTableAndKeepsFocusedRowInView
+   Passed     21.45s  PlayerCompilationExcludesTheGallery
+   Passed      0.09s  PlayerConfigurationExcludesTheGallery
+   Passed      0.11s  SelectedTabKeepsItsBorderWhenKeyboardOutlineAppears
+   Passed      0.06s  TabArrowsMoveOnceAndSubmitSelectsOnce
+== explicit-results.xml: PlayerCompilationExcludesTheGallery alone, Direct3D 11
+   total=1 passed=1 failed=0 inconclusive=0 skipped=0 duration=4.8016754
+   Passed      4.64s  PlayerCompilationExcludesTheGallery

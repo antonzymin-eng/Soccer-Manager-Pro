@@ -1,0 +1,5 @@
+param([string]$Name)
+# Grab the 1920x1080 Game view as Unity draws it at 0.72x.
+$d = '<captures>'
+powershell -NoProfile -ExecutionPolicy Bypass -File <scratch>\grab.ps1 -Out "$d\$Name.png" -X 4 -Y 196 -W 1370 -H 773 | Out-Null
+"$Name " + (& powershell -NoProfile -File <scratch>\pix.ps1 -Png "$d\$Name.png" -Mode focus)
