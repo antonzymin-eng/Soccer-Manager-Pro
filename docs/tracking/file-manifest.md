@@ -1,6 +1,8 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 18, 2026 (latest) (v2.352) — **Resume-lock rerun attached; `career-engine-resume-unity-timeout` archived.** **New files** in `docs/tracking/evidence/host-main-d6d5b889-20261218/` (its `SHA256SUMS` updated to cover them): `rerun-e8d15d0f-source-identity.txt`, `rerun-e8d15d0f-compile-editor-log.txt.xz`, `rerun-e8d15d0f-editmode-results.xml.xz`, `rerun-e8d15d0f-editmode-editor-log.txt.xz`. **Modified:** that directory's `README.md` (v1.1), `docs/tracking/open-issues.md`, `docs/tracking/open-issues-resolved.md`, `docs/agent-guides/project-reference.md` (index bullet removed; 48 active / 91 archived), `docs/tracking/CHANGELOG.md`. No `src/` file or assembly changed.
+**Last Updated:** December 20, 2026 (PM-2 lane release on main) (v2.360; v2.353–v2.359 are on `codex/ui-toolkit-t1`) — **PM-2 career lane released to UGUI, recorded on `main`.** Documentation only. **Modified:** `docs/tracking/path-to-playable-roadmap.md` (v1.21: career-lane item 4), `docs/tracking/ui-toolkit-presentation-design.md` (v0.8.1: status, §4.1, §6), `docs/tracking/CHANGELOG.md`, and this file (the design's inventory row and the D-16 row now cite v0.8.1). No new files.
+
+**Last Updated (prior):** December 18, 2026 (latest) (v2.352) — **Resume-lock rerun attached; `career-engine-resume-unity-timeout` archived.** **New files** in `docs/tracking/evidence/host-main-d6d5b889-20261218/` (its `SHA256SUMS` updated to cover them): `rerun-e8d15d0f-source-identity.txt`, `rerun-e8d15d0f-compile-editor-log.txt.xz`, `rerun-e8d15d0f-editmode-results.xml.xz`, `rerun-e8d15d0f-editmode-editor-log.txt.xz`. **Modified:** that directory's `README.md` (v1.1), `docs/tracking/open-issues.md`, `docs/tracking/open-issues-resolved.md`, `docs/agent-guides/project-reference.md` (index bullet removed; 48 active / 91 archived), `docs/tracking/CHANGELOG.md`. No `src/` file or assembly changed.
 
 **Last Updated (prior):** December 18, 2026 (later) (v2.351) — **`CareerEngineResumeTests` Unity timeout.** **Modified:** `src/client-app/tests/CareerEngineResumeTests.cs` (v1.2, `[Timeout(7200000)]`), `docs/tracking/CHANGELOG-src.md` (v2.281), `docs/tracking/CHANGELOG.md`. No path added or removed; no assembly changed.
 
@@ -4490,7 +4492,7 @@ account: `docs/tracking/spec-error-log.md` v2.39.
 | `docs/tracking/branch-cleanup-disposition.md` | v0.6 audited branch dispositions (December 10 audit of 33 remote branches: seven deletion candidates; October 30 A3.4 author reconciliation; independent review still open), provenance archive messages and gates, plus the executed record: owner authorization, verified annotated archive tags, eight lease-protected deletions and post-delete remote checks; deferred-work reviewer assignments open |
 | `docs/tracking/PROGRESS.md` | Stage progress, milestones, and current status notes |
 | `docs/tracking/spec-error-log.md` | Cross-spec error tracking (`ERR-*`) |
-| `docs/tracking/ui-toolkit-presentation-design.md` | UI Toolkit presentation track v0.8 (DRAFT design supplement). Records D-16, the T0a host verdict, owner approval of the T0b text, PM-2 fallback rules and the proposed T1–T5 plan. |
+| `docs/tracking/ui-toolkit-presentation-design.md` | UI Toolkit presentation track v0.8.1 (DRAFT design supplement). Records D-16, the T0a host verdict, owner approval of the T0b text, PM-2 fallback rules, the PM-2 career-lane release under rule 4 and the proposed T1–T5 plan. |
 | `docs/tracking/tackle-duel-design.md` | Tackle duel design note v0.8 (DRAFT, November 16, 2026, revised November 19; D1 approved and A′ merged in PR #549; design supplement, not an approved spec). Scales #440 back to a geometry-derived BallLoose knock plus a one-frame carrier fence (A′); proposes a slim Duel v2 for #14 §3.6.5 (side of approach, heavy touch as exposure, timing via closing speed; same eligibility, one target, one draw) (B′); defers a carried-ball/touch model (C′). Proposed `[GT]` constants with worked examples; owner decisions D1–D6. Only A′ is implemented. |
 | `docs/tracking/w-defender-marking-wiring-plan.md` | W13 defender-marking wiring plan v0.11 (APPROVED FOR IMPLEMENTATION). W13.0 merged in PR #545; W13.1 and W13.1c merged in PR #547 (switched off by default); §3 diagnosis has no recorded result |
 | `docs/tracking/w13-follow-up-validation.md` | W13.2 contract, owner decisions, measurement instructions and evidence pointers. |
@@ -5113,7 +5115,7 @@ Current approved-spec / tracking amendments in the same review-fix landing:
 | Revision | Date | Author | Notes |
 |---|---|---|---|
 | 2.263 | 2026-11-20 | — | #44 T3 fixture synthesis, validation and reproducible scoreline comparison. |
-| 2.262 | 2026-11-20 | — | Owner decision D-16: new `docs/tracking/ui-toolkit-presentation-design.md` v0.5, now v0.8 (DRAFT design supplement). Documentation only. |
+| 2.262 | 2026-11-20 | — | Owner decision D-16: new `docs/tracking/ui-toolkit-presentation-design.md` v0.5, now v0.8.1 (DRAFT design supplement). Documentation only. |
 | 2.256 | 2026-11-20 | — | Career on at startup: pinned-host evidence `host-52d1f000-20261120`. |
 | 2.255 | 2026-11-19 | — | Career Home round scores and standings: add `CareerFixtureResult.cs` (+ `.meta`). |
 | 2.254 | 2026-11-19 | — | Status sync: #434, #440 A′ and W13.1/W13.1c merged; eight tracking documents updated. Documentation only. |

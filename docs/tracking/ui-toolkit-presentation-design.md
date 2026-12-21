@@ -2,11 +2,17 @@
 
 Created November 20, 2026. Purpose: record owner decision D-16 (UI Toolkit for menus and management
 screens) and lay out the questions, phases and governance changes needed before any migration code lands.
-Version 0.8.
+Version 0.8.1 (on `main`; see the note below).
 Status: **DRAFT design supplement.** D-16, Q1, Q5 and Q6 are owner decisions. T0a gave a
 **Go for screens built wholly in UI Toolkit** (§4.2). The owner approved the T0b amendment text
 on November 30, 2026 (§4.3). The amendments take effect on landing. T1–T5 are proposed. This
 supplement amends no specification.
+
+**Current status (December 20, 2026): the PM-2 career lane is released to UGUI under §4.1 rule 4.** T1 used
+both host sessions without meeting its exit, so no UI Toolkit phase is on the PM-2 path. The remaining
+season screens proceed in UGUI, and rule 5 keeps them there through PM-2 acceptance. T1 continues off the
+PM-2 path on `codex/ui-toolkit-t1`, which is not yet merged into `main`. That branch carries this
+supplement's v0.9–v0.15, with the full T1 record, and supersedes v0.8.1 when it merges.
 
 Decision register: [roadmap §5.1, D-16](path-to-playable-roadmap.md) ·
 Client plan: [interactive Unity client](interactive-unity-client-design.md) ·
@@ -89,9 +95,13 @@ install.
 
 ### 4.1 PM-2 dependency and fallbacks
 
-Because the owner chose to start now (Q1), roadmap career-lane item 4 makes season screens not yet
-built wait for T1. **T0a, T0b and T1 are therefore on the PM-2 path.** Screens already merged, or in an
-open PR, are not held back; T3 rebuilds them.
+**Current status (December 20, 2026): no UI Toolkit phase is on the PM-2 path.** Rule 4 has released the
+career lane (see "Rule 4 applied" below). The season screens still to build proceed in UGUI, and rule 5
+keeps them there through PM-2 acceptance.
+
+*Historical, until December 20, 2026:* because the owner chose to start now (Q1), roadmap career-lane
+item 4 made season screens not yet built wait for T1, so T0a, T0b and T1 were on the PM-2 path. Screens
+already merged, or in an open PR, were not held back; T3 rebuilds them.
 
 To keep that dependency from stalling the career lane, the owner confirmed rules 1–3 on November 20, 2026
 (Q5) and added rules 4 and 5 the same day (Q6):
@@ -114,10 +124,18 @@ To keep that dependency from stalling the career lane, the owner confirmed rules
    re-impose UI Toolkit on them, and any T0b amendment must keep this path valid. T3 rebuilds those
    screens in UI Toolkit after PM-2 acceptance.
 
+**Rule 4 applied, December 20, 2026.** T1 host session 1 at `946767d5` ([receipt](https://github.com/antonzymin-eng/Soccer-Manager-Pro/blob/85cb4f07321462cf200dbaf8313bbb8a07f006ef/docs/tracking/evidence/host-t1-946767d5-20261218/README.md)) and session 2
+at `80bfac6c` ([receipt](https://github.com/antonzymin-eng/Soccer-Manager-Pro/blob/85cb4f07321462cf200dbaf8313bbb8a07f006ef/docs/tracking/evidence/host-t1-80bfac6c-20261220/README.md)) both ended without the exit. Session 2 confirmed the contrast table for
+every listed state, but opening the gallery dialog from the keyboard throws (D3), and one EditMode dialog
+test fails with that exception. The career lane is therefore released to UGUI, and rule 5 keeps it
+released through PM-2 acceptance. The owner accepted the release by merging the session 2 receipt
+(PR #591, merge `85cb4f07` on `codex/ui-toolkit-t1`).
+
 **Residual schedule risk.** T0b has no timebox ([PR #560](https://github.com/antonzymin-eng/Soccer-Manager-Pro/pull/560),
 Q6). A T0a go followed by a pending T0b approval holds the affected unbuilt season screens until the
 owner approves the amendments or invokes a fallback. Rules 3 and 4 count host sessions spent on
-their respective phase. Scheduling those sessions can still delay PM-2. See §4.3 for the owner's
+their respective phase. Scheduling those sessions could delay PM-2. Since the December 20, 2026
+release, neither risk applies to PM-2. See §4.3 for the owner's
 instruction on handling a no-go in this review and the approval that cleared the gate.
 
 ### 4.2 T0a result — November 30, 2026
@@ -207,9 +225,10 @@ and the [replacement for master plan §3.4](../planning/master-plan-amendment-02
    additions; sharing focus with UGUI on one screen is not yet shown and gates T4.*
 2. **Host-only verification.** Like the current UGUI code, UI Toolkit adapters are not compiled by the
    Linux gate. Keep adapters thin and put logic in tested plain C#.
-3. **PM-2 delay.** T0a, T0b and T1 now sit on the PM-2 path. §4.1's rules bound the host effort spent
-   on T0a and T1 before the lane falls back. They do not bound a pending T0b approval or a delay in
-   scheduling host sessions; §4.1 records that residual risk.
+3. **PM-2 delay (closed December 20, 2026).** T1 no longer delays PM-2: rule 4 released the career lane to
+   UGUI (§4.1), so the remaining season screens proceed in UGUI. *Historical:* T0a, T0b and T1 sat on the
+   PM-2 path until then. §4.1's rules bounded the host effort spent on T0a and T1 before the lane fell
+   back. They did not bound a pending T0b approval or a delay in scheduling host sessions.
 4. **Double work during the transition.** UGUI screens already merged are rebuilt in T3.
 5. **Density against accessibility.** The mock-ups use 12 px tables. At 200% text these must reflow
    (wrap, stack or page), not clip. T1's data table component must show this before T3 depends on it.
@@ -218,6 +237,7 @@ and the [replacement for master plan §3.4](../planning/master-plan-amendment-02
 
 | Version | Date | Change |
 |---|---|---|
+| 0.8.1 | December 20, 2026 | `main` only: status line, §4.1 and §6 record that rule 4 released the PM-2 career lane to UGUI after both T1 host sessions (receipts on `codex/ui-toolkit-t1` at `85cb4f07`); the PM-2 dependency is marked historical. Numbered 0.8.1 because v0.9–v0.15 exist only on `codex/ui-toolkit-t1`, which supersedes this version when it merges. |
 | 0.8 | November 30, 2026 | Record owner approval of T0b at `e9a21326` and its landing status. |
 | 0.7 | November 30, 2026 | Record technical review of the proposed amendments, the owner approval gate, the mixed Match View entry criterion and the owner's instruction for a T0b no-go. |
 | 0.6 | November 30, 2026 | §4.2 records the T0a result from host session 2 (spike `b9c17075` merged with main `ce6e0638`): Go for screens built wholly in UI Toolkit, with the T1 additions listed; shared focus with UGUI on one screen not shown and made a T4 entry criterion. Status line and §6 risk 1 updated. Receipts: `evidence/host-t0a-8ce340dc-20261130/`. |
