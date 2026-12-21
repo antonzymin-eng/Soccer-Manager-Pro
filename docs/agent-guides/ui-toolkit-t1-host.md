@@ -71,8 +71,10 @@ D1 and D2 are fixed. The contrast table now holds for every state it lists, incl
 The owner's physical-key Escape check passes. The exit is still not met. Opening **Fixture details** from the
 keyboard throws `ArgumentOutOfRangeException` at `UiDialog.cs:87`, leaves the dialog hidden and the background
 part-disabled (D3), and `DialogTrapsFocusAndRestoresTheOpener` fails with the same exception. Under rule 4 the
-PM-2 career lane is released to UGUI (step 6), and T1 continues off the PM-2 path. A D3 fix can be validated on
-the host as T1 work outside the PM-2 path.
+PM-2 career lane is released to UGUI (step 6), and T1 continues off the PM-2 path. The D3 fix was validated on
+the host on December 20, 2026 at `64f8600c` (PR #593): EditMode 8 of 8, and the keyboard-opened dialog works in
+Play Mode ([receipt](../tracking/evidence/host-d3-64f8600c-20261220/README.md)). That run was T1 work outside the
+PM-2 path.
 For any later host run, validate the head of `codex/ui-toolkit-t1` that carries the fix. Both sessions validated
 that branch after its merge of main `0af83dd2`, not the December 1 commit `984e481f`. Use Windows 11 and Unity **6000.4.9f1** (`f7258d6eebbe`)
 with the [standard checkout setup](../../Assets/README.md). Record the commit, working tree state, Unity

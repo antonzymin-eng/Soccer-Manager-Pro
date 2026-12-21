@@ -2,7 +2,7 @@
 
 Created November 20, 2026. Purpose: record owner decision D-16 (UI Toolkit for menus and management
 screens) and lay out the questions, phases and governance changes needed before any migration code lands.
-Version 0.15.
+Version 0.16.
 Status: **DRAFT design supplement.** D-16, Q1, Q5 and Q6 are owner decisions. T0a gave a
 **Go for screens built wholly in UI Toolkit** (§4.2). The owner approved the T0b amendment text
 on November 30, 2026 (§4.3), and the amendments landed in PR #571. T1 used both host sessions
@@ -244,6 +244,13 @@ The exit is still not met:
   and the background is left part-disabled. Opening it by mouse works. The suspected cause, not verified in code,
   is that the focus ring host is removed from the parent whose children Unity is still iterating.
 
+**D3 fixed, December 20, 2026** ([receipt](evidence/host-d3-64f8600c-20261220/README.md)). PR #593 at `64f8600c`
+hides the outline on blur and defers removing its host to the next panel update. On the pinned host the EditMode
+assembly passes 8 of 8, including `DialogTrapsFocusAndRestoresTheOpener`. In Play Mode, Enter on the opener opens
+the dialog with its heading focused and no exception, Tab wraps inside, and Escape returns focus to the opener with
+Back unchanged. The `ui-toolkit-t1-exit` issue is closed. This run is T1 work off the PM-2 path. Rule 5 keeps the
+PM-2 season screens in UGUI through PM-2 acceptance.
+
 Both host sessions are used, so §4.1 rule 4 releases the PM-2 career lane to UGUI. T1, including the D3 fix, continues
 off the PM-2 path. The T1 exit and PM-2 fallback remain
 governed by §4.1. The host guide records the explicit Win64 script
@@ -284,6 +291,7 @@ for long tables and the outline placement for compound controls with internal fo
 
 | Version | Date | Change |
 |---|---|---|
+| 0.16 | December 20, 2026 | §4.4: D3 fix validated on the pinned host at `64f8600c` (PR #593): EditMode 8 of 8 and the keyboard-opened dialog in Play Mode, with no exception; `ui-toolkit-t1-exit` closed. The PM-2 career lane stays released to UGUI (rule 5). |
 | 0.15 | December 20, 2026 | Status line, §4.1, §4.4 and §6: T1 host session 2 recorded at `80bfac6c`. D1 and D2 are fixed, the contrast table holds for every listed state, and the physical-key Escape check passes. The exit is not met (D3: opening the dialog from the keyboard throws at `UiDialog.cs:87`; the EditMode dialog test fails with that exception). 2 of 2 sessions used, so rule 4 releases the PM-2 career lane to UGUI. The owner's merge of the receipt is the acceptance. The PM-2 dependency at the opening of §4.1, the residual schedule risk and §6 risk 3 are marked historical (PR #591 review). |
 | 0.14 | December 18, 2026 | §4.4: T1 host session 1 recorded at `946767d5`. The contrast table holds for every sampled state (selected-tab hover and press pending); the exit is not met (D1 focus-ring collapse, D2 Back double count, one EditMode dialog test failure); 1 of 2 sessions used. |
 | 0.13 | December 18, 2026 | §4.4: the rewrite's branch is deleted. |
