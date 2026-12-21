@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0ScreensBehaviour.Career.cs
 // Created:  2026-11-03
-// Modified: 2026-11-20 (standings region Tab stop; focus revealed after a page change)
+// Modified: 2026-12-21
+// Modified (prior): 2026-11-20 (standings region Tab stop; focus revealed after a page change)
 // Modified (prior): 2026-11-19
 // Modified (prior): 2026-11-05 (AR-3 M1: reuse coordinator's admitted career formatter.)
 // Author:   —
@@ -58,6 +59,12 @@ namespace TacticalDirector.MatchClientUnity
         private CareerCalendarWeek _careerWeek;
         private int? _careerFixtureFirst;
         private CareerFixturePage _careerPage;
+        private ScrollRect _careerSquadScroll, _careerAvailabilityScroll;
+        private Selectable _careerSquadHeading, _careerAvailabilityHeading;
+        private Button _openCareerSquad, _openCareerAvailability, _careerSquadBack, _careerAvailabilityBack;
+        private Text _careerSquadClub, _careerAvailabilityClub, _careerLineup, _careerRosterTitle, _careerRoster;
+        private Text _careerInjuries, _careerSuspensions;
+        private RectTransform _careerRosterRegion, _careerSuspensionsRegion;
 
         private string C(string role) => _careerText.Label(role);
         private Button CareerControl(Transform parent, string text, Action action, ScrollRect scroll,
@@ -110,6 +117,9 @@ namespace TacticalDirector.MatchClientUnity
             _careerSummary = _ui.Label(h, "");
             _careerProgress = CareerControl(h, "", career.Progress, _careerHomeScroll);
             _careerRoundResults = _ui.Label(h, "");
+            _openCareerSquad = CareerControl(h, C("squad"), career.OpenCareerSquad, _careerHomeScroll);
+            _openCareerAvailability = CareerControl(h, C("availability"), career.OpenCareerAvailability, _careerHomeScroll);
+            BuildCareerSquadPages(home);
             BuildCareerSchedule(h);
             _ui.Label(h, C("warning"));
             for (int i = 1; i <= ClientAppConstants.CAREER_MANUAL_SLOT_COUNT; i++)
@@ -146,6 +156,76 @@ namespace TacticalDirector.MatchClientUnity
             _revealGroups[_careerHigherPage] = _careerStandings;
             _revealGroups[_careerOwnPage] = _careerStandings;
             _revealGroups[_careerLowerPage] = _careerStandings;
+        }
+
+        private void BuildCareerSquadPages(GameObject home)
+        {
+            RectTransform squad = Page(home, out _careerSquadScroll);
+            _careerSquadScroll.gameObject.SetActive(false);
+            _careerSquadHeading = Heading(squad, C("squad"), _careerSquadScroll);
+            _careerNotices.Add(_ui.Reason(squad, true));
+            _careerSquadBack = CareerControl(squad, C("squad.back"), _career.CloseCareerSquad, _careerSquadScroll);
+            _careerSquadClub = _ui.Label(squad, "", S0UiFactory.TextStyle.Strong);
+            RectTransform lineup = CareerReadRegion(squad, _careerSquadScroll, "Starting XI");
+            _ui.Label(lineup, C("squad.lineup"), S0UiFactory.TextStyle.Subheading);
+            _careerLineup = _ui.Label(lineup, "");
+            _careerRosterRegion = CareerReadRegion(squad, _careerSquadScroll, "Squad players");
+            _careerRosterTitle = _ui.Label(_careerRosterRegion, "", S0UiFactory.TextStyle.Subheading);
+            _careerRoster = _ui.Label(_careerRosterRegion, "");
+
+            RectTransform availability = Page(home, out _careerAvailabilityScroll);
+            _careerAvailabilityScroll.gameObject.SetActive(false);
+            _careerAvailabilityHeading = Heading(availability, C("availability"), _careerAvailabilityScroll);
+            _careerNotices.Add(_ui.Reason(availability, true));
+            _careerAvailabilityBack = CareerControl(availability, C("squad.back"), _career.CloseCareerAvailability,
+                _careerAvailabilityScroll);
+            _careerAvailabilityClub = _ui.Label(availability, "", S0UiFactory.TextStyle.Strong);
+            RectTransform injuries = CareerReadRegion(availability, _careerAvailabilityScroll, "Injuries");
+            _ui.Label(injuries, C("availability.injuries"), S0UiFactory.TextStyle.Subheading);
+            _careerInjuries = _ui.Label(injuries, "");
+            _careerSuspensionsRegion = CareerReadRegion(availability, _careerAvailabilityScroll, "League suspensions");
+            _ui.Label(_careerSuspensionsRegion, C("availability.suspensions"), S0UiFactory.TextStyle.Subheading);
+            _careerSuspensions = _ui.Label(_careerSuspensionsRegion, "");
+        }
+
+        private RectTransform CareerReadRegion(Transform parent, ScrollRect scroll, string name)
+        {
+            RectTransform region = _ui.Panel(name, parent);
+            var anchor = region.gameObject.AddComponent<Selectable>();
+            anchor.navigation = new Navigation { mode = Navigation.Mode.None };
+            anchor.transition = Selectable.Transition.None;
+            Register(anchor, scroll, S0FocusNavigation.Role.Region);
+            return region;
+        }
+
+        private void RefreshCareerSquadPages(ScreenId screen, in CareerHomeViewModel home)
+        {
+            ClientScreenVisibility visibility = ClientScreenVisibility.From(screen);
+            _careerHomeScroll.gameObject.SetActive(visibility.CareerHome);
+            _careerSquadScroll.gameObject.SetActive(visibility.CareerSquad);
+            _careerAvailabilityScroll.gameObject.SetActive(visibility.CareerAvailability);
+            bool canInspect = home.HasCareer && _career.IsInitialized && !_career.IsBusy;
+            _openCareerSquad.interactable = canInspect;
+            _openCareerAvailability.interactable = canInspect;
+
+            CareerSquadViewModel squad = _career.Squad;
+            if (visibility.CareerSquad)
+            {
+                _careerSquadClub.gameObject.SetActive(squad.HasSquad);
+                _careerRosterRegion.gameObject.SetActive(squad.HasSquad);
+                S0UiFactory.Set(_careerSquadClub, squad.ClubName ?? string.Empty);
+                S0UiFactory.Set(_careerLineup, _careerText.SquadLineup(in squad));
+                S0UiFactory.Set(_careerRosterTitle, C(squad.HasStartingEleven ? "squad.others" : "squad.roster"));
+                S0UiFactory.Set(_careerRoster, _careerText.SquadRoster(in squad));
+            }
+            else if (visibility.CareerAvailability)
+            {
+                _careerAvailabilityClub.gameObject.SetActive(squad.HasSquad);
+                _careerSuspensionsRegion.gameObject.SetActive(squad.HasSquad);
+                S0UiFactory.Set(_careerAvailabilityClub, squad.ClubName ?? string.Empty);
+                S0UiFactory.Set(_careerInjuries, _careerText.SquadInjuries(in squad));
+                S0UiFactory.Set(_careerSuspensions, _careerText.SquadSuspensions(in squad));
+            }
         }
 
         private Text[] CreateCareerTableRow(S0UiFactory.TextStyle style)
@@ -312,14 +392,20 @@ namespace TacticalDirector.MatchClientUnity
         }
 
         private Selectable CareerHeading(ScreenId screen) => screen == ClientScreens.CareerHome ? _careerHomeHeading :
-            screen == ClientScreens.NewCareer ? _careerNewHeading : screen == ClientScreens.LoadCareer ? _careerLoadHeading : null;
+            screen == ClientScreens.NewCareer ? _careerNewHeading : screen == ClientScreens.LoadCareer ? _careerLoadHeading :
+            screen == ClientScreens.CareerSquad ? _careerSquadHeading :
+            screen == ClientScreens.CareerAvailability ? _careerAvailabilityHeading : null;
+
+        private static bool IsCareerInspectionScreen(ScreenId screen) =>
+            screen == ClientScreens.CareerSquad || screen == ClientScreens.CareerAvailability;
 
         private void RefreshCareer(bool force = false)
         {
             if (_career == null) return;
             ScreenId screen = _view.Screen;
             if (!force && _careerRevision == _career.Revision && _careerLastScreen == screen) return;
-            bool changedScreen = _careerLastScreen != screen;
+            ScreenId previousScreen = _careerLastScreen;
+            bool changedScreen = previousScreen != screen;
             _careerRevision = _career.Revision;
             _careerLastScreen = screen;
             foreach (Button button in _careerIdleButtons) button.interactable = _career.IsInitialized && !_career.IsBusy;
@@ -334,6 +420,7 @@ namespace TacticalDirector.MatchClientUnity
             S0UiFactory.Set(_careerSummary, _careerText.Summary(in home));
             RefreshCareerResults(in home);
             RefreshCareerSchedule(screen, in home);
+            RefreshCareerSquadPages(screen, in home);
             NewCareerViewModel preview = _career.NewCareer;
             int clubs = preview.Clubs == null ? 0 : preview.Clubs.Count;
             while (_careerClubButtons.Count < clubs)
@@ -370,7 +457,18 @@ namespace TacticalDirector.MatchClientUnity
             foreach (Text label in _careerNotices) S0UiFactory.SetBoxed(label, notice);
             Selectable heading = screen == ClientScreens.MainMenu ? _menuHeading : CareerHeading(screen);
             if ((changedScreen || _career.IsBusy) && heading != null)
-                Focus(heading);
+            {
+                if (screen == ClientScreens.CareerHome && previousScreen == ClientScreens.CareerSquad)
+                    Focus(_openCareerSquad);
+                else if (screen == ClientScreens.CareerHome && previousScreen == ClientScreens.CareerAvailability)
+                    Focus(_openCareerAvailability);
+                else
+                    Focus(heading);
+            }
+            // These pages own their heading and return focus. A later presenter revision must not
+            // send focus back to the Home heading after the inspection opener has been restored.
+            if (changedScreen && (IsCareerInspectionScreen(screen) || IsCareerInspectionScreen(previousScreen)))
+                _lastScreen = screen;
             if (!_career.IsBusy && _careerFocusReturn != null)
             {
                 if (!changedScreen && string.IsNullOrEmpty(notice) && heading != null &&
@@ -396,4 +494,6 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.9 | 2026-11-19 | — | Render round scores and aligned league standings from the cached snapshot. |
 // | 1.10 | 2026-11-20 | — | Page the standings (eight rows under a position heading) with Higher / Your / Lower position controls after the rows, sharing the fixture paging focus rule, so every row is reachable by keyboard at 200% text scale. |
 // | 1.11 | 2026-11-20 | — | PR #557 review: the page heading and rows are one Region Tab stop (top shown on focus, arrow keys scroll it), the paging controls reveal the whole standings block when it fits, and a page change reveals the focused control after the new rows are laid out. |
+// | 1.12 | 2026-12-21 | — | Bind Squad and Availability pages with scroll regions and Back focus restoration. |
+// | 1.13 | 2026-12-21 | — | Keep opener focus on the inspection routes without changing earlier career entry routes. |
 #endregion

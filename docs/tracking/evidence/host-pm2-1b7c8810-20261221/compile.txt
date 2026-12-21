@@ -1,0 +1,8 @@
+Compile of 1b7c8810 on an empty Library, batch mode -nographics (compile-editor-log.txt.xz).
+exit code: 0
+error CS lines: 0
+Tundra: *** Tundra build success (41.78 seconds), 1174 items updated, 1227 evaluated
+warning CS lines (the three known warnings; ClientShellBehaviour line numbers move with that file):
+  Assets\Scripts\ball-physics\tests\BallIntegrationTests.cs(330,19): warning CS0219: The variable 'radius' is assigned but its value is never used
+  Assets\Scripts\match-client-unity\ClientShellBehaviour.cs(173,34): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+  Assets\Scripts\match-client-unity\ClientShellBehaviour.cs(181,17): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'

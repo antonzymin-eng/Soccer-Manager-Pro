@@ -1,6 +1,7 @@
 // File:     src/client-app/ClientScreenFlow.cs
 // Created:  2026-08-07
-// Modified: 2026-11-05 (AR-3 L2: clarify PM-1-only five-edge summary.)
+// Modified: 2026-12-21
+// Modified (prior): 2026-11-05 (AR-3 L2: clarify PM-1-only five-edge summary.)
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P5a / §5-P5b (navigation graph),
 //           §5-P7 (career entry/exit moves), §5-P8 (Transfers / Club Finances moves),
@@ -156,10 +157,37 @@ namespace TacticalDirector.ClientApp
             HasTransferScreens = true;
         }
 
-        /// <summary>True when the flow was built with the career screens (the seven- or nine-registration constructor).</summary>
+        /// <summary>Builds the complete career shell, including the two read-only inspection pages.</summary>
+        /// <exception cref="ArgumentException">A registration's id does not match its parameter's catalogue screen.</exception>
+        public ClientScreenFlow(
+            in ScreenRegistration mainMenu,
+            in ScreenRegistration tacticsSetup,
+            in ScreenRegistration matchView,
+            in ScreenRegistration postMatchReport,
+            in ScreenRegistration careerHome,
+            in ScreenRegistration newCareer,
+            in ScreenRegistration loadCareer,
+            in ScreenRegistration transfers,
+            in ScreenRegistration clubFinances,
+            in ScreenRegistration squad,
+            in ScreenRegistration availability)
+            : this(in mainMenu, in tacticsSetup, in matchView, in postMatchReport,
+                in careerHome, in newCareer, in loadCareer, in transfers, in clubFinances)
+        {
+            RequireCatalogueId(squad, ClientScreens.CareerSquad, nameof(squad));
+            RequireCatalogueId(availability, ClientScreens.CareerAvailability, nameof(availability));
+            _shell.Register(in squad);
+            _shell.Register(in availability);
+            HasSeasonInspectionScreens = true;
+        }
+
+        /// <summary>True when Squad and Availability are registered.</summary>
+        public bool HasSeasonInspectionScreens { get; }
+
+        /// <summary>True when Career Home, New Career and Load Career are registered.</summary>
         public bool HasCareerScreens { get; }
 
-        /// <summary>True when the flow also carries Transfers and Club Finances (the nine-registration constructor, §5-P8).</summary>
+        /// <summary>True when Transfers and Club Finances are registered (§5-P8).</summary>
         public bool HasTransferScreens { get; }
 
         /// <summary>The screen the client is currently showing. Never throws: the constructor roots the shell.</summary>
@@ -320,6 +348,38 @@ namespace TacticalDirector.ClientApp
             _shell.Pop();
         }
 
+        internal void OpenCareerSquad()
+        {
+            RequireSeasonInspection();
+            RequireCurrent(ClientScreens.CareerHome, nameof(OpenCareerSquad));
+            _shell.Push(ClientScreens.CareerSquad);
+        }
+
+        internal void OpenCareerAvailability()
+        {
+            RequireSeasonInspection();
+            RequireCurrent(ClientScreens.CareerHome, nameof(OpenCareerAvailability));
+            _shell.Push(ClientScreens.CareerAvailability);
+        }
+
+        internal void CloseCareerSquad()
+        {
+            RequireCurrent(ClientScreens.CareerSquad, nameof(CloseCareerSquad));
+            _shell.Pop();
+        }
+
+        internal void CloseCareerAvailability()
+        {
+            RequireCurrent(ClientScreens.CareerAvailability, nameof(CloseCareerAvailability));
+            _shell.Pop();
+        }
+
+        private void RequireSeasonInspection()
+        {
+            if (!HasSeasonInspectionScreens)
+                throw new InvalidOperationException("The flow requires Squad and Availability registrations.");
+        }
+
         private void RequireTransfers(string move)
         {
             if (!HasTransferScreens)
@@ -376,4 +436,6 @@ namespace TacticalDirector.ClientApp
 // |         |            |        | its four-registration constructor are unchanged.               |
 // | 1.2     | 2026-11-05 | —      | §5-P8: nine-registration constructor and four Career Home ↔ Transfers / Club Finances moves. |
 // | 1.3     | 2026-11-05 | —      | AR-3 L2: qualify the five-edge summary as PM-1-only; P7/P8 moves are also part of this class. |
+// | 1.4 | 2026-12-21 | — | Add guarded read-only season screens to career composition. |
+// | 1.5 | 2026-12-21 | — | Construct career inspection registrations with the complete shell. |
 #endregion

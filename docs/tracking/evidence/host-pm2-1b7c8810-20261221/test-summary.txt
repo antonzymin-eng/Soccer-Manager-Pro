@@ -1,0 +1,23 @@
+EditMode, Direct3D 11, -assemblyNames "TacticalDirector.ClientApp.Tests;TacticalDirector.SeasonSave.Tests" (editmode-results.xml.xz).
+run: total=898 passed=890 failed=0 inconclusive=0 skipped=8 duration=1794.8s start=2026-12-21 18:06:06Z end=2026-12-21 18:36:01Z
+  TacticalDirector.ClientApp.Tests.dll: total=321 passed=317 failed=0 inconclusive=0 skipped=4 duration=1045.0s
+  TacticalDirector.SeasonSave.Tests.dll: total=577 passed=573 failed=0 inconclusive=0 skipped=4 duration=749.6s
+
+Not passed (all Skipped by their own environment switch; none is set on this host):
+  Skipped  TacticalDirector.ClientApp.Tests.PilotPm2ResumeProbeTests.Pm2ResumeProbe_Run: Set TD_PM2_PROBE=straight|save|resume|season.
+  Skipped  TacticalDirector.ClientApp.Tests.S0MovementDiagnosticTests.S0MovementDiagnostic_ReportsPlayerTravelAndSpread: Set TD_MOVEMENT_DIAGNOSTIC=1 to run the S0 player-movement measurement.
+  Skipped  TacticalDirector.ClientApp.Tests.S0SimThroughputDiagnosticTests.S0SimThroughput_Paced_ReportsDeliveredTicksPerSecondAtLadderRungs: Set TD_SIM_THROUGHPUT_DIAGNOSTIC=1 to run the Gate-J J-05 S0 sim-throughput benchmark.
+  Skipped  TacticalDirector.ClientApp.Tests.S0SimThroughputDiagnosticTests.S0SimThroughput_Unpaced_ReportsTicksPerSecondAndCostSplit: Set TD_SIM_THROUGHPUT_DIAGNOSTIC=1 to run the Gate-J J-05 S0 sim-throughput benchmark.
+  Skipped  TacticalDirector.SeasonSave.Tests.CareerDriftDiagnosticTests.CareerDriftDiagnostic_ReportsClubStrengthAndRegenQualityOverSeasons: Set TD_CAREER_DRIFT=1 to run the ERR-028-026 multi-season career drift measurement.
+  Skipped  TacticalDirector.SeasonSave.Tests.EngineScoringDiagnosticTests.EngineScoringDiagnostic_ReportsWhatAMatchActuallyDoes: Set TD_ENGINE_DIAGNOSTIC=1 to run the ERR-030-014 characterisation (one full match).
+  Skipped  TacticalDirector.SeasonSave.Tests.RoundResolutionCalibrationHarnessTests.Corpus_GeneratesTheRequestedSlice: Set TD_CALIBRATION_SAMPLES (plus optional TD_CALIBRATION_DELTA_FROM / _TO / _OUT) to generate an A4a corpus sl
+  Skipped  TacticalDirector.SeasonSave.Tests.RoundResolutionCalibrationHarnessTests.Pilot_ExtremeDifferentialsAreDistinguishable: Set TD_CALIBRATION_PILOT=1 to run the KD-8 Step 0 pilot (~20 real matches).
+
+Fixtures the branch adds or changes (per-fixture result counts):
+  CareerScreenTextTests: Passed 19
+  ClientCareerCoordinatorTests: Passed 50
+  ClientScreenFlowCareerTests: Passed 8
+  ClientScreenVisibilityTests: Passed 8
+  ClientScreensTests: Passed 3
+  AppearanceRecordTests: Passed 24
+  CareerEngineResumeTests.sim_ResumedEngineCareer_ContinuesExactlyAsTheUninterruptedOne: Passed 468.7s (the Unity-timeout case fixed at e8d15d0f)

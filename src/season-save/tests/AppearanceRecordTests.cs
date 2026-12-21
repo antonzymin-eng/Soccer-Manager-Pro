@@ -1,6 +1,7 @@
 // File:     src/season-save/tests/AppearanceRecordTests.cs
 // Created:  2026-08-07
-// Modified: 2026-08-16, latest (L-3, adversarial review — v1.7: the three identical "Oracle = the
+// Modified: 2026-12-21
+// Modified (prior): 2026-08-16, latest (L-3, adversarial review — v1.7: the three identical "Oracle = the
 //           composed seam..." comments (one spliced mid-sentence at the loop site) were documented, not
 //           enforced. All three call sites now route through SeasonLoopScenarios.ComposedOracle, whose
 //           doc states the oracle's scope once for every caller across the folder. No behaviour change.)
@@ -22,6 +23,7 @@ using System;
 using NUnit.Framework;
 
 using TacticalDirector.DeterministicSim;
+using TacticalDirector.Discipline;
 using TacticalDirector.InjuriesMedical;
 using TacticalDirector.LivingWorld;
 using TacticalDirector.MatchEngine;
@@ -341,6 +343,107 @@ namespace TacticalDirector.SeasonSave.Tests
                 "the recorded eleven is the FILTERED selector's eleven");
             CollectionAssert.AreNotEquivalent(fitXi, filteredXi,
                 "precondition: the injury genuinely changed the eleven, or this test proves nothing");
+        }
+
+        [Test]
+        public void PreviewReturnsNoElevenForAnIncompleteRoster()
+        {
+            League league = FourClubLeague();
+            int clubId = league.ClubIds()[0];
+            var loop = new SeasonLoop(new WorldStore(ManagerId, WorldSeed), league.CreateSeason(clubId),
+                RoundResolutionMode.QuickSimAll);
+            var incomplete = new Squad(clubId, new[] { PlayerRecord.CreateDefault(1) });
+
+            Assert.IsEmpty(loop.PreviewStartingEleven(incomplete));
+        }
+
+        [Test]
+        public void PreviewMatchesBothClubsInTheEngineKickoffSlotsAtTheSameState()
+        {
+            League league = FourClubLeague();
+            CareerTestRoster.MutableSquadProvider provider = ProviderOver(league);
+            PlayerCareerStates career = PlayerCareerStates.ForLeague(provider, league.ClubIds(), injuryOccurrenceEnabled: false);
+            var loop = new SeasonLoop(new WorldStore(ManagerId, WorldSeed), league.CreateSeason(0),
+                RoundResolutionMode.FullEngine, career, provider);
+            loop.AdvanceToNextFixtureDay();
+            Fixture fixture = loop.State.FixtureAt(loop.State.UnplayedFixtureIndicesInRound(0)[0]);
+            Squad home = provider.ResolveByClubId(fixture.HomeClubId);
+            Squad away = provider.ResolveByClubId(fixture.AwayClubId);
+            int firstChoiceKeeper = SquadRating.StartingElevenPlayerIds(home)[0];
+            var injury = InjuryState.Create();
+            injury.Severity = InjurySeverity.Moderate;
+            injury.RecoveryRemaining = 12;
+            career.SetMedicalState(fixture.HomeClubId, firstChoiceKeeper, in injury);
+
+            int[] previewHome = loop.PreviewStartingEleven(home);
+            int[] previewAway = loop.PreviewStartingEleven(away);
+            Assert.That(previewHome, Has.No.Member(firstChoiceKeeper));
+            var engine = loop.BootFixtureEngine(in fixture, provider);
+            var configuredHome = new System.Collections.Generic.List<int>();
+            var configuredAway = new System.Collections.Generic.List<int>();
+            for (int i = 0; i < MatchEngineConstants.SQUAD_SIZE; i++)
+            {
+                var configured = engine.AgentTeamId(i) == 0 ? configuredHome : configuredAway;
+                configured.Add(engine.AgentPlayerId(i));
+            }
+
+            CollectionAssert.AreEqual(previewHome, configuredHome);
+            CollectionAssert.AreEqual(previewAway, configuredAway);
+        }
+
+        [TestCase(12)]
+        [TestCase(1)]
+        public void PreviewReflectsCurrentAvailabilityAndFieldedXiReflectsFixtureDaySteps(int recoveryDays)
+        {
+            League league = FourClubLeague();
+            CareerTestRoster.MutableSquadProvider provider = ProviderOver(league);
+            PlayerCareerStates career = PlayerCareerStates.ForLeague(provider, league.ClubIds(), injuryOccurrenceEnabled: false);
+            int clubId = league.ClubIds()[0];
+            Squad squad = provider.ResolveByClubId(clubId);
+            int[] healthyXi = SquadRating.StartingElevenPlayerIds(squad);
+            int injuredStarter = healthyXi[0];
+            int suspendedStarter = healthyXi[4];
+            DisciplineState discipline = DisciplineState.FromEntries(new[]
+            {
+                new DisciplineEntry(suspendedStarter, DisciplineConstants.LeagueCompetitionKey, 0, 2)
+            });
+            var loop = new SeasonLoop(new WorldStore(ManagerId, WorldSeed), league.CreateSeason(clubId),
+                RoundResolutionMode.QuickSimAll, career, provider, disciplineOrNull: discipline);
+            loop.AdvanceToNextFixtureDay();
+            uint fixtureDay = loop.CurrentWorldDay;
+            var injury = InjuryState.Create();
+            injury.Severity = InjurySeverity.Moderate;
+            injury.RecoveryRemaining = recoveryDays;
+            career.SetMedicalState(clubId, injuredStarter, in injury);
+
+            int[] preview = loop.PreviewStartingEleven(squad);
+            Assert.AreEqual(healthyXi.Length, preview.Length);
+            Assert.That(preview, Has.No.Member(injuredStarter));
+            Assert.That(preview, Has.No.Member(suspendedStarter));
+            Assert.AreEqual(fixtureDay, loop.CurrentWorldDay);
+            Assert.AreEqual(recoveryDays, career.MedicalView(clubId, injuredStarter).RecoveryRemaining);
+
+            loop.AdvanceAndPlayNextRound(provider);
+            ClubAppearanceStates block = BlockFor(career, clubId);
+            var fielded = new System.Collections.Generic.List<int>();
+            for (int i = 0; i < block.Count; i++)
+            {
+                if (AppearanceWindow.AppearanceDaysOn(in block.States[i], fixtureDay + 1u) == 1)
+                    fielded.Add(block.PlayerIds[i]);
+            }
+
+            Assert.That(fielded, Has.No.Member(suspendedStarter));
+            if (recoveryDays == 1)
+            {
+                Assert.That(fielded, Has.Member(injuredStarter),
+                    "A starter who recovers during the fixture-day step can play the same day.");
+                CollectionAssert.AreNotEquivalent(preview, fielded);
+            }
+            else
+            {
+                CollectionAssert.AreEquivalent(preview, fielded,
+                    "When availability and attributes are stable, the match fields the previewed players.");
+            }
         }
 
         // ── the record's own refusals (direct) ─────────────────────────────────────────────
@@ -743,4 +846,5 @@ namespace TacticalDirector.SeasonSave.Tests
 // |         |            |        | call sites now route through the new SeasonLoopScenarios.       |
 // |         |            |        | ComposedOracle, whose doc states the oracle's scope once for    |
 // |         |            |        | every caller. No behaviour change.                               |
+// | 1.8 | 2026-12-21 | — | Compare the preview with engine kickoff and round appearance records, including fixture-day recovery. |
 #endregion

@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/ClientCareerCoordinatorTests.cs
 // Created:  2026-11-03
-// Modified: 2026-11-19
+// Modified: 2026-12-21
+// Modified (prior): 2026-11-19
 // Modified (prior): 2026-11-18
 // Modified (prior): 2026-11-05 (AR-3 M1: assert one localized career formatter is retained for binding.)
 // Author:   —
@@ -11,11 +12,14 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Threading;
 
 using NUnit.Framework;
 
 using TacticalDirector.ClubFinances;
+using TacticalDirector.Discipline;
+using TacticalDirector.InjuriesMedical;
 using TacticalDirector.Localization;
 using TacticalDirector.SeasonSave;
 using TacticalDirector.Transfers;
@@ -81,7 +85,8 @@ namespace TacticalDirector.ClientApp.Tests
                 new ScreenRegistration(ClientScreens.MatchView, null, null),
                 new ScreenRegistration(ClientScreens.PostMatchReport, null, null),
                 career.HomeRegistration, career.NewRegistration, career.LoadRegistration,
-                career.TransfersRegistration, career.FinancesRegistration);
+                career.TransfersRegistration, career.FinancesRegistration,
+                career.SquadRegistration, career.AvailabilityRegistration);
             career.AttachFlow(flow);
             return flow;
         }
@@ -275,6 +280,101 @@ namespace TacticalDirector.ClientApp.Tests
             Assert.IsNull(h.Career.LastError);
             CollectionAssert.AreEqual(savedBefore, File.ReadAllBytes(h.Temp.Slots.SavePath(CareerSaveSlot.Manual2)),
                 "the refused offer changes no serialized subsystem, roster, finance or RNG state");
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void SeasonInspectionReadsResumedRosterAndAvailabilityWithoutProgressing(bool hasSavedBan)
+        {
+            using var h = new Harness();
+            Assert.Throws<InvalidOperationException>(h.Career.OpenCareerSquad);
+            h.Start();
+            CareerSquadViewModel initial = h.Career.Squad;
+            Assert.AreEqual(11, initial.Players.Count(player => player.StartingSlot > 0));
+            Assert.AreEqual("No current injuries.", h.Career.ScreenText.SquadInjuries(in initial));
+            Assert.AreEqual("No current league suspensions.", h.Career.ScreenText.SquadSuspensions(in initial));
+
+            // An injured starter misses selection. When discipline is wired, the same
+            // player is also listed under league suspensions.
+            CareerSquadViewModel.Player missing = initial.Players.First(player => player.StartingSlot == 5);
+            SeasonSaveContents contents = h.Temp.Slots.Load(CareerSaveSlot.Autosave);
+            int club = h.Career.Home.ManagedClubId;
+            ClubInjuryStates medical = contents.MedicalClubs.Single(block => block.ClubId == club);
+            int index = Array.IndexOf(medical.PlayerIds, missing.Id);
+            medical.States[index].Severity = InjurySeverity.Moderate;
+            medical.States[index].RecoveryRemaining = 4;
+            medical.States[index].InjuryCount = 1;
+            var career = PlayerCareerStates.FromBlocks(contents.TrainingClubs, contents.MedicalClubs,
+                contents.AppearanceClubs, injuryOccurrenceEnabled: true);
+            DisciplineState discipline = hasSavedBan ? DisciplineState.FromEntries(new[]
+            {
+                new DisciplineEntry(missing.Id, DisciplineConstants.LeagueCompetitionKey, 0, 2)
+            }) : null;
+            var loop = new SeasonLoop(contents.World, contents.Season, RoundResolutionMode.QuickSimAll,
+                career, null, contents.Progression, discipline, contents.Finances, contents.Transfers);
+            h.Temp.Slots.Write(CareerSaveSlot.Manual1, loop, contents.World.WorldSeed, initial.ClubName);
+
+            h.Career.QuitToMainMenu();
+            Assert.IsFalse(h.Career.Squad.HasSquad);
+            h.Career.OpenLoadCareer(); h.Finish();
+            h.Career.LoadCareer(CareerSaveSlot.Manual1); h.Finish();
+            Assert.IsNull(h.Career.LastError);
+            Assert.IsNull(h.Career.LastProjectionError);
+            uint day = h.Career.Home.WorldDay;
+
+            h.Career.OpenCareerSquad();
+            Assert.AreEqual(ClientScreens.CareerSquad, h.Flow.Current);
+            Assert.IsNull(h.Flow.CurrentRegistration.Dispatcher);
+            var source = (IViewModelSource<CareerSquadViewModel>)h.Flow.CurrentRegistration.ViewModelSource;
+            CareerSquadViewModel resumed = source.Project();
+            Assert.AreEqual(initial.Players.Count, resumed.Players.Count);
+            Assert.AreEqual(11, resumed.Players.Count(player => player.StartingSlot > 0));
+            Assert.AreEqual(0, resumed.Players.Single(player => player.Id == missing.Id).StartingSlot);
+            Assert.That(h.Career.ScreenText.SquadRoster(in resumed), Does.Contain(missing.Name));
+            Assert.Throws<InvalidOperationException>(h.Career.Progress);
+            h.Career.CloseCareerSquad();
+
+            h.Career.OpenCareerAvailability();
+            Assert.AreEqual(ClientScreens.CareerAvailability, h.Flow.Current);
+            Assert.IsNull(h.Flow.CurrentRegistration.Dispatcher);
+            Assert.That(h.Career.ScreenText.SquadInjuries(in resumed), Does.Contain(missing.Name));
+            Assert.That(h.Career.ScreenText.SquadInjuries(in resumed), Does.Contain("Moderate injury (recovery days left: 4)"));
+            string suspensions = h.Career.ScreenText.SquadSuspensions(in resumed);
+            if (hasSavedBan)
+            {
+                Assert.That(suspensions, Does.Contain(missing.Name));
+                Assert.That(suspensions, Does.Contain("league matches left: 2"));
+            }
+            else
+            {
+                Assert.AreEqual("No current league suspensions.", suspensions,
+                    "The save loader supplies an empty discipline tally for an unwired save.");
+            }
+            h.Career.CloseCareerAvailability();
+            Assert.AreEqual(ClientScreens.CareerHome, h.Flow.Current);
+            Assert.AreEqual(day, h.Career.Home.WorldDay);
+            Assert.IsEmpty(h.Work);
+        }
+
+        [Test]
+        public void FailedSquadProjectionClearsStaleAvailabilityAndRecoversAfterNextOperation()
+        {
+            using var h = new Harness();
+            h.Start();
+            h.Career.ProjectionProbe = kind =>
+            {
+                if (kind == ClientCareerCoordinator.ProjectionKind.Squad)
+                    throw new InvalidOperationException("Injected squad projection failure.");
+            };
+            h.Career.SaveTo(CareerSaveSlot.Manual1); h.Finish();
+            Assert.IsNull(h.Career.LastError);
+            Assert.That(h.Career.LastProjectionError, Does.Contain("Injected squad projection failure."));
+            Assert.IsFalse(h.Career.Squad.HasSquad);
+
+            h.Career.ProjectionProbe = null;
+            h.Career.SaveTo(CareerSaveSlot.Manual1); h.Finish();
+            Assert.IsTrue(h.Career.Squad.HasSquad);
+            Assert.IsNull(h.Career.LastProjectionError);
         }
 
         [TestCase(false, false)]
@@ -1344,4 +1444,6 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.13 | 2026-11-18 | — | Observe actual writer drain entry before asserting that shutdown waits. |
 // | 1.14 | 2026-11-19 | — | Verify pending and completed worker publication carries dated fixtures. |
 // | 1.15 | 2026-11-19 | — | Keep scorelines private until matchday completion is published. |
+// | 1.16 | 2026-12-21 | — | Cover resumed availability, read-only navigation and failed projection recovery. |
+// | 1.17 | 2026-12-21 | — | Exercise resumed careers with a populated or empty discipline tally. |
 #endregion

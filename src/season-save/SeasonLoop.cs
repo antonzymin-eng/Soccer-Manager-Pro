@@ -1,6 +1,8 @@
 // File:     src/season-save/SeasonLoop.cs
 // Created:  2026-07-26
-// Modified: 2026-11-20 (#44 T3 review: route quick-sim probability preflight through the existing driver.)
+// Modified: 2026-12-21
+// Author:   —
+// Modified (prior): 2026-11-20 (#44 T3 review: route quick-sim probability preflight through the existing driver.)
 // Modified: 2026-11-20 (#44 T3: quick-sim returns synthetic cards for the regular #44 commit.)
 // Modified: 2026-11-18 (Cooperative career shutdown.)
 // Modified: 2026-11-05 (AR-2: T1 owner diagnosis and budget headroom; ERR-031-017 / ERR-030-059 / ERR-038-006.)
@@ -78,7 +80,6 @@
 //           comment sentence deleted (L1). v1.21 Restore threads disciplineOrNull (H1); v1.20 #44
 //           T2's four discipline drive points; v1.19 the BirthWorldDay-vs-clock composition check;
 //           the pass 1-3 recording chain and the pass-5 doc fix are the rows below.)
-// Author:   —
 // Spec:     Season & Competition Loop #30 §3.3 (day advance / KD-2 tick order), §3.4 (playing a round /
 //           KD-9), §3.5 (season-boundary roll / KD-6), §4.3 (the composition root), §4.6 (the #22
 //           producer boundary / KD-3), §4.7 (CS0104), Appendix B.1;
@@ -2140,6 +2141,19 @@ namespace TacticalDirector.SeasonSave
                 squad, _career, _discipline, DisciplineConstants.LeagueCompetitionKey);
 
         /// <summary>
+        /// Returns the automatic starting XI from the supplied current roster using today's availability.
+        /// An incomplete roster yields an empty array. The next round runs its day steps before selecting
+        /// the XI, so recovery, new injuries, or progression can change the selection even on the same day.
+        /// </summary>
+        public int[] PreviewStartingEleven(Squad squad)
+        {
+            if (squad == null) throw new System.ArgumentNullException(nameof(squad));
+            return SquadRating.CanFieldStartingEleven(squad)
+                ? SquadRating.StartingElevenPlayerIds(SelectAvailable(squad))
+                : System.Array.Empty<int>();
+        }
+
+        /// <summary>
         /// The eleven a filtered squad fields, or <c>null</c> when nothing needs it.
         /// <para>
         /// Two consumers now, and the gate is their union rather than either one's condition: #41's
@@ -2608,4 +2622,6 @@ namespace TacticalDirector.SeasonSave
 // | 1.49 | 2026-11-18 | — | Read the shutdown checkpoint interval from the season constant catalogue. |
 // | 1.50 | 2026-11-20 | — | #44 T3: quick-sim buffers both XIs' cards and commits them after ban serving. |
 // | 1.51 | 2026-11-20 | — | #44 T3 review: route the probability preflight through the existing discipline driver. |
+// | 1.52 | 2026-12-21 | — | Expose the existing filter and automatic starting XI as a read-only preview. |
+// | 1.53 | 2026-12-21 | — | Document that the preview precedes any kickoff-day changes. |
 #endregion

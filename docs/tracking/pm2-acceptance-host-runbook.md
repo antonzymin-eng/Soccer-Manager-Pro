@@ -1,6 +1,6 @@
 # PM-2 Acceptance — Pinned-Host Runbook
 
-**Created:** December 12, 2026 · **Version:** 0.11\
+**Created:** December 12, 2026 · **Version:** 0.12\
 **Purpose:** One host booking that covers PM-2 acceptance checklist items 2 and 3
 ([roadmap §5.1a](path-to-playable-roadmap.md#51a-working-sequence-to-early-access--november-2-2026), *PM-2 acceptance
 checklist*): the final-head Career Home season with visible tie-break ordering, and quit-and-resume through the Unity
@@ -13,7 +13,7 @@ It has not yet been compiled by Unity.
 
 | Checklist item | Covered here | How |
 | --- | --- | --- |
-| 1. Squad/selection and availability screens | No | Not built yet. Run this after they merge, or the run must be repeated. |
+| 1. Squad/selection and availability screens | No | Built in UGUI on `codex/pm2-ugui-season-screens`; pinned-host checks passed at `1b7c8810` ([receipt](evidence/host-pm2-1b7c8810-20261221/README.md)). Item 1 closes when they merge. Run this after that merge, or the run must be repeated. |
 | 2. Final-head pinned-host season, with visible tie-break ordering | **Yes** | Driver mode `season` (§4.3) |
 | 3. Unity quit-and-resume on the acceptance build | **Yes** | Driver modes `resume-a` then `resume-b` (§4.4) |
 | 4. Owner play | No | Owner session after this run passes |
@@ -245,6 +245,7 @@ the mid-season save; process 2 is a fresh player process that loads that save.
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.12 | December 21, 2026 | Codex review of `04abf4a5`: item 1 points to the Squad and Availability host receipt; items 2 and 3 still run after the screens merge. |
 | 0.11 | December 16, 2026 | Codex review of `b8f5470` (PR #584, P3): `redaction.diff.txt` holds the original host paths, so it is host-only, saved in `<log-dir>` beside the raw files and never committed. The committed README records only that the path-only comparison passed, per file, with the count of differing lines. `raw-hashes.txt` names files relative to `<log-dir>` and is committed. |
 | 0.10 | December 16, 2026 | Codex review of `6ecbe10` (PR #584, P3): step 4's "unchanged" and §4.5's path redaction no longer conflict. The raw log and result files stay unchanged on the host, archived outside the repository with their SHA-256 in `raw-hashes.txt`. The committed copies replace only host paths, every recorded outcome is preserved, and `redaction.diff.txt` shows the difference. |
 | 0.9 | December 16, 2026 | Codex review of `45596b7` (PR #584): one closure rule everywhere. A `season` run closes with `PASS` (exit 0) or with an `INCOMPLETE` (exit 3) whose every reason step 5 has cleared, in the Inputs exit-code note, §4.3 step 4 and §4.5. The driver's original result file, exit code and log are kept unchanged, and the README quotes the original result line. |

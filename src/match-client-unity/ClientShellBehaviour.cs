@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/ClientShellBehaviour.cs
 // Created:  2026-09-04
-// Modified: 2026-11-05 (AR-2: T6: prevent refresh and visibility callbacks after wiring rejection.)
+// Modified: 2026-12-21
+// Modified (prior): 2026-11-05 (AR-2: T6: prevent refresh and visibility callbacks after wiring rejection.)
 // Modified (prior): 2026-11-03 (P7b optional seven-root binding)
 // Modified (prior): 2026-10-05 (PR #470 review: report ancestor activation to the validator)
 // Author:   —
@@ -203,7 +204,7 @@ namespace TacticalDirector.MatchClientUnity
             if (!visibility.PostMatchReport) _postMatchReportRoot.SetActive(false);
             if (_enableCareer)
             {
-                if (!visibility.CareerHome) _careerHomeRoot.SetActive(false);
+                if (!visibility.CareerSeasonRoot) _careerHomeRoot.SetActive(false);
                 if (!visibility.NewCareer) _newCareerRoot.SetActive(false);
                 if (!visibility.LoadCareer) _loadCareerRoot.SetActive(false);
             }
@@ -213,14 +214,14 @@ namespace TacticalDirector.MatchClientUnity
             if (visibility.PostMatchReport) _postMatchReportRoot.SetActive(true);
             if (_enableCareer)
             {
-                if (visibility.CareerHome) _careerHomeRoot.SetActive(true);
+                if (visibility.CareerSeasonRoot) _careerHomeRoot.SetActive(true);
                 if (visibility.NewCareer) _newCareerRoot.SetActive(true);
                 if (visibility.LoadCareer) _loadCareerRoot.SetActive(true);
             }
             // The Transfers / Club Finances screens (§5-P8) have no root on this shell yet. Without this check
             // every root would deactivate and none activate: a silent blank screen instead of a rejection.
             bool isRootShown = visibility.MainMenu || visibility.TacticsSetup || visibility.MatchView || visibility.PostMatchReport ||
-                (_enableCareer && (visibility.CareerHome || visibility.NewCareer || visibility.LoadCareer));
+                (_enableCareer && (visibility.CareerSeasonRoot || visibility.NewCareer || visibility.LoadCareer));
             if (!isRootShown) RejectWiring("the current screen has no root bound on this shell.");
         }
 
@@ -281,4 +282,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.6 | 2026-11-03 | — | Optional seven-root career composition, entropy and storage boundary. |
 // | 1.7 | 2026-11-05 | — | L1: ApplyCurrentScreen rejects wiring when the current screen (Transfers / Club Finances) has no root on this shell. |
 // | 1.8 | 2026-11-05 | — | T6: prevent refresh and visibility callbacks after wiring rejection. |
+// | 1.9 | 2026-12-21 | — | Host the generated Squad and Availability pages under the existing career root. |
 #endregion
