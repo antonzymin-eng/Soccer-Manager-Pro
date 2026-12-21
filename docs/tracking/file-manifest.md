@@ -1,6 +1,8 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 21, 2026 (v2.360) — **PM-2 Squad and Availability candidate.** Adds `src/client-app/CareerSquadSource.cs` and `src/client-app/CareerSquadViewModel.cs`, each with a Unity `.meta`. Updates the career shell and UGUI binding, the season preview, existing tests and the P7 allocation, roadmap and source changelog. Pinned-host checks are pending.
+**Last Updated:** December 21, 2026 (v2.361) — **PM-2 Squad and Availability pinned-host receipt at `1b7c8810`.** **New evidence directory** `docs/tracking/evidence/host-pm2-1b7c8810-20261221/`: README, `SHA256SUMS`, `source-identity.txt`, `compile.txt`, `test-summary.txt`, four redacted `xz` Unity logs and NUnit XML files, four `tool-*.txt` helper scripts, and 29 PNG captures under `captures/` (Git LFS). **Modified:** `tools/dotnet-ci/check_evidence_manifests.py` (registers the directory), `tools/tests/test_evidence_manifests.py` (86 registered directories), `docs/tracking/interactive-unity-client-design.md` (v0.48, §5-P7 host checks passed), `docs/tracking/path-to-playable-roadmap.md` (v1.23, checklist item 1), `docs/tracking/open-issues.md` (two design-version pointers), `docs/tracking/CHANGELOG.md`, and this file (the client-app inventory row cites design v0.48).
+
+**Last Updated (prior):** December 21, 2026 (v2.360) — **PM-2 Squad and Availability candidate.** Adds `src/client-app/CareerSquadSource.cs` and `src/client-app/CareerSquadViewModel.cs`, each with a Unity `.meta`. Updates the career shell and UGUI binding, the season preview, existing tests and the P7 allocation, roadmap and source changelog. Pinned-host checks are pending.
 
 **Last Updated (prior):** December 20, 2026 (T1 host session 2) (v2.359) — **T1 host session 2 receipt at `80bfac6c`.** **New evidence directory** `docs/tracking/evidence/host-t1-80bfac6c-20261220/`: README, `SHA256SUMS`, `source-identity.txt`, `compile.txt`, `test-summary.txt`, six redacted `xz` Unity logs and NUnit XML files, nine `tool-*.txt` helper scripts, and 74 viewport PNG captures under `captures/` (Git LFS). **Modified:** `tools/dotnet-ci/check_evidence_manifests.py` (registers the directory), `tools/tests/test_evidence_manifests.py` (85 registered directories), `docs/agent-guides/ui-toolkit-t1-host.md` (2 of 2 sessions used; session 2 result), `docs/tracking/ui-toolkit-presentation-design.md` (v0.15: status, §4.1, §4.4, §6; the PM-2 dependency marked historical), `docs/tracking/path-to-playable-roadmap.md` (v1.21: career-lane item 4, lane released to UGUI, D-16 dependency marked historical), `docs/tracking/open-issues.md` (`ui-toolkit-t1-exit` updated), `docs/agent-guides/project-reference.md` (index bullet; 49 active / 91 archived), `docs/tracking/CHANGELOG.md`, and this file (the design's inventory row and the D-16 row now cite v0.15).
 
@@ -4210,7 +4212,7 @@ above BOTH `ui-framework` and `match-analytics`; host-free and CI-gated. Deliber
 
 ### `src/client-app/` — the client composition layer (roadmap B9c, August 7, 2026)
 
-Not a numbered spec. Governed by `docs/tracking/interactive-unity-client-design.md` (§5-P5a/P5b/P7/P8; current v0.47). The home of the four screens' `ScreenId` catalogue and navigation graph —
+Not a numbered spec. Governed by `docs/tracking/interactive-unity-client-design.md` (§5-P5a/P5b/P7/P8; current v0.48). The home of the four screens' `ScreenId` catalogue and navigation graph —
 above `ui-framework` because FR-UI-010 forbids the framework hard-coding a screen and composition
 lives above what it wires (the `match-engine` precedent). Host-free and CI-gated; the P5b binding
 navigates only through `ClientScreenFlow`'s five moves.

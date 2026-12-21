@@ -1,6 +1,8 @@
 # Interactive Unity Client — High-Level Implementation Plan
 
-**Last Updated:** December 21, 2026 (v0.47 — Allocate the PM-2 Squad and Availability screens and record the host checks.)
+**Last Updated:** December 21, 2026 (v0.48 — The PM-2 Squad and Availability pinned-host checks pass at `1b7c8810`.)
+
+**Last Updated (prior):** December 21, 2026 (v0.47 — Allocate the PM-2 Squad and Availability screens and record the host checks.)
 
 **Last Updated (prior):** November 30, 2026 (v0.46 — T0b: renderer binding for later P7 screens.)
 
@@ -720,12 +722,20 @@ new injuries or progression can change who starts. When the filtered roster requ
 selection, the preview identifies the absence and explains why that player appears in the XI.
 The availability view uses localized quantity labels with typed integer values.
 
-**Pinned-host verification pending.** Compile in Unity 6000.4.9f1. From the tracked career scene
+**Pinned-host checks.** Compile in Unity 6000.4.9f1. From the tracked career scene
 at 100% and 200% text scale, use Tab and Shift+Tab to reach both openers, Enter to open each page,
 and arrow keys to read the complete lists. Exercise Back and Escape separately and check visible
 focus returns to the matching opener. Reopen each page and verify the title, readable rows, current
 data and Career Home visibility. Check entry focus on New Career, Load Career and Career Home and
 record the editor log and observed results before closing checklist item 1.
+
+**December 21, 2026 — passed at `1b7c8810`** ([receipt](evidence/host-pm2-1b7c8810-20261221/README.md)).
+The empty-`Library` compile has 0 errors and only the three known warnings. EditMode
+`ClientApp.Tests` and `SeasonSave.Tests` pass 890 of 898, with 8 diagnostics skipped by their own
+switches. Every check above holds at 100% and 200% on the 1366×768 layout. The current data included
+a training injury, which both pages showed, and a save and reload restored it. While a matchday
+resolves, both openers are disabled and Tab skips them. Not covered: a person's keyboard, a
+controller, the larger layouts, and a non-empty suspensions list.
 
 **Owner product decisions — October 18, 2026.** `ux-detailed-plan.md` §7.4 lists the product decisions
 UX may not invent. The owner answered them on October 18, 2026; they are recorded here as the
@@ -1219,6 +1229,7 @@ is built to avoid.
 ## Version History
 
 | Version | Date | Notes |
+| 0.48 | 2026-12-21 | §5-P7: record the passing pinned-host checks for the Squad and Availability screens at `1b7c8810`. |
 | 0.47 | 2026-12-21 | §5-P7: allocate screen ids 10 and 11, record the merged UGUI release and define the pinned-host smoke checks. |
 | 0.46 | 2026-11-30 | §5-P7: record the T2/T3 bindings and the PM-2 exception from #38 §7.2. |
 | 0.45 | 2026-11-25 | §5-P7 D-P7-2: `CareerSaveSlots.Load` checks the save's SHA-256 against the sidecar before decoding; a mismatch is an unloadable save (slot marked Damaged, Continue moves on). Chosen over a backup fallback (no backup survives a committed write) and over relying on #30's decoder (a changed value still decodes). Pinned host at `ae68453e` (November 30, 2026): clean compile, ClientApp EditMode 304 / 0 failed / 3 skipped, and the player flipped-byte check passed (`evidence/host-pr569-ae68453e-20261130`). |
