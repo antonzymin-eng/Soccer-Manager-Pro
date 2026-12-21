@@ -2,7 +2,8 @@
 
 **Captured:** December 21, 2026, 18:03–19:31 UTC (10:03–11:31 on the host's Pacific clock), with no code change
 between the batch and interactive parts.\
-**Created:** December 21, 2026.\
+**Created:** December 21, 2026. **Amended:** December 21, 2026 (v1.1, Codex review of `04abf4a5`): the 200% capture
+wording, the arrow-key limit and the runner's exit status are stated exactly; no result changed.\
 **Purpose:** the pinned-host checks that
 [`interactive-unity-client-design.md` §5-P7 "PM-2 season inspection screens"](../../interactive-unity-client-design.md#pm-2-season-inspection-screens)
 requires before PM-2 checklist item 1 (roadmap §6) can close: compile in Unity 6000.4.9f1, then from the tracked
@@ -23,8 +24,10 @@ change after each batch run and after the interactive Editor closed (`source-ide
 LF-normalised and `xz`-compressed. The helper scripts (`tool-*.txt`) have the same paths replaced, plus `<scratch>`
 and `<captures>`. In every viewport capture the box x 1100–1365, y 0–551 is filled with flat grey: the raw screen grab
 there showed the Claude desktop app's computer-use status panel, which sat over the Editor and is not game output. The
-same states were also read through the computer-use tool's own screenshots, which hide other apps; nothing in the
-masked box affected a result below.
+same states were also read through the computer-use tool's own screenshots, which hide other apps. At 100% no game
+content reaches the box. At 200% the box hides the right end of rows and region borders above y 552; in `200-04` and
+`200-05` that includes the end of the lineup preview note's first line. The full note was read in the tool's own
+screenshot, which is not stored here, so those two captures show the note only in part.
 
 ## Result: every listed check passes
 
@@ -42,7 +45,10 @@ masked box affected a result below.
 
 `run-pm2-1b7c8810.sh` (`tool-run-pm2-1b7c8810.sh.txt`) refuses to start unless HEAD is `1b7c8810`, the tree is
 clean, `Library` is absent, the LFS-tracked `td_mxcsr.dll` is real and no `TD_*` switch is set. It compiles in batch
-mode, then runs the two test assemblies the branch changes with Direct3D 11. The whole EditMode suite was not run here;
+mode, then runs the two test assemblies the branch changes with Direct3D 11. It records Unity's exit code for each step
+(`exit=` in `source-identity.txt`) but then exits with the status of its last logging command, so the runner itself
+returns 0 after an EditMode failure. This run's pass rests on the recorded `exit=0` and on the NUnit XML (0 failed),
+not on the runner's status. Anyone reusing it should exit with Unity's code. The whole EditMode suite was not run here;
 the last full run on main is [`host-main-d6d5b889-20261218`](../host-main-d6d5b889-20261218/README.md).
 
 ## Play Mode
@@ -93,7 +99,7 @@ from manual slot 1, so the injury was current data throughout.
 | Back, Tab ×3, Enter on **Load career** | Heading focused | (15,14)–(1063,79) | `200-02-load-career-entry` |
 | Load slot 1 | Career Home heading focused | (15,14)–(1063,79) | `200-03-career-home-entry` |
 | Tab ×2, Enter on **Squad** | Heading focused; the page is taller than the viewport | (15,14)–(1063,79) | `200-04-squad-entry` |
-| Tab ×2, Down ×2 | The Starting XI region scrolls fully into view when focused: the note and all 11 players | (15,159)–(1351,766) | `200-05-squad-xi-region` |
+| Tab ×2, Down ×2 | Focusing the Starting XI region scrolls it into view: all 11 players are readable. The note's first line runs under the masked box | (15,159)–(1351,766) | `200-05-squad-xi-region` |
 | Tab, Down ×2 | The other-players region scrolls fully into view: all 13 players, including the injury line | (15,200)–(1351,766) | `200-06-squad-roster-region` |
 | **Escape** | Career Home, ring on **Squad** | (15,320)–(1058,382) | `200-07-squad-escape-returns` |
 | Enter, Tab, Enter on **Back to Career Home** | Squad reopens; Back returns with the ring on **Squad** | (15,320)–(1058,382) | `200-08-squad-back-returns` |
@@ -102,12 +108,14 @@ from manual slot 1, so the injury was current data throughout.
 | Enter, Tab, Enter on **Back to Career Home** | Availability reopens; Back returns with the ring on **Availability** | (15,388)–(1058,450) | `200-11-availability-back-returns` |
 | Leave Play Mode | Console: six Unity AI *"NoSubscription"* info lines, 0 warnings, 0 errors | — | `console-after-200` |
 
-At both scales each region fits the viewport once focused, so Down had nothing further to scroll. The arrow keys were
-pressed, and every row was read on screen at its region's focused position.
+At both scales each region fits the viewport once focused, so Down had nothing further to scroll. Tab brought each list
+into view, and every row was read on screen at its region's focused position. **Arrow-key scrolling inside a region
+taller than the viewport was not exercised**: no region here was that tall.
 
 **Not covered here.** Keys came from the computer-use tool, not a person's keyboard. No controller was attached. The
 run used the 1366×768 layout only; the November layout audit at 1920×1080 and 2560×1440 was not repeated. No
-suspension occurred in this career, so the suspensions list was seen only in its empty state. The whole EditMode suite
+suspension occurred in this career, so the suspensions list was seen only in its empty state. Arrow-key scrolling within
+a region taller than the viewport was not exercised. The whole EditMode suite
 was not run; this run covers the two test assemblies the branch changes.
 
 ## Files
