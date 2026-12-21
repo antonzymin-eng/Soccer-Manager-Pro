@@ -14,7 +14,9 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 18, 2026 — **v2.281 — `CareerEngineResumeTests` gets a Unity timeout (tests only).** `src/client-app/tests/CareerEngineResumeTests.cs` v1.2 adds `[Timeout(7200000)]` to `sim_ResumedEngineCareer_ContinuesExactlyAsTheUninterruptedOne`. Unity's default per-test limit is 180 s, and the test exceeded it (298.8 s) in the full EditMode run on main `d6d5b889` (`docs/tracking/evidence/host-main-d6d5b889-20261218/`), so Unity timed out before reporting a comparison result. The two-hour value follows the real-engine SeasonSave tests (`SeasonLoopScenarioTests`, `SeasonLoopDisciplineTests`, October 9, 2026). The assertions are unchanged. No production code, schema, constant or RNG-site change.
+> **Last Updated:** December 18, 2026 (latest) — **v2.282 — UI Toolkit T1 component library (first recorded as v2.254 on November 30, 2026; renumbered at the merge of main `0af83dd2`).** `src/ui-toolkit/` contains the provisional components and Unity EditMode tests. `src/ui-toolkit-gallery/` contains the Editor-only gallery binding. Review fixes separate keyboard focus from selection, restore the selected tab on re-entry and give dialog children first use of Escape. The new Unity-only assemblies are outside the Linux shim. Pinned-host verification is pending.
+
+> **Last Updated (prior):** December 18, 2026 — **v2.281 — `CareerEngineResumeTests` gets a Unity timeout (tests only).** `src/client-app/tests/CareerEngineResumeTests.cs` v1.2 adds `[Timeout(7200000)]` to `sim_ResumedEngineCareer_ContinuesExactlyAsTheUninterruptedOne`. Unity's default per-test limit is 180 s, and the test exceeded it (298.8 s) in the full EditMode run on main `d6d5b889` (`docs/tracking/evidence/host-main-d6d5b889-20261218/`), so Unity timed out before reporting a comparison result. The two-hour value follows the real-engine SeasonSave tests (`SeasonLoopScenarioTests`, `SeasonLoopDisciplineTests`, October 9, 2026). The assertions are unchanged. No production code, schema, constant or RNG-site change.
 
 > **Last Updated (prior):** December 17, 2026 (latest) — **v2.280 — ERR-008-030 exception approved (comments and output tag only).** The owner approved the exception as proposed. `MatchEngineShotOutcomeScenarios.cs` v1.6 and `MatchEngineShotOutcomeTests.cs` v1.6 change the wording from proposed to owner-approved; the output tag reads `exception=applied(ERR-008-030, owner-approved)`. Behaviour, scope (`IsCertifiedUnityConfiguration`) and the exact total (11) are unchanged. No production code, schema, constant or RNG-site change.
 
@@ -3054,6 +3056,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.282 | 2026-12-18 | — | (first recorded as 2.254 on 2026-11-30, renumbered at the merge of main `0af83dd2`) Add the UI Toolkit T1 components, Editor-only gallery and focus regressions. |
 | 2.281 | 2026-12-18 | — | `CareerEngineResumeTests` v1.2: `[Timeout(7200000)]` for Unity's 180 s default per-test limit, which the full main run at `d6d5b889` exceeded (298.8 s). Tests only; assertions unchanged. |
 | 2.280 | 2026-12-17 | — | ERR-008-030 exception approved by the owner: wording and output tag only (MatchEngineShotOutcomeScenarios v1.6, MatchEngineShotOutcomeTests v1.6). |
 | 2.279 | 2026-12-17 | — | ERR-008-030 exception, tests only: scoped to the certified Unity configuration (MatchEngineShotOutcomeScenarios v1.5) and marked proposed; configuration case in MatchEngineShotOutcomeTests v1.5. |

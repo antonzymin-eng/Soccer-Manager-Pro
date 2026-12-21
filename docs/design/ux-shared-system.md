@@ -1,8 +1,8 @@
 # System XI — Shared S0/S1 UX System
 
 **Created:** September 7, 2026  
-**Last Updated:** September 11, 2026  
-**Version:** 0.4  
+**Last Updated:** November 30, 2026\
+**Version:** 0.5\
 **Status:** F3 COMPLETE — current workstream phase is defined by [`ux-detailed-plan.md`](ux-detailed-plan.md)  
 **Parent execution authority:** [`ux-detailed-plan.md`](ux-detailed-plan.md)  
 **Experience architecture:** [`ux-experience-architecture.md`](ux-experience-architecture.md) v0.1  
@@ -185,18 +185,17 @@ remains persistent when action is required, and offers retry only where the owni
 
 # 9. Localization, text scale and glyph resilience
 
-## 9.1 Authority split — corrected in AR-1
+## 9.1 Authority split
 
 Approved #49 currently establishes the localization seam plus a **read-only presentation a11y settings boundary**
 (text scale / contrast / colourblind-safe palette / input assist), and explicitly defers option content + settings
 store to a later tier.
 
-The later #49 content-tier design proposes that #38 rendering/theme apply scale/reflow/contrast and own palette/font
-fallback content. That assignment is **design/back-prop intent, not yet an approved #38/runtime fact**. F3 therefore:
-
-- requires the UX behavior as a `TARGET` release constraint;
-- does not claim the #38 application/palette/font owner is already landed;
-- keeps release settings UI `FUTURE-BLOCKED` until the owning client/content work lands.
+The T1 UI Toolkit rendering layer applies the theme, palette, reflow and text scale at each screen root.
+The client supplies the scale and localized display content. The gallery uses a provisional palette
+and Unity's runtime font fallback. The shipping typeface, glyph fallback coverage and settings
+store remain future work. Release settings UI remains `FUTURE-BLOCKED` until the owning client/content
+work lands. [T1 theme and host procedure](../agent-guides/ui-toolkit-t1-host.md#theme-and-component-ownership)
 
 ## 9.2 Pseudo-locale/reflow
 
@@ -223,7 +222,7 @@ must never become blank critical labels.
 
 # 10. Contrast/colorblind/color-independent semantics
 
-Palette ownership/application is not asserted as currently landed; see §9.1. Independently of palette choice, every
+T1 applies a provisional palette (§9.1). Independently of palette choice, every
 critical/high state that uses color (positive/negative, selected, warning, role/position, form, attribute band, result)
 needs a non-hue carrier: text, icon/shape, sign, position, pattern or equivalent.
 
@@ -312,9 +311,10 @@ and current selection remain understandable.
 **F3-002 — keyboard/focus semantics are UX/rendering requirements, not current `NavigationShell` behavior.** They must
 be implemented in binding/journeys and verified at Gate J; F3 does not modify #38's pure shell.
 
-**F3-003 — approved #49 does not yet settle the application/theme owner.** The content-tier design proposes #38
-application/palette/font responsibilities, but that back-prop/runtime work remains future. AR-1 corrected the earlier
-v0.1 overclaim.
+**F3-003 — T1 assigns theme application to the UI Toolkit rendering layer.** The T1 component library
+applies the provisional palette and type sizes to each screen and inherits Unity's runtime font.
+The client supplies scale and localized content. The shipping palette, typeface and font fallback
+coverage remain open. [Authority split](#91-authority-split) · [T1 status](../tracking/ui-toolkit-presentation-design.md#44-t1-implementation-status)
 
 **F3-004 — missing art is a normal Gate E fixture.** S0 cannot depend on production art availability.
 
@@ -345,4 +345,5 @@ workstream phase is defined only by [`ux-detailed-plan.md`](ux-detailed-plan.md)
 | 0.2 | 2026-09-07 | AR-1: corrected the substantive ownership overclaim. Approved #49 defines the read-only a11y boundary and defers option content/store; #38 application/palette/font assignment remains content-tier design/back-prop intent, not a landed approved/runtime fact. Compacted wording while preserving F3 primitive/state coverage. |
 | 0.3 | 2026-09-07 | AR-2: rechecked against F1/F2 plus approved #38/#49/#51. No new substantive findings. Marked F3 complete and F4 next. |
 | 0.4 | 2026-09-11 | Review correction: removes the stale moving-phase claim from this completed F3 artifact and points current workstream status to `ux-detailed-plan.md`. No F3 interaction-system semantics change. |
+| 0.5 | 2026-11-30 | Record the T1 rendering-layer theme owner and the pending shipping font and settings scope. |
 #endregion

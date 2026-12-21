@@ -2,11 +2,12 @@
 
 Created November 20, 2026. Purpose: record owner decision D-16 (UI Toolkit for menus and management
 screens) and lay out the questions, phases and governance changes needed before any migration code lands.
-Version 0.8.
+Version 0.15.
 Status: **DRAFT design supplement.** D-16, Q1, Q5 and Q6 are owner decisions. T0a gave a
 **Go for screens built wholly in UI Toolkit** (§4.2). The owner approved the T0b amendment text
-on November 30, 2026 (§4.3). The amendments take effect on landing. T1–T5 are proposed. This
-supplement amends no specification.
+on November 30, 2026 (§4.3), and the amendments landed in PR #571. T1 used both host sessions
+(December 18 and 20, 2026) without meeting its exit, so under §4.1 rule 4 the PM-2 career lane proceeds
+in UGUI (§4.4). T1 continues off the PM-2 path. T2–T5 are proposed.
 
 Decision register: [roadmap §5.1, D-16](path-to-playable-roadmap.md) ·
 Client plan: [interactive Unity client](interactive-unity-client-design.md) ·
@@ -74,7 +75,7 @@ makes PM-2 depend on, and what happens if the track stalls.
 ## 4. Phase plan
 
 T0a records the feasibility result, and T0b records approval of the amendment text. T1–T5 describe
-the proposed implementation phases. Runtime phases gather evidence on the pinned Unity 6000.4.9f1
+the implementation phases. Runtime phases gather evidence on the pinned Unity 6000.4.9f1
 install.
 
 | Phase | Content | Exit |
@@ -89,9 +90,13 @@ install.
 
 ### 4.1 PM-2 dependency and fallbacks
 
-Because the owner chose to start now (Q1), roadmap career-lane item 4 makes season screens not yet
-built wait for T1. **T0a, T0b and T1 are therefore on the PM-2 path.** Screens already merged, or in an
-open PR, are not held back; T3 rebuilds them.
+**Current status (December 20, 2026): no UI Toolkit phase is on the PM-2 path.** Rule 4 has released the
+career lane (see "Rule 4 applied" below). The season screens still to build proceed in UGUI, and rule 5
+keeps them there through PM-2 acceptance.
+
+*Historical, until December 20, 2026:* because the owner chose to start now (Q1), roadmap career-lane
+item 4 made season screens not yet built wait for T1, so T0a, T0b and T1 were on the PM-2 path. Screens
+already merged, or in an open PR, were not held back; T3 rebuilds them.
 
 To keep that dependency from stalling the career lane, the owner confirmed rules 1–3 on November 20, 2026
 (Q5) and added rules 4 and 5 the same day (Q6):
@@ -114,10 +119,15 @@ To keep that dependency from stalling the career lane, the owner confirmed rules
    re-impose UI Toolkit on them, and any T0b amendment must keep this path valid. T3 rebuilds those
    screens in UI Toolkit after PM-2 acceptance.
 
+**Rule 4 applied, December 20, 2026.** T1 host session 2 at `80bfac6c` ended without the exit (§4.4), so the
+career lane is released to UGUI, and rule 5 keeps it released through PM-2 acceptance. The owner accepts the
+release by merging the [session 2 receipt](evidence/host-t1-80bfac6c-20261220/README.md).
+
 **Residual schedule risk.** T0b has no timebox ([PR #560](https://github.com/antonzymin-eng/Soccer-Manager-Pro/pull/560),
 Q6). A T0a go followed by a pending T0b approval holds the affected unbuilt season screens until the
 owner approves the amendments or invokes a fallback. Rules 3 and 4 count host sessions spent on
-their respective phase. Scheduling those sessions can still delay PM-2. See §4.3 for the owner's
+their respective phase. Scheduling those sessions could delay PM-2. Since the December 20, 2026
+release, neither risk applies to PM-2. See §4.3 for the owner's
 instruction on handling a no-go in this review and the approval that cleared the gate.
 
 ### 4.2 T0a result — November 30, 2026
@@ -185,6 +195,61 @@ and the [replacement for master plan §3.4](../planning/master-plan-amendment-02
   documents the escaped path marker and updated checksum.
 - Each rebuilt S0-accepted screen needs the relevant Gate J rerun and explicit owner re-acceptance.
 
+### 4.4 T1 implementation status
+
+The provisional S0 Gate H v0.2 theme and all eight components are in `src/ui-toolkit/`. The standalone
+gallery uses an Editor-only assembly and its scene is outside the player build. The UI Toolkit
+binding owns theme application under [F3-003](../design/ux-shared-system.md#15-findings-and-dependencies).
+The [host procedure](../agent-guides/ui-toolkit-t1-host.md) records the token contrast pairs and the
+keyboard, reflow and glyph checks for the capture.
+
+**Host sessions used: 2 of 2.** The count covers every T1 candidate. On December 18, 2026 the owner
+chose this implementation (`codex/ui-toolkit-t1`) over a later rewrite (`6bd478d2`), which no host
+session exercised, and the rewrite's branch `ui-toolkit-t1` was deleted the same day. No copy of it
+remains on the remote ([deletion record](branch-cleanup-disposition.md#december-18-2026-deletion)).
+This branch merged main `0af83dd2` with no source conflict, and the host session validates that
+integrated revision.
+
+Session 1 ran on December 18, 2026 at `946767d5` ([receipt](evidence/host-t1-946767d5-20261218/README.md)).
+
+- **Compile:** clean. `PlayerCompilationExcludesTheGallery` and `PlayerConfigurationExcludesTheGallery` pass.
+- **EditMode:** 7 of 8 tests pass with a graphics device. `DialogTrapsFocusAndRestoresTheOpener` fails 3 of 3.
+  In Play Mode the dialog handled Escape as expected, but the input came from Claude's computer-use tool,
+  and the captures do not show which event arrived first. They therefore cannot resolve the Cancel-before-KeyDown
+  case the test sends. The physical-key check is pending for session 2.
+- **Contrast:** the table holds for every sampled state. Two tokens render 1/255 off, and their ratios are equal
+  or higher. The selected tab was not rendered under hover or press, so those two rows are pending for session 2.
+- **Captures:** taken at both resolutions and both text sizes.
+- **Keyboard behaviour:** order, activation, scrolling, the tab group and dialog Escape pass with computer-use OS input.
+
+The exit is not met:
+
+- **D1:** the keyboard ring is added as a child of the focused text element. That stops the element being
+  measured as text, so each focused button and label collapses.
+- **D2:** the gallery Back probe counts one Escape twice.
+
+Session 2 ran on December 20, 2026 at `80bfac6c`, after PR #590 ([receipt](evidence/host-t1-80bfac6c-20261220/README.md)).
+
+- **Fixed:** D1, since a focused control changes only the ring pixels, and D2, since each Escape adds one Back.
+  The owner's physical-key Escape check passes.
+- **Contrast:** the table holds for every state it lists. The selected and unselected tabs were sampled under hover and press.
+- **Captures and keyboard behaviour:** taken at both resolutions and both text sizes. Order, activation, scrolling, the
+  tab group, focus recovery and dialog Tab wrapping all pass.
+- **EditMode:** 7 of 8 pass. `DialogTrapsFocusAndRestoresTheOpener` now throws instead of failing its assertion.
+
+The exit is still not met:
+
+- **D3:** opening the dialog from the keyboard throws `ArgumentOutOfRangeException` in
+  `VisualElement.PropagateEnabledToChildren`, called from `UiDialog.Open` (`UiDialog.cs:87`). The dialog stays hidden
+  and the background is left part-disabled. Opening it by mouse works. The suspected cause, not verified in code,
+  is that the focus ring host is removed from the parent whose children Unity is still iterating.
+
+Both host sessions are used, so §4.1 rule 4 releases the PM-2 career lane to UGUI. T1, including the D3 fix, continues
+off the PM-2 path. The T1 exit and PM-2 fallback remain
+governed by §4.1. The host guide records the explicit Win64 script
+compilation check for gallery exclusion and the controller Cancel check. T3 owns keyboard traversal
+for long tables and the outline placement for compound controls with internal focus. [T3 compound-control checks](../agent-guides/ui-toolkit-t1-host.md#t3-compound-controls)
+
 ## 5. Governance and follow-up
 
 - [#38 §7.2](../specs/ui-client-framework/section-7.md#72-the-unity-rendering-binding-unity-host-gated)
@@ -195,7 +260,7 @@ and the [replacement for master plan §3.4](../planning/master-plan-amendment-02
   records the S1 Gate H renderer and the S0 re-verification rule. The
   [client plan P7](interactive-unity-client-design.md#p7--career-management-screens-roadmap-c3c4--host-free-decisions-landed-2026-10-18)
   records how the career bindings follow T2 and T3.
-- T1 records the `ux-shared-system.md` F3-003 answer about applying theme, palette and fonts.
+- T1 records theme application in [F3-003](../design/ux-shared-system.md#15-findings-and-dependencies).
   Unity provides UI Toolkit. The pitch continues to use `com.unity.ugui` 2.0.0.
 
 ## 6. Risks
@@ -207,9 +272,10 @@ and the [replacement for master plan §3.4](../planning/master-plan-amendment-02
    additions; sharing focus with UGUI on one screen is not yet shown and gates T4.*
 2. **Host-only verification.** Like the current UGUI code, UI Toolkit adapters are not compiled by the
    Linux gate. Keep adapters thin and put logic in tested plain C#.
-3. **PM-2 delay.** T0a, T0b and T1 now sit on the PM-2 path. §4.1's rules bound the host effort spent
-   on T0a and T1 before the lane falls back. They do not bound a pending T0b approval or a delay in
-   scheduling host sessions; §4.1 records that residual risk.
+3. **PM-2 delay (closed December 20, 2026).** T1 no longer delays PM-2: rule 4 released the career lane to
+   UGUI (§4.1), so the remaining season screens proceed in UGUI. *Historical:* T0a, T0b and T1 sat on the
+   PM-2 path until then. §4.1's rules bounded the host effort spent on T0a and T1 before the lane fell
+   back. They did not bound a pending T0b approval or a delay in scheduling host sessions.
 4. **Double work during the transition.** UGUI screens already merged are rebuilt in T3.
 5. **Density against accessibility.** The mock-ups use 12 px tables. At 200% text these must reflow
    (wrap, stack or page), not clip. T1's data table component must show this before T3 depends on it.
@@ -218,6 +284,13 @@ and the [replacement for master plan §3.4](../planning/master-plan-amendment-02
 
 | Version | Date | Change |
 |---|---|---|
+| 0.15 | December 20, 2026 | Status line, §4.1, §4.4 and §6: T1 host session 2 recorded at `80bfac6c`. D1 and D2 are fixed, the contrast table holds for every listed state, and the physical-key Escape check passes. The exit is not met (D3: opening the dialog from the keyboard throws at `UiDialog.cs:87`; the EditMode dialog test fails with that exception). 2 of 2 sessions used, so rule 4 releases the PM-2 career lane to UGUI. The owner's merge of the receipt is the acceptance. The PM-2 dependency at the opening of §4.1, the residual schedule risk and §6 risk 3 are marked historical (PR #591 review). |
+| 0.14 | December 18, 2026 | §4.4: T1 host session 1 recorded at `946767d5`. The contrast table holds for every sampled state (selected-tab hover and press pending); the exit is not met (D1 focus-ring collapse, D2 Back double count, one EditMode dialog test failure); 1 of 2 sessions used. |
+| 0.13 | December 18, 2026 | §4.4: the rewrite's branch is deleted. |
+| 0.12 | December 18, 2026 | §4.4: the rewrite is no longer kept as a reference; the owner authorized deleting its branch, with no copy on the remote. |
+| 0.11 | December 18, 2026 | §4.4: the owner chose this branch over the rewrite `6bd478d2`; the branch merged main `0af83dd2`; the two-session count covers every T1 candidate and the host validates the integrated revision. |
+| 0.10 | November 30, 2026 | Record Win64 script compilation, controller Cancel and T3 compound-control checks. |
+| 0.9 | November 30, 2026 | Record the T1 implementation, theme ownership and pending host exit. |
 | 0.8 | November 30, 2026 | Record owner approval of T0b at `e9a21326` and its landing status. |
 | 0.7 | November 30, 2026 | Record technical review of the proposed amendments, the owner approval gate, the mixed Match View entry criterion and the owner's instruction for a T0b no-go. |
 | 0.6 | November 30, 2026 | §4.2 records the T0a result from host session 2 (spike `b9c17075` merged with main `ce6e0638`): Go for screens built wholly in UI Toolkit, with the T1 additions listed; shared focus with UGUI on one screen not shown and made a T4 entry criterion. Status line and §6 risk 1 updated. Receipts: `evidence/host-t0a-8ce340dc-20261130/`. |

@@ -1,0 +1,29 @@
+T1 host session 2 source identity (paths redacted).
+commit: 80bfac6cbf9493a57a73c60033ff33fd10a351a7
+parents: 65b120c5c4531cca317818bf4df2f7500f060a5b 96df263b3051bf97852d874976eaf6377e7d8a4e
+tree (root): be6d27f81588c5bf002d8cd018a83345149ddd9a
+tree src: c7207c8d144b048efd6260c091e40d111dc339d7
+tree Packages: d71ce2b8dcdf897a4088717b7847023315f9423b
+tree ProjectSettings: 5dec802e2a7397b9e02b933200a8db0860bc5eea
+tree Assets: 59605cb658b051be53d5d7dc1b224ebe3965caa1
+sparse patterns (as recorded): /* !<git-install-dir>/docs/tracking/evidence/
+junction: Junction -> <worktree>\src
+working tree: detached worktree, git lfs pull --include=src/**,Assets/**, Assets/Scripts junction -> <worktree>/src; Library empty at start.
+sparse note: the exclusion pattern was mangled by Git Bash path conversion when it was set, so it excludes nothing and
+docs/tracking/evidence/ was checked out. Unity does not import docs/, so the run is unaffected; the tree hashes above are
+the committed trees.
+
+Batch runs (UTC; porcelain = git status --porcelain line count after the run):
+start 2026-12-20T22:50:28Z head=80bfac6cbf9493a57a73c60033ff33fd10a351a7 src-tree=c7207c8d144b048efd6260c091e40d111dc339d7 library-present=no
+compile 2026-12-20T22:50:28Z 2026-12-20T22:51:56Z exit=0 errorCS=0 tundra-success=1
+editmode-gfx 2026-12-20T22:51:56Z 2026-12-20T22:52:36Z exit=2 errorCS=0 porcelain=0
+explicit 2026-12-20T22:52:36Z 2026-12-20T22:52:59Z exit=0 errorCS=0 porcelain=0
+done 2026-12-20T22:53:00Z
+
+Interactive Editor session (same worktree, same commit, Library from the batch runs):
+launch    2026-12-20T22:58:39Z  -projectPath <worktree> -logFile <log-dir>/interactive-editor.log (interactive-editor-log.txt.xz)
+steps 2-5 2026-12-21T00:24Z-00:58Z  Claude's computer-use input; dialog left open (opened by mouse) for the owner
+owner     2026-12-21T01:16Z-01:28Z  owner's physical keyboard: step 5 Escape check
+steps 4   2026-12-21T01:29Z-01:30Z  Claude's computer-use input: tab-group Left wrap and Enter commit
+close     2026-12-21T01:31:12Z (window close request, exited normally); porcelain after close: 0 lines
+Local date for every part: December 20, 2026 (host clock UTC-8). No code change between the parts.
