@@ -1,6 +1,6 @@
 // File:     src/ui-toolkit/UiKeyboardScope.cs
 // Created:  2026-11-30
-// Modified: 2026-12-20
+// Modified: 2026-12-21
 // Author:   —
 // Spec:     UI / Client Framework #38 §7.2, UI Toolkit presentation design T1
 // Purpose:  Track keyboard modality and recover a screen's focus when its focused stop disappears.
@@ -16,6 +16,7 @@ namespace TacticalDirector.UiToolkit
     {
         private readonly VisualElement _root;
         private readonly IVisualElementScheduledItem _recovery;
+        private readonly IVisualElementScheduledItem _removeIndicator;
         private readonly VisualElement _ringHost = new() { pickingMode = PickingMode.Ignore };
         private VisualElement _panelRoot;
         private VisualElement _lastFocused;
@@ -30,6 +31,8 @@ namespace TacticalDirector.UiToolkit
             var ring = new VisualElement { pickingMode = PickingMode.Ignore };
             ring.AddToClassList("ui-focus-ring");
             _ringHost.Add(ring);
+            _removeIndicator = _root.schedule.Execute(_ringHost.RemoveFromHierarchy);
+            _removeIndicator.Pause();
             RecoveryTarget = recoveryTarget;
             _root.RegisterCallback<AttachToPanelEvent>(OnAttach);
             _root.RegisterCallback<DetachFromPanelEvent>(OnDetach);
@@ -48,7 +51,10 @@ namespace TacticalDirector.UiToolkit
         public void Dispose()
         {
             _recovery.Pause();
-            SetIndicator(null);
+            _removeIndicator.Pause();
+            _indicatorTarget?.UnregisterCallback<GeometryChangedEvent>(OnIndicatorGeometryChanged);
+            _indicatorTarget = null;
+            _ringHost.RemoveFromHierarchy();
             ObservePanel(null);
             _root.UnregisterCallback<AttachToPanelEvent>(OnAttach);
             _root.UnregisterCallback<DetachFromPanelEvent>(OnDetach);
@@ -164,11 +170,18 @@ namespace TacticalDirector.UiToolkit
                 return;
 
             _indicatorTarget?.UnregisterCallback<GeometryChangedEvent>(OnIndicatorGeometryChanged);
-            _ringHost.RemoveFromHierarchy();
             _indicatorTarget = focus;
             if (focus == null)
+            {
+                // Disabling a subtree can blur its focused control during Unity's child traversal.
+                _ringHost.style.display = DisplayStyle.None;
+                _removeIndicator.ExecuteLater(0);
                 return;
+            }
 
+            // Focus acquisition still reparents synchronously. Move focus outside hierarchy traversals.
+            _removeIndicator.Pause();
+            _ringHost.RemoveFromHierarchy();
             focus.RegisterCallback<GeometryChangedEvent>(OnIndicatorGeometryChanged);
             AttachIndicator();
         }
@@ -189,7 +202,7 @@ namespace TacticalDirector.UiToolkit
         private void PositionIndicator()
         {
             VisualElement parent = _ringHost.hierarchy.parent;
-            if (parent == null)
+            if (parent == null || _indicatorTarget == null)
                 return;
 
             var bounds = _indicatorTarget.layout;
@@ -213,4 +226,5 @@ namespace TacticalDirector.UiToolkit
 // | 1.0     | 2026-11-30 | —      | Initial keyboard scope and focus recovery.              |
 // | 1.1     | 2026-11-30 | —      | Render an independent keyboard focus outline.           |
 // | 1.2     | 2026-12-20 | —      | Keep the focus outline outside measured text controls.  |
+// | 1.3     | 2026-12-21 | —      | Defer outline removal after focus loss.                 |
 #endregion
