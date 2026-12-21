@@ -657,6 +657,8 @@ decided.
    Gate F. The later interactive/delegation slice needs its own contract-backed UX delta.
 4. **Season screens (M).** Fixture list, calendar, table, squad/selection, availability
    (injury/suspension), board objective, progress controls; not every approved #38 screen.
+   **Current (v1.21, December 20, 2026): the career lane is released to UGUI, so the remaining season
+   screens proceed in UGUI (note at the end of this item). The D-16 dependency below is historical.**
    **D-16 (November 20, 2026):** season screens not yet built wait for the UI Toolkit T1 components and
    are built once in UI Toolkit; screens already merged are rebuilt in T3. This puts the T0a spike, T0b
    and T1 on the PM-2 path. Owner-confirmed fallbacks (Q5, November 20, 2026): an undecided visual
@@ -1129,7 +1131,7 @@ which is now the critical path to **PM-1** and to any calibrated table:
 
 | Version | Date | Change |
 |---------|------|--------|
-| v1.21 | December 20, 2026 | Career-lane item 4: UI Toolkit T1 used both host sessions without its exit; the PM-2 career lane is released to UGUI under presentation design §4.1 rule 4 (rule 5 holds it through PM-2 acceptance). The owner accepts the release by merging the session 2 receipt. |
+| v1.21 | December 20, 2026 | Career-lane item 4: UI Toolkit T1 used both host sessions without its exit; the PM-2 career lane is released to UGUI under presentation design §4.1 rule 4 (rule 5 holds it through PM-2 acceptance). The owner accepts the release by merging the session 2 receipt. The item now opens with the current status, and the D-16 dependency is marked historical. |
 | v1.20 | December 12, 2026 | PM-2 checklist items 2 and 3: pointer to the new pinned-host runbook and driver v2.6, and the two host-free `ClientApp.Tests` locks. No item marked done; no decision changed. |
 | v1.19 | December 12, 2026 | Status sync to main `7463566`, documentation only. §1 PM-1 and PM-2 status notes. §5.1: the #441 update, W9's three gates in step 9, and the #19/#20 D5 closure. §5.1a: engine-lane item 5, career-lane item 4 (T0b merged, T1 next), the 114-minute measured season, the PM-2 acceptance checklist, the board-verdict verification gap, the disclosed limitations, and the dated E5 re-baseline. §8's PM-2 dependency text follows D-17. No decision, scope or order changed. |
 | v1.18 | December 9, 2026 | PM-2 join wording aligned with D-17 (current constants, scale mismatch stated) instead of the replaced mean-bar condition. No decision changed. |

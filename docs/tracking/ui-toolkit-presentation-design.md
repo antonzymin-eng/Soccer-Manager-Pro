@@ -90,9 +90,13 @@ install.
 
 ### 4.1 PM-2 dependency and fallbacks
 
-Because the owner chose to start now (Q1), roadmap career-lane item 4 makes season screens not yet
-built wait for T1. **T0a, T0b and T1 are therefore on the PM-2 path.** Screens already merged, or in an
-open PR, are not held back; T3 rebuilds them.
+**Current status (December 20, 2026): no UI Toolkit phase is on the PM-2 path.** Rule 4 has released the
+career lane (see "Rule 4 applied" below). The season screens still to build proceed in UGUI, and rule 5
+keeps them there through PM-2 acceptance.
+
+*Historical, until December 20, 2026:* because the owner chose to start now (Q1), roadmap career-lane
+item 4 made season screens not yet built wait for T1, so T0a, T0b and T1 were on the PM-2 path. Screens
+already merged, or in an open PR, were not held back; T3 rebuilds them.
 
 To keep that dependency from stalling the career lane, the owner confirmed rules 1–3 on November 20, 2026
 (Q5) and added rules 4 and 5 the same day (Q6):
@@ -122,7 +126,8 @@ release by merging the [session 2 receipt](evidence/host-t1-80bfac6c-20261220/RE
 **Residual schedule risk.** T0b has no timebox ([PR #560](https://github.com/antonzymin-eng/Soccer-Manager-Pro/pull/560),
 Q6). A T0a go followed by a pending T0b approval holds the affected unbuilt season screens until the
 owner approves the amendments or invokes a fallback. Rules 3 and 4 count host sessions spent on
-their respective phase. Scheduling those sessions can still delay PM-2. See §4.3 for the owner's
+their respective phase. Scheduling those sessions could delay PM-2. Since the December 20, 2026
+release, neither risk applies to PM-2. See §4.3 for the owner's
 instruction on handling a no-go in this review and the approval that cleared the gate.
 
 ### 4.2 T0a result — November 30, 2026
@@ -267,9 +272,10 @@ for long tables and the outline placement for compound controls with internal fo
    additions; sharing focus with UGUI on one screen is not yet shown and gates T4.*
 2. **Host-only verification.** Like the current UGUI code, UI Toolkit adapters are not compiled by the
    Linux gate. Keep adapters thin and put logic in tested plain C#.
-3. **PM-2 delay.** T0a, T0b and T1 now sit on the PM-2 path. §4.1's rules bound the host effort spent
-   on T0a and T1 before the lane falls back. They do not bound a pending T0b approval or a delay in
-   scheduling host sessions; §4.1 records that residual risk.
+3. **PM-2 delay (closed December 20, 2026).** T1 no longer delays PM-2: rule 4 released the career lane to
+   UGUI (§4.1), so the remaining season screens proceed in UGUI. *Historical:* T0a, T0b and T1 sat on the
+   PM-2 path until then. §4.1's rules bounded the host effort spent on T0a and T1 before the lane fell
+   back. They did not bound a pending T0b approval or a delay in scheduling host sessions.
 4. **Double work during the transition.** UGUI screens already merged are rebuilt in T3.
 5. **Density against accessibility.** The mock-ups use 12 px tables. At 200% text these must reflow
    (wrap, stack or page), not clip. T1's data table component must show this before T3 depends on it.
@@ -278,7 +284,7 @@ for long tables and the outline placement for compound controls with internal fo
 
 | Version | Date | Change |
 |---|---|---|
-| 0.15 | December 20, 2026 | Status line, §4.1 and §4.4: T1 host session 2 recorded at `80bfac6c`. D1 and D2 are fixed, the contrast table holds for every listed state, and the physical-key Escape check passes. The exit is not met (D3: opening the dialog from the keyboard throws at `UiDialog.cs:87`; the EditMode dialog test fails with that exception). 2 of 2 sessions used, so rule 4 releases the PM-2 career lane to UGUI. The owner's merge of the receipt is the acceptance. |
+| 0.15 | December 20, 2026 | Status line, §4.1, §4.4 and §6: T1 host session 2 recorded at `80bfac6c`. D1 and D2 are fixed, the contrast table holds for every listed state, and the physical-key Escape check passes. The exit is not met (D3: opening the dialog from the keyboard throws at `UiDialog.cs:87`; the EditMode dialog test fails with that exception). 2 of 2 sessions used, so rule 4 releases the PM-2 career lane to UGUI. The owner's merge of the receipt is the acceptance. The PM-2 dependency at the opening of §4.1, the residual schedule risk and §6 risk 3 are marked historical (PR #591 review). |
 | 0.14 | December 18, 2026 | §4.4: T1 host session 1 recorded at `946767d5`. The contrast table holds for every sampled state (selected-tab hover and press pending); the exit is not met (D1 focus-ring collapse, D2 Back double count, one EditMode dialog test failure); 1 of 2 sessions used. |
 | 0.13 | December 18, 2026 | §4.4: the rewrite's branch is deleted. |
 | 0.12 | December 18, 2026 | §4.4: the rewrite is no longer kept as a reference; the owner authorized deleting its branch, with no copy on the remote. |
