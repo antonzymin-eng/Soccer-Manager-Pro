@@ -1,10 +1,11 @@
 // File:     src/client-app/tests/ClientScreensTests.cs
 // Created:  2026-08-07
-// Modified: 2026-10-18
+// Modified: 2026-12-21
+// Modified (prior): 2026-10-18
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P5a (screen catalogue), Code
 //           Standards #20
-// Purpose:  Locks the screen catalogue's identity properties: four distinct ids, none of them the
+// Purpose:  Locks the screen catalogue's identity properties: distinct ids, none of them the
 //           zero value default(ScreenId) aliases, each reading from its constant.
 
 using NUnit.Framework;
@@ -26,6 +27,10 @@ namespace TacticalDirector.ClientApp.Tests
             ClientScreens.CareerHome,
             ClientScreens.NewCareer,
             ClientScreens.LoadCareer,
+            ClientScreens.Transfers,
+            ClientScreens.ClubFinances,
+            ClientScreens.CareerSquad,
+            ClientScreens.CareerAvailability,
         };
 
         [Test]
@@ -66,6 +71,10 @@ namespace TacticalDirector.ClientApp.Tests
             Assert.AreEqual(ClientAppConstants.SCREEN_ID_CAREER_HOME, ClientScreens.CareerHome.Value);
             Assert.AreEqual(ClientAppConstants.SCREEN_ID_NEW_CAREER, ClientScreens.NewCareer.Value);
             Assert.AreEqual(ClientAppConstants.SCREEN_ID_LOAD_CAREER, ClientScreens.LoadCareer.Value);
+            Assert.AreEqual(ClientAppConstants.SCREEN_ID_TRANSFERS, ClientScreens.Transfers.Value);
+            Assert.AreEqual(ClientAppConstants.SCREEN_ID_CLUB_FINANCES, ClientScreens.ClubFinances.Value);
+            Assert.AreEqual(ClientAppConstants.SCREEN_ID_CAREER_SQUAD, ClientScreens.CareerSquad.Value);
+            Assert.AreEqual(ClientAppConstants.SCREEN_ID_CAREER_AVAILABILITY, ClientScreens.CareerAvailability.Value);
         }
     }
 }
@@ -75,4 +84,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.0     | 2026-08-07 | —      | Initial creation: distinctness, zero-value safety, constant    |
 // |         |            |        | wiring.                                                        |
 // | 1.1     | 2026-10-18 | —      | §5-P7: the three career screens join all three locks.          |
+// | 1.2 | 2026-12-21 | — | Include every allocated screen in the catalogue tests. |
 #endregion

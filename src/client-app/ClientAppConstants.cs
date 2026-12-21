@@ -1,6 +1,7 @@
 // File:     src/client-app/ClientAppConstants.cs
 // Created:  2026-08-07
-// Modified: 2026-11-05 (H1: [CROSS] client wage guard)
+// Modified: 2026-12-21
+// Modified (prior): 2026-11-05 (H1: [CROSS] client wage guard)
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P5a (screen-catalogue home, owner
 //           decision 2026-08-07), §5-P7 (career screens, save slots), UI / Client Framework #38
@@ -59,6 +60,12 @@ namespace TacticalDirector.ClientApp
         /// <summary>[FIXED] Club Finances screen identity — the read-only #40 view (§5-P8).</summary>
         public const int SCREEN_ID_CLUB_FINANCES = 9;
 
+        /// <summary>[FIXED] Career Squad screen identity.</summary>
+        public const int SCREEN_ID_CAREER_SQUAD = 10;
+
+        /// <summary>[FIXED] Career Availability screen identity.</summary>
+        public const int SCREEN_ID_CAREER_AVAILABILITY = 11;
+
         /// <summary>
         /// [FIXED] Number of manual career save slots, beside the one autosave slot (owner product
         /// decision D-P7-2, October 18, 2026). A product promise, not a balance dial.
@@ -107,4 +114,5 @@ namespace TacticalDirector.ClientApp
 // | 1.3     | 2026-11-05 | —      | §5-P8: SCREEN_ID_TRANSFERS (8), SCREEN_ID_CLUB_FINANCES (9).   |
 // | 1.4     | 2026-11-05 | —      | H1: [CROSS] MAX_OFFER_WAGE_PER_PERIOD = #40                    |
 // |         |            |        | ClubFinancesBudgetCeilingMax (client offer guard).             |
+// | 1.5 | 2026-12-21 | — | Allocate the two PM-2 squad screen identities. |
 #endregion

@@ -1,6 +1,7 @@
 // File:     src/season-save/SeasonLoop.cs
 // Created:  2026-07-26
-// Modified: 2026-11-20 (#44 T3 review: route quick-sim probability preflight through the existing driver.)
+// Modified: 2026-12-21
+// Modified (prior): 2026-11-20 (#44 T3 review: route quick-sim probability preflight through the existing driver.)
 // Modified: 2026-11-20 (#44 T3: quick-sim returns synthetic cards for the regular #44 commit.)
 // Modified: 2026-11-18 (Cooperative career shutdown.)
 // Modified: 2026-11-05 (AR-2: T1 owner diagnosis and budget headroom; ERR-031-017 / ERR-030-059 / ERR-038-006.)
@@ -2140,6 +2141,18 @@ namespace TacticalDirector.SeasonSave
                 squad, _career, _discipline, DisciplineConstants.LeagueCompetitionKey);
 
         /// <summary>
+        /// Returns the automatic starting XI from the supplied current roster using today's availability.
+        /// An incomplete roster yields an empty array. This read does not advance the day or commit a lineup.
+        /// </summary>
+        public int[] PreviewStartingEleven(Squad squad)
+        {
+            if (squad == null) throw new System.ArgumentNullException(nameof(squad));
+            return SquadRating.CanFieldStartingEleven(squad)
+                ? SquadRating.StartingElevenPlayerIds(SelectAvailable(squad))
+                : System.Array.Empty<int>();
+        }
+
+        /// <summary>
         /// The eleven a filtered squad fields, or <c>null</c> when nothing needs it.
         /// <para>
         /// Two consumers now, and the gate is their union rather than either one's condition: #41's
@@ -2608,4 +2621,5 @@ namespace TacticalDirector.SeasonSave
 // | 1.49 | 2026-11-18 | — | Read the shutdown checkpoint interval from the season constant catalogue. |
 // | 1.50 | 2026-11-20 | — | #44 T3: quick-sim buffers both XIs' cards and commits them after ban serving. |
 // | 1.51 | 2026-11-20 | — | #44 T3 review: route the probability preflight through the existing discipline driver. |
+// | 1.52 | 2026-12-21 | — | Expose the existing filter and automatic starting XI as a read-only preview. |
 #endregion

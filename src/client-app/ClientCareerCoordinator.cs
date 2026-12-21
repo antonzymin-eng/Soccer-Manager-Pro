@@ -1,6 +1,7 @@
 // File:     src/client-app/ClientCareerCoordinator.cs
 // Created:  2026-11-03
-// Modified: 2026-11-18
+// Modified: 2026-12-21
+// Modified (prior): 2026-11-18
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P7 (P7b), §5-P8,
 //           UI / Client Framework #38 FR-UI-002/006/009/012, Code Standards #20 §12 rule 1
@@ -26,7 +27,8 @@ namespace TacticalDirector.ClientApp
     /// </summary>
     public sealed class ClientCareerCoordinator : IViewModelSource<CareerHomeViewModel>,
         IViewModelSource<NewCareerViewModel>, IViewModelSource<LoadCareerViewModel>,
-        IViewModelSource<TransferMarketViewModel>, IViewModelSource<ClubFinancesViewModel>, ICommandDispatcher, IDisposable
+        IViewModelSource<TransferMarketViewModel>, IViewModelSource<ClubFinancesViewModel>,
+        IViewModelSource<CareerSquadViewModel>, ICommandDispatcher, IDisposable
     {
         private static readonly ProfilerMarker RefreshMarker = new ProfilerMarker("ClientCareerCoordinator.Refresh");
         private readonly string _directory;
@@ -43,6 +45,7 @@ namespace TacticalDirector.ClientApp
         private LoadCareerSource _loadSource;
         private TransferMarketSource _transferSource;
         private ClubFinancesSource _financesSource;
+        private readonly CareerSquadSource _squadSource;
         private SeasonCommandDispatcher _dispatcher;
         private TransferResult _workerTransferResult;   // written and read on the worker only
         private Completion _completion;
@@ -69,7 +72,7 @@ namespace TacticalDirector.ClientApp
             }
         }
 
-        /// <summary>The five projected views; names the failing one for the test seam and the projection note.</summary>
+        /// <summary>Names the projected views for failure reporting and the test seam.</summary>
         internal enum ProjectionKind
         {
             Home,
@@ -77,14 +80,15 @@ namespace TacticalDirector.ClientApp
             Load,
             TransferMarket,
             Finances,
+            Squad,
         }
 
         private sealed class Completion
         {
             internal bool HasSnapshot;
             internal bool Initialized;
-            // A view is replaced on the UI thread only when its own projection succeeded (M1); otherwise the
-            // last good published view stays.
+            // Keep the last good snapshot for the existing independently projected views.
+            // Squad is cleared on a failed projection because readiness information may have changed.
             internal bool HasHome;
             internal CareerHomeViewModel Home;
             internal bool HasNewCareer;
@@ -95,6 +99,7 @@ namespace TacticalDirector.ClientApp
             internal TransferMarketViewModel TransferMarket;
             internal bool HasFinances;
             internal ClubFinancesViewModel Finances;
+            internal CareerSquadViewModel Squad;
             internal TransferResult TransferResult;
             internal string Error;
             internal string ProjectionError;
@@ -131,6 +136,7 @@ namespace TacticalDirector.ClientApp
             _directory = directory;
             _screenText = screenText ?? new CareerScreenText();
             _mode = mode;
+            _squadSource = new CareerSquadSource(_holder);
             _schedule = schedule ?? throw new ArgumentNullException(nameof(schedule));
         }
 
@@ -151,6 +157,9 @@ namespace TacticalDirector.ClientApp
         public TransferMarketViewModel TransferMarket { get; private set; }
         /// <summary>Cached Club Finances snapshot (§5-P8), refreshed after every career operation.</summary>
         public ClubFinancesViewModel Finances { get; private set; }
+
+        /// <summary>Latest immutable snapshot for the Squad and Availability screens.</summary>
+        public CareerSquadViewModel Squad { get; private set; }
         /// <summary>
         /// The result line of the last <see cref="SubmitTransfer"/> (M3): the submitted offer plus #31's typed
         /// outcome, or a typed refusal (<see cref="TransferResult.Issue"/>) before the mutation seam. <c>default</c> (no value) after any other operation or move, and when the worker failed
@@ -165,7 +174,7 @@ namespace TacticalDirector.ClientApp
         public string LastError { get; private set; }
         /// <summary>
         /// Why one or more cached views could not be refreshed after the last operation (M1), or null. The
-        /// committed mutation outcome still publishes and each failed view normally keeps its last good value.
+        /// committed mutation outcome still publishes. Squad is cleared if its readiness data could not be read.
         /// An entry whose Home projection fails releases the held career and reports LastError instead.
         /// Replaced by every completed operation, so a later clean refresh clears it.
         /// </summary>
@@ -184,6 +193,7 @@ namespace TacticalDirector.ClientApp
         LoadCareerViewModel IViewModelSource<LoadCareerViewModel>.Project() => Load;
         TransferMarketViewModel IViewModelSource<TransferMarketViewModel>.Project() => TransferMarket;
         ClubFinancesViewModel IViewModelSource<ClubFinancesViewModel>.Project() => Finances;
+        CareerSquadViewModel IViewModelSource<CareerSquadViewModel>.Project() => Squad;
 
         /// <summary>Lifetime-stable Career Home registration; dispatch is queued rather than run on the UI thread.</summary>
         public ScreenRegistration HomeRegistration => new ScreenRegistration(ClientScreens.CareerHome, this, this);
@@ -201,6 +211,8 @@ namespace TacticalDirector.ClientApp
             if (_disposed) throw new ObjectDisposedException(nameof(ClientCareerCoordinator));
             if (_flow != null) throw new InvalidOperationException("Career coordinator already belongs to a shell.");
             if (flow == null || !flow.HasTransferScreens) throw new ArgumentException("Nine registered screens are required (§5-P8).", nameof(flow));
+            flow.RegisterSeasonScreens(new ScreenRegistration(ClientScreens.CareerSquad, this, null),
+                new ScreenRegistration(ClientScreens.CareerAvailability, this, null));
             _flow = flow;
         }
 
@@ -324,6 +336,38 @@ namespace TacticalDirector.ClientApp
             Begin(() => { _holder.Require().SaveTo(slot); RefreshSlots(); return true; });
         }
 
+        /// <summary>Opens the managed roster and automatic lineup preview from Career Home.</summary>
+        public void OpenCareerSquad()
+        {
+            RequireScreen(ClientScreens.CareerHome);
+            _flow.OpenCareerSquad();
+            Revision++;
+        }
+
+        /// <summary>Returns from Squad to Career Home.</summary>
+        public void CloseCareerSquad()
+        {
+            RequireScreen(ClientScreens.CareerSquad);
+            _flow.CloseCareerSquad();
+            Revision++;
+        }
+
+        /// <summary>Opens the current injuries and league bans from Career Home.</summary>
+        public void OpenCareerAvailability()
+        {
+            RequireScreen(ClientScreens.CareerHome);
+            _flow.OpenCareerAvailability();
+            Revision++;
+        }
+
+        /// <summary>Returns from Availability to Career Home.</summary>
+        public void CloseCareerAvailability()
+        {
+            RequireScreen(ClientScreens.CareerAvailability);
+            _flow.CloseCareerAvailability();
+            Revision++;
+        }
+
         /// <summary>Career Home → Transfers; the market snapshot is already current (refreshed after every operation).</summary>
         public void OpenTransfers()
         {
@@ -405,6 +449,7 @@ namespace TacticalDirector.ClientApp
             Home = default;
             TransferMarket = default;
             Finances = default;
+            Squad = default;
             LastTransferResult = default;
             Revision++;
         }
@@ -494,6 +539,7 @@ namespace TacticalDirector.ClientApp
                     result.HasLoad = TryProject(ProjectionKind.Load, _loadSource, out result.Load, result);
                     result.HasTransferMarket = TryProject(ProjectionKind.TransferMarket, _transferSource, out result.TransferMarket, result);
                     result.HasFinances = TryProject(ProjectionKind.Finances, _financesSource, out result.Finances, result);
+                    TryProject(ProjectionKind.Squad, _squadSource, out result.Squad, result);
                 }
             }
             catch (Exception exception)
@@ -550,6 +596,8 @@ namespace TacticalDirector.ClientApp
                     if (result.HasLoad) Load = result.Load;
                     if (result.HasTransferMarket) TransferMarket = result.TransferMarket;
                     if (result.HasFinances) Finances = result.Finances;
+                    // Old availability could imply an injured or suspended player is eligible.
+                    Squad = result.Squad;
                     LastTransferResult = result.TransferResult;
                     _initialized = result.Initialized;
                 }
@@ -569,6 +617,7 @@ namespace TacticalDirector.ClientApp
                     Home = default;
                     TransferMarket = default;
                     Finances = default;
+                    Squad = default;
                     return;
                 }
                 if (_flow.Current != _operationScreen)
@@ -633,4 +682,5 @@ namespace TacticalDirector.ClientApp
 // | 1.9 | 2026-11-18 | — | Prevent a failed preview from publishing an earlier career setup. |
 // | 1.10 | 2026-11-18 | — | Cancel the worker and drain only an admitted filesystem mutation at shutdown. |
 // | 1.11 | 2026-11-18 | — | Restore the completion error boundary and expose the writer drain checkpoint to tests. |
+// | 1.12 | 2026-12-21 | — | Publish the career squad snapshot and route both read-only screens. |
 #endregion

@@ -1,6 +1,7 @@
 // File:     src/client-app/ClientScreenFlow.cs
 // Created:  2026-08-07
-// Modified: 2026-11-05 (AR-3 L2: clarify PM-1-only five-edge summary.)
+// Modified: 2026-12-21
+// Modified (prior): 2026-11-05 (AR-3 L2: clarify PM-1-only five-edge summary.)
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P5a / §5-P5b (navigation graph),
 //           §5-P7 (career entry/exit moves), §5-P8 (Transfers / Club Finances moves),
@@ -320,6 +321,39 @@ namespace TacticalDirector.ClientApp
             _shell.Pop();
         }
 
+        internal void RegisterSeasonScreens(in ScreenRegistration squad, in ScreenRegistration availability)
+        {
+            RequireCareer(nameof(RegisterSeasonScreens));
+            RequireCatalogueId(squad, ClientScreens.CareerSquad, nameof(squad));
+            RequireCatalogueId(availability, ClientScreens.CareerAvailability, nameof(availability));
+            _shell.Register(in squad);
+            _shell.Register(in availability);
+        }
+
+        internal void OpenCareerSquad()
+        {
+            RequireCurrent(ClientScreens.CareerHome, nameof(OpenCareerSquad));
+            _shell.Push(ClientScreens.CareerSquad);
+        }
+
+        internal void OpenCareerAvailability()
+        {
+            RequireCurrent(ClientScreens.CareerHome, nameof(OpenCareerAvailability));
+            _shell.Push(ClientScreens.CareerAvailability);
+        }
+
+        internal void CloseCareerSquad()
+        {
+            RequireCurrent(ClientScreens.CareerSquad, nameof(CloseCareerSquad));
+            _shell.Pop();
+        }
+
+        internal void CloseCareerAvailability()
+        {
+            RequireCurrent(ClientScreens.CareerAvailability, nameof(CloseCareerAvailability));
+            _shell.Pop();
+        }
+
         private void RequireTransfers(string move)
         {
             if (!HasTransferScreens)
@@ -376,4 +410,5 @@ namespace TacticalDirector.ClientApp
 // |         |            |        | its four-registration constructor are unchanged.               |
 // | 1.2     | 2026-11-05 | —      | §5-P8: nine-registration constructor and four Career Home ↔ Transfers / Club Finances moves. |
 // | 1.3     | 2026-11-05 | —      | AR-3 L2: qualify the five-edge summary as PM-1-only; P7/P8 moves are also part of this class. |
+// | 1.4 | 2026-12-21 | — | Add guarded read-only season screens to career composition. |
 #endregion

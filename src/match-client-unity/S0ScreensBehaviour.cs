@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0ScreensBehaviour.cs
 // Created:  2026-10-08
-// Modified: 2026-11-20 (focus reveals tall regions from the top; arrow keys scroll a focused region)
+// Modified: 2026-12-21
+// Modified (prior): 2026-11-20 (focus reveals tall regions from the top; arrow keys scroll a focused region)
 // Modified (prior): 2026-11-18
 // Author:   —
 // Spec:     P5b / S0 journey §14, binding contracts §§3–4, Code Standards #20
@@ -635,7 +636,11 @@ namespace TacticalDirector.MatchClientUnity
                     if (_lastScreen != _view.Screen)
                     {
                         _lastScreen = _view.Screen;
-                        Focus(CareerHeading(_view.Screen) ?? (_view.Screen == ClientScreens.MainMenu ? _menuHeading : _view.Screen == ClientScreens.TacticsSetup ? _setupHeading : _view.Screen == ClientScreens.MatchView ? _matchHeading : _reportHeading));
+                        // Career pages manage their own first focus and restore the opener on Back.
+                        if (CareerHeading(_view.Screen) == null)
+                            Focus(_view.Screen == ClientScreens.MainMenu ? _menuHeading :
+                                _view.Screen == ClientScreens.TacticsSetup ? _setupHeading :
+                                _view.Screen == ClientScreens.MatchView ? _matchHeading : _reportHeading);
                     }
 
                     if (!_wasFullTime && _view.IsFullTime)
@@ -1267,10 +1272,23 @@ namespace TacticalDirector.MatchClientUnity
                 }
             }
 
-            if (Input.GetKeyDown(KeyCode.Escape) && _dialog.activeSelf)
+            if (Input.GetKeyDown(KeyCode.Escape))
             {
-                _keyboardFocus = true;
-                CancelDialog();
+                if (_dialog.activeSelf)
+                {
+                    _keyboardFocus = true;
+                    CancelDialog();
+                }
+                else
+                {
+                    Button back = _view.Screen == ClientScreens.CareerSquad ? _careerSquadBack :
+                        _view.Screen == ClientScreens.CareerAvailability ? _careerAvailabilityBack : null;
+                    if (IsAllowed(back))
+                    {
+                        _keyboardFocus = true;
+                        back.onClick.Invoke();
+                    }
+                }
             }
 
             if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.RightArrow))
@@ -1391,4 +1409,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.13 | 2026-11-03 | — | Optional career pages and shared keyboard/focus refresh. |
 // | 1.14 | 2026-11-18 | — | Put career actions first in the startup menu when the career shell is enabled. |
 // | 1.15 | 2026-11-20 | — | Focus shows a control's reveal group first when it fits; a focused item taller than the viewport shows its top; arrow keys scroll a focused Region by half a viewport within its bounds. |
+// | 1.16 | 2026-12-21 | — | Route Escape and first focus for the career inspection pages. |
 #endregion
