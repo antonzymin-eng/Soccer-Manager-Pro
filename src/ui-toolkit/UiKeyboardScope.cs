@@ -51,8 +51,9 @@ namespace TacticalDirector.UiToolkit
         public void Dispose()
         {
             _recovery.Pause();
-            SetIndicator(null);
             _removeIndicator.Pause();
+            _indicatorTarget?.UnregisterCallback<GeometryChangedEvent>(OnIndicatorGeometryChanged);
+            _indicatorTarget = null;
             _ringHost.RemoveFromHierarchy();
             ObservePanel(null);
             _root.UnregisterCallback<AttachToPanelEvent>(OnAttach);
@@ -178,6 +179,7 @@ namespace TacticalDirector.UiToolkit
                 return;
             }
 
+            // Focus acquisition still reparents synchronously. Move focus outside hierarchy traversals.
             _removeIndicator.Pause();
             _ringHost.RemoveFromHierarchy();
             focus.RegisterCallback<GeometryChangedEvent>(OnIndicatorGeometryChanged);
@@ -224,5 +226,5 @@ namespace TacticalDirector.UiToolkit
 // | 1.0     | 2026-11-30 | —      | Initial keyboard scope and focus recovery.              |
 // | 1.1     | 2026-11-30 | —      | Render an independent keyboard focus outline.           |
 // | 1.2     | 2026-12-20 | —      | Keep the focus outline outside measured text controls.  |
-// | 1.3     | 2026-12-21 | —      | Defer outline removal after focus loss.                |
+// | 1.3     | 2026-12-21 | —      | Defer outline removal after focus loss.                 |
 #endregion

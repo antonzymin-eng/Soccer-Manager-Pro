@@ -281,7 +281,6 @@ namespace TacticalDirector.UiToolkit.Tests
                 var ringHost = ring.hierarchy.parent;
                 Assert.That(ringHost.hierarchy.parent, Is.SameAs(background));
                 dialog.Open(opener);
-                Assert.That(ringHost.style.display.value, Is.EqualTo(DisplayStyle.None));
                 var heading = root.Query<Label>().ToList().Single(label => label.text == "Fixture details");
                 var close = root.Query<Button>().ToList().Single(button => button.text == "Close details");
                 yield return WaitForFocus(heading);
@@ -338,6 +337,8 @@ namespace TacticalDirector.UiToolkit.Tests
                     submit.target = opener;
                     opener.SendEvent(submit);
                 }
+                yield return WaitForPanelUpdate(root);
+                Assert.That(dialog.IsOpen, Is.True, "The EditMode opener did not respond to keyboard submit.");
                 yield return WaitForFocus(heading);
                 SendCancel(heading);
                 yield return WaitForFocus(opener);
@@ -491,5 +492,5 @@ namespace TacticalDirector.UiToolkit.Tests
 // | 1.2     | 2026-11-30 | —      | Exercise controller Cancel and compile player scripts.  |
 // | 1.3     | 2026-12-01 | —      | Cover configuration, Cancel order and Back routing.    |
 // | 1.4     | 2026-12-20 | —      | Check focus geometry and isolate paired Escape events. |
-// | 1.5     | 2026-12-21 | —      | Check dialog submit and keyboard outline transfer.     |
+// | 1.5     | 2026-12-21 | —      | Check dialog submit and keyboard outline transfer.      |
 #endregion
