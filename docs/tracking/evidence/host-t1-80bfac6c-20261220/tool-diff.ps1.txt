@@ -1,0 +1,17 @@
+param([string]$PathA, [string]$PathB)
+# Bounding box and count of pixels that differ between two same-size captures.
+Add-Type -AssemblyName System.Drawing
+function Bytes($p) {
+  $bmp = [System.Drawing.Bitmap]::FromFile($p)
+  $rect = New-Object System.Drawing.Rectangle 0, 0, $bmp.Width, $bmp.Height
+  $d = $bmp.LockBits($rect, [System.Drawing.Imaging.ImageLockMode]::ReadOnly, [System.Drawing.Imaging.PixelFormat]::Format24bppRgb)
+  $b = New-Object byte[] ($d.Stride * $bmp.Height)
+  [System.Runtime.InteropServices.Marshal]::Copy($d.Scan0, $b, 0, $b.Length)
+  $bmp.UnlockBits($d); $o = @{ B = $b; S = $d.Stride; W = $bmp.Width; H = $bmp.Height }; $bmp.Dispose(); $o
+}
+$ia = Bytes $PathA; $ib = Bytes $PathB
+$minx = 99999; $miny = 99999; $maxx = -1; $maxy = -1; $n = 0
+for ($y = 0; $y -lt $ia.H; $y++) { $row = $y * $ia.S
+  for ($x = 0; $x -lt $ia.W; $x++) { $i = $row + 3 * $x
+    if ($ia.B[$i] -ne $ib.B[$i] -or $ia.B[$i+1] -ne $ib.B[$i+1] -or $ia.B[$i+2] -ne $ib.B[$i+2]) { $n++; if ($x -lt $minx) {$minx=$x}; if ($x -gt $maxx) {$maxx=$x}; if ($y -lt $miny) {$miny=$y}; if ($y -gt $maxy) {$maxy=$y} } } }
+if ($n -eq 0) { "diff: identical" } else { "diff: n={0} box=({1},{2})-({3},{4})" -f $n, $minx, $miny, $maxx, $maxy }

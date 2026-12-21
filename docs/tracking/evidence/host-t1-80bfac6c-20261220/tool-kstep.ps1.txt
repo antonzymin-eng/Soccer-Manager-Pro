@@ -1,0 +1,11 @@
+param([string]$Name)
+# Capture, report the focus ring box, and the action-row button edges on row 146.
+$d = '<captures>'
+Start-Sleep -Milliseconds 300
+& <scratch>\snap.ps1 -Name $Name
+Add-Type -AssemblyName System.Drawing
+$b = [System.Drawing.Bitmap]::FromFile("$d\$Name.png"); $y = 146; $prev = ''; $s = 0; $o = @()
+for ($x = 155; $x -le 1100; $x++) { $c = $b.GetPixel($x, $y); $h = "#{0:x2}{1:x2}{2:x2}" -f $c.R, $c.G, $c.B
+  if ($h -ne $prev) { if ($prev -eq '#607995' -and ($x - $s) -gt 20) { $o += "$s-$($x-1)" }; $prev = $h; $s = $x } }
+$b.Dispose()
+"  row146 buttons: " + ($o -join ' ')

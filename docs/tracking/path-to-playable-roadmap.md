@@ -1,6 +1,8 @@
 # Path to Playable — Implementation Roadmap
 
-**Last Updated:** December 12, 2026 (later) — v1.20: Checklist items 2 and 3 now have a [host runbook](pm2-acceptance-host-runbook.md) for one booking, with acceptance driver v2.6 (revised after Codex's reviews of `4e736d8`, `5f0be99`, `e45acfb`, `458d740`, `6ceb5f3` and `8e6dead`), which reads back the on-screen standings and runs a two-process quit-and-resume. Two host-free locks landed in `ClientApp.Tests`: an in-process `ManagedThroughEngine` resume and FR-SN-007 order on the rendered standings cells. No item is marked done; final-head acceptance stays open.
+**Last Updated:** December 20, 2026 — v1.21: Career-lane item 4: UI Toolkit T1 used both host sessions without meeting its exit ([session 2 receipt](evidence/host-t1-80bfac6c-20261220/README.md)). Under [§4.1 rule 4](ui-toolkit-presentation-design.md#41-pm-2-dependency-and-fallbacks) the season screens not yet built proceed in UGUI, and rule 5 keeps them there through PM-2 acceptance. T1 continues off the PM-2 path. The owner accepts the release by merging the receipt.
+
+**Last Updated (prior):** December 12, 2026 (later) — v1.20: Checklist items 2 and 3 now have a [host runbook](pm2-acceptance-host-runbook.md) for one booking, with acceptance driver v2.6 (revised after Codex's reviews of `4e736d8`, `5f0be99`, `e45acfb`, `458d740`, `6ceb5f3` and `8e6dead`), which reads back the on-screen standings and runs a two-process quit-and-resume. Two host-free locks landed in `ClientApp.Tests`: an in-process `ManagedThroughEngine` resume and FR-SN-007 order on the rendered standings cells. No item is marked done; final-head acceptance stays open.
 
 **Last Updated (prior):** December 12, 2026 — v1.19: Status sync to main `7463566`. PM-2 stays the next milestone. The December 10 pinned-host Career Home season at `239fdead` and the Linux cross-process resume probe are recorded as evidence. The 114 minutes is one measured run, and the 1.5–2× allowance is kept. Final-head acceptance stays open. New PM-2 acceptance checklist: remaining screens, final-head run with visible tie-break ordering, Unity quit-and-resume, owner play and S1's two participants. The season-end board verdict is recorded as a gap in the Unity run only; the Linux session probe checked it. T0b merged and T1 is the next UI gate; no T1 session is recorded without a receipt. PM-1 credits the accepted S0 demo and keeps team and formation selection open. E5 is dated, with future re-baselines kept. The C# version check is complete. The #441 repairs (PRs #574 and #577) are recorded, #441 stays open, and W9 keeps all three gates. §8 follows D-17. No decision changed.
 
@@ -670,6 +672,12 @@ decided.
    **v1.19:** T0b merged November 30, 2026 (PR #571). **T1 is the next UI gate.** Its exit is a component
    gallery captured on the host plus the contrast table at 100% and 200%. No T1 host receipt exists yet,
    so no T1 sessions are recorded as used. The two-host-session fallback to UGUI above applies unchanged.
+   **v1.21 (December 20, 2026): the career lane is released to UGUI under rule 4.** T1 host session 1
+   (`946767d5`, December 18) and session 2 (`80bfac6c`, December 20) both ended without the exit. Session 2
+   confirmed the contrast table for every listed state, but opening the gallery dialog from the keyboard
+   throws ([receipt](evidence/host-t1-80bfac6c-20261220/README.md)). Season screens not yet built proceed in
+   UGUI, and rule 5 keeps them valid in UGUI through S1 Gate H and PM-2 acceptance. T3 rebuilds them in UI
+   Toolkit afterwards. T1 continues off the PM-2 path.
    The December 10 season run used the existing UGUI Career Home. Squad/selection and availability
    screens are still to build.
 5. **#44 T3 (M).** Quick-sim card synthesis for league-wide discipline is implemented in #30.
@@ -1121,6 +1129,7 @@ which is now the critical path to **PM-1** and to any calibrated table:
 
 | Version | Date | Change |
 |---------|------|--------|
+| v1.21 | December 20, 2026 | Career-lane item 4: UI Toolkit T1 used both host sessions without its exit; the PM-2 career lane is released to UGUI under presentation design §4.1 rule 4 (rule 5 holds it through PM-2 acceptance). The owner accepts the release by merging the session 2 receipt. |
 | v1.20 | December 12, 2026 | PM-2 checklist items 2 and 3: pointer to the new pinned-host runbook and driver v2.6, and the two host-free `ClientApp.Tests` locks. No item marked done; no decision changed. |
 | v1.19 | December 12, 2026 | Status sync to main `7463566`, documentation only. §1 PM-1 and PM-2 status notes. §5.1: the #441 update, W9's three gates in step 9, and the #19/#20 D5 closure. §5.1a: engine-lane item 5, career-lane item 4 (T0b merged, T1 next), the 114-minute measured season, the PM-2 acceptance checklist, the board-verdict verification gap, the disclosed limitations, and the dated E5 re-baseline. §8's PM-2 dependency text follows D-17. No decision, scope or order changed. |
 | v1.18 | December 9, 2026 | PM-2 join wording aligned with D-17 (current constants, scale mismatch stated) instead of the replaced mean-bar condition. No decision changed. |
