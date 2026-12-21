@@ -1,6 +1,8 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 17, 2026 (v2.366; first recorded as v2.350, renumbered when PR #587 was squashed onto main `2bda4cc0`) — Collision #3 FR-05 audit reconciles the knockdown handoff and deterministic sampling. ERR-003-014 tracks controlled-carrier resistance. Maintained `spec-error-log.md` pointers advance to v3.33.
+**Last Updated:** December 21, 2026 (PM-2 item 1 closed) (v2.367; first recorded as v2.363) — **PM-2 checklist item 1 recorded as done, documentation only.** No file added or removed. **Modified:** `docs/tracking/path-to-playable-roadmap.md` (v1.24: checklist item 1 done after PR #595, career-lane item 4 and C3 row updated, `HARNESS OK` at `ed642d33`), `docs/tracking/pm2-acceptance-host-runbook.md` (v0.13: status and scope table), `docs/tracking/CHANGELOG.md`.
+
+**Last Updated (prior):** December 17, 2026 (v2.366; first recorded as v2.350, renumbered when PR #587 was squashed onto main `2bda4cc0`) — Collision #3 FR-05 audit reconciles the knockdown handoff and deterministic sampling. ERR-003-014 tracks controlled-carrier resistance. Maintained `spec-error-log.md` pointers advance to v3.33.
 
 **Last Updated (prior):** December 14, 2026 (later) (v2.365; first recorded as v2.314, renumbered when PR #585 was squashed onto main `2bda4cc0`) — **W13 open-issue entry synced to main (documentation only).** No path added or removed. **Modified:** `docs/tracking/open-issues.md` (`w13-defender-marking` December 14 update and annotations; header entry), `docs/agent-guides/project-reference.md` (W13 index title; stale `w13-tight-goalward-contact` row replaced by `agent-launch-walk-acceleration`), `docs/tracking/match-engine-wiring-backlog.md` (v1.58 `fd73de7` correction), `docs/tracking/CHANGELOG.md`, and this manifest.
 
