@@ -3,8 +3,9 @@
 **Purpose:** Formal approval gate verification for Spec #3 per Stage_0_Specification_Outline_v2_0 and Development_Best_Practices. This document is the single source of truth for specification completeness and approval status.
 
 **Created:** February 16, 2026, 4:30 PM PST  
-**Revised:** March 05, 2026, audit session  
-**Version:** 2.1  
+**Revised:** December 17, 2026 (FR-05 audit)
+
+**Version:** 2.2
 **Status:** ✅ APPROVED — Lead developer signed off February 19, 2026 (back-fill April 26, 2026)  
 **Specification:** Collision System (Sections 1â€“8 + Appendices)  
 **Reviewer:** Claude (AI) + Anton (Lead Developer)
@@ -139,16 +140,17 @@
 
 ### Fall/Stumble Constants (Section 3.3.2 â†” Section 4)
 
-**Note:** Section 4.3 uses "FORCE" naming (FALL_FORCE_BASE, etc.) while this checklist uses "SEVERITY" terminology. Per Section 8.6.4, these are collision severity scores, not true Newtonian force. The naming discrepancy is documented; values are consistent.
+Section 3.3.2 compares the average contact force in newtons with the gameplay-tuned
+thresholds. See §8.6.4 and ERR-003-001.
 
 | Check | Expected | Source | Result |
 |-------|----------|--------|--------|
-| FALL_SEVERITY_BASE | 500 (as FALL_FORCE_BASE) | Section 4.3 FallThresholds | âœ… |
-| FALL_SEVERITY_PER_STRENGTH | 50 (as FALL_FORCE_PER_STRENGTH) | Section 4.3 FallThresholds | âœ… |
+| FALL_FORCE_BASE | 500 N [GT] | Section 4.3 FallThresholds | âœ… |
+| FALL_FORCE_PER_STRENGTH | 50 N per Strength point [GT] | Section 4.3 FallThresholds | âœ… |
 | STUMBLE_THRESHOLD_FRACTION | 0.5 (stumble at 50% of fall threshold) | Section 4.3 FallThresholds | âœ… |
-| FALL_PROBABILITY_RANGE | 500 severity units | Section 4.3 FallThresholds | âœ… |
+| FALL_PROBABILITY_RANGE | 500 N [GT] | Section 4.3 FallThresholds | âœ… |
 | Strength attribute range | [1, 20] | Agent Movement Spec Â§3.5 | âœ… |
-| Fall/stumble ratio targets | 5% fall, 25% stumble, 70% none | Section 8.2.3, Section 8.6.4 | âœ… |
+| Historical Collision output targets | 5% fall, 25% stumble signal, 70% none | Section 8.2.3, Section 8.6.4 | Calibration pending |
 
 ### Performance Budget (Section 6 â†” Ball Physics â†” Agent Movement)
 
@@ -339,3 +341,9 @@ These items were identified during review and accepted as non-blocking:
 ---
 
 **END OF APPROVAL CHECKLIST**
+
+### Revision history (collision handoff audit)
+
+| Date | Erratum | Change |
+|---|---|---|
+| 2026-12-17 | ERR-003-001 back-propagation | v2.2. Align the active checklist with average contact force in newtons. |

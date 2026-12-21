@@ -3,8 +3,9 @@
 **Purpose:** Defines the responsibilities, boundaries, and terminology for Specification #3 (Collision System) of Stage 0 Physics Foundation.
 
 **Created:** February 15, 2026, 2:45 PM PST  
-**Revised:** October 10, 2026 (ERR-003-009); prior: March 05, 2026, audit session  
-**Version:** 1.2  
+**Revised:** December 17, 2026 (ERR-003-012); prior: October 10, 2026 (ERR-003-009)
+
+**Version:** 1.3
 **Status:** Draft — Revised  
 **Author:** Claude (AI) with Anton (Lead Developer)  
 **Specification:** #3 of 20 (Stage 0 Physics Foundation)  
@@ -34,9 +35,9 @@ The Collision System is the **spatial reasoning layer** for the match simulation
 
 3. **Agent-Ball Collision Detection** â€” Detect when a player's hitbox overlaps the ball and trigger Ball Physics' `OnCollision()` callback with contact data. The Collision System detects contact; Ball Physics handles deflection physics.
 
-4. **Collision Response Physics** â€” Apply momentum transfer between colliding agents using impulse-based resolution. Compute velocity changes, position separation, and determine whether impacts cause stumble or fall states.
+4. **Collision Response Physics** â€” Apply momentum transfer between colliding agents using impulse-based resolution. Compute velocity changes, position separation, and compute knockdown and stumble signals.
 
-5. **State Change Triggers** â€” Signal Agent Movement System when collision forces exceed thresholds, triggering STUMBLING or GROUNDED state transitions. The Collision System computes the force; Agent Movement handles the state machine transition.
+5. **State Change Triggers** — Publish the knockdown flag and normalized force for Agent Movement on the next Physics update. Stage 0 MatchEngine discards the collision stumble signal (FR-05, ERR-003-012).
 
 6. **Foul Detection Groundwork** â€” Package contact force data (magnitude, direction, contact type) for consumption by the future Referee System. Stage 0 collects the data; foul adjudication is deferred to Stage 1+.
 
@@ -58,7 +59,7 @@ Frame N:
      5c. Broad phase: query collision pairs from spatial hash
      5d. Narrow phase: exact intersection tests
      5e. Collision response: compute and apply impulses
-     5f. Trigger state changes (GROUNDED, STUMBLING)
+     5f. Publish knockdown flag and normalized force for the next Physics phase
      5g. Package collision events for Event System
   6. Event System processing
   7. Rendering (decoupled, may interpolate)
@@ -173,7 +174,7 @@ This ordering ensures all entities have committed their frame's movement before 
 | Target Spec | Interface | Data Provided | Section Reference |
 |-------------|-----------|---------------|-------------------|
 | Ball Physics (#1) | `Ball.OnCollision(AgentBallCollisionData)` | ContactPoint, AgentPosition (agent centre; deflection-normal input, ERR-003-009), AgentVelocity, BodyPart, AgentID, TeamID, IsGoalkeeper | Ball Physics Â§3.1.10.1 |
-| Agent Movement (#2) | `CollisionResponse` | VelocityImpulse, PositionCorrection, TriggerGrounded, TriggerStumble, GroundedDuration | Agent Movement Â§3.1.2 (state triggers) |
+| Agent Movement (#2) | MatchEngine next-Physics handoff | Knockdown flag, normalized knockdown force | Agent Movement §3.1.5, Collision §3.4.1 |
 | Event System (#17) | `CollisionEvent` | MatchTime, CollisionType, Entity IDs, ContactPoint, ImpactForce, FoulData | Event System (forward reference) |
 | Referee System (TBD) | `ContactForceData` | ForceMagnitude, ForceDirection, ContactType, InstigatorID, VictimID, VictimHasBall, InstigatorPlayingBall | Stage 1+ |
 
@@ -260,3 +261,9 @@ All collision physics is custom implementation, consistent with Ball Physics and
 ---
 
 **Next Section:** Section 2 (System Overview) â€” Architecture diagram, data flow, collision types, performance budget, failure modes.
+
+### Revision history (collision handoff audit)
+
+| Date | Erratum | Change |
+|---|---|---|
+| 2026-12-17 | ERR-003-012 | v1.3. Align the scope and interface summary with §3.4.1. |

@@ -11,20 +11,15 @@ The stumble system implements this through a two-tier safety model:
 
 This creates a per-frame risk decision: the movement system can use the full Ï‰_max for sharp turns, but only Ï‰_safe is guaranteed consequence-free. The gap between them is where gameplay skill differentiation occurs â€” high-Balance players have a wider safe zone and lower stumble probability, making sharp cuts at speed less risky.
 
-### Interaction with Collision System Stumble Trigger
+### Interaction with Collision System knockdown
 
-Section 3.1.2 defines STUMBLING state entry from **two independent sources**:
-
-1. **This section** â€” turn angle exceeds safe threshold at speed (biomechanical loss of balance)
-2. **Collision System (Spec #3)** â€” collision knockback (external force disruption)
-
-Both triggers use the **same STUMBLING state** and the **same dwell time calculation** (Section 3.1.5). This is intentional â€” regardless of *cause*, the recovery process is identical: the agent has lost balance and must regain control before voluntary movement resumes. The dwell time calculation (Balance + Strength + collision force scaling) applies uniformly.
-
-**Stacking rule:** If an agent is already STUMBLING (from a turn) and receives a collision, the collision does NOT reset the stumble timer â€” it transitions to GROUNDED if the collision force exceeds the knockdown threshold (Spec #3), or the existing stumble dwell continues otherwise. Conversely, if an agent in STUMBLING from a collision attempts a turn, the turn rate is 0.0Ã— (no voluntary control), so no turn-based stumble check occurs.
-
-**Simultaneous trigger edge case:** If a collision occurs on the same frame as a turn-triggered stumble, only one STUMBLING entry fires. Turn-based stumble evaluation runs at pipeline step 6 (Section 3.4.6), while collision detection runs after position integration at step 9. The turn trigger takes precedence by execution order. The collision system MUST check `if (state != STUMBLING)` before applying its own stumble trigger to prevent dwell timer resets ("stumble chaining").
-
-**Verification note:** When Spec #3 (Collision System) is drafted, verify that the collision-to-STUMBLING trigger uses the same `GroundedReason` / dwell infrastructure and does not introduce a parallel recovery path.
+Turn-induced stumble is evaluated inside Agent Movement. In Stage 0, MatchEngine reads the
+[Collision System §3.4.1](../collision-system/section-3-4.md#341-collisionsystem-class)
+knockdown flag and normalized force on the next Physics update. A delivered knockdown enters
+GROUNDED with reason COLLISION and caches the force for §3.1.5 recovery. This includes a
+recipient that was already STUMBLING. Ordinary collision stumble signals go to scratch
+under B4 (ERR-003-012). A recipient already STUMBLING continues its ordinary dwell evaluation
+in the absence of a delivered knockdown.
 
 ### Constants
 
@@ -642,7 +637,7 @@ Step 3: Compare to same turn while sprinting (no decel modifier)
 | Single turn rate governs path + facing | 3.3.4 | Same Ï‰_max passed to both systems | âœ“ PASS |
 | Signed-angle rotation (not Lerp) | 3.3.4 | Atan2-based SignedAngleDeg() | âœ“ PASS |
 | Turn radius formula equivalence | FR-5 | r = v/Ï‰ equivalent to r = vÂ²/(a_lat Ã— agi) | âœ“ PASS |
-| Collision stumble shares dwell calc | 3.1.5 | Same STUMBLING state, same recovery | âœ“ PASS |
+| Collision handoff | 3.1.5 | Next-Physics knockdown flag and normalized entry force | ✓ PASS ([mirrored `PendingKeeperWhistle_SkipsCollisionPassWithoutRedeliveringKnockdown` cases](../../../src/match-engine/tests/MatchEngineCollisionTraceTests.cs)) |
 | Facing rate limitation documented | Architecture | Stage 1 facing multiplier path identified | âœ“ PASS |
 | Speed preserved during turns | Momentum | No auto-deceleration; AI decides speed reduction | âœ“ PASS |
 | Stumble preserves velocity vector | Momentum | Direction locked, friction drag bleeds speed | âœ“ PASS |
@@ -663,7 +658,7 @@ Step 3: Compare to same turn while sprinting (no decel modifier)
 | 3.4.3 (Turn Radius) | FR-5 (Sections 1-2) | Derived from turn rate; equivalence to FR-5 formula demonstrated |
 | 3.4.4 (Stumble) | Section 3.1.2 (STUMBLING state) | Stumble trigger â†’ state transition |
 | 3.4.4 | Section 3.1.5 (Dwell Calculation) | Stumble dwell time from Balance + speed |
-| 3.4.4 | Spec #3 (Collision System) | Shared STUMBLING state; stacking rules defined |
+| 3.4.4 | Spec #3 (Collision System) | Knockdown takes priority over turn-induced stumble |
 | 3.4.4 | Spec #17 (Event System) | AgentStumbleEvent published on trigger |
 | 3.4.5 (Lean Angle) | FR-8 (Animation Contract) | Data output for Stage 1 animation |
 | 3.4.6 (Integration) | Section 3.5 (Fatigue) | Fatigue affects turn rate via PerformanceContext |
@@ -671,3 +666,8 @@ Step 3: Compare to same turn while sprinting (no decel modifier)
 
 ---
 
+### Revision history (collision handoff audit)
+
+| Date | Erratum | Change |
+|---|---|---|
+| 2026-12-17 | ERR-003-012 | Align the reciprocal Stage 0 handoff with #3 and cite the mirrored regression. |

@@ -3,11 +3,11 @@
 **Purpose:** Comprehensive bibliography of all research papers, technical references, and internal documentation used to derive, validate, and implement collision system algorithms. Includes citation audit tracing every formula and constant to its source or explicitly flagging empirically-chosen values.
 
 **Created:** February 16, 2026, 2:45 PM PST  
-**Revised:** October 18, 2026 (ERR-003-010); prior: February 16, 2026, 3:30 PM PST  
-**Version:** 1.3  
+**Revised:** December 17, 2026 (ERR-003-012); prior: October 18, 2026 (ERR-003-010)
+**Version:** 1.4
 **Status:** Draft  
 **Author:** Claude (AI) with Anton (Lead Developer)  
-**Dependencies:** Section 3 (Core Systems v1.0), Section 4 (Data Structures v1.0), Section 5 (Testing v1.0), Section 6 (Performance Analysis v1.1), Section 7 (Future Extensions v1.1), Ball Physics Spec #1 (v1.x approved), Agent Movement Spec #2 (in review), Master Vol 1 (Physics Core)
+**Dependencies:** Section 3 (Core Systems v1.0), Section 4 (Data Structures v1.0), Section 5 (Testing v1.0), Section 6 (Performance Analysis v1.3), Section 7 (Future Extensions v1.2), Ball Physics Spec #1 (v1.x approved), Agent Movement Spec #2 (in review), Master Vol 1 (Physics Core)
 
 **Rendering note:** This document contains mathematical symbols (Ã—, â‰ˆ, Ï€, etc.) that require UTF-8 encoding to display correctly. If symbols appear garbled, verify the file is being read with UTF-8 encoding.
 
@@ -345,15 +345,15 @@ Cross-references to Master Volumes and related specifications.
 
 - **Version:** In review (February 2026)
 - **Sections referenced:**
-  - Section 3.1: State Machine â€” GROUNDED, STUMBLING states triggered by Collision System
+  - Section 3.1: State Machine — collision knockdown enters GROUNDED on the next Physics update (§3.4.1)
   - Section 3.5.4: `AgentPhysicalProperties` struct â€” consumed by Collision System
   - Section 3.6: Edge Cases â€” NaN recovery patterns shared
   - Section 7: References format â€” pattern followed by this section
 - **Interface contract:**
   - Agent Movement provides: `AgentPhysicalProperties` (position, velocity, mass, hitbox radius, strength, team ID)
-  - Collision System provides: `CollisionResponse` (velocity impulse, state change triggers)
+  - Collision applies accumulated velocity and position changes. MatchEngine passes the knockdown flag and normalized force to Agent Movement.
 - **Data contract details:** See Section 4.2 for authoritative field definitions and ranges.
-- **Relationship:** Collision System consumes agent state, produces collision responses that Agent Movement applies.
+- **Relationship:** Collision consumes movement snapshots, and Agent Movement consumes the resulting knockdown flag and force on the next Physics update.
 
 **[HEADING-SPEC]** Heading Mechanics Specification (Spec #10)
 
@@ -510,8 +510,6 @@ Quick-reference table mapping algorithms and constants to sources.
 | FALL_FORCE_BASE | 500 | 3.3.2 | **Empirically chosen** | âš ï¸ Gameplay-tuned |
 | FALL_FORCE_PER_STRENGTH | 50 | 3.3.2 | **Empirically chosen** | âš ï¸ Gameplay-tuned |
 | STUMBLE_THRESHOLD_FRACTION | 0.5 | 3.3.2 | **Empirically chosen** | âš ï¸ Gameplay-tuned |
-| GROUNDED_DURATION_MIN | 0.5 s | 3.3.3 | **Empirically chosen** | âš ï¸ Gameplay-tuned |
-| GROUNDED_DURATION_MAX | 2.0 s | 3.3.3 | **Empirically chosen** | âš ï¸ Gameplay-tuned |
 | MAX_PENETRATION_DEPTH | 0.5 m | 3.3.4 | **Safety limit** | âœ… Engineering |
 | MAX_COLLISION_PAIRS_PER_FRAME | 50 | 3.1 | **Safety limit** | âœ… Engineering |
 
@@ -575,133 +573,25 @@ Complete traceability from formulas and constants to sources. This audit verifie
 
 **Audit result:** Impulse formula sourced from Catto. Two constants (COR, same-team factor) are gameplay-tuned with rationale documented.
 
-### 8.6.4 Fall/Stumble Mechanics (Section 3.3.2) â€” REVISED IN v1.1
+### 8.6.4 Fall/Stumble Mechanics (Section 3.3.2)
 
-**Critical clarification:** The fall/stumble system uses **collision severity scores**, not true Newtonian force. This section documents the derivation and explains why the thresholds are abstract gameplay values.
+ERR-003-001 replaced the early frame-rate conversion with an average force over the modeled
+contact window. Divide impulse magnitude in kg·m/s by the positive contact duration in
+seconds, then compare the result in newtons with the gameplay-tuned thresholds in §3.3.2.
+At the default contact duration of 0.15 s, a pair impulse of 150 kg·m/s gives 1,000 N.
+A Strength 10 agent has a 1,000 N fall threshold and a 500 N stumble threshold. At that
+exact force the strict fall comparison fails and the stumble branch has probability 1.
 
-#### Collision Severity Calculation
+Section 8.2.3 records the early calibration targets. The Stage 0 match adapter discards
+collision stumble signals, so the signals and visible movement-state transitions measure
+different outcomes (§3.4.1). Any threshold calibration follows the match engine wiring
+backlog's KD-W1.
 
-Section 3.3.2 calculates "impact force" as:
+### 8.6.5 Grounded Duration (Agent Movement)
 
-```
-impactForce = |impulse| Ã— framerate
-            = |j| Ã— 60
-```
-
-Where `j` is the impulse magnitude in kgÂ·m/s.
-
-**This is NOT true Newtonian force (F = dp/dt).** True force would require knowing the actual contact duration, which is not simulated. Instead, this formula produces a **collision severity score** that:
-
-1. Scales with impulse magnitude (harder collisions = higher scores)
-2. Has units of kgÂ·m/sÂ², which dimensionally resembles force but is not physically accurate
-3. Is compared against gameplay-tuned thresholds
-
-#### Derivation of Threshold Values
-
-**Step 1: Calculate typical impulse magnitude**
-
-For a moderate collision (two 85 kg players, one at 5 m/s, other stationary):
-
-```
-v_rel = 5 m/s
-m1 = m2 = 85 kg
-e = 0.3 (COR)
-
-j = -(1 + e) Ã— v_rel / (1/m1 + 1/m2)
-  = -(1.3) Ã— 5 / (0.01176 + 0.01176)
-  = -6.5 / 0.02353
-  = -276 kgÂ·m/s
-
-|j| = 276 kgÂ·m/s
-```
-
-**Step 2: Calculate collision severity score**
-
-```
-severity = |j| Ã— 60 = 276 Ã— 60 = 16,560 severity units
-```
-
-**Step 3: Scale to desired gameplay thresholds**
-
-For the above "moderate collision" scenario, we want:
-- Low probability of stumble
-- Very low probability of fall
-
-Threshold design goal:
-- FALL_THRESHOLD for Strength 10 player: ~1000 severity units
-- This means the moderate collision (16,560) would definitely cause a fall
-
-**Wait â€” this doesn't match!** The moderate collision produces severity 16,560, but thresholds are 500â€“1500.
-
-**Resolution:** The thresholds in Section 3.3.2 were designed around a different interpretation. Re-examining Section 3.3.2 code:
-
-```csharp
-// From Section 3.3.2
-float impactForce = Mathf.Abs(j) * 60f; // Convert impulse to force
-```
-
-The `* 60` factor converts from impulse per frame to "per second" rate, but this produces very large numbers for typical collisions.
-
-**DESIGN INTENT:** The thresholds (FALL_FORCE_BASE = 500, FALL_FORCE_PER_STRENGTH = 50) are calibrated so that:
-
-- **Gentle contact** (walking speed collision, j â‰ˆ 50 kgÂ·m/s): severity = 3000 â†’ above stumble for weak player
-- **Moderate contact** (jogging collision, j â‰ˆ 150 kgÂ·m/s): severity = 9000 â†’ above fall threshold for most
-- **Hard contact** (sprinting collision, j â‰ˆ 300 kgÂ·m/s): severity = 18000 â†’ guaranteed fall
-
-**Threshold interpretation:**
-
-The thresholds 500â€“1500 are NOT directly compared to the severity score. Re-examining Section 3.3.2:
-
-```csharp
-float fallThreshold = FALL_FORCE_BASE + (strength Ã— FALL_FORCE_PER_STRENGTH);
-// Strength 10: 500 + 500 = 1000
-```
-
-The severity score IS directly compared to these thresholds, which means:
-
-- **Threshold 1000 vs. severity 9000**: The severity vastly exceeds the threshold
-- This produces very high fall probability for almost any contact
-
-**This indicates a potential issue in Section 3.3.2 implementation.** The thresholds may need to be scaled by ~10Ã— to produce desired fall/stumble ratios.
-
-#### Recommended Threshold Revision
-
-âš ï¸ **Implementation note for Stage 0:** During implementation, validate that the fall/stumble ratios match expectations (5% fall, 25% stumble, 70% no effect). If not, consider:
-
-1. Scaling thresholds up by 10Ã—: FALL_FORCE_BASE = 5000, FALL_FORCE_PER_STRENGTH = 500
-2. Or removing the `Ã— 60` factor from severity calculation
-3. Or using a different severity formula entirely
-
-**For this specification:** Document the thresholds as **abstract collision severity scores** that will be tuned during implementation. The exact values are gameplay parameters, not physics-derived constants.
-
-| Component | Implementation | Source | Status |
-|-----------|----------------|--------|--------|
-| Severity calculation | severity = \|impulse\| Ã— framerate | **Gameplay abstraction** | âš ï¸ Design decision |
-| FALL_FORCE_BASE | 500 severity units | **Empirically chosen** | âš ï¸ Gameplay-tuned |
-| FALL_FORCE_PER_STRENGTH | 50 severity units per point | **Empirically chosen** | âš ï¸ Gameplay-tuned |
-| STUMBLE_THRESHOLD_FRACTION | 0.5 (stumble at 50% of fall threshold) | **Empirically chosen** | âš ï¸ Gameplay-tuned |
-| FALL_PROBABILITY_RANGE | 500 severity units | **Empirically chosen** | âš ï¸ Gameplay-tuned |
-| Deterministic RNG | Seeded from match seed | MASTER-VOL1 Â§1.3 | âœ… Required |
-
-**Audit result:** Fall/stumble thresholds are explicitly gameplay-tuned abstract values. The severity calculation is a gameplay abstraction, not physics-accurate force. Implementation should validate ratios against real-world observations and adjust thresholds as needed.
-
-### 8.6.5 Grounded Duration (Section 3.3.3)
-
-| Component | Implementation | Source | Status |
-|-----------|----------------|--------|--------|
-| GROUNDED_DURATION_BASE | 1.2 s | **Empirically chosen** | âš ï¸ Gameplay-tuned |
-| GROUNDED_DURATION_PER_AGILITY | 0.03 s per point | **Empirically chosen** | âš ï¸ Gameplay-tuned |
-| GROUNDED_DURATION_MIN | 0.5 s | **Empirically chosen** | âš ï¸ Gameplay-tuned |
-| GROUNDED_DURATION_MAX | 2.0 s | **Empirically chosen** | âš ï¸ Gameplay-tuned |
-| Duration randomization | Uniform in [MIN, MAX] | **Design decision** | âœ… Documented |
-
-**Duration rationale:**
-- 0.5s minimum ensures fallen player is briefly vulnerable
-- 2.0s maximum prevents excessive downtime
-- Real football players recover in 0.5â€“3.0s typically
-- Goalkeeper exception (longer recovery) handled by Spec #11
-
-**Audit result:** Grounded duration is gameplay-tuned within realistic range. Will be tuned during playtesting.
+The Collision System's recovery contribution is normalized entry force (§3.4.1).
+Agent Movement owns the dwell formula and constants under
+[Spec #2 §3.1.5](../agent-movement/section-3-1-part-3.md) (ERR-003-012).
 
 ### 8.6.6 Safety Limits (Section 3.1, 3.3.4)
 
@@ -718,7 +608,9 @@ The severity score IS directly compared to these thresholds, which means:
 
 **Audit result:** Safety limits are engineering judgment values, not gameplay-tuned. They exist to catch bugs, not affect normal gameplay.
 
-### 8.6.7 Audit Summary
+### 8.6.7 Historical Audit Summary
+
+The table preserves the original drafting inventory, including the retired Collision duration constants.
 
 | Category | Total Constants | Academically Sourced | Empirically Chosen | Derived/Engineering |
 |----------|-----------------|----------------------|--------------------|---------------------|
@@ -739,3 +631,8 @@ The empirical percentage is concentrated in fall/stumble mechanics, which have l
 
 ---
 
+### Revision history (collision handoff audit)
+
+| Date | Erratum | Change |
+|---|---|---|
+| 2026-12-17 | ERR-003-012; ERR-003-001 back-propagation | v1.4. Route recovery to Spec #2 and reconcile the impact-force derivation. |

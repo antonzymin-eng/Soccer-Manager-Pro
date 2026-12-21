@@ -1,13 +1,14 @@
 // File:     src/match-engine/tests/MatchEngineCollisionTraceTests.cs
 // Created:  2026-12-12
+// Modified: 2026-12-17 [v1.2] (ERR-003-012: mirrored pending-whistle handoff regression)
 // Author:   —
-// Spec:     Collision System #3 FR-07 (ERR-003-011); Agent Movement #2 §3.1.5; #11 §3.8.5;
+// Spec:     Collision System #3 FR-07 (ERR-003-011); Agent Movement #2 §3.1.5; #11 §3.8.5; ERR-003-012;
 //           Deterministic Simulation #16 (snapshot digest). Code Standards #20.
 //           docs/tracking/collision-grounded-review-preregistration.md §8 acceptance criteria 1, 3, 4.
 // Purpose:  Lock the engine half of the collision trace seam: arming it leaves every per-tick
 //           snapshot digest unchanged (home and away mirrored); every collision knockdown links to
-//           a recorded fall and a delivered flag; a post-collision keeper whistle and full time are
-//           recorded as expected non-deliveries.
+//           a recorded fall and a delivered flag; keeper whistles and full time clear or suppress
+//           delivery as specified.
 
 using System;
 
@@ -225,6 +226,68 @@ namespace TacticalDirector.MatchEngine
             Assert.AreNotEqual(AgentMovementState.GROUNDED, engine.TestOnly_AgentSnapshot(b).CurrentState);
         }
 
+        [TestCase(0)]
+        [TestCase(1)]
+        public void PendingKeeperWhistle_SkipsCollisionPassWithoutRedeliveringKnockdown(int team)
+        {
+            var engine = new MatchEngine(Seed);
+            CollisionTraceRecorder trace = engine.TestOnly_ArmCollisionTrace();
+            engine.RunTick(); // Initialize kickoff formation before placing the collision pair.
+
+            float x = team == 0 ? 20f : MatchEngineConstants.PITCH_LENGTH_M - 20f;
+            float y = team == 0 ? 60f : MatchEngineConstants.PITCH_WIDTH_M - 60f;
+            // This contact can knock an outfielder down while producing a force below the normalization cap.
+            float speed = team == 0 ? 2.4f : -2.4f;
+            (int a, int b) = PlaceHeadOn(engine, x, y, speed);
+            int target = team == 0 ? a : b;
+            uint targetBit = 1u << target;
+
+            engine.RunTick();
+            long contactTick = trace.ResolveTick;
+            Assert.AreEqual(CollisionPassStatus.Ran, trace.PassStatus);
+            Assert.AreEqual(targetBit, trace.KnockdownMaskAfterPass & targetBit,
+                "the contact must produce a knockdown for the selected outfielder");
+
+            // Check the force carried over from the real pair response. A saturated example
+            // would also pass if the handoff sent 1 for every knockdown.
+            float expectedForce = 0f;
+            for (int i = 0; i < engine.TestOnly_CollisionContactRecordCount; i++)
+            {
+                AgentAgentContactRecord contact = engine.TestOnly_CollisionContactRecord(i);
+                if (contact.LowAgentId == Math.Min(a, b) && contact.HighAgentId == Math.Max(a, b))
+                {
+                    expectedForce = contact.ImpactForce / CollisionPhysicsConstants.MaxCollisionForceRef;
+                    break;
+                }
+            }
+            Assert.That(expectedForce, Is.GreaterThan(0f).And.LessThan(1f),
+                "the fixture requires an unsaturated contact force");
+
+            var illegalContact = new Vector3(x, MatchEngineConstants.PITCH_WIDTH_M * 0.5f,
+                MatchEngineConstants.BALL_REST_HEIGHT_M);
+            engine.TestOnly_ForceBallLoose(illegalContact, Vector3.zero);
+            int keeper = team * (MatchEngineConstants.SQUAD_SIZE / 2);
+            Assert.IsFalse(engine.TestOnly_TryKeeperHandContact(keeper, illegalContact));
+
+            engine.RunTick();
+            Assert.AreEqual(contactTick + 1, trace.PhysicsTick);
+            Assert.AreEqual(targetBit, trace.DeliveredKnockdownMask & targetBit);
+            Assert.AreEqual(CollisionPassStatus.SkippedPendingWhistle, trace.PassStatus);
+            AgentState entry = engine.TestOnly_AgentSnapshot(target);
+            Assert.AreEqual(AgentMovementState.GROUNDED, entry.CurrentState);
+            Assert.AreEqual(GroundedReason.COLLISION, entry.GroundedReason);
+            Assert.AreEqual(expectedForce, entry.CollisionForce, 1e-6f);
+
+            engine.RunTick();
+            Assert.AreEqual(contactTick + 2, trace.PhysicsTick);
+            Assert.IsTrue(trace.MovementRan);
+            Assert.AreEqual(0u, trace.DeliveredKnockdownMask, "the whistle clears the prior delivery");
+            AgentState recovery = engine.TestOnly_AgentSnapshot(target);
+            Assert.AreEqual(AgentMovementState.GROUNDED, recovery.CurrentState);
+            Assert.AreEqual(entry.CollisionForce, recovery.CollisionForce);
+            Assert.Greater(recovery.TimeInState, entry.TimeInState, "grounded dwell continues after the whistle");
+        }
+
         // ── Criterion 4: a fall on the last active tick is never read by movement ─────────────
 
         [TestCase(20f)]
@@ -261,9 +324,9 @@ namespace TacticalDirector.MatchEngine
 
         private const int ClaimFrame = 1001; // W8BDistributionTests.Fixture's claim frame.
 
-        // Places the first non-keeper outfielder of each team head-on, 0.6 m apart, closing at
-        // 16 m/s: far above every fall threshold, so the response draws a fall with probability 1.
-        private static (int, int) PlaceHeadOn(MatchEngine engine, float x, float y)
+        // Places the first outfielder of each team head-on. The default closing speed of
+        // 16 m/s saturates the fall probability. A negative speed mirrors the contact direction.
+        private static (int, int) PlaceHeadOn(MatchEngine engine, float x, float y, float speed = 8f)
         {
             int a = -1, b = -1;
             for (int i = 0; i < MatchEngineConstants.SQUAD_SIZE; i++)
@@ -272,8 +335,8 @@ namespace TacticalDirector.MatchEngine
                 if (engine.AgentTeamId(i) == 0 && a < 0) a = i;
                 if (engine.AgentTeamId(i) == 1 && b < 0) b = i;
             }
-            Set(engine, a, new Vector2(x, y), new Vector2(8f, 0f));
-            Set(engine, b, new Vector2(x + 0.6f, y), new Vector2(-8f, 0f));
+            Set(engine, a, new Vector2(x, y), new Vector2(speed, 0f));
+            Set(engine, b, new Vector2(x + Math.Sign(speed) * 0.6f, y), new Vector2(-speed, 0f));
             return (a, b);
         }
 
@@ -303,4 +366,5 @@ namespace TacticalDirector.MatchEngine
 // | Version | Date       | Author | Notes                                                                                   |
 // | 1.0     | 2026-12-12 | —      | Collision trace seam: digest neutrality (mirrored), integrity, whistle and full time. |
 // | 1.1     | 2026-12-12 | —      | Codex review: a delivered flag must be a NEW COLLISION entry (and entries = deliveries); Dead/Held non-vacuity; mirrored placed-restart test (Dead before C/T). |
+// | 1.2     | 2026-12-17 | —      | ERR-003-012: mirrored pending keeper whistle lock for one-time delivery, normalized force, and uninterrupted recovery. |
 #endregion
