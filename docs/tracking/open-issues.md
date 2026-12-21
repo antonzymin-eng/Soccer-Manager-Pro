@@ -1,6 +1,8 @@
 # Open Issues
 
-**Last Updated:** December 17, 2026 (Collision #3 audit) — ERR-003-014 tracks controlled-carrier fall resistance. The handoff and sampling errata are documented under ERR-003-012 and ERR-003-013. 48 active / 90 archived.
+**Last Updated:** December 21, 2026 (PRs #585, #587 and #597 combined) — `w13-defender-marking` gains its merge commits (#585) and `collision-movement-handoff-contract` now tracks only ERR-003-014, controlled-carrier fall resistance (#587). No entry opened or archived. 48 active / 92 archived.
+
+**Last Updated (prior):** December 17, 2026 (Collision #3 audit) — ERR-003-014 tracks controlled-carrier fall resistance. The handoff and sampling errata are documented under ERR-003-012 and ERR-003-013. 48 active / 90 archived.
 
 **Last Updated (prior):** December 14, 2026 — W13 (`w13-defender-marking`): new December 14 update records the merged flip with its merge commits (PR #562 `2f513fbc`; follow-ups #564 `2d89e45a`, #563 `4e3c9605`, #566 `f829720a`) and the remaining open items; the November 21 header and the entry title are annotated as dated. Index title in `project-reference.md` updated. Counts unchanged by this entry (46 active / 90 archived after merging main `8ceb65ac`, whose `p3-slot0-scoring-advantage` entry is the 46th).
 
