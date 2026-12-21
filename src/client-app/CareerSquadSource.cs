@@ -32,9 +32,7 @@ namespace TacticalDirector.ClientApp
             SeasonLoop loop = session.Loop;
             SeasonState season = loop.State;
             int club = season.ManagedClubId;
-            Squad squad = loop.Progression == null
-                ? session.League.ResolveByClubId(club)
-                : loop.Progression.SquadFor(club);
+            Squad squad = loop.Progression.SquadFor(club);
 
             bool hasRemainingFixture = false;
             for (int i = 0; i < season.FixtureCount; i++)
@@ -54,9 +52,9 @@ namespace TacticalDirector.ClientApp
             for (int i = 0; i < squad.Count; i++)
             {
                 PlayerRecord player = squad.GetPlayer(i);
-                MedicalViewModel medical = career == null ? default : career.MedicalView(club, player.PlayerId);
-                int ban = discipline?.EntryFor(player.PlayerId, DisciplineConstants.LeagueCompetitionKey)
-                    .BanMatchesRemaining ?? 0;
+                MedicalViewModel medical = career.MedicalView(club, player.PlayerId);
+                int ban = discipline.EntryFor(player.PlayerId, DisciplineConstants.LeagueCompetitionKey)
+                    .BanMatchesRemaining;
                 players.Add(new CareerSquadViewModel.Player(in player, Array.IndexOf(eleven, player.PlayerId) + 1,
                     in medical, ban));
             }
@@ -73,8 +71,7 @@ namespace TacticalDirector.ClientApp
                 int position = left.Position.CompareTo(right.Position);
                 return position == 0 ? left.Id.CompareTo(right.Id) : position;
             });
-            return new CareerSquadViewModel(session.ManagedClubName, career != null, discipline != null,
-                hasRemainingFixture, players.AsReadOnly());
+            return new CareerSquadViewModel(session.ManagedClubName, hasRemainingFixture, players.AsReadOnly());
         }
     }
 }
@@ -82,4 +79,5 @@ namespace TacticalDirector.ClientApp
 #region VersionHistory
 // | Version | Date       | Author | Notes                                             |
 // | 1.0     | 2026-12-21 | —      | Read the squad and availability for both screens. |
+// | 1.1 | 2026-12-21 | — | Read the progression roster and availability state required by the career client. |
 #endregion

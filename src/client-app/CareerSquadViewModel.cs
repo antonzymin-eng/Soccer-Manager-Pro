@@ -57,12 +57,6 @@ namespace TacticalDirector.ClientApp
         /// <summary>The managed club's display name.</summary>
         public readonly string ClubName;
 
-        /// <summary>Whether the active career carries medical state.</summary>
-        public readonly bool HasMedical;
-
-        /// <summary>Whether the active career carries discipline state.</summary>
-        public readonly bool HasDiscipline;
-
         /// <summary>Whether the club has an unplayed fixture this season.</summary>
         public readonly bool HasRemainingFixture;
 
@@ -75,12 +69,9 @@ namespace TacticalDirector.ClientApp
         /// <summary>Whether the snapshot includes an automatically selected lineup.</summary>
         public bool HasStartingEleven => HasSquad && Players.Count > 0 && Players[0].StartingSlot > 0;
 
-        internal CareerSquadViewModel(string clubName, bool hasMedical, bool hasDiscipline,
-            bool hasRemainingFixture, ReadOnlyCollection<Player> players)
+        internal CareerSquadViewModel(string clubName, bool hasRemainingFixture, ReadOnlyCollection<Player> players)
         {
             ClubName = clubName;
-            HasMedical = hasMedical;
-            HasDiscipline = hasDiscipline;
             HasRemainingFixture = hasRemainingFixture;
             Players = players;
         }
@@ -90,4 +81,5 @@ namespace TacticalDirector.ClientApp
 #region VersionHistory
 // | Version | Date       | Author | Notes                                             |
 // | 1.0     | 2026-12-21 | —      | Project the managed roster and its availability.  |
+// | 1.1 | 2026-12-21 | — | Reflect the medical and discipline data supplied by every playable career. |
 #endregion

@@ -396,6 +396,9 @@ namespace TacticalDirector.MatchClientUnity
             screen == ClientScreens.CareerSquad ? _careerSquadHeading :
             screen == ClientScreens.CareerAvailability ? _careerAvailabilityHeading : null;
 
+        private static bool IsCareerInspectionScreen(ScreenId screen) =>
+            screen == ClientScreens.CareerSquad || screen == ClientScreens.CareerAvailability;
+
         private void RefreshCareer(bool force = false)
         {
             if (_career == null) return;
@@ -462,6 +465,10 @@ namespace TacticalDirector.MatchClientUnity
                 else
                     Focus(heading);
             }
+            // These pages own their heading and return focus. A later presenter revision must not
+            // send focus back to the Home heading after the inspection opener has been restored.
+            if (changedScreen && (IsCareerInspectionScreen(screen) || IsCareerInspectionScreen(previousScreen)))
+                _lastScreen = screen;
             if (!_career.IsBusy && _careerFocusReturn != null)
             {
                 if (!changedScreen && string.IsNullOrEmpty(notice) && heading != null &&
@@ -488,4 +495,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.10 | 2026-11-20 | — | Page the standings (eight rows under a position heading) with Higher / Your / Lower position controls after the rows, sharing the fixture paging focus rule, so every row is reachable by keyboard at 200% text scale. |
 // | 1.11 | 2026-11-20 | — | PR #557 review: the page heading and rows are one Region Tab stop (top shown on focus, arrow keys scroll it), the paging controls reveal the whole standings block when it fits, and a page change reveals the focused control after the new rows are laid out. |
 // | 1.12 | 2026-12-21 | — | Bind Squad and Availability pages with scroll regions and Back focus restoration. |
+// | 1.13 | 2026-12-21 | — | Keep opener focus on the inspection routes without changing earlier career entry routes. |
 #endregion

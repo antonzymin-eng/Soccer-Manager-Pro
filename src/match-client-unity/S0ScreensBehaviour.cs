@@ -636,11 +636,10 @@ namespace TacticalDirector.MatchClientUnity
                     if (_lastScreen != _view.Screen)
                     {
                         _lastScreen = _view.Screen;
-                        // Career pages manage their own first focus and restore the opener on Back.
-                        if (CareerHeading(_view.Screen) == null)
-                            Focus(_view.Screen == ClientScreens.MainMenu ? _menuHeading :
-                                _view.Screen == ClientScreens.TacticsSetup ? _setupHeading :
-                                _view.Screen == ClientScreens.MatchView ? _matchHeading : _reportHeading);
+                        Focus(CareerHeading(_view.Screen) ??
+                            (_view.Screen == ClientScreens.MainMenu ? _menuHeading :
+                             _view.Screen == ClientScreens.TacticsSetup ? _setupHeading :
+                             _view.Screen == ClientScreens.MatchView ? _matchHeading : _reportHeading));
                     }
 
                     if (!_wasFullTime && _view.IsFullTime)
@@ -1410,4 +1409,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.14 | 2026-11-18 | — | Put career actions first in the startup menu when the career shell is enabled. |
 // | 1.15 | 2026-11-20 | — | Focus shows a control's reveal group first when it fits; a focused item taller than the viewport shows its top; arrow keys scroll a focused Region by half a viewport within its bounds. |
 // | 1.16 | 2026-12-21 | — | Route Escape and first focus for the career inspection pages. |
+// | 1.17 | 2026-12-21 | — | Restore the pre-existing generic heading focus route. |
 #endregion

@@ -206,13 +206,17 @@ namespace TacticalDirector.ClientApp
         /// <summary>Lifetime-stable read-only Club Finances registration.</summary>
         public ScreenRegistration FinancesRegistration => new ScreenRegistration(ClientScreens.ClubFinances, this, null);
 
+        /// <summary>Lifetime-stable read-only Squad registration.</summary>
+        public ScreenRegistration SquadRegistration => new ScreenRegistration(ClientScreens.CareerSquad, this, null);
+        /// <summary>Lifetime-stable read-only Availability registration.</summary>
+        public ScreenRegistration AvailabilityRegistration => new ScreenRegistration(ClientScreens.CareerAvailability, this, null);
+
         internal void AttachFlow(ClientScreenFlow flow)
         {
             if (_disposed) throw new ObjectDisposedException(nameof(ClientCareerCoordinator));
             if (_flow != null) throw new InvalidOperationException("Career coordinator already belongs to a shell.");
-            if (flow == null || !flow.HasTransferScreens) throw new ArgumentException("Nine registered screens are required (§5-P8).", nameof(flow));
-            flow.RegisterSeasonScreens(new ScreenRegistration(ClientScreens.CareerSquad, this, null),
-                new ScreenRegistration(ClientScreens.CareerAvailability, this, null));
+            if (flow == null || !flow.HasSeasonInspectionScreens)
+                throw new ArgumentException("A complete career flow with Squad and Availability is required.", nameof(flow));
             _flow = flow;
         }
 
@@ -683,4 +687,5 @@ namespace TacticalDirector.ClientApp
 // | 1.10 | 2026-11-18 | — | Cancel the worker and drain only an admitted filesystem mutation at shutdown. |
 // | 1.11 | 2026-11-18 | — | Restore the completion error boundary and expose the writer drain checkpoint to tests. |
 // | 1.12 | 2026-12-21 | — | Publish the career squad snapshot and route both read-only screens. |
+// | 1.13 | 2026-12-21 | — | Expose read-only registrations and require a complete flow at attachment. |
 #endregion

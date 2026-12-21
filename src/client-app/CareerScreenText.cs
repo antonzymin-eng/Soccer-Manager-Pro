@@ -59,7 +59,7 @@ namespace TacticalDirector.ClientApp
             R("squad.back", "Back to Career Home"),
             R("squad.missing", "Squad data is unavailable."),
             R("squad.lineup", "Automatic starting XI"),
-            R("squad.preview", "Based on today's squad and availability. The lineup can change by matchday."),
+            R("squad.preview", "Based on current availability. Recovery and new injuries can change the lineup before kickoff."),
             R("squad.no_fixture", "Your club has no remaining fixture this season."),
             R("squad.no_lineup", "The squad cannot field a complete starting XI today."),
             R("squad.backfill", "The automatic selection includes an unavailable player so the club can field a full XI."),
@@ -69,14 +69,10 @@ namespace TacticalDirector.ClientApp
             R("squad.player.status", "{0} | {1}", "SS"),
             R("availability.injuries", "Injuries"), R("availability.suspensions", "League suspensions"),
             R("availability.no_injuries", "No current injuries."), R("availability.no_suspensions", "No current league suspensions."),
-            R("availability.medical_missing", "Medical data is unavailable for this career."),
-            R("availability.discipline_missing", "Discipline data is unavailable for this career."),
             R("injury.Minor", "Minor injury"), R("injury.Moderate", "Moderate injury"),
             R("injury.Serious", "Serious injury"),
-            R("injury.days.one", "{0} ({1} day of recovery left)", "SI"),
-            R("injury.days.other", "{0} ({1} days of recovery left)", "SI"),
-            R("ban.one", "Suspended ({0} league match left)", "I"),
-            R("ban.other", "Suspended ({0} league matches left)", "I"),
+            R("injury.days", "{0} (recovery days left: {1})", "SI"),
+            R("ban.matches", "Suspended (league matches left: {0})", "I"),
             R("autosave.error", "Autosave failed: {0}", "S"),
             R("schedule", "Schedule"), R("schedule.list", "Fixtures"), R("schedule.calendar", "Calendar"),
             R("schedule.previous", "Previous week"), R("schedule.current", "Current week"), R("schedule.next", "Next week"),
@@ -198,7 +194,6 @@ namespace TacticalDirector.ClientApp
         public string SquadInjuries(in CareerSquadViewModel squad)
         {
             if (!squad.HasSquad) return Label("squad.missing");
-            if (!squad.HasMedical) return Label("availability.medical_missing");
             return Absences(in squad, true);
         }
 
@@ -206,7 +201,6 @@ namespace TacticalDirector.ClientApp
         public string SquadSuspensions(in CareerSquadViewModel squad)
         {
             if (!squad.HasSquad) return string.Empty;
-            if (!squad.HasDiscipline) return Label("availability.discipline_missing");
             return Absences(in squad, false);
         }
 
@@ -241,11 +235,11 @@ namespace TacticalDirector.ClientApp
             Text.Format(cell + ".name", "squad.player", player.Name, Label("position." + player.Position));
 
         private string InjuryStatus(in CareerSquadViewModel.Player player, string cell) =>
-            Text.Format(cell + ".injury", player.RecoveryDays == 1 ? "injury.days.one" : "injury.days.other",
+            Text.Format(cell + ".injury", "injury.days",
                 Label("injury." + player.Injury), player.RecoveryDays);
 
         private string BanStatus(in CareerSquadViewModel.Player player, string cell) =>
-            Text.Format(cell + ".ban", player.BanMatches == 1 ? "ban.one" : "ban.other", player.BanMatches);
+            Text.Format(cell + ".ban", "ban.matches", player.BanMatches);
 
         /// <summary>Visible save state; incompatible/damaged slots remain listed.</summary>
         public string Slot(in CareerSlotSummary row)
@@ -556,4 +550,5 @@ namespace TacticalDirector.ClientApp
 // | 1.9 | 2026-11-19 | — | Localize completed-round scores and format standings columns. |
 // | 1.10 | 2026-11-20 | — | Page the standings: position heading and Higher / Your / Lower position labels (keyboard reach at 200% text scale). |
 // | 1.11 | 2026-12-21 | — | Format the squad, lineup preview, injury recovery and league bans. |
+// | 1.12 | 2026-12-21 | — | Use localizable count labels and disclose that kickoff-day updates may change selection. |
 #endregion

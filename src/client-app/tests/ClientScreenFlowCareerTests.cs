@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/ClientScreenFlowCareerTests.cs
 // Created:  2026-10-18
-// Modified: 2026-10-18
+// Modified: 2026-12-21
+// Modified (prior): 2026-10-18
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P7 (career moves), UI / Client
 //           Framework #38 §3.2 (FR-UI-011), Code Standards #20
@@ -30,6 +31,48 @@ namespace TacticalDirector.ClientApp.Tests
             Reg(ClientScreens.CareerHome),
             Reg(ClientScreens.NewCareer),
             Reg(ClientScreens.LoadCareer));
+
+        private static ClientScreenFlow NewInspectionFlow(ScreenId squad, ScreenId availability) =>
+            new ClientScreenFlow(
+                Reg(ClientScreens.MainMenu), Reg(ClientScreens.TacticsSetup), Reg(ClientScreens.MatchView),
+                Reg(ClientScreens.PostMatchReport), Reg(ClientScreens.CareerHome), Reg(ClientScreens.NewCareer),
+                Reg(ClientScreens.LoadCareer), Reg(ClientScreens.Transfers), Reg(ClientScreens.ClubFinances),
+                Reg(squad), Reg(availability));
+
+        [Test]
+        public void InspectionRegistrationRejectsWrongIdsAndOlderFlowsRefuseTheMoves()
+        {
+            ArgumentException wrongSquad = Assert.Throws<ArgumentException>(() =>
+                NewInspectionFlow(ClientScreens.CareerAvailability, ClientScreens.CareerAvailability));
+            Assert.AreEqual("squad", wrongSquad.ParamName);
+            ArgumentException wrongAvailability = Assert.Throws<ArgumentException>(() =>
+                NewInspectionFlow(ClientScreens.CareerSquad, ClientScreens.CareerSquad));
+            Assert.AreEqual("availability", wrongAvailability.ParamName);
+
+            ClientScreenFlow legacy = NewCareerFlow();
+            legacy.ContinueCareer();
+            Assert.Throws<InvalidOperationException>(legacy.OpenCareerSquad);
+            Assert.Throws<InvalidOperationException>(legacy.OpenCareerAvailability);
+            Assert.AreEqual(ClientScreens.CareerHome, legacy.Current);
+        }
+
+        [Test]
+        public void InspectionMovesPushFromCareerHomeAndOnlyTheirOwnBackCanPop()
+        {
+            ClientScreenFlow flow = NewInspectionFlow(ClientScreens.CareerSquad, ClientScreens.CareerAvailability);
+            Assert.Throws<InvalidOperationException>(flow.OpenCareerSquad);
+            Assert.Throws<InvalidOperationException>(flow.OpenCareerAvailability);
+            flow.ContinueCareer();
+            flow.OpenCareerSquad();
+            Assert.AreEqual(ClientScreens.CareerSquad, flow.CurrentRegistration.Id);
+            Assert.Throws<InvalidOperationException>(flow.CloseCareerAvailability);
+            flow.CloseCareerSquad();
+            flow.OpenCareerAvailability();
+            Assert.AreEqual(ClientScreens.CareerAvailability, flow.CurrentRegistration.Id);
+            Assert.Throws<InvalidOperationException>(flow.CloseCareerSquad);
+            flow.CloseCareerAvailability();
+            Assert.AreEqual(ClientScreens.CareerHome, flow.Current);
+        }
 
         [Test]
         public void NewCareer_StartReplacesTheForm_SoQuitLandsOnMainMenu()
@@ -140,4 +183,5 @@ namespace TacticalDirector.ClientApp.Tests
 #region VersionHistory
 // | Version | Date       | Author | Notes                                                          |
 // | 1.0     | 2026-10-18 | —      | Initial creation (§5-P7): 6 career-flow locks.                 |
+// | 1.1 | 2026-12-21 | — | Check inspection registration guards, legacy construction and guarded Back. |
 #endregion

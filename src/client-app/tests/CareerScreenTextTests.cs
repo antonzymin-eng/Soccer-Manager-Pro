@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/CareerScreenTextTests.cs
 // Created:  2026-11-03
-// Modified: 2026-11-20
+// Modified: 2026-12-21
+// Modified (prior): 2026-11-20
 // Author:   —
 // Spec:     Interactive Unity client §5-P7; Localization #49; Code Standards #20
 // Purpose:  Validate career display semantics and shared formatter isolation/admission.
@@ -10,7 +11,9 @@ using System.Globalization;
 
 using NUnit.Framework;
 
+using TacticalDirector.InjuriesMedical;
 using TacticalDirector.Localization;
+using TacticalDirector.PlayerDatabase;
 using TacticalDirector.SeasonSave;
 
 namespace TacticalDirector.ClientApp.Tests
@@ -18,6 +21,67 @@ namespace TacticalDirector.ClientApp.Tests
     [TestFixture]
     public sealed class CareerScreenTextTests
     {
+        [Test]
+        public void SquadLineupExplainsEmergencySelectionAndUnavailablePreviews()
+        {
+            var text = new CareerScreenText();
+            PlayerRecord player = PlayerRecord.CreateDefault(7);
+            var injured = new MedicalViewModel(InjurySeverity.Moderate, 2, 1, false);
+            var emergency = new CareerSquadViewModel("Club", true, Array.AsReadOnly(new[]
+            {
+                new CareerSquadViewModel.Player(in player, 1, in injured, 5)
+            }));
+            string lineup = text.SquadLineup(in emergency);
+            Assert.That(lineup, Does.Contain("includes an unavailable player"));
+            Assert.That(lineup, Does.Contain("recovery days left: 2"));
+            Assert.That(lineup, Does.Contain("league matches left: 5"));
+
+            var incomplete = new CareerSquadViewModel("Club", true, Array.AsReadOnly(new[]
+            {
+                new CareerSquadViewModel.Player(in player, 0, in injured, 0)
+            }));
+            Assert.AreEqual("The squad cannot field a complete starting XI today.", text.SquadLineup(in incomplete));
+        }
+
+        [Test]
+        public void CompletedSeasonShowsTheRosterWithNoLineupPreview()
+        {
+            using var temp = new TempSlots();
+            var holder = new CareerSessionHolder();
+            CareerSession session = CareerTestSupport.StartQuick(temp.Slots);
+            holder.Set(session);
+            var source = new CareerSquadSource(holder);
+            Assert.IsTrue(source.Project().HasStartingEleven);
+
+            CareerTestSupport.ProgressUntil(session, CareerProgressAction.StartNextSeason);
+            CareerSquadViewModel completed = source.Project();
+            Assert.IsTrue(completed.HasSquad);
+            Assert.IsFalse(completed.HasRemainingFixture);
+            Assert.IsFalse(completed.HasStartingEleven);
+            Assert.AreEqual("Your club has no remaining fixture this season.",
+                new CareerScreenText().SquadLineup(in completed));
+        }
+
+        [TestCase(1)]
+        [TestCase(2)]
+        [TestCase(5)]
+        public void StaticAvailabilityLabelsLetTheLocalePlaceTheCount(int count)
+        {
+            var text = new CareerScreenText(new[]
+            {
+                new TemplateCatalogue.StaticRow(new LocalizationKey("ui.career.injury.days"), "Recovery [{1}] — {0}"),
+                new TemplateCatalogue.StaticRow(new LocalizationKey("ui.career.ban.matches"), "League ban [{0}]")
+            }, new LocaleId("qps-ploc"));
+            PlayerRecord player = PlayerRecord.CreateDefault(7);
+            var injured = new MedicalViewModel(InjurySeverity.Moderate, count, 1, false);
+            var squad = new CareerSquadViewModel("Club", true, Array.AsReadOnly(new[]
+            {
+                new CareerSquadViewModel.Player(in player, 0, in injured, count)
+            }));
+            Assert.That(text.SquadInjuries(in squad), Does.Contain($"Recovery [{count}] — Moderate injury"));
+            Assert.That(text.SquadSuspensions(in squad), Does.Contain($"League ban [{count}]"));
+        }
+
         [Test]
         public void CareerContentDoesNotChangeTheS0LoadedIdentity()
         {
@@ -243,4 +307,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.3 | 2026-11-19 | — | Cover the paged fixture list, its position heading and paging labels. |
 // | 1.4 | 2026-11-19 | — | Verify localized scorelines and signed goal differences. |
 // | 1.5 | 2026-11-20 | — | Cover the standings page heading and the Higher / Your / Lower position labels. |
+// | 1.6 | 2026-12-21 | — | Cover inspection fallbacks and localized quantity labels. |
 #endregion
