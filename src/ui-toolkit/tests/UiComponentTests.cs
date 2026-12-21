@@ -1,6 +1,6 @@
 // File:     src/ui-toolkit/tests/UiComponentTests.cs
 // Created:  2026-11-30
-// Modified:  2026-12-20
+// Modified:  2026-12-21
 // Author:   —
 // Spec:     UI / Client Framework #38 §7.2, UI Toolkit presentation design T1
 // Purpose:  Verify the gallery's serialized bindings and the components' focus and reflow contracts.
@@ -264,6 +264,7 @@ namespace TacticalDirector.UiToolkit.Tests
                 background.Add(opener);
                 using var keyboard = new UiKeyboardScope(root, opener);
                 var dialog = new UiDialog(root, background, keyboard, "Fixture details", "Close details");
+                opener.clicked += () => dialog.Open(opener);
                 int backgroundBackActions = 0;
                 background.RegisterCallback<NavigationCancelEvent>(_ => backgroundBackActions++);
                 background.RegisterCallback<KeyDownEvent>(evt =>
@@ -275,11 +276,20 @@ namespace TacticalDirector.UiToolkit.Tests
 
                 opener.Focus();
                 SendKey(opener, KeyCode.F8);
+                var ring = root.Q<VisualElement>(className: FOCUS_RING);
+                Assert.That(ring, Is.Not.Null);
+                var ringHost = ring.hierarchy.parent;
+                Assert.That(ringHost.hierarchy.parent, Is.SameAs(background));
                 dialog.Open(opener);
+                Assert.That(ringHost.style.display.value, Is.EqualTo(DisplayStyle.None));
                 var heading = root.Query<Label>().ToList().Single(label => label.text == "Fixture details");
                 var close = root.Query<Button>().ToList().Single(button => button.text == "Close details");
                 yield return WaitForFocus(heading);
+                yield return WaitForPanelUpdate(root);
+                yield return WaitForLayout(heading);
                 Assert.That(background.enabledInHierarchy, Is.False);
+                Assert.That(ringHost.hierarchy.parent, Is.SameAs(heading.hierarchy.parent));
+                Assert.That(ringHost.style.display.value, Is.EqualTo(DisplayStyle.Flex));
 
                 SendKey(heading, KeyCode.Tab);
                 AssertFocus(close);
@@ -311,6 +321,7 @@ namespace TacticalDirector.UiToolkit.Tests
                 Assert.That(dialog.IsOpen, Is.False);
                 Assert.That(background.enabledInHierarchy, Is.True);
                 AssertFocus(opener);
+                Assert.That(ringHost.hierarchy.parent, Is.SameAs(background));
                 using (var keyUp = KeyUpEvent.GetPooled('\0', KeyCode.Escape, EventModifiers.None))
                 {
                     keyUp.target = opener;
@@ -322,7 +333,11 @@ namespace TacticalDirector.UiToolkit.Tests
                 SendCancel(opener);
                 Assert.That(backgroundBackActions, Is.EqualTo(1));
 
-                dialog.Open(opener);
+                using (var submit = NavigationSubmitEvent.GetPooled(EventModifiers.None))
+                {
+                    submit.target = opener;
+                    opener.SendEvent(submit);
+                }
                 yield return WaitForFocus(heading);
                 SendCancel(heading);
                 yield return WaitForFocus(opener);
@@ -476,4 +491,5 @@ namespace TacticalDirector.UiToolkit.Tests
 // | 1.2     | 2026-11-30 | —      | Exercise controller Cancel and compile player scripts.  |
 // | 1.3     | 2026-12-01 | —      | Cover configuration, Cancel order and Back routing.    |
 // | 1.4     | 2026-12-20 | —      | Check focus geometry and isolate paired Escape events. |
+// | 1.5     | 2026-12-21 | —      | Check dialog submit and keyboard outline transfer.     |
 #endregion
