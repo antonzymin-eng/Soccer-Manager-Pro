@@ -1,6 +1,7 @@
 // File:     src/season-save/tests/SeasonSaveTransfersTests.cs
 // Created:  2026-10-18
-// Modified: 2026-10-20 (M6 orphan-contract negatives at Load and composition; L2 stale comment — v1.1)
+// Modified: 2026-12-22 (#43 T1)
+// Prior-Modified: 2026-10-20 (M6 orphan-contract negatives at Load and composition; L2 stale comment — v1.1)
 // Author:   —
 // Spec:     Transfers, Contracts & Negotiation #31 §4.4 / §5.5 T-TX-DET-001 / §7.1 T1, FR-TX-012/014/027/028;
 //           Season & Competition Loop #30 Appendix B (frame v8); ERR-031-003; Code Standards #20
@@ -203,7 +204,7 @@ namespace TacticalDirector.SeasonSave
                 b.WorldBlob, b.SeasonBlob, new TrainingBlock(b.TrainingBlob), new MedicalBlock(b.MedicalBlob),
                 new AppearanceBlock(b.AppearanceBlob), new ProgressionBlock(b.ProgressionBlob),
                 new DisciplineBlock(b.DisciplineBlob), new FinanceBlock(b.FinanceBlob),
-                new TransfersBlock(foreign), b.MatchBlob));
+                new TransfersBlock(foreign), new CompetitionBlock(b.CompetitionBlob), b.MatchBlob));
 
             var e = Assert.Throws<ArgumentException>(() => SeasonSaveManager.Load(path));
             StringAssert.Contains("managed club", e.Message);
@@ -223,7 +224,7 @@ namespace TacticalDirector.SeasonSave
                 b.WorldBlob, b.SeasonBlob, new TrainingBlock(b.TrainingBlob), new MedicalBlock(b.MedicalBlob),
                 new AppearanceBlock(b.AppearanceBlob), new ProgressionBlock(b.ProgressionBlob),
                 new DisciplineBlock(b.DisciplineBlob), new FinanceBlock(b.FinanceBlob),
-                new TransfersBlock(orphan), b.MatchBlob));
+                new TransfersBlock(orphan), new CompetitionBlock(b.CompetitionBlob), b.MatchBlob));
 
             var e = Assert.Throws<ArgumentException>(() => SeasonSaveManager.Load(path));
             StringAssert.Contains("does not carry", e.Message);
@@ -254,7 +255,7 @@ namespace TacticalDirector.SeasonSave
 
             var e = Assert.Throws<InvalidOperationException>(() => SeasonSaveManager.Load(path));
             StringAssert.Contains("format version 7", e.Message);
-            Assert.That(SeasonSaveConstants.SEASON_SAVE_FORMAT_VERSION, Is.EqualTo(8u));
+            Assert.That(SeasonSaveConstants.SEASON_SAVE_FORMAT_VERSION_LEGACY_LEAGUE, Is.EqualTo(8u));
         }
 
         // ── helpers ──────────────────────────────────────────────────────────────────
@@ -345,4 +346,5 @@ namespace TacticalDirector.SeasonSave
 // |         |            |        | Composition_WithAnOrphanContract_IsRefused (the missing negatives for |
 // |         |            |        | the roster rule at Load and at composition); stale "TransfersState's  |
 // |         |            |        | own id check" comment corrected (deleted by ERR-031-005).             |
+// | 1.2 | 2026-12-22 | — | Preserve the competition block when reframing. |
 #endregion

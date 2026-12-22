@@ -1,20 +1,22 @@
 # Competition Structure #43 — Section 7: Future Extensions & T-Phase Plan
 
 **Created:** July 24, 2026
-**Last Updated:** October 30, 2026 (v0.3 — §7.4 records implementation-time findings under roadmap C6; prior: July 24, 2026 (v0.2 — cross-set AR pass 3; prior v0.1 initial))
-**Version:** 0.3
+**Last Updated:** December 22, 2026 (v0.5 — Record T1 persistence, compatibility and the composition boundary.)
+**Last Updated (prior):** December 22, 2026 (v0.4 — record the T0 league partition binding).
+**Last Updated (prior):** October 30, 2026 (v0.3 — §7.4 records implementation-time findings under roadmap C6; prior: July 24, 2026 (v0.2 — cross-set AR pass 3; prior v0.1 initial))
+**Version:** 0.5
 **Status:** APPROVED
 
 ---
 
 ## 7.1 T-phase implementation plan (post-APPROVED)
 
-- **T0** — `TacticalDirector.Competition` assembly: `CompetitionFormat` / `Competition` /
+- **T0** — [`TacticalDirector.Competition` assembly](../../../src/competition/competition.asmdef): `CompetitionFormat` / `Competition` /
   `CompetitionSet` + the instance-0 binding + `CompetitionConstants`. Behaviour-neutral by
   construction (KD-8 — the registry is inert on the season path).
 - **T1** — `CompetitionSaveCodec` (`COMPETITION_SAVE_FORMAT_VERSION` = 1) + composition into #30's
-  season save (outer `SEASON_SAVE_FORMAT_VERSION` bump coordinated here — exact version TBD,
-  §4.4). Fail-loud gates (F3/F4) incl. canonical-order + coherence decode.
+  season save (outer `SEASON_SAVE_FORMAT_VERSION` 9, §4.4). Version 8 loads with the
+  implicit league binding. The codec validates the single canonical binding and its version.
 - **T2** — a **second round-robin division** (another instance over #30's pure machinery) +
   division membership + `ApplyPromotionRelegation` at (a') — landing the **#30 (a') execution
   hook** (the first half of the soft-reserved ERR-030-008: the transform's membership output
@@ -50,8 +52,8 @@
 
 - **#30 (season loop):** the (a') insertion point (FR-SN-031) is #43's transform site — before
   #40's (b'); the T-phase ERR-030-008 coordinations are (i) the (a') execution hook (T2) and
-  (ii) the deep fixture-day driver (T3). #43 never references #30's assembly; #30's pure types
-  (`FixtureScheduler`/`LeagueTable`) are consumed per instance.
+  (ii) the deep fixture-day driver (T3). The root calls the #30 fixture and table helpers per instance
+  and passes their values across the assembly boundary.
 - **#40 (finances):** reads post-promotion standings at (b') — already recorded from #40's side;
   per-competition prize money is #40's deep extension reading #43's per-competition finishes.
 - **#44 (discipline, future):** scopes suspensions by the `CompetitionId` #43 carries on
@@ -63,29 +65,20 @@
 
 ## 7.4 Findings recorded against implemented code (roadmap C6, October 30, 2026)
 
-Recorded, not applied. This spec has no `src/` assembly, so under roadmap C6 these findings are discharged
-in the landing named in each bullet, in the same commit as the code they govern. Found by the October 30,
-2026 wide check of assembly-less specs against implemented code on `main`. The normative text above is
-unchanged.
+The October 30, 2026 review recorded these findings for the corresponding implementation phases.
 
-- **#44 has landed** (August 13, 2026, `src/discipline/`). It carries `DisciplineConstants.LeagueCompetitionKey
-  = 0` as a `[CROSS]` copy of this spec's `LEAGUE_COMPETITION_ID`, kept as a literal because no #43 symbol
-  exists. §7.2, §7.3 and §8 still treat #44 as a future consumer. At T0, replace that literal with a
-  compiler-checked reference, placing the constant where `discipline` can reference it without a cycle, and
-  land the ERR-044 Appendix A back-prop that file's history records as owed.
+- **#44 league partition key (T0).** [`DisciplineConstants.LeagueCompetitionKey`](../../../src/discipline/DisciplineConstants.cs)
+  references [`CompetitionConstants.LEAGUE_COMPETITION_ID`](../../../src/competition/CompetitionConstants.cs).
+  The tier-7 dependency runs from discipline to competition. The #44 Appendix A entry records
+  the binding. Per-competition suspension scoping remains a deep-tier change.
 
-- **Save-block integration (#30 Appendix B rules added after this spec's approval).** From the phase that
-  composes this block into the season frame (**T1**):
-  (a) a guard against overwriting a populated destination block (ERR-030-036), keyed **per family**: on
-  emptiness only if a destination that once carried this state can never legitimately present as empty
-  (the #28 / #40 case); otherwise on an explicit wiring fact passed through **every** public write entry point
-  (the #44 case, ERR-030-038 / ERR-030-039). Provisional reading: the minimal singleton collection persists nothing beyond instance
-  0's binding, so an empty block is the ordinary state and a wiring fact is likely required. Confirm the classification against Appendix B at landing.
-  (b) A `SeasonLoop.Restore` resume parameter as soon as the frame can carry populated state (ERR-030-050).
-  (c) Where the block is club-keyed, the equivalent of #40's current-season club-universe coherence rule
-  (ERR-030-050).
-  (d) Composition in `client-app`'s `CareerSession` (`StartNew` / `Resume`, landed October 18, 2026) as well as
-  in `SeasonLoop` — a second composition root this plan predates.
+- **Save-block integration (T1, #30 Appendix B.1).** Every v9 write carries the same valid league
+  binding, including calls to the long-form writer. There is no empty registry or variable membership
+  at T1, so defaulting that binding cannot erase competition state on either write path.
+  `SeasonLoop.Restore` takes the reconstructed registry, which `CareerSession.Resume` forwards.
+  The legacy v8 frame supplies the implicit league binding at load. T2 introduces variable
+  membership. That phase must add the family overwrite guard and cross-blob club coherence check
+  with its first writable multi-instance state (ERR-030-036/038/039/050).
 
 #region VersionHistory
 | Version | Date | Author | Notes |
@@ -93,4 +86,6 @@ unchanged.
 | 0.1 | 2026-07-24 | — | Initial §7 (T-phase plan T0–T3, deferred extensions, downstream seam contracts), promoted from design supplement v0.3. Status IN REVIEW. |
 | 0.2 | 2026-07-24 | — | Cross-set AR pass 3 (M-1/M-2 follow-through): the multi-leg deferral row re-anchored on the FR-CP-026 tie-break baseline; new **byes / preliminary rounds** deferral row (the extension lifting the FR-CP-027 power-of-two gate). |
 | 0.3 | 2026-10-30 | — | §7.4: C6 findings recorded from the wide check against implemented code (#44 literal mirror, save-block integration). No normative text changed. |
+| 0.4 | 2026-12-22 | — | Links the T0 assembly and records the compiler-checked discipline partition key in §7.4. |
+| 0.5 | 2026-12-22 | — | Record T1 persistence, compatibility and the composition boundary. |
 #endregion

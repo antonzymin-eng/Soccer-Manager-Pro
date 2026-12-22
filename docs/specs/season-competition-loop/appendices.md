@@ -1,7 +1,9 @@
 # Season & Competition Loop Specification #30 — Appendices
 
 **Created:** July 22, 2026
-**Last Updated:** November 20, 2026 (v1.11 — #44 T3 adds the quick-sim card discriminators and probability defaults.)
+**Last Updated:** December 22, 2026 (v1.13 — Align the version catalogue and the planned #50 cutoff with the v8 reader.)
+**Last Updated (prior):** December 22, 2026 (v1.12 — Record the v9 competition frame and v8 read compatibility.)
+**Last Updated (prior):** November 20, 2026 (v1.11 — #44 T3 adds the quick-sim card discriminators and probability defaults.)
 **Last Updated (prior):** October 20, 2026 (v1.10 — ERR-030-058 (AR round 3, wording): the third cross-blob rule said "Four guards implement it today" while listing five (the #31 `RequireDestinationCarriesNoTransfers` guard was appended by ERR-030-054 without the count); now "Five", re-verified against `SeasonSaveManager`'s five `RequireDestinationCarriesNo*` methods. Prior update follows)
 **Last Updated (prior):** October 20, 2026 (v1.9 — ERR-030-055: Appendix B.1's transfers-coherence paragraph claimed "none of the three can write or admit what another refuses" — false, because the roster authority differs by site; narrowed to what the code guarantees. Prior update follows)
 **Last Updated (prior):** October 18, 2026 (v1.8 — ERR-030-054 (#31 T1): Appendix A's frame-version row 7 → 8 and Appendix B's frame gains the mandatory #31 `XFER` transfers sub-blob between the finance block and the optional match block; new `TRANSFERS_SAVE_MAGIC` / `TRANSFERS_SAVE_FORMAT_VERSION` rows; B.1's third cross-blob rule gains #31 as its fifth family, keyed on wiring because a wired #31 state always encodes its club record; a fourth cross-blob rule (transfers coherence) is stated; `SeasonLoop.Restore` gains `transfersOrNull`. Prior update follows)
@@ -20,7 +22,7 @@
 **Last Updated (prior):** August 7, 2026 (v0.5 — the #29/#41 balance pass D2 (ERR-041-010(b)): Appendix B's outer-frame description gains the three mandatory career sub-blobs — the #29 training and #41 medical blocks (frame v2→3, landed at their T1 and previously unrecorded here) and the new #30 appearance block (frame v3→4), between the season block and the optional match block)
 **Last Updated (prior):** July 27, 2026 (v0.4 — back-props ERR-030-017 (#47 conditional authored sub-blob) + ERR-030-019 (#50 `SaveOriginStamp` in the outer frame) landed atomically with the ten-spec approval wave; Appendix B's outer-frame description amended)
 **Last Updated (prior):** July 25, 2026 (v0.3 — ERR-030-010 Appendix C venue correction, found at #30 T0)
-**Version:** 1.11
+**Version:** 1.13
 **Status:** APPROVED
 **Source:** `docs/tracking/season-competition-loop-design.md` v0.2
 
@@ -33,7 +35,7 @@ precedent — the spec's contract is the shapes/directions, the `[GT]` numbers a
 
 | Constant | Tag | Value | Meaning |
 |---|---|---|---|
-| `SEASON_SAVE_FORMAT_VERSION` | `[FIXED]` | 8 | outer season-frame version (owned by `SeasonSaveConstants`) — 1 → 2 at #30 T1 (the season block), 2 → 3 at #29/#41 T1 (the training + medical blocks), 3 → 4 at the balance pass D2 (the appearance block; Appendix B), 4 → 5 at #28 T1 (ERR-030-030): the mandatory `PROG` career-state sub-blob, 5 → 6 at #44 T1 (ERR-030-035): the mandatory `DISC` discipline sub-blob, 6 → 7 at #40 T1b (ERR-030-049): the mandatory `FNCE` finance sub-blob, 7 → 8 at #31 T1 (ERR-030-054): the mandatory `XFER` transfers sub-blob. No migration path is owed for any of these: the owner declared saves breakable through PM-3 (D-10 / #50, October 18, 2026). *(Row corrected at AR pass 13 M4 — it read 2 while Appendix B in this same file described the v4 frame; corrected again August 8, 2026 — it read 4 while #28 T1 shipped the v5 frame the same day.)* |
+| `SEASON_SAVE_FORMAT_VERSION` | `[FIXED]` | 9 | outer season-frame version (owned by `SeasonSaveConstants`) — 1 → 2 at #30 T1 (the season block), 2 → 3 at #29/#41 T1 (the training + medical blocks), 3 → 4 at the balance pass D2 (the appearance block; Appendix B), 4 → 5 at #28 T1 (ERR-030-030): the mandatory `PROG` career-state sub-blob, 5 → 6 at #44 T1 (ERR-030-035): the mandatory `DISC` discipline sub-blob, 6 → 7 at #40 T1b (ERR-030-049): the mandatory `FNCE` finance sub-blob, 7 → 8 at #31 T1 (ERR-030-054): the mandatory `XFER` transfers sub-blob, 8 → 9 at #43 T1 (the mandatory `COMP` competition sub-blob). The codec reads v8 and v9 as described in Appendix B. General migration remains deferred under D-10 / #50. *(Row corrected at AR pass 13 M4 — it read 2 while Appendix B in this same file described the v4 frame; corrected again August 8, 2026 — it read 4 while #28 T1 shipped the v5 frame the same day.)* |
 | `SEASON_STATE_FORMAT_VERSION` | `[FIXED]` | 1 | the season sub-blob's own version (new) |
 | `APPEARANCE_SAVE_MAGIC` | `[FIXED]` | `"APPR"` | the appearance sub-blob's self-identifying leading tag (Appendix B.1; the ERR-029-005/ERR-041-009 rule — a format version is not a format identifier) |
 | `APPEARANCE_SAVE_FORMAT_VERSION` | `[FIXED]` | 1 | the appearance sub-blob's own version (Appendix B.1) |
@@ -89,28 +91,28 @@ The season block, in order (all via `CanonicalSerializer`; every length prefix v
 
 The outer `SeasonSaveCodec` frame nesting this block, **as amended by the July 27, 2026 approval wave,
 the #29/#41 landings (T1 frame v3; the balance pass frame v4), #28 T1 (ERR-030-030, frame v5), #44
-T1 (ERR-030-035, frame v6), #40 T1b (ERR-030-049, frame v7), and #31 T1 (ERR-030-054, frame v8)**:
+T1 (ERR-030-035, frame v6), #40 T1b (ERR-030-049, frame v7), #31 T1 (ERR-030-054, frame v8), and #43 T1 (frame v9)**:
 
 `SEASON_SAVE_FORMAT_VERSION (u32) → SaveOriginStamp{ WorldGenerationVersion i32, BuildId i32 } →
 matchPresent flag (u8) → hasAuthoredDb flag (u8) → [len u32]world → [len u32]season →
 [len u32]training → [len u32]medical → [len u32]appearance → [len u32]progression →
-[len u32]discipline → [len u32]finance → [len u32]transfers →
+[len u32]discipline → [len u32]finance → [len u32]transfers → [len u32]competition →
 ([len u32]match iff matchPresent) → ([len u32]authoredDb iff hasAuthoredDb)`
 
 Trailing bytes after the declared content ⇒ throw (F3).
 
-**The seven mandatory career sub-blobs.** The #29 training block (`TRAINING_SAVE_FORMAT_VERSION`,
+**The eight mandatory career sub-blobs.** The #29 training block (`TRAINING_SAVE_FORMAT_VERSION`,
 FR-TR-018, frame v2→3), the #41 medical block (`MEDICAL_SAVE_FORMAT_VERSION`, FR-MD-017, same bump),
 the #30 appearance block (`APPEARANCE_SAVE_FORMAT_VERSION`, ERR-041-010(b), frame v3→4), the #28
 progression block (`PROGRESSION_SAVE_FORMAT_VERSION`, FR-PG-016/017, frame v4→5, ERR-030-030), the
 #44 discipline block (`DISCIPLINE_SAVE_FORMAT_VERSION`, roadmap C1, frame v5→6, ERR-030-035) and the
 #40 finance block (`FINANCE_SAVE_FORMAT_VERSION`, FR-FN-020, frame v6→7, ERR-030-049) and the #31
-transfers block (`TRANSFERS_SAVE_FORMAT_VERSION`, FR-TX-012, frame v7→8, ERR-030-054) sit
-between the season block and the optional match block, in that order, all seven **mandatory** — career
+transfers block (`TRANSFERS_SAVE_FORMAT_VERSION`, FR-TX-012, frame v7→8, ERR-030-054) and #43’s
+competition block (frame v8→9) sit between the season block and the optional match block, in that order, all eight **mandatory** — career
 state has no absent case, only an empty one (a zero-club/zero-entry block), so no presence flags are
 added and a later wiring change needs no further frame bump. Each is typed at the `Encode` seam
 (`TrainingBlock` / `MedicalBlock` / `AppearanceBlock` / `ProgressionBlock` / `DisciplineBlock` /
-`FinanceBlock` / `TransfersBlock`) and
+`FinanceBlock` / `TransfersBlock` / `CompetitionBlock`) and
 self-identified by a
 leading magic (ERR-029-005 / ERR-041-009 / ERR-028-004 / ERR-044-001: a format version distinguishes
 generations of
@@ -147,11 +149,15 @@ duplicated here, the same split as the training/medical blocks, each pinned in i
 the `SaveOriginStamp` / `hasAuthoredDb` elements above remain future amendments landing at #50/#47 T1;
 the frame in code today is
 `version → matchPresent → world → season → training → medical → appearance → progression →
-discipline → finance → transfers → [match]`.)*
+discipline → finance → transfers → competition → [match]`.)*
+
+The [competition block](../competition-structure/appendices.md#appendix-b--competition-sub-blob-layout-kd-6)
+persists the singleton league binding with the `COMP` identifier. The v8 reader uses the same
+frame layout through transfers, then reads any optional match. The save manager supplies the
+implicit league binding for v8, and subsequent writes use v9. Frames older than v8 remain unsupported.
 
 **B.1 The appearance sub-blob's byte layout (ERR-030-028, balance-pass AR pass 5).** Pinned here
-because **F3 refuses every cross-version migration, so the first written layout IS the format
-permanently** — the exact reasoning ERR-029-004 / ERR-041-008 recorded when the sibling #29/#41
+because **each supported version keeps its original byte layout** — the exact reasoning ERR-029-004 / ERR-041-008 recorded when the sibling #29/#41
 blocks got their layouts pinned, which this block shipped without (the same defect class, one landing
 later, on the block created by the landing that fixed it in the siblings):
 
@@ -353,8 +359,8 @@ block would force it to parse into one in order to classify — defeating the pr
 classification both cheap and safe. `WorldGenerationVersion` is the migration input; `BuildId` is
 **diagnostic only** and MUST NOT be a migration input, since migrating off a build number would make two
 builds sharing a format falsely incompatible. **This carries a `SEASON_SAVE_FORMAT_VERSION` bump at
-#50's T1** — pre-bump saves are rejected fail-loud, with no migration, which is the same posture the
-codec already takes.
+#50's T1.** That rollout is planned to reject pre-stamp saves. The current codec reads the v8 and v9
+layouts described in Appendix B.
 
 **The authored-database sub-blob (ERR-030-017, at #47's approval)** is written **only when
 `hasAuthoredDb`**. A generated game writes **no block at all — not an empty one**, which is what keeps a
@@ -429,4 +435,6 @@ is a **total order** — no two rows ever compare equal (FR-SN-007).
 | 1.9 | 2026-10-20 | — | **ERR-030-055** (wording correction, spec + test same pass): B.1's transfers-coherence paragraph ended "so none of the three can write or admit what another refuses" — false: composition checks roster membership against the loop's resolved roster provider, `Save`/`Load` against the file's `PROG` projection only (none for a careerless save), so a state composed over a provider that is not the progression store can be admitted at one site and refused at another. Narrowed to what the code guarantees: managed-club rule always, roster membership against the `PROG` projection when the file carries one and against the composition's provider at composition. Orphan-contract negatives added at `Load` and at composition (`SeasonSaveTransfersTests`). |
 | 1.10 | 2026-10-20 | — | **ERR-030-058** (AR round 3, wording correction, spec-text only — the code was already right): the third cross-blob rule's "Four guards implement it today" corrected to "Five"; the sentence lists `RequireDestinationCarriesNoRoster`, `…NoCareer`, `…NoDiscipline`, `…NoFinances` and `…NoTransfers` (five `private static` methods in `SeasonSaveManager.cs`). The header `**Version:**` line, stale at 1.8 since the v1.9 row, is brought to 1.10. |
 | 1.11 | 2026-11-20 | — | #44 T3 adds the quick-sim card discriminators and probability defaults. |
+| 1.12 | 2026-12-22 | — | Record the v9 competition frame and v8 read compatibility. |
+| 1.13 | 2026-12-22 | — | Record the #43 T1 bump in the version catalogue and distinguish current v8 read support from the planned #50 cutoff. |
 #endregion

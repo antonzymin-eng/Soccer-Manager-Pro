@@ -1,6 +1,7 @@
 // File:     src/season-save/SeasonLoop.cs
 // Created:  2026-07-26
-// Modified: 2026-12-21
+// Modified: 2026-12-22 (#43 T1)
+// Prior-Modified: 2026-12-21
 // Author:   —
 // Modified (prior): 2026-11-20 (#44 T3 review: route quick-sim probability preflight through the existing driver.)
 // Modified: 2026-11-20 (#44 T3: quick-sim returns synthetic cards for the regular #44 commit.)
@@ -107,6 +108,7 @@ using System.Collections.ObjectModel;
 using System.Threading;
 
 using TacticalDirector.ClubFinances;
+using TacticalDirector.Competition;
 using TacticalDirector.Discipline;
 using TacticalDirector.InjuriesMedical;
 using TacticalDirector.LivingWorld;
@@ -321,11 +323,12 @@ namespace TacticalDirector.SeasonSave
             ProgressionEngine progressionOrNull = null,
             DisciplineState disciplineOrNull = null,
             ClubFinanceEntry[] financesOrNull = null,
-            TransfersState transfersOrNull = null)
+            TransfersState transfersOrNull = null,
+            CompetitionSet competitionsOrNull = null)
             : this(
                 world, season, mode, careerOrNull, careerSquadsOrNull, progressionOrNull,
                 disciplineOrNull, disciplineDriverOrNull: null, financesOrNull: financesOrNull,
-                transfersOrNull: transfersOrNull)
+                transfersOrNull: transfersOrNull, competitionsOrNull: competitionsOrNull)
         {
         }
 
@@ -353,7 +356,8 @@ namespace TacticalDirector.SeasonSave
             DisciplineState disciplineOrNull,
             IFixtureDisciplineDriver disciplineDriverOrNull,
             ClubFinanceEntry[] financesOrNull = null,
-            TransfersState transfersOrNull = null)
+            TransfersState transfersOrNull = null,
+            CompetitionSet competitionsOrNull = null)
         {
             if (world == null)
             {
@@ -372,6 +376,7 @@ namespace TacticalDirector.SeasonSave
             }
 
             season.Calendar.RequireCursorInvariant(world.CurrentWorldTick, nameof(season));
+            Competitions = competitionsOrNull ?? new CompetitionSet();
 
             // #28 T2a — ONE roster authority, enforced by the signature rather than by convention.
             // When a progression store is supplied it IS the roster (KD-4), so the loop derives the
@@ -730,6 +735,9 @@ namespace TacticalDirector.SeasonSave
         /// </para>
         /// </summary>
         public ProgressionEngine Progression => _progression;
+
+        /// <summary>The career's competition registry, carried across season boundaries.</summary>
+        public CompetitionSet Competitions { get; }
 
         /// <summary>
         /// Returns a detached #40 observer value for one club (FR-FN-003/026). SIM-THREAD ONLY (AR round 4 S4-L5): it reads
@@ -1692,7 +1700,8 @@ namespace TacticalDirector.SeasonSave
             ProgressionEngine progressionOrNull = null,
             DisciplineState disciplineOrNull = null,
             ClubFinanceEntry[] financesOrNull = null,
-            TransfersState transfersOrNull = null)
+            TransfersState transfersOrNull = null,
+            CompetitionSet competitionsOrNull = null)
         {
             SeasonState restoredSeason = SeasonStateCodec.Decode(seasonBlob);
             ClubFinanceEntry[] restoredFinances = SeasonFinanceCoherence.NormalizeLegacyRestore(
@@ -1700,7 +1709,7 @@ namespace TacticalDirector.SeasonSave
 
             return new SeasonLoop(
                 world, restoredSeason, mode, careerOrNull, careerSquadsOrNull,
-                progressionOrNull, disciplineOrNull, restoredFinances, transfersOrNull);
+                progressionOrNull, disciplineOrNull, restoredFinances, transfersOrNull, competitionsOrNull);
         }
 
         /// <summary>
@@ -2624,4 +2633,5 @@ namespace TacticalDirector.SeasonSave
 // | 1.51 | 2026-11-20 | — | #44 T3 review: route the probability preflight through the existing discipline driver. |
 // | 1.52 | 2026-12-21 | — | Expose the existing filter and automatic starting XI as a read-only preview. |
 // | 1.53 | 2026-12-21 | — | Document that the preview precedes any kickoff-day changes. |
+// | 1.54 | 2026-12-22 | — | Compose the competition registry in the season save. |
 #endregion

@@ -72,6 +72,7 @@ file inventory. This file adds only the entity → (spec §, assembly) hop those
 | League (also the default squad provider) | `league-bootstrap-design.md` KD-9 | `season-save` | `League : ISquadProvider`, `LeagueBootstrap`, `ClubNameCatalogue` |
 | Fixture | #30 §2.2 | `season-save` | `Fixture` |
 | League table | #30 §2.2 | `season-save` | `LeagueTable`, `LeagueTableRow` |
+| Competition registry and league binding | #43 §4.3, §7.1 T0 | `competition` | `CompetitionSet`, `Competition`, `CompetitionConstants` |
 | Season calendar / day cursor | #30 §2.2 | `season-save` | `SeasonCalendar` |
 | Board objective & job security | #30 §2.2 | `season-save` | `BoardObjective`, `BoardState` (job security becomes a derived read over #45 at its T2) |
 | Club finance state and read model | #40 §2.2, §3 | `club-finances` | `ClubFinances`, `FinancesViewModel` |
@@ -212,7 +213,6 @@ about whether an implementation exists. This table is a navigational snapshot; v
 | #36 | `national-teams-international/` | national squads, call-ups |
 | #39 | `steam-packaging-release/` | build/release artefacts |
 | #42 | `youth-academy-intake/` | intake cohorts, youth candidates |
-| #43 | `competition-structure/` | cups, knockouts, multi-competition calendar |
 | #45 | `board-ownership-dynamics/` | board confidence, ownership |
 | #46 | `news-inbox-man-management/` | inbox items, man-management interactions |
 | #47 | `new-game-setup-db-editor/` | **authored** starting data (incl. new-game `PotentialAbility`) |
@@ -264,6 +264,7 @@ career-roster projection, `season-save`). They are three different layers of the
 
 | Version | Date | Change |
 |---------|------|--------|
+| v1.10 | December 22, 2026 | Add the #43 T0 registry pointer and move #43 out of the no-assembly table. |
 | v1.9 | November 16, 2026 | Merge main `3871c9ac` into W13: main's #434 v1.7 and W13's v1.7/v1.8 rows are all kept (W13's v1.7 marked branch-local W13). No row content changed. |
 | v1.8 | November 12, 2026 | W13.1 / W13.1c (`ERR-014-010`, `ERR-008-027`, `ERR-008-028`): the `TacticalContext` row states the per-agent mark carrier (`HasMarkTarget` / `MarkTarget` / `MarkTargetSpeed`, not serialized) and the per-layer AI snapshots row states `DefensiveSnapshot.MarkMovementActive` (per-tick input, not serialized). No serialized contract changed; implementation is on branch `claude/great-sagan-rpcmhp`, unmerged, switched off by default. |
 | v1.7 | November 10, 2026 | #434: maps the concrete requested/effective formation observation to its owning engine producer and frame consumer; definitions remain in #12/#21. |

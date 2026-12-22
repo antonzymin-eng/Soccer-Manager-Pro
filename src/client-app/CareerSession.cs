@@ -1,6 +1,7 @@
 // File:     src/client-app/CareerSession.cs
 // Created:  2026-10-18
-// Modified: 2026-11-18 (Cooperative career shutdown.)
+// Modified: 2026-12-22 (#43 T1)
+// Prior-Modified: 2026-11-18 (Cooperative career shutdown.)
 // Modified: 2026-11-05 (AR-2 review: use the #30 owner Restore path for legacy empty #40 finance blocks.)
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P7 (D-P7-1..D-P7-5), roadmap C3/C4,
@@ -220,7 +221,8 @@ namespace TacticalDirector.ClientApp
                 contents.Progression,
                 contents.Discipline,
                 contents.Finances,
-                contents.Transfers);
+                contents.Transfers,
+                contents.Competitions);
 
             return new CareerSession(
                 slots, league, loop, worldSeed, CareerChange.Plain(CareerChangeKind.Resumed, loop.CurrentWorldDay));
@@ -436,4 +438,5 @@ namespace TacticalDirector.ClientApp
 // | 1.8 | 2026-11-05 | — | T1 owner diagnosis and budget headroom; ERR-031-017 / ERR-030-059 / ERR-038-006. |
 // | 1.9 | 2026-11-05 | — | AR-2 M1: resume through SeasonLoop.Restore so optional-empty persisted finances migrate only at the owner restore boundary. |
 // | 1.10 | 2026-11-18 | — | Propagate shutdown through round execution and skip autosave on cancellation. |
+// | 1.11 | 2026-12-22 | — | Carry the competition registry across career save and resume. |
 #endregion

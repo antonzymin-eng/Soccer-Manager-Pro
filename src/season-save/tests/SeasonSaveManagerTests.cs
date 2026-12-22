@@ -1,6 +1,7 @@
 // File:     src/season-save/tests/SeasonSaveManagerTests.cs
 // Created:  2026-07-22
-// Modified: 2026-10-18 (#31 T1 — call sites carry the transfers block)
+// Modified: 2026-12-22 (#43 T1)
+// Prior-Modified: 2026-10-18 (#31 T1 — call sites carry the transfers block)
 //           Prior: 2026-09-10, later (ERR-030-050 — the finance fixture is made coherent with the season it
 //           is saved against: the two-club {3, 7} helper described a club universe MidSeasonState
 //           never had, which the new SeasonFinanceCoherence gate refuses. Now a four-club set over
@@ -42,6 +43,7 @@ using NUnit.Framework;
 
 using TacticalDirector.ClubFinances;
 using TacticalDirector.DeterministicSim;
+using TacticalDirector.Competition;
 using TacticalDirector.Discipline;
 using TacticalDirector.InjuriesMedical;
 using TacticalDirector.LivingWorld;
@@ -951,7 +953,8 @@ namespace TacticalDirector.SeasonSave
                 ProgressionSaveCodec.Encode(Array.Empty<ClubCareerStates>(), 0));
             byte[] frame = SeasonSaveCodec.Encode(
                 world.Snapshot(), SeasonStateCodec.Encode(MidSeasonState()),
-                in trainingBlock, in medicalBlock, in appearanceBlock, in progressionBlock, EmptyDisciplineBlock, EmptyFinanceBlock, new TransfersBlock(TransfersSaveCodec.Encode(null)), null);
+                in trainingBlock, in medicalBlock, in appearanceBlock, in progressionBlock, EmptyDisciplineBlock, EmptyFinanceBlock, new TransfersBlock(TransfersSaveCodec.Encode(null)),
+                LeagueCompetitionBlock, null);
 
             string path = TempPath("wedged.season");
             File.WriteAllBytes(path, frame);
@@ -1025,7 +1028,8 @@ namespace TacticalDirector.SeasonSave
                 ProgressionSaveCodec.Encode(new[] { PBlock(7, 100, lastAdvancedWorldDay: 500u) }, 101));
             byte[] frame = SeasonSaveCodec.Encode(
                 world.Snapshot(), SeasonStateCodec.Encode(MidSeasonState()),
-                in trainingBlock, in medicalBlock, in appearanceBlock, in progressionBlock, EmptyDisciplineBlock, EmptyFinanceBlock, new TransfersBlock(TransfersSaveCodec.Encode(null)), null);
+                in trainingBlock, in medicalBlock, in appearanceBlock, in progressionBlock, EmptyDisciplineBlock, EmptyFinanceBlock, new TransfersBlock(TransfersSaveCodec.Encode(null)),
+                LeagueCompetitionBlock, null);
 
             string path = TempPath("wedged-progression.season");
             File.WriteAllBytes(path, frame);
@@ -1075,7 +1079,8 @@ namespace TacticalDirector.SeasonSave
                     101));
             byte[] frame = SeasonSaveCodec.Encode(
                 world.Snapshot(), SeasonStateCodec.Encode(MidSeasonState()),
-                in trainingBlock, in medicalBlock, in appearanceBlock, in progressionBlock, EmptyDisciplineBlock, EmptyFinanceBlock, new TransfersBlock(TransfersSaveCodec.Encode(null)), null);
+                in trainingBlock, in medicalBlock, in appearanceBlock, in progressionBlock, EmptyDisciplineBlock, EmptyFinanceBlock, new TransfersBlock(TransfersSaveCodec.Encode(null)),
+                LeagueCompetitionBlock, null);
 
             string path = TempPath("wedged-birthday.season");
             File.WriteAllBytes(path, frame);
@@ -1736,7 +1741,7 @@ namespace TacticalDirector.SeasonSave
                     appearance: AppearanceStub,
                     progression: progressionBlock,
                     discipline: EmptyDisciplineBlock,
-                    finance: default, new TransfersBlock(TransfersSaveCodec.Encode(null)),
+                    finance: default, new TransfersBlock(TransfersSaveCodec.Encode(null)), LeagueCompetitionBlock,
                     matchBlobOrNull: null),
                 "An unbound default(FinanceBlock) must fail loud, not encode as an empty block.");
         }
@@ -1750,7 +1755,7 @@ namespace TacticalDirector.SeasonSave
                 ProgressionSaveCodec.Encode(Array.Empty<ClubCareerStates>(), 0));
             byte[] blob = SeasonSaveCodec.Encode(
                 new byte[] { 1, 2 }, new byte[] { 9 }, TrainingStub, MedicalStub, AppearanceStub,
-                progressionBlock, DisciplineStub, FinanceStub, new TransfersBlock(TransfersSaveCodec.Encode(null)), matchBlobOrNull: new byte[] { 3 });
+                progressionBlock, DisciplineStub, FinanceStub, new TransfersBlock(TransfersSaveCodec.Encode(null)), LeagueCompetitionBlock, matchBlobOrNull: new byte[] { 3 });
 
             // version(4) + flag(1) + worldLen(4) + world(2) + seasonLen(4) + season(1)
             //   + trainingLen(4) + training + medicalLen(4) + medical + appearanceLen(4) + appearance
@@ -1984,7 +1989,7 @@ namespace TacticalDirector.SeasonSave
                 AppearanceStub,
                 in progressionBlock,
                 discipline: EmptyDisciplineBlock, finance: EmptyFinanceBlock,
-                transfers: new TransfersBlock(TransfersSaveCodec.Encode(null)),
+                transfers: new TransfersBlock(TransfersSaveCodec.Encode(null)), LeagueCompetitionBlock,
                 matchBlobOrNull: null);
 
             SeasonSaveBlobs blobs = SeasonSaveCodec.Decode(transposed);
@@ -2033,6 +2038,7 @@ namespace TacticalDirector.SeasonSave
             SeasonSaveBlobs got = SeasonSaveCodec.Decode(
                 SeasonSaveCodec.Encode(
                     worldBlob, seasonBlob, TrainingStub, MedicalStub, AppearanceStub, progressionBlock, DisciplineStub, FinanceStub, new TransfersBlock(TransfersSaveCodec.Encode(null)),
+                    LeagueCompetitionBlock,
                     matchBlob));
             CollectionAssert.AreEqual(worldBlob, got.WorldBlob);
             CollectionAssert.AreEqual(seasonBlob, got.SeasonBlob);
@@ -2054,6 +2060,7 @@ namespace TacticalDirector.SeasonSave
             SeasonSaveBlobs got = SeasonSaveCodec.Decode(
                 SeasonSaveCodec.Encode(
                     worldBlob, seasonBlob, TrainingStub, MedicalStub, AppearanceStub, progressionBlock, DisciplineStub, FinanceStub, new TransfersBlock(TransfersSaveCodec.Encode(null)),
+                    LeagueCompetitionBlock,
                     matchBlobOrNull: null));
             CollectionAssert.AreEqual(worldBlob, got.WorldBlob);
             CollectionAssert.AreEqual(seasonBlob, got.SeasonBlob);
@@ -2094,7 +2101,8 @@ namespace TacticalDirector.SeasonSave
                 ProgressionSaveCodec.Encode(Array.Empty<ClubCareerStates>(), 0));
             byte[] frame = SeasonSaveCodec.Encode(
                 world.Snapshot(), SeasonStateCodec.Encode(MidSeasonState()),
-                in emptyTraining, in emptyMedical, in emptyAppearance, in emptyProgression, EmptyDisciplineBlock, EmptyFinanceBlock, new TransfersBlock(TransfersSaveCodec.Encode(null)), null);
+                in emptyTraining, in emptyMedical, in emptyAppearance, in emptyProgression, EmptyDisciplineBlock, EmptyFinanceBlock, new TransfersBlock(TransfersSaveCodec.Encode(null)),
+                LeagueCompetitionBlock, null);
             string path = TempPath("cursor-behind.season");
             File.WriteAllBytes(path, frame);
 
@@ -2127,6 +2135,33 @@ namespace TacticalDirector.SeasonSave
                 "A completed season must load at any world day (the invariant is vacuous).");
         }
 
+        private static CompetitionBlock LeagueCompetitionBlock =>
+            new CompetitionBlock(CompetitionSaveCodec.Encode(new CompetitionSet()));
+
+        [Test]
+        public void Codec_LegacyLeagueFrame_PreservesTheOptionalMatch()
+        {
+            byte[] match = { 7, 8, 9 };
+            byte[] current = SeasonSaveCodec.Encode(
+                new byte[] { 1 }, new byte[] { 2 }, TrainingStub, MedicalStub, AppearanceStub,
+                new ProgressionBlock(Array.Empty<byte>()), EmptyDisciplineBlock, EmptyFinanceBlock,
+                new TransfersBlock(Array.Empty<byte>()), LeagueCompetitionBlock, match);
+            int competitionLength = sizeof(uint) + LeagueCompetitionBlock.Bytes.Length;
+            int matchOffset = current.Length - (sizeof(uint) + match.Length);
+            int competitionOffset = matchOffset - competitionLength;
+            var legacy = new byte[current.Length - competitionLength];
+            Array.Copy(current, legacy, competitionOffset);
+            Array.Copy(current, matchOffset, legacy, competitionOffset, current.Length - matchOffset);
+            int versionOffset = 0;
+            CanonicalSerializer.WriteU32(legacy, ref versionOffset, SeasonSaveConstants.SEASON_SAVE_FORMAT_VERSION_LEGACY_LEAGUE);
+
+            SeasonSaveBlobs decoded = SeasonSaveCodec.Decode(legacy);
+
+            Assert.That(decoded.CompetitionBlob, Is.Null);
+            CollectionAssert.AreEqual(match, decoded.MatchBlob);
+            CollectionAssert.AreEqual(new byte[] { 2 }, decoded.SeasonBlob);
+        }
+
         [Test]
         public void Codec_FrameBlocksSitInTheirPinnedOrder()
         {
@@ -2148,7 +2183,7 @@ namespace TacticalDirector.SeasonSave
             var financeBlock = new FinanceBlock(financeBlob);
             byte[] blob = SeasonSaveCodec.Encode(
                 worldBlob, seasonBlob, new TrainingBlock(trainingBlob), new MedicalBlock(medicalBlob),
-                new AppearanceBlock(appearanceBlob), progressionBlock, disciplineBlock, financeBlock, new TransfersBlock(transfersBlob), matchBlob);
+                new AppearanceBlock(appearanceBlob), progressionBlock, disciplineBlock, financeBlock, new TransfersBlock(transfersBlob), LeagueCompetitionBlock, matchBlob);
 
             int o = 0;
             Assert.AreEqual(SeasonSaveConstants.SEASON_SAVE_FORMAT_VERSION,
@@ -2186,8 +2221,11 @@ namespace TacticalDirector.SeasonSave
                 "frame field 11: the #31 TRANSFERS block follows the finance block (FR-TX-012, frame v8) — " +
                 "mandatory, so it sits ahead of the optional match block");
             o += transfersBlob.Length;
+            Assert.AreEqual((uint)LeagueCompetitionBlock.Bytes.Length, CanonicalSerializer.ReadU32(blob, ref o),
+                "frame field 12: competition block length");
+            o += LeagueCompetitionBlock.Bytes.Length;
             Assert.AreEqual((uint)matchBlob.Length, CanonicalSerializer.ReadU32(blob, ref o),
-                "frame field 12: the MATCH block is last — it is the only optional one, so it stays at " +
+                "frame field 13: the MATCH block is last — it is the only optional one, so it stays at " +
                 "the end where a presence flag can govern it");
             Assert.AreEqual(blob.Length, o + matchBlob.Length, "no trailing bytes");
         }
@@ -2204,7 +2242,7 @@ namespace TacticalDirector.SeasonSave
                     new TrainingBlock(Array.Empty<byte>()),
                     new MedicalBlock(Array.Empty<byte>()),
                     new AppearanceBlock(Array.Empty<byte>()),
-                    progressionBlock, EmptyDisciplineBlock, EmptyFinanceBlock, new TransfersBlock(TransfersSaveCodec.Encode(null)),
+                    progressionBlock, EmptyDisciplineBlock, EmptyFinanceBlock, new TransfersBlock(TransfersSaveCodec.Encode(null)), LeagueCompetitionBlock,
                     matchBlobOrNull: null));
             Assert.AreEqual(0, got.WorldBlob.Length);
             Assert.AreEqual(0, got.SeasonBlob.Length);
@@ -2227,6 +2265,7 @@ namespace TacticalDirector.SeasonSave
                     medical: MedicalStub,
                     appearance: AppearanceStub,
                     progression: progressionBlock, discipline: EmptyDisciplineBlock, finance: EmptyFinanceBlock, new TransfersBlock(TransfersSaveCodec.Encode(null)),
+                    LeagueCompetitionBlock,
                     matchBlobOrNull: new byte[] { 1 }));
         }
 
@@ -2258,6 +2297,7 @@ namespace TacticalDirector.SeasonSave
                     medical: MedicalStub,
                     appearance: AppearanceStub,
                     progression: progressionBlock, discipline: EmptyDisciplineBlock, finance: EmptyFinanceBlock, new TransfersBlock(TransfersSaveCodec.Encode(null)),
+                    LeagueCompetitionBlock,
                     matchBlobOrNull: null),
                 "An unbound default(TrainingBlock) must fail loud, not encode as an empty block.");
 
@@ -2269,6 +2309,7 @@ namespace TacticalDirector.SeasonSave
                     medical: default,
                     appearance: AppearanceStub,
                     progression: progressionBlock, discipline: EmptyDisciplineBlock, finance: EmptyFinanceBlock, new TransfersBlock(TransfersSaveCodec.Encode(null)),
+                    LeagueCompetitionBlock,
                     matchBlobOrNull: null),
                 "An unbound default(MedicalBlock) must fail loud, not encode as an empty block.");
         }
@@ -2286,7 +2327,7 @@ namespace TacticalDirector.SeasonSave
                 ProgressionSaveCodec.Encode(Array.Empty<ClubCareerStates>(), 0));
             byte[] blob = SeasonSaveCodec.Encode(
                 new byte[] { 1, 2 }, new byte[] { 3 }, TrainingStub, MedicalStub, AppearanceStub,
-                progressionBlock, EmptyDisciplineBlock, EmptyFinanceBlock, new TransfersBlock(TransfersSaveCodec.Encode(null)), matchBlobOrNull: null);
+                progressionBlock, EmptyDisciplineBlock, EmptyFinanceBlock, new TransfersBlock(TransfersSaveCodec.Encode(null)), LeagueCompetitionBlock, matchBlobOrNull: null);
             blob[0] ^= 0xFF; // corrupt the leading format-version u32
             Assert.Throws<InvalidOperationException>(() => SeasonSaveCodec.Decode(blob),
                 "A season format-version mismatch must fail loud (KD-4).");
@@ -2304,11 +2345,11 @@ namespace TacticalDirector.SeasonSave
             // is no cross-version migration at Stage 0 (KD-4).
             var progressionBlock = new ProgressionBlock(
                 ProgressionSaveCodec.Encode(Array.Empty<ClubCareerStates>(), 0));
-            foreach (uint stale in new uint[] { 1u, 2u, 3u, 4u, 5u, 6u })
+            foreach (uint stale in new uint[] { 1u, 2u, 3u, 4u, 5u, 6u, 7u })
             {
                 byte[] blob = SeasonSaveCodec.Encode(
                     new byte[] { 1, 2 }, new byte[] { 3 }, TrainingStub, MedicalStub, AppearanceStub,
-                    progressionBlock, EmptyDisciplineBlock, EmptyFinanceBlock, new TransfersBlock(TransfersSaveCodec.Encode(null)), matchBlobOrNull: null);
+                    progressionBlock, EmptyDisciplineBlock, EmptyFinanceBlock, new TransfersBlock(TransfersSaveCodec.Encode(null)), LeagueCompetitionBlock, matchBlobOrNull: null);
                 int o = 0;
                 CanonicalSerializer.WriteU32(blob, ref o, stale);
                 Assert.Throws<InvalidOperationException>(() => SeasonSaveCodec.Decode(blob),
@@ -2323,7 +2364,7 @@ namespace TacticalDirector.SeasonSave
                 ProgressionSaveCodec.Encode(Array.Empty<ClubCareerStates>(), 0));
             byte[] blob = SeasonSaveCodec.Encode(
                 new byte[] { 1, 2 }, new byte[] { 3 }, TrainingStub, MedicalStub, AppearanceStub,
-                progressionBlock, EmptyDisciplineBlock, EmptyFinanceBlock, new TransfersBlock(TransfersSaveCodec.Encode(null)), matchBlobOrNull: null);
+                progressionBlock, EmptyDisciplineBlock, EmptyFinanceBlock, new TransfersBlock(TransfersSaveCodec.Encode(null)), LeagueCompetitionBlock, matchBlobOrNull: null);
             blob[4] = 2; // the matchPresent flag sits right after the u32 version
             Assert.Throws<InvalidOperationException>(() => SeasonSaveCodec.Decode(blob),
                 "A matchPresent flag other than 0/1 must fail loud (KD-8).");
@@ -2336,7 +2377,7 @@ namespace TacticalDirector.SeasonSave
                 ProgressionSaveCodec.Encode(Array.Empty<ClubCareerStates>(), 0));
             byte[] blob = SeasonSaveCodec.Encode(
                 new byte[] { 1, 2, 3 }, new byte[] { 4 }, TrainingStub, MedicalStub, AppearanceStub,
-                progressionBlock, EmptyDisciplineBlock, EmptyFinanceBlock, new TransfersBlock(TransfersSaveCodec.Encode(null)), matchBlobOrNull: null);
+                progressionBlock, EmptyDisciplineBlock, EmptyFinanceBlock, new TransfersBlock(TransfersSaveCodec.Encode(null)), LeagueCompetitionBlock, matchBlobOrNull: null);
             // The world length u32 sits at offset 5 (u32 version + u8 flag). Overwrite with a huge value.
             blob[5] = 0xFF; blob[6] = 0xFF; blob[7] = 0xFF; blob[8] = 0xFF;
             Assert.Throws<InvalidOperationException>(() => SeasonSaveCodec.Decode(blob),
@@ -2350,7 +2391,7 @@ namespace TacticalDirector.SeasonSave
                 ProgressionSaveCodec.Encode(Array.Empty<ClubCareerStates>(), 0));
             byte[] blob = SeasonSaveCodec.Encode(
                 new byte[] { 1, 2 }, new byte[] { 9 }, TrainingStub, MedicalStub, AppearanceStub,
-                progressionBlock, EmptyDisciplineBlock, EmptyFinanceBlock, new TransfersBlock(TransfersSaveCodec.Encode(null)), matchBlobOrNull: new byte[] { 3 });
+                progressionBlock, EmptyDisciplineBlock, EmptyFinanceBlock, new TransfersBlock(TransfersSaveCodec.Encode(null)), LeagueCompetitionBlock, matchBlobOrNull: new byte[] { 3 });
             var padded = new byte[blob.Length + 1];
             Array.Copy(blob, padded, blob.Length);
             Assert.Throws<InvalidOperationException>(() => SeasonSaveCodec.Decode(padded),
@@ -2364,7 +2405,7 @@ namespace TacticalDirector.SeasonSave
                 ProgressionSaveCodec.Encode(Array.Empty<ClubCareerStates>(), 0));
             byte[] blob = SeasonSaveCodec.Encode(
                 new byte[] { 1, 2 }, new byte[] { 9 }, TrainingStub, MedicalStub, AppearanceStub,
-                progressionBlock, EmptyDisciplineBlock, EmptyFinanceBlock, new TransfersBlock(TransfersSaveCodec.Encode(null)), matchBlobOrNull: new byte[] { 3, 4, 5 });
+                progressionBlock, EmptyDisciplineBlock, EmptyFinanceBlock, new TransfersBlock(TransfersSaveCodec.Encode(null)), LeagueCompetitionBlock, matchBlobOrNull: new byte[] { 3, 4, 5 });
             var chopped = new byte[blob.Length - 2];
             Array.Copy(blob, chopped, chopped.Length);
             Assert.Throws<InvalidOperationException>(() => SeasonSaveCodec.Decode(chopped),
@@ -2380,7 +2421,7 @@ namespace TacticalDirector.SeasonSave
                 ProgressionSaveCodec.Encode(Array.Empty<ClubCareerStates>(), 0));
             byte[] blob = SeasonSaveCodec.Encode(
                 new byte[] { 1, 2 }, new byte[] { 9 }, TrainingStub, MedicalStub, AppearanceStub,
-                progressionBlock, EmptyDisciplineBlock, EmptyFinanceBlock, new TransfersBlock(TransfersSaveCodec.Encode(null)), matchBlobOrNull: null);
+                progressionBlock, EmptyDisciplineBlock, EmptyFinanceBlock, new TransfersBlock(TransfersSaveCodec.Encode(null)), LeagueCompetitionBlock, matchBlobOrNull: null);
 
             // version(4) + flag(1) + worldLen(4) + world(2) + seasonLen(4) + season(1) = 16
             const int TrainingLengthOffset = 4 + 1 + 4 + 2 + 4 + 1;
@@ -2749,4 +2790,5 @@ namespace TacticalDirector.SeasonSave
 // |         |            |        | fields, with the ascending result asserted index by index       |
 // |         |            |        | rather than as a set — order is the property under test.        |
 // | 1.27 | 2026-10-18 | — | #31 T1 (ERR-030-054): long-form Save call sites pass transfersOrNull: null; frame Encode call sites pass an unwired TransfersBlock; Codec_FrameBlocksSitInTheirPinnedOrder pins the transfers block as frame field 11, match moves to 12. |
+// | 1.28 | 2026-12-22 | — | Cover competition framing and legacy optional-match framing. |
 #endregion

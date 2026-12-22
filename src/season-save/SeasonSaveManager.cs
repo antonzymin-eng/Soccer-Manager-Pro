@@ -1,6 +1,7 @@
 // File:     src/season-save/SeasonSaveManager.cs
 // Created:  2026-07-22
-// Modified: 2026-11-18 (Profile serialization separately from filesystem work.)
+// Modified: 2026-12-22 (#43 T1)
+// Prior-Modified: 2026-11-18 (Profile serialization separately from filesystem work.)
 // Modified: 2026-10-20 (AR round 4 S4-L3 — v1.34: the guard summary's <see cref> names the real long-form Save signature; comments only.)
 // Modified: 2026-10-20 (L2 doc drift — v1.33: Load summary names the #31 transfers state and the FOUR
 //           cross-blob coherence rules; comments only.)
@@ -63,6 +64,7 @@ using System.IO;
 using Unity.Profiling;
 
 using TacticalDirector.ClubFinances;
+using TacticalDirector.Competition;
 using TacticalDirector.Discipline;
 using TacticalDirector.InjuriesMedical;
 using TacticalDirector.LivingWorld;
@@ -176,6 +178,7 @@ namespace TacticalDirector.SeasonSave
         /// roster, every contract must name a player that club's roster carries
         /// (<see cref="SeasonTransfersCoherence"/>).
         /// </para></param>
+        /// <param name="competitions">The league registry. Null uses the sole T1 binding.</param>
         public static void Save(
             WorldStore world,
             SeasonState season,
@@ -188,7 +191,8 @@ namespace TacticalDirector.SeasonSave
             DisciplineState discipline,
             bool disciplineWired,
             ClubFinanceEntry[] finances,
-            TransfersState transfersOrNull)
+            TransfersState transfersOrNull,
+            CompetitionSet competitions = null)
         {
             if (world == null)
             {
@@ -305,10 +309,13 @@ namespace TacticalDirector.SeasonSave
                 var disciplineBlock = new DisciplineBlock(DisciplineSaveCodec.Encode(discipline));
                 var financeBlock = new FinanceBlock(ClubFinancesSaveCodec.Encode(canonicalFinances));
                 var transfersBlock = new TransfersBlock(TransfersSaveCodec.Encode(transfersOrNull));
+                // T1 has one valid registry, so the default and a loaded binding encode identically.
+                var competitionBlock = new CompetitionBlock(CompetitionSaveCodec.Encode(
+                    competitions ?? new CompetitionSet()));
                 byte[] matchBlob = matchOrNull != null ? MatchSaveManager.Encode(matchOrNull) : null;
                 blob = SeasonSaveCodec.Encode(
                     worldBlob, seasonBlob, in trainingBlock, in medicalBlock, in appearanceBlock,
-                    in progressionBlock, in disciplineBlock, in financeBlock, in transfersBlock, matchBlob);
+                    in progressionBlock, in disciplineBlock, in financeBlock, in transfersBlock, in competitionBlock, matchBlob);
             }
 
             // ERR-028-008: refuse to overwrite a roster with an empty one. #28's block is the
@@ -513,7 +520,8 @@ namespace TacticalDirector.SeasonSave
                 loop.FinanceEntriesForSave(),
                 // #31 T1: the loop's carried state (a clone it owns), or null when #31 is not wired. The
                 // destination guard refuses the null over a file that carries one.
-                loop.TransfersForSave());
+                loop.TransfersForSave(),
+                loop.Competitions);
         }
 
         // Reads the destination's progression block, if the destination exists and is a well-formed
@@ -610,7 +618,7 @@ namespace TacticalDirector.SeasonSave
         /// <para>
         /// Invoked on <c>disciplineWired == false</c>, NOT on the tally being empty (ERR-030-038) —
         /// and <c>disciplineWired</c> is a required parameter of the one public long-form
-        /// <see cref="Save(WorldStore,SeasonState,MatchEngine.MatchEngine,string,ClubTrainingStates[],ClubInjuryStates[],ClubAppearanceStates[],ProgressionEngine,DisciplineState,bool,ClubFinanceEntry[],TransfersState)"/>,
+        /// <see cref="Save(WorldStore,SeasonState,MatchEngine.MatchEngine,string,ClubTrainingStates[],ClubInjuryStates[],ClubAppearanceStates[],ProgressionEngine,DisciplineState,bool,ClubFinanceEntry[],TransfersState,CompetitionSet)"/>,
         /// never asserted on a caller's behalf by a forwarding overload (ERR-030-039). The
         /// two sibling guards may key on emptiness because their families have no legitimate empty
         /// state — a career roster never empties — but #44's does: FR-DC-017 drops a row the instant it
@@ -820,6 +828,9 @@ namespace TacticalDirector.SeasonSave
             DisciplineState discipline = DisciplineSaveCodec.Decode(blobs.DisciplineBlob);
             ClubFinanceEntry[] finances = ClubFinancesSaveCodec.Decode(blobs.FinanceBlob);
             TransfersState transfers = TransfersSaveCodec.Decode(blobs.TransfersBlob);
+            CompetitionSet competitions = blobs.CompetitionBlob == null
+                ? new CompetitionSet()
+                : CompetitionSaveCodec.Decode(blobs.CompetitionBlob);
 
             // ERR-030-050: the finance sub-blob and season sub-blob must describe the same current club
             // universe once finance state is populated. Empty remains legal for pre-T2 frames written
@@ -917,7 +928,7 @@ namespace TacticalDirector.SeasonSave
 
             return new SeasonSaveContents(
                 world, season, trainingClubs, medicalClubs, appearanceClubs, progression, discipline,
-                finances, transfers, match);
+                finances, transfers, competitions, match);
         }
 
         /// <summary>
@@ -1528,4 +1539,5 @@ namespace TacticalDirector.SeasonSave
 // |         |            |        | cursor, career cursors, finance, transfers), not "TWO".          |
 // | 1.34    | 2026-10-20 | —      | AR round 4 S4-L3 (comments only): the DisciplineState guard summary's <see cref> pointed at a Save overload that no longer exists (the long form gained ClubFinanceEntry[] and TransfersState); it names the real signature. |
 // | 1.35 | 2026-11-18 | — | Measure serialization separately from save file work on the pinned host. |
+// | 1.36 | 2026-12-22 | — | Compose the competition registry in the season save. |
 #endregion

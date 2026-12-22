@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/CareerSessionTests.cs
 // Created:  2026-10-18
-// Modified: 2026-11-25
+// Modified: 2026-12-22 (#43 T1 full-season neutrality regression)
+// Prior-Modified: 2026-11-25
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P7 (D-P7-1/2), roadmap C4,
 //           Season & Competition Loop #30 §4 (save/resume), Player Progression #28 KD-4, Code Standards #20
@@ -8,13 +9,16 @@
 //           autosave, a resumed career continues exactly as the uninterrupted one would, autosave
 //           follows rounds and rolls only, manual saves cannot target the autosave slot, and a caller
 //           error on Resume never invalidates a healthy slot, and a save that no longer matches its
-//           sidecar is invalidated so Continue moves on.
+//           sidecar is invalidated so Continue moves on. The singleton league preserves the nine
+//           original save blocks from career creation through the first season rollover.
 
 using System;
 using System.IO;
+using System.Security.Cryptography;
 
 using NUnit.Framework;
 
+using TacticalDirector.Competition;
 using TacticalDirector.SeasonSave;
 using TacticalDirector.Transfers;
 
@@ -73,6 +77,105 @@ namespace TacticalDirector.ClientApp.Tests
             Assert.AreEqual(1, afterRound.RoundsPlayed);
             Assert.AreEqual(session.Loop.CurrentWorldDay, afterRound.WorldDay);
         }
+
+#if !UNITY_5_3_OR_NEWER
+        [Test]
+        [Platform("Linux")]
+        public void SingletonLeague_PreservesVersion8SaveBytesThroughSeasonRollover()
+        {
+            // T-CP-NEU-001. Captured on Linux with the .NET shim from pre-#43 commit 2bda4cc.
+            // Each digest covers the match flag and all nine length-prefixed v8 save blocks.
+            // Keep the reference on its capture platform because quick sim uses platform math.
+            string[] expectedDigests =
+            {
+                "650D79FB0FB3CEB4656275921C2EBB89AAB184B94DFC6AB14FA06C1FC694DC47", // genesis
+                "F0C0A736FCEDD95F8AA515EE9087CB0C2F11B9931B36F7456BD896EC180AB70B", // round-01
+                "D38063CF7F7C75188893C55FBB68A9ED318FFD03E5EFB0394E5E2EBB430A1E86", // round-02
+                "449E6AF9DEAFCF93630F78FED8B601D783F4276D0DBDD3762FE1C9ED17ED4143", // round-03
+                "2DBC511273A7F5DF79D67F668B43985514578DD4E34211859777522B5FD6AD10", // round-04
+                "24004F5CDFF7A095DF626AF364E32509F0A0B41BA17D42406606D595ACA1D722", // round-05
+                "7265444C7EA37B91412E1FFDD13BAFCFE404E23C9FD4C76858248F99D1D7431C", // round-06
+                "FFE98E316AE6C7A9163A54924C539FE399603D63EFD33E2CDD37B02186B42F2B", // round-07
+                "ECA5453CE0A7CFA7147EED70B57EE9814A1A302AA809CDAA6C834260500C1746", // round-08
+                "A924B8B5FDD39BF15349EE6B6D55A6E1387AA1ACE2CE851F7711E8358327711A", // round-09
+                "528F3F94E6F2DD23E88AE1D25E6F2F955A2D1CA492C929094D338A535165938D", // round-10
+                "49F31E0DC695BDC02684BBEF497DFC94DAB542F13EA178CF71E82E550EBEC8B6", // round-11
+                "01047FFC7156EFB788F824BFEC998918EAF480D79DD092BB6D52D4126D99BDFF", // round-12
+                "E989C5A959E99A84FA4142BBB3CA22111667A61107F182EE44F49B8F342393D6", // round-13
+                "6352AA227A2C2275D2EA30D1C94EF45882EBFB8388453D9C75508004047A9A27", // round-14
+                "7F85870D92E1E42B41810B8C587DA2DD7DCAC642229D6DF4C4E4FA6D3BC7ADEB", // round-15
+                "4BE908EB3ED263F95FCAEDF40029D9F75908ACC4C67173497BDE44D1BAEB5850", // round-16
+                "F15622C8FBED2307AF20050E285173342E1B998CF4706F6FAF3AD381FBD5045D", // round-17
+                "B3CF2C26C9AFE9515DF5DB3250E9ACE296C1DBF2F3AAC1C830DE2B3141FA8F74", // round-18
+                "701BD8F13CE00BCE92697A2FFF3284053F6E82013C068A159B888EE9EBDBB191", // round-19
+                "C0D2ECC607B8D4B71A24BC3E0D14DC44FFF2570897CF2B7A2CDEE1CBF8097A18", // round-20
+                "235CF2ADF96228AAFE8977269F8E08EBD4100AAC64CE3EC4C5593E9E541617B3", // round-21
+                "4F8DB7510D0840752EA45DAA1E55966117BC511BD60E8C0F10FF5AFD944F4DEB", // round-22
+                "AC3677BB8D5382290C3A5795D5055F25CBC626105141FAFB99EBAA0BF5AF542E", // round-23
+                "E3F61B71951AA1D580F943936D1CB7192C38E541870BB81F9A38F6E8546057A4", // round-24
+                "00684FF0EF92DE7D16B36507757C45BC74317B0E0E1CC025AD0ADC89BDD219F9", // round-25
+                "F82C9C6ECD48DC67873E9E9AA28ACFADC37062CB42E354B129383E01B30055BB", // round-26
+                "EBCB9530C1B8D7978669589AAF61D7A3F5123EEF0BBB082DE712CBAB9829BC2A", // round-27
+                "8CA4A0244A33B87CAA8FDDBB5C214FE0236FA8151294484ED4A56EDABCF0651D", // round-28
+                "14ED5BABF61854352B5195A76247835090182B844BAAAEEBFFDD858E10B36D1C", // round-29
+                "EBC728960826C1F0209CDEED9AC645C4EEE5CE8577EF5B96B4744A30FEDAC71F", // round-30
+                "DC3046C09F1BBBD1440120CEBE9C459A8BCBE283E15E51A7FA92D7685F02FCCD", // round-31
+                "874352E7BCC84AC2D0F9256CAA4EB415970047049FFA5EF168B7B871622C552A", // round-32
+                "F501B47C89E058ADBC03F3229AAC1CE06DFA8490678C7BAAA0D16C58277C71B0", // round-33
+                "D2A487B1216B2B492EA8225230DD55E14A2D6F3357B38C4160AFAC282DE52ACA", // round-34
+                "2E2A76BC097B30277FE3975F113DA770710BA4AC4193B1E2509F0F70879F198F", // round-35
+                "FCD37133F5AC1D12A3FCADAC377287DF80990794799ECE3A2847701AB18111CF", // round-36
+                "61D623A8B07D474602CDF594DE8DDEB6AD2CA0E658E1F737E9A446240C4A3425", // round-37
+                "B5CA84B3930216F7DD9614D79C740BEF4796A80BFA0CDA5194205DE6D2EB4E79", // round-38
+                "6013774C9D3598207F3256A0E3A0159B9138596DD625F9FE24E91FB1A2870F6D", // next-season
+            };
+
+            using var temp = new TempSlots();
+            using var digest = SHA256.Create();
+            CareerSession session = CareerSession.StartNew(0x5EED1EA6D0DEC0DEUL, 0, temp.Slots,
+                RoundResolutionMode.QuickSimAll);
+            string autosavePath = temp.Slots.SavePath(CareerSaveSlot.Autosave);
+            const int expectedRoundCount = 38;
+
+            Assert.AreEqual(expectedRoundCount, session.Loop.State.Calendar.RoundCount);
+            CheckAutosave(0, "new career");
+            for (int round = 1; round <= expectedRoundCount; round++)
+            {
+                CareerTestSupport.ProgressUntil(session, CareerProgressAction.PlayMatchday);
+                session.Progress();
+                CheckAutosave(round, $"matchday {round}");
+            }
+
+            CareerTestSupport.ProgressUntil(session, CareerProgressAction.StartNextSeason);
+            session.Progress();
+            Assert.AreEqual(1, session.Loop.State.SeasonNumber);
+            CheckAutosave(expectedRoundCount + 1, "start of season two");
+
+            void CheckAutosave(int checkpoint, string label)
+            {
+                Assert.IsNull(session.LastAutosaveError, label);
+                byte[] frame = File.ReadAllBytes(autosavePath);
+                using var reader = new BinaryReader(new MemoryStream(frame));
+                Assert.AreEqual(9u, reader.ReadUInt32(), label);
+                Assert.AreEqual(0, reader.ReadByte(), label);
+
+                // Walk the v8 layout independently of the production frame decoder.
+                const int legacyBlockCount = 9;
+                for (int block = 0; block < legacyBlockCount; block++)
+                {
+                    uint length = reader.ReadUInt32();
+                    reader.BaseStream.Seek(length, SeekOrigin.Current);
+                    Assert.Less(reader.BaseStream.Position, frame.Length, label);
+                }
+
+                const int versionSize = sizeof(uint);
+                int legacyBytes = (int)reader.BaseStream.Position - versionSize;
+                string actualDigest = BitConverter.ToString(digest.ComputeHash(frame, versionSize, legacyBytes))
+                    .Replace("-", string.Empty);
+                Assert.AreEqual(expectedDigests[checkpoint], actualDigest, label);
+            }
+        }
+#endif
 
         [Test]
         public void Resume_WithAnUndefinedMode_LeavesAHealthySlotReady()
@@ -135,6 +238,10 @@ namespace TacticalDirector.ClientApp.Tests
             CareerSession resumed = CareerSession.Resume(tempB.Slots, CareerSaveSlot.Manual2, RoundResolutionMode.QuickSimAll);
             Assert.AreEqual(CareerChangeKind.Resumed, resumed.LastChange.Kind);
             Assert.AreEqual(interrupted.ManagedClubName, resumed.ManagedClubName);
+            SeasonSaveBlobs saved = SeasonSaveCodec.Decode(
+                File.ReadAllBytes(tempB.Slots.SavePath(CareerSaveSlot.Manual2)));
+            CollectionAssert.AreEqual(saved.CompetitionBlob, CompetitionSaveCodec.Encode(resumed.Loop.Competitions),
+                "resume must preserve the competition binding in the save frame.");
             Assert.IsNotNull(resumed.Loop.TransfersSnapshot(), "resume must retain #31 wiring.");
             CollectionAssert.AreEqual(
                 TransfersSaveCodec.Encode(interrupted.Loop.TransfersSnapshot()),
@@ -214,4 +321,6 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.2     | 2026-10-30 | —      | PR 521 merge: new careers wire #31; resume preserves its blob. |
 // | 1.3     | 2026-11-25 | —      | +1 lock — Continue marks a digest-mismatched save Damaged and  |
 // |         |            |        | the next Continue picks the older intact slot.                 |
+// | 1.4 | 2026-12-22 | — | Verify the resumed competition binding against the frame. |
+// | 1.5 | 2026-12-22 | — | Pin full-season save bytes against the pre-#43 baseline. |
 #endregion
