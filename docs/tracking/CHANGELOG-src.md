@@ -14,7 +14,11 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 21, 2026 (later) — **v2.284 — UI Toolkit D3 fix (PR #593).** `src/ui-toolkit/UiKeyboardScope.cs` v1.3 hides the focus outline on blur and defers removing its host to the next panel update, so disabling the dialog background no longer changes the child list Unity is iterating. `src/ui-toolkit/tests/UiComponentTests.cs` v1.5 adds outline-transfer and synthetic-submit checks. `TacticalDirector.UiToolkit.Tests` passes 8 of 8 on the pinned host at `64f8600c` (`docs/tracking/evidence/host-d3-64f8600c-20261220/`). No schema, constant or RNG-site change.
+> **Last Updated:** December 17, 2026 (Collision #3 regression) — **v2.286 (first recorded as v2.282).** `MatchEngineCollisionTraceTests.cs` v1.2 adds a mirrored pending-whistle test for first delivery, unsaturated normalized force and continued dwell after Resolve skips the collision pass (ERR-003-012). Test only.
+
+> **Last Updated (prior):** December 17, 2026 (Collision #3 audit) — **v2.285 (first recorded as v2.281).** `CollisionSystem.cs` v1.15 documents the Stage 0 MatchEngine stumble scratch output under ERR-003-012. XML comment only.
+
+> **Last Updated (prior):** December 21, 2026 (later) — **v2.284 — UI Toolkit D3 fix (PR #593).** `src/ui-toolkit/UiKeyboardScope.cs` v1.3 hides the focus outline on blur and defers removing its host to the next panel update, so disabling the dialog background no longer changes the child list Unity is iterating. `src/ui-toolkit/tests/UiComponentTests.cs` v1.5 adds outline-transfer and synthetic-submit checks. `TacticalDirector.UiToolkit.Tests` passes 8 of 8 on the pinned host at `64f8600c` (`docs/tracking/evidence/host-d3-64f8600c-20261220/`). No schema, constant or RNG-site change.
 
 > **Last Updated (prior):** December 21, 2026 — **v2.283 — PM-2 Squad and Availability candidate.** Adds two read-only career screens in UGUI under the release recorded in PR #591. The worker publishes the managed roster, automatic XI preview and current injuries and league bans. Both screens register with the complete career flow. Review coverage compares the preview with fielded players and exercises fixture-day recovery, localized quantity labels, an empty discipline tally and registration guards. Pinned Windows Unity compilation and keyboard checks are pending.
 
@@ -3060,6 +3064,8 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.286 | 2026-12-17 | — | ERR-003-012: MatchEngineCollisionTraceTests v1.2 covers one-time knockdown delivery across a pending keeper whistle for both teams. |
+| 2.285 | 2026-12-17 | — | ERR-003-012: describe the Stage 0 stumble scratch output in the CollisionSystem v1.15 XML comment. |
 | 2.284 | 2026-12-21 | — | UI Toolkit D3 fix (PR #593): `UiKeyboardScope` v1.3 defers focus-outline removal after blur; `UiComponentTests` v1.5. |
 | 2.283 | 2026-12-21 | — | Implement and review the PM-2 Squad and Availability UGUI candidate. Pinned-host checks are pending. |
 | 2.282 | 2026-12-18 | — | (first recorded as 2.254 on 2026-11-30, renumbered at the merge of main `0af83dd2`) Add the UI Toolkit T1 components, Editor-only gallery and focus regressions. |

@@ -1,19 +1,22 @@
 # PM-2 Acceptance — Pinned-Host Runbook
 
-**Created:** December 12, 2026 · **Version:** 0.12\
+**Created:** December 12, 2026 · **Version:** 0.13\
 **Purpose:** One host booking that covers PM-2 acceptance checklist items 2 and 3
 ([roadmap §5.1a](path-to-playable-roadmap.md#51a-working-sequence-to-early-access--november-2-2026), *PM-2 acceptance
 checklist*): the final-head Career Home season with visible tie-break ordering, and quit-and-resume through the Unity
 client. It records how to run them and what counts as a pass. It decides nothing and does not accept PM-2.\
-**Status:** READY TO RUN once an acceptance head is chosen. Driver v2.6 passes
-`bash tools/pm2-acceptance/check-driver.sh` on Linux (real assemblies, working Unity stubs, a behaviour harness).
-It has not yet been compiled by Unity.
+**Status:** READY TO RUN once the owner chooses an acceptance head. Checklist item 1 merged December 21, 2026 (PR #595,
+`ed642d33`), so nothing blocks this run. Driver v2.6 passes `bash tools/pm2-acceptance/check-driver.sh`, which uses the
+real assemblies, working Unity stubs and a behaviour harness. Latest result: `HARNESS OK` (exit 0) at `ed642d33` on
+December 21, 2026, on Windows Git Bash with .NET SDK 8.0.425 and 0 uncommitted paths under `src/` and
+`tools/pm2-acceptance/`. Unity has not yet compiled the driver. If the acceptance head is later than `ed642d33`,
+re-run the check there (§2).
 
 ## 1. What this run covers, and what it does not
 
 | Checklist item | Covered here | How |
 | --- | --- | --- |
-| 1. Squad/selection and availability screens | No | Built in UGUI on `codex/pm2-ugui-season-screens`; pinned-host checks passed at `1b7c8810` ([receipt](evidence/host-pm2-1b7c8810-20261221/README.md)). Item 1 closes when they merge. Run this after that merge, or the run must be repeated. |
+| 1. Squad/selection and availability screens | No (done) | Merged in UGUI December 21, 2026 (PR #595, `ed642d33`); pinned-host checks passed at `1b7c8810` ([receipt](evidence/host-pm2-1b7c8810-20261221/README.md)). Choose an acceptance head at or after `ed642d33`. |
 | 2. Final-head pinned-host season, with visible tie-break ordering | **Yes** | Driver mode `season` (§4.3) |
 | 3. Unity quit-and-resume on the acceptance build | **Yes** | Driver modes `resume-a` then `resume-b` (§4.4) |
 | 4. Owner play | No | Owner session after this run passes |
@@ -245,6 +248,7 @@ the mid-season save; process 2 is a fresh player process that loads that save.
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.13 | December 21, 2026 | Item 1 merged (PR #595, `ed642d33`); the scope table and status say so. Status records `HARNESS OK` from `check-driver.sh` at `ed642d33`; Unity has still not compiled the driver. |
 | 0.12 | December 21, 2026 | Codex review of `04abf4a5`: item 1 points to the Squad and Availability host receipt; items 2 and 3 still run after the screens merge. |
 | 0.11 | December 16, 2026 | Codex review of `b8f5470` (PR #584, P3): `redaction.diff.txt` holds the original host paths, so it is host-only, saved in `<log-dir>` beside the raw files and never committed. The committed README records only that the path-only comparison passed, per file, with the count of differing lines. `raw-hashes.txt` names files relative to `<log-dir>` and is committed. |
 | 0.10 | December 16, 2026 | Codex review of `6ecbe10` (PR #584, P3): step 4's "unchanged" and §4.5's path redaction no longer conflict. The raw log and result files stay unchanged on the host, archived outside the repository with their SHA-256 in `raw-hashes.txt`. The committed copies replace only host paths, every recorded outcome is preserved, and `redaction.diff.txt` shows the difference. |
