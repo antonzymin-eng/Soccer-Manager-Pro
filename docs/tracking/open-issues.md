@@ -1,6 +1,8 @@
 # Open Issues
 
-**Last Updated:** December 23, 2026 — New entry `human-systems-morale-dynamics`: #33 T0 morale resets between fixtures at the default values (ERR-033-006, owner decision). 49 active / 92 archived.
+**Last Updated:** December 23, 2026 (later) — `human-systems-morale-dynamics` links the draft proposal `morale-reasons-design.md` and records the benching-penalty scope. No entry opened or archived. 49 active / 92 archived.
+
+**Last Updated (prior):** December 23, 2026 — New entry `human-systems-morale-dynamics`: #33 T0 morale resets between fixtures at the default values (ERR-033-006, owner decision). 49 active / 92 archived.
 
 **Last Updated (prior):** December 21, 2026 (PRs #585, #587 and #597 combined) — `w13-defender-marking` gains its merge commits (#585) and `collision-movement-handoff-contract` now tracks only ERR-003-014, controlled-carrier fall resistance (#587). No entry opened or archived. 48 active / 92 archived.
 
@@ -288,7 +290,7 @@ The [tight goalward contact issue](open-issues-resolved.md#w13-tight-goalward-co
 
 <a id="human-systems-morale-dynamics"></a>
 
-- **Human Systems #33 morale resets to neutral between fixtures at the default values — ERR-033-006, OPEN, owner decision before #33 T2.** *Opened December 23, 2026 (review of the #33 T0 landing).* The daily step (20‰) is smaller than every damped result delta (28–40‰), and the target has no memory of earlier results. A win or loss moves a player who appeared exactly ±20 whatever the Temperament, and one neutral day undoes it. Running the T0 code for 38 straight wins with two rest days between fixtures gives 500 before the last match. Options are in the ERR row: (a) results move a slowly recovering equilibrium; (b) a larger daily step; (c) accept until the balance pass. Nothing consumes morale yet, so nothing was tuned (KD-W1). **Also due at T2:** `PairwiseRelationshipStore` fixes its roster at construction, so a transfer or youth arrival has no membership operation (#33 §7.5).
+- **Human Systems #33 morale resets to neutral between fixtures at the default values — ERR-033-006, OPEN, owner decision before #33 T2.** *Opened December 23, 2026 (review of the #33 T0 landing).* The daily step (20‰) is smaller than every damped result delta (28–40‰), and the target has no memory of earlier results. A win or loss moves a player who appeared exactly ±20 whatever the Temperament, and one neutral day undoes it. Running the T0 code for 38 straight wins with two rest days between fixtures gives 500 before the last match. Options are in the ERR row: (a) results move a slowly recovering equilibrium; (b) a larger daily step; (c) accept until the balance pass. Nothing consumes morale yet, so nothing was tuned (KD-W1). **Proposed answer, awaiting the owner:** [`morale-reasons-design.md`](morale-reasons-design.md) replaces options (a)–(c) with one remembered strength per cause. Decide before T1 fixes the save format. **Also found while drafting it:** the benching penalty applies to every fit non-starter, and to injured and suspended players, because no line-up choice or availability input exists. **Also due at T2:** `PairwiseRelationshipStore` fixes its roster at construction, so a transfer or youth arrival has no membership operation (#33 §7.5).
 
 <a id="transfer-counterparty-ledger"></a>
 
