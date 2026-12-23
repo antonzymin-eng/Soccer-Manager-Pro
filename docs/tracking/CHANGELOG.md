@@ -12,8 +12,15 @@ break it, and do not edit historical entries.
 
 ---
 
-> **Last Updated:** December 23, 2026 (match highlights direction accepted) — The owner accepted the four
-> recommendations in `docs/design/ux-match-highlights.md` (now v0.2): depth phase, a lead of up to 15 match
+> **Last Updated:** December 23, 2026 (match highlights advisor review) — `docs/design/ux-match-highlights.md`
+> v0.3 corrects 8 High findings from the integrity and evidence advisors. The rule now covers kick-off, level
+> changes and full time. Extended uses keeper contacts from shots plus close shots, because 30 of 86 save attempts
+> had no shot in the previous 10 s. The 72× Unity estimate is withdrawn. New counts: 15 / 19 / 32 highlights per
+> match at Key / Extended / Comprehensive. #48 needs an amendment at its T0 to avoid revealing goals early.
+> Documentation only; the .NET gate was not run. Document consistency passed.
+
+> **Last Updated (prior):** December 23, 2026 (match highlights direction accepted) — The owner accepted the four
+> recommendations in `docs/design/ux-match-highlights.md` (v0.2 then, since advanced to v0.3): depth phase, a lead of up to 15 match
 > seconds, five levels with Full match as the default, and an event list before #48 commentary. The
 > roadmap (v1.25) adds the mode to the depth phase's presentation tranche. Documentation only; the .NET
 > gate was not run. Document consistency passed.

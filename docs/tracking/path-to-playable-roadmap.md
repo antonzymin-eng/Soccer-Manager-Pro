@@ -780,8 +780,8 @@ delegation stay deferred until staff ships (D-11).
    - engine realism: perception P2–P4, governed calibration passes under KD-W1, then the single
      governed recapture/refit and lock, resolving D-09;
    - presentation: #48 match presentation depth, #51 audio, and the match highlights viewing mode
-     ([draft design](../design/ux-match-highlights.md); needs its independent review and a Unity speed
-     measurement above 10× first);
+     ([draft design](../design/ux-match-highlights.md); needs a Unity speed measurement above 10×
+     before Gate C, and re-measured levels after the keeper-rush fix and goal-rate recapture);
    - performance: E5/FR-PO-052 rebaselining as systems add per-tick cost. The post-J-05 re-baseline
      ran December 4–5, 2026 on the pinned host (PR #576, merged December 7;
      [receipts](evidence/host-e5-1ba25e03-20261204/README.md),
