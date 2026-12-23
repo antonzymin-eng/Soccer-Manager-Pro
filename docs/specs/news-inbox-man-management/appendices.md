@@ -1,8 +1,9 @@
 # News, Inbox & Man-Management #46 — Appendices
 
 **Created:** July 27, 2026
-**Last Updated:** July 27, 2026 (v0.2 — PASS-1 fix pass)
-**Version:** 0.2
+**Last Updated:** December 23, 2026 (v0.3 — ERR-046-001: man-management deltas go to their own #33 morale cause)
+**Last Updated (prior):** July 27, 2026 (v0.2 — PASS-1 fix pass)
+**Version:** 0.3
 **Status:** APPROVED
 
 ---
@@ -21,7 +22,6 @@ value to promote** (KD-8) — **no `[CROSS-PENDING]` constants either**, so neit
 | `INBOX_SAVE_FORMAT_VERSION` | `1` | `[FIXED]` | The sub-blob's own version gate (KD-6). Independent of `SEASON_SAVE_FORMAT_VERSION`. |
 | `INBOX_NO_SUBJECT` | `-1` | `[FIXED]` | The "this item has no player subject" sentinel. **Not `0`** — `0` is a valid `PlayerId`, the `default(struct)`-looks-valid trap #40's `BoardModifier` F4 and #33's `PersonalityProfile` F4 both exist to catch. |
 | `INBOX_DELTA_MIN` / `INBOX_DELTA_MAX` | `-1000` / `+1000` | `[FIXED]` | The per-mille bound on a **single** man-management delta. Fixed rather than `[GT]` because it is the contract #33's field is specified against; the *magnitudes authors choose within it* are the balance knob. |
-| `EXTERNAL_DELTA_MIN` / `EXTERNAL_DELTA_MAX` | `-1000` / `+1000` | `[FIXED]` | The bound applied by the **root**, **after** summing every producer's contribution (§3.5). Distinct from the pair above: that one bounds one producer, this one bounds the sum. Both are needed — two producers each within their own bound can exceed the field's contract, which is the cost of the single shared field (KD-3). |
 | `INBOX_SELECTION_SEED` | `0x9E3779B97F4A7C15` | `[FIXED]` | The local SplitMix64 seed for the FR-LC-004 `ulong` (FR-NW-033). Changing it re-keys every future phrasing selection. |
 
 ### A.2 Derived
@@ -37,7 +37,7 @@ value to promote** (KD-8) — **no `[CROSS-PENDING]` constants either**, so neit
 | Constant / type | Authority | Notes |
 |---|---|---|
 | `TextTemplateId`, `LocalizedTextRequest`, `ILocalizer`, `ProducerTag` | #49 §2.2 | Used **only inside `InboxTextBoundary`**, which is not a #46 assembly. **`ProducerTag` is #49's; #46's own namespace is `SourceTag`** and the two are deliberately named apart (FR-NW-009). |
-| `HumanSystemsDayInput`, `ExternalDeltaPermille` | #33 §2.2 (via ERR-033-003) | #30 assembles it; #46 hands over a bare `int` and never names the type. |
+| `MoraleCause`, `RecordReason` | #33 §2.2, §3.1 (via ERR-046-001) | #30 calls it; #46 hands over a bare `int` and never names the type. |
 | `MatchResult`, `Fixture` | #30 | **Not consumed.** Listed to record that the *root projector* reads them and hands #46 a `Payload` — #46 names no #30 type. |
 | `PressConference` (via #35's read-only query) | #35 | **Not consumed by #46.** The *projector* reads it; #46 defines no press intent and stores only a payload (KD-5). |
 
@@ -173,4 +173,5 @@ FR-LC-002 exists to prevent.
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial appendices (A.1 Fixed incl. the two distinct delta bounds, A.2 Derived, A.3 Cross, A.4 GT; B save layout with the four deliberately-absent items and the three differently-failing reorder hazards; C.1 the `SourceTag` roster + projector sites, C.2 the pinned payload schemas, C.3 the two-identity comparison). Status IN REVIEW. |
 | 0.2 | 2026-07-27 | — | PASS-1 fixes. **M:** the three `[GT]` budget ceilings declared in §6.3 were **absent from this catalogue**, which is meant to be the single catalogue and is what a reader greps for tag discipline (the #45 PASS-1 M-2 defect, now seen for the third time in this wave) — added to A.4. **M:** **C.2 added** — the payload schemas were referenced by §2/§3 but pinned nowhere, which is precisely what made the schema an unversioned convention (PASS-1 M-2); they now have a single authoritative table, with the arity-vs-meaning split stated. **L:** A.1 gained `EXTERNAL_DELTA_MIN`/`MAX` as **distinct from** the per-producer bound, since the root's post-sum clamp needs its own constant and conflating them is how the clamp gets dropped; A.2 added `PAYLOAD_MAX` and the `POSITION_COUNT` derivation rationale; B gained the decode-validates paragraph and the locale-caching *point of temptation*; C.3 added as a side-by-side, since the two-enum split is the design decision most likely to be "simplified". |
+| 0.3 | 2026-12-23 | — | **ERR-046-001**: `EXTERNAL_DELTA_MIN/MAX` retired with the shared field; the #33 row names `MoraleCause` / `RecordReason`. |
 #endregion

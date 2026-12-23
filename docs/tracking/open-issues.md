@@ -1,6 +1,8 @@
 # Open Issues
 
-**Last Updated:** December 23, 2026 (later) — `human-systems-morale-dynamics` links the draft proposal `morale-reasons-design.md` and records the benching-penalty scope. No entry opened or archived. 49 active / 92 archived.
+**Last Updated:** December 23, 2026 (latest) — `human-systems-morale-dynamics`: the owner approved the morale-reasons design and the specs are amended; the entry now tracks the #33 T0b code rework. No entry opened or archived. 49 active / 92 archived.
+
+**Last Updated (prior):** December 23, 2026 (later) — `human-systems-morale-dynamics` links the draft proposal `morale-reasons-design.md` and records the benching-penalty scope. No entry opened or archived. 49 active / 92 archived.
 
 **Last Updated (prior):** December 23, 2026 — New entry `human-systems-morale-dynamics`: #33 T0 morale resets between fixtures at the default values (ERR-033-006, owner decision). 49 active / 92 archived.
 
@@ -290,7 +292,7 @@ The [tight goalward contact issue](open-issues-resolved.md#w13-tight-goalward-co
 
 <a id="human-systems-morale-dynamics"></a>
 
-- **Human Systems #33 morale resets to neutral between fixtures at the default values — ERR-033-006, OPEN, owner decision before #33 T2.** *Opened December 23, 2026 (review of the #33 T0 landing).* The daily step (20‰) is smaller than every damped result delta (28–40‰), and the target has no memory of earlier results. A win or loss moves a player who appeared exactly ±20 whatever the Temperament, and one neutral day undoes it. Running the T0 code for 38 straight wins with two rest days between fixtures gives 500 before the last match. Options are in the ERR row: (a) results move a slowly recovering equilibrium; (b) a larger daily step; (c) accept until the balance pass. Nothing consumes morale yet, so nothing was tuned (KD-W1). **Proposed answer, awaiting the owner:** [`morale-reasons-design.md`](morale-reasons-design.md) replaces options (a)–(c) with one remembered strength per cause. Decide before T1 fixes the save format. **Also found while drafting it:** the benching penalty applies to every fit non-starter, and to injured and suspended players, because no line-up choice or availability input exists. **Also due at T2:** `PairwiseRelationshipStore` fixes its roster at construction, so a transfer or youth arrival has no membership operation (#33 §7.5).
+- **Human Systems #33 T0 code still uses the old morale formula — ERR-033-006 / ERR-033-007, OPEN, rework due at #33 T0b, before T1.** *Opened December 23, 2026 (review of the #33 T0 landing); design approved by the owner the same day.* The T0 formula has no memory, so morale is back at neutral before every match, and it would penalise every fit non-starter as well as injured and suspended players. **Decided:** one remembered strength per cause ([`morale-reasons-design.md`](morale-reasons-design.md)), starting with recent results against expectation, settling in and long injury. Playing time comes next, after a manager line-up choice. #33, #30, #31, #35, #45 and #46 carry the change as spec text. **Remaining:** T0b replaces the formula, its constants and T-HS-MOR-001 in `src/human-systems/`; T2 wires #30 §3.3.3. T1 MUST NOT land first, because it fixes the save format. Nothing consumes morale yet, so no value was tuned (KD-W1). **Also due at T2:** `PairwiseRelationshipStore` fixes its roster at construction, so a transfer or youth arrival has no membership operation (#33 §7.5).
 
 <a id="transfer-counterparty-ledger"></a>
 

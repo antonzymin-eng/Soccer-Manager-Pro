@@ -1,8 +1,9 @@
 # Media & Press Interactions #35 — Section 7: Future Extensions & T-Phase Plan
 
 **Created:** July 27, 2026
-**Last Updated:** November 2, 2026 (v0.3 — §7.6 records ERR-031-005 consequences under roadmap C6; prior: October 30, 2026 (v0.2 — §7.5 records implementation-time findings under roadmap C6; prior: July 27, 2026 (v0.1 — initial section-file set)))
-**Version:** 0.3
+**Last Updated:** December 23, 2026 (v0.4 — ERR-035-001: media deltas go to their own #33 morale cause)
+**Last Updated (prior):** November 2, 2026 (v0.3 — §7.6 records ERR-031-005 consequences under roadmap C6; prior: October 30, 2026 (v0.2 — §7.5 records implementation-time findings under roadmap C6; prior: July 27, 2026 (v0.1 — initial section-file set)))
+**Version:** 0.4
 **Status:** APPROVED
 
 ---
@@ -84,11 +85,11 @@ be recorded and never delivered, with every #35-local test green (§4.4).
 - **R-6 — deep-tier consequence-spread creep.** Bounded by `MEDIA_MAX_CONSEQUENCE_TARGETS`, enforced at
   the authoring boundary rather than by review — because review is exactly what fails when a catalogue
   grows one row at a time.
-- **R-7 — the shared `ExternalDeltaPermille` field has a cost #35 imported knowingly.** A per-producer
-  field would have made over-contribution impossible; a shared field makes the root's post-sum clamp
-  load-bearing (§4.4). The trade was made because producer #3 would otherwise need a third field on an
-  approved struct, but the clamp is now a correctness dependency outside #35, and T-ME-I-010 is what
-  keeps it honest.
+- **R-7 — closed by ERR-035-001.** The shared `ExternalDeltaPermille` field needed a clamp outside #35. Each producer
+  now has its own #33 cause and cap.
+- **R-8 — media effects last (ERR-035-001).** A delta fades over days or weeks. Catalogue values written for the old
+  one-day effect would be too strong. At T2, set the cause's cap and fade in #33 first, then the authored values,
+  and measure a season before accepting them.
 
 ## 7.5 Findings recorded against implemented code (roadmap C6, October 30, 2026)
 
@@ -140,4 +141,5 @@ spec has none, so its affected text is listed here and rewritten at the landing 
 | 0.1 | 2026-07-27 | — | Initial §7 (T0–T3 with T2's neutrality identified as a **catalogue** rather than a code property — the one place #35 differs from its siblings — deep-tier extensions, the not-planned list incl. the absent-not-false citation field, risks R-1..R-7 with the shared-field cost recorded as R-7). Status IN REVIEW. |
 | 0.2 | 2026-10-30 | — | §7.5: C6 findings recorded from the wide check against implemented code (save-block integration). No normative text changed. |
 | 0.3 | 2026-11-02 | — | §7.6: C6 findings recorded after ERR-031-005 (ERR-031-005: pending-delta drop rationale; #28 staged season boundary). No normative text changed. |
+| 0.4 | 2026-12-23 | — | **ERR-035-001**: R-7 closed; R-8 records that media effects now last. |
 #endregion

@@ -1,8 +1,9 @@
 # Media & Press Interactions #35 — Section 2: Requirements, Data Structures, Failure Modes
 
 **Created:** July 27, 2026
-**Last Updated:** July 27, 2026 (v0.2 — PASS-1 fix pass)
-**Version:** 0.2
+**Last Updated:** December 23, 2026 (v0.3 — ERR-035-001: media deltas go to their own #33 morale cause)
+**Last Updated (prior):** July 27, 2026 (v0.2 — PASS-1 fix pass)
+**Version:** 0.3
 **Status:** APPROVED
 
 ---
@@ -66,7 +67,7 @@
 | FR-ME-031 | The minimal tier MUST ship **zero or one** entry: one with `targetKind = Player` when the conference has a subject, and **zero** when `SubjectPlayerId == MEDIA_NO_SUBJECT`. A fallback entry against `PlayerId 0` MUST NOT be substituted — `0` is a **real player**. | MUST | KD-8 |
 | FR-ME-032 | `deltaPermille` MUST be bounded to `[MEDIA_DELTA_MIN, MEDIA_DELTA_MAX]` (`[-1000, +1000]`) and the entry count by `MEDIA_MAX_CONSEQUENCE_TARGETS`, both enforced at the **authoring boundary**. | MUST | KD-8 |
 | FR-ME-033 | A **zero delta MUST NOT be recorded**. An answer whose consequence is `0` — including the no-comment option most expiries resolve to — writes **no** `PendingDelta` row (the #44 canonical `(0,0)`-drop rule). | MUST | KD-7 |
-| FR-ME-034 | Delivery MUST occur through `TryTakePendingDelta` at **#30's tick step 3**, where the per-player `HumanSystemsDayInput` is assembled, and the entry MUST be **cleared on delivery** — so a delta is applied **exactly once**. | MUST | KD-3 |
+| FR-ME-034 | Delivery MUST occur through `TryTakePendingDelta` at **#30's tick step 3**, where #30 records it under #35's own #33 morale cause (ERR-035-001), and the entry MUST be **cleared on delivery** — so a delta is applied **exactly once**. | MUST | KD-3 |
 | FR-ME-035 | An undelivered delta whose target **leaves the managed roster** MUST be **dropped** at the same boundary #33 drops that player's entries — **never migrated**, and never left in the blob (FR-HS-027 lockstep). | MUST | KD-7 |
 
 **#46 discovery and persistence**
@@ -149,7 +150,7 @@ public readonly struct MediaSlots
 | Type | Owner | #35's use |
 |---|---|---|
 | `TextTemplateId`, `LocalizedTextRequest`, `ILocalizer` | #49 | used **only inside `MediaTextBoundary`**, which is not a #35 assembly |
-| `HumanSystemsDayInput` | #33 | #30 assembles it; #35 never names it (it hands over a bare `int`) |
+| `MoraleCause`, `RecordReason` | #33 | #30 calls it; #35 never names it (it hands over a bare `int`) |
 | `MatchResult` | #30 | **not consumed** — #30 derives `MediaTriggerInput` from it (FR-ME-006) |
 
 ## 2.3 Failure modes
@@ -176,4 +177,5 @@ must not be exceptional.
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial §2 (FR-ME-001..038, data structures, F1..F9) from supplement v0.7. Status IN REVIEW. |
 | 0.2 | 2026-07-27 | — | PASS-1 fixes. **M:** added **FR-ME-010 / F5** — the question/option ordinal band had a `[FIXED]` boundary constant but **no stated failure mode**, so a catalogue row with a question intent in the option band (or vice versa) was undetectable; both the authoring boundary and decode now check it. **M:** added **FR-ME-015** making `HasCitedEpisode` a requirement rather than a KD-1 aside, and recorded in `MediaSlots` that the field is **absent by decision** rather than present-and-false — a present-but-false field is what a later maintainer flips. **L:** `MediaTriggerInput`, `MediaSlots` and `MediaCursors` written out in full (v0.1 described them in prose); added the *"not a failure mode"* note for an empty `TryTakePendingDelta`, since #30 iterates every player and absence is the common case; F7's non-fail-loud refusal flagged as #35's one deliberate exception, with its reason. |
+| 0.3 | 2026-12-23 | — | **ERR-035-001**: FR-ME-034 delivers the delta to #35's own #33 cause. |
 #endregion

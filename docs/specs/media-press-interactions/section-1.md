@@ -1,8 +1,9 @@
 # Media & Press Interactions #35 — Section 1: Introduction, Scope, Dependencies, Key Decisions
 
 **Created:** July 27, 2026
-**Last Updated:** July 27, 2026 (v0.2 — PASS-1 fix pass)
-**Version:** 0.2
+**Last Updated:** December 23, 2026 (v0.3 — ERR-035-001: media deltas go to their own #33 morale cause)
+**Last Updated (prior):** July 27, 2026 (v0.2 — PASS-1 fix pass)
+**Version:** 0.3
 **Status:** APPROVED
 
 ---
@@ -62,8 +63,8 @@ gains a boundary adapter.
 
 **Downstream (consumers):**
 
-- **#33 Personalities & Morale** — receives #35's delta as a committed input field on
-  `HumanSystemsDayInput`, assembled by #30. **No reference in either direction.**
+- **#33 Personalities & Morale** — receives #35's delta as a committed integer that #30
+  records under #35's own morale cause (ERR-035-001). **No reference in either direction.**
 - **#46 News & Inbox** — reads #35's conference query (KD-6). `#46 → #35`, one-directional.
 - **#45 Board & Ownership** *(deep)* — receives a board-facing signal as a routed value.
 - **#38 UI** — reads value copies for display; the rendered text comes from the adapter, not from #35.
@@ -98,9 +99,9 @@ four match-specific fields — which FR-LC-014 explicitly says the producers do 
 **(b) #35 cannot write morale, by an approved MUST.** #33's FR-HS-002 makes #33 the sole writer of
 `MoraleState`, and FR-HS-024 states *"#46 is the only consumer that writes #33 morale."* The plan's
 obligation to *"define the exact morale-write direction into #33"* is therefore **unsatisfiable as
-written**. The consequence must travel as a **value**, and #33's own committed-input mechanism
-(`HumanSystemsDayInput`, consumed by `ComputeMoraleTarget` at #30 tick slot 3) already exists for exactly
-this — it is how #33 receives #30's match results without referencing #30. See KD-3.
+written**. The consequence must travel as a **value** that #30 hands to #33's own `RecordReason` at tick slot 3,
+the way #33 receives #30's match results without referencing #30. See KD-3. *(FR-HS-024 now says that no consumer
+writes #33 morale, ERR-033-004.)*
 
 **(c) `FR-LC-020` is written for one producer and contradicts #49's own extension point.** It requires
 `LocalizedTextRequest.SelectionDraw` to be *"the `ulong` returned by `DeterministicRngService.DrawReserved`
@@ -190,23 +191,25 @@ the choice is not later "simplified" into a per-club model.
 
 ### KD-3 — The consequence is a committed value routed through #30, never a morale write
 
-Per §1.4(b) this is forced, and the mechanism already exists. On answering, #35 records a bounded delta
-against a `PlayerId` in its own state. #30's tick step 3 already builds a `HumanSystemsDayInput` per
-player; it folds #35's pending delta into that struct as a committed field, and `ComputeMoraleTarget`
-consumes it as an additive term exactly as it consumes `BoardObjectiveDeltaPermille` today.
+Per §1.4(b) this is forced. On answering, #35 records a bounded delta against a `PlayerId` in its own state. #30
+drains that delta at tick step 3 and passes it to #33's `RecordReason` under **#35's own morale cause**
+(`PressConference`), which #33 allocates when #35 T2 lands (#33 FR-HS-030). *Amended by ERR-035-001: before
+ERR-033-006 the delta rode a field on `HumanSystemsDayInput`.*
 
 **#33 remains the sole writer of its own state** (FR-HS-002 intact), and FR-HS-024 stays literally true —
 #35 is a read-only consumer that never touches morale; it supplies an *input* to #33's own writer.
 
-`0` is the neutral value and `HumanSystemsDayInput.Neutral` keeps it, so the field is **behaviour-neutral
-until a non-zero delta is delivered** — not merely "until a conference is answered", since expiry answers
-conferences and a `0`-consequence answer records nothing at all (§2.2). The struct is transient, so there
-is **no `HUMAN_SYSTEMS_SAVE_FORMAT_VERSION` implication**.
+A `0` delta changes nothing, so the seam is **behaviour-neutral until a non-zero delta is delivered** — not merely
+"until a conference is answered", since expiry answers conferences and a `0`-consequence answer records nothing at
+all (§2.2).
 
-**The field is producer-agnostic: `ExternalDeltaPermille`, not `MediaDeltaPermille`.** #46 is the second
-producer of exactly this quantity, so a per-producer name does not survive — producer #3 would need a
-third field on an approved struct. The root **sums across producers and clamps** before it reaches #33
-(ERR-033-003, filed jointly with #46). The mechanism #35 chose is unchanged; only the name and arity move.
+**Each producer has its own cause (ERR-035-001).** The shared `ExternalDeltaPermille` of ERR-033-003, summed and
+clamped by the root, is retired: it hid from the player why morale moved. #46's effects are a separate cause with a
+separate cap, so neither producer can crowd out the other, and no sum needs a clamp.
+
+**A delta now lasts.** It adds to a capped strength that fades over days or weeks, where before it moved morale for
+one day by at most 20‰. Authored deltas MUST be chosen against the cap and fade #33 sets for the cause at T2; one
+of `±1000` always fills the cap.
 
 *Rejected:* back-prop FR-HS-024 to add #35 as a second writer — it widens a MUST approved days earlier, and
 two writers into morale is precisely the "media becomes a second morale engine" risk. *Rejected:* route
@@ -214,21 +217,21 @@ the delta through #46's man-management write path — #46 is authored after #35,
 scoped to *talk-to-player*, not to applying another producer's deltas.
 
 **#30 touches #35 at *two* points in the day, and both must be specified.** The drain happens at **step
-3**, where #30 assembles each player's `HumanSystemsDayInput` — *not* at #35's own expiry seam, which only
+3**, before #33's day step — *not* at #35's own expiry seam, which only
 expires (KD-5). Both are filed (§8.1). Filing only the expiry seam would produce an implementation where
 deltas are recorded and never delivered, **and every #35-local test would still pass.**
 
 **The delivery contract, pinned rather than implicit.** A delta is delivered at the **first step 3 that
 follows the answer command**, and cleared there. Answers are commands issued *between* world ticks — the
 day loop is synchronous, `RunWorldTickInFixedOrder` runs to completion per day — so in the normal flow a
-conference answered after day *D*'s fixture is delivered on day *D+1*. The lag is a property of *when the
+conference answered after day *D*'s fixture first affects morale on day *D+1*. The lag is a property of *when the
 command lands relative to the tick*, not of slot ordering, and it is deterministic under replay because
 the command sequence is part of the replayed input.
 
-The alternative — deliver same-day by re-running step 3 after an answer — is **barred**, not merely
-undesirable: it would make morale's day step non-idempotent, which #33's own F6 guard
-(`worldDay == LastAdvancedWorldDay` ⇒ no-op) forbids outright, so the delta would be silently **dropped**
-rather than applied. The one-day contract is the only shape #33's guard permits. It matches #45's
+The alternative — deliver same-day by re-running step 3 after an answer — is **barred**: #33's F6 guard makes a
+second day step on one day a no-op, so morale could not move until the next day anyway. An answer given on a
+fixture day between #30's two slot passes is recorded by the second pass and acts the next day (#30 §3.3.3).
+The one-day contract is the only shape #33's guard permits. It matches #45's
 board→morale lag and #23's one-stride-stale dismark carriers.
 
 ### KD-4 — #35 introduces no reputation scalar
@@ -340,7 +343,7 @@ wrong one.
 With no conference queued, **or** with every answer's consequence `0`:
 
 - no stream is registered ⇒ every existing stream's cursor is **byte-identical**;
-- `HumanSystemsDayInput` carries `ExternalDeltaPermille = 0` ⇒ `ComputeMoraleTarget` is unchanged;
+- #30 records nothing under #35's morale cause ⇒ #33's morale target is unchanged;
 - a season advanced with the #30 media seams null is byte-identical to the same season pre-#35 (the
   FR-SN-026 world-floor property).
 
@@ -386,4 +389,5 @@ quietly shift the options.
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial §1 (scope, out-of-scope table, dependencies + tiered DAG, §1.4's three verification findings, KD-1..KD-9 from supplement v0.7, determinism posture). Status IN REVIEW. |
 | 0.2 | 2026-07-27 | — | PASS-1 fixes. **M:** **KD-10** promoted from a paragraph inside KD-1 to a key decision — the `MediaIntent` ordinal contract is a *save-correctness* property with no version gate behind it, and burying it under the text-seam decision is how it gets missed by a reviewer scanning the KD list. **L:** KD-3 now carries the `ExternalDeltaPermille` producer-agnostic naming inline (v0.7 recorded it only in the back-prop table, so §1 still read `MediaDeltaPermille`); KD-9's *"what the precondition is not"* note records that the document itself made that error three times, which is the honest reason it needs pinning. |
+| 0.3 | 2026-12-23 | — | **ERR-035-001** (#33 ERR-033-006 back-prop): KD-3 routes the delta to #35's own #33 cause instead of the shared `ExternalDeltaPermille`, and records that effects now last; KD-9 follows. |
 #endregion

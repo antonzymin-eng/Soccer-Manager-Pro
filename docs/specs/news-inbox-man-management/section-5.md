@@ -1,8 +1,9 @@
 # News, Inbox & Man-Management #46 — Section 5: Test Plan
 
 **Created:** July 27, 2026
-**Last Updated:** July 27, 2026 (v0.1 — initial section-file set)
-**Version:** 0.1
+**Last Updated:** December 23, 2026 (v0.2 — ERR-046-001: man-management deltas go to their own #33 morale cause)
+**Last Updated (prior):** July 27, 2026 (v0.1 — initial section-file set)
+**Version:** 0.2
 **Status:** APPROVED
 
 ---
@@ -20,7 +21,7 @@ Note the **two distinct scopes**; conflating them would overstate what the minim
 | ID | Test |
 |---|---|
 | T-NW-ID-001 | **No projector wired:** the feed is empty, the sub-blob is a version header plus **four** zero counts (items, read marks, pending deltas, cursors), every registered RNG cursor is byte-identical, and a season is **byte-identical** to pre-#46 at the #33 and #30 seams. |
-| T-NW-ID-002 | **Projectors wired, man-management off — the shipped minimal tier:** #46 stores items and `ExternalDeltaPermille` is `0` at every step 3, so **#33's outputs are field-identical** to a pre-#46 run. The save frame differs (it carries the sub-blob); the simulation does not. This is the scope that actually ships, and asserting only T-NW-ID-001 would claim a guarantee the minimal tier does not offer. |
+| T-NW-ID-002 | **Projectors wired, man-management off — the shipped minimal tier:** #46 stores items and nothing is recorded under #46's morale cause, so **#33's outputs are field-identical** to a pre-#46 run. The save frame differs (it carries the sub-blob); the simulation does not. This is the scope that actually ships, and asserting only T-NW-ID-001 would claim a guarantee the minimal tier does not offer. |
 | T-NW-ID-003 | **(T0/T1 only.)** The season save is byte-identical to the pre-#46 save. Scoped deliberately — at T2 the frame gains the sub-blob. |
 | T-NW-ID-004 | No RNG stream is registered **at either tier** (FR-NW-034): a full season of appends, queries, reads and man-management leaves every stream cursor byte-identical. Unlike #35, this holds at the **deep** tier too. |
 
@@ -62,14 +63,14 @@ Note the **two distinct scopes**; conflating them would overstate what the minim
 | ID | Test |
 |---|---|
 | T-NW-I-001 | §3.7(p): **delivery exactly once.** A delta survives a save between the talk and the next step 3, is delivered once on restore, and a second step 3 the same day finds nothing. |
-| T-NW-I-002 | §3.7(o): **the root's post-sum clamp.** #35 pending `+600` and #46 pending `+700` for one player-day yields `ExternalDeltaPermille = 1000`, not `1300`. The cost of the single producer-agnostic field, locked rather than assumed. |
-| T-NW-I-003 | **One field, not two:** `HumanSystemsDayInput` carries exactly one external-delta field, and #46 declares no `InboxDeltaPermille` (FR-NW-026). |
+| T-NW-I-002 | §3.7(o): **causes stay separate** (ERR-046-001). #35 pending `+600` and #46 pending `+700` for one player-day give two strengths, each clamped to its own cause's cap; neither changes the other. *(Replaces the post-sum clamp test.)* |
+| T-NW-I-003 | **One cause per producer:** a delivered talk changes only #46's morale cause, and #46 names no #33 type (FR-NW-026). |
 | T-NW-I-004 | §3.7(q): **the deliberate asymmetry.** A pending *delta* for a departed player is **dropped** (F8) while an *item* about them is **retained** (FR-NW-016) — asserted as one test over one scenario, so a later "consistency" pass unifying them fails here rather than in play. |
 | T-NW-I-005 | **The KD-1 lock** (§3.7(b)): a match item's scoreline survives a save/restore **and is still correct after the league table has absorbed further results** — asserted against a table that no longer carries that fixture's result. This is the property the derived-view design would have failed. |
 | T-NW-I-006 | State → `Encode` → `Decode` is **field-identical**: an empty store, a populated log, a watermark with a non-empty exception set, an undelivered delta, and the per-source cursors. |
 | T-NW-I-007 | Round-trip through a full `SeasonSaveCodec` frame: #46's sub-blob is **opaque** to the outer codec, and the world / season / match / sibling blobs are **byte-unchanged**. |
 | T-NW-I-008 | The two format versions move **independently**. |
-| T-NW-I-009 | **`HUMAN_SYSTEMS_SAVE_FORMAT_VERSION` is untouched** — `HumanSystemsDayInput` is transient, so ERR-033-003 adds no serialized field. Asserted so a later reviewer does not "helpfully" persist the routed value. |
+| T-NW-I-009 | **`HUMAN_SYSTEMS_SAVE_FORMAT_VERSION` is untouched** — #46 adds one `MoraleCause` value to #33's existing `(cause, strength)` list and no field (ERR-046-001). #46 stores only its undelivered deltas. |
 | T-NW-I-010 | **Cursor stability across a source append** (FR-NW-012 / `InboxCursors`): adding a new `SourceTag` **extends** the array and leaves every existing source's next id unchanged — the lock that makes the per-source allocator APPEND-safe. |
 
 ## 5.6 Localization compliance (#49)
@@ -136,4 +137,5 @@ where a query-time mutation (§3.2) would surface, since only a composed save/re
 | Version | Date | Author | Notes |
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial §5. The two identity scopes are separate tests (T-NW-ID-001/002) because only the second describes the shipped minimal tier; T-NW-U-009 is flagged as **the KD-7 lock**, since a query that writes would oblige #46 to take a tick slot; T-NW-LOC-002/003 are separate because the two enums fail in two different ways and checking one proves nothing about the other; T-NW-BOUND-004 asserts producer-immutability over the **projectors**, the one place a foreign write can hide given #46 references nothing. Status IN REVIEW. |
+| 0.2 | 2026-12-23 | — | **ERR-046-001**: T-NW-ID-002, T-NW-I-002 and T-NW-I-009 follow #46's own #33 cause. |
 #endregion

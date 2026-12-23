@@ -1,11 +1,12 @@
 # Personalities, Morale & Squad Dynamics #33 — Section 3: Algorithms
 
 **Created:** July 23, 2026
-**Last Updated:** December 23, 2026 (v0.5 — ERR-033-006 pointer)
+**Last Updated:** December 23, 2026 (v0.6 — morale reasons, ERR-033-006/-007)
+**Last Updated (prior):** December 23, 2026 (v0.5 — ERR-033-006 pointer)
 **Last Updated (prior):** December 23, 2026 (v0.4 — T0 implementation)
 **Last Updated (prior):** July 27, 2026 (v0.3 — back-prop landed atomically with the ten-spec approval wave; see the version-history row)
 **Last Updated (prior):** July 23, 2026 (v0.2 — AR-1 fix pass; prior v0.1 initial)
-**Version:** 0.5
+**Version:** 0.6
 **Status:** APPROVED
 
 ---
@@ -16,50 +17,84 @@ minimal tier (FR-HS-009).
 
 ## 3.1 The world-day step — `AdvanceHumanSystemsDay` (FR-HS-009..012)
 
-Invoked once per player per world day at #30's pre-declared tick-order slot 3 (§4). `committedInputs` are
-**values** #30 routes in (recent match result, minutes played, board objective state) — #33 references neither
-#30 nor the match engine.
+Invoked once per player per world day at #30's pre-declared tick-order slot 3 (§4). The input is a set of
+**values** #30 routes in. #33 references neither #30 nor the match engine. `strength[c]` below is the player's
+stored strength for cause `c`, in signed per-mille (FR-HS-029).
 
 ```
-AdvanceHumanSystemsDay(ref MoraleState m, playerId, in PersonalityProfile p,
-                       in HumanSystemsDayInput committedInputs, worldDay):
-    # F6 idempotency / gap guard
+AdvanceHumanSystemsDay(ref MoraleState m, strength[], playerId, in PersonalityProfile p,
+                       in HumanSystemsDayInput input, worldDay):
+    # Validate everything first (F1/F4/F8), then the F6 idempotency / gap guard
     if m.LastAdvancedWorldDay != HS_NOT_ADVANCED_SENTINEL:
         if worldDay == m.LastAdvancedWorldDay:  return          # no-op (already advanced)
         if worldDay != m.LastAdvancedWorldDay + 1:  throw       # day gap — #30 advances one day at a time (F6)
 
-    # 1. Morale target from committed inputs (deterministic; integer per-mille).
-    target := ComputeMoraleTarget(m.EquilibriumPermille, committedInputs, p)   # clamped [0,1000]
+    # 1. Update the reasons.
+    for each event cause c:     strength[c] := Clamp(strength[c] * FADE[c] / 1000, -CAP[c], CAP[c])
+    for each standing cause c:  strength[c] := Clamp(input.StandingPermille[c],    -CAP[c], CAP[c])
 
-    # 2. Drift morale toward the target by a bounded integer step (no float, no draw).
-    m.MoralePermille := DriftPermille(m.MoralePermille, target, MORALE_DRIFT_STEP_PERMILLE)   # clamp [0,1000]
+    # 2. Assemble the target. Each term truncates separately.
+    total  := Sum over c of ( strength[c] * Sensitivity(c, p) / 1000 )
+    target := Clamp(m.EquilibriumPermille + total, 0, 1000)
+
+    # 3. Drift morale toward the target by a bounded integer step (no float, no draw).
+    m.MoralePermille := DriftPermille(m.MoralePermille, target, MORALE_DRIFT_STEP_PERMILLE)
 
     m.LastAdvancedWorldDay := worldDay
+
+RecordReason(strength[], cause, deltaPermille):                 # event causes only; delta in [-1000, 1000] (F8)
+    strength[cause] := Clamp(strength[cause] + deltaPermille, -CAP[cause], CAP[cause])
 ```
 
-- `ComputeMoraleTarget` consumes `ExternalDeltaPermille` as an **additive term alongside**
-  `BoardObjectiveDeltaPermille` (ERR-033-003). `0` ⇒ the target is unchanged, so the field is
-  **behaviour-neutral until a non-zero delta is actually delivered** — and because it lives on a
-  **transient input struct**, it carries **no `HUMAN_SYSTEMS_SAVE_FORMAT_VERSION` bump**.
-- `ComputeMoraleTarget` blends the internal `EquilibriumPermille` set-point with committed-input deltas
-  (a win nudges the target up, a benching nudges it down), scaled by the player's `Temperament` trait
-  (a steadier temperament dampens the swing). At T0 a win adds the win delta, a loss subtracts it,
-  and zero minutes on a fixture day subtracts the benching penalty. A draw adds zero result delta.
-  The damping in per-mille is `maxDamping × (Temperament − 1) / (20 − 1)`. Apply
-  `delta × (1000 − damping) / 1000` to the sum of the result, appearance, board and external deltas,
-  add the equilibrium, then clamp the target to `[0,1000]`. Integer division truncates toward zero.
-  For example, a win with 90 minutes and Temperament 10 has damping `142‰` and a target of
-  `534‰` from a `500‰` equilibrium. The first day's morale reaches `520‰`. The `[GT]` coefficients
-  are illustrative pending a Stage-2/3 balance pass (Appendix A). **Open (ERR-033-006):** at these defaults the
-  daily step hides Temperament on a win or loss for a player who appeared, and morale is back at equilibrium after one neutral day.
-  Resolve it before #33 T2.
+- **Integer division truncates toward zero** everywhere, for both signs.
+- **A fade reaches exactly 0.** Every `FADE` is below 1000, so truncation removes at least 1‰ a day.
+- **`RecordReason` never touches `MoralePermille`** (FR-HS-002) and does not read the day cursor (FR-HS-012). An
+  event recorded on day *D* after that day's step fades once and then acts at day *D+1*'s step. An event recorded
+  just before the step on day *D* does the same at day *D*.
+- **Several deltas for one cause on one day** are added and clamped in call order. The root MUST use one fixed
+  order, because a clamp makes the order observable.
 - `DriftPermille(cur, tgt, step)` moves `cur` toward `tgt` by at most `step` per-mille: `cur + sign(tgt−cur)
   · min(step, |tgt−cur|)`. Deterministic, monotone, idempotent at `cur == tgt`.
+- **Trait sensitivity**, in per-mille. A cause has at most one trait, and a neutral trait gives exactly `1000`.
+  `k = MORALE_TRAIT_SENSITIVITY_STEP_PERMILLE`.
+
+  | Cause | Trait | `Sensitivity` | Range at `k = 30` |
+  |---|---|---|---|
+  | `RecentResults` | Temperament | `1000 − k × (Temperament − TRAIT_NEUTRAL)` | 1270 (trait 1) to 700 (trait 20) |
+  | `SettlingIn`, `LongInjury` | none | `1000` | — |
+
 - The **pairwise relationship** projection (`AdvanceRelationshipDay`, the same F6 guard) drifts each
   club-scoped pair's `StrengthPermille` toward a co-appearance/result-derived target by
   `RELATIONSHIP_DRIFT_STEP_PERMILLE`, or holds at the neutral baseline when the minimal dial keeps drift off
   (FR-HS-011). T0 uses the hold policy. New edges seed neutral and the day step holds each
   committed strength while advancing the club cursor.
+
+### 3.1.1 The first causes (FR-HS-031/-033)
+
+**Recent results.** `RecordClubResult(playerIds, result, expectation)` calls `RecordReason` once per player with
+the per-mille value below. It validates every argument and player before changing any of them.
+
+| Result | Favourite | Even | Underdog |
+|---|---:|---:|---:|
+| Win | +20 | +40 | +60 |
+| Draw | −20 | 0 | +20 |
+| Loss | −60 | −40 | −20 |
+
+#30 owns the expectation (#30 §3.3.3) and passes only the category. **Results are compared with expectation**
+because otherwise weak clubs would be unhappy all season for doing as well as expected: in 20 simulated seasons it
+cut the lasting gap between strong and weak clubs from 81‰ to 26‰.
+
+**Settling in.** `OnClubChanged(playerId)` sets every strength except `LongInjury` to 0, then records
+`MORALE_SETTLING_IN_PERMILLE` (−60) under `SettlingIn`. At `FADE = 985` it reaches 0 after 60 days. New-game
+squads and #28 regens do not record it.
+
+**Long injury.** `LongInjuryStandingPermille(recoveryDaysRemaining)` returns `MORALE_LONG_INJURY_PERMILLE` (−60)
+when at least `MORALE_LONG_INJURY_MIN_DAYS` (28) remain, else 0. `recoveryDaysRemaining` is `≥ 0` (F8). At #41's
+current tiers (7, 21 and 60 days) only the longest qualifies.
+
+**No playing-time cause exists** (FR-HS-032, ERR-033-007). Until a manager can choose a line-up, the selector
+fields the best available eleven every match, so any penalty for not playing would hit the same players at every
+club all season, with nothing the manager could do about it.
 
 ## 3.2 Clique / chemistry derivation (FR-HS-020/021)
 
@@ -89,12 +124,14 @@ intra-squad `StrengthPermille`) is derived the same way and stored nowhere.
 No accessor mutates #33 state. **There is no write path INTO #33 morale at all** — this keeps the coupling
 one-directional and the determinism ordering simple.
 
-**ERR-033-004 (at #46's approval) — what "#46's man-management seam" is, stated so the wrong reading is
-unavailable.** Earlier text called it a *future write path*, which invited an implementation in which #46
-assigns `MoralePermille` directly. That would **contradict FR-HS-002**, which makes #33 the sole writer of
-its own state. The seam **is the routed `ExternalDeltaPermille`** (ERR-033-003): #46 produces a bounded
-delta, the root sums and clamps it, and #33 applies it through `ComputeMoraleTarget` like any other
-committed input. **No behaviour change — this makes the only coherent reading the only available one.**
+`ReasonsOf(playerId, destination) → count` copies the player's non-zero causes in ascending `MoraleCause` order
+(FR-HS-034). `Σ EffectPermille` equals the `total` that the same strengths give in §3.1.
+
+**How #35 and #46 affect morale (ERR-033-004, amended by ERR-033-006).** Neither assigns `MoralePermille`. Each
+produces a bounded delta, and the root calls `RecordReason` with **that producer's own cause**. The two causes are
+allocated when #35 T2 and #46 T3 land (FR-HS-030). ERR-033-003 had the root add every producer into one anonymous
+`ExternalDeltaPermille`. That hid the reason from the player, and it is retired. Its advantage stays: a new
+producer adds one enum value and no field.
 
 **ERR-033-002 (at #35's approval) — roster-lifecycle lockstep extends to routed inputs.** FR-HS-027 drops a
 player's #33 entries at the season-boundary churn; a **producer-side pending delta** for a player who has
@@ -135,6 +172,27 @@ with a **neutral** committed input (no match that day): target `= 500`, `DriftPe
 `BuildHumanSystemsView` at the minimal empty-view setting emits nothing ⇒ #22 byte-identical (T-HS-NEU-001).
 A save→restore here is field-identical (T-HS-DET-001). This is the KD-8 identity the deep tier modulates.
 
+## 3.6 Worked example (a defeat, then a win)
+
+A player with neutral traits, morale 500 and no reasons. His club is the favourite and loses on day 0 (−60‰).
+It wins an even match on day 7 (+40‰). Each result is recorded after that day's step.
+
+| Day | `RecentResults` after the step | Target | Morale | Recorded after the step |
+|---:|---:|---:|---:|---|
+| 0 | 0 | 500 | 500 | −60 → strength −60 |
+| 1 | −57 | 443 | 480 | |
+| 2 | −54 | 446 | 460 | |
+| 3 | −51 | 449 | 449 | |
+| 4 | −48 | 452 | 452 | |
+| 5 | −45 | 455 | 455 | |
+| 6 | −42 | 458 | 458 | |
+| 7 | −39 | 461 | 461 | +40 → strength 1 |
+| 8 | 0 | 500 | 481 | |
+| 9 | 0 | 500 | 500 | |
+
+At Temperament 20 (sensitivity 700) the lowest morale is 463, on day 2, instead of 449. Day 1 is 480 for both
+because the 20‰ step still limits the first day.
+
 #region VersionHistory
 | Version | Date | Author | Notes |
 |---|---|---|---|
@@ -143,4 +201,5 @@ A save→restore here is field-identical (T-HS-DET-001). This is the KD-8 identi
 | 0.3 | 2026-07-27 | — | **ERR-033-003 / -004 / -002**: §3.1 consumes `ExternalDeltaPermille` as an additive term (0 ⇒ unchanged, so behaviour-neutral until delivered); §3.3 states that there is **no write path into #33 morale at all** and that #46's man-management seam is the routed delta, closing the reading under which #46 would assign `MoralePermille` directly and contradict FR-HS-002; and records the roster-lifecycle drop rule for pending deltas. |
 | 0.4 | 2026-12-23 | — | Records the minimal morale coefficients and the relationship hold policy used at T0. |
 | 0.5 | 2026-12-23 | — | §3.1 points to ERR-033-006 (open). No normative text changed. |
+| 0.6 | 2026-12-23 | — | **ERR-033-006** (owner-approved): §3.1 rewritten around remembered reasons (`RecordReason`, fade, caps, trait sensitivity); new §3.1.1 (first three causes) and §3.6 (worked example); §3.3 gives #35 and #46 their own causes and adds `ReasonsOf`. **ERR-033-007**: the benching penalty is removed. |
 #endregion

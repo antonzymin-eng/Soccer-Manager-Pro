@@ -1,8 +1,9 @@
 # News, Inbox & Man-Management #46 — Section 7: Future Extensions & T-Phase Plan
 
 **Created:** July 27, 2026
-**Last Updated:** November 2, 2026 (v0.3 — §7.6 records ERR-031-005 consequences under roadmap C6; prior: October 30, 2026 (v0.2 — §7.5 records implementation-time findings under roadmap C6; prior: July 27, 2026 (v0.1 — initial section-file set)))
-**Version:** 0.3
+**Last Updated:** December 23, 2026 (v0.4 — ERR-046-001: man-management deltas go to their own #33 morale cause)
+**Last Updated (prior):** November 2, 2026 (v0.3 — §7.6 records ERR-031-005 consequences under roadmap C6; prior: October 30, 2026 (v0.2 — §7.5 records implementation-time findings under roadmap C6; prior: July 27, 2026 (v0.1 — initial section-file set)))
+**Version:** 0.4
 **Status:** APPROVED
 
 ---
@@ -25,10 +26,10 @@ by *construction*, not by data.
 lists four of them under T3 rather than pinning a date: #46 does not wait on #31/#35/#44/#45, and none of
 them waits on #46.
 
-**The predicted T3 failure is the drain.** ERR-030-024 generalizes #30's step-3 seam from one producer to
-a loop with a post-sum clamp; wiring #46's `TryTakePendingDelta` without the clamp gives two producers a
-combined delta outside the field's contract, and it will not be visible in any #46-local test (§5.5
-T-NW-I-002 exists for exactly that).
+**The predicted T3 failure is the drain.** Composing #46 without calling `TryTakePendingDelta` at #30's step 3 leaves
+talks recorded and never delivered, with every #46-local test green (§5.5 T-NW-I-002). T3 also allocates #46's
+`MoraleCause` in #33 and sets its cap and fade (ERR-046-001) before talk values are authored: a talk now lasts for
+days or weeks, so measure a season before accepting them.
 
 ## 7.2 Deep-tier extensions (designed for, not built)
 
@@ -87,11 +88,8 @@ T-NW-I-002 exists for exactly that).
 - **R-5 — ERR-033-003 supersedes a back-prop of a supplement that is itself unapproved.** If #35 lands
   first and unchanged, #46's approval must rename the field before either has an implementation. Cheap
   now, expensive after #35 T2. Sequencing note, not a design risk.
-- **R-6 — the shared `ExternalDeltaPermille` field moves a correctness dependency outside #46.** A
-  per-producer field would have made over-contribution structurally impossible; the single field makes the
-  **root's post-sum clamp** load-bearing (§4.5). The trade was made because producer #3 would otherwise
-  need a third field on an approved struct, and T-NW-I-002 is what keeps it honest. #35 records the
-  mirror risk from its side.
+- **R-6 — closed by ERR-046-001.** The shared `ExternalDeltaPermille` field needed a clamp outside #46. Each producer
+  now has its own #33 cause and cap.
 
 ## 7.5 Findings recorded against implemented code (roadmap C6, October 30, 2026)
 
@@ -143,4 +141,5 @@ spec has none, so its affected text is listed here and rewritten at the landing 
 | 0.1 | 2026-07-27 | — | Initial §7 (T0–T3 with T2's neutrality identified as stronger than #35's — neutral by construction rather than by authored data — deep-tier extensions, the not-planned list, risks R-1..R-6 incl. the inherited-ordering property as R-4 and the residual payload-*meaning* risk as R-2, which FR-NW-011's arity check does not cover). Status IN REVIEW. |
 | 0.2 | 2026-10-30 | — | §7.5: C6 findings recorded from the wide check against implemented code (save-block integration). No normative text changed. |
 | 0.3 | 2026-11-02 | — | §7.6: C6 findings recorded after ERR-031-005 (ERR-031-005: #31 producer, FR-NW-028 boundary; #28 staged season boundary). No normative text changed. |
+| 0.4 | 2026-12-23 | — | **ERR-046-001**: the T3 failure note and R-6 follow #46's own #33 cause. |
 #endregion

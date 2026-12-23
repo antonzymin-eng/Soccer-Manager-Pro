@@ -1,9 +1,10 @@
 # Personalities, Morale & Squad Dynamics #33 — Section 1: Introduction & Key Decisions
 
 **Created:** July 23, 2026
-**Last Updated:** December 23, 2026 (v0.2 — ERR-033-005)
+**Last Updated:** December 23, 2026 (v0.3 — morale reasons, ERR-033-006/-007)
+**Last Updated (prior):** December 23, 2026 (v0.2 — ERR-033-005)
 **Last Updated (prior):** July 23, 2026 (v0.1 — initial authoring)
-**Version:** 0.2
+**Version:** 0.3
 **Status:** APPROVED
 
 ---
@@ -19,7 +20,8 @@ against exactly this model. #33 realizes the "vol-2/vol-3 impl." prerequisite FR
 activation on, and FR-SN-017 gates #30's match-outcome ingest activation on.
 
 **In scope (Stage-2 minimal):** a per-`PlayerId` `PersonalityProfile` (stable neutral-seeded traits) +
-`MoraleState` (a scalar happiness + an internal projection equilibrium); a **club-scoped** pairwise
+`MoraleState` (a scalar happiness + an internal projection equilibrium) + remembered **morale reasons** (KD-9);
+a **club-scoped** pairwise
 relationship store (the authoritative vol-2 §2.1 scalar #22 mirrors as `PlayerEdge`); **derived** cliques /
 chemistry; an **identity** mentoring surface; the deterministic `AdvanceHumanSystemsDay` world-day step at
 #30's pre-declared tick-order slot 3; the read-only committed human-systems view routed into #22 phase-2; and
@@ -33,7 +35,7 @@ the `HUMAN_SYSTEMS_SAVE_FORMAT_VERSION` season-save sub-blob.
 - **Match-tick behaviour** — the match engine reads morale only through the read-only #27 attribute-projection
   seam (KD-3); #33 owns no match-tick logic and makes no match-tick draw.
 - **Consumers that do not exist yet** — #31 (negotiation willingness), #35 (media), #45 (board-confidence
-  shape reuse), #46 (man-management, through the routed `ExternalDeltaPermille`), #34 (staff-driven mentoring): #33 exposes the read/route
+  shape reuse), #46 (man-management, through its own morale cause), #34 (staff-driven mentoring): #33 exposes the read/route
   seams they attach to and builds none (FR-LW-031).
 - **The season day-advance loop** — #30 owns the tick order and *invokes* #33 at slot 3; #33 never references
   #30. The **routing of #33's committed view into #22** is owned by the `TacticalDirector.SeasonSave` root
@@ -78,8 +80,8 @@ the `HUMAN_SYSTEMS_SAVE_FORMAT_VERSION` season-save sub-blob.
   through the #27 attribute-projection seam, **read-only**; #33 owns no match-tick write and makes no
   match-tick draw. The direction is defined (out of #33), consumption **deferred** (wiring morale into the
   match projection is its own reviewed change — the #27 T1 "not behaviour-neutral" precedent). #31/#35/#45
-  read morale accessors when they exist; **no consumer writes #33 morale**; #46 contributes a routed delta
-  (ERR-033-004) — all deferred
+  read morale accessors when they exist; **no consumer writes #33 morale**; #35 and #46 each
+  supply their own cause (ERR-033-004, ERR-033-006) — all deferred
   (FR-LW-031). **No two-way coupling.**
 
 - **KD-4 (cliques/chemistry — derived, no double-truth).** Cliques/chemistry are a **derived read** over the
@@ -116,9 +118,20 @@ the `HUMAN_SYSTEMS_SAVE_FORMAT_VERSION` season-save sub-blob.
   cross `600‰`, form a clique, change #22 arc behaviour) is a **named, separately-reviewed activation, NOT
   behaviour-neutral by design** — the intended payoff, not a violation.
 
+- **KD-9 (morale remembers its causes — owner-approved December 23, 2026, ERR-033-006).** Each player keeps one
+  signed strength per `MoraleCause`. An **event** cause (a result, a transfer) adds to its strength, which is
+  capped and fades daily. A **standing** cause (a long injury) is replaced every day by its current value. Morale
+  drifts toward `EquilibriumPermille` plus the total. Before this, the target used only the current day's inputs,
+  so morale was back at neutral before every match and no screen could say why a player was unhappy.
+  *Rejected:* a slowly recovering baseline (still cannot name a cause), a larger daily step (still resets after one
+  quiet day), and a list of individual events (unbounded storage). Alternatives and measurements:
+  `docs/tracking/morale-reasons-design.md`. **A cause is allocated only when its source exists** (FR-HS-030), so
+  playing time, contracts, blocked moves and individual performance are not in the first set (§7.2).
+
 #region VersionHistory
 | Version | Date | Author | Notes |
 |---|---|---|---|
 | 0.1 | 2026-07-23 | — | Initial §1 from the converged design supplement (v0.2). Status IN REVIEW. |
 | 0.2 | 2026-12-23 | — | ERR-033-005: §1.1 and KD-3 state the ERR-033-004 rule that no consumer writes #33 morale. |
+| 0.3 | 2026-12-23 | — | **ERR-033-006 / ERR-033-007**: adds KD-9 (morale reasons, owner-approved); §1.1 and KD-3 name causes instead of the shared `ExternalDeltaPermille`. |
 #endregion

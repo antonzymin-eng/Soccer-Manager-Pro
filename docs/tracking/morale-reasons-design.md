@@ -1,11 +1,12 @@
 # Morale reasons — design proposal for Human Systems #33
 
-> **Created:** December 23, 2026 · **Version:** 0.1 · **Status:** DRAFT — design supplement, awaiting an
-> owner decision (§8). Not an approved spec. Nothing here is implemented or authorized, and #33 is unchanged.
+> **Created:** December 23, 2026 · **Version:** 0.2 · **Status:** APPROVED by the project owner on December 23, 2026
+> (§8). The changes are written into the owning specs, and **where this document and a spec differ, the spec
+> wins**. The code is not reworked yet: #33 T0 still has the old formula until T0b (#33 §7.1).
 > **Purpose:** Replace #33's morale formula with one that remembers why a player is happy or unhappy, so
 > morale can depend on more than the last result. Answers `ERR-033-006`.
 > **Base:** #33 T0 on `codex/human-systems-t0` at `4dd86c2` (PR #601), main `f87c1915`.
-> **Owning spec:** Personalities, Morale & Squad Dynamics #33. §7 lists every approved spec this would change.
+> **Owning spec:** Personalities, Morale & Squad Dynamics #33. §7 lists every approved spec this changed.
 
 ## 1. The problem
 
@@ -192,11 +193,14 @@ Morale before a match, excluding each club's first five rounds:
 settling-in and long-injury values have no evidence behind them, and nothing consumes morale yet (KD-W1). All
 values are `[GT]` proposals.
 
-## 7. What approval would change
+## 7. What approval changed
+
+Filed as `ERR-033-006`, `ERR-033-007`, `ERR-030-060`, `ERR-031-018`, `ERR-035-001`, `ERR-045-003` and `ERR-046-001`.
+#33 keeps the type name `HumanSystemsDayInput`, now holding only the day's standing values.
 
 | Spec | Change |
 |---|---|
-| **#33** | FR-HS-002, FR-HS-010, FR-HS-024, §2.2, §3.1, §4.4, §4.5, Appendix A and the §5 morale tests. Result, minutes, board and external inputs are replaced by causes. `ERR-033-006` closes. |
+| **#33** | FR-HS-002, FR-HS-010, FR-HS-024, §2.2, §3.1, §4.4, §4.5, Appendix A and the §5 morale tests. Result, minutes, board and external inputs are replaced by causes. `ERR-033-006` closes when T0b lands. |
 | **#30** | Slot 3 inputs; recording results after each round; the expectation category and its constants; `ERR-030-024`'s sum becomes one entry per cause. |
 | **#35, #46** | Each supplies its own cause. Their ±1000 limits then act on a capped strength that lasts for weeks, not a one-day nudge, so their authored values need rechecking. |
 | **#45** | The board value becomes a standing cause at its T3. |
@@ -219,7 +223,7 @@ across a save and reload; the change-of-club rule; save rejection cases; and the
 Expectation uses squad ratings rather than morale, and strengths are capped, but the loop must be measured
 before that connection is made.
 
-## 8. Decisions for the owner
+## 8. Decisions for the owner — all approved as recommended, December 23, 2026
 
 | # | Decision | Recommendation |
 |---|---|---|
@@ -228,10 +232,11 @@ before that connection is made.
 | 3 | Compare results with expectation? | **Yes.** Otherwise weak clubs are unhappy all season for doing as well as expected. |
 | 4 | Which blocked influence comes next? | **Playing time**, after a manager line-up choice. It is the one managers affect most directly. |
 
-On approval, the #33 and dependent spec changes land first, then the code, then T1.
+Order of work: the spec changes (landed), then the code at #33 T0b, then T1.
 
 ## Version history
 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | December 23, 2026 | Initial draft for owner review. |
+| 0.2 | December 23, 2026 | Owner approved decisions 1–4. Status, §7 and §8 updated; the specs now carry the design. |
