@@ -1,10 +1,11 @@
 # Personalities, Morale & Squad Dynamics #33 — Section 4: Architecture
 
 **Created:** July 23, 2026
-**Last Updated:** December 23, 2026 (v0.5 — morale reasons, ERR-033-006/-007)
+**Last Updated:** December 23, 2026 (v0.6 — T0b code landed, ERR-033-006/-007)
+**Last Updated (prior):** December 23, 2026 (v0.5 — morale reasons, ERR-033-006/-007)
 **Last Updated (prior):** December 23, 2026 (T0 implementation)
 **Last Updated (prior):** July 23, 2026 (v0.3 — AR-2 fix pass; prior v0.2 AR-1, v0.1 initial)
-**Version:** 0.5
+**Version:** 0.6
 **Status:** APPROVED
 
 ---
@@ -18,24 +19,25 @@ New assembly `TacticalDirector.HumanSystems` (`src/human-systems/`), referencing
 
 ```
 src/human-systems/
-├── HumanSystemsState.cs           # owns per-player records under stable career PlayerId; T0b adds the reason
-│                                  # strengths, RecordReason, RecordClubResult, OnClubChanged and ReasonsOf
+├── HumanSystemsState.cs           # owns per-player records under stable career PlayerId: morale, traits and
+│                                  # reason strengths; RecordReason, RecordClubResult, OnClubChanged and ReasonsOf
 ├── MoraleState.cs                 # struct + Create()
 ├── PersonalityProfile.cs          # struct + Create()
 ├── PairwiseRelationship.cs        # struct
 ├── PairwiseRelationshipStore.cs   # club-scoped edge store (insert / remove / drift / lookup)
 ├── MatchDayResult.cs              # club-relative committed fixture result
-├── ResultExpectation.cs           # underdog / even / favourite (T0b)
-├── MoraleCause.cs                 # append-only serialized cause enum (T0b)
-├── MoraleReason.cs                # read-only cause + strength + effect (T0b)
-├── MoraleReasonRules.cs           # event/standing kind, fade, cap, sensitivity, result table (T0b)
-├── HumanSystemsDayInput.cs        # the day's standing values (reworked at T0b; no #30 reference)
-├── HumanSystemsDay.cs             # AdvanceHumanSystemsDay + AdvanceRelationshipDay (§3.1; reworked at T0b)
+├── ResultExpectation.cs           # underdog / even / favourite
+├── MoraleCause.cs                 # append-only serialized cause enum
+├── MoraleReason.cs                # read-only cause + strength + effect
+├── MoraleReasonRules.cs           # event/standing kind, fade, cap, sensitivity, result table
+├── HumanSystemsDayInput.cs        # the day's standing values (no #30 reference)
+├── HumanSystemsDay.cs             # AdvanceHumanSystemsDay + AdvanceRelationshipDay (§3.1)
 ├── CliqueDeriver.cs               # DeriveCliques / chemistry (pure read, §3.2)
 ├── HumanSystemsView.cs            # the KD-1 committed read view (primitive arrays, §3.4)
 ├── MentoringPlan.cs               # identity seam (KD-5)
 ├── HumanSystemsSaveCodec.cs       # HUMAN_SYSTEMS_SAVE_FORMAT_VERSION sub-blob (KD-7)
 ├── HumanSystemsConstants.cs       # the [GT]/[FIXED] catalogue (Appendix A)
+├── AssemblyInfo.cs                # test access to the internal equilibrium
 └── tests/…                        # T-HS-*
 ```
 
@@ -129,4 +131,5 @@ new cause changes no layout, but an older build rejects a save that contains it 
 | 0.3 | 2026-07-23 | — | AR-2 (M): `SetPlayerEdgeMirror` corrected to the real `FindEdgeIndex(.., out found)` + ordered `_edges.Insert(idx, edge)` (not `.Add()`), preserving the canonical-sort invariant (FR-LW-021). |
 | 0.4 | 2026-12-23 | — | Records the T0 assembly layout and the downward reference to the #20 gameplay config loader. |
 | 0.5 | 2026-12-23 | — | **ERR-033-006**: §4.1 lists the T0b files, §4.4 covers the recording methods, and §4.5 pins the morale-reason save layout (version stays 1; T1 has not landed). |
+| 0.6 | 2026-12-23 | — | T0b landed: §4.1 describes the shipped files and adds `AssemblyInfo.cs`. |
 #endregion

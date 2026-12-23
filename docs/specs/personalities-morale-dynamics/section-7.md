@@ -1,11 +1,12 @@
 # Personalities, Morale & Squad Dynamics #33 — Section 7: Future Extensions & T-Phase Plan
 
 **Created:** July 23, 2026
-**Last Updated:** December 23, 2026 (v0.7 — morale reasons, ERR-033-006/-007)
+**Last Updated:** December 23, 2026 (v0.8 — T0b code landed, ERR-033-006/-007)
+**Last Updated (prior):** December 23, 2026 (v0.7 — morale reasons, ERR-033-006/-007)
 **Last Updated (prior):** December 23, 2026 (v0.6 — ERR-033-005)
 **Last Updated (prior):** December 23, 2026 (v0.5 — T0 implementation)
 **Last Updated (prior):** November 2, 2026 (v0.4 — §7.5 records ERR-031-005 consequences under roadmap C6; prior: October 30, 2026 (v0.3 — §7.4 records implementation-time findings under roadmap C6; prior: July 23, 2026 (v0.2 — AR-1 fix pass; prior v0.1 initial)))
-**Version:** 0.7
+**Version:** 0.8
 **Status:** APPROVED
 
 ---
@@ -15,10 +16,10 @@
 - **T0 (implemented)** — `TacticalDirector.HumanSystems` assembly: value types (`MoraleState`, `PersonalityProfile`,
   `PairwiseRelationship`, `HumanSystemsView`, `MentoringPlan`), the deterministic `AdvanceHumanSystemsDay` /
   `AdvanceRelationshipDay` / `DeriveCliques`, `PairwiseRelationshipStore`, `HumanSystemsConstants`.
-  Behaviour-neutral by construction (KD-8). **The T0 code still implements the pre-ERR-033-006 morale step.**
-- **T0b (next, before T1)** — Rework the T0 morale step to §3.1/§3.1.1: the reason strengths, `RecordReason`,
-  `RecordClubResult`, `OnClubChanged`, `ReasonsOf`, F8 and T-HS-REA-001..010/-013. Remove the retired constants
-  (Appendix A) and T-HS-MOR-001. Still referenced by nothing, so still behaviour-neutral.
+  Behaviour-neutral by construction (KD-8).
+- **T0b (landed December 23, 2026)** — Reworks the T0 morale step to §3.1/§3.1.1: the reason strengths,
+  `RecordReason`, `RecordClubResult`, `OnClubChanged`, `ReasonsOf` and F8, with T-HS-REA-001..010/-013. The retired
+  constants (Appendix A) and T-HS-MOR-001 are removed. Still referenced by nothing, so still behaviour-neutral.
 - **T1** — `HumanSystemsSaveCodec` (`HUMAN_SYSTEMS_SAVE_FORMAT_VERSION` = 1) + composition into #30's season
   save (the `SeasonSaveCodec` sub-blob; #30's composing outer format-version bump coordinated here). Fail-loud
   gates.
@@ -159,4 +160,5 @@ December 23, 2026; both bullets below remain due at T2.
 | 0.5 | 2026-12-23 | — | Records the T0 domain landing and clarifies the deferred T2 mirror and #46 input. |
 | 0.6 | 2026-12-23 | — | ERR-033-005: §7.5 no longer says this spec has no code, and records the T0 store's fixed roster as a T2 constraint. |
 | 0.7 | 2026-12-23 | — | **ERR-033-006 / ERR-033-007**: new phase T0b before T1; T2 records results and transfers; §7.2 lists the blocked and later causes in the owner's order; §7.3 gives #35, #45 and #46 their own causes. |
+| 0.8 | 2026-12-23 | — | T0b marked landed. |
 #endregion

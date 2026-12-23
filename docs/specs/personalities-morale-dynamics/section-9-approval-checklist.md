@@ -1,9 +1,10 @@
 # Personalities, Morale & Squad Dynamics #33 — Section 9: Approval Checklist
 
 **Created:** July 23, 2026
-**Last Updated:** December 23, 2026 (v0.4 — morale reasons, ERR-033-006/-007)
+**Last Updated:** December 23, 2026 (v0.5 — T0b code landed, ERR-033-006/-007)
+**Last Updated (prior):** December 23, 2026 (v0.4 — morale reasons, ERR-033-006/-007)
 **Last Updated (prior):** July 23, 2026 (v0.3 — AR-2 fix pass; prior v0.2 AR-1, v0.1 initial)
-**Version:** 0.4
+**Version:** 0.5
 **Status:** APPROVED
 
 ---
@@ -65,7 +66,7 @@ not asked to sign again.
 | Save format (G7) | The version stays 1 because no save carries this block yet (§4.5). |
 | Constants (G1) | Every new constant has one source tag (Appendix A). |
 | Traceability (G13) | FR-HS-029..034 are mapped in §5.7. |
-| Implementation | **Not done.** The code still has the old morale step until T0b (§7.1). |
+| Implementation | The morale step landed at T0b (§7.1) and passes the non-certifying Linux gate. The Unity compile, save block (T1) and season wiring (T2) are not done. |
 
 ## 9.5 Open gates before APPROVED — CLEARED
 
@@ -79,4 +80,5 @@ not asked to sign again.
 | 0.2 | 2026-07-23 | — | AR-1 (L): G13 reworded — FR traceable to a test OR a recorded §7 deferral. |
 | 0.3 | 2026-07-23 | — | AR-2 (L): G11 clarified — insertion-time F4 validation is the enforced zero-value guard. |
 | 0.4 | 2026-12-23 | — | **ERR-033-006 / ERR-033-007**: §9.4a records the owner-approved amendment; G13 range extended to FR-HS-034. |
+| 0.5 | 2026-12-23 | — | §9.4a records that T0b landed. |
 #endregion

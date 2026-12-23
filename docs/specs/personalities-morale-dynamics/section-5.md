@@ -1,10 +1,11 @@
 # Personalities, Morale & Squad Dynamics #33 — Section 5: Test Plan
 
 **Created:** July 23, 2026
-**Last Updated:** December 23, 2026 (v0.4 — morale reasons, ERR-033-006/-007)
+**Last Updated:** December 23, 2026 (v0.5 — T0b code landed, ERR-033-006/-007)
+**Last Updated (prior):** December 23, 2026 (v0.4 — morale reasons, ERR-033-006/-007)
 **Last Updated (prior):** December 23, 2026 (v0.3 — T-HS-MOR-001)
 **Last Updated (prior):** July 23, 2026 (v0.2 — AR-1 fix pass; prior v0.1 initial)
-**Version:** 0.4
+**Version:** 0.5
 **Status:** APPROVED
 
 ---
@@ -52,8 +53,8 @@ Tests land at T-phase; this is the acceptance contract.
 
 ## 5.3a Morale reasons (KD-9)
 
-- **T-HS-MOR-001** — *Retired by ERR-033-006.* It locks the pre-T0b damped target and stays in the code until T0b
-  replaces it.
+- **T-HS-MOR-001** — *Retired by ERR-033-006.* It locked the pre-T0b damped target. T0b replaced it with
+  T-HS-REA-001..010 and T-HS-REA-013 (`MoraleReasonTests.cs`).
 - **T-HS-REA-001** — The §3.6 example, day by day, at Temperament 10 and 20: strength, target and morale.
 - **T-HS-REA-002** — Every event cause fades to exactly 0 from `+CAP` and from `−CAP`, symmetrically, and stays 0.
 - **T-HS-REA-003** — `RecordReason` clamps at both caps. A stored strength above the cap is clamped by the next step.
@@ -154,4 +155,5 @@ Tests land at T-phase; this is the acceptance contract.
 | 0.2 | 2026-07-23 | — | AR-1 (M): T-HS-CLQ-002 gains the mutuality case; T-HS-FAIL-003 scoped to `PersonalityProfile`. |
 | 0.3 | 2026-12-23 | — | Adds T-HS-MOR-001, which locks the damped morale target. |
 | 0.4 | 2026-12-23 | — | **ERR-033-006 / ERR-033-007**: T-HS-REA-001..013 added, T-HS-MOR-001 retired at T0b, traceability extended to FR-HS-034. |
+| 0.5 | 2026-12-23 | — | T0b landed: T-HS-MOR-001 is gone from the code; T-HS-REA-001..010 and -013 are implemented. T-HS-REA-011 is due at T1 and T-HS-REA-012 at T2. |
 #endregion

@@ -368,7 +368,7 @@ step invoke `adversarial-review` or `dotnet-gate` rather than restating them.
 
 - **Non-default formation/Duty sensitivity — player-facing controls blocked until marking is fixed and validated.** *Owning record: [open-issues.md](../tracking/open-issues.md#formation-duty-player-control-blocker).*
 
-- **Human Systems #33 T0 code still uses the old morale formula (ERR-033-006 / ERR-033-007). OPEN; design approved, rework due at #33 T0b before T1.** *Owning record: [open-issues.md](../tracking/open-issues.md#human-systems-morale-dynamics).*
+- **Human Systems #33 morale is not connected to the season. OPEN; saving due at T1, season wiring at T2.** *Owning record: [open-issues.md](../tracking/open-issues.md#human-systems-morale-dynamics).*
 - **#31 accepts any non-negative wage and relates none to #40's `WageBudget` (ERR-031-016). OPEN; owner decision.** *Owning record: [open-issues.md](../tracking/open-issues.md#transfer-wage-unbounded); client guard in place, #31 text untouched.*
 - **Players run about 12 km a match but stay within a few metres of one spot; keepers run as far as outfield players. MEASURED ON THREE SEEDS; LOCALIZED December 9, 2026 to two causes (small #12 slot amplitude; orbiting at 2.2 m/s around a reached slot); NOT TUNED, NOT FIXED.** *Owning record: [open-issues.md](../tracking/open-issues.md#engine-players-hold-small-area).*
 - **Owner request: a full-screen pitch view for Match View. NOT DESIGNED, NOT SCHEDULED; returns to UX Gates A/B.** *Owning record: [open-issues.md](../tracking/open-issues.md#s0-fullscreen-pitch-request).*

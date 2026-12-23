@@ -1,8 +1,9 @@
 # Morale reasons — design proposal for Human Systems #33
 
-> **Created:** December 23, 2026 · **Version:** 0.2 · **Status:** APPROVED by the project owner on December 23, 2026
+> **Created:** December 23, 2026 · **Version:** 0.3 · **Status:** APPROVED by the project owner on December 23, 2026
 > (§8). The changes are written into the owning specs, and **where this document and a spec differ, the spec
-> wins**. The code is not reworked yet: #33 T0 still has the old formula until T0b (#33 §7.1).
+> wins**. The code landed at #33 T0b; saving (T1) and season wiring
+> (T2) are still due.
 > **Purpose:** Replace #33's morale formula with one that remembers why a player is happy or unhappy, so
 > morale can depend on more than the last result. Answers `ERR-033-006`.
 > **Base:** #33 T0 on `codex/human-systems-t0` at `4dd86c2` (PR #601), main `f87c1915`.
@@ -200,7 +201,7 @@ Filed as `ERR-033-006`, `ERR-033-007`, `ERR-030-060`, `ERR-031-018`, `ERR-035-00
 
 | Spec | Change |
 |---|---|
-| **#33** | FR-HS-002, FR-HS-010, FR-HS-024, §2.2, §3.1, §4.4, §4.5, Appendix A and the §5 morale tests. Result, minutes, board and external inputs are replaced by causes. `ERR-033-006` closes when T0b lands. |
+| **#33** | FR-HS-002, FR-HS-010, FR-HS-024, §2.2, §3.1, §4.4, §4.5, Appendix A and the §5 morale tests. Result, minutes, board and external inputs are replaced by causes. `ERR-033-006` closed at T0b. |
 | **#30** | Slot 3 inputs; recording results after each round; the expectation category and its constants; `ERR-030-024`'s sum becomes one entry per cause. |
 | **#35, #46** | Each supplies its own cause. Their ±1000 limits then act on a capped strength that lasts for weeks, not a one-day nudge, so their authored values need rechecking. |
 | **#45** | The board value becomes a standing cause at its T3. |
@@ -232,7 +233,7 @@ before that connection is made.
 | 3 | Compare results with expectation? | **Yes.** Otherwise weak clubs are unhappy all season for doing as well as expected. |
 | 4 | Which blocked influence comes next? | **Playing time**, after a manager line-up choice. It is the one managers affect most directly. |
 
-Order of work: the spec changes (landed), then the code at #33 T0b, then T1.
+Order of work: the spec changes (landed), the code at #33 T0b (landed), then T1.
 
 ## Version history
 
@@ -240,3 +241,4 @@ Order of work: the spec changes (landed), then the code at #33 T0b, then T1.
 |---|---|---|
 | 0.1 | December 23, 2026 | Initial draft for owner review. |
 | 0.2 | December 23, 2026 | Owner approved decisions 1–4. Status, §7 and §8 updated; the specs now carry the design. |
+| 0.3 | December 23, 2026 | Records that T0b landed. |

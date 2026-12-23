@@ -1,10 +1,11 @@
 # Personalities, Morale & Squad Dynamics #33 — Appendices
 
 **Created:** July 23, 2026
-**Last Updated:** December 23, 2026 (v0.4 — morale reasons, ERR-033-006/-007)
+**Last Updated:** December 23, 2026 (v0.5 — T0b code landed, ERR-033-006/-007)
+**Last Updated (prior):** December 23, 2026 (v0.4 — morale reasons, ERR-033-006/-007)
 **Last Updated (prior):** December 23, 2026 (T0 implementation)
 **Last Updated (prior):** July 23, 2026 (v0.2 — AR-1 fix pass; prior v0.1 initial)
-**Version:** 0.4
+**Version:** 0.5
 **Status:** APPROVED
 
 ---
@@ -26,6 +27,7 @@ balance pass (the #21 G2 precedent); the shapes/directions are the reviewed cont
 | `MORALE_DRIFT_STEP_PERMILLE` | 20 | [GT] | Max per-day morale drift toward target (`DriftPermille`, §3.1). Bounds the daily swing; illustrative pending G2. |
 | `RELATIONSHIP_DRIFT_STEP_PERMILLE` | 5 | [GT] | Max per-day pairwise drift toward its co-appearance/result target. Deferred while the hold policy is in use. |
 | `MORALE_REASON_LIMIT_PERMILLE` | 1000 | [FIXED] | Bound on one event delta, one standing value and one stored strength (F1/F2/F8). |
+| `MORALE_CAUSE_SLOT_COUNT` | 4 | [DERIVED] | Highest `MoraleCause` + 1: the length of an array indexed by cause (§2.2). Never serialized. |
 | `MORALE_RESULT_WIN_FAVOURITE_PERMILLE` | +20 | [GT] | §3.1.1. All nine result values are in `[−1000, 1000]`. |
 | `MORALE_RESULT_WIN_EVEN_PERMILLE` | +40 | [GT] | §3.1.1. |
 | `MORALE_RESULT_WIN_UNDERDOG_PERMILLE` | +60 | [GT] | §3.1.1. |
@@ -45,7 +47,7 @@ balance pass (the #21 G2 precedent); the shapes/directions are the reviewed cont
 | `MORALE_CAP_LONG_INJURY_PERMILLE` | 100 | [GT] | In `[0, 1000]`. |
 | `MORALE_TRAIT_SENSITIVITY_STEP_PERMILLE` | 30 | [GT] | `k` in §3.1, in `[0, 52]`, which keeps every sensitivity at 0 or above for any legal `TRAIT_NEUTRAL`. |
 
-**Retired by ERR-033-006/-007, still in the code until T0b:** `MORALE_TARGET_WIN_DELTA_PERMILLE` (40),
+**Retired by ERR-033-006/-007 and removed at T0b:** `MORALE_TARGET_WIN_DELTA_PERMILLE` (40),
 `MORALE_TARGET_BENCHED_PENALTY_PERMILLE` (20), `MAX_MATCH_MINUTES` (120) and
 `MORALE_TEMPERAMENT_DAMPEN_MAX_PERMILLE` (300).
 
@@ -100,4 +102,5 @@ no #33 stream exists at the minimal tier.
 | 0.2 | 2026-07-23 | — | AR-1 (M/L): `CLIQUE_THRESHOLD_PERMILLE` retagged `[DERIVED]` (= 0.6 × PERMILLE_DENOM); neutral seeds unified to `[GT]`; Appendix B gains the mutuality note. |
 | 0.3 | 2026-12-23 | — | Records the T0 benching penalty and minutes bound. Corrects the Appendix C drift arithmetic and mutual clique example. |
 | 0.4 | 2026-12-23 | — | **ERR-033-006 / ERR-033-007**: Appendix A gains the reason constants and retires four; Appendix C carries a reason across the save and Appendix D states that none exist. |
+| 0.5 | 2026-12-23 | — | Appendix A adds `MORALE_CAUSE_SLOT_COUNT` and marks the four retired constants as removed. |
 #endregion

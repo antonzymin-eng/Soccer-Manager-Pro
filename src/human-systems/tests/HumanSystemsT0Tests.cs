@@ -25,7 +25,8 @@ namespace TacticalDirector.HumanSystems.Tests
             Assert.That(new[] { traits.Professionalism, traits.Ambition, traits.Loyalty, traits.Temperament, traits.Determination },
                 Is.EqualTo(new byte[] { 10, 10, 10, 10, 10 }));
 
-            HumanSystemsDay.AdvanceHumanSystemsDay(ref morale, 43, traits, HumanSystemsDayInput.Neutral, 0);
+            HumanSystemsDay.AdvanceHumanSystemsDay(
+                ref morale, NoReasons(), 43, traits, HumanSystemsDayInput.Neutral, 0);
             Assert.That(morale.MoralePermille, Is.EqualTo(500));
             Assert.That(morale.LastAdvancedWorldDay, Is.Zero);
 
@@ -38,99 +39,26 @@ namespace TacticalDirector.HumanSystems.Tests
         }
 
         [Test]
-        public void MoraleUsesClubResultPlayingTimeAndProducerAgnosticDeltas()
+        public void DayGuardMakesRetriesSafeAndRejectsSkippedBackwardsAndReservedDays()
         {
             var state = new HumanSystemsState();
             state.AddPlayer(43);
-            state.AddPlayer(103);
-            state.AddPlayer(301);
-            state.AddPlayer(501);
+            state.RecordReason(43, MoraleCause.RecentResults, 100);
 
-            state.AdvanceDay(43, new HumanSystemsDayInput(MatchDayResult.Win, 90, 0, 0), 0);
-            state.AdvanceDay(103, new HumanSystemsDayInput(MatchDayResult.Draw, 0, 0, 0), 0);
-            state.AdvanceDay(301, new HumanSystemsDayInput(MatchDayResult.Loss, 90, 0, 0), 0);
-            state.AdvanceDay(501, new HumanSystemsDayInput(MatchDayResult.None, 0, 18, -28), 0);
-
+            state.AdvanceDay(43, HumanSystemsDayInput.Neutral, 7);
+            state.AdvanceDay(43, HumanSystemsDayInput.Neutral, 7);
             Assert.That(state.MoraleOf(43), Is.EqualTo(520));
-            Assert.That(state.MoraleOf(103), Is.EqualTo(483));
-            Assert.That(state.MoraleOf(301), Is.EqualTo(480));
-            Assert.That(state.MoraleOf(501), Is.EqualTo(492));
-
-            state.AdvanceDay(43, HumanSystemsDayInput.Neutral, 1);
-            Assert.That(state.MoraleOf(43), Is.EqualTo(500));
-            Assert.That(state.PersonalityOf(43).Temperament, Is.EqualTo(10));
-        }
-
-        // T-HS-MOR-001. Identical inputs on consecutive days let morale reach the target. A single day only shows the
-        // drift cap, which hides the size of every result delta above it.
-        [TestCase(MatchDayResult.Win, 90, 1, 540)]
-        [TestCase(MatchDayResult.Win, 90, 10, 534)]
-        [TestCase(MatchDayResult.Win, 90, 20, 528)]
-        [TestCase(MatchDayResult.Win, 0, 10, 517)]
-        [TestCase(MatchDayResult.Draw, 90, 10, 500)]
-        [TestCase(MatchDayResult.Draw, 0, 10, 483)]
-        [TestCase(MatchDayResult.Loss, 90, 1, 460)]
-        [TestCase(MatchDayResult.Loss, 90, 10, 466)]
-        [TestCase(MatchDayResult.Loss, 90, 20, 472)]
-        [TestCase(MatchDayResult.Loss, 0, 10, 449)]
-        public void MoraleSettlesOnTheDampedTargetForEachResultAndAppearance(
-            MatchDayResult result, int minutesPlayed, int temperament, int expectedTarget)
-        {
-            MoraleState morale = MoraleState.Create();
-            var personality = new PersonalityProfile(10, 10, 10, (byte)temperament, 10);
-            var day = new HumanSystemsDayInput(result, minutesPlayed, 0, 0);
-            for (uint worldDay = 0; worldDay < 5; worldDay++)
-            {
-                HumanSystemsDay.AdvanceHumanSystemsDay(ref morale, 43, personality, day, worldDay);
-            }
-
-            Assert.That(morale.MoralePermille, Is.EqualTo(expectedTarget));
-        }
-
-        [Test]
-        public void TemperamentDampensMoraleAndExtremeInputsStayInRange()
-        {
-            MoraleState low = MoraleState.Create();
-            MoraleState high = MoraleState.Create();
-            var reactive = new PersonalityProfile(10, 10, 10, 1, 10);
-            var steady = new PersonalityProfile(10, 10, 10, 20, 10);
-            var day = new HumanSystemsDayInput(MatchDayResult.None, 0, 0, 20);
-            HumanSystemsDay.AdvanceHumanSystemsDay(ref low, 43, reactive, day, 0);
-            HumanSystemsDay.AdvanceHumanSystemsDay(ref high, 103, steady, day, 0);
-            Assert.That(low.MoralePermille, Is.EqualTo(520));
-            Assert.That(high.MoralePermille, Is.EqualTo(514));
-
-            var positive = new HumanSystemsDayInput(MatchDayResult.Win, 120, 1000, 1000);
-            var negative = new HumanSystemsDayInput(MatchDayResult.Loss, 0, -1000, -1000);
-            for (uint worldDay = 1; worldDay <= 30; worldDay++)
-            {
-                HumanSystemsDay.AdvanceHumanSystemsDay(ref low, 43, reactive, positive, worldDay);
-                HumanSystemsDay.AdvanceHumanSystemsDay(ref high, 103, steady, negative, worldDay);
-            }
-
-            Assert.That(low.MoralePermille, Is.EqualTo(1000));
-            Assert.That(high.MoralePermille, Is.Zero);
-        }
-
-        [Test]
-        public void DayGuardMakesRetriesSafeAndRejectsSkippedBackwardsAndReservedDays()
-        {
-            MoraleState morale = MoraleState.Create();
-            PersonalityProfile traits = PersonalityProfile.Create();
-            var win = new HumanSystemsDayInput(MatchDayResult.Win, 90, 0, 0);
-            var loss = new HumanSystemsDayInput(MatchDayResult.Loss, 90, 0, 0);
-
-            HumanSystemsDay.AdvanceHumanSystemsDay(ref morale, 43, traits, win, 7);
-            HumanSystemsDay.AdvanceHumanSystemsDay(ref morale, 43, traits, loss, 7);
-            Assert.That(morale.MoralePermille, Is.EqualTo(520));
-            Assert.Throws<ArgumentException>(() => HumanSystemsDay.AdvanceHumanSystemsDay(ref morale, 43, traits, loss, 9));
-            Assert.Throws<ArgumentException>(() => HumanSystemsDay.AdvanceHumanSystemsDay(ref morale, 43, traits, loss, 6));
+            Assert.Throws<ArgumentException>(() => state.AdvanceDay(43, HumanSystemsDayInput.Neutral, 9));
+            Assert.Throws<ArgumentException>(() => state.AdvanceDay(43, HumanSystemsDayInput.Neutral, 6));
             Assert.Throws<ArgumentOutOfRangeException>(() =>
-                HumanSystemsDay.AdvanceHumanSystemsDay(ref morale, 43, traits, loss, uint.MaxValue));
-            Assert.That(morale.LastAdvancedWorldDay, Is.EqualTo(7u));
+                state.AdvanceDay(43, HumanSystemsDayInput.Neutral, uint.MaxValue));
 
-            HumanSystemsDay.AdvanceHumanSystemsDay(ref morale, 43, traits, loss, 8);
-            Assert.That(morale.MoralePermille, Is.EqualTo(500));
+            var reasons = new MoraleReason[1];
+            Assert.That(state.ReasonsOf(43, reasons), Is.EqualTo(1));
+            Assert.That(reasons[0].StrengthPermille, Is.EqualTo(95), "Only day 7 may fade the reason.");
+
+            state.AdvanceDay(43, HumanSystemsDayInput.Neutral, 8);
+            Assert.That(state.MoraleOf(43), Is.EqualTo(540));
         }
 
         [Test]
@@ -157,24 +85,14 @@ namespace TacticalDirector.HumanSystems.Tests
             MoraleState morale = MoraleState.Create();
             Assert.Throws<ArgumentOutOfRangeException>(() => state.AddPlayer(43, morale, default));
             Assert.Throws<ArgumentOutOfRangeException>(() =>
-                HumanSystemsDay.AdvanceHumanSystemsDay(ref morale, 43, default, HumanSystemsDayInput.Neutral, 0));
+                HumanSystemsDay.AdvanceHumanSystemsDay(
+                    ref morale, NoReasons(), 43, default, HumanSystemsDayInput.Neutral, 0));
             Assert.Throws<ArgumentOutOfRangeException>(() => new PersonalityProfile(10, 10, 21, 10, 10));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new HumanSystemsDayInput(MatchDayResult.Win, 121, 0, 0));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new HumanSystemsDayInput(MatchDayResult.None, 1, 0, 0));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new HumanSystemsDayInput(MatchDayResult.Win, -1, 0, 0));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new HumanSystemsDayInput(MatchDayResult.Loss + 1, 0, 0, 0));
-            foreach (int delta in new[] { -1001, 1001 })
-            {
-                Assert.Throws<ArgumentOutOfRangeException>(() => new HumanSystemsDayInput(MatchDayResult.None, 0, delta, 0));
-                Assert.Throws<ArgumentOutOfRangeException>(() => new HumanSystemsDayInput(MatchDayResult.None, 0, 0, delta));
-            }
-
-            Assert.DoesNotThrow(() => new HumanSystemsDayInput(MatchDayResult.None, 0, -1000, 1000));
             Assert.That(morale.LastAdvancedWorldDay, Is.EqualTo(uint.MaxValue));
 
             Assert.Throws<ArgumentOutOfRangeException>(() => state.AddPlayer(-1));
             Assert.Throws<ArgumentOutOfRangeException>(() => HumanSystemsDay.AdvanceHumanSystemsDay(
-                ref morale, -1, PersonalityProfile.Create(), HumanSystemsDayInput.Neutral, 0));
+                ref morale, NoReasons(), -1, PersonalityProfile.Create(), HumanSystemsDayInput.Neutral, 0));
             Assert.That(morale.LastAdvancedWorldDay, Is.EqualTo(uint.MaxValue));
 
             state.AddPlayer(43);
@@ -242,6 +160,8 @@ namespace TacticalDirector.HumanSystems.Tests
             Assert.That(relationships.Count, Is.EqualTo(2));
         }
 
+        private static int[] NoReasons() => new int[HumanSystemsConstants.MORALE_CAUSE_SLOT_COUNT];
+
         private static PairwiseRelationshipStore CreateRelationships(params int[] playerIds)
         {
             var players = new PlayerRecord[playerIds.Length];
@@ -259,4 +179,5 @@ namespace TacticalDirector.HumanSystems.Tests
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-12-23 | —      | Initial #33 T0 coverage. |
 // | 1.1     | 2026-12-23 | —      | Lock the damped morale target, both routed-delta bounds and the player ID guards. |
+// | 1.2     | 2026-12-23 | —      | T0b: the morale-formula tests are replaced by MoraleReasonTests (ERR-033-006). |
 #endregion
