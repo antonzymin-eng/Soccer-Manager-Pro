@@ -1,6 +1,8 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 23, 2026 (match highlights substitution condition) (v2.376) — No file added or removed. **Modified:** `docs/design/ux-match-highlights.md` v0.6, `docs/tracking/open-issues.md`, `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest.
+**Last Updated:** December 23, 2026 (substitution messages) (v2.377) — No file added or removed. **Modified:** `docs/tracking/open-issues.md`, `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest.
+
+**Last Updated (prior):** December 23, 2026 (match highlights substitution condition) (v2.376) — No file added or removed. **Modified:** `docs/design/ux-match-highlights.md` v0.6, `docs/tracking/open-issues.md`, `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest.
 
 **Last Updated (prior):** December 23, 2026 (match highlights lead reconfirmed) (v2.375) — No file added or removed. **Modified:** `docs/design/ux-match-highlights.md` v0.5, `docs/tracking/open-issues.md`, `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest.
 

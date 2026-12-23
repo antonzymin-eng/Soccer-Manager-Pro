@@ -12,7 +12,11 @@ break it, and do not edit historical entries.
 
 ---
 
-> **Last Updated:** December 23, 2026 (match highlights Codex review) — `docs/design/ux-match-highlights.md` (now v0.6) fixes
+> **Last Updated:** December 23, 2026 (substitution messages) — Opened `substitution-outcome-copy`: the client uses one
+> message for a substitution cancelled by a red card and one that expired at full time, and one "Pending" for sent and
+> accepted requests. Logged only; no code or copy changed. 50 active / 92 archived. The .NET gate was not run.
+
+> **Last Updated (prior):** December 23, 2026 (match highlights Codex review) — `docs/design/ux-match-highlights.md` (now v0.6) fixes
 > four confirmed findings from PR #602: goals name the team only, save rows have a defined release tick, a substitution's
 > acceptance and execution are separate steps, and clips are limited by the half instead of the `KickOff` cue, which also
 > fires on every goal. Levels, constants and counts are unchanged. v0.5 then
