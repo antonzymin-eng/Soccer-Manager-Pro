@@ -12,10 +12,12 @@ break it, and do not edit historical entries.
 
 ---
 
-> **Last Updated:** December 23, 2026 (match highlights Codex review) — `docs/design/ux-match-highlights.md` v0.4 fixes
+> **Last Updated:** December 23, 2026 (match highlights Codex review) — `docs/design/ux-match-highlights.md` (now v0.5) fixes
 > four confirmed findings from PR #602: goals name the team only, save rows have a defined release tick, a substitution's
 > acceptance and execution are separate steps, and clips are limited by the half instead of the `KickOff` cue, which also
-> fires on every goal. Levels, constants and counts are unchanged. Documentation only; the .NET gate was not run.
+> fires on every goal. Levels, constants and counts are unchanged. v0.5 then
+> records that the owner reconfirmed the 15-second lead with its effect on substitutions stated. Documentation only;
+> the .NET gate was not run.
 
 > **Last Updated (prior):** December 23, 2026 (match highlights advisor review) — `docs/design/ux-match-highlights.md`
 > v0.3 corrects 8 High findings from the integrity and evidence advisors. The rule now covers kick-off, level
@@ -25,7 +27,7 @@ break it, and do not edit historical entries.
 > Documentation only; the .NET gate was not run. Document consistency passed.
 
 > **Last Updated (prior):** December 23, 2026 (match highlights direction accepted) — The owner accepted the four
-> recommendations in `docs/design/ux-match-highlights.md` (v0.2 then, since advanced to v0.4): depth phase, a lead of up to 15 match
+> recommendations in `docs/design/ux-match-highlights.md` (v0.2 then, since advanced to v0.5): depth phase, a lead of up to 15 match
 > seconds, five levels with Full match as the default, and an event list before #48 commentary. The
 > roadmap (v1.25) adds the mode to the depth phase's presentation tranche. Documentation only; the .NET
 > gate was not run. Document consistency passed.

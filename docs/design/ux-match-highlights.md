@@ -2,7 +2,7 @@
 
 **Created:** December 23, 2026\
 **Last Updated:** December 23, 2026\
-**Version:** 0.4\
+**Version:** 0.5\
 **Status:** GATE A RECORDED; GATE B DRAFTED; GATE C SKETCHED. Owner direction accepted December 23, 2026 (§8): depth phase. Corrected after advisor and Codex reviews (§10). Not approved for implementation\
 **Purpose:** audit and design a Match View mode in which the match runs on and only its highlights are
 drawn, with an adjustable highlight level (owner request, December 23, 2026).\
@@ -289,7 +289,7 @@ They do not approve the provisional constants (§4), the code split (§7) or imp
 | # | Question | Decision |
 |---|---|---|
 | Q1 | When is it built? | Depth phase, presentation tranche, alongside #48. The depth phase follows PM-3; its order is still roadmap D-15. The mode has no use in career matches before the staff system, and the goal rate makes Key crowded today. Take the §6 host measurement earlier if a host slot is free |
-| Q2 | Is a change landing up to 15 match seconds after the moment shown acceptable? | Yes. Removing it means cutting the build-up or rewinding. (The question did not say that a substitution can also miss a stoppage already simulated; §5.3 now does) |
+| Q2 | Is a change landing up to 15 match seconds after the moment shown acceptable? | Yes. Removing it means cutting the build-up or rewinding. Reconfirmed December 23, 2026 with the substitution effect stated: one can miss a stoppage already simulated but not yet shown, wait for the next, and near full time not happen (§5.3) |
 | Q3 | Are these five levels right, and which is the default? | Yes; default Full match, then remember the last choice |
 | Q4 | Does the first version need real commentary (#48)? | No. Start with the event list; #48 fills the same space later |
 
@@ -364,6 +364,7 @@ def drawn(tr, p, s):
 
 | Version | Date | Notes |
 |---|---|---|
+| 0.5 | December 23, 2026 | Owner reconfirmed the 15-second lead with its effect on substitutions stated (§8 Q2). No design change. |
 | 0.4 | December 23, 2026 | Codex review corrections (§10): team-only goals, save-row release, substitution steps, half limits, name source. No change to levels, constants or counts. |
 | 0.3 | December 23, 2026 | Advisor review corrections (§10): transport steps, stateless rule, revised Extended, spoiler surfaces, speed evidence, test plan, next steps. |
 | 0.2 | December 23, 2026 | Record the owner's answers to §8; correct the depth phase's position (after PM-3, not directly after PM-2). No design change. |
