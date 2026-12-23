@@ -15,7 +15,7 @@ break it, and do not edit historical entries.
 > **Last Updated:** December 23, 2026 (substitution messages fixed) — `substitution-outcome-copy` fixed in the client:
 > an accepted substitution reads as waiting for a stoppage, and one not applied names full time or the sent-off player.
 > Binding contracts v0.12 (155 → 159 roles, wording pending owner approval), journey v0.38, match-flow v1.13 and
-> highlights draft v0.7 match. No engine, snapshot or digest change. Linux client suite: 326 passed, 4 skipped, 0 failed (run in parts); the full Linux PR gate is still running. The Unity compile is pending.
+> highlights draft v0.7 match. No engine, snapshot or digest change. The full Linux PR gate passed: 5,037 tests, 236 skipped, 0 failed (MatchEngine 1,154, ClientApp 326). Coverage was not collected, because the change scope exceeded its limit. The Unity compile is pending.
 
 > **Last Updated (prior):** December 23, 2026 (substitution messages) — Opened `substitution-outcome-copy`: the client uses one
 > message for a substitution cancelled by a red card and one that expired at full time, and one "Pending" for sent and

@@ -17,7 +17,7 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 > **Last Updated:** December 23, 2026 (substitution messages) — **v2.289.** `ClientChangeRecord` v1.3 adds `EndReason`
 > (Unattributed, MatchEnded, OutgoingSentOff); `ClientChangeRequests` v1.4 sets it from the proving frame or the end barrier,
 > sent-off first. `S0ScreenPresenter` v1.6 shows an accepted substitution as Accepted and names the cause of a not-applied
-> one through four new `S0ScreenContent` v1.7 roles (155 → 159, wording pending owner approval). Client only. Linux client suite: 326 passed, 4 skipped, 0 failed (run in parts); the full Linux PR gate is still running.
+> one through four new `S0ScreenContent` v1.7 roles (155 → 159, wording pending owner approval). Client only. The full Linux PR gate passed: 5,037 tests, 236 skipped, 0 failed (MatchEngine 1,154, ClientApp 326). Coverage was not collected, because the change scope exceeded its limit.
 > The pinned Unity compile is pending.
 
 > **Last Updated (prior):** December 23, 2026 (Competition Structure #43 T2) — **v2.288.**
