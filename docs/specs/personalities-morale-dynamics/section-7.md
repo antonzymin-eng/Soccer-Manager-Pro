@@ -1,15 +1,16 @@
 # Personalities, Morale & Squad Dynamics #33 — Section 7: Future Extensions & T-Phase Plan
 
 **Created:** July 23, 2026
-**Last Updated:** November 2, 2026 (v0.4 — §7.5 records ERR-031-005 consequences under roadmap C6; prior: October 30, 2026 (v0.3 — §7.4 records implementation-time findings under roadmap C6; prior: July 23, 2026 (v0.2 — AR-1 fix pass; prior v0.1 initial)))
-**Version:** 0.4
+**Last Updated:** December 23, 2026 (T0 implementation)
+**Last Updated (prior):** November 2, 2026 (v0.4 — §7.5 records ERR-031-005 consequences under roadmap C6; prior: October 30, 2026 (v0.3 — §7.4 records implementation-time findings under roadmap C6; prior: July 23, 2026 (v0.2 — AR-1 fix pass; prior v0.1 initial)))
+**Version:** 0.5
 **Status:** APPROVED
 
 ---
 
 ## 7.1 T-phase implementation plan (post-APPROVED)
 
-- **T0** — `TacticalDirector.HumanSystems` assembly: value types (`MoraleState`, `PersonalityProfile`,
+- **T0 (implemented)** — `TacticalDirector.HumanSystems` assembly: value types (`MoraleState`, `PersonalityProfile`,
   `PairwiseRelationship`, `HumanSystemsView`, `MentoringPlan`), the deterministic `AdvanceHumanSystemsDay` /
   `AdvanceRelationshipDay` / `DeriveCliques`, `PairwiseRelationshipStore`, `HumanSystemsConstants`.
   Behaviour-neutral by construction (KD-8).
@@ -32,7 +33,7 @@
 
 ## 7.2 Deferred (recorded, not built)
 
-- **The real-canon #22 activation.** T2 wires the phase-2 seam empty (neutral). Flowing real #33 canon — at
+- **The real-canon #22 activation.** T2 will supply an empty view to the phase-2 seam. Flowing real #33 canon — at
   which point a pairwise edge can cross `600‰`, form a clique, and change #22 arc behaviour — is a named,
   separately-reviewed activation, **not** behaviour-neutral (KD-8). (Also gated on #22's own arc-trigger
   seam — the `world.arcs` stream — being registered, itself a KD-10 dormant item.)
@@ -65,8 +66,8 @@
   #30.
 - **The match engine / #27:** morale reaches the match only through the #27 attribute-projection seam,
   read-only; wiring it is the match's own reviewed change (KD-3). #33 MUST NOT gain a match-tick surface.
-- **#31/#35/#45 (future):** read-only morale-accessor consumers; MUST NOT write #33 state. **#46** is the sole
-  consumer that writes #33 morale (man-management) — the one exception, deferred.
+- **#31/#35/#45 (future):** read morale through the accessors. **#46** contributes a man-management
+  delta through `HumanSystemsDayInput.ExternalDeltaPermille` (ERR-033-004).
 - **#34 (staff, future):** becomes the producer of a non-identity mentoring pairing via the routing seam;
   MUST supply a valid plan (`MentoringPlan.None` is the identity) and MUST NOT add a second mentoring path.
 - **#27 (squad/player data):** the `Squad.ClubId` / `PlayerId` enumeration #33 keys per-player state and the
@@ -75,7 +76,7 @@
 
 ## 7.4 Findings recorded against implemented code (roadmap C6, October 30, 2026)
 
-Recorded, not applied. This spec has no `src/` assembly, so under roadmap C6 these findings are discharged
+These findings were recorded before the `src/` assembly existed. Under roadmap C6 they are discharged
 in the landing named in each bullet, in the same commit as the code they govern. Found by the October 30,
 2026 wide check of assembly-less specs against implemented code on `main`. The normative text above is
 unchanged.
@@ -124,4 +125,5 @@ spec has none, so its affected text is listed here and rewritten at the landing 
 | 0.2 | 2026-07-23 | — | AR-1 (L): §7.3 records the `SetPlayerEdgeMirror` player↔player caller obligation. |
 | 0.3 | 2026-10-30 | — | §7.4: C6 findings recorded from the wide check against implemented code (save-block integration). No normative text changed. |
 | 0.4 | 2026-11-02 | — | §7.5: C6 findings recorded after ERR-031-005 (ERR-031-005: transfers and the club-scoped pair store; #28 staged season boundary). No normative text changed. |
+| 0.5 | 2026-12-23 | — | Records the T0 domain landing and clarifies the deferred T2 mirror and #46 input. |
 #endregion

@@ -1,9 +1,10 @@
 # Personalities, Morale & Squad Dynamics #33 — Section 2: Requirements, Data Structures, Failure Modes
 
 **Created:** July 23, 2026
-**Last Updated:** July 27, 2026 (v0.4 — back-prop landed atomically with the ten-spec approval wave; see the version-history row)
+**Last Updated:** December 23, 2026 (T0 implementation)
+**Last Updated (prior):** July 27, 2026 (v0.4 — back-prop landed atomically with the ten-spec approval wave; see the version-history row)
 **Last Updated (prior):** July 23, 2026 (v0.3 — AR-2 fix pass; prior v0.2 AR-1, v0.1 initial)
-**Version:** 0.4
+**Version:** 0.5
 **Status:** APPROVED
 
 ---
@@ -39,7 +40,7 @@
 | FR-HS-025 | Morale is a **projection OUT** of #33 — **no two-way coupling** with any consumer (avoids determinism-ordering fragility). | MUST | KD-3 |
 | FR-HS-026 | #33 state persists as an opaque, independently version-gated `HUMAN_SYSTEMS_SAVE_FORMAT_VERSION` sub-blob composed into #30's `SeasonSaveCodec` — **not** a `WORLD_STORE_FORMAT_VERSION` bump. Fail-loud on version mismatch / out-of-bounds length prefix / trailing bytes (F3/F5). Serialize-don't-regenerate. | MUST | KD-7 |
 | FR-HS-027 | **Extended by ERR-033-002 (at #35's approval): a routed input's pending source-side value is dropped with the player's entries** — otherwise an undelivered external delta outlives its subject and lands on whoever next holds that `PlayerId`. Roster-membership lifecycle is in lockstep with #28's season-boundary churn: a regen inserts neutral `MoraleState.Create()`/`PersonalityProfile.Create()` for the fresh `PlayerId` and drops it from prior teammates' pairwise sets; a retirement removes the retiree's per-player + pairwise entries. Keyed by `PlayerId`, applied by the roster owner (#30). | MUST | KD-7 |
-| FR-HS-028 | #33 **never** references #30 or `living-world`; the reference DAG (`root → {#30, #22, #33}`, `#33 → {#27, #16}`) is **acyclic**. | MUST | KD-1/KD-7 |
+| FR-HS-028 | #33 **never** references #30 or `living-world`; the reference DAG (`root → {#30, #22, #33}`, `#33 → {#27, #16, project-constants}`) is **acyclic**. | MUST | KD-1/KD-7 |
 
 ## 2.2 Data structures
 
@@ -115,4 +116,5 @@ public enum MatchDayResult : byte { None = 0, Win, Draw, Loss }   // None = no f
 | 0.2 | 2026-07-23 | — | AR-1 (M): FR-HS-005/F4 fail-loud scoped to `PersonalityProfile` (MoraleState default is field-in-contract); added `HumanSystemsDayInput`/`MatchDayResult` structs. |
 | 0.3 | 2026-07-23 | — | AR-2 (L): FR-HS-020 states the mutuality rule; FR-HS-005 clarifies the enforced guard is at record insertion (the F6 no-op path caveat). |
 | 0.4 | 2026-07-27 | — | **ERR-033-003** (filed **jointly** by #35 and #46): `HumanSystemsDayInput` gains a **producer-agnostic** `ExternalDeltaPermille`, **summed across producers and clamped by the root**. Supersedes the supplement's per-producer `MediaDeltaPermille`, which would have needed a third field the moment a second producer arrived. **Transient struct — no `HUMAN_SYSTEMS_SAVE_FORMAT_VERSION` bump.** **ERR-033-004** (at #46's approval): FR-HS-024 corrected — **no consumer writes #33 morale, #46 included**; its seam *is* the routed delta. **ERR-033-002** (at #35's approval): FR-HS-027 extended so a pending routed delta is dropped with the player's entries. |
+| 0.5 | 2026-12-23 | — | FR-HS-028 records the Foundation dependency for #20's gameplay config loader. |
 #endregion

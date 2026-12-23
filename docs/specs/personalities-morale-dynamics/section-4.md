@@ -1,24 +1,28 @@
 # Personalities, Morale & Squad Dynamics #33 — Section 4: Architecture
 
 **Created:** July 23, 2026
-**Last Updated:** July 23, 2026 (v0.3 — AR-2 fix pass; prior v0.2 AR-1, v0.1 initial)
-**Version:** 0.3
+**Last Updated:** December 23, 2026 (T0 implementation)
+**Last Updated (prior):** July 23, 2026 (v0.3 — AR-2 fix pass; prior v0.2 AR-1, v0.1 initial)
+**Version:** 0.4
 **Status:** APPROVED
 
 ---
 
 ## 4.1 Assembly & file layout
 
-New assembly `TacticalDirector.HumanSystems` (`src/human-systems/`), referencing **only**
-`TacticalDirector.PlayerDatabase` (#27) and `TacticalDirector.DeterministicSim` (#16). It references neither
+New assembly `TacticalDirector.HumanSystems` (`src/human-systems/`), referencing
+`TacticalDirector.PlayerDatabase` (#27), `TacticalDirector.DeterministicSim` (#16), and
+`TacticalDirector.ProjectConstants` to load `[GT]` values through the #20 gameplay config loader. It references neither
 `match-engine` nor `living-world` nor the season loop (FR-HS-028).
 
 ```
 src/human-systems/
+├── HumanSystemsState.cs           # owns paired records under stable career PlayerId
 ├── MoraleState.cs                 # struct + Create()
 ├── PersonalityProfile.cs          # struct + Create()
 ├── PairwiseRelationship.cs        # struct
 ├── PairwiseRelationshipStore.cs   # club-scoped edge store (insert / remove / drift / lookup)
+├── MatchDayResult.cs              # club-relative committed fixture result
 ├── HumanSystemsDayInput.cs        # committed-values input to the daily step (no #30 reference)
 ├── HumanSystemsDay.cs             # AdvanceHumanSystemsDay + AdvanceRelationshipDay (§3.1)
 ├── CliqueDeriver.cs               # DeriveCliques / chemistry (pure read, §3.2)
@@ -48,7 +52,7 @@ src/human-systems/
 - **root → #22 (the KD-1 route):** the `SeasonSave` root — the only assembly referencing both `match-engine`
   and `living-world` — routes #33's pairwise scalar into #22 phase-2 as **primitive arrays** via the new
   `MemoryStore.SetPlayerEdgeMirror` seam. **Neither `living-world` nor `#33` references the other.**
-- **#33 → {#27, #16}** only. **Acyclic.** #22's assembly stays reference-untouched (it gains a public method,
+- **#33 → {#27, #16, ProjectConstants}.** **Acyclic.** #22's assembly stays reference-untouched (it gains a public method,
   a #22-internal code change).
 
 ## 4.3 The #22 mirror seam (`SetPlayerEdgeMirror`) — the one new #22 method
@@ -110,4 +114,5 @@ stays #22's own serialized state. Fail-loud gates (F3/F5); no RNG cursor seriali
 | 0.1 | 2026-07-23 | — | Initial §4 (assembly/layout, acyclic reference direction, the `SetPlayerEdgeMirror` seam, provenance, persistence). Status IN REVIEW. |
 | 0.2 | 2026-07-23 | — | AR-1 (M): `SetPlayerEdgeMirror` rewritten in `MemoryStore`'s copy-out/write-back idiom (no `GetOrCreateEdgeRef` — no ref accessor on netstandard2.1); additive `ActiveLayers` OR; player↔player caller contract noted. |
 | 0.3 | 2026-07-23 | — | AR-2 (M): `SetPlayerEdgeMirror` corrected to the real `FindEdgeIndex(.., out found)` + ordered `_edges.Insert(idx, edge)` (not `.Add()`), preserving the canonical-sort invariant (FR-LW-021). |
+| 0.4 | 2026-12-23 | — | Records the T0 assembly layout and the downward reference to the #20 gameplay config loader. |
 #endregion

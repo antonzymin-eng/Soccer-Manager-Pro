@@ -53,6 +53,8 @@ file inventory. This file adds only the entity → (spec §, assembly) hop those
 | Player position | #27 §2.2.2 | `player-database` | `PlayerPosition` |
 | Squad (roster container) | #27 §2.2.4 | `player-database` | `Squad` (sealed, immutable) |
 | Player-database constants | #27 §2.2.5 | `player-database` | `PlayerDatabaseConstants` |
+| Per-player personality and morale | #33 §2.2 | `human-systems` | `HumanSystemsState`, `PersonalityProfile`, `MoraleState` |
+| Club relationships and derived squad dynamics | #33 §3.2 | `human-systems` | `PairwiseRelationshipStore`, `CliqueDeriver`, `HumanSystemsView` |
 | Per-layer attribute projections | `player-attribute-projection-design.md` | consuming assembly, one each | `DtAgentAttributes`, `GoalkeeperAgentAttributes`, `HeadingAgentAttributes`, `PassAgentAttributes`, `PerceptionAgentAttributes`, `ShotAgentAttributes`, `AgentMovement.PlayerAttributes` |
 | Roster resolution at the match boundary | `match-engine-design.md` | `match-engine` | `ISquadProvider` |
 | **Career roster authority** (evolving attributes) | #28 KD-4 | `player-progression` | `ProgressionEngine` — the sole writer |
@@ -205,7 +207,6 @@ about whether an implementation exists. This table is a navigational snapshot; v
 | Spec | Folder | Entities it will own |
 |---|---|---|
 | #32 | `scouting-player-knowledge/` | scout reports, knowledge/uncertainty over `PlayerRecord` |
-| #33 | `personalities-morale-dynamics/` | personality, morale, the pairwise social graph |
 | #34 | `staff-backroom/` | staff records, roles, staff contracts |
 | #35 | `media-press-interactions/` | press events, interview state |
 | #36 | `national-teams-international/` | national squads, call-ups |
@@ -263,6 +264,7 @@ career-roster projection, `season-save`). They are three different layers of the
 
 | Version | Date | Change |
 |---------|------|--------|
+| v1.7 | December 23, 2026 | Points to the #33 T0 player and squad contracts in §1. |
 | v1.6 | October 30, 2026 | Cross-document consistency review at `38395f8`: §8 still listed #44 and #49 as having no assembly although `src/discipline/` and `src/localization/` exist — both rows removed and pointed at instead (§3 discipline row, §7 localization row). §5: `SEASON_STATE_FORMAT_VERSION` re-pointed to `SeasonLoopConstants.cs` (it was never in `SeasonSaveConstants.cs`); `DISCIPLINE_SAVE_FORMAT_VERSION` and `CAREER_SLOT_META_FORMAT_VERSION` rows added. No version values added. |
 | v1.5 | October 21, 2026 | #31 T2 AR round 5 (ERR-031-015): the Manager-transfer-command row no longer says the counterparty ledger is untouched "by design" — it is the interim option (b) with the (a)-vs-(b) owner decision open (§7.2, open-issues `transfer-counterparty-ledger`). Pointer wording only; no contract changed. |
 | v1.4 | September 21, 2026 | PR #407 closeout: removed #31 from the “Specified but NOT implemented” table now that this same index already points at the live `transfers` assembly and its managed-state / negotiation / roster-port surfaces. No contract definition changed. |

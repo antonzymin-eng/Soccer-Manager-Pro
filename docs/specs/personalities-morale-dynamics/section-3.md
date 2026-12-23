@@ -1,9 +1,10 @@
 # Personalities, Morale & Squad Dynamics #33 — Section 3: Algorithms
 
 **Created:** July 23, 2026
-**Last Updated:** July 27, 2026 (v0.3 — back-prop landed atomically with the ten-spec approval wave; see the version-history row)
+**Last Updated:** December 23, 2026 (T0 implementation)
+**Last Updated (prior):** July 27, 2026 (v0.3 — back-prop landed atomically with the ten-spec approval wave; see the version-history row)
 **Last Updated (prior):** July 23, 2026 (v0.2 — AR-1 fix pass; prior v0.1 initial)
-**Version:** 0.3
+**Version:** 0.4
 **Status:** APPROVED
 
 ---
@@ -41,14 +42,21 @@ AdvanceHumanSystemsDay(ref MoraleState m, playerId, in PersonalityProfile p,
   **transient input struct**, it carries **no `HUMAN_SYSTEMS_SAVE_FORMAT_VERSION` bump**.
 - `ComputeMoraleTarget` blends the internal `EquilibriumPermille` set-point with committed-input deltas
   (a win nudges the target up, a benching nudges it down), scaled by the player's `Temperament` trait
-  (a steadier temperament dampens the swing) — all integer per-mille, clamped `[0,1000]`. Its exact
-  `[GT]` coefficients are illustrative pending a Stage-2/3 balance pass (the #21 G2 precedent; Appendix A).
+  (a steadier temperament dampens the swing). At T0 a win adds the win delta, a loss subtracts it,
+  and zero minutes on a fixture day subtracts the benching penalty. A draw adds zero result delta.
+  The damping in per-mille is `maxDamping × (Temperament − 1) / (20 − 1)`. Apply
+  `delta × (1000 − damping) / 1000` to the sum of the result, appearance, board and external deltas,
+  add the equilibrium, then clamp the target to `[0,1000]`. Integer division truncates toward zero.
+  For example, a win with 90 minutes and Temperament 10 has damping `142‰` and a target of
+  `534‰` from a `500‰` equilibrium. The first day's morale reaches `520‰`. The `[GT]` coefficients
+  are illustrative pending a Stage-2/3 balance pass (Appendix A).
 - `DriftPermille(cur, tgt, step)` moves `cur` toward `tgt` by at most `step` per-mille: `cur + sign(tgt−cur)
   · min(step, |tgt−cur|)`. Deterministic, monotone, idempotent at `cur == tgt`.
 - The **pairwise relationship** projection (`AdvanceRelationshipDay`, the same F6 guard) drifts each
   club-scoped pair's `StrengthPermille` toward a co-appearance/result-derived target by
   `RELATIONSHIP_DRIFT_STEP_PERMILLE`, or holds at the neutral baseline when the minimal dial keeps drift off
-  (FR-HS-011). No draw either way.
+  (FR-HS-011). T0 uses the hold policy. New edges seed neutral and the day step holds each
+  committed strength while advancing the club cursor.
 
 ## 3.2 Clique / chemistry derivation (FR-HS-020/021)
 
@@ -130,4 +138,5 @@ A save→restore here is field-identical (T-HS-DET-001). This is the KD-8 identi
 | 0.1 | 2026-07-23 | — | Initial §3 (`AdvanceHumanSystemsDay`, clique derivation, the #22 read-surface assembly + `SetPlayerEdgeMirror`, worked example). Status IN REVIEW. |
 | 0.2 | 2026-07-23 | — | AR-1 (M): clique rule made **mutual** (both directions > 600, matching #22). |
 | 0.3 | 2026-07-27 | — | **ERR-033-003 / -004 / -002**: §3.1 consumes `ExternalDeltaPermille` as an additive term (0 ⇒ unchanged, so behaviour-neutral until delivered); §3.3 states that there is **no write path into #33 morale at all** and that #46's man-management seam is the routed delta, closing the reading under which #46 would assign `MoralePermille` directly and contradict FR-HS-002; and records the roster-lifecycle drop rule for pending deltas. |
+| 0.4 | 2026-12-23 | — | Records the minimal morale coefficients and the relationship hold policy used at T0. |
 #endregion

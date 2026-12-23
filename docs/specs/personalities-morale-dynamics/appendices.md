@@ -1,8 +1,9 @@
 # Personalities, Morale & Squad Dynamics #33 — Appendices
 
 **Created:** July 23, 2026
-**Last Updated:** July 23, 2026 (v0.2 — AR-1 fix pass; prior v0.1 initial)
-**Version:** 0.2
+**Last Updated:** December 23, 2026 (T0 implementation)
+**Last Updated (prior):** July 23, 2026 (v0.2 — AR-1 fix pass; prior v0.1 initial)
+**Version:** 0.3
 **Status:** APPROVED
 
 ---
@@ -22,8 +23,10 @@ balance pass (the #21 G2 precedent); the shapes/directions are the reviewed cont
 | `CLIQUE_THRESHOLD_PERMILLE` | 600 | [DERIVED] | `= 0.6 × PERMILLE_DENOM` — the per-mille rescale of vol-2 §2.1's `0.6` clique threshold (consumed by #22 as `[CROSS]` from vol-2, mirrored here at per-mille). A **mutual** pair is a clique edge iff both directions' `StrengthPermille > 600` (§3.2); `600/1000f == 0.6f` exactly, so the rescale introduces no boundary drift. |
 | `RELATIONSHIP_NEUTRAL_PERMILLE` | 500 | [GT] | The neutral pairwise seed (strangers/acquaintance baseline); below `CLIQUE_THRESHOLD_PERMILLE`, so a default squad forms no clique; illustrative pending G2. |
 | `MORALE_DRIFT_STEP_PERMILLE` | 20 | [GT] | Max per-day morale drift toward target (`DriftPermille`, §3.1). Bounds the daily swing; illustrative pending G2. |
-| `RELATIONSHIP_DRIFT_STEP_PERMILLE` | 5 | [GT] | Max per-day pairwise drift toward its co-appearance/result target; illustrative pending G2. |
+| `RELATIONSHIP_DRIFT_STEP_PERMILLE` | 5 | [GT] | Max per-day pairwise drift toward its co-appearance/result target. Deferred while the hold policy is in use. |
 | `MORALE_TARGET_WIN_DELTA_PERMILLE` | 40 | [GT] | Committed-input nudge to the morale target on a win (a loss subtracts, a benching subtracts); illustrative, direction is the contract. |
+| `MORALE_TARGET_BENCHED_PENALTY_PERMILLE` | 20 | [GT] | Applies to zero minutes on fixture days. |
+| `MAX_MATCH_MINUTES` | 120 | [FIXED] | Upper bound on the committed appearance input (§2.2). |
 | `MORALE_TEMPERAMENT_DAMPEN_MAX_PERMILLE` | 300 | [GT] | The maximum dampening a high `Temperament` applies to the target swing (a steadier player swings less); illustrative. |
 
 **`DOMAIN_TAG_HUMAN_SYSTEMS` / `SubsystemOrdinals.HumanSystems`** — `0x25` / `87` respectively, per
@@ -53,11 +56,10 @@ T-HS-CLQ-002.
 
 Seed: club 7, world day 12, after a run of fixtures has drifted state. Player 0:
 `MoraleState { MoralePermille: 560, EquilibriumPermille: 500, LastAdvancedWorldDay: 12 }`, traits neutral;
-pairwise (0,1) `StrengthPermille: 615` (a clique edge). Save now; restore. All fields restore field-identical.
+pairwise strengths in both directions between players 0 and 1 are `615‰` (a mutual clique edge). Save now; restore. All fields restore field-identical.
 Continuing `AdvanceHumanSystemsDay` for day 13 with a neutral input reaches the same
-`{ MoralePermille: 552, … }` (drift toward 500 by ≤ `MORALE_DRIFT_STEP_PERMILLE`) as an uninterrupted run
-(T-HS-DET-001) — `AdvanceHumanSystemsDay` is a pure function of its inputs with no cursor to diverge (draw-free,
-KD-6). `DeriveCliques` still reports the (0,1) clique post-restore (derived from the restored pairwise store,
+`{ MoralePermille: 540, … }` (drift toward 500 by ≤ `MORALE_DRIFT_STEP_PERMILLE`) as an uninterrupted run
+(T-HS-DET-001). The day step is draw-free (KD-6). `DeriveCliques` still reports the (0,1) clique post-restore (derived from the restored pairwise store,
 persisted nowhere — T-HS-CLQ-001). If the #22 view were being flowed, `SetPlayerEdgeMirror(0,1, 0.615f)` would
 re-establish the mirror identically; at the minimal empty-view setting nothing is routed (KD-8).
 
@@ -76,4 +78,5 @@ no #33 stream exists at the minimal tier.
 |---|---|---|---|
 | 0.1 | 2026-07-23 | — | Initial constant catalogue + worked examples (clique boundary, save/restore, behaviour-neutral identity). Status IN REVIEW. |
 | 0.2 | 2026-07-23 | — | AR-1 (M/L): `CLIQUE_THRESHOLD_PERMILLE` retagged `[DERIVED]` (= 0.6 × PERMILLE_DENOM); neutral seeds unified to `[GT]`; Appendix B gains the mutuality note. |
+| 0.3 | 2026-12-23 | — | Records the T0 benching penalty and minutes bound. Corrects the Appendix C drift arithmetic and mutual clique example. |
 #endregion
