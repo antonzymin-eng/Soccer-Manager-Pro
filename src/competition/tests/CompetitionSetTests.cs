@@ -1,6 +1,7 @@
 // File:     src/competition/tests/CompetitionSetTests.cs
 // Created:  2026-12-22
-// Modified: 2026-12-22 (#43 T1 review, ERR-043-003)
+// Modified: 2026-12-23 (#43 T2 round-robin foundation)
+// Prior-Modified: 2026-12-22 (#43 T1 review, ERR-043-003)
 // Prior-Modified: 2026-12-22 (#43 T1)
 // Prior-Modified: 2026-12-22
 // Author:   —
@@ -103,6 +104,68 @@ namespace TacticalDirector.Competition.Tests
             StringAssert.Contains("2147483649", invalidCount.Message);
         }
 
+        [TestCase(21, 0)]  // second competition id overlaps the league binding
+        [TestCase(25, 1)]  // second competition has a knockout format
+        [TestCase(34, 5)]  // second entrant duplicates the first
+        [TestCase(54, 2)]  // noncanonical played flag
+        [TestCase(54, 1)]  // played fixture is missing from the standings
+        public void DivisionCodecRejectsIncoherentRecords(int offset, byte value)
+        {
+            var division = new RoundRobinDivision(1, new[] { 5, 9 }, new[]
+            {
+                new RoundRobinFixtureRecord(1, 0, 5, 9, false),
+                new RoundRobinFixtureRecord(1, 1, 9, 5, false)
+            }, new[]
+            {
+                new RoundRobinStandingRecord(5, 0, 0, 0, 0, 0, 0, 0, 0),
+                new RoundRobinStandingRecord(9, 0, 0, 0, 0, 0, 0, 0, 0)
+            });
+            byte[] bytes = CompetitionSaveCodec.Encode(new CompetitionSet(division));
+            Assert.AreEqual(2, bytes[4], "A second division uses its own block version.");
+            Assert.AreNotEqual(value, bytes[offset]);
+            bytes[offset] = value;
+
+            Assert.Throws<InvalidDataException>(() => CompetitionSaveCodec.Decode(bytes));
+        }
+
+        [Test]
+        public void PromotionRelegationReproducesTheWorkedSwapWithoutMutatingInputs()
+        {
+            var upper = new[] { 0, 1, 3, 4, 5, 6, 7, 8, 10, 11, 19, 2 };
+            var lower = new[] { 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 41 };
+            var upperOrder = new[] { 0, 1, 3, 4, 5, 6, 7, 10, 11, 8, 2, 19 };
+            var lowerOrder = new[] { 30, 27, 41, 20, 21, 22, 23, 24, 25, 26, 28, 29 };
+
+            var result = PromotionRelegation.Apply(upper, lower, upperOrder, lowerOrder, 3, 3);
+            var repeated = PromotionRelegation.Apply(upper, lower, upperOrder, lowerOrder, 3, 3);
+
+            CollectionAssert.AreEqual(new[] { 0, 1, 3, 4, 5, 6, 7, 10, 11, 27, 30, 41 }, result.Upper);
+            CollectionAssert.AreEqual(new[] { 2, 8, 19, 20, 21, 22, 23, 24, 25, 26, 28, 29 }, result.Lower);
+            CollectionAssert.AreEqual(result.Upper, repeated.Upper);
+            CollectionAssert.AreEqual(result.Lower, repeated.Lower);
+            Assert.AreEqual(2, upper[11]);
+            Assert.AreEqual(41, lower[11]);
+        }
+
+        [Test]
+        public void PromotionRelegationForOneDivisionRetainsEveryClub()
+        {
+            var result = PromotionRelegation.Apply(new[] { 1, 2, 3 }, Array.Empty<int>(),
+                new[] { 3, 1, 2 }, Array.Empty<int>(), 3, 3);
+
+            CollectionAssert.AreEqual(new[] { 1, 2, 3 }, result.Upper);
+            Assert.IsEmpty(result.Lower);
+        }
+
+        [Test]
+        public void PromotionRelegationRejectsOverlappingAndMismatchedTables()
+        {
+            Assert.Throws<ArgumentException>(() => PromotionRelegation.Apply(
+                new[] { 1, 2 }, new[] { 2, 3 }, new[] { 1, 2 }, new[] { 3, 2 }, 1, 1));
+            Assert.Throws<ArgumentException>(() => PromotionRelegation.Apply(
+                new[] { 1, 2 }, new[] { 3, 4 }, new[] { 1, 2 }, new[] { 3, 3 }, 1, 1));
+        }
+
         /// <summary>The competition assembly uses the shared serializer and owns its league binding.</summary>
         [Test]
         public void RegistryDoesNotReferenceSeasonAssemblies()
@@ -123,4 +186,5 @@ namespace TacticalDirector.Competition.Tests
 // | 1.0     | 2026-12-22 | —      | Checks the T0 registry contract. |
 // | 1.1 | 2026-12-22 | — | Allow the shared serializer assembly. |
 // | 1.2 | 2026-12-22 | — | Verify unified malformed-data exceptions and count diagnostics. |
+// | 1.3 | 2026-12-23 | — | Lock the T2 membership transform and malformed division records. |
 #endregion

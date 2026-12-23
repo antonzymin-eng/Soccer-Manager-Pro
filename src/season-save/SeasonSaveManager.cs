@@ -1,6 +1,7 @@
 // File:     src/season-save/SeasonSaveManager.cs
 // Created:  2026-07-22
-// Modified: 2026-12-22 (#43 T1 review, ERR-030-060)
+// Modified: 2026-12-23 (#43 T2 round-robin foundation)
+// Prior-Modified: 2026-12-22 (#43 T1 review, ERR-030-060)
 // Prior-Modified: 2026-12-22 (#43 T1)
 // Prior-Modified: 2026-11-18 (Profile serialization separately from filesystem work.)
 // Modified: 2026-10-20 (AR round 4 S4-L3 — v1.34: the guard summary's <see cref> names the real long-form Save signature; comments only.)
@@ -208,6 +209,11 @@ namespace TacticalDirector.SeasonSave
             if (competitions == null)
             {
                 throw new ArgumentNullException(nameof(competitions));
+            }
+            if (competitions.SecondDivision != null)
+            {
+                throw new InvalidOperationException(
+                    "Two-division snapshots cannot be stored in a career save until the career loop supports both divisions.");
             }
             // These two are REQUIRED and reject null rather than defaulting to the empty set. A default
             // of "null ⇒ empty" reads as a convenience, but what it actually means is that at T2 —
@@ -834,6 +840,10 @@ namespace TacticalDirector.SeasonSave
             CompetitionSet competitions = blobs.CompetitionBlob == null
                 ? new CompetitionSet()
                 : CompetitionSaveCodec.Decode(blobs.CompetitionBlob);
+            if (competitions.SecondDivision != null)
+            {
+                throw new InvalidDataException("The career save format currently carries only the league binding.");
+            }
 
             // ERR-030-050: the finance sub-blob and season sub-blob must describe the same current club
             // universe once finance state is populated. Empty remains legal for pre-T2 frames written
@@ -1544,4 +1554,5 @@ namespace TacticalDirector.SeasonSave
 // | 1.35 | 2026-11-18 | — | Measure serialization separately from save file work on the pinned host. |
 // | 1.36 | 2026-12-22 | — | Compose the competition registry in the season save. |
 // | 1.37 | 2026-12-22 | — | Require the competition registry before encoding (ERR-030-060). |
+// | 1.38 | 2026-12-23 | — | Limit live career frames to the supported league-only registry. |
 #endregion

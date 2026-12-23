@@ -1,10 +1,11 @@
 # Competition Structure #43 — Section 2: Requirements, Data Structures, Failure Modes
 
 **Created:** July 24, 2026
-**Last Updated:** December 22, 2026 (v0.5 — Define competition-owned round-robin records (ERR-043-002).)
+**Last Updated:** December 23, 2026 (v0.6 — Record the competition id on each round-robin fixture value.)
+**Last Updated (prior):** December 22, 2026 (v0.5 — Define competition-owned round-robin records (ERR-043-002).)
 **Last Updated (prior):** December 22, 2026 (v0.4 — Align FR-CP-003 with the v1 COMP header (ERR-043-003).)
 **Last Updated (prior):** July 24, 2026 (v0.3 — cross-set AR pass 3; prior v0.2 PASS-1, v0.1 initial)
-**Version:** 0.5
+**Version:** 0.6
 **Status:** APPROVED
 
 ---
@@ -69,7 +70,8 @@ public enum CompetitionDrawPurpose : byte { Pairing = 0, GroupAssign = 1, Shooto
 ```
 
 **Round-robin records (T2, FR-CP-006, ERR-043-002).** Competition owns both value records. A
-`RoundRobinFixtureRecord` stores the round index, home and away club ids, and played flag. A
+`RoundRobinFixtureRecord` stores the competition id, round index, home and away club ids,
+and played flag. A
 `RoundRobinStandingRecord` stores the club id, played, won, drawn, lost, goals for, goals against,
 goal difference and points. Each retained list belongs to one `CompetitionId`. Fixture and result
 values exposed outside that instance carry the id (FR-CP-020).
@@ -97,4 +99,5 @@ to the league in #30 and carries neither record list.
 | 0.3 | 2026-07-24 | — | Cross-set AR pass 3: **M-1** — new FR-CP-026 pins the **keyed knockout tie-break** (`ShootoutTiebreak` purpose, winner = entrant at `draw mod 2` on a level result) — a drawn cup match had NO specified winner while F4 required one, an undefined behaviour on a common input. **M-2** — new FR-CP-027 pins the **power-of-two entrant/group-count config gate** (fail-loud at genesis) — the §3.3 halving/pairing gates silently assumed 2^k; byes deferred to §7.2. **L** — F2 gains the non-power-of-two config and merged-view slotting-infeasibility conditions. `ShootoutTiebreak = 2` appended to `CompetitionDrawPurpose`. |
 | 0.4 | 2026-12-22 | — | Align FR-CP-003 with the v1 COMP header (ERR-043-003). |
 | 0.5 | 2026-12-22 | — | Define competition-owned round-robin records (ERR-043-002). |
+| 0.6 | 2026-12-23 | — | Record the competition id on each round-robin fixture value. |
 #endregion

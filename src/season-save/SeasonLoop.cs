@@ -1,6 +1,7 @@
 // File:     src/season-save/SeasonLoop.cs
 // Created:  2026-07-26
-// Modified: 2026-12-22 (#43 T1 review, ERR-030-060)
+// Modified: 2026-12-23 (#43 T2 round-robin foundation)
+// Prior-Modified: 2026-12-22 (#43 T1 review, ERR-030-060)
 // Prior-Modified: 2026-12-22 (#43 T1)
 // Prior-Modified: 2026-12-21
 // Author:   —
@@ -378,6 +379,11 @@ namespace TacticalDirector.SeasonSave
 
             season.Calendar.RequireCursorInvariant(world.CurrentWorldTick, nameof(season));
             Competitions = competitionsOrNull ?? new CompetitionSet();
+            if (Competitions.SecondDivision != null)
+            {
+                throw new System.InvalidOperationException(
+                    "The career loop requires a league-only registry until it can advance both divisions.");
+            }
 
             // #28 T2a — ONE roster authority, enforced by the signature rather than by convention.
             // When a progression store is supplied it IS the roster (KD-4), so the loop derives the
@@ -2643,4 +2649,5 @@ namespace TacticalDirector.SeasonSave
 // | 1.53 | 2026-12-21 | — | Document that the preview precedes any kickoff-day changes. |
 // | 1.54 | 2026-12-22 | — | Compose the competition registry in the season save. |
 // | 1.55 | 2026-12-22 | — | Require the loaded competition registry at Restore (ERR-030-060). |
+// | 1.56 | 2026-12-23 | — | Refuse a second division until the career loop can advance it. |
 #endregion

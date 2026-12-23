@@ -1,6 +1,7 @@
 // File:     src/season-save/tests/SeasonSaveManagerTests.cs
 // Created:  2026-07-22
-// Modified: 2026-12-22 (#43 T1 review, ERR-030-060)
+// Modified: 2026-12-23 (#43 T2 round-robin foundation)
+// Prior-Modified: 2026-12-22 (#43 T1 review, ERR-030-060)
 // Prior-Modified: 2026-12-22 (#43 T1)
 // Prior-Modified: 2026-10-18 (#31 T1 — call sites carry the transfers block)
 //           Prior: 2026-09-10, later (ERR-030-050 — the finance fixture is made coherent with the season it
@@ -539,6 +540,25 @@ namespace TacticalDirector.SeasonSave
 
             SeasonLoop resumed = SeasonLoop.Restore(loaded.World, seasonBlob, loaded.Competitions);
             Assert.AreSame(loaded.Competitions, resumed.Competitions);
+        }
+
+        [Test]
+        public void SaveRejectsAnAdditionalDivisionBeforeReplacingALiveCareer()
+        {
+            string path = TempPath("league-only.save");
+            WorldStore world = PopulatedStore();
+            SeasonState season = MidSeasonState();
+            SeasonSaveManager.Save(new SeasonLoop(world, season), matchOrNull: null, path);
+            byte[] before = File.ReadAllBytes(path);
+            var registry = new CompetitionSet(
+                SeasonCompetitionRoundRobin.Create(1, new[] { 50, 51 }, 88, season.SeasonNumber));
+
+            Assert.Throws<InvalidOperationException>(() => SeasonSaveManager.Save(
+                world, season, matchOrNull: null, path, NoTraining, NoMedical, NoAppearance,
+                ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances,
+                transfersOrNull: null, competitions: registry));
+            CollectionAssert.AreEqual(before, File.ReadAllBytes(path));
+            Assert.IsNull(SeasonSaveManager.Load(path).Competitions.SecondDivision);
         }
 
         [Test]
@@ -2887,4 +2907,5 @@ namespace TacticalDirector.SeasonSave
 // | 1.27 | 2026-10-18 | — | #31 T1 (ERR-030-054): long-form Save call sites pass transfersOrNull: null; frame Encode call sites pass an unwired TransfersBlock; Codec_FrameBlocksSitInTheirPinnedOrder pins the transfers block as frame field 11, match moves to 12. |
 // | 1.28 | 2026-12-22 | — | Cover competition framing and legacy optional-match framing. |
 // | 1.29 | 2026-12-22 | — | Lock the required registry and preserve its identity at Restore. |
+// | 1.30 | 2026-12-23 | — | Keep standalone division snapshots out of career slots. |
 #endregion

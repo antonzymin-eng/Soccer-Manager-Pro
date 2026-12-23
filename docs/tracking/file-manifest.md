@@ -1,6 +1,10 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 22, 2026 (Competition Structure #43 T0/T1) (v2.369) — Added the Competition production and test assemblies, the COMP frame wrapper and Unity metadata. Updated SeasonSave and ClientApp for the required registry, v9 writes and approved v8 compatibility.
+**Last Updated:** December 23, 2026 (Competition Structure #43 T2) (v2.370) — Added the
+competition-owned round-robin records and promotion/relegation transform, the season
+composition seam and its regression tests. Each new script has a Unity sidecar.
+
+**Last Updated (prior):** December 22, 2026 (Competition Structure #43 T0/T1) (v2.369) — Added the Competition production and test assemblies, the COMP frame wrapper and Unity metadata. Updated SeasonSave and ClientApp for the required registry, v9 writes and approved v8 compatibility.
 
 **Last Updated (prior):** December 21, 2026 (PRs #585, #587 and #597 combined) (v2.368) — **Three PRs squashed onto main `2bda4cc0`.** No file added or removed. The per-PR rows are v2.364–v2.365 (#585), v2.366 (#587) and v2.367 (#597) below. **Modified by the combination itself:** `docs/tracking/CHANGELOG.md`, `docs/tracking/open-issues.md` (header entry) and this manifest.
 
@@ -4967,6 +4971,17 @@ Examples:
 
 All listed code and assembly files have Unity sidecars. The Competition source and test directories
 also have Unity metadata.
+
+### Competition T2 round-robin files
+
+| File | Role |
+|---|---|
+| `src/competition/RoundRobinDivision.cs` | Immutable validated snapshot of the additional division |
+| `src/competition/RoundRobinFixtureRecord.cs` | Competition id, round, club ids and played flag |
+| `src/competition/RoundRobinStandingRecord.cs` | Competition-owned standings columns |
+| `src/competition/PromotionRelegation.cs` | Deterministic membership swap over final-ranked club ids |
+| `src/season-save/SeasonCompetitionRoundRobin.cs` | Composition over #30 fixture generation, table updates and final order |
+| `src/season-save/tests/SeasonCompetitionRoundRobinTests.cs` | Division continuation, promotion staging and live-loop rejection coverage |
 
 ### Transfers / Contracts / Negotiation (`src/transfers/`)
 
