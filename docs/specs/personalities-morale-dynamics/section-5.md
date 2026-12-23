@@ -1,8 +1,9 @@
 # Personalities, Morale & Squad Dynamics #33 — Section 5: Test Plan
 
 **Created:** July 23, 2026
-**Last Updated:** July 23, 2026 (v0.2 — AR-1 fix pass; prior v0.1 initial)
-**Version:** 0.2
+**Last Updated:** December 23, 2026 (v0.3 — T-HS-MOR-001)
+**Last Updated (prior):** July 23, 2026 (v0.2 — AR-1 fix pass; prior v0.1 initial)
+**Version:** 0.3
 **Status:** APPROVED
 
 ---
@@ -47,6 +48,10 @@ Tests land at T-phase; this is the acceptance contract.
 - **T-HS-NEU-003** — Registering #33 leaves every existing RNG stream's cursor **byte-identical** across a
   full season run with and without #33 active — trivially true (no #33 stream at minimal), the #40
   `T-FN-NEU-003` test class.
+
+- **T-HS-MOR-001** — Repeating one committed input on consecutive days settles morale on the damped §3.1
+  target, for each result, for played and benched, and at Temperament 1, 10 and 20. A single day shows only
+  the drift cap, which hides any result delta larger than the step.
 
 ## 5.4 Clique / chemistry derivation (KD-4)
 
@@ -93,7 +98,7 @@ Tests land at T-phase; this is the acceptance contract.
 | FR-HS-007 | T-HS-KD1-001 (equilibrium not in the routed view) |
 | FR-HS-008 | T-HS-NEU-002, T-HS-ORD-002 |
 | FR-HS-009 | T-HS-DET-004 |
-| FR-HS-010 | T-HS-NEU-001 (neutral drift), §3.1 worked example |
+| FR-HS-010 | T-HS-NEU-001 (neutral drift), T-HS-MOR-001, §3.1 worked example |
 | FR-HS-011 | T-HS-NEU-001, T-HS-CLQ-002 |
 | FR-HS-012 | T-HS-DET-005, T-HS-ORD-002 |
 | FR-HS-013 | T-HS-DET-004, T-HS-NEU-003 |
@@ -118,4 +123,5 @@ Tests land at T-phase; this is the acceptance contract.
 |---|---|---|---|
 | 0.1 | 2026-07-23 | — | Initial test plan (T-HS-*) + full FR-HS-001..028 traceability. Status IN REVIEW. |
 | 0.2 | 2026-07-23 | — | AR-1 (M): T-HS-CLQ-002 gains the mutuality case; T-HS-FAIL-003 scoped to `PersonalityProfile`. |
+| 0.3 | 2026-12-23 | — | Adds T-HS-MOR-001, which locks the damped morale target. |
 #endregion

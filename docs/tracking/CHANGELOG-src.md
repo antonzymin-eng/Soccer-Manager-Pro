@@ -14,7 +14,9 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 17, 2026 (Collision #3 regression) — **v2.286 (first recorded as v2.282).** `MatchEngineCollisionTraceTests.cs` v1.2 adds a mirrored pending-whistle test for first delivery, unsaturated normalized force and continued dwell after Resolve skips the collision pass (ERR-003-012). Test only.
+> **Last Updated:** December 23, 2026 — **v2.287 — Human Systems #33 T0.** New `src/human-systems/` assembly (`TacticalDirector.HumanSystems`, Management tier): `MoraleState`, `PersonalityProfile`, `HumanSystemsState`, `HumanSystemsDay`, `HumanSystemsDayInput`, `MatchDayResult`, `PairwiseRelationship`, `PairwiseRelationshipStore`, `CliqueDeriver`, `HumanSystemsView`, `MentoringPlan` and `HumanSystemsConstants`, all v1.0. `HumanSystemsT0Tests` v1.1 adds the damped-target lock (T-HS-MOR-001), both bounds of the routed deltas and the player ID guards. No other assembly references it. No save block, schema, RNG stream, domain tag or draw site.
+
+> **Last Updated (prior):** December 17, 2026 (Collision #3 regression) — **v2.286 (first recorded as v2.282).** `MatchEngineCollisionTraceTests.cs` v1.2 adds a mirrored pending-whistle test for first delivery, unsaturated normalized force and continued dwell after Resolve skips the collision pass (ERR-003-012). Test only.
 
 > **Last Updated (prior):** December 17, 2026 (Collision #3 audit) — **v2.285 (first recorded as v2.281).** `CollisionSystem.cs` v1.15 documents the Stage 0 MatchEngine stumble scratch output under ERR-003-012. XML comment only.
 
@@ -3064,6 +3066,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.287 | 2026-12-23 | — | Human Systems #33 T0: new `src/human-systems/` assembly at v1.0 and `HumanSystemsT0Tests` v1.1. |
 | 2.286 | 2026-12-17 | — | ERR-003-012: MatchEngineCollisionTraceTests v1.2 covers one-time knockdown delivery across a pending keeper whistle for both teams. |
 | 2.285 | 2026-12-17 | — | ERR-003-012: describe the Stage 0 stumble scratch output in the CollisionSystem v1.15 XML comment. |
 | 2.284 | 2026-12-21 | — | UI Toolkit D3 fix (PR #593): `UiKeyboardScope` v1.3 defers focus-outline removal after blur; `UiComponentTests` v1.5. |

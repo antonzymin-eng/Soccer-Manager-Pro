@@ -61,6 +61,32 @@ namespace TacticalDirector.HumanSystems.Tests
             Assert.That(state.PersonalityOf(43).Temperament, Is.EqualTo(10));
         }
 
+        // T-HS-MOR-001. Identical inputs on consecutive days let morale reach the target. A single day only shows the
+        // drift cap, which hides the size of every result delta above it.
+        [TestCase(MatchDayResult.Win, 90, 1, 540)]
+        [TestCase(MatchDayResult.Win, 90, 10, 534)]
+        [TestCase(MatchDayResult.Win, 90, 20, 528)]
+        [TestCase(MatchDayResult.Win, 0, 10, 517)]
+        [TestCase(MatchDayResult.Draw, 90, 10, 500)]
+        [TestCase(MatchDayResult.Draw, 0, 10, 483)]
+        [TestCase(MatchDayResult.Loss, 90, 1, 460)]
+        [TestCase(MatchDayResult.Loss, 90, 10, 466)]
+        [TestCase(MatchDayResult.Loss, 90, 20, 472)]
+        [TestCase(MatchDayResult.Loss, 0, 10, 449)]
+        public void MoraleSettlesOnTheDampedTargetForEachResultAndAppearance(
+            MatchDayResult result, int minutesPlayed, int temperament, int expectedTarget)
+        {
+            MoraleState morale = MoraleState.Create();
+            var personality = new PersonalityProfile(10, 10, 10, (byte)temperament, 10);
+            var day = new HumanSystemsDayInput(result, minutesPlayed, 0, 0);
+            for (uint worldDay = 0; worldDay < 5; worldDay++)
+            {
+                HumanSystemsDay.AdvanceHumanSystemsDay(ref morale, 43, personality, day, worldDay);
+            }
+
+            Assert.That(morale.MoralePermille, Is.EqualTo(expectedTarget));
+        }
+
         [Test]
         public void TemperamentDampensMoraleAndExtremeInputsStayInRange()
         {
@@ -115,6 +141,8 @@ namespace TacticalDirector.HumanSystems.Tests
             HumanSystemsDay.AdvanceRelationshipDay(relationships, 0);
             HumanSystemsDay.AdvanceRelationshipDay(relationships, 0);
             Assert.Throws<ArgumentException>(() => HumanSystemsDay.AdvanceRelationshipDay(relationships, 2));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                HumanSystemsDay.AdvanceRelationshipDay(relationships, uint.MaxValue));
             HumanSystemsDay.AdvanceRelationshipDay(relationships, 1);
 
             Assert.That(relationships.TryGetStrength(43, 103, out int strength), Is.True);
@@ -133,10 +161,24 @@ namespace TacticalDirector.HumanSystems.Tests
             Assert.Throws<ArgumentOutOfRangeException>(() => new PersonalityProfile(10, 10, 21, 10, 10));
             Assert.Throws<ArgumentOutOfRangeException>(() => new HumanSystemsDayInput(MatchDayResult.Win, 121, 0, 0));
             Assert.Throws<ArgumentOutOfRangeException>(() => new HumanSystemsDayInput(MatchDayResult.None, 1, 0, 0));
-            Assert.Throws<ArgumentOutOfRangeException>(() => new HumanSystemsDayInput(MatchDayResult.None, 0, 0, -1001));
+            Assert.Throws<ArgumentOutOfRangeException>(() => new HumanSystemsDayInput(MatchDayResult.Win, -1, 0, 0));
+            Assert.Throws<ArgumentOutOfRangeException>(() => new HumanSystemsDayInput(MatchDayResult.Loss + 1, 0, 0, 0));
+            foreach (int delta in new[] { -1001, 1001 })
+            {
+                Assert.Throws<ArgumentOutOfRangeException>(() => new HumanSystemsDayInput(MatchDayResult.None, 0, delta, 0));
+                Assert.Throws<ArgumentOutOfRangeException>(() => new HumanSystemsDayInput(MatchDayResult.None, 0, 0, delta));
+            }
+
+            Assert.DoesNotThrow(() => new HumanSystemsDayInput(MatchDayResult.None, 0, -1000, 1000));
+            Assert.That(morale.LastAdvancedWorldDay, Is.EqualTo(uint.MaxValue));
+
+            Assert.Throws<ArgumentOutOfRangeException>(() => state.AddPlayer(-1));
+            Assert.Throws<ArgumentOutOfRangeException>(() => HumanSystemsDay.AdvanceHumanSystemsDay(
+                ref morale, -1, PersonalityProfile.Create(), HumanSystemsDayInput.Neutral, 0));
             Assert.That(morale.LastAdvancedWorldDay, Is.EqualTo(uint.MaxValue));
 
             state.AddPlayer(43);
+            Assert.Throws<ArgumentException>(() => state.AddPlayer(43));
             Assert.That(state.RemovePlayer(43), Is.True);
             state.AddPlayer(43);
             Assert.That(state.MoraleOf(43), Is.EqualTo(500));
@@ -216,4 +258,5 @@ namespace TacticalDirector.HumanSystems.Tests
 #region VersionHistory
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-12-23 | —      | Initial #33 T0 coverage. |
+// | 1.1     | 2026-12-23 | —      | Lock the damped morale target, both routed-delta bounds and the player ID guards. |
 #endregion

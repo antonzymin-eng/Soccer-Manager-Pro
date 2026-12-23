@@ -1,9 +1,10 @@
 # Personalities, Morale & Squad Dynamics #33 — Section 7: Future Extensions & T-Phase Plan
 
 **Created:** July 23, 2026
-**Last Updated:** December 23, 2026 (T0 implementation)
+**Last Updated:** December 23, 2026 (v0.6 — ERR-033-005)
+**Last Updated (prior):** December 23, 2026 (v0.5 — T0 implementation)
 **Last Updated (prior):** November 2, 2026 (v0.4 — §7.5 records ERR-031-005 consequences under roadmap C6; prior: October 30, 2026 (v0.3 — §7.4 records implementation-time findings under roadmap C6; prior: July 23, 2026 (v0.2 — AR-1 fix pass; prior v0.1 initial)))
-**Version:** 0.5
+**Version:** 0.6
 **Status:** APPROVED
 
 ---
@@ -102,7 +103,8 @@ the unchanged `PlayerId`**, deleted #31's `OnPlayerRekeyed` hook (FR-TX-022 is n
 ruled that nothing derives a club from an id, and made `ProgressionEngine.NextPlayerId` the career's single
 post-genesis id allocator. Transfers are live in careers (`SeasonLoop.SubmitTransferBid` →
 `SeasonTransferRoster`, #31 T2). ERR-031-005 corrected the specs that have code (#27, #28, #31, #44); this
-spec has none, so its affected text is listed here and rewritten at the landing named.
+spec had none at the time, so its affected text is listed here and rewritten at the landing named. T0 landed
+December 23, 2026; both bullets below remain due at T2.
 
 - **Transfers are live, and the club-scoped pair store has no transfer rule.** Per-player `MoraleState` /
   `PersonalityProfile` are keyed by `PlayerId` (FR-HS-002), so they follow a transferred player, as #31
@@ -111,6 +113,9 @@ spec has none, so its affected text is listed here and rewritten at the landing 
   as cross-club pairs, which the minimal tier does not model. Define the transfer rule (drop or move his pairs)
   and its call site at `SeasonLoop.SubmitTransferBid` by T2. FR-HS-027's "lands on whoever next holds that
   `PlayerId`" rationale is also obsolete: ids are never reassigned.
+  **T0 constraint (December 23, 2026).** `PairwiseRelationshipStore` takes its roster from a `Squad` at
+  construction and has no operation to add or remove a player. Until T2 adds one, a membership change means
+  building a new store, copying each surviving strength and losing the store's day cursor.
 
 - **#28's season boundary is live and staged (ERR-028-025, October 19, 2026).** #30 §3.5 now prepares
   #28's boundary plan at step (d), commits it after (e), and then drops each retiree's per-player state by
@@ -126,4 +131,5 @@ spec has none, so its affected text is listed here and rewritten at the landing 
 | 0.3 | 2026-10-30 | — | §7.4: C6 findings recorded from the wide check against implemented code (save-block integration). No normative text changed. |
 | 0.4 | 2026-11-02 | — | §7.5: C6 findings recorded after ERR-031-005 (ERR-031-005: transfers and the club-scoped pair store; #28 staged season boundary). No normative text changed. |
 | 0.5 | 2026-12-23 | — | Records the T0 domain landing and clarifies the deferred T2 mirror and #46 input. |
+| 0.6 | 2026-12-23 | — | ERR-033-005: §7.5 no longer says this spec has no code, and records the T0 store's fixed roster as a T2 constraint. |
 #endregion

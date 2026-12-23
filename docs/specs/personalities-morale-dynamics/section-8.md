@@ -1,8 +1,9 @@
 # Personalities, Morale & Squad Dynamics #33 — Section 8: References & Cross-References
 
 **Created:** July 23, 2026
-**Last Updated:** July 23, 2026 (v0.1 — initial authoring)
-**Version:** 0.1
+**Last Updated:** December 23, 2026 (v0.2 — ERR-033-005)
+**Last Updated (prior):** July 23, 2026 (v0.1 — initial authoring)
+**Version:** 0.2
 **Status:** APPROVED
 
 ---
@@ -17,7 +18,7 @@
 | XC-033-004 | #22 Living World — FR-LW-004 `PlayerEdge` read-only mirror, `WorldLoop` phase-2 read, FR-LW-032 activation gate, `T-LW-U-035` | **#33 is the producer** of the vol-2 §2.1 edge this consumes (this spec fills XC-022-002) |
 | XC-033-005 | #28 Player Progression — season-boundary regen/retirement roster churn | roster-lifecycle lockstep (FR-HS-027) |
 | XC-033-006 | #34 Staff (future) — non-identity mentoring pairing producer | deferred routing seam (KD-5) |
-| XC-033-007 | #46 News/Inbox (future) — man-management morale write | the sole write-INTO-#33 consumer (deferred, KD-3) |
+| XC-033-007 | #46 News/Inbox (future) — man-management delta | produces a bounded delta that the root sums into `HumanSystemsDayInput.ExternalDeltaPermille`; #46 never writes #33 state (ERR-033-004; deferred, KD-3) |
 
 **Producer side of XC-022-002:** #22 §8's `XC-022-002` (`vol-2 §2.1 social graph | edge model + clique
 threshold (FR-LW-004)`) names the vol-2 model this spec realizes. #33 is that producer; the `PlayerEdge`
@@ -44,4 +45,5 @@ the #21 G2 precedent). Deep-tier empirical fitting (if pursued) records its cita
 | Version | Date | Author | Notes |
 |---|---|---|---|
 | 0.1 | 2026-07-23 | — | Initial §8 (XC-033-* cross-references, XC-022-002 producer side, determinism-namespace note, Master Vol 2 basis). Status IN REVIEW. |
+| 0.2 | 2026-12-23 | — | ERR-033-005: XC-033-007 names the routed delta instead of a direct morale write. |
 #endregion

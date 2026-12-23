@@ -1,8 +1,9 @@
 # Personalities, Morale & Squad Dynamics #33 — Outline
 
 **Created:** July 23, 2026
-**Last Updated:** July 23, 2026 (v0.1 — initial authoring from the converged design supplement)
-**Version:** 0.1
+**Last Updated:** December 23, 2026 (v0.2 — ERR-033-005)
+**Last Updated (prior):** July 23, 2026 (v0.1 — initial authoring from the converged design supplement)
+**Version:** 0.2
 **Status:** APPROVED
 **Source:** `docs/tracking/personalities-morale-dynamics-design.md` v0.2
 **FR prefix:** FR-HS · **Wave:** 3 (GATING) · **Master-plan home:** §5 Stage 4 / Master Vol 2
@@ -47,7 +48,7 @@ minimal tier is deterministic and draw-free, and its one #22-facing read surface
   the deep tier splits morale into Confidence/SelfEfficacy on the same field via a config dial. Traits live in
   #33-owned state, **not** appended to #27's `PlayerRecord` at minimal (a recorded deep-tier option).
 - **KD-3** Morale → consumers is a **read-only projection OUT** (match via the #27 projection seam; #31/#35/
-  #45 read; **#46 is the only writer**) — all deferred, no two-way coupling.
+  #45 read; **no consumer writes it**; #46 contributes a routed delta, ERR-033-004) — all deferred, no two-way coupling.
 - **KD-4** Cliques/chemistry are a **derived read** over the one #33-owned pairwise scalar (`> 600‰` = `0.6`),
   **not** independent persisted state — no double-truth against #22's edge store.
 - **KD-5** Mentoring is the **empty identity** at minimal; #34 staff-driven pairing is a deep-tier routing
@@ -64,4 +65,5 @@ minimal tier is deterministic and draw-free, and its one #22-facing read surface
 | Version | Date | Author | Notes |
 |---|---|---|---|
 | 0.1 | 2026-07-23 | — | Initial outline from the converged design supplement (v0.2, AR-1 folded). Status IN REVIEW. |
+| 0.2 | 2026-12-23 | — | ERR-033-005: KD-3 states the ERR-033-004 rule that no consumer writes #33 morale. |
 #endregion

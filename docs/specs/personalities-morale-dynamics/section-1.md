@@ -1,8 +1,9 @@
 # Personalities, Morale & Squad Dynamics #33 — Section 1: Introduction & Key Decisions
 
 **Created:** July 23, 2026
-**Last Updated:** July 23, 2026 (v0.1 — initial authoring)
-**Version:** 0.1
+**Last Updated:** December 23, 2026 (v0.2 — ERR-033-005)
+**Last Updated (prior):** July 23, 2026 (v0.1 — initial authoring)
+**Version:** 0.2
 **Status:** APPROVED
 
 ---
@@ -32,7 +33,7 @@ the `HUMAN_SYSTEMS_SAVE_FORMAT_VERSION` season-save sub-blob.
 - **Match-tick behaviour** — the match engine reads morale only through the read-only #27 attribute-projection
   seam (KD-3); #33 owns no match-tick logic and makes no match-tick draw.
 - **Consumers that do not exist yet** — #31 (negotiation willingness), #35 (media), #45 (board-confidence
-  shape reuse), #46 (man-management morale writes), #34 (staff-driven mentoring): #33 exposes the read/route
+  shape reuse), #46 (man-management, through the routed `ExternalDeltaPermille`), #34 (staff-driven mentoring): #33 exposes the read/route
   seams they attach to and builds none (FR-LW-031).
 - **The season day-advance loop** — #30 owns the tick order and *invokes* #33 at slot 3; #33 never references
   #30. The **routing of #33's committed view into #22** is owned by the `TacticalDirector.SeasonSave` root
@@ -77,7 +78,8 @@ the `HUMAN_SYSTEMS_SAVE_FORMAT_VERSION` season-save sub-blob.
   through the #27 attribute-projection seam, **read-only**; #33 owns no match-tick write and makes no
   match-tick draw. The direction is defined (out of #33), consumption **deferred** (wiring morale into the
   match projection is its own reviewed change — the #27 T1 "not behaviour-neutral" precedent). #31/#35/#45
-  read morale accessors when they exist; **#46 is the sole consumer that writes #33 morale** — all deferred
+  read morale accessors when they exist; **no consumer writes #33 morale**; #46 contributes a routed delta
+  (ERR-033-004) — all deferred
   (FR-LW-031). **No two-way coupling.**
 
 - **KD-4 (cliques/chemistry — derived, no double-truth).** Cliques/chemistry are a **derived read** over the
@@ -118,4 +120,5 @@ the `HUMAN_SYSTEMS_SAVE_FORMAT_VERSION` season-save sub-blob.
 | Version | Date | Author | Notes |
 |---|---|---|---|
 | 0.1 | 2026-07-23 | — | Initial §1 from the converged design supplement (v0.2). Status IN REVIEW. |
+| 0.2 | 2026-12-23 | — | ERR-033-005: §1.1 and KD-3 state the ERR-033-004 rule that no consumer writes #33 morale. |
 #endregion
