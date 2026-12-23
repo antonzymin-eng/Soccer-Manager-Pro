@@ -1,9 +1,10 @@
 # Audio & Sound Design #51 — Appendices
 
 **Created:** July 27, 2026
-**Last Updated:** December 23, 2026 (v0.3 — ERR-051-001 and ERR-051-002, landed with #51 T0)
+**Last Updated:** December 23, 2026 (v0.4 — ERR-051-003, authored and per-call parameters)
+**Last Updated (prior):** December 23, 2026 (v0.3 — ERR-051-001 and ERR-051-002, landed with #51 T0)
 **Last Updated (prior):** July 27, 2026 (v0.2 — PASS-1 fix pass)
-**Version:** 0.3
+**Version:** 0.4
 **Status:** APPROVED
 
 ---
@@ -101,7 +102,7 @@ build-time config.
 | `AudioBus` | **exactly one**, from B.1's closed set, never `Master` (FR-AU-011) |
 | `CaptionDecision` | **mandatory at construction** — `CaptionId` or justified `NoCaption` (FR-AU-023/024/027) |
 | `AssetRef` | one asset, or a variant set for display-side variation: one or more positive, distinct ids. #51 exposes the set; the host picks a member (ERR-051-001) |
-| `CueParams` | attenuation 0–1000 ‰, pan ±1000 ‰, loop flag; the default value changes nothing (ERR-051-001). **A different type from #48's** (§4.2) |
+| `CueParams` | attenuation 0–1000 ‰, pan ±1000 ‰, loop flag; the default value changes nothing (ERR-051-001). Every play combines them with the call's own through `Combine` (§3.2, ERR-051-003). **A different type from #48's** (§4.2) |
 
 **The catalogue is completeness-checkable by construction**, and every clause above is what makes it so: a
 closed bus enum means routing cannot dangle; a mandatory caption decision means coverage cannot drift; a
@@ -185,4 +186,5 @@ mode that cannot be undone once shipped.
 | 0.1 | 2026-07-27 | — | Initial appendices (A.1 Fixed with the argument that unity gain is a definition rather than a dial; A.2 Derived, sizing the settings fragment and the validator from the enum rather than from a literal; A.3 Cross, which is unusually a list of seams and deliberate exclusions because #51 references nothing; A.4 GT; B the closed bus set with its **two independent** APPEND-only reasons and the catalogue schema, incl. the note that the one thing the catalogue cannot self-check is the shell's; C the ducking table with unpinned magnitudes and its validation rules; D the settings fragment with its three deliberate non-identities). Status IN REVIEW. |
 | 0.2 | 2026-07-27 | — | PASS-1 fixes. **M:** the four `[GT]` budget ceilings declared in §6.3 were **absent from this catalogue**, which is meant to be the single catalogue and is what a reader greps for tag discipline — **the #45 PASS-1 M-2 defect, now seen for the ninth time in this wave**, which at this point is a finding about the order sections get authored in rather than nine independent slips; added to A.4 together with the default gains, whose absence had left §9.2's *"no `[GT]` affects the simulation"* claim with nothing to check itself against. **M:** added **A.2 `AUDIO_ROUTABLE_BUS_COUNT`** — the master-is-not-a-routing-target rule was stated in §4.3 prose and nowhere derivable, so a validator would have re-encoded the exclusion as a literal. **L:** A.1 gained the reason unity gain is `[FIXED]` (the neutral-mix identity is stated in terms of it); A.4 gained the explicit note that the **bus enumeration is deliberately not `[GT]`**; B.1 spelled out the **two independent** reasons for APPEND-only and recorded that neither failure has a version gate in front of it; B.2 gained the sentence that #51 has **no save layout at all**, so the byte-table appendix every sibling in this wave carries is absent by classification; C recorded that the magnitudes are unpinned **on purpose** rather than pending; D gained the partial-reset rule and the three deliberate non-identities. |
 | 0.3 | 2026-12-23 | — | **ERR-051-001** (with T0 code): B.2 states the landed `AssetRef` and `CueParams` rules; A.1 gains the pan limit. **ERR-051-002:** Appendix C refuses `Master` on either side of a row. |
+| 0.4 | 2026-12-23 | — | **ERR-051-003** (with code): B.2 says when the authored parameters apply. |
 #endregion

@@ -29,7 +29,7 @@ namespace TacticalDirector.MatchPresentation.Tests
         [TestCase(1)]
         public void Goal_CarriesTheScoringTeam_ForEitherSide(int team)
         {
-            var goal = new GoalAwardedEvent(9, -1, (byte)team, s_spot);
+            var goal = new GoalAwardedEvent(9, 10, (byte)team, s_spot);
             AssertCue(Single(m => m.MapCue(500, goal)), CueId.GoalScored, 500, team, 9, true);
         }
 
@@ -129,8 +129,26 @@ namespace TacticalDirector.MatchPresentation.Tests
             AssertRefused(() => mapper.MapCue(1, new RestartAwardedEvent(7, 0, s_spot)));
             AssertRefused(() => mapper.MapCue(1, new RestartAwardedEvent(3, 2, s_spot)));
             AssertRefused(() => mapper.MapCue(1, new MatchPhaseChangedEvent(2, 0, 0)));
+            AssertRefused(() => mapper.MapCue(1, new MatchPhaseChangedEvent(0, -1, 0)));
+            AssertRefused(() => mapper.MapCue(1, new MatchPhaseChangedEvent(1, 0, -1)));
+            AssertRefused(() => mapper.MapCue(1, new GoalAwardedEvent(9, 22, 0, s_spot)));
+            AssertRefused(() => mapper.MapCue(1, new GoalAwardedEvent(9, -2, 0, s_spot)));
+            AssertRefused(() => mapper.MapCue(1, new FoulCommittedEvent(4, 22, s_spot, 0)));
+            AssertRefused(() => mapper.MapCue(1, new FoulCommittedEvent(4, -1, s_spot, 0)));
 
             Assert.AreEqual(0, sink.Cues.Count);
+        }
+
+        // A restart that makes no cue is still a record at the boundary (F3).
+        [TestCase((byte)RestartType.ThrowIn)]
+        [TestCase((byte)RestartType.GoalKick)]
+        [TestCase((byte)RestartType.Corner)]
+        public void MalformedBoundaryRestart_IsRefused_ThoughItMakesNoCue(byte kind)
+        {
+            var mapper = new CueMapper();
+            var nowhere = new Vector3(float.PositiveInfinity, 0f, 0f);
+            AssertRefused(() => mapper.MapCue(1, new RestartAwardedEvent(kind, 0, nowhere)));
+            AssertRefused(() => mapper.MapCue(-1, new RestartAwardedEvent(kind, 0, s_spot)));
         }
 
         // T-MP-ID-002: off means off, down to not reading the record.
@@ -216,4 +234,5 @@ namespace TacticalDirector.MatchPresentation.Tests
 #region VersionHistory
 // | Version | Date       | Author | Notes                                                          |
 // | 1.0     | 2026-12-23 | —      | Initial creation (#48 T0).                                     |
+// | 1.1     | 2026-12-23 | —      | Codex review: fields no cue carries are checked too.           |
 #endregion

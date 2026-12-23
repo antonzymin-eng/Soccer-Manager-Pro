@@ -1,8 +1,9 @@
 # Audio & Sound Design #51 — Section 5: Test Plan
 
 **Created:** July 27, 2026
-**Last Updated:** July 27, 2026 (v0.1 — initial section-file set)
-**Version:** 0.1
+**Last Updated:** December 23, 2026 (v0.2 — ERR-051-003, authored and per-call parameters)
+**Last Updated (prior):** July 27, 2026 (v0.1 — initial section-file set)
+**Version:** 0.2
 **Status:** APPROVED
 
 ---
@@ -44,7 +45,9 @@ line, and §5.7 exists to name what a green CI does **not** prove.
 | T-AU-U-004 | A ducking row with `Trigger == Ducked` is **refused** (F5). |
 | T-AU-U-005 | A ducking **cycle** that could sustain indefinite attenuation is **refused** (FR-AU-017). The failure has no error to report and no recovery — a mix that ducks itself into silence just sounds broken. |
 | T-AU-U-006 | Ducking is triggered by **bus activity**, never by a game value: asserted structurally, since #51 holds no sim type to trigger on (FR-AU-014). |
-| T-AU-U-007 | Gain composition is monotone in each of master volume, bus volume and duck attenuation, and **mute dominates** every gain. |
+| T-AU-U-007 | Gain composition is monotone in each of master volume, bus volume, duck attenuation and the combined cue attenuation, and **mute dominates** every gain. |
+| T-AU-U-009 | `CueParams.Combine` follows §3.2: remaining levels multiply, pans add and clamp, loops OR, and the default on either side changes nothing (ERR-051-003). |
+| T-AU-U-010 | **`Play` uses the authored parameters** (T1): an entry with non-default `Params`, played with a default call, reaches the host as authored, and its attenuation is applied exactly once. |
 
 ## 5.4 Settings (KD-3)
 
@@ -111,4 +114,5 @@ pass while leaving the actual hazard (F7) untested.
 | Version | Date | Author | Notes |
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial §5. §5.1 places mapping completeness **in the shell**, with T-AU-I-003 asserting the two halves as a pair so neither is later removed as redundant. §5.2 asserts caption coverage by **construction** (the ctor refusing), never by counting. T-AU-BOUND-003 makes the directionality of the layer scan a requirement **on the test**, since a symmetric scan would flag the legitimate `#49 → #51` edge and invite the wrong repair. §5.7 names what a green contract gate does not prove, and §5.8's scenario runs with cue **variation active**, which is the whole hazard. Status IN REVIEW. |
+| 0.2 | 2026-12-23 | — | **ERR-051-003** (with code): T-AU-U-009 locks `Combine`; T-AU-U-010 is owed at T1 to prove `Play` uses it; T-AU-U-007 covers the cue's own attenuation. |
 #endregion

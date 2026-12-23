@@ -15,7 +15,8 @@ namespace TacticalDirector.MatchPresentation
 {
     /// <summary>
     /// Maps match events to cues (FR-MP-023). It observes only: it holds no match state and its one
-    /// output is <see cref="ICueSink.Emit"/>.
+    /// output is <see cref="ICueSink.Emit"/>. Every position, id and score in a record is checked before
+    /// the call returns or emits, including those no cue carries (F3).
     /// <para>
     /// T0 supplies the per-event mapping. Reading the engine's tick ledger and calling these methods is
     /// T1's (#48 §7.5), so nothing calls this type in production yet.
@@ -51,6 +52,7 @@ namespace TacticalDirector.MatchPresentation
             }
 
             PresentationGate.RequireTeam(goal.ScoringTeam);
+            PresentationGate.RequireOnPitchAgentOrNone(goal.Assister);
             EmitCue(CueId.GoalScored, new CueParams(tick, goal.ScoringTeam, goal.Scorer, goal.BallPosition));
         }
 
@@ -63,6 +65,7 @@ namespace TacticalDirector.MatchPresentation
             }
 
             PresentationGate.RequireOnPitchAgent(foul.Offender);
+            PresentationGate.RequireOnPitchAgent(foul.Victim);
             EmitCue(
                 CueId.FoulCalled,
                 new CueParams(tick, MatchPresentationConstants.MP_NO_TEAM, foul.Offender, foul.Location));
@@ -122,6 +125,10 @@ namespace TacticalDirector.MatchPresentation
             }
 
             PresentationGate.RequireTeam(restart.AwardedTeam);
+
+            // Built before the switch so that a restart with no cue is still checked.
+            var parameters = new CueParams(
+                tick, restart.AwardedTeam, MatchPresentationConstants.MP_NO_SUBJECT, restart.Location);
             switch (restart.RestartKind)
             {
                 case (byte)RestartType.ThrowIn:
@@ -130,13 +137,7 @@ namespace TacticalDirector.MatchPresentation
                     return;
                 case RestartAwardedEvent.INDIRECT_FREE_KICK:
                 case RestartAwardedEvent.DIRECT_FREE_KICK:
-                    EmitCue(
-                        CueId.KeeperOffenceCalled,
-                        new CueParams(
-                            tick,
-                            restart.AwardedTeam,
-                            MatchPresentationConstants.MP_NO_SUBJECT,
-                            restart.Location));
+                    EmitCue(CueId.KeeperOffenceCalled, in parameters);
                     return;
                 default:
                     throw new ArgumentOutOfRangeException(
@@ -153,6 +154,8 @@ namespace TacticalDirector.MatchPresentation
                 return;
             }
 
+            PresentationGate.RequireScore(phase.HomeScore);
+            PresentationGate.RequireScore(phase.AwayScore);
             CueId cue;
             switch (phase.NewPhase)
             {
@@ -188,4 +191,5 @@ namespace TacticalDirector.MatchPresentation
 #region VersionHistory
 // | Version | Date       | Author | Notes                                                          |
 // | 1.0     | 2026-12-23 | —      | Initial creation (#48 T0).                                     |
+// | 1.1     | 2026-12-23 | —      | Codex review: check every record field, cue or not.            |
 #endregion

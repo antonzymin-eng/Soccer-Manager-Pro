@@ -57,11 +57,7 @@ namespace TacticalDirector.MatchPresentation
                 PresentationGate.RequireTeam(teamId);
             }
 
-            if (subjectAgentId != MatchPresentationConstants.MP_NO_SUBJECT)
-            {
-                PresentationGate.RequireOnPitchAgent(subjectAgentId);
-            }
-
+            PresentationGate.RequireOnPitchAgentOrNone(subjectAgentId);
             PresentationGate.RequireFinite(location);
             Tick = tick;
             TeamId = teamId;
@@ -75,4 +71,5 @@ namespace TacticalDirector.MatchPresentation
 #region VersionHistory
 // | Version | Date       | Author | Notes                                                          |
 // | 1.0     | 2026-12-23 | —      | Initial creation (#48 T0).                                     |
+// | 1.1     | 2026-12-23 | —      | Use the shared on-pitch-or-none gate.                          |
 #endregion

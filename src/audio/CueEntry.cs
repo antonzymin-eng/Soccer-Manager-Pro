@@ -28,7 +28,8 @@ namespace TacticalDirector.Audio
         /// <summary>The assets the host may choose between.</summary>
         public readonly AssetRef Asset;
 
-        /// <summary>The authored playback parameters.</summary>
+        /// <summary>The authored playback parameters. Each play combines them with its own through
+        /// <see cref="CueParams.Combine"/>; they are never dropped (ERR-051-003).</summary>
         public readonly CueParams Params;
 
         /// <summary>Creates an entry.</summary>
@@ -67,4 +68,5 @@ namespace TacticalDirector.Audio
 #region VersionHistory
 // | Version | Date       | Author | Notes                                                          |
 // | 1.0     | 2026-12-23 | —      | Initial creation (#51 T0).                                     |
+// | 1.1     | 2026-12-23 | —      | Say how the authored parameters are used (ERR-051-003).        |
 #endregion

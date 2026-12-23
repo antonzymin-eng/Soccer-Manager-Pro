@@ -1,9 +1,10 @@
 # Audio & Sound Design #51 — Section 3: Algorithms
 
 **Created:** July 27, 2026
-**Last Updated:** December 23, 2026 (v0.2 — ERR-051-001 discharged with #51 T0)
+**Last Updated:** December 23, 2026 (v0.3 — ERR-051-003, authored and per-call parameters)
+**Last Updated (prior):** December 23, 2026 (v0.2 — ERR-051-001 discharged with #51 T0)
 **Last Updated (prior):** July 27, 2026 (v0.1 — initial section-file set)
-**Version:** 0.2
+**Version:** 0.3
 **Status:** APPROVED
 
 ---
@@ -47,17 +48,34 @@ the id spaces.
 ## 3.2 `Play` — routing and variation (FM-AU-02)
 
 ```
-Play(in CueKey key, in CueParams p):
+Play(in CueKey key, in CueParams perCall):
     entry := catalogue.Require(key)                      # F1 at the catalogue's own boundary
     bus   := entry.Bus                                   # exactly one, from a CLOSED enum (FR-AU-011)
+    q     := CueParams.Combine(entry.Params, perCall)    # authored AND per-call (ERR-051-003)
     gain  := settings.Master.Gain * settings[bus].Gain * DuckGain(bus)
+           * (1000 - q.AttenuationPerMille) / 1000       # applied HERE, and nowhere else
     if (settings.Master.Muted || settings[bus].Muted)  gain := 0
 
-    host.Play(entry.Asset, bus, gain, p)                  # the Unity-gated half (KD-5)
+    host.Play(entry.Asset, bus, gain, q.PanPerMille, q.IsLooping)   # the Unity-gated half (KD-5)
         # HOST SIDE: picks entry.Asset.Variant(DisplayRandom.Next(entry.Asset.VariantCount))
         # DISPLAY-SIDE ONLY, and no selection state lives in #51 (ERR-051-001)
     if (entry.Caption.HasCaption)  captions.Show(entry.Caption.Caption)   # #49 renders (KD-4)
 ```
+
+**`Combine` is the one rule for the two parameter sets** (ERR-051-003). The entry's are what the sound
+designer authored; the call's are what this one play adds. All results are per-mille.
+
+```
+Combine(authored, perCall):
+    remaining   := round((1000 - authored.Attenuation) * (1000 - perCall.Attenuation) / 1000)
+    Attenuation := 1000 - remaining                                  # 0..1000
+    Pan         := clamp(authored.Pan + perCall.Pan, -1000, 1000)
+    IsLooping   := authored.IsLooping || perCall.IsLooping
+```
+
+`default(CueParams)` on either side changes nothing, and the order does not matter. A call can therefore
+make a cue quieter than it was authored, never louder. It cannot switch off an authored loop; `Stop` ends
+one. The host receives the attenuation only inside `gain`, so it cannot apply it twice.
 
 **`DisplayRandom` is not a `deterministic-sim` stream, and this is the one determinism rule an audio
 framework can plausibly break** (FR-AU-033 / F7). Alternating footfall samples is a natural thing to want
@@ -124,8 +142,8 @@ store's, and if ERR-038-004 is declined the fallback is **in-memory with persist
 ## 3.5 Arithmetic convention
 
 Gain composition is per-mille integer arithmetic multiplied into a float at the host boundary, and
-**nothing here feeds a digest or a save** (FR-AU-037), so no rounding convention is pinned and none is
-needed.
+**nothing here feeds a digest or a save** (FR-AU-037), so no rounding convention is pinned beyond
+`Combine`'s round-to-nearest.
 
 **The rule that matters instead is a layering one:** no #51 value may ever flow **into** the simulation
 (FR-AU-034/035), and no sim value may be read to compute one (FR-AU-015). §5.6 asserts both as structural
@@ -136,7 +154,7 @@ properties rather than numeric ones.
 | # | Setup | Working | Result |
 |---|---|---|---|
 | (a) | **#51 absent** | #48's no-op sink | **silence** — literally today's build, not an emulation (FR-AU-038) |
-| (b) | S2, every bus at unity gain, no ducking triggered | `gain = 1 × 1 × 1` | the mix **equals the unrouted sum** — enabling the framework changes routing, not sound |
+| (b) | S2, every bus at unity gain, no ducking triggered, default cue parameters | `gain = 1 × 1 × 1 × 1` | the mix **equals the unrouted sum** — enabling the framework changes routing, not sound |
 | (c) | A full-audio match run vs. an unobserved same-seed run | no stream, no sim read | **byte-identical digest chain** (FR-AU-036) — unconditional, not flag-conditioned |
 | (d) | #48 emits a `CueId` with a mapping | shell resolves | the mapped `CueKey` plays on its catalogue bus |
 | (e) | #48 emits a `CueId` with **no** mapping | `TryGetValue` fails | **silent no-op** at run time — and the **build** already failed (F1) |
@@ -150,6 +168,8 @@ properties rather than numeric ones.
 | (m) | One out-of-range bus volume | per-field clamp | that bus defaults; **every other setting is preserved** |
 | (n) | A footfall cue with 4 variants | `DisplayRandom` | a varied sample, **no cursor advanced**, nothing saved changes (F7) |
 | (o) | Music differing between menu and match | #38 navigation state | **permitted** (FR-AU-016) — presentation context, not sim state |
+| (p) | Entry authored at 100‰ attenuation, pan −300, looping; call adds 50‰ and pan +100 | `900 × 950 / 1000 = 855`; `−300 + 100` | attenuation **145‰**, pan **−200**, still looping |
+| (q) | The same entry; the call passes `default` | `900 × 1000 / 1000 = 900` | attenuation **100‰**, pan **−300**, looping: exactly as authored |
 
 Examples (c), (e) and (n) are the three that matter most: (c) is the spec's headline claim, (e) is the
 pair of behaviours that must both hold, and (n) is the one plausible way an audio framework breaks
@@ -160,4 +180,5 @@ determinism.
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial §3 (FM-AU-01..04: the shell-owned resolve — placed outside #51 deliberately, since the completeness check can only live where both id spaces are visible; playback routing with display-side variation and the argument for why a `deterministic-sim` draw would make what is heard change what is saved; ducking on **bus activity** with the argument that the game-event phrasing reads identically to a designer and is architecturally different; the settings reset policy as the deliberate inverse of #50's refusal. Fifteen worked examples). Status IN REVIEW. |
 | 0.2 | 2026-12-23 | — | **ERR-051-001** (with T0 code): §3.2 reads the landed `AssetRef` shape and states that the host picks the variant. |
+| 0.3 | 2026-12-23 | — | **ERR-051-003** (with code): §3.2 combines the entry's authored parameters with the caller's, which it used to drop, and applies the attenuation once, in `gain`. §3.6 gains rows (p) and (q). |
 #endregion

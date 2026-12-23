@@ -14,7 +14,11 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 23, 2026 (Match Presentation #48 T0 and Audio #51 T0) — **v2.289.**
+> **Last Updated:** December 23, 2026 (Codex review of `93bebc7`) — **v2.290.** `CueMapper` v1.1 checks
+> every position, id and score in a record, including fields no cue carries; `PresentationGate` v1.1 and
+> `CueParams` (#48) v1.1 share the gates. #51 `CueParams` v1.1 adds `Combine` (ERR-051-003).
+>
+> **Last Updated (prior):** December 23, 2026 (Match Presentation #48 T0 and Audio #51 T0) — **v2.289.**
 > New assemblies `match-presentation` (cue and commentary identities, value types, selection mix,
 > animation derivation, cue mapper) and `audio` (bus set, cue catalogue, caption decisions, ducking
 > rules), each with a test assembly. No existing source file changed.
@@ -3078,6 +3082,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.290 | 2026-12-23 | — | Codex review: #48 `CueMapper` v1.1 checks every record field; #51 `CueParams.Combine` (ERR-051-003). |
 | 2.289 | 2026-12-23 | — | #48 T0 `src/match-presentation/` and #51 T0 `src/audio/`, with tests. No production consumer. |
 | 2.288 | 2026-12-23 | — | #43 T2 round-robin records, standalone COMP v2 codec, fixture and table conversion, and staged promotion/relegation. |
 | 2.287 | 2026-12-22 | — | Competition #43 T0/T1 and review. The COMP v1 codec reports malformed data consistently. SeasonSaveManager v1.37 and SeasonLoop v1.55 require the competition registry. CareerSession v1.12 carries it from the loaded save. |

@@ -51,10 +51,31 @@ namespace TacticalDirector.Audio
             PanPerMille = panPerMille;
             IsLooping = isLooping;
         }
+
+        /// <summary>
+        /// Combines a catalogue entry's authored parameters with those of one call (#51 §3.2). The levels
+        /// that remain multiply, the pans add and stop at the limit, and the cue loops if either asks for
+        /// it. The default value on either side changes nothing, and the order does not matter.
+        /// </summary>
+        /// <param name="authored">The entry's <see cref="CueEntry.Params"/>.</param>
+        /// <param name="perCall">The parameters passed to this one play.</param>
+        public static CueParams Combine(in CueParams authored, in CueParams perCall)
+        {
+            const int Unity = AudioConstants.GAIN_UNITY_PER_MILLE;
+            const int PanLimit = AudioConstants.PAN_LIMIT_PER_MILLE;
+
+            // Rounded to the nearest per-mille. The product is at most 1,000,000, so it cannot overflow.
+            int remaining =
+                (((Unity - authored.AttenuationPerMille) * (Unity - perCall.AttenuationPerMille)) + (Unity / 2))
+                / Unity;
+            int pan = Math.Max(-PanLimit, Math.Min(PanLimit, authored.PanPerMille + perCall.PanPerMille));
+            return new CueParams(Unity - remaining, pan, authored.IsLooping || perCall.IsLooping);
+        }
     }
 }
 
 #region VersionHistory
 // | Version | Date       | Author | Notes                                                          |
 // | 1.0     | 2026-12-23 | —      | Initial creation (#51 T0).                                     |
+// | 1.1     | 2026-12-23 | —      | Add Combine (ERR-051-003).                                     |
 #endregion

@@ -1,9 +1,10 @@
 # Audio & Sound Design #51 — Section 7: Future Extensions & T-Phase Plan
 
 **Created:** July 27, 2026
-**Last Updated:** December 23, 2026 (v0.4 — T0 landed; ERR-051-001 and ERR-051-002 resolved)
+**Last Updated:** December 23, 2026 (v0.5 — ERR-051-003, authored and per-call parameters)
+**Last Updated (prior):** December 23, 2026 (v0.4 — T0 landed; ERR-051-001 and ERR-051-002 resolved)
 **Last Updated (prior):** November 2, 2026 (v0.3 — §7.6 records implementation-time findings under roadmap C6; prior: September 6, 2026 (v0.2 — record ERR-051-001 for T0 discharge))
-**Version:** 0.4
+**Version:** 0.5
 **Status:** APPROVED
 
 ---
@@ -104,6 +105,7 @@ than a change to it — so it is a sequencing dependency, not an open question.
 |---|---|---|
 | **ERR-051-001** | **RESOLVED** | `AssetRef` (a variant set, copied on construction) and `CueParams` defined in code and in §2.2; both added to §4.2's layout and collision list; Appendix B.2 reconciled; collision scan re-run at the T0 head; multi-variant regression tests, each shown to fail when the behaviour is reverted. |
 | **ERR-051-002** | **RESOLVED** | `Master` refused on either side of a ducking row (Appendix C). |
+| **ERR-051-003** | **RESOLVED** | §3.2 dropped the entry's authored `Params`. `CueParams.Combine` now defines and implements the rule. T1's mixer must call it (T-AU-U-010). |
 
 T0 is at `src/audio/`. It is inert and silent: no production assembly references it, there is no
 catalogue content, and Appendix C's magnitudes are still unset.
@@ -142,4 +144,5 @@ full check of this spec against implemented code on `main`. The normative text a
 | 0.2 | 2026-09-06 | — | **C6 record-only landing for ERR-051-001.** Added R-7 and §7.5: `CueEntry` names #51-owned `AssetRef` / `CueParams`, but §4.2 inventories neither and neither shape is defined; therefore the original CS0104 pre-check omitted them too. This version deliberately does **not** patch normative §2/§4. The type definitions + §2/§4/Appendix reconciliation + collision re-scan + regression/mutation proof are pinned to land together at T0, when the assembly makes the fix executable. |
 | 0.3 | 2026-11-02 | — | §7.6: C6 findings recorded from a full check against implemented code (#49 reference direction after ERR-049-002). No normative text changed. |
 | 0.4 | 2026-12-23 | — | T0 landed. R-7 and §7.5 move to resolved. §7.6 records two findings owed to later phases. |
+| 0.5 | 2026-12-23 | — | **ERR-051-003** (with code): §7.5 records the discharge; T1 owes the `Play` test. |
 #endregion

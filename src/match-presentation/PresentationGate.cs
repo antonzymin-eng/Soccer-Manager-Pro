@@ -60,6 +60,24 @@ namespace TacticalDirector.MatchPresentation
             }
         }
 
+        /// <summary>Refuses an id that is neither the absent sentinel nor an on-pitch slot.</summary>
+        internal static void RequireOnPitchAgentOrNone(int agentId)
+        {
+            if (agentId != MatchPresentationConstants.MP_NO_SUBJECT)
+            {
+                RequireOnPitchAgent(agentId);
+            }
+        }
+
+        /// <summary>Refuses a negative goal count.</summary>
+        internal static void RequireScore(int goals)
+        {
+            if (goals < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(goals), goals, "The score is negative.");
+            }
+        }
+
         /// <summary>Refuses an id that is neither the absent sentinel nor in the engine's id space,
         /// which includes the synthetic bench ids a substitution carries.</summary>
         internal static void RequireAgentOrNone(int agentId)
@@ -110,4 +128,5 @@ namespace TacticalDirector.MatchPresentation
 #region VersionHistory
 // | Version | Date       | Author | Notes                                                          |
 // | 1.0     | 2026-12-23 | —      | Initial creation (#48 T0).                                     |
+// | 1.1     | 2026-12-23 | —      | Add the on-pitch-or-none and score gates.                      |
 #endregion

@@ -154,6 +154,54 @@ namespace TacticalDirector.Audio.Tests
             Assert.Throws<ArgumentOutOfRangeException>(() => new CueParams(0, 1001, false));
         }
 
+        // ── ERR-051-003: authored and per-call parameters (T-AU-U-009) ───────────────────────────
+
+        [TestCase(0, 0, 0)]
+        [TestCase(500, 500, 750)]
+        [TestCase(100, 50, 145)]
+        [TestCase(1, 1, 2)]
+        [TestCase(30, 30, 59)] // 940.9 remains: rounded, not truncated.
+        [TestCase(200, 0, 200)]
+        [TestCase(0, 200, 200)]
+        [TestCase(1000, 300, 1000)]
+        [TestCase(300, 1000, 1000)]
+        public void Combine_MultipliesTheLevelsThatRemain(int authored, int perCall, int expected)
+        {
+            CueParams combined = CueParams.Combine(
+                new CueParams(authored, 0, false), new CueParams(perCall, 0, false));
+            Assert.AreEqual(expected, combined.AttenuationPerMille);
+        }
+
+        [TestCase(-300, 100, -200)]
+        [TestCase(700, 700, 1000)]
+        [TestCase(-700, -700, -1000)]
+        [TestCase(1000, -1000, 0)]
+        public void Combine_AddsPans_AndStopsAtTheLimit(int authored, int perCall, int expected)
+        {
+            CueParams combined = CueParams.Combine(
+                new CueParams(0, authored, false), new CueParams(0, perCall, false));
+            Assert.AreEqual(expected, combined.PanPerMille);
+        }
+
+        [TestCase(false, false, false)]
+        [TestCase(true, false, true)]
+        [TestCase(false, true, true)]
+        [TestCase(true, true, true)]
+        public void Combine_LoopsIfEitherAsks(bool authored, bool perCall, bool expected)
+        {
+            CueParams combined = CueParams.Combine(
+                new CueParams(0, 0, authored), new CueParams(0, 0, perCall));
+            Assert.AreEqual(expected, combined.IsLooping);
+        }
+
+        [Test]
+        public void Combine_WithTheDefault_KeepsTheOtherSide()
+        {
+            var values = new CueParams(123, -456, true);
+            Assert.AreEqual(values, CueParams.Combine(in values, default));
+            Assert.AreEqual(values, CueParams.Combine(default, in values));
+        }
+
         // ── Entry and catalogue (T-AU-U-001/002) ─────────────────────────────────────────────────
 
         [TestCase(AudioBus.Master)]
@@ -241,4 +289,5 @@ namespace TacticalDirector.Audio.Tests
 #region VersionHistory
 // | Version | Date       | Author | Notes                                                          |
 // | 1.0     | 2026-12-23 | —      | Initial creation (#51 T0).                                     |
+// | 1.1     | 2026-12-23 | —      | Lock the combining rule (ERR-051-003).                         |
 #endregion
