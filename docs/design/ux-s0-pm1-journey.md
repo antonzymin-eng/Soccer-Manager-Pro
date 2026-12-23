@@ -1,8 +1,8 @@
 # System XI — S0 PM-1 Journey Packet
 
 **Created:** September 12, 2026  
-**Last Updated:** October 21, 2026\
-**Version:** 0.37\
+**Last Updated:** December 23, 2026\
+**Version:** 0.38\
 **Status:** S0 A–F COMPLETE — G PASS FOR v0.5; H PASS FOR v0.2; I PASS — IMPLEMENTATION HANDOFF (§14.11)\
 **Execution authority:** [`ux-detailed-plan.md`](ux-detailed-plan.md) v1.30 §5–§6\
 **Validation task authority:** [`ux-validation-protocol.md`](ux-validation-protocol.md) v0.37\
@@ -1265,6 +1265,9 @@ claimed existing tests or APIs. No sim/save schema change is implied.
    keeps on its refused record (`feedback.substitution_refused_*`); a refusal that threw, or any
    other kind, keeps the generic row. Never infer a reason, and never expose internal diagnostics. A local dispatch failure is labelled
    a send failure, never an engine Refused or Applied record.
+   December 23, 2026 (owner request): a substitution the engine has accepted reads Accepted, waiting for a stoppage,
+   with the Pending badge. A Not applied substitution names full time or the sent-off player only when the accepted
+   frame or the end barrier proves it (`ClientChangeRecord.EndReason`); otherwise it keeps the generic row.
 4. P5b does **not** call `ServiceOnce()` to execute gameplay requests while paused. No tick means
    Pending remains, with Resume instruction. Resume permits the next pre-tick drain; ordinary
    refresh/projection/disclosure never services commands or advances the match.
@@ -1654,3 +1657,4 @@ remaining B8/B9b/B10 evidence stay open. This record authorizes no PR merge.
 | 0.35 | October 5, 2026 | PR #479 review corrections: implementation plan v0.2, execution pointer v1.30 and protocol v0.37. Approved H/I contracts, references, decisions and planned QA unchanged. |
 | 0.36 | October 8, 2026 | Records Anton Zymin's October 8 decision to ship keyboard pitch player inspection (PR #489): §9.3 MV-L/P and §14 MV-L focus order gain one pitch Tab stop after the earlier-feedback disclosure, with arrow keys over visible markers; I-Q15 covers it. Read-only: inspection never stages or dispatches. Copy, other focus order, gates and QA unchanged. |
 | 0.37 | October 21, 2026 | Gate J owner decisions of October 20, 2026 (Anton Zymin): §14.4 greys out goalkeeper-mismatched bench choices with a reason (J-01); §14.5 point 3 names the engine-typed substitution refusal carried on the driver's refused record (J-02; Make substitution stays available). No gate, focus order or other copy changed. |
+| 0.38 | December 23, 2026 | §14.5 point 3: accepted substitutions and the cause of a Not applied one are shown separately (owner request). No gate or focus order changed. |

@@ -2,7 +2,7 @@
 
 **Created:** December 23, 2026\
 **Last Updated:** December 23, 2026\
-**Version:** 0.6\
+**Version:** 0.7\
 **Status:** GATE A RECORDED; GATE B DRAFTED; GATE C SKETCHED. Owner direction accepted December 23, 2026 (§8): depth phase. Corrected after advisor and Codex reviews (§10). Not approved for implementation\
 **Purpose:** audit and design a Match View mode in which the match runs on and only its highlights are
 drawn, with an adjustable highlight level (owner request, December 23, 2026).\
@@ -157,15 +157,15 @@ it in the net, and `POST` shows restart play. Gate D must define this, for examp
      something extra: a stoppage already simulated but not yet shown is missed, so the manager can ask before a throw-in appears on
      screen and still have to wait for the one after it.
    - **Owner condition on the lead (December 23, 2026):** the player can always tell whether a substitution is waiting for a stoppage,
-     has happened, or expired at full time. Today's client cannot do this: "Pending" covers both sent and accepted, and one
-     "Not applied" message covers both cancellation and full time. This mode needs a stored reason on `ClientChangeRecord` and
-     separate copy, at every level including Full match. The wording here is a draft for Gate D.
+     has happened, or expired at full time. The client now does this in Full match (`substitution-outcome-copy`):
+     `ClientChangeRecord.EndReason` stores the cause, and each case has its own text. This mode reuses that text and only has to
+     delay it to the shown tick.
 4. **Nothing shown may be newer than `p`.** Known surfaces that read `s` today:
 
    | Surface | Rule |
    |---|---|
-   | Mentality outcome and any refusal, with reason text and minute | The receipt settles internal state at once, so the control is not locked. The row reads "Sent" until `p` reaches the tick it was handled |
-   | Substitution progress | Two separate steps. "Sent" becomes "Accepted — waiting for a stoppage" when `p` reaches the acceptance tick. It then ends as "Substituted", "Not made — player sent off" or "Not made — full time", only when the *shown* frame proves it. `ClientChangeRequests.ObserveFrame` already waits for that proof if given the shown frame, but it stores no reason |
+   | Mentality outcome and any refusal, with reason text and minute | The receipt settles internal state at once, so the control is not locked. The row reads "Pending" until `p` reaches the tick it was handled |
+   | Substitution progress | Two separate steps. "Pending" becomes "Accepted" (waiting for the next eligible stoppage) when `p` reaches the acceptance tick. It then ends as "Applied", or as "Not applied" naming the sent-off player or full time, only when the *shown* frame proves it. `ClientChangeRequests.ObserveFrame` already does this if given the shown frame |
    | `Streamer.IsPaused` | Means user pause, or full time *shown* |
    | Statistics, including "incomplete through minute N" | The observer builds one publication per match second and keeps `LEAD` in seconds + 1 (16). The screen picks the newest one not after `p` |
    | `MatchSession.CurrentTick` and `MatchEnded` | Not for display |
@@ -277,7 +277,7 @@ focus staying put when a highlight starts; 200% text; and a highlight starting w
 | Determinism | Through the transport step, with a non-empty log including a substitution and level changes mid-match and at full time: equal digest **and** equal final tick at every level. Control: moving one command changes the digest |
 | No spoilers | With a goal, card, substitution, refused command and full time inside the lead, each §5.4 surface is unchanged before `T` and updated after it |
 | Event list | The save row appears at `T` + 2 s in Full match, in highlights, across a switch to Full match inside those 2 s, and at full time; never when a goal follows. A yellow card with a substitution on the same tick names the booked player |
-| Substitutions | Accepted and executed show as separate steps; one accepted and never executed reads "Not made — full time" only once full time is shown, and one cancelled by a red card gives that reason instead; one asked for after an unseen stoppage waits for the next |
+| Substitutions | Accepted and executed show as separate steps; one accepted and never executed reads "Not applied", naming full time, only once full time is shown, and one cancelled by a red card gives that reason instead; one asked for after an unseen stoppage waits for the next |
 | Progress | The shown tick never goes back, never stalls outside pause and fill, and reaches the last tick |
 | Pacing | A 30× → 1× change does not oversleep; a slow host does not rush the start of a highlight; Stop returns promptly |
 | Configuration | `PRE + BRIDGE > 15` s, out-of-range values and a gap speed above its cap are refused at load |
@@ -368,6 +368,7 @@ def drawn(tr, p, s):
 
 | Version | Date | Notes |
 |---|---|---|
+| 0.7 | December 23, 2026 | Use the substitution text now shipped in the client instead of draft wording (§5.3, §5.4, tests). No design change. |
 | 0.6 | December 23, 2026 | Owner condition on the lead: substitution waiting, made and expired must be distinguishable; adds separate end reasons (§5.3, §5.4, tests). |
 | 0.5 | December 23, 2026 | Owner reconfirmed the 15-second lead with its effect on substitutions stated (§8 Q2). No design change. |
 | 0.4 | December 23, 2026 | Codex review corrections (§10): team-only goals, save-row release, substitution steps, half limits, name source. No change to levels, constants or counts. |

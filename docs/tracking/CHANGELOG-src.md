@@ -14,7 +14,13 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 23, 2026 (Competition Structure #43 T2) — **v2.288.**
+> **Last Updated:** December 23, 2026 (substitution messages) — **v2.289.** `ClientChangeRecord` v1.3 adds `EndReason`
+> (Unattributed, MatchEnded, OutgoingSentOff); `ClientChangeRequests` v1.4 sets it from the proving frame or the end barrier,
+> sent-off first. `S0ScreenPresenter` v1.6 shows an accepted substitution as Accepted and names the cause of a not-applied
+> one through four new `S0ScreenContent` v1.7 roles (155 → 159, wording pending owner approval). Client only. Linux client suite: 326 passed, 4 skipped, 0 failed (run in parts); the full Linux PR gate is still running.
+> The pinned Unity compile is pending.
+
+> **Last Updated (prior):** December 23, 2026 (Competition Structure #43 T2) — **v2.288.**
 > Added the immutable division records, standalone COMP v2 layout and SeasonCompetitionRoundRobin
 > integration seam. Tested result application after restore and the staged membership swap
 > using #30 final standings. SeasonSaveManager and SeasonLoop reject a two-division registry
@@ -3073,6 +3079,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.289 | 2026-12-23 | — | Substitution feedback separates accepted from pending and names full time or the sent-off player (`EndReason`, four roles, 159 total). |
 | 2.288 | 2026-12-23 | — | #43 T2 round-robin records, standalone COMP v2 codec, fixture and table conversion, and staged promotion/relegation. |
 | 2.287 | 2026-12-22 | — | Competition #43 T0/T1 and review. The COMP v1 codec reports malformed data consistently. SeasonSaveManager v1.37 and SeasonLoop v1.55 require the competition registry. CareerSession v1.12 carries it from the loaded save. |
 | 2.286 | 2026-12-17 | — | ERR-003-012: MatchEngineCollisionTraceTests v1.2 covers one-time knockdown delivery across a pending keeper whistle for both teams. |
