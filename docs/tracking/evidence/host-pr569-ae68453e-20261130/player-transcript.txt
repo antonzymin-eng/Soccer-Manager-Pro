@@ -1,0 +1,94 @@
+# Player transcript — Win64 player built from the ae68453e worktree plus the scratch driver (career-probe-driver.cs.txt)
+# Save directory: %USERPROFILE%\AppData\LocalLow\DefaultCompany\System XI\careers (absent before the run; removed after it).
+# Launch: SystemXI.exe -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -careerProbe <mode> -probeDir <dir> -logFile <file>
+# DUMP lines list every active UGUI Text; [button(disabled)] marks a non-interactable button. League-table cells that
+# are bare numbers are omitted from the dumps below.
+
+## Pass 1 — setup (New career, select a club, Start career = autosave, Save to manual slot 1)
+start: 2026-11-30T14:56:48Z  end: 2026-11-30T14:56:57Z  (exit=0); exceptions in player log: 0
+# The setup probe log was overwritten by pass 2; these lines are the probe's output as captured from the run console.
+2026-11-30T14:56:54.4146418Z frame=0 boot mode=setup
+2026-11-30T14:56:55.0099720Z frame=10 DUMP main menu
+    [button] Play a demo match
+    [text] Manage the home side in one demo match. The opponent is AI-managed.
+    [button] Load career
+    [button(disabled)] Continue career
+    [button] New career
+    [text] No loadable career save. Start a career or choose Load to inspect slots.
+    [text] From the touchline
+2026-11-30T14:56:55.0119817Z frame=10 click 'New career'
+2026-11-30T14:56:55.0480100Z frame=20 click 'Select Thorncliff United'
+2026-11-30T14:56:55.0717131Z frame=30 click 'Start career'
+2026-11-30T14:56:55.3062895Z frame=128 click 'Save to manual slot 1'
+2026-11-30T14:56:55.3536318Z frame=138 DUMP career home after manual save (summary line)
+    [text] Thorncliff United | Season 1, day 0 | Position 20 | Rounds 0/38 / Last action: Career started / Injured players: 0. Board target: position 10 or better. Objective off track. / Next: Fernbrook FC (home), day 7, in 7 days.
+2026-11-30T14:56:56.3537620Z frame=738 Application.Quit
+
+## Between passes — one byte of manual-1.tdsave flipped outside the game (see save-hashes.txt)
+
+## Pass 2 — continue (Continue, Load picker, Back, Continue again)
+start: 2026-11-30T14:57:12Z  end: 2026-11-30T14:57:18Z  (exit=0); exceptions in player log: 0
+2026-11-30T14:57:15.8335297Z frame=0 boot mode=continue
+2026-11-30T14:57:16.4109694Z frame=10 DUMP main menu before continue
+    [button] Play a demo match
+    [text] Manage the home side in one demo match. The opponent is AI-managed.
+    [button] Load career
+    [button] Continue career
+    [button] New career
+    [text] From the touchline
+2026-11-30T14:57:16.4134940Z frame=10 click 'Continue career'
+2026-11-30T14:57:16.4354418Z frame=21 DUMP after first Continue
+    [button] Play a demo match
+    [text] Manage the home side in one demo match. The opponent is AI-managed.
+    [button] Load career
+    [button] Continue career
+    [button] New career
+    [text] Could not load Manual1: Slot Manual1's save does not match the digest its sidecar records; the file has changed since it was written.
+    [text] From the touchline
+2026-11-30T14:57:16.4369815Z frame=21 click 'Load career'
+2026-11-30T14:57:16.4577062Z frame=31 DUMP load picker
+    [button] Back
+    [button(disabled)] Manual slot 3: Empty
+    [button(disabled)] Manual slot 2: Empty
+    [button(disabled)] Manual slot 1: Damaged or unreadable - cannot load
+    [button] Autosave: Ready | Thorncliff United | Season 1, day 0, round 0/38, position 20
+    [text] Load career
+2026-11-30T14:57:16.4587147Z frame=31 click 'Back'
+2026-11-30T14:57:16.4739970Z frame=41 DUMP main menu before second Continue
+    [button] Play a demo match
+    [text] Manage the home side in one demo match. The opponent is AI-managed.
+    [button] Load career
+    [button] Continue career
+    [button] New career
+    [text] From the touchline
+2026-11-30T14:57:16.4755092Z frame=41 click 'Continue career'
+2026-11-30T14:57:16.6498649Z frame=142 DUMP after second Continue
+    [text] Thorncliff United (you)
+    [text] Stanbury Athletic
+    [text] Redmarsh Rovers
+    [text] Quarrywood Town
+    [button(disabled)] Lower positions
+    [button] Your position
+    [button] Higher positions
+    [text] Pts
+    [text] GD
+    [text] GA
+    [text] GF
+    [text] L
+    [text] D
+    [text] W
+    [text] P
+    [text] Club
+    [text] Pos
+    [text] Positions 17 to 20 of 20
+    [text] League table
+    [button] Return to Main Menu (without saving)
+    [button] Save to manual slot 3
+    [button] Save to manual slot 2
+    [button] Save to manual slot 1
+    [text] Saves may become incompatible until the release-readiness checkpoint. Keep a manual save before leaving.
+    [button] Schedule
+    [button] Advance one day
+    [text] Thorncliff United | Season 1, day 0 | Position 20 | Rounds 0/38 / Last action: Career resumed / Injured players: 0. Board target: position 10 or better. Objective off track. / Next: Fernbrook FC (home), day 7, in 7 days.
+    [text] Career home
+2026-11-30T14:57:17.6572978Z frame=887 Application.Quit

@@ -5,7 +5,6 @@
 | Struct | Size (bytes) | Fields | Notes |
 |--------|--------------|--------|-------|
 | CollisionManifold | 28 | Vector2 Ã— 2 + float + int Ã— 2 | Per-collision, temporary |
-| CollisionResponseData | 32 | Vector3 Ã— 2 + bool Ã— 2 + float | Per-agent per-collision |
 | CollisionEvent | 56 | float + enum + int Ã— 2 + Vector3 + float + ContactForceData | Stored in buffer |
 | AgentBallCollisionData | 52 | Vector3 × 3 + enum + int × 2 + bool | Passed to Ball Physics. ERR-003-010 (Oct 18, 2026): + `AgentPosition` (§4.2.4); was 32, which also undercounted the two-Vector3 layout (40) |
 | ContactForceData | 28 | float + Vector3 + enum + int Ã— 2 + bool Ã— 2 | Part of CollisionEvent |
@@ -316,7 +315,7 @@ public void BeginFrame(ulong matchSeed, int frameNumber)
 |-----------|----------|-------|
 | Ball Physics Â§3.1.10.1 (BodyPart enum) | âœ“ | Used in AgentBallCollisionData |
 | Agent Movement Â§3.5.4 (AgentPhysicalProperties) | âœ“ | Consumed by CollisionDetection |
-| Agent Movement Â§3.1.2 (GROUNDED/STUMBLING) | âœ“ | Triggered by CollisionResponseData |
+| Agent Movement §3.1.5 (GROUNDED recovery) | See §3.4.1 | Knockdown flag and normalized entry force via MatchEngine |
 | Ball Physics Â§4.1.1 (File structure pattern) | âœ“ | Followed for organization |
 | Ball Physics Â§4.3 (Configuration management) | âœ“ | Tuning workflow adopted |
 | Master Vol 1 Â§1.3 (Determinism) | âœ“ | DeterministicRNG implemented |
@@ -328,3 +327,9 @@ public void BeginFrame(ulong matchSeed, int frameNumber)
 
 **Page Count:** ~12 pages  
 **Next Section:** Section 5 â€” Testing (unit tests, integration tests, performance tests)
+
+### Revision history (collision handoff audit)
+
+| Date | Erratum | Change |
+|---|---|---|
+| 2026-12-17 | ERR-003-012 | Drop the obsolete per-agent duration struct from the memory and interface summaries. |

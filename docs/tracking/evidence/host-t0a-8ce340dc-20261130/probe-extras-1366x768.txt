@@ -1,0 +1,92 @@
+18:36:22.916 f=0 boot scenario=extras screen=1366x768 unity=6000.4.9f1
+18:36:23.560 f=31 hwnd=2492600
+18:36:23.562 f=32 shell=True screens=True module=StandaloneInputModule eventSystems=1
+18:36:24.038 f=52 LOG Log: [UI Toolkit T0a] Runtime SDF asset from Unity's built-in LegacyRuntime: all probe glyphs available; atlas 1024x1024, characters 33, populationMode DynamicOS
+18:36:24.053 f=52 attached rail isolate=True railRect=(x:0.00, y:0.00, width:0.00, height:0.00) panelScale=1
+18:36:24.455 f=53 LOG Log: [UI Toolkit T0a] Frame 53: Toolkit focus (none), EventSystem selection Text.
+18:36:24.478 f=63 LOG Log: [UI Toolkit T0a] Frame 63: Toolkit focus (none), EventSystem selection Control.
+18:36:24.500 f=70 STATE extras Tab to S0: screens=Main Menu|S0 EventSystem ugui='New career' toolkit=(none) probeActivations=0 uguiClicks=0 s0Enabled=True shellEnabled=True keysSeen=[Tab@63]
+18:36:24.503 f=71 LOG Log: [UI Toolkit T0a] Frame 71: requested UGUI → Toolkit focus.
+18:36:24.514 f=71 LOG Log: [UI Toolkit T0a] Frame 71: Toolkit focus entered cycle-scale.
+18:36:24.517 f=71 LOG Log: [UI Toolkit T0a] Frame 71: Toolkit focus cycle-scale, EventSystem selection T0a temporary panel settings.
+18:36:24.522 f=72 LOG Log: [UI Toolkit T0a] Frame 72: Toolkit focus confirmed on cycle-scale.
+18:36:24.538 f=80 STATE extras F8 enter rail: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=cycle-scale probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[F8@71]
+18:36:24.543 f=81   TK KeyDown key=DownArrow char=0 mods=FunctionKey target=cycle-scale
+18:36:24.547 f=81   TK NavigationMove dir=Down target=cycle-scale
+18:36:24.554 f=81 LOG Log: [UI Toolkit T0a] Frame 81: Toolkit focus entered long-copy.
+18:36:24.554 f=81 LOG Log: [UI Toolkit T0a] Frame 81: Toolkit focus long-copy, EventSystem selection T0a temporary panel settings.
+18:36:24.568 f=88 STATE extras Down #1: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=long-copy probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[DownArrow@81]
+18:36:24.570 f=89   TK KeyDown key=DownArrow char=0 mods=FunctionKey target=long-copy
+18:36:24.579 f=96 STATE extras Down #2: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=long-copy probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[DownArrow@89]
+18:36:24.580 f=97   TK KeyDown key=DownArrow char=0 mods=FunctionKey target=long-copy
+18:36:24.591 f=104 STATE extras Down #3: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=long-copy probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[DownArrow@97]
+18:36:24.594 f=105   TK KeyDown key=UpArrow char=0 mods=FunctionKey target=long-copy
+18:36:24.604 f=112 STATE extras Up #1: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=long-copy probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[UpArrow@105]
+18:36:24.606 f=113   TK KeyDown key=UpArrow char=0 mods=FunctionKey target=long-copy
+18:36:24.616 f=120 STATE extras Up #2: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=long-copy probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[UpArrow@113]
+18:36:24.618 f=121   TK KeyDown key=UpArrow char=0 mods=FunctionKey target=long-copy
+18:36:24.628 f=128 STATE extras Up #3: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=long-copy probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[UpArrow@121]
+18:36:24.630 f=128   axes after arrows: Vertical raw 0
+18:36:24.631 f=129   TK KeyDown key=Escape char=0 mods=None target=long-copy
+18:36:24.642 f=136 STATE extras Escape: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=long-copy probeActivations=0 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[Escape@129]
+18:36:24.684 f=140   TK PointerDown pos=(1136.00, 351.00, 0.00) target=submit-probe
+18:36:24.691 f=140 LOG Log: [UI Toolkit T0a] Frame 140: Toolkit focus entered submit-probe.
+18:36:24.693 f=140 LOG Log: [UI Toolkit T0a] Frame 140: Toolkit focus submit-probe, EventSystem selection T0a temporary panel settings.
+18:36:24.704 f=142 LOG Log: [UI Toolkit T0a] Probe activations: 1
+18:36:24.713 f=146 STATE extras pointer click 'Test keyboard activation' click client=(1136,350) unityMouseAtPress=(1136.00, 417.00, 0.00): screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=submit-probe probeActivations=1 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[Mouse0@140 pos=(1136.00, 417.00, 0.00)]
+18:36:24.750 f=146 SHOT extras-1366x768-00-after-pointer-click.bmp
+18:36:24.757 f=147   TK KeyDown key=Tab char=0 mods=None target=submit-probe
+18:36:24.758 f=147   TK NavigationMove dir=Next target=submit-probe
+18:36:24.762 f=147 LOG Log: [UI Toolkit T0a] Frame 147: Toolkit focus entered return-focus.
+18:36:24.762 f=147   TK KeyDown key=None char=9 mods=None target=submit-probe
+18:36:24.763 f=147 LOG Log: [UI Toolkit T0a] Frame 147: Toolkit focus return-focus, EventSystem selection T0a temporary panel settings.
+18:36:24.773 f=154 STATE extras Tab before disable: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=return-focus probeActivations=1 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[Tab@147]
+18:36:24.778 f=155 LOG Log: [UI Toolkit T0a] Frame 155: returned to UGUI (Toolkit lost focus). EventSystem selection Control.
+18:36:24.780 f=155 LOG Log: [UI Toolkit T0a] Frame 155: Toolkit focus (none), EventSystem selection Control.
+18:36:24.786 f=158 STATE extras after SetEnabled(false) on focused return-focus: screens=Main Menu|S0 EventSystem ugui='New career' toolkit=(none) probeActivations=1 uguiClicks=0 s0Enabled=True shellEnabled=True keysSeen=[-]
+18:36:24.788 f=159 LOG Log: [UI Toolkit T0a] Frame 159: Toolkit focus (none), EventSystem selection Control.
+18:36:24.800 f=166 STATE extras Tab after disable: screens=Main Menu|S0 EventSystem ugui='Load career' toolkit=(none) probeActivations=1 uguiClicks=0 s0Enabled=True shellEnabled=True keysSeen=[Tab@159]
+18:36:24.806 f=169 LOG Log: [UI Toolkit T0a] Frame 169: requested UGUI → Toolkit focus.
+18:36:24.807 f=169 LOG Log: [UI Toolkit T0a] Frame 169: Toolkit focus entered cycle-scale.
+18:36:24.808 f=169 LOG Log: [UI Toolkit T0a] Frame 169: Toolkit focus cycle-scale, EventSystem selection T0a temporary panel settings.
+18:36:24.810 f=170 LOG Log: [UI Toolkit T0a] Frame 170: Toolkit focus confirmed on cycle-scale.
+18:36:24.824 f=178 STATE extras F8 re-enter rail after disable test: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=cycle-scale probeActivations=1 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[F8@169]
+18:36:24.826 f=179   TK KeyDown key=Tab char=0 mods=None target=cycle-scale
+18:36:24.827 f=179   TK NavigationMove dir=Next target=cycle-scale
+18:36:24.828 f=179 LOG Log: [UI Toolkit T0a] Frame 179: Toolkit focus entered long-copy.
+18:36:24.828 f=179   TK KeyDown key=None char=9 mods=None target=cycle-scale
+18:36:24.830 f=179 LOG Log: [UI Toolkit T0a] Frame 179: Toolkit focus long-copy, EventSystem selection T0a temporary panel settings.
+18:36:24.841 f=186 STATE extras Tab to pick a control to hide: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=long-copy probeActivations=1 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[Tab@179]
+18:36:24.846 f=187 LOG Log: [UI Toolkit T0a] Frame 187: returned to UGUI (Toolkit lost focus). EventSystem selection Control.
+18:36:24.847 f=187 LOG Log: [UI Toolkit T0a] Frame 187: Toolkit focus (none), EventSystem selection Control.
+18:36:24.851 f=190 STATE extras after display:none on focused long-copy: screens=Main Menu|S0 EventSystem ugui='Load career' toolkit=(none) probeActivations=1 uguiClicks=0 s0Enabled=True shellEnabled=True keysSeen=[-]
+18:36:24.854 f=191 LOG Log: [UI Toolkit T0a] Frame 191: Toolkit focus (none), EventSystem selection Control.
+18:36:24.864 f=198 STATE extras Tab after hide: screens=Main Menu|S0 EventSystem ugui='Play a demo match' toolkit=(none) probeActivations=1 uguiClicks=0 s0Enabled=True shellEnabled=True keysSeen=[Tab@191]
+18:36:24.875 f=203 LOG Log: [UI Toolkit T0a] Frame 203: requested UGUI → Toolkit focus.
+18:36:24.876 f=203 LOG Log: [UI Toolkit T0a] Frame 203: Toolkit focus entered cycle-scale.
+18:36:24.878 f=203 LOG Log: [UI Toolkit T0a] Frame 203: Toolkit focus cycle-scale, EventSystem selection T0a temporary panel settings.
+18:36:24.878 f=204 LOG Log: [UI Toolkit T0a] Frame 204: Toolkit focus confirmed on cycle-scale.
+18:36:24.892 f=212 STATE extras pass 0 F8 enter rail: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=cycle-scale probeActivations=1 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[F8@203]
+18:36:24.893 f=213   TK KeyDown key=F9 char=0 mods=FunctionKey target=cycle-scale
+18:36:24.895 f=213 LOG Log: [UI Toolkit T0a] Scale: Uss200
+18:36:24.952 f=226 STATE extras pass 0 F9 to uss200: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=cycle-scale probeActivations=1 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[F9@213]
+18:36:24.964 f=232   pass 0 before F9 (scrolled to bottom, focus cycle-scale): cycle-scale bounds y -64--11 viewport y 12-756: HIDDEN; value 314 / max 314
+18:36:24.964 f=233   TK KeyDown key=F9 char=0 mods=FunctionKey target=cycle-scale
+18:36:24.966 f=233 LOG Log: [UI Toolkit T0a] Scale: Panel200
+18:36:24.991 f=248 STATE extras pass 0 F9 to panel200: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=cycle-scale probeActivations=1 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[F9@233]
+18:36:24.992 f=248   pass 0 after F9 to panel200: cycle-scale bounds y -71--35 viewport y 12-372: HIDDEN; value 226 / max 226
+18:36:25.018 f=248 SHOT extras-1366x768-10-pass0-after-scale-change.bmp
+18:36:25.020 f=248   KeepFocusVisible guard registered (GeometryChangedEvent → ScrollTo(focused))
+18:36:25.020 f=249   TK KeyDown key=F9 char=0 mods=FunctionKey target=cycle-scale
+18:36:25.022 f=249 LOG Log: [UI Toolkit T0a] Scale: Baseline
+18:36:25.048 f=262 STATE extras pass 1 F9 to uss200: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=cycle-scale probeActivations=1 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[F9@249]
+18:36:25.050 f=263   TK KeyDown key=F9 char=0 mods=FunctionKey target=cycle-scale
+18:36:25.052 f=263 LOG Log: [UI Toolkit T0a] Scale: Uss200
+18:36:25.076 f=276 STATE extras pass 1 F9 to uss200: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=cycle-scale probeActivations=1 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[F9@263]
+18:36:25.086 f=282   pass 1 before F9 (scrolled to bottom, focus cycle-scale): cycle-scale bounds y -64--11 viewport y 12-756: HIDDEN; value 314 / max 314
+18:36:25.087 f=283   TK KeyDown key=F9 char=0 mods=FunctionKey target=cycle-scale
+18:36:25.088 f=283 LOG Log: [UI Toolkit T0a] Scale: Panel200
+18:36:25.117 f=298 STATE extras pass 1 F9 to panel200: screens=Main Menu|S0 EventSystem ugui=T0a temporary panel settings (not a Selectable) toolkit=cycle-scale probeActivations=1 uguiClicks=0 s0Enabled=False shellEnabled=False keysSeen=[F9@283]
+18:36:25.118 f=298   pass 1 after F9 to panel200: cycle-scale bounds y 12-48 viewport y 12-372: fully visible; value 143 / max 226
+18:36:25.141 f=298 SHOT extras-1366x768-11-pass1-after-scale-change.bmp
+18:36:25.142 f=298 DONE

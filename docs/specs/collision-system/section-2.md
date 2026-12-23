@@ -5,13 +5,27 @@ and failure mode recovery for Collision System Specification #3 (Stage 0 Physics
 This section establishes the "what" and "why" before Section 3 defines the "how."
 
 **Created:** February 15, 2026, 3:30 PM PST
-**Revised:** October 10, 2026 (ERR-003-009); prior: March 05, 2026, audit session
-**Version:** 1.3
+**Revised:** December 17, 2026 (FR-05 audit); prior: December 14, 2026 (ERR-003-011 amendment 2)
+**Version:** 1.7
 **Status:** Draft â€” Revised
 **Author:** Claude (AI) with Anton (Lead Developer)
 **Specification:** #3 of 20 (Stage 0 Physics Foundation)
 **Prerequisite:** Section 1 (Purpose & Scope) v1.1
 **Changelog:**
+- v1.6 (Dec 14, 2026): ERR-003-011 amendment 2 (Codex review of PR #583). The physical
+  response and the `AGENT_BALL` event are scoped to overlaps processed in an executed pass, not
+  "every frame a pair overlaps". This matches the both-grounded skip and pair ceiling the same
+  section defines. Documentation only.
+- v1.5 (Dec 12, 2026, later): ERR-003-011 amendment. Onset is defined by consecutive executed
+  collision passes, not by physical separation. A pair absent from the previous executed pass
+  (both participants grounded, or the pass stopped at the ceiling before reaching it) emits again
+  while still overlapping. A frame that does not execute a pass leaves the remembered set unchanged.
+  Documentation only.
+- v1.4 (Dec 12, 2026): ERR-003-011. FR-07 now states the shipped event cadence. An
+  `AGENT_AGENT` event is emitted once per contact, at its onset, while the physical response stays
+  per frame. `AGENT_BALL` events stay one per detected contact per frame. The engine has worked this
+  way since July 27, 2026 (`match-engine-design.md` §5.Z.13); the spec text was never updated.
+  Documentation only.
 - v1.3 (Oct 10, 2026): ERR-003-009. FR-03's `AgentBallCollisionData` field list gains
   `AgentPosition`, the agent-centre input to Ball Physics deflection added by ERR-003-007
   (July 27, 2026). That entry's back-prop updated only Section 3.4.3. Documentation only; the
@@ -151,23 +165,32 @@ because it is instantaneous, numerically stable at 60Hz, and analytically verifi
 
 ### FR-05 â€” State Change Triggers
 
-**Statement:** The system shall signal Agent Movement when collision impulse exceeds configured
-thresholds, triggering GROUNDED (fall) or STUMBLING state transitions via `CollisionResponse`.
-
-**Rationale:** Fall and stumble states are the primary visible and tactically significant
-consequences of physical contact. The Collision System computes the force; Agent Movement owns
-the state machine. This separation allows state logic to evolve independently of physics.
+**Statement:** Collision shall publish each agent's knockdown flag and normalized knockdown
+force to MatchEngine. Agent Movement owns the resulting GROUNDED transition and recovery
+(§3.4.1, ERR-003-012).
 
 **Acceptance Criteria:**
-- Fall probability: function of impact force magnitude, agent Strength (1â€“20), and possession
-  status (ball-carrier has reduced fall resistance â€” modelled as reduced effective Strength)
-- Stumble probability: calculated independently using a lower force threshold than fall
-- All probability sampling uses DeterministicRNG (FR-08)
-- Output fields: `CollisionResponse.TriggerGrounded` (bool), `CollisionResponse.TriggerStumble`
-  (bool), `CollisionResponse.GroundedDuration` (seconds; range 0.5â€“3.0, force-dependent)
-- Agent Movement applies state transition upon receiving trigger; duration managed by Agent Movement
 
-**Failure consequence:** No fall or stumble animations; contact has no visible player consequence.
+- Collision evaluates fall and stumble using impact force and Strength (1–20). Opposing-team
+  contacts can yield knockdowns or stumble signals. A failed fall roll yields a stumble
+  signal, and contacts in the stumble band make a stumble roll. Same-team contacts can
+  yield stumble signals through the stumble branch (§3.3.2).
+- FR-08 governs deterministic sampling. The fall and stumble branches use at most one draw
+  per active agent per response (§3.3.2, ERR-003-013).
+- An executed collision pass in Resolve publishes `knockdownOut`, `knockdownForceOut` and
+  `stumbleOut`. A knockdown takes precedence over a stumble signal for the agent. MatchEngine
+  forwards the flag and force to the next eligible Physics update when the output survives
+  the keeper-whistle clear (§3.4.1). The Stage 0 stumble buffer is scratch.
+- Agent Movement computes dwell using Strength, Balance and the cached entry force under
+  [Spec #2 §3.1.5](../agent-movement/section-3-1-part-3.md).
+- **Open conformance gap (ERR-003-014):** Controlled possession shall reduce a carrier's fall
+  resistance through reduced effective Strength. The shipped evaluator uses the same Strength
+  for a carrier and a non-carrier. The effective-Strength rule and its collision-time input
+  need to be specified before implementation. See the
+  [open issue](../../tracking/open-issues.md#collision-movement-handoff-contract).
+
+**Failure consequence:** A qualifying knockdown can be lost at the handoff, or recovery can
+use the wrong force.
 
 ---
 
@@ -196,18 +219,54 @@ costly pipeline rework.
 
 ### FR-07 â€” Event Publishing
 
-**Statement:** The system shall generate one `CollisionEvent` per detected collision per frame,
-placed into the Event System queue for downstream consumption by replay, statistics, and UI.
+**Statement:** The system shall generate `CollisionEvent`s for downstream consumption by replay,
+statistics, and UI, at this cadence (ERR-003-011):
+- **`AGENT_AGENT`:** one event per **contact onset**, defined over **executed collision passes**
+  (one pass = one execution of `UpdateCollisions`).
+  - A pair is **recorded** on a pass when its contact is confirmed and the response is processed,
+    meaning not skipped because both participants are grounded.
+  - A pair emits an event on a pass where it is recorded, unless it was also recorded on the
+    previous **executed** pass.
+  - A frame on which no pass executes (for example, the match flow returns before the collision
+    step) is not a pass. It leaves the remembered set unchanged.
+  - A pair can therefore emit again **while still overlapping**, if it was not recorded on the
+    previous executed pass. Two cases: both participants were grounded on that pass, or that pass
+    stopped at the `MaxCollisionPairs` ceiling before reaching the pair.
+- **`AGENT_BALL`:** one event per agent-ball contact processed in an executed pass.
+
+The physical response (FR-04, FR-05: separation, impulse, and the fall/stumble evaluation) runs for
+every overlap **processed in an executed pass**. That excludes a frame with no pass, a pair skipped
+because both participants are grounded, and a pair not reached before the `MaxCollisionPairs`
+ceiling. Within those passes the response is not onset-gated: a sustained overlap is processed on
+every executed pass. Only the event is onset-gated.
 
 **Rationale:** Per Master Vol 1 Â§1.3, every simulation event must be reconstructable from the
 event log for replay. `CollisionEvent` records also feed the statistics system (tackles, fouls,
 interceptions) and drive audio-visual feedback (tackle sound cues, foul flash indicators).
+A `CollisionEvent` means "a contact happened". A per-frame `AGENT_AGENT` event turned one sustained
+overlap into sixty contacts per second. Before the onset gate, the engine measured 94–112 agent-agent
+events per second, while only ~1.4% of agent pairs were within the combined hitbox at any instant.
+That inflated every consumer counting contacts, including foul detection
+(`match-engine-design.md` §5.Z.13, July 27, 2026).
 
 **Acceptance Criteria:**
 - `CollisionEvent` fields: MatchTime (float, seconds), Type (AGENT_AGENT | AGENT_BALL),
   Entity1ID (int), Entity2ID (int), ContactPoint (Vector3), ImpactForce (float), FoulData
   (ContactForceData?, null for Agent-Ball type)
-- One event per unique collision pair per frame
+- `AGENT_AGENT`: one event per pair per contact onset, as defined in the statement.
+  - **Worked example 1:** a pair overlaps on frames 100–159 and again on frames 200–201, with a
+    pass executed every frame. Two events are emitted, on frames 100 and 200. The physical response
+    runs on all 62 overlapping frames.
+  - **Worked example 2:** a pair overlaps on frames 100–110. On frame 105 the pass stops at the
+    ceiling before reaching the pair. Events are emitted on frames 100 and 106.
+  - **Worked example 3:** a pair overlaps on frames 100–110, and no pass executes on frame 105.
+    One event is emitted, on frame 100: frame 106's previous executed pass is frame 104, which
+    recorded the pair.
+- `AGENT_BALL`: one event per contact processed in an executed pass (not onset-gated)
+- The set of pairs in contact on the previous frame is cross-frame state, so it must survive
+  snapshot/restore. Otherwise a restore mid-contact re-emits an onset that the uninterrupted run
+  had already emitted. Stage 0 carries it as `CollisionContactState` (four 64-bit words over the
+  agent-pair bitfield).
 - Events queued into Event System buffer; Collision System does not dispatch events
 - Maximum 50 events per frame (matches MAX_COLLISION_PAIRS_PER_FRAME ceiling)
 - Event System (Spec #17) is forward-declared; this FR establishes the data contract
@@ -341,7 +400,7 @@ is defined in Section 1.1. Key sequencing constraints:
 | Target | Interface | Trigger |
 |--------|-----------|---------|
 | Ball Physics (Spec #1) | `Ball.OnCollision(AgentBallCollisionData)` | Agent-ball contact (FR-03) |
-| Agent Movement (Spec #2) | `CollisionResponse` per agent | Agent-agent contact (FR-04, FR-05) |
+| Agent Movement (Spec #2) | `knockdownOut` and `knockdownForceOut` via MatchEngine | Agent-agent contact (FR-04, FR-05) |
 | Event System (Spec #17) | `CollisionEvent` queue | Any confirmed collision (FR-07) |
 | Referee System (TBD) | via `CollisionEvent.FoulData` | Agent-agent contact (FR-06) |
 
@@ -372,7 +431,7 @@ Ball Physics (Â§3.4) per Section 1.2.1 and is not represented in this matrix.
 
 | Type | Entities | Detection | Response | Foul Data Generated |
 |------|----------|-----------|----------|---------------------|
-| **Agent-Agent** | 2 agents (any team mix) | Circle-circle, XY plane | Impulse + MTV; GROUNDED/STUMBLING trigger | Yes (FR-06) |
+| **Agent-Agent** | 2 agents (any team mix) | Circle-circle, XY plane | Impulse + MTV; knockdown and stumble signals | Yes (FR-06) |
 | **Agent-Ball** | 1 agent + ball | Circle-sphere; Z height filter | `Ball.OnCollision()` callback only | No |
 
 ### 2.4.2 Agent-Agent Collision
@@ -389,7 +448,7 @@ Same-team impulse scaling: `momentumScale = (sameTeam) ? 0.3f : 1.0f`
 Models natural spatial awareness â€” teammates avoid hard contact but are not frictionless.
 
 Grounded agent rule: `IsGrounded == true` â†’ agent is a static obstacle; receives no impulse;
-other agents can collide with and stumble over them.
+a moving agent can receive a collision response when contacting the obstacle.
 
 ### 2.4.3 Agent-Ball Collision
 
@@ -679,5 +738,11 @@ public struct DeterministicRNG
 **End of Section 2**
 
 **Page Count:** ~10 pages (expanded from v1.0 ~8 pages)
-**Version:** 1.1
+**Version:** 1.7
 **Next Section:** Section 3 â€” Core Systems (Spatial Partitioning, Collision Detection, Collision Response)
+
+### Revision history (collision handoff audit)
+
+| Date | Erratum | Change |
+|---|---|---|
+| 2026-12-17 | ERR-003-012 through ERR-003-014 | v1.7. State the Stage 0 handoff and retain the open carrier requirement. |

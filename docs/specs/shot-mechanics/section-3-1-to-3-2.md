@@ -10,7 +10,7 @@ the primary reference for `ShotValidator.cs`, `VelocityCalculator.cs`, and
 `LaunchAngleCalculator.cs`.
 
 **Created:** February 22, 2026, 11:45 PM PST
-**Version:** 1.1
+**Version:** 1.2 (December 9, 2026 — ERR-006-005)
 **Status:** DRAFT — Awaiting Lead Developer Review
 **Specification Number:** 6 of 20 (Stage 0 — Physics Foundation)
 **Author:** Claude (AI) with Anton (Lead Developer)
@@ -373,19 +373,24 @@ nearly equal, with their advantage growing sharply beyond 30m.
 before secondary modifiers:
 
 ```
-V_BASE = V_FLOOR + (EffectiveAttribute / ATTR_MAX) × (V_CEILING − V_FLOOR) × PowerIntent
+EffectiveCeiling = V_FLOOR + (KickPower / ATTR_MAX) × (V_CEILING − V_FLOOR)
+V_BASE           = V_FLOOR + (EffectiveAttribute / ATTR_MAX) × (EffectiveCeiling − V_FLOOR) × PowerIntent
 ```
 
 Where:
-- `V_FLOOR` = 10.0 m/s [GT] — minimum achievable shot velocity; a ball struck with
-  any intent by any agent must clear the goalkeeper's immediate reach
+- `V_FLOOR` = 24.0 m/s [GT] — minimum achievable shot velocity before modifiers
+  (ERR-006-004: retuned 10 → 24 by measurement, Appendix A.1; carried into this section by
+  ERR-006-005). A consequence of the retune: the whole attribute × KickPower × PowerIntent
+  span is `V_CEILING − V_FLOOR` = 11 m/s
 - `V_CEILING` = 35.0 m/s — maximum achievable shot velocity; constrained by
   biomechanical limits confirmed in literature (Lees & Nolan 1998; StatsBomb elite data)
+- `KickPower` ∈ [1, 20] — §3.2.2's secondary ceiling modifier: a low-KickPower agent cannot
+  reach `V_CEILING` (§2 FR-02). Clamped to `[ATTR_MIN, ATTR_MAX]` before use
 - `ATTR_MAX` = 20.0 (Master Vol 2 §PlayerAttributes — design authority)
 
 **Design note — V_FLOOR vs. V_ABSOLUTE_MIN:**
 
-`V_FLOOR` (10.0 m/s) is the minimum speed the formula can produce before secondary
+`V_FLOOR` (24.0 m/s) is the minimum speed the formula can produce before secondary
 modifiers. `V_ABSOLUTE_MIN` (8.0 m/s) is the absolute safety clamp applied after all
 modifiers. A weak foot penalty on a low-power shot by a poor finisher may reduce the
 speed below V_FLOOR but should not reach below V_ABSOLUTE_MIN. If the post-modifier
@@ -394,19 +399,29 @@ speed falls below 8.0 m/s, clamping applies (§3.2.10).
 **Monotonicity verification:**
 
 ```
-∂V_BASE/∂PowerIntent = (EffectiveAttribute / ATTR_MAX) × (V_CEILING − V_FLOOR) > 0
-                        for any EffectiveAttribute > 0                               ✓
+∂V_BASE/∂PowerIntent = (EffectiveAttribute / ATTR_MAX) × (EffectiveCeiling − V_FLOOR) > 0
+                        for any EffectiveAttribute, KickPower > 0                    ✓
 
-∂V_BASE/∂EffectiveAttribute = (V_CEILING − V_FLOOR) × PowerIntent / ATTR_MAX ≥ 0
+∂V_BASE/∂EffectiveAttribute = (EffectiveCeiling − V_FLOOR) × PowerIntent / ATTR_MAX ≥ 0
                                = 0 only when PowerIntent = 0.0                       ✓
+
+∂V_BASE/∂KickPower = (EffectiveAttribute / ATTR_MAX) × (V_CEILING − V_FLOOR) × PowerIntent / ATTR_MAX ≥ 0  ✓
 ```
 
 At `PowerIntent = 0.0`, V_BASE = V_FLOOR regardless of EffectiveAttribute. This is
 correct — a player who attempts zero power produces the minimum kick. At
-`PowerIntent = 1.0` and `EffectiveAttribute = 20.0` (elite attribute, maximum effort):
+`PowerIntent = 1.0`, `EffectiveAttribute = 20.0` and `KickPower = 20` (elite, maximum effort):
 
 ```
-V_BASE = 10.0 + (20.0/20.0) × (35.0 − 10.0) × 1.0 = 10.0 + 25.0 = 35.0 m/s
+EffectiveCeiling = 24.0 + (20/20) × (35.0 − 24.0) = 35.0 m/s
+V_BASE           = 24.0 + (20.0/20.0) × (35.0 − 24.0) × 1.0 = 35.0 m/s
+```
+
+At the other extreme (SV-004: `PowerIntent = 0.1`, every attribute 1, `KickPower = 1`):
+
+```
+EffectiveCeiling = 24.0 + (1/20) × 11.0 = 24.55 m/s
+V_BASE           = 24.0 + (1/20) × (24.55 − 24.0) × 0.1 = 24.00275 m/s
 ```
 
 This confirms the ceiling is only reachable by a world-class player at maximum effort,
@@ -519,8 +534,10 @@ float w = Sigmoid(distanceToGoal, D_MID, D_SCALE);
 float effectiveAttr = Mathf.Lerp(finishing, longShots, w);
 effectiveAttr = Mathf.Clamp(effectiveAttr, 1.0f, ATTR_MAX);
 
-// Step 2: Base velocity
-float vBase = V_FLOOR + (effectiveAttr / ATTR_MAX) * (V_CEILING - V_FLOOR) * powerIntent;
+// Step 2: Base velocity — KickPower scales the reachable ceiling (§3.2.4)
+float kickPowerFraction = Mathf.Clamp(kickPower, ATTR_MIN, ATTR_MAX) / ATTR_MAX;
+float effectiveCeiling  = V_FLOOR + kickPowerFraction * (V_CEILING - V_FLOOR);
+float vBase = V_FLOOR + (effectiveAttr / ATTR_MAX) * (effectiveCeiling - V_FLOOR) * powerIntent;
 
 // Step 3: ContactZone modifier
 float vZone = vBase * ContactZoneModifier[contactZone];
@@ -579,14 +596,22 @@ than 5% of shot executions in a test session.
 ### 3.2.11 Boundary Verification Table
 
 All rows are [EST] — require validation against Ball Physics drag model simulation.
+Recomputed December 9, 2026 (ERR-006-005) with `V_FLOOR = 24` and the KickPower term; the
+former figures used `V_FLOOR = 10`, omitted KickPower, and did not match even that formula in
+three rows. KickPower is taken equal to EffAttr. WF 0.80 is the §3.8 minimum (rating 1,
+`WEAK_FOOT_VELOCITY_PENALTY = 0.20`); the former 0.72 was below what §3.8 can produce.
 
-| Scenario | PowerIntent | EffAttr | Fatigue | BM | WF | Pre-clamp speed | Expected range |
-|---|---|---|---|---|---|---|---|
-| Elite striker, close, max power | 1.0 | 18.0 | 0.0 | 1.0 | 1.0 | ~32.5 | [30, 35] [EST] |
-| Average player, mid range, 60% power | 0.6 | 10.0 | 0.3 | 0.9 | 1.0 | ~16.2 | [14, 20] [EST] |
-| Poor finisher, full fatigue, half power | 0.5 | 6.0 | 1.0 | 0.85 | 1.0 | ~9.8 | [8, 12] [EST] |
-| Chip shot (BelowCentre, SpinIntent 1.0) | 0.7 | 14.0 | 0.2 | 0.95 | 1.0 | ~13.9 | [10, 18] [EST] |
-| Weak foot, moderate power | 0.65 | 12.0 | 0.4 | 0.9 | 0.72 | ~11.4 | [8, 16] [EST] |
+| Scenario | PowerIntent | EffAttr | KickPower | Fatigue | BM | WF | Pre-clamp speed | Expected range |
+|---|---|---|---|---|---|---|---|---|
+| Elite striker, close, max power | 1.0 | 18.0 | 18 | 0.0 | 1.0 | 1.0 | ~32.9 | [30, 35] [EST] |
+| Average player, mid range, 60% power | 0.6 | 10.0 | 10 | 0.3 | 0.9 | 1.0 | ~21.7 | [20, 24] [EST] |
+| Poor finisher, full fatigue, half power | 0.5 | 6.0 | 6 | 1.0 | 0.85 | 1.0 | ~16.7 | [15, 19] [EST] |
+| Chip shot (BelowCentre, SpinIntent 1.0) | 0.7 | 14.0 | 14 | 0.2 | 0.95 | 1.0 | ~14.2 | [12, 17] [EST] |
+| Weak foot (rating 1), moderate power | 0.65 | 12.0 | 12 | 0.4 | 0.9 | 0.80 | ~17.6 | [15, 20] [EST] |
+
+The retune compresses the attribute differential: a poor, fully fatigued finisher at half power
+still strikes ~17 m/s. That compression is recorded and deferred (shot-speed design KD-3), not
+an error in this table.
 
 ⚠ **Validation required:** Run Ball Physics simulation at each row's pre-clamp speed
 for the corresponding ContactZone to confirm the ball reaches a plausible field
@@ -598,7 +623,7 @@ position before decelerating below 3 m/s usable speed. Document in Appendix B.
 
 | Constant | Value | Source | Tuning Range | Notes |
 |---|---|---|---|---|
-| `V_FLOOR` | 10.0 m/s | [GT] | [8.0, 12.0] | Minimum V_BASE output before modifiers |
+| `V_FLOOR` | 24.0 m/s | [GT] | not recorded (calibrated 10 → 20 → 24, ERR-006-004) | Minimum V_BASE output before modifiers; Appendix A.1 holds the calibration record |
 | `V_CEILING` | 35.0 m/s | ACADEMIC-INFORMED [LEES-1998], [STATSBOMB] | fixed | Maximum achievable shot speed; confirmed by elite data |
 | `V_ABSOLUTE_MIN` | 8.0 m/s | [GT] | [6.0, 10.0] | Post-modifier safety floor; Ball Physics floor guard |
 | `V_ABSOLUTE_MAX` | 35.0 m/s | ACADEMIC-INFORMED | fixed | = V_CEILING; post-modifier ceiling clamp |
@@ -651,7 +676,7 @@ fraction. This matches the Pass Mechanics pattern (§3.2, Spec #5).
 
 **DD-3.2-04: `V_FLOOR ≠ V_ABSOLUTE_MIN`**
 
-`V_FLOOR` (10.0) is the formula minimum before secondary modifiers. `V_ABSOLUTE_MIN`
+`V_FLOOR` (24.0) is the formula minimum before secondary modifiers. `V_ABSOLUTE_MIN`
 (8.0) is the post-modifier safety clamp. This two-tier design means secondary modifiers
 (fatigue, weak foot, contact quality) can push speed below V_FLOOR without triggering
 an immediate clamp, while the absolute floor protects `Ball.ApplyKick()` from receiving
@@ -674,3 +699,12 @@ effects or allow zero-velocity reaches.
 
 ---
 
+---
+
+## Version History
+
+| Version | Date | Author | Changes |
+|---|---|---|---|
+| 1.0 | February 22, 2026 | Claude (AI) / Anton | Initial §3.1–§3.2. |
+| 1.1 | — | Claude (AI) / Anton | (Recorded in the header only; no row was written.) |
+| 1.2 | December 9, 2026 | — | **ERR-006-005.** §3.2.4, §3.2.9, §3.2.11, §3.2.12 and DD-3.2-04 carry the approved `V_FLOOR = 24` calibration (ERR-006-004 had updated Appendix A.1 only) and the KickPower ceiling term the implementation uses (`ShotVelocityCalculator.Calculate`). Worked examples and the boundary table recomputed against the shipped formula. The former [8, 12] tuning range is withdrawn; Appendix A.1 records the calibration but no range. No code or constant change. |

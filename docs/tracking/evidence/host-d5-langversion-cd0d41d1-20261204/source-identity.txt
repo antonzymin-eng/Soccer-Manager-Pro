@@ -1,0 +1,23 @@
+# Source identity — Spec #20 D5 compiler language-version evidence
+commit: cd0d41d15e9948850579574e630f382dda3318e0 (Merge pull request #571 from antonzymin-eng/codex/ui-toolkit-t0b)
+tree (root): f9c6c6fb52671d33a87b988d52718373ad0fc770
+tree src: d197b3f1d2ece0166e4847de94562774e26252a4
+tree Packages: d71ce2b8dcdf897a4088717b7847023315f9423b
+tree ProjectSettings: 5dec802e2a7397b9e02b933200a8db0860bc5eea
+tree Assets: 070170334b81ce03dfccc4f26025f1cbfd7a0f63
+
+worktree: full git worktree on branch claude/d5-langversion-evidence, created from origin/main at this commit
+Assets/Scripts: directory junction -> <worktree>/src (created after checkout; deliberately untracked)
+Library before compile: absent
+worktree modifications during compile: none
+
+project-level compiler overrides checked before the compile:
+  tracked *.rsp files (csc.rsp, mcs.rsp, Assets/*.rsp): none
+  ProjectSettings/ProjectSettings.asset additionalCompilerArguments: {}
+  ProjectSettings/ProjectSettings.asset useDeterministicCompilation: 1; apiCompatibilityLevel: 6
+  *.asmdef / *.asmref / Packages / ProjectSettings mentioning langversion: none
+
+compile: 2026-12-04T19:47:09Z – 2026-12-04T19:48:24Z, exit=0
+unity: 6000.4.9f1 (f7258d6eebbe), revision 16197005, compiler version '194234433'
+host: owner's Windows 11 Home 10.0.26300 (x64) machine, Mono scripting backend
+owner's Editor: open on the main checkout throughout; not attached to this worktree; Unity MCP not used

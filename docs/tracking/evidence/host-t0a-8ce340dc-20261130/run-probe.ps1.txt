@@ -1,0 +1,20 @@
+param(
+    [Parameter(Mandatory = $true)][string]$Exe,
+    [Parameter(Mandatory = $true)][string]$Out,
+    [Parameter(Mandatory = $true)][string]$Scenario,
+    [int]$Width = 1366,
+    [int]$Height = 768,
+    [int]$TimeoutSec = 240
+)
+New-Item -ItemType Directory -Force $Out | Out-Null
+$log = Join-Path $Out ("player-{0}-{1}x{2}.log" -f $Scenario, $Width, $Height)
+$args = @('-screen-fullscreen', '0', '-screen-width', "$Width", '-screen-height', "$Height",
+          '-t0aProbe', $Scenario, '-probeDir', $Out, '-logFile', $log)
+$start = (Get-Date).ToUniversalTime()
+$p = Start-Process -FilePath $Exe -ArgumentList $args -PassThru
+if (-not $p.WaitForExit($TimeoutSec * 1000)) {
+    Write-Output "TIMEOUT after $TimeoutSec s; killing $($p.Id)"
+    Stop-Process -Id $p.Id -Force
+}
+$end = (Get-Date).ToUniversalTime()
+Write-Output ("{0} {1}x{2}: exit {3}, {4:HH:mm:ss}Z-{5:HH:mm:ss}Z" -f $Scenario, $Width, $Height, $p.ExitCode, $start, $end)

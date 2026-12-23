@@ -5,7 +5,9 @@
 pinned Windows 11 / Unity 6000.4.9f1 / Mono host (2026-07-19); the `floatModelHash` gap that
 previously blocked promotion was resolved by ERR-016-006 Option A (the §4.8.3 Mono mapping +
 `CreateStage0MonoCertified` hasher). Platform Certification owner sign-off is recorded via the PR
-merge (see Version History v1.2).
+merge (see Version History v1.2). **Re-baselined December 4, 2026 (E5, v1.3):** after J-05 (PR
+#520) the certified numbers are p50 **0.2328** ms / p99 **0.8310** ms at main `1ba25e03`; the July
+capture below is kept as history. Owner sign-off is again via the PR merge.
 **Scope:** this certifies the FR-PO-052 **per-tick perf baseline** for this one scenario. It is NOT
 the full platform determinism certification — `docs/tracking/certification-platform.md` stays
 **⏳ RECERT REQUIRED** because the §4.8.2 runtime MXCSR validation and the determinism-KAT run on
@@ -36,18 +38,46 @@ so the non-certifying Linux capstone gate keeps its generous Stage-0 anchor).
 | Platform pin | `win11-unity6000.4.9f1-dx11-mono-x64-sse4.2-1w-detflags` |
 | Seed | `MatchEngineCapstoneScenarios.KickoffMultiSecondSeed` (`0x0F1E2D3C4B5A6978`) |
 
-## Metrics — CAPTURED (2026-07-19), pending promotion
+## Metrics — CERTIFIED (re-baselined 2026-12-04, E5)
 
-A real 100-run capture executed on the pinned Windows 11 / Unity 6000.4.9f1 tuple via
+A real 100-run capture on the pinned Windows 11 / Unity 6000.4.9f1 / Mono host via
 `MatchEngineCapstonePerfHarnessTests.Harness_RunsRealEngine_ProducesFiniteMetrics`
-(`TD_PERF_RUN_COUNT=100`). This is a genuine Stopwatch measurement of the real `MatchEngine`
-capstone on the real pinned host — **not** the Linux `dotnet-ci` non-certifying gate.
+(`TD_PERF_RUN_COUNT=100`), batch mode, at main `1ba25e03`. This is a genuine Stopwatch measurement
+of the real `MatchEngine` capstone on the real pinned host — **not** the Linux `dotnet-ci`
+non-certifying gate. Receipts: `docs/tracking/evidence/host-e5-1ba25e03-20261204/`.
+
+| Field | Value |
+|-------|-------|
+| p50 (ms/tick) | `0.2328` |
+| p99 (ms/tick) | `0.8310` |
+| Test result | Passed (`results/perf-post-r3.xml` in the evidence folder) |
+
+**Which run.** Six 100-run captures of `1ba25e03` were taken in two interleaved sessions with
+three other commits. This one (session 1, round 3) is the median of session 1 on both percentiles
+and the upper-median of all six (p50 0.2229–0.2449, p99 0.7188–0.9995), so it errs slightly slow.
+
+**What moved it.** J-05 (PR #520, design P1a + P1b): its merge `642294d1` against its first parent
+`2f885808`, same match behaviour, same session: p50 0.6146 → 0.2244 ms (−63.5%), p99 2.7328 →
+0.8132 ms (−70.2%), medians of 6 and 3 runs. Main has not moved since (p50 +2.5%, p99 −0.8%).
+
+**Host drift since July.** The July commit `224ee7eb`, rebuilt with its own packages and settings,
+read p50 0.5293 / p99 2.6613 ms in the same session (median of 3): **+11.0% / +3.7%** against its
+own certified numbers. A +5% FR-PO-031 comparison against this file is therefore only meaningful
+with a same-session control arm; see `open-issues.md#fr-po-031-band-inside-host-noise`.
+
+### Superseded capture (2026-07-19, v1.1–v1.2)
 
 | Field | Value |
 |-------|-------|
 | p50 (ms/tick) | `0.4768` |
 | p99 (ms/tick) | `2.5669` |
 | Test result | Passed (`perf-results.xml`, `MatchEngineCapstonePerfHarnessTests`) |
+| `GitSha` | `224ee7eb8d2647ab1e75a5e69cafee534dbdca8b` |
+| `SessionStartUtc` / `SessionEndUtc` | `2026-07-19T00:11:19Z` / `2026-07-19T00:12:04Z` |
+| `HardwareCounters.ThermalState` | `idle, no sustained load prior to run (no monitoring tool used)` |
+
+Seed, platform pin, scenario, CPU, core count, harness version and the full
+`EnvironmentFingerprint` are the same as in the current manifest below.
 
 > Note: the harness's own internal `SessionManifest` (built inside
 > `MatchEngineCapstonePerfHarness.Run`) always self-labels `platformPin` as
@@ -61,16 +91,16 @@ capstone on the real pinned host — **not** the Linux `dotnet-ci` non-certifyin
 
 | Field | Value |
 |-------|-------|
-| `GitSha` | `224ee7eb8d2647ab1e75a5e69cafee534dbdca8b` |
+| `GitSha` | `1ba25e03c0e8bb14bc4dfb3cb4503e5b57e1b1c4` |
 | `Seed` | `0x0F1E2D3C4B5A6978` |
 | `PlatformPin` | `win11-unity6000.4.9f1-dx11-mono-x64-sse4.2-1w-detflags` |
 | `ScenarioManifestId` | `tests/scenarios/cross-spec/match-engine-kickoff-multi-second` |
-| `SessionStartUtc` | `2026-07-19T00:11:19Z` |
-| `SessionEndUtc` | `2026-07-19T00:12:04Z` |
+| `SessionStartUtc` | `2026-12-04T23:54:12Z` |
+| `SessionEndUtc` | `2026-12-04T23:54:32Z` |
 | `HardwareCounters.CpuModel` | `Intel(R) Core(TM) i5-9300H CPU @ 2.40GHz` |
 | `HardwareCounters.CoreCount` | `4` |
-| `HardwareCounters.ThermalState` | `idle, no sustained load prior to run (no monitoring tool used)` |
-| `HarnessVersion` | `1.0` (no formal semver scheme exists yet for this harness in the codebase; this is its first real capture) |
+| `HardwareCounters.ThermalState` | `warm, light background load: owner's editor open and idle; CPU 3-26% between runs` |
+| `HarnessVersion` | `1.0` (no formal semver scheme exists yet for this harness; its code is unchanged since the July capture) |
 
 ### `EnvironmentFingerprint` (#16 §4.8) — all 6 fields captured
 
@@ -137,3 +167,4 @@ timestamps, hardware counters, and now all 6 `EnvironmentFingerprint` fields are
 | 1.0     | 2026-06-28 | —      | Created PENDING. First corpus entry under `baselines/`.       |
 | 1.1     | 2026-07-19 | —      | Real 100-run capture on the pinned Windows 11 / Unity 6000.4.9f1 host: p50=0.4768ms / p99=2.5669ms, full SessionManifest except `EnvironmentFingerprint.FloatModelHash`. Status stayed PENDING — §4.8.3's `floatModelHash` tuple was IL2CPP/AOT-shaped with no defined Mono/JIT meaning; flagged as an open gap requiring a Platform Certification owner decision rather than fabricated. |
 | 1.2     | 2026-07-19 | —      | **Promoted PENDING → CERTIFIED.** The `floatModelHash` gap is resolved by ERR-016-006 Option A (§4.8.3 Mono mapping + `CreateStage0MonoCertified` hasher): field 2 = host-supplied Mono runtime version, recorded `mono-bundled-unity6000.4.9f1`; `FloatModelHash = 73c47ad5…b6bb756a` (golden-vector-validated Python mirror). All 6 fingerprint fields now captured. Code-side entry swapped `Pending(...)` → `Certified(...)` (`KickoffCertified()`). Platform Certification owner sign-off recorded via PR merge. Scope: FR-PO-052 perf baseline only — the §4.8.2 MXCSR runtime validation + the platform-determinism cert stay host-blocked and `certification-platform.md` remains ⏳ RECERT REQUIRED (see Residual). |
+| 1.3     | 2026-12-04 | —      | **Re-baselined (design E5, after J-05).** New certified capture at main `1ba25e03`: p50=0.2328ms / p99=0.8310ms (−51.2% / −67.6% against v1.2), the median run of session 1 and upper-median of six. Same-session isolation: J-05 alone (`2f885808` → `642294d1`) p50 −63.5%, p99 −70.2%; main since J-05 within noise. Host-drift control: the July commit rebuilt today reads +11.0% / +3.7% against its own v1.2 numbers. Manifest updated (git SHA, timestamps, thermal state); fingerprint, pin, seed and harness version unchanged. `CertifiedPerfBaselineTests.cs` v1.2 carries the new numbers. Receipts `docs/tracking/evidence/host-e5-1ba25e03-20261204/`. Owner sign-off via the PR merge. |

@@ -348,3 +348,56 @@ S0 skin follows H v0.2 (`docs/design/s0-high-fidelity/`):
 | PR #470 review fix | October 5, 2026 | Roots under an inactive ancestor are refused; compile and ClientApp EditMode results recorded. |
 | PR #470 compile | October 4, 2026 | Records the passed exact-head Unity 6000.4.9f1 compile at db38e211; the Validation-status block is discharged. |
 | PR #470 refresh | October 4, 2026 | Records landed Gate I, foundation-only scope, real lifecycle/renderer ownership, temporary tracked demo opt-in and exact-head Unity blocker. Earlier host checks remain historical. |
+
+## P7b career binding
+
+The build scene, `Assets/Scenes/Scene.unity`, assigns inactive Career Home, New Career and
+Load Career roots under the active shell, and `_enableCareer` is on. The Main Menu offers
+New, Continue and Load Career next to the demo match. The field's code default stays false,
+so a shell that does not set it keeps the four-root PM-1 flow. Career startup was switched on
+November 20, 2026, after the checks below passed on the pinned host: items 1–5 at
+[`cd3c7b99`](../../docs/tracking/evidence/host-cd3c7b99-20261119/README.md) and items 6–8 at
+[`52d1f000`](../../docs/tracking/evidence/host-52d1f000-20261120/README.md).
+
+To validate in an isolated host checkout:
+
+1. Open the tracked scene and check the three career root references on the shell and that
+   Career is on. Turn it off in the checkout only to recheck the demo-only shell (item 8).
+2. Force recursive source reimport and verify zero compiler errors in Unity **6000.4.9f1** before Play.
+   MatchClientUnity explicitly references SeasonSave and is excluded from the Linux shim.
+3. Enter Play and verify that startup shows career actions and the demo match on the Main Menu.
+4. Check async storage initialization, retry after an inaccessible save directory, New/club selection,
+   Start/autosave, Continue, all four picker states, each manual slot, Back, and explicit unsaved return.
+   Saves live under `Application.persistentDataPath/careers`; seed entropy enters only at the host boundary.
+5. During queued/running progress, confirm busy feedback and disabled changes/navigation, including
+   the demo action; no duplicate operation or UI hang. Matchday still resolves on Career Home.
+6. Resolve two consecutive matchdays. Verify the score block shows all fixtures from the latest
+   completed round as soon as progress finishes, and the table refreshes with the scores. Check the
+   order, points and goal difference against the matchday outcomes, including a negative goal
+   difference. Continue from a save and verify that the standings restore and scores return after the
+   next completed round. Check autosave failure feedback, manual-save retry, damaged/incompatible
+   slots, and repeated new/load/quit cycles.
+7. Test keyboard-only Tab/Shift-Tab, focus recovery after disabled controls, every Back path, focus return after a successful save, visible feedback on failure, the smallest
+   desktop/reference/high-resolution layouts, maximum 200% text scale, long club names and expanded
+   career labels. At the smallest supported layout and 200% text scale, verify that all ten standings
+   columns align with their headers, long club names wrap without clipping or overlap, the entire
+   scores block is readable when scrolled, and every standings page (Higher / Your / Lower positions)
+   comes fully on screen by keyboard: at Tab stops, or with the arrow keys while the standings page
+   (heading and rows, one Tab stop) has focus. After every page change the focused control stays
+   in view. All career pages use the existing wrapped/scrolled factory
+   and shared focus rings.
+8. Recheck the PM-1 journey with career enabled and disabled. Confirm that the original S0 content
+   identity and report return behavior are preserved. No Career Home → Match or Report → Career Home
+   edge is granted; the D-P7-6 contract remains PROPOSED.
+
+Career copy lives under `ui.career.*` in `CareerScreenText`, independently of reviewed `ui.s0.*`.
+The shared formatter admits both catalogues with the existing typed-placeholder and caching rules.
+Career copy/layout is a binding candidate, not S1 Gate-G/H/I approval. Record source identity, actual
+loaded copy identity, compile/EditMode and runtime receipts before claiming host acceptance.
+
+**Career shutdown validation:** Close the player and stop Editor Play during managed matchday
+resolution, then reopen the same save directory and resume the previous complete save.
+Repeat with a write already in progress and verify the save pair commits or rolls back.
+Use the `SeasonSave.Encode` and `CareerSaveSlots.Write` Profiler markers for timings.
+See the [shutdown design](../../docs/tracking/career-shutdown-cancellation-design.md)
+for the race and replay acceptance cases.

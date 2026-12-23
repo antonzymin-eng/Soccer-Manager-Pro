@@ -1330,41 +1330,72 @@ namespace TacticalDirector.DefensiveAI.Tests
     [TestFixture]
     internal class InvariantEnforcerTests
     {
-        private static DefensiveSnapshot BuildInvariantSnapshot(int poolCount)
+        private static DefensiveSnapshot BuildInvariantSnapshot(int poolCount, LineId line = LineId.Midfield, int team = 0)
         {
             DefensiveAgentSnapshot[] agents = new DefensiveAgentSnapshot[poolCount * 2];
             for (int i = 0; i < poolCount; i++)
             {
-                // MIDFIELD line so invariant 1 (backline minimum) is vacuous and this snapshot
-                // isolates invariant 2 (MAN_MARK cap). With DEFENSE-line agents the AR-2 H-2 full
-                // enforcement would demote to satisfy the backline first, conflating the two.
                 agents[i] = SnapshotBuilder.MakeAgent(
                     entityId: i + 10,
-                    teamId: 0,
+                    teamId: team,
                     position: new Vector2(30.0f + i * 2.0f, 34.0f),
                     baselineSlot: new Vector2(30.0f + i * 2.0f, 34.0f),
-                    line: LineId.Midfield);
+                    line: line);
                 // Matching opponent for each defender.
                 agents[poolCount + i] = SnapshotBuilder.MakeAgent(
                     entityId: 100 + i,
-                    teamId: 1,
+                    teamId: 1 - team,
                     position: new Vector2(32.0f + i * 2.0f, 34.0f),
                     firstTouch: 12f - i);  // Varying threat: first opp is highest.
             }
 
-            return SnapshotBuilder.Build(agents);
+            var snapshot = SnapshotBuilder.Build(agents);
+            snapshot.DefensiveTeamId = team;
+            return snapshot;
+        }
+
+        [TestCase(0, TacticalInstructions.MarkingScheme.Mixed, 3)]
+        [TestCase(1, TacticalInstructions.MarkingScheme.Mixed, 3)]
+        [TestCase(0, TacticalInstructions.MarkingScheme.ManOriented, 2)]
+        [TestCase(1, TacticalInstructions.MarkingScheme.ManOriented, 2)]
+        public void BacklineMinimum_FollowsTheDefendingTeamsScheme(int team,
+            TacticalInstructions.MarkingScheme scheme, int minimum)
+        {
+            int[] pool = { 10, 11, 12, 13 };
+            DefensiveSnapshot snapshot = BuildInvariantSnapshot(pool.Length, LineId.Defense, team);
+            snapshot.MarkMovementActive = true;
+            snapshot.MarkingScheme = scheme;
+            var assignments = new MarkAssignment[pool.Length];
+            for (int i = 0; i < pool.Length; i++)
+            {
+                assignments[i] = new MarkAssignment
+                {
+                    AgentEntityId = pool[i],
+                    Mode = MarkMode.ManMark,
+                    TargetEntityId = 100 + i,
+                    TargetPosition = snapshot.Agents[pool.Length + i].Position,
+                    ValidThroughTick = 1,
+                };
+            }
+
+            Assert.That(InvariantEnforcer.Enforce(snapshot, pool, pool.Length, 1, assignments, out int capDemotions), Is.True);
+            Assert.That(System.Array.FindAll(assignments, assignment => assignment.Mode == MarkMode.Zonal).Length,
+                Is.EqualTo(minimum));
+            Assert.That(capDemotions, Is.Zero);
         }
 
         /// <summary>T-DA-045 — Invariant 2 violation: lowest-threat MAN_MARK demoted.</summary>
-        [Test]
-        public void T_DA_045_MaxManMarkDemotesLowestThreat()
+        [TestCase(TacticalInstructions.MarkingScheme.Mixed, 4)]
+        [TestCase(TacticalInstructions.MarkingScheme.ManOriented, 5)]
+        public void T_DA_045_MaxManMarkDemotesLowestThreat(TacticalInstructions.MarkingScheme scheme, int cap)
         {
-            int poolCount = 5;
+            const int poolCount = 6;
             DefensiveSnapshot snapshot = BuildInvariantSnapshot(poolCount);
-            int[] pool = new int[] { 10, 11, 12, 13, 14 };
+            snapshot.MarkMovementActive = true;
+            snapshot.MarkingScheme = scheme;
+            int[] pool = { 10, 11, 12, 13, 14, 15 };
 
-            // All five in MAN_MARK; opponents have varying firstTouch (threat).
-            // Lowest-threat opp: entityId 104, firstTouch=8 (12 - 4).
+            // Every assignment has a distinct opponent, so only Invariant 2 can reduce this census.
             MarkAssignment[] assignments = new MarkAssignment[poolCount];
             for (int i = 0; i < poolCount; i++)
             {
@@ -1378,7 +1409,7 @@ namespace TacticalDirector.DefensiveAI.Tests
                 };
             }
 
-            bool result = InvariantEnforcer.Enforce(snapshot, pool, poolCount, 1, assignments);
+            bool result = InvariantEnforcer.Enforce(snapshot, pool, poolCount, 1, assignments, out int demotions);
 
             int manMarkCount = 0;
             for (int i = 0; i < poolCount; i++)
@@ -1387,8 +1418,8 @@ namespace TacticalDirector.DefensiveAI.Tests
             }
 
             Assert.IsTrue(result, "Enforcer must return true (invariants satisfied after demotion).");
-            Assert.AreEqual(DefensiveAIConstants.MaxManMarkAssignments, manMarkCount,
-                "MAN_MARK count must equal MAX_MAN_MARK_ASSIGNMENTS after enforcement.");
+            Assert.AreEqual(cap, manMarkCount, "The selected scheme's cap applies.");
+            Assert.AreEqual(poolCount - cap, demotions, "Count only Invariant 2 demotions.");
         }
 
         /// <summary>T-DA-047 — Invariant 3 violation: over-displaced assignment demoted.</summary>
@@ -2294,14 +2325,6 @@ namespace TacticalDirector.DefensiveAI.Tests
             return snapshot;
         }
 
-        /// <summary>Frame contract: the defended goal-line is x = 0, independent of any team id.</summary>
-        [Test]
-        public void FrameContract_OwnGoalIsAtX0()
-        {
-            Assert.IsTrue(DefensiveSnapshot.IsOwnGoalAtX0,
-                "The canonical frame places the defended goal-line at x = 0 for both teams.");
-        }
-
         /// <summary>Twin of T-DA-013: the threat score is the §3.5.4 worked example for either team id.</summary>
         [TestCase(0)]
         [TestCase(1)]
@@ -2315,10 +2338,9 @@ namespace TacticalDirector.DefensiveAI.Tests
 
             Assert.AreEqual(expectedScore,
                 MarkAssigner.ThreatScore(oppPos, firstTouch, defensiveTeamId: defendingTeam), 0.0001f,
-                "Team-id overload must ignore the id and score against the x = 0 goal.");
-            Assert.AreEqual(expectedScore,
-                MarkAssigner.ThreatScore(oppPos, firstTouch, DefensiveSnapshot.IsOwnGoalAtX0), 0.0001f,
-                "Frame-sourced overload must match the §3.5.4 worked example.");
+                "The (internal) team-id shim must ignore the id and score against the x = 0 goal.");
+            Assert.AreEqual(expectedScore, MarkAssigner.ThreatScore(oppPos, firstTouch), 0.0001f,
+                "Canonical overload must match the §3.5.4 worked example.");
         }
 
         /// <summary>
@@ -2982,6 +3004,83 @@ namespace TacticalDirector.DefensiveAI.Tests
         }
 
         /// <summary>
+        /// Vanished-target release on the ApplyGate path (W13.0 review L2). The dwell lock has expired and a
+        /// DIFFERENT opponent B is the standing candidate, so the gate would hold the stale mark on A while B
+        /// accumulates. A is sent off: the mark is released to ZONAL at once, and the release resets the
+        /// candidate accumulator as well as the dwell counter, so B must be re-preferred for a FULL
+        /// MarkDwellTicks before MAN_MARK on B is committed.
+        /// </summary>
+        [TestCase(0)]
+        [TestCase(1)]
+        public void VanishedTarget_ApplyGatePath_ReleasesAndResetsCandidateAccumulator(int defendingTeam)
+        {
+            int own = defendingTeam;
+            int opp = 1 - defendingTeam;
+            const int OppA = 40;
+            const int OppB = 41;
+            Vector2 slot = new Vector2(30.0f, 34.0f);
+
+            DefensiveSnapshot Snap(int tick, bool aActive)
+            {
+                DefensiveAgentSnapshot[] agents = new DefensiveAgentSnapshot[]
+                {
+                    SnapshotBuilder.MakeAgent(entityId: AgentId, teamId: own, position: slot,
+                        baselineSlot: slot, line: LineId.Midfield),
+                    // A is nearer the defended goal (x = 0), so it outranks B at commit.
+                    SnapshotBuilder.MakeAgent(entityId: OppA, teamId: opp, position: new Vector2(38.0f, 34.0f),
+                        isActive: aActive, firstTouch: 14f),
+                    SnapshotBuilder.MakeAgent(entityId: OppB, teamId: opp, position: new Vector2(42.0f, 34.0f),
+                        firstTouch: 14f),
+                };
+                DefensiveSnapshot snapshot = SnapshotBuilder.Build(agents,
+                    ballPosition: new Vector2(90.0f, 34.0f), ballVelocity: new Vector2(0.5f, 0f), tick: tick);
+                snapshot.DefensiveTeamId = defendingTeam;
+                return snapshot;
+            }
+
+            int[] pool = new int[] { AgentId };
+            MarkAssignment[] assignments = new MarkAssignment[1];
+            MarkHysteresisState[] hysteresis = new MarkHysteresisState[] { MarkHysteresisState.Default() };
+
+            int tick = 0;
+            for (; tick < DefensiveAIConstants.MarkDwellTicks * 2; )
+            {
+                tick++;
+                MarkAssigner.Assign(Snap(tick, true), pool, 1, tick, assignments, hysteresis);
+            }
+
+            Assert.AreEqual(OppA, assignments[0].TargetEntityId, "Precondition: marking A.");
+            Assert.AreEqual(0, hysteresis[0].DwellCounter, "Precondition: dwell lock expired (gate path).");
+
+            // A is sent off. B is the (differing) candidate: the gate holds, then the refresh releases.
+            tick++;
+            MarkAssigner.Assign(Snap(tick, false), pool, 1, tick, assignments, hysteresis);
+
+            Assert.AreEqual(MarkMode.Zonal, assignments[0].Mode, "Released at once.");
+            Assert.AreEqual(-1, assignments[0].TargetEntityId);
+            Assert.AreEqual(slot.x, assignments[0].TargetPosition.x, 1e-4f);
+            Assert.AreEqual(0, hysteresis[0].DwellCounter);
+            Assert.AreEqual(0, hysteresis[0].HoldTicks, "Candidate accumulator reset by the release.");
+            Assert.AreEqual(MarkMode.Zonal, hysteresis[0].CandidateMode);
+
+            // Re-acquisition (now on B) pays a FULL dwell: ZONAL for MarkDwellTicks - 1 ticks, MAN_MARK on the last.
+            for (int i = 1; i <= DefensiveAIConstants.MarkDwellTicks; i++)
+            {
+                tick++;
+                MarkAssigner.Assign(Snap(tick, false), pool, 1, tick, assignments, hysteresis);
+                if (i < DefensiveAIConstants.MarkDwellTicks)
+                {
+                    Assert.AreEqual(MarkMode.Zonal, assignments[0].Mode, $"re-acquisition tick {i}: still ZONAL");
+                }
+                else
+                {
+                    Assert.AreEqual(MarkMode.ManMark, assignments[0].Mode, "Full dwell served: MAN_MARK commits.");
+                    Assert.AreEqual(OppB, assignments[0].TargetEntityId);
+                }
+            }
+        }
+
+        /// <summary>
         /// A retained target that is no longer ACTIVE in the snapshot (sent off, substituted) has no
         /// position to track: the mark is released to ZONAL at once, ignoring the dwell lock, and the
         /// hysteresis state is reset (ERR-014-009).
@@ -3054,4 +3153,7 @@ namespace TacticalDirector.DefensiveAI.Tests
 // | 1.7     | 2026-11-10 | —      | ERR-014-009: RetainedAssignmentRefreshTests (team 0 / team 1) — dwell-lock and same-target   |
 // |         |            |        | retained marks track the live target; Invariant 3 demotes on the live distance during a      |
 // |         |            |        | dwell lock; a vanished (inactive / absent) target releases the mark to ZONAL at once.        |
+// | 1.8     | 2026-11-10 | —      | W13.0 review: removed the FrameContract_OwnGoalIsAtX0 test (IsOwnGoalAtX0 withdrawn; #14 is      |
+// |         |            |        | canonical-only) and moved the ThreatScore twin to the canonical overload; + VanishedTarget_      |
+// |         |            |        | ApplyGatePath_ReleasesAndResetsCandidateAccumulator (L2). Pre-existing tests unchanged.        |
 #endregion

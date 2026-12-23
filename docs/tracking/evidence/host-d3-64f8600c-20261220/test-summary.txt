@@ -1,0 +1,13 @@
+== editmode-gfx-results.xml: Whole assembly, Direct3D 11
+   total=8 passed=8 failed=0 inconclusive=0 skipped=0 duration=21.5792071
+   Passed       1.84s  DialogTrapsFocusAndRestoresTheOpener
+   Passed       0.09s  GallerySceneResolvesItsAssets
+   Passed       0.16s  KeyboardFocusRecoversFromDisabledHiddenAndRemovedStops
+   Passed       0.14s  LargeTextStacksTableAndKeepsFocusedRowInView
+   Passed      19.07s  PlayerCompilationExcludesTheGallery
+   Passed       0.07s  PlayerConfigurationExcludesTheGallery
+   Passed       0.09s  SelectedTabKeepsItsBorderWhenKeyboardOutlineAppears
+   Passed       0.05s  TabArrowsMoveOnceAndSubmitSelectsOnce
+== explicit-results.xml: PlayerCompilationExcludesTheGallery alone, Direct3D 11
+   total=1 passed=1 failed=0 inconclusive=0 skipped=0 duration=4.0509338
+   Passed       3.91s  PlayerCompilationExcludesTheGallery

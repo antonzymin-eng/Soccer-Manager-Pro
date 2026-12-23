@@ -1,4 +1,6 @@
 // File:     src/match-engine/MatchEngine.KeeperHandlingLaw.cs
+// Modified: 2026-12-12 (collision trace seam: record a post-collision knockdown-flag clear; observation only)
+// Modified: 2026-11-18 (A′ / ERR-014-011: fenced keeper makes no hand contact)
 // Modified: 2026-11-06 (W8 C / ERR-011-021)
 // Created:  2026-10-16
 // Modified: 2026-10-18
@@ -47,6 +49,9 @@ namespace TacticalDirector.MatchEngine
         private bool TryKeeperHandContact(int agentId, Vector3 position)
         {
             if (_pendingHandlingOffender >= 0) return false;
+            // A′ (ERR-014-011): a keeper dispossessed by a BallLoose challenge this frame makes no hand
+            // contact with the knocked ball. Refused before any law state is touched, so no offence.
+            if (IsBallLooseFenced(agentId)) return false;
             bool restricted = _releasedHandKeeper == agentId;
             if (restricted || !IsInsideOwnPenaltyArea(_teamIds[agentId], position))
             {
@@ -136,6 +141,7 @@ namespace TacticalDirector.MatchEngine
             EventBus.Publish(in evt);
             // Both Physics carries and Resolve collision corrections must end the frame before
             // any stale executor can release the ball or another captured foul can act.
+            if (_collisionTrace != null) TraceKeeperWhistleClear();
             Array.Clear(_isCollisionKnockdown, 0, _isCollisionKnockdown.Length);
             Array.Clear(_collisionForces, 0, _collisionForces.Length);
             Array.Clear(_stumbleScratch, 0, _stumbleScratch.Length);
@@ -203,4 +209,6 @@ namespace TacticalDirector.MatchEngine
 // | 1.3 | 2026-10-18 | — | D-07 review: goal-line overhang is on the line; restart spot clamped to the pitch; carries compare against the previous attached position. |
 // | 1.4 | 2026-11-06 | — | ERR-011-021: exact 60 Hz hand-control deadline, schema v28, law/feet split and regression coverage. |
 // | 1.5 | 2026-11-06 | — | PR #542 review: omit the fixture-only whistle counter call from release execution. |
+// | 1.6 | 2026-11-18 | — | A′ / ERR-014-011: a keeper fenced by this frame's BallLoose outcome makes no hand contact (refused before law state). |
+// | 1.7 | 2026-12-12 | — | Collision trace seam: FinishKeeperWhistle records a post-collision knockdown-flag clear when the trace is armed (observation only). |
 #endregion

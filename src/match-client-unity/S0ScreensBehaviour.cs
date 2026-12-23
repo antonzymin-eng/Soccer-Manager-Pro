@@ -1,7 +1,8 @@
 // File:     src/match-client-unity/S0ScreensBehaviour.cs
 // Created:  2026-10-08
-// Modified: 2026-10-29 (PR #518 owner report: one fixed-height playback reason, so Faster never resizes the pitch)
-// Modified (prior): 2026-10-28 (owner decisions: report partial-statistics disclosure title; pop-ups get Close and close on an outside click)
+// Modified: 2026-12-21
+// Modified (prior): 2026-11-20 (focus reveals tall regions from the top; arrow keys scroll a focused region)
+// Modified (prior): 2026-11-18
 // Author:   —
 // Spec:     P5b / S0 journey §14, binding contracts §§3–4, Code Standards #20
 // Purpose:  Thin persistent UGUI binding for four localized screens, dialogs and accepted pitch labels.
@@ -21,7 +22,7 @@ using TacticalDirector.UiFramework;
 namespace TacticalDirector.MatchClientUnity
 {
     /// <summary>Builds views once under the four authored roots. The shell owns lifecycle and this view's refresh.</summary>
-    public sealed class S0ScreensBehaviour : MonoBehaviour
+    public sealed partial class S0ScreensBehaviour : MonoBehaviour
     {
         private static readonly ProfilerMarker RefreshMarker = new ProfilerMarker("S0ScreensBehaviour.Refresh");
         [SerializeField]
@@ -36,6 +37,8 @@ namespace TacticalDirector.MatchClientUnity
         private readonly List<GameObject> _owned = new List<GameObject>();
         private readonly Dictionary<Selectable, GameObject> _focusRings = new Dictionary<Selectable, GameObject>();
         private readonly Dictionary<Selectable, ScrollRect> _scrolls = new Dictionary<Selectable, ScrollRect>();
+        // Content a control belongs to: focusing the control shows the whole group first when it fits the viewport.
+        private readonly Dictionary<Selectable, RectTransform> _revealGroups = new Dictionary<Selectable, RectTransform>();
         private readonly Dictionary<Selectable, S0FocusNavigation.Role> _focusRoles = new Dictionary<Selectable, S0FocusNavigation.Role>();
         private readonly Selectable[] _pitchControls = new Selectable[MatchEngineConstants.SQUAD_SIZE];
         private Predicate<Selectable> _isAllowed, _isTabStop;
@@ -43,6 +46,9 @@ namespace TacticalDirector.MatchClientUnity
         private Selectable[] _matchTabOrder;
         private int _pitchEntryIndex = -1;
         private readonly Button[] _setupChoices = new Button[7];
+        private readonly Button[] _markingChoices = new Button[3];
+        private static readonly MarkingScheme[] SetupMarkingSchemes =
+            { MarkingScheme.Mixed, MarkingScheme.Zonal, MarkingScheme.ManOriented };
         private readonly Button[] _mentalityChoices = new Button[7];
         private readonly Text[] _comparisonCurrent = new Text[7];
         private readonly Text[] _comparisonRequested = new Text[7];
@@ -109,7 +115,8 @@ namespace TacticalDirector.MatchClientUnity
         public int PitchLayoutFailureCount { get; private set; }
 
         /// <summary>Called explicitly after the shell admits roots and creates its coordinator, before playback.</summary>
-        public void Initialize(ClientMatchCoordinator coordinator, GameObject menu, GameObject setup, GameObject match, GameObject report, MatchClientBehaviour renderer, Action applyVisibility)
+        public void Initialize(ClientMatchCoordinator coordinator, GameObject menu, GameObject setup, GameObject match, GameObject report, MatchClientBehaviour renderer, Action applyVisibility,
+            GameObject careerHome = null, GameObject newCareer = null, GameObject loadCareer = null, Func<ulong> careerSeed = null)
         {
             if (_view != null)
                 throw new InvalidOperationException("S0 screen binding already initialized.");
@@ -129,8 +136,15 @@ namespace TacticalDirector.MatchClientUnity
             _renderer.WholePitchView = true;
             RectTransform m = _ui.Panel("Menu entry", Page(menu, out _menuScroll, S0UiConstants.ENTRY_MAX_WIDTH), true);
             _menuHeading = Heading(m, L("heading.menu"), _menuScroll);
+            if (coordinator.Career != null)
+            {
+                if (careerHome == null || newCareer == null || loadCareer == null || careerSeed == null)
+                    throw new InvalidOperationException("Career roots and host seed provider are required.");
+                BuildCareer(coordinator.Career, m, careerHome, newCareer, loadCareer, careerSeed);
+            }
             _ui.Label(m, L("context.menu"));
-            Control(m, L("action.demo"), _view.OpenSetup, _menuScroll, S0UiFactory.ControlKind.Primary);
+            _demoButton = Control(m, L("action.demo"), _view.OpenSetup, _menuScroll,
+                coordinator.Career == null ? S0UiFactory.ControlKind.Primary : S0UiFactory.ControlKind.Secondary);
             RectTransform s = _ui.Panel("Setup entry", Page(setup, out _setupScroll, S0UiConstants.ENTRY_MAX_WIDTH));
             _setupHeading = Heading(s, L("heading.setup"), _setupScroll);
             _ui.Label(s, L("context.setup"));
@@ -139,6 +153,19 @@ namespace TacticalDirector.MatchClientUnity
             {
                 Mentality value = S0ScreenPresenter.Mentalities[i];
                 _setupChoices[i] = Control(s, _view.MentalityChoice(value), () => _view.SelectSetupMentality(value), _setupScroll);
+            }
+
+            _ui.Label(s, L("context.marking_scheme"), S0UiFactory.TextStyle.Strong);
+            for (int i = 0; i < SetupMarkingSchemes.Length; i++)
+            {
+                MarkingScheme scheme = SetupMarkingSchemes[i];
+                string label = L(scheme switch
+                {
+                    MarkingScheme.Mixed => "marking.mixed",
+                    MarkingScheme.Zonal => "marking.zonal",
+                    _ => "marking.man_oriented",
+                });
+                _markingChoices[i] = Control(s, label, () => _view.SelectSetupMarkingScheme(scheme), _setupScroll);
             }
 
             _setupReady = _ui.Label(s, "");
@@ -609,7 +636,10 @@ namespace TacticalDirector.MatchClientUnity
                     if (_lastScreen != _view.Screen)
                     {
                         _lastScreen = _view.Screen;
-                        Focus(_view.Screen == ClientScreens.MainMenu ? _menuHeading : _view.Screen == ClientScreens.TacticsSetup ? _setupHeading : _view.Screen == ClientScreens.MatchView ? _matchHeading : _reportHeading);
+                        Focus(CareerHeading(_view.Screen) ??
+                            (_view.Screen == ClientScreens.MainMenu ? _menuHeading :
+                             _view.Screen == ClientScreens.TacticsSetup ? _setupHeading :
+                             _view.Screen == ClientScreens.MatchView ? _matchHeading : _reportHeading));
                     }
 
                     if (!_wasFullTime && _view.IsFullTime)
@@ -621,6 +651,7 @@ namespace TacticalDirector.MatchClientUnity
                     _wasFullTime = _view.IsFullTime;
                 }
 
+                RefreshCareer();
                 Keyboard();
             }
         }
@@ -635,6 +666,8 @@ namespace TacticalDirector.MatchClientUnity
                 MarkChoice(_mentalityChoices[i], value == _view.RequestedMentality, L("tag.requested"));
             }
 
+            for (int i = 0; i < SetupMarkingSchemes.Length; i++)
+                MarkChoice(_markingChoices[i], SetupMarkingSchemes[i] == _view.SetupMarkingScheme, L("tag.current"));
             S0UiFactory.Set(_setupReady, _view.Text.Format("setup.ready", "setup.ready", _view.MentalityLabel(_view.CurrentMentality)));
             S0UiFactory.Set(_matchScore, _view.Score);
             S0UiFactory.Set(_matchClock, _view.Clock);
@@ -1151,7 +1184,32 @@ namespace TacticalDirector.MatchClientUnity
                 return;
             EventSystem.current.SetSelectedGameObject(item.gameObject);
             if (_scrolls.TryGetValue(item, out ScrollRect scroll))
-                Reveal(scroll, item.transform as RectTransform);
+            {
+                if (_revealGroups.TryGetValue(item, out RectTransform group))
+                    Reveal(scroll, group);
+                Reveal(scroll, item.transform as RectTransform, true);
+            }
+        }
+
+        // A focused content region taller than its viewport scrolls by arrow key, never past its own edges.
+        private bool ScrollRegion(GameObject selected, int step)
+        {
+            Selectable region = selected.GetComponent<Selectable>();
+            if (region == null || !_focusRoles.TryGetValue(region, out S0FocusNavigation.Role role) ||
+                role != S0FocusNavigation.Role.Region || !_scrolls.TryGetValue(region, out ScrollRect scroll) || scroll == null)
+                return false;
+            _keyboardFocus = true;
+            Canvas.ForceUpdateCanvases();
+            Bounds bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(scroll.viewport, (RectTransform)region.transform);
+            Rect visible = scroll.viewport.rect;
+            float distance = visible.height * S0UiConstants.REGION_SCROLL_SHARE;
+            Vector2 offset = scroll.content.anchoredPosition;
+            if (step > 0)
+                offset.y += Mathf.Min(distance, Mathf.Max(0f, visible.yMin - bounds.min.y));
+            else
+                offset.y -= Mathf.Min(distance, Mathf.Max(0f, bounds.max.y - visible.yMax));
+            scroll.content.anchoredPosition = offset;
+            return true;
         }
 
         private void RecoverFocus()
@@ -1171,7 +1229,7 @@ namespace TacticalDirector.MatchClientUnity
                         return;
                     }
                 }
-                Focus(_dialog.activeSelf ? DialogInitialFocus() : _view.Screen == ClientScreens.MainMenu ? _menuHeading : _view.Screen == ClientScreens.TacticsSetup ? _setupHeading : _view.Screen == ClientScreens.PostMatchReport ? _reportHeading : _view.IsFullTime ? _report : _pause.IsInteractable() ? _pause : _matchHeading);
+                Focus(CareerHeading(_view.Screen) ?? (_dialog.activeSelf ? DialogInitialFocus() : _view.Screen == ClientScreens.MainMenu ? _menuHeading : _view.Screen == ClientScreens.TacticsSetup ? _setupHeading : _view.Screen == ClientScreens.PostMatchReport ? _reportHeading : _view.IsFullTime ? _report : _pause.IsInteractable() ? _pause : _matchHeading));
             }
         }
 
@@ -1213,10 +1271,23 @@ namespace TacticalDirector.MatchClientUnity
                 }
             }
 
-            if (Input.GetKeyDown(KeyCode.Escape) && _dialog.activeSelf)
+            if (Input.GetKeyDown(KeyCode.Escape))
             {
-                _keyboardFocus = true;
-                CancelDialog();
+                if (_dialog.activeSelf)
+                {
+                    _keyboardFocus = true;
+                    CancelDialog();
+                }
+                else
+                {
+                    Button back = _view.Screen == ClientScreens.CareerSquad ? _careerSquadBack :
+                        _view.Screen == ClientScreens.CareerAvailability ? _careerAvailabilityBack : null;
+                    if (IsAllowed(back))
+                    {
+                        _keyboardFocus = true;
+                        back.onClick.Invoke();
+                    }
+                }
             }
 
             if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.RightArrow))
@@ -1231,7 +1302,7 @@ namespace TacticalDirector.MatchClientUnity
         private void ChoiceArrow(int step)
         {
             GameObject selected = EventSystem.current?.currentSelectedGameObject;
-            if (selected == null)
+            if (selected == null || ScrollRegion(selected, step))
                 return;
             int marker = Array.IndexOf(_pitchControls, selected.GetComponent<Selectable>());
             if (marker >= 0)
@@ -1245,6 +1316,9 @@ namespace TacticalDirector.MatchClientUnity
                 return;
             }
             IReadOnlyList<Button> group = null;
+            foreach (Button b in _markingChoices)
+                if (b.gameObject == selected)
+                    group = _markingChoices;
             foreach (Button b in _setupChoices)
                 if (b.gameObject == selected)
                     group = _setupChoices;
@@ -1272,7 +1346,9 @@ namespace TacticalDirector.MatchClientUnity
             }
         }
 
-        private static void Reveal(ScrollRect scroll, RectTransform item)
+        // Scrolls only as far as needed. With alignTopWhenTall, an item taller than the viewport shows its top, so
+        // a focused region is read from its start whichever direction focus arrived from.
+        private static void Reveal(ScrollRect scroll, RectTransform item, bool alignTopWhenTall = false)
         {
             if (scroll == null || item == null)
                 return;
@@ -1280,7 +1356,7 @@ namespace TacticalDirector.MatchClientUnity
             Bounds bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(scroll.viewport, item);
             Rect visible = scroll.viewport.rect;
             Vector2 offset = scroll.content.anchoredPosition;
-            if (bounds.max.y > visible.yMax)
+            if (bounds.max.y > visible.yMax || (alignTopWhenTall && bounds.size.y > visible.height))
                 offset.y -= bounds.max.y - visible.yMax;
             else if (bounds.min.y < visible.yMin)
                 offset.y += visible.yMin - bounds.min.y;
@@ -1329,4 +1405,9 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.10    | 2026-10-28 | —      | Owner decision (October 28): a control that opens or closes content in place keeps one title with a ▸/▾ glyph (covered substitute when the font lacks it). The "Match statistics" title is the statistics toggle, replacing the separate Open/Close statistics button and its heading; the plain heading returns only at full time, when the toggle is hidden. "Earlier change feedback (N)" and "Compare all seven Mentalities" show the same glyph. Labels are composed at build, or when the earlier count or state changes. |
 // | 1.11    | 2026-10-28 | —      | Owner decisions (October 28): the report's partial-statistics toggle keeps one title, "Partial statistics — incomplete", with the ▸/▾ glyph (`action.statistics_close` no longer shown). A pop-up (Change Mentality, Make substitution) has a "✕ Close" control beside its title and closes on a left click on the dimmed backdrop outside its frame; both discard the draft as Cancel and Escape do. The backdrop is a sibling node behind the frame so clicks inside the frame never reach it. |
 // | 1.12    | 2026-10-29 | —      | PR #518 owner report: the pitch changed size on the first and last Faster, because the "Already at real time" and "Already at the fastest speed" boxes appeared and disappeared above a pitch sized from the remaining page height. The waiting, ended, slowest and fastest reasons, which never apply together, now share one `S0ReservedReason` box that keeps the tallest one's height and blanks while empty. Copy unchanged. |
+// | 1.13 | 2026-11-03 | — | Optional career pages and shared keyboard/focus refresh. |
+// | 1.14 | 2026-11-18 | — | Put career actions first in the startup menu when the career shell is enabled. |
+// | 1.15 | 2026-11-20 | — | Focus shows a control's reveal group first when it fits; a focused item taller than the viewport shows its top; arrow keys scroll a focused Region by half a viewport within its bounds. |
+// | 1.16 | 2026-12-21 | — | Route Escape and first focus for the career inspection pages. |
+// | 1.17 | 2026-12-21 | — | Restore the pre-existing generic heading focus route. |
 #endregion

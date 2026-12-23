@@ -1,6 +1,7 @@
 // File:     src/decision-tree/Tests/DispatcherTests.cs
 // Created:  2026-05-29
-// Modified: 2026-06-11
+// Modified: 2026-11-21 (W13-F5/F6/F7 / ERR-008-029: tracking-command dispatch tests replace the pace-tier tests)
+// Modified (prior): 2026-11-12
 // Author:   —
 // Spec:     Decision Tree #8 §3.5, Code Standards #20
 // Purpose:  Unit tests for ActionDispatcher movement routing. Verifies that HOLD,
@@ -228,6 +229,83 @@ namespace TacticalDirector.DecisionTree.Tests
                 "Dispatcher must pass action.AgentId to SubmitCommand");
         }
 
+        // ── W13-F5/F6/F7 (ERR-008-029): the mark-point MOVE is a tracking command ──
+
+        /// <summary>The §3.5.6 distance tier for a non-marking MOVE: Walk below 6 m, Jog from 6 m, Sprint from 15 m (boundaries inclusive).</summary>
+        [TestCase(0.0f, ActionDispatcher.MoveTier.Walk)]
+        [TestCase(5.99f, ActionDispatcher.MoveTier.Walk)]
+        [TestCase(6.0f, ActionDispatcher.MoveTier.Jog)]
+        [TestCase(14.99f, ActionDispatcher.MoveTier.Jog)]
+        [TestCase(15.0f, ActionDispatcher.MoveTier.Sprint)]
+        public void SelectMoveTier_IsTheDistanceTier(float dist, ActionDispatcher.MoveTier expected)
+        {
+            Assert.AreEqual(expected, ActionDispatcher.SelectMoveTier(dist));
+        }
+
+        /// <summary>
+        /// A mark-point MOVE is dispatched as one Agent Movement #2 §3.5.3.1 tracking command — to the action's target, with
+        /// the context's mark-point velocity as feed-forward and the context's match time as the issue time — whatever the
+        /// distance or the man's speed (no walk / jog band is selected here, so nothing can flip stride by stride).
+        /// </summary>
+        [TestCase(3.0f, 0.0f)]
+        [TestCase(3.0f, 2.6f)]
+        [TestCase(10.0f, 5.0f)]
+        [TestCase(20.0f, 9.0f)]
+        public void Move_MarkPoint_IsOneTrackingCommandWithTheMarkVelocity(float distance, float manSpeed)
+        {
+            RecordingController mc = new RecordingController();
+            DecisionContext ctx = BuildContext(agentPos: new Vector2(50f, 34f), ballPos: new Vector2(55f, 34f));
+            Vector2 point = new Vector2(50f + distance, 34f);
+            ctx.TacticalContext.HasMarkTarget = true;
+            ctx.TacticalContext.MarkTarget = point;
+            ctx.TacticalContext.MarkTargetVelocity = new Vector2(manSpeed, 0.5f);
+            ctx.MatchContext.MatchTimeSeconds = 123.4f;
+            AgentAction action = new AgentAction(0, ActionType.MOVE_TO_POSITION, -1, point, default, default, 0.4f, 1);
+
+            ActionDispatcher.Dispatch(action, in ctx, mc, null, null);
+
+            Assert.IsTrue(mc.LastCommand.IsTracking);
+            Assert.AreEqual(point, mc.LastCommand.TargetPosition);
+            Assert.AreEqual(new Vector2(manSpeed, 0.5f), mc.LastCommand.TargetVelocity);
+            Assert.AreEqual(123.4f, mc.LastCommand.IssueTimeS);
+            Assert.AreEqual(AgentMovementState.SPRINTING, mc.LastCommand.DesiredState, "the band ceiling only; the tracking law sets the speed");
+            Assert.AreEqual(DecelerationMode.CONTROLLED, mc.LastCommand.DecelerationMode);
+            Assert.AreEqual(FacingMode.AUTO_ALIGN, mc.LastCommand.FacingMode);
+        }
+
+        /// <summary>Dispatcher-level off-identity: with HasMarkTarget false a stale MarkTargetVelocity changes nothing — the command is the non-tracking distance-tier command of a default context.</summary>
+        [TestCase(3f, AgentMovementState.WALKING)]
+        [TestCase(10f, AgentMovementState.JOGGING)]
+        [TestCase(30f, AgentMovementState.SPRINTING)]
+        public void Move_NoMarkTarget_IsUnaffectedByMarkTargetVelocity(float distance, AgentMovementState expected)
+        {
+            Vector2 target = new Vector2(50f + distance, 34f);
+            AgentAction action = new AgentAction(0, ActionType.MOVE_TO_POSITION, -1, target, default, default, 0.4f, 1);
+
+            RecordingController plain = new RecordingController();
+            DecisionContext c0 = BuildContext(agentPos: new Vector2(50f, 34f), ballPos: new Vector2(55f, 34f));
+            ActionDispatcher.Dispatch(action, in c0, plain, null, null);
+
+            RecordingController stale = new RecordingController();
+            DecisionContext c1 = BuildContext(agentPos: new Vector2(50f, 34f), ballPos: new Vector2(55f, 34f));
+            c1.TacticalContext.MarkTargetVelocity = new Vector2(9.0f, 0.0f);   // HasMarkTarget stays false
+            ActionDispatcher.Dispatch(action, in c1, stale, null, null);
+
+            Assert.AreEqual(expected, stale.LastCommand.DesiredState);
+            Assert.IsFalse(stale.LastCommand.IsTracking);
+            Assert.AreEqual(plain.LastCommand.DesiredState, stale.LastCommand.DesiredState);
+            Assert.AreEqual(plain.LastCommand.TargetPosition, stale.LastCommand.TargetPosition);
+            Assert.AreEqual(plain.LastCommand.FacingMode, stale.LastCommand.FacingMode);
+            Assert.AreEqual(plain.LastCommand.DecelerationMode, stale.LastCommand.DecelerationMode);
+        }
+
+        [Test]
+        public void MarkTargetVelocity_DefaultsToZero()
+        {
+            Assert.AreEqual(Vector2.zero, TacticalContext.Stage0Default(new Vector2(50f, 34f)).MarkTargetVelocity);
+            Assert.AreEqual(Vector2.zero, default(TacticalContext).MarkTargetVelocity);
+        }
+
         // ── Helpers ───────────────────────────────────────────────────────────
 
         private static DecisionContext BuildContext(Vector2 agentPos, Vector2 ballPos)
@@ -297,4 +375,8 @@ namespace TacticalDirector.DecisionTree.Tests
 // |         |            |        |   §3.5.7 PRESS profile (EMERGENCY + TARGET_LOCK); UT-22 asserts the §3.5.8     |
 // |         |            |        |   INTERCEPT profile (CONTROLLED + ball-watching TARGET_LOCK). New FM-DT-14     |
 // |         |            |        |   unknown-type HOLD-safe lock (§3.5.9).                                        |
+// | 1.2     | 2026-11-12 | —      | W13.1c (ERR-008-028): mark-MOVE pace tier locks — boundary table at JogEnter / SprintEnter, no-mark-target     |
+// |         |            |        |   identity at tier and dispatcher level, dispatcher paces a near mark point to the man's speed.                  |
+// | 1.3     | 2026-11-12 | —      | ERR-008-028 amendment: speed tier only while the marker is slower than his man (strict; equal speeds fall back) — tier table, MoveTier enum, dispatcher brake case; new block moved above the Helpers banner (review L7). |
+// | 1.4     | 2026-11-21 | —      | W13-F5/F6/F7 (ERR-008-029): the pace-tier block replaced — SelectMoveTier is distance-only; a mark-point MOVE is one #2 §3.5.3.1 tracking command (target, MarkTargetVelocity, match time); off-identity with a stale MarkTargetVelocity. |
 #endregion

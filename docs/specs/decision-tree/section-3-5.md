@@ -1,5 +1,8 @@
 ## 3.5 Execution Dispatch
 
+**Version:** 1.2
+**Updated:** December 16, 2026 (ERR-008-030 review correction)
+
 ### 3.5.1 Dispatch Overview
 
 `DispatchAction()` (Step 6 of the pipeline, §2.1.2) receives the `AgentAction` selected
@@ -239,19 +242,12 @@ ShotRequest request = new ShotRequest
     //   u = [0.0, 1.0]: left post → right post
     //   v = [0.0, 1.0]: ground → crossbar
     // Source: AgentAction.Payload.PlacementTarget
-    //   Derived in GenerateOptions §3.1 using goal geometry:
-    //     1. Identify visible goal mouth extent from PerceptionSnapshot.
-    //     2. Identify highest-value unguarded zone (fewest goalkeeper/defender
-    //        positions in the visible path).
-    //     3. Select corner of highest-value zone:
-    //        PlacementTarget = unguardedCorner + PLACEMENT_CORNER_OFFSET [GT]
-    //        PLACEMENT_CORNER_OFFSET nudges target inward from posts/bar by 0.1
-    //        to avoid near-post/crossbar clipping in error scenarios.
-    //   Error is applied by Shot Mechanics §3.3 in placement-target space —
-    //   the Decision Tree provides intent; Shot Mechanics provides execution
-    //   imperfection.
-    // Constraint: Both components must be in [0.0, 1.0]. Clamped in §3.1 before
-    //   being stored in payload. Shot Mechanics VR-05/VR-06 will reject out-of-range.
+    //   Stage 0: §3.1.4.4 selects the far post in #6's canonical attacking frame.
+    //   The candidate resolves the home/away sign before dispatch. An unguarded
+    //   goal-zone selector is a future extension to candidate generation.
+    //   §3.1 bounds both components before storing the payload. The dispatch
+    //   gate in §3.5.9 sanitizes and clamps each component to [0, 1].
+    //   Shot Mechanics §3.3 applies execution error in placement-target space.
     PlacementTarget = context.SelectedAction.Payload.PlacementTarget,
 
     // ── Field: IsWeakFoot ──────────────────────────────────────────────────
@@ -432,6 +428,45 @@ MovementCommand moveCmd = new MovementCommand
 MovementController.SubmitCommand(context.AgentState.AgentId, moveCmd);
 ```
 
+**Mark-point MOVE is a tracking command (`ERR-008-029`, November 21, 2026; supersedes the W13.1c pace tier of
+`ERR-008-028`).** When `TacticalContext.HasMarkTarget` the MOVE target is the host-composed mark point (§3.1.7.2),
+which a running man drags away at his own velocity. The dispatcher selects **no** walk / jog / sprint band for it.
+It submits one Agent Movement #2 §3.5.3.1 tracking command:
+
+```
+cmd = MovementCommand.Track(
+          target         = action.TargetPosition,                 // the (pitch-clamped) mark point, world m
+          targetVelocity = TacticalContext.MarkTargetVelocity,    // the marked man's world velocity at this stride, m/s
+          issueTimeS     = MatchContext.MatchTimeSeconds)         // the clock Agent Movement receives as currentTime, s
+```
+
+`MarkTargetVelocity` (§2.2.6) is the marked man's **world-frame** velocity from the current 10 Hz stride. It is zero when
+there is no marked man (COVER_GK_ZONE or no target). The mark point is world-mapped, so the velocity is not mirrored.
+It is a per-stride input and is not serialized; the held *command* is serialized by #2. The movement layer then
+extrapolates the point at 60 Hz, matches its velocity, and brakes onto it within the controlled floor. Without the
+mark target the distance tier above applies unchanged and bit-identically.
+
+*Why the pace tier was withdrawn.* A band can only cap speed, and a 10 Hz producer cannot hold a marker at a
+moving man's speed with a cap. The always-on W13.1c tier overshot and orbited a 2.6–3.5 m/s man (peaks 8–10 m).
+The "only while slower" amendment removed the overshoot but compared speed *magnitudes* without hysteresis. It
+flipped WALK / JOG on 32 / 59 strides at 2.6 m/s and tripped the #2 OscillationGuard (W13-F6). It left a 3.09–3.13 m
+lag at 5.0 m/s. It also did nothing for the stationary-man orbit (W13-F7) or the goalward-runner knockdown (W13-F5).
+
+*Worked example.* Marker at (50, 34), mark point (53, 34) with the man running at (2.6, 0) m/s, match time 123.4 s ⇒
+`Track((53, 34), (2.6, 0), 123.4)`. The same marker against a stationary man gets the same factory with a zero
+velocity. A non-marking MOVE 3 / 10 / 30 m away still gets `WalkTo` / `MoveTo` / `SprintUrgent`.
+
+*Measured behaviour (non-certifying Linux; `MatchEngineMarkingTests`, the corrected rig, both teams, 2.0 m stand-off unless stated).*
+Upfield runner accelerating at 2 m/s² to 2.6 / 3.5 / 5.0 m/s: 0 command changes, 0 guard locks, goal-side every stride,
+peak gap 2.17 m (1.17 m with the 1.0 m TightMarking stand-off). Goalward runner (3 and 5 m/s): 0 GROUNDED strides,
+minimum gap 1.76 m, goal-side throughout. Stationary man: the marker settles at 0.00 m/s, 0.05 m from the point
+(0.09 m tight), goal-side 15 / 15. Home and away agree stride by stride (W13-F10). These cases are now asserted
+regressions, no longer `[Explicit]` descriptions.
+
+**Residual (recorded).** With the TightMarking stand-off, a man accelerating from rest toward goal comes to within
+0.82 m of his marker. That is 0.02 m inside two Strength-10 hitbox radii. The cause is #2's unchanged 2.0 m/s²
+walking acceleration (#2 §3.5.3.1 residual). The resulting contact is not a knockdown.
+
 **Threshold constants** — listed in §3.4.7 constant table; defined in `UtilityWeights.cs`:
 
 | Constant | Value | Tuning range | Constraint |
@@ -463,6 +498,8 @@ The press target is an `AgentId` from the agent's visible opponents list.
 // Agent closes down a visible opponent. Sprint pace; emergency braking.
 // PressTargetId: set in GenerateOptions §3.1 as the opponent with possession
 //   (or nearest opponent to ball) within PRESS_TRIGGER_DISTANCE (§3.2).
+//   (§3.1.8.2 is authoritative: the nearest-opponent priority applies only to an agent WITHOUT
+//   TacticalContext.HasMarkTarget; a marking agent presses the carrier only — ERR-008-027.)
 // The pressing agent runs to the opponent's last perceived position
 //   (from PerceptionSnapshot.VisibleOpponents[n].Position).
 // It does NOT extrapolate opponent movement — it chases the last known position.
@@ -592,3 +629,9 @@ implementation begins.
 
 ---
 
+### 3.5 Version History
+
+| Version | Date | Author | Changes |
+| --- | --- | --- | --- |
+| 1.1 | December 16, 2026 | — | ERR-008-030: §3.5.3 specifies forwarding the canonical Stage 0 placement emitted by §3.1.4.4. |
+| 1.2 | December 16, 2026 | — | ERR-008-030 review: §3.5.3 preserves a single placement assignment from the selected payload. |

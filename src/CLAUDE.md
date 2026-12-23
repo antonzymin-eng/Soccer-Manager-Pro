@@ -92,11 +92,18 @@ listed directly. So:
 
 The editor procedure is under **BUILD AND TEST COMMANDS** in the expanded reference.
 
+For the PM-2 Squad and Availability bindings, the screen ids, renderer release and required Unity
+keyboard checks are in [Interactive Unity client §5-P7](../docs/tracking/interactive-unity-client-design.md#pm-2-season-inspection-screens).
+
 **CI provider — GitHub Actions, at `.github/workflows/ci.yml`.** Recorded here because Testing
 Strategy #19 FR-TS-078 requires the final provider pin to land in this file. This line records the
 provider choice and nothing else: the workflow is the authoritative definition of jobs, triggers and
 pass/fail conclusions, and is never restated here. Spec #19 §7.5 D4 tracks the decision; required-status
 activation for the proposed architecture/evidence gate is A8-owned and not in force.
+
+For changes to quick-sim fixture outcomes, use `bash tools/quick-sim-card-impact.sh <checkout>`
+to compare the fixed 20-club season with and without discipline. Compare the same two variants
+on the base and candidate revisions.
 
 Before finishing, verify layering, allocation behavior, deterministic replay implications, file
 headers/version history, constant tags, and mirrored home/away behavior where geometry is team-relative.

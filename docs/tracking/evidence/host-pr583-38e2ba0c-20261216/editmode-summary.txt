@@ -1,0 +1,39 @@
+EditMode summary - PR #583 head 38e2ba0c (created December 16, 2026)
+D-01a scope: the two assemblies the branch changes, each run whole.
+
+Run: -runTests -testPlatform EditMode -assemblyNames "TacticalDirector.CollisionSystem.Tests"
+test-run: total="53" passed="44" failed="0" inconclusive="0" skipped="9" start-time="2026-12-16 14:55:00Z" end-time="2026-12-16 14:55:02Z" duration="2.3419535"
+Non-passing (failed/inconclusive): none
+Skipped by fixture: CollisionSystemIntegrationTests 9
+Cases in the fixtures the branch adds:
+- Passed: CollisionTraceSeamTests.CeilingReachedOnTheLastCandidate_IsNotATruncation (0.04 s)
+- Passed: CollisionTraceSeamTests.Recording_IsObservationOnly_AndReportsTheDrawsThatHappened (0.01 s)
+- Passed: CollisionTraceSeamTests.StillOverlappingPair_ReEmitsOnset_AfterBothGroundedSkip (0.00 s)
+- Passed: CollisionTraceSeamTests.TruncatedPass_LeavesOverlappingPairsUnexamined_NotApart (0.11 s)
+
+Run: -runTests -testPlatform EditMode -assemblyNames "TacticalDirector.MatchEngine.Tests"
+test-run: total="1182" passed="1156" failed="0" inconclusive="1" skipped="25" start-time="2026-12-16 14:55:33Z" end-time="2026-12-16 15:28:53Z" duration="2000.0329719"
+Non-passing (failed/inconclusive):
+- Inconclusive: TacticalDirector.MatchEngine.MatchEngineTackleTests.ATackleFoulIsGivenAsASlideTackleAndNotJudgedTwice
+    too few connecting challenges to judge the share (won=5 loose=13 foul=4 missed=74 dispossessions=18) Expected: greater than 30 But was: 22
+    Existing: the December 10 host run (host-p1c-20261210) recorded the same inconclusive at the same value (22).
+Skipped by fixture: CloseChanceDiagnosticTests 1, FoulRateDiagnosticTests 1, GkContactRateDiagnosticTests 1, GkRushDiagnosticTests 1, GkSaveDiagnosticTests 2, GoalConversionDiagnosticTests 1, HeaderReachabilityDiagnosticTests 1, MarkingFlipMeasurementTests 2, MatchBalanceDiagnosticTests 2, MatchEngineCollisionTraceTests 2, MatchEngineMarkingTests 1, P3KickoffLocalizationTests 1, PilotShotGkTraceTests 3, PlatformDivergenceDiagnosticTests 1, ShotOutcomeDiagnosticTests 1, TackleIntentDiagnosticTests 1, W12GateFiringDiagnosticTests 1, W8BDistributionDiagnosticTests 1, W8StageADiagnosticTests 1
+Cases in the fixtures the branch adds:
+- Skipped: MatchEngineCollisionTraceTests.ArmedTrace_FullMatch_LeavesEveryDigestUnchanged(0) (0.00 s)
+- Skipped: MatchEngineCollisionTraceTests.ArmedTrace_FullMatch_LeavesEveryDigestUnchanged(1) (0.00 s)
+- Passed: MatchEngineCollisionTraceTests.ArmedTrace_LeavesEveryDigestUnchanged_AndLinksEveryKnockdown(0) (2.39 s)
+- Passed: MatchEngineCollisionTraceTests.ArmedTrace_LeavesEveryDigestUnchanged_AndLinksEveryKnockdown(1) (2.46 s)
+- Passed: MatchEngineCollisionTraceTests.FallOnLastActiveTick_IsRecordedAsFullTimeNonDelivery(20.0f) (0.00 s)
+- Passed: MatchEngineCollisionTraceTests.FallOnLastActiveTick_IsRecordedAsFullTimeNonDelivery(85.0f) (0.00 s)
+- Passed: MatchEngineCollisionTraceTests.PlacedRestart_DesignatedTaker_ClassifiesAsDead_NotAsCarrier(0) (0.00 s)
+- Passed: MatchEngineCollisionTraceTests.PlacedRestart_DesignatedTaker_ClassifiesAsDead_NotAsCarrier(1) (0.00 s)
+- Passed: MatchEngineCollisionTraceTests.PostCollisionKeeperWhistle_IsRecordedAsCancelledDelivery(0) (0.01 s)
+- Passed: MatchEngineCollisionTraceTests.PostCollisionKeeperWhistle_IsRecordedAsCancelledDelivery(1) (0.00 s)
+- Skipped: P3KickoffLocalizationTests.P3KickoffLocalization_Report (0.00 s)
+
+Comparison with the previous whole-assembly host run (MatchEngine.Tests at f0aa983f,
+../host-p1c-20261210/review-editmode-f0aa983f.xml.xz): 1171 cases then, 1182 now; 0 removed, 0 changed result,
+11 added (8 passed, 3 skipped).
+
+Unity exit codes: CollisionSystem.Tests 0; MatchEngine.Tests 2. The test runner returns 2 when any case is
+inconclusive, as it did in the December 10 run; failed=0.

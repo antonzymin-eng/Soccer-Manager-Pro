@@ -1,0 +1,38 @@
+PM-2 Squad and Availability pinned-host checks: source identity (paths redacted).
+commit: 1b7c8810ef8203c4acb5699c406d46d9e520e95b
+parent: 149af4e405d40bc76c7cc7710e684aeb113844ea
+tree (root): 093b02da14318d4bdc74aa2abca064f80ef5d546
+tree src: 6476d187b3fb413093580af06d9c829ab090baed
+tree Packages: d71ce2b8dcdf897a4088717b7847023315f9423b
+tree ProjectSettings: 5dec802e2a7397b9e02b933200a8db0860bc5eea
+tree Assets: 59605cb658b051be53d5d7dc1b224ebe3965caa1
+branch: codex/pm2-ugui-season-screens (origin) at the commit above; parent 149af4e4 sits on main 3f302409 (PR #594 merge)
+junction: Junction -> <worktree>\src
+working tree: detached worktree created with --no-checkout, then GIT_LFS_SKIP_SMUDGE=1 checkout and
+git lfs pull --include=src/**,Assets/**. The intended sparse exclusion of docs/tracking/evidence/ was mangled by
+Git Bash path conversion (recorded pattern: '!C:/Program Files/Git/docs/tracking/evidence/'), so the checkout was
+in fact complete; the evidence folders do not affect the Unity project. Assets/Scripts junction -> <worktree>/src.
+Library empty at start.
+
+Batch runs (UTC; porcelain = git status --short --untracked-files=no line count after the run):
+start 2026-12-21T18:03:35Z head=1b7c8810ef8203c4acb5699c406d46d9e520e95b src-tree=6476d187b3fb413093580af06d9c829ab090baed library-present=no
+compile 2026-12-21T18:03:36Z 2026-12-21T18:05:45Z exit=0 errorCS=0 tundra-success=1
+editmode 2026-12-21T18:05:45Z 2026-12-21T18:36:04Z exit=0 errorCS=0 porcelain=0
+done 2026-12-21T18:36:05Z
+
+Interactive Editor (same worktree, same commit, Library from the batch runs):
+aborted   2026-12-21T18:36:26Z  launched with -openfile <worktree>/Assets/Scenes/Scene.unity. Unity forwarded the
+          -openfile request to the owner's already-running Editor on its own project, which showed an
+          'About to open another project' prompt; the prompt was cancelled at 19:04Z and the new process exited
+          rc=0 at 19:04:25Z without opening a window. The owner's Editor stayed on its own project. No log kept.
+launch    2026-12-21T19:04:45Z  -projectPath <worktree> -logFile <log-dir>/interactive-100-editor.log
+          (interactive-editor-log.txt.xz; both text scales are in this one log). The tracked scene was preselected
+          through <worktree>/Library/LastSceneManagerSetup.txt (Library is untracked).
+settings  ProjectSettings productName changed to 'System XI PM2 Host' before launch (uncommitted, restored after
+          close; porcelain 0) so career saves went to their own persistentDataPath and not to any other
+          System XI save folder. Game view: 'Warn if No Cameras Rendering' turned off (Editor preference).
+100%      2026-12-21T19:07Z-19:23Z  Play Mode, Assets/Scenes/Scene.unity as tracked (_textScale: 1).
+200%      2026-12-21T19:24Z-19:31Z  Play Mode after setting S0 Screens Behaviour > Text Scale = 2 in the Inspector
+          (unsaved). Editing the scene file on disk was tried first and reverted; the open Editor did not reload it.
+close     2026-12-21T19:31:5xZ  window close, 'Don't Save' for the Text Scale change; exited 19:31:55Z rc=0.
+Local date for every part: December 21, 2026 (host clock UTC-8). No code change between the parts.

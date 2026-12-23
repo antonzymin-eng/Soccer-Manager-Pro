@@ -1,0 +1,14 @@
+# First capture set, discarded: Git LFS smudge was off, so src/deterministic-sim/native/td_mxcsr.dll was an
+# LFS pointer. Every run logged 'Failed to load ... td_mxcsr.dll' and the harness test failed on that error log.
+perf head r1 2026-12-08T00:45:40Z 2026-12-08T00:46:17Z exit=2 cpuLoadAfter=5 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2314 ms  p99=0.7860 ms
+perf base r1 2026-12-08T00:46:17Z 2026-12-08T00:46:52Z exit=2 cpuLoadAfter=9 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2213 ms  p99=0.7586 ms
+perf base r2 2026-12-08T00:46:52Z 2026-12-08T00:47:27Z exit=2 cpuLoadAfter=15 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2234 ms  p99=0.7499 ms
+perf head r2 2026-12-08T00:47:27Z 2026-12-08T00:48:02Z exit=2 cpuLoadAfter=23 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2285 ms  p99=0.8182 ms
+perf head r3 2026-12-08T00:48:02Z 2026-12-08T00:48:36Z exit=2 cpuLoadAfter=3 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2327 ms  p99=0.8472 ms
+perf base r3 2026-12-08T00:48:36Z 2026-12-08T00:49:10Z exit=2 cpuLoadAfter=17 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2325 ms  p99=0.8849 ms
+perf base r4 2026-12-08T00:49:11Z 2026-12-08T00:49:47Z exit=2 cpuLoadAfter=4 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2357 ms  p99=0.9026 ms
+perf head r4 2026-12-08T00:49:47Z 2026-12-08T00:50:24Z exit=2 cpuLoadAfter=9 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2324 ms  p99=0.8756 ms
+perf head r5 2026-12-08T00:50:24Z 2026-12-08T00:51:00Z exit=2 cpuLoadAfter=10 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2402 ms  p99=0.9227 ms
+perf base r5 2026-12-08T00:51:00Z 2026-12-08T00:51:36Z exit=2 cpuLoadAfter=15 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2419 ms  p99=0.9399 ms
+perf base r6 2026-12-08T00:51:36Z 2026-12-08T00:52:13Z exit=2 cpuLoadAfter=27 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2362 ms  p99=0.9350 ms
+perf head r6 2026-12-08T00:52:13Z 2026-12-08T00:52:47Z exit=2 cpuLoadAfter=7 | FR-PO-052 capstone per-tick (runCount=100, NON-CERT): p50=0.2230 ms  p99=0.7162 ms

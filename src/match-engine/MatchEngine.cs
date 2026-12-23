@@ -1,5 +1,17 @@
 // File:     src/match-engine/MatchEngine.cs
+// Modified: 2026-12-12 (collision trace seam: null-by-default recorder hooks in Physics/Resolve; observation only, no schema/RNG/digest change)
+// Modified: 2026-12-07 (ERR-010-007 review: protect live header attempts and skip movement projection above jump reach)
+// Modified: 2026-12-07 (#441: forecast loose aerial arrivals and schedule takeoff within the tactical stride)
+// Modified: 2026-11-21 (W13 blockers + flip: MarkTargetVelocity writer (ERR-008-029); stand-off contact floor MarkContactFloorM (ERR-014-012); snapshot v30 trailing tracking block (ERR-002-001); + TestOnly_TackleIntents / TestOnly_MarkTargetVelocity)
+// Modified: 2026-11-18 (A′ / ERR-014-011: BallLoose knock from duel geometry + frame-local carrier fence on first touch, pickup and keeper hand contact; no schema/RNG change)
+// Modified: 2026-11-18 (merge of main into #440 Stage A: version history only)
+// Modified: 2026-11-16 (merge of W13 with main: version history only)
+// Modified: 2026-11-12 (ERR-008-028 amendment: pure SelectMarkTargetSpeed helper; read-only TestOnly_Command seam)
+// Modified: 2026-11-12 (W13.1c / ERR-008-028: RunMechanicsAI writes TacticalContext.MarkTargetSpeed beside the mark target; + TestOnly_MarkTargetSpeed. No schema/RNG change; default behaviour identical)
+// Modified: 2026-11-11 (W13.1 / ERR-014-010: mark-target composition in RunMechanicsAI under MarkMovementEnabled (default off); shared TeamPossessionAgent helper; FillDefensiveSnapshot sets MarkMovementActive; + TestOnly_ArmMarkMovement / TestOnly_MarkTarget / TestOnly_PressRole. No schema/RNG change; default behaviour identical; ERR-021-010)
 // Modified: 2026-11-10 (W13.0 / ERR-014-008: + TestOnly_MarkAssignment read seam; FillDefensiveSnapshot unchanged, its frame is now the documented #14 contract. No schema/RNG change)
+// Modified: 2026-11-09 (#434 kickoff formation, Duty and v29 restore)
+// Modified: 2026-11-10 (#440 Stage A: copied diagnostic chronology; no gameplay change)
 // Modified: 2026-11-06 (W8 C / ERR-011-021)
 // Modified: 2026-10-18 (D-07 outside-area hand contacts and carries; review: acquisition snap is not a carry)
 // Modified: 2026-10-15 (W8 B live distribution)
@@ -107,6 +119,8 @@
 // Modified: 2026-08-06 (#29 T2 match-boot fatigue seam: a four-argument ConfigureSquads overload taking each squad's per-local-index match-entry fatigue (#29 §3.3 / KD-1), seeded onto each starter's AerobicPool as 1 − fatigue. The reservoir is already the engine's live-fatigue quantity and already serialized, so no schema change; null ⇒ rested ⇒ byte-identical to the two-argument form.)
 // Modified: 2026-08-09 (ERR-010-002: TryCommitHeaderIntents' HeaderIntent.TargetIntent now sourced from GkHeadingIntentSource.HeaderAimTarget — the situational aim — instead of a fixed opponent-goal-centre point. No new engine state, no schema change. See docs/tracking/gk-heading-engine-integration-design.md §4.2a)
 // Modified: 2026-08-13 (#44 T2: + _slotPlayerIds / _benchPlayerIds + PlayerIdsByAgentId() — the identity half of the per-slot record, written beside _canonicalAttrs at all four sites; boot-constant exclusion, no schema change)
+// Modified: 2026-11-20 (ERR-010-005: TryCommitHeaderIntents passes the ball velocity to NearestHeaderCandidate, which applies §4.2's approach condition; no state, schema or RNG change)
+// Modified: 2026-11-20 (ERR-010-005 review P2: KD-7 latch cleared only on possession, landing or leaving the agent's head range)
 // Author:   —
 // Spec:     Match Engine design note (docs/tracking/match-engine-design.md) §2–§5, Code Standards #20
 // Purpose:  Composition root that owns match world state and drives the deterministic-sim
@@ -320,6 +334,8 @@ namespace TacticalDirector.MatchEngine
         // by SetTeamTactic, committed at the next stride) are cross-tick state, so a tactic changed
         // MID-match now survives save/restore — a mid-match change is restore-deterministic.
         private readonly TeamTactic[] _activeTeamTactics;   // [TEAM_COUNT]
+        private readonly TacticFormation[] _kickoffFormations = new TacticFormation[MatchEngineConstants.TEAM_COUNT];
+        private readonly bool[] _kickoffFormationInitialized = new bool[MatchEngineConstants.TEAM_COUNT];
         private readonly TeamTactic[] _pendingTeamTactics;  // [TEAM_COUNT]
 
         // Per-agent manager tactic (#21 §3.3 — the per-agent role/duty/individual-instruction layer).
@@ -418,6 +434,22 @@ namespace TacticalDirector.MatchEngine
         // zero is retained only as an explicit test/measurement negative control. GameplayConfig
         // binding is one-shot per process, so tests use the override instead of rebinding config.
         private float _tackleContactRadiusOverrideM = -1f;
+
+        // A′ / ERR-014-011 (#14 §3.6.5.8): carriers dispossessed by a BallLoose outcome THIS FRAME, as a
+        // roster bit mask (SQUAD_SIZE <= 32, the AppliedBallTouchMask convention). Ordinary recovery —
+        // first touch, loose-ball pickup and a keeper's hand contact — skips a fenced agent, so the
+        // carrier cannot take the knocked ball straight back in the tackle frame.
+        //
+        // FRAME-LOCAL, NOT serialized, and that is a proof obligation rather than a convenience
+        // (w-440-ball-loose-design.md "One-frame fence state/save audit"): it is zeroed at Input entry,
+        // at every restart, and at Events entry, so it is identically zero at the Snapshot phase, after
+        // RunTick returns, and at every off-tick surface (save, restore, tactic/substitution staging,
+        // test seams). No consumer outside the three admission paths reads it.
+        private uint _ballLooseFenceMask;
+
+        // W13.1: test/measurement override of MatchEngineConstants.MarkMovementEnabled (null = use the
+        // config constant). Per-engine, NOT serialized — the TestOnly_ArmTackleChallenge pattern.
+        private bool? _markMovementOverride;
 
         // Diagnostic observation (the _woodworkStrikes class): challenges resolved this match, by
         // outcome. NOT serialized; feeds no gameplay path; zero after a restore by design.
@@ -1044,7 +1076,8 @@ namespace TacticalDirector.MatchEngine
             for (int t = 0; t < MatchEngineConstants.TEAM_COUNT; t++)
             {
                 _positioning[t] = new PositioningAITick(
-                    MatchEngineConstants.STAGE0_FORMATION, MatchEngineConstants.MaxEntityId);
+                    TacticalDirector.PositioningAI.TacticTranslation.ToFormationFamily(TeamTactic.Balanced.Formation),
+                    MatchEngineConstants.MaxEntityId);
                 _posSnapshots[t] = new PositioningPerceptionSnapshot(MatchEngineConstants.PLAYERS_PER_TEAM);
                 FillPositioningSnapshot(t, tickIndex: 0);
                 _positioning[t].SeedFromFormation(_posSnapshots[t]);
@@ -1553,8 +1586,40 @@ namespace TacticalDirector.MatchEngine
         public void RunTick()
         {
             using var _ = s_runTickMarker.Auto();
+            // Owner P1: lock the final clock-0 setup before any physics frame/snapshot.
+            for (int t = 0; t < MatchEngineConstants.TEAM_COUNT; t++)
+            {
+                if (_kickoffFormationInitialized[t]) continue;
+                if (_clock.CurrentTick != 0UL)
+                    throw new InvalidOperationException("Uninitialized kickoff formation after frame zero.");
+                FormationFamily family = TacticalDirector.PositioningAI.TacticTranslation.ToFormationFamily(
+                    _pendingTeamTactics[t].Formation);
+                _kickoffFormations[t] = TacticalDirector.PositioningAI.TacticTranslation.ToTacticFormation(family);
+                FillPositioningSnapshot(t, tickIndex: 0);
+                _positioning[t].InitializeFormation(family, _posSnapshots[t]);
+                _kickoffFormationInitialized[t] = true;
+            }
             _orchestrator.RunTick();
         }
+
+        /// <summary>Effective positioning formation, fixed at kickoff; distinct from later requests.</summary>
+        public TacticFormation GetEffectiveFormation(int teamId)
+        {
+            GuardTeamId(teamId);
+            return _kickoffFormations[teamId];
+        }
+
+        /// <summary>Most recently requested formation, including requests awaiting the next stride.</summary>
+        public TacticFormation GetRequestedFormation(int teamId)
+        {
+            GuardTeamId(teamId);
+            return _pendingTeamTactics[teamId].Formation;
+        }
+
+        /// <summary>Copies both teams' requested/effective formation for the live client.</summary>
+        public MatchFormationState Formations => new MatchFormationState(
+            GetRequestedFormation(0), GetEffectiveFormation(0),
+            GetRequestedFormation(1), GetEffectiveFormation(1));
 
         /// <summary>
         /// Sets a team's manager tactic (#21 §3.1/§3.2 — T2 runtime activation). The change is staged
@@ -1564,10 +1629,16 @@ namespace TacticalDirector.MatchEngine
         /// ERR-021-002), so a change made MID-match is restore-deterministic. The default is
         /// <see cref="TeamTactic.Balanced"/> (behaviour-neutral).
         /// </summary>
-        public void SetTeamTactic(int teamId, in TeamTactic tactic)
+        public void SetTeamTactic(int teamId, in TeamTactic tactic) =>
+            SetTeamTactic(teamId, in tactic, preserveMarkingScheme: false);
+
+        /// <summary>Stages a tactic, optionally carrying forward the team's pending marking scheme.</summary>
+        public void SetTeamTactic(int teamId, in TeamTactic tactic, bool preserveMarkingScheme)
         {
             GuardTeamId(teamId);
-            _pendingTeamTactics[teamId] = tactic;
+            _pendingTeamTactics[teamId] = preserveMarkingScheme
+                ? tactic.WithMarkingScheme(_pendingTeamTactics[teamId].MarkingScheme)
+                : tactic;
         }
 
         /// <summary>
@@ -2306,6 +2377,13 @@ namespace TacticalDirector.MatchEngine
         }
 
         /// <summary>Observation only: live #12 input for a roster slot, after its latest AI fill.</summary>
+        internal PositioningAITick TestOnly_Positioning(int teamId) => _positioning[teamId];
+
+        /// <summary>Observation only: agent-owned Duty in the latest positioning input.</summary>
+        internal Duty TestOnly_PositioningDuty(int agentId) =>
+            _posSnapshots[_teamIds[agentId]].Agents[agentId % MatchEngineConstants.PLAYERS_PER_TEAM].Duty;
+
+        /// <summary>Observation only: positional role in the latest positioning input.</summary>
         internal RoleId TestOnly_PositioningRole(int agentId)
         {
             GuardRosterIndex(agentId);
@@ -2729,6 +2807,44 @@ namespace TacticalDirector.MatchEngine
         /// Zero is the explicit disarmed negative control; a negative value restores the
         /// production catalogue path. This override is not serialized.</summary>
         internal void TestOnly_ArmTackleChallenge(float radiusM) => _tackleContactRadiusOverrideM = radiusM;
+
+        /// <summary>Test-only (W13.1): arms (<c>true</c>) or disarms (<c>false</c>) #14 mark-target movement on this
+        /// engine regardless of <see cref="MatchEngineConstants.MarkMovementEnabled"/>. Per-engine and not
+        /// serialized, so a restored engine must be re-armed. Takes effect from the next AI stride.</summary>
+        internal void TestOnly_ArmMarkMovement(bool armed) => _markMovementOverride = armed;
+
+        /// <summary>Test-only (W13-F9): a copy of the tackle-intent requests #14 published for team <paramref name="teamId"/> at
+        /// the last AI stride — exactly the span the engine's tackle consumers read. Allocates; never on a production path.</summary>
+        internal TackleIntentRequest[] TestOnly_TackleIntents(int teamId) => _defensive[teamId].GetTackleIntentRequests().ToArray();
+
+        internal int TestOnly_ManMarkCapDemotions(int team) => _defensive[team].LastManMarkCapDemotions;
+
+        internal bool TestOnly_MarkInvariantsHold(int team) =>
+            _defensive[team].AssignmentInvariantsHold(_defSnapshots[team]);
+
+        internal (bool Possession, int Carrier) TestOnly_MarkPossession(int team) =>
+            (_posSnapshots[team].TeamPossessionIsOwnTeam, _defSnapshots[team].PossessionOwnerEntityId);
+
+        internal MarkingScheme TestOnly_ActiveMarkingScheme(int team) => _activeTeamTactics[team].MarkingScheme;
+
+        /// <summary>Test-only (W13.1c): the movement command currently held for <paramref name="agentId"/> (commands persist
+        /// between 10 Hz AI strides), so a test can count walk / jog command flips. Read-only.</summary>
+        internal MovementCommand TestOnly_Command(int agentId) => _commands[agentId];
+
+        /// <summary>Test-only (W13 F5-F7): the mark point's world velocity (m/s) the mechanics AI wrote beside the mark target
+        /// at the last AI stride (zero when there is no marked man).</summary>
+        internal Vector2 TestOnly_MarkTargetVelocity(int agentId) => _tacticalContexts[agentId].MarkTargetVelocity;
+
+        /// <summary>Test-only (W13.1): the per-agent mark point the mechanics AI wrote into
+        /// <paramref name="agentId"/>'s TacticalContext at the last AI stride — <c>HasTarget</c> and the WORLD-space
+        /// point (zero when there is none).</summary>
+        internal (bool HasTarget, Vector2 Target) TestOnly_MarkTarget(int agentId) =>
+            (_tacticalContexts[agentId].HasMarkTarget, _tacticalContexts[agentId].MarkTarget);
+
+        /// <summary>Test-only (W13.1): the Pressing AI (#13) role of <paramref name="agentId"/> at the last AI
+        /// stride — lets a test prove a PRIMARY_PRESS / COVER_SHADOW agent (outside #14's pool) carries no mark target.</summary>
+        internal TacticalDirector.PressingAI.PressRole TestOnly_PressRole(int agentId) =>
+            _pressing[_teamIds[agentId]].GetAssignment(agentId).Role;
 
         /// <summary>Test-only: challenges this team resolved (AR-1 M-4 — the pooled counters cannot
         /// see a one-sided defect).</summary>
@@ -3463,6 +3579,10 @@ namespace TacticalDirector.MatchEngine
             // Reset per-tick observation state (the AI phase may or may not run this tick).
             _aiPhaseRanThisTick = false;
 
+            // A′ (ERR-014-011): no fence survives into a new frame, including one a test seam armed
+            // off-tick.
+            ClearBallLooseFence();
+
             // P1 KD-P1-3: same lifecycle — a restart is reported only for the tick it was applied on.
             _restartAppliedThisTick = RestartCue.None;
             _restartAwardedTeamThisTick = MatchEngineConstants.NO_RESTART_TEAM;
@@ -3496,6 +3616,9 @@ namespace TacticalDirector.MatchEngine
         {
             if (!_secondHalfStarted && tick >= MatchEngineConstants.HALF_TIME_BOUNDARY_TICK)
             {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || UNITY_INCLUDE_TESTS
+                ObserveBallLooseStageA(BallLooseStageAKind.HalfTime);
+#endif
                 _secondHalfStarted = true;
                 // §5.Z Phase H: the second-half kickoff is taken by the team that did NOT kick off the
                 // first half (Law 8), i.e. the away team — the boot kickoff is awarded to team 0.
@@ -3515,6 +3638,9 @@ namespace TacticalDirector.MatchEngine
             // jump straight to MATCH_TICKS_TOTAL on a fresh engine must still fire both transitions.
             if (!_matchEnded && tick >= MatchEngineConstants.MATCH_TICKS_TOTAL)
             {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || UNITY_INCLUDE_TESTS
+                ObserveBallLooseStageA(BallLooseStageAKind.FullTime);
+#endif
                 _matchEnded = true;
                 // An unexecuted order cannot survive full time. The view observes removal.
                 _subRequestCount = 0;
@@ -3648,10 +3774,8 @@ namespace TacticalDirector.MatchEngine
                 _hasPossession[i] = i == _possessingAgentId;
             }
 
-            // GK (#11) / Heading (#10) 10 Hz tactical drive (design §3.4): advance the GK state machine and
-            // fire the §4 save/header triggers (committed at the tactical tick, KD-17). No-op unless the
-            // opt-in flag is set (KD-11). Placed after the mechanics AI so the orchestrators read the same
-            // tick's settled positions.
+            // Advance the GK tactical state and its rush/claim triggers, then try the Stage 0 header
+            // trigger on the same 10 Hz stride (design §3.4 / §4.2).
             DriveGkHeadingTactical();
             TryCommitGoalkeeperDistributions();
 
@@ -3769,6 +3893,12 @@ namespace TacticalDirector.MatchEngine
         /// </summary>
         private void RunMechanicsAI(int tacticalTick)
         {
+            // W13.1 (ERR-014-010): the mark-movement switch and TEAM possession are read ONCE per stride,
+            // before the team loop. Nothing inside RunMechanicsAI writes possession (tackles resolve after
+            // it, in RunAiPhase), so both teams see the same value — no home-before-away skew.
+            bool markMovementOn = _markMovementOverride ?? MatchEngineConstants.MarkMovementEnabled;
+            int teamPossessor = TeamPossessionAgent();
+
             for (int t = 0; t < MatchEngineConstants.TEAM_COUNT; t++)
             {
                 // #24 §3.1/§3.3 per-team pre-pass, BEFORE the positioning tick (the classifier
@@ -3806,7 +3936,10 @@ namespace TacticalDirector.MatchEngine
                 _pressing[t].Tick(_pressSnapshots[t]);
 
                 // Defensive (#14) — team-level MarkDirective; OffensiveLineDepth is the DecisionContext carrier.
-                FillDefensiveSnapshot(t, tacticalTick);
+                MarkingScheme scheme = _activeTeamTactics[t].MarkingScheme;
+                bool teamMarkMovement = markMovementOn && scheme != MarkingScheme.Zonal;
+                FillDefensiveSnapshot(t, tacticalTick, teamMarkMovement);
+                _defSnapshots[t].MarkingScheme = teamMarkMovement ? scheme : MarkingScheme.Mixed;
                 _defensive[t].Tick(_defSnapshots[t]);
                 MarkDirective mark = _defensive[t].GetMarkDirective();
                 CensusTackleIntents(t);
@@ -3880,6 +4013,34 @@ namespace TacticalDirector.MatchEngine
                     ctx.DefensiveLineDepth = mark.OffensiveLineDepth;
                     ctx.HasMarkDirective = !teamHasPossession;
                     ctx.HasAttackIntent = HasActiveAttackIntent(_attacking[t].GetIntent(i));
+
+                    // W13.1 (ERR-014-010 / ERR-008-027): the per-agent mark point. Off by default; when on,
+                    // composed (canonical frame) from the agent's committed #14 assignment and mapped back to
+                    // world space. NO target for a team in possession (carrier or pass in flight): its agents
+                    // attack. Pressers, the GK and sent-off agents are outside #14's pool and get none.
+                    if (teamMarkMovement
+                        && !(teamPossessor >= 0 && _teamIds[teamPossessor] == t))
+                    {
+                        MarkAssignment markAssignment = _defensive[t].GetAssignment(i);
+                        // W13-F8 (ERR-014-012): the stand-off never puts a settled marker inside his man's body — at least
+                        // the two hitbox radii plus the tracking command's settle tolerance (#14 §3.13.1 contact floor).
+                        float standoff = Mathf.Max(
+                            TacticalDirector.DefensiveAI.TacticTranslation.MarkStandoffM(
+                                _activePlayerTactics[i].Instructions.TightMarking),
+                            MarkContactFloorM(i, markAssignment.TargetEntityId));
+                        if (MarkTargetComposer.TryCompose(
+                                markAssignment, _defSnapshots[t], tacticalTick,
+                                standoff,
+                                out Vector2 canonicalMark))
+                        {
+                            ctx.HasMarkTarget = true;
+                            ctx.MarkTarget = MirrorPitchIfAway(t, canonicalMark);
+                            // W13-F5/F6/F7 (ERR-008-029): the marked man's WORLD velocity from THIS stride's world state (the
+                            // point is world-mapped above, so no mirror); zero for COVER_GK_ZONE (no man). The dispatcher hands
+                            // it to the #2 §3.5.3.1 tracking command as the point's feed-forward. No state is kept across strides.
+                            ctx.MarkTargetVelocity = SelectMarkTargetVelocity(markAssignment.TargetEntityId, _agents);
+                        }
+                    }
                     // Cheap-item addition (new §3.2/§7.7): Positioning AI #12's rest-defense coverage
                     // check, computed once per team per stride, routed to every agent's context.
                     ctx.RestDefenseSufficient = _positioning[t].GetRestDefenseSufficient();
@@ -3936,6 +4097,44 @@ namespace TacticalDirector.MatchEngine
                     _tacticalContexts[i] = ctx;
                 }
             }
+        }
+
+        /// <summary>
+        /// W13-F8 (ERR-014-012, #14 §3.13.1): the contact floor (m) on a mark stand-off — the marker's and the marked man's
+        /// Agent Movement #2 §3.5.4.3 hitbox radii (via <see cref="AgentPhysicalProperties.From"/>, 0.3525 + 0.0075·(Strength − 1) m
+        /// each, [CROSS]) plus the §3.5.3.1 tracking settle tolerance <see cref="LocomotionConstants.MinStoppingDistanceM"/> (0.1 m,
+        /// [CROSS]), so a marker settled anywhere within his tolerance of the point is clear of his man's body. Zero when there
+        /// is no marked man (COVER_GK_ZONE or no target). Worked example: Strength 10 and 20 ⇒ 0.42 + 0.495 + 0.1 = 1.015 m.
+        /// Pure; zero allocation.
+        /// </summary>
+        private float MarkContactFloorM(int markerId, int targetEntityId)
+        {
+            if (targetEntityId < 0 || targetEntityId >= MatchEngineConstants.SQUAD_SIZE)
+                return 0.0f;
+            return MarkContactFloorM(in _agents[markerId], in _attrs[markerId], in _agents[targetEntityId], in _attrs[targetEntityId]);
+        }
+
+        /// <summary>The pure form of <see cref="MarkContactFloorM(int, int)"/> for one marker / man pair.</summary>
+        internal static float MarkContactFloorM(
+            in AgentState marker, in PlayerAttributes markerAttrs, in AgentState man, in PlayerAttributes manAttrs)
+        {
+            return AgentPhysicalProperties.From(in marker, in markerAttrs).HitboxRadius
+                 + AgentPhysicalProperties.From(in man, in manAttrs).HitboxRadius
+                 + LocomotionConstants.MinStoppingDistanceM;
+        }
+
+        /// <summary>
+        /// W13-F5/F6/F7 (ERR-008-029; supersedes the W13.1c speed): the WORLD-frame velocity (m/s) of the marked opponent for
+        /// <see cref="TacticalContext.MarkTargetVelocity"/> — <c>_agents[id].Velocity</c> from the CURRENT stride's world state —
+        /// and zero when there is no marked man (<paramref name="targetEntityId"/> &lt; 0, a COVER_GK_ZONE point or no target) or
+        /// the id is outside the squad. The mark point is the man plus a goal-side stand-off whose direction turns slowly, so its
+        /// velocity is taken as the man's. World frame for both teams (the point is world-mapped too). Pure; no state.
+        /// </summary>
+        internal static Vector2 SelectMarkTargetVelocity(int targetEntityId, AgentState[] agents)
+        {
+            if (targetEntityId < 0 || targetEntityId >= agents.Length)
+                return Vector2.zero;
+            return agents[targetEntityId].Velocity;
         }
 
         /// <summary>
@@ -4297,6 +4496,9 @@ namespace TacticalDirector.MatchEngine
 
             float uniform = TackleDrawUniform(tackler, carrier);
             TackleOutcome outcome = TackleOutcomeResolver.Resolve(in inputs, uniform);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || UNITY_INCLUDE_TESTS
+            ObserveBallLooseStageA(BallLooseStageAKind.Tackle, tackler, carrier, (int)outcome);
+#endif
 
             // The challenge was made whatever it produced, so the cooldown arms on every branch
             // INCLUDING Missed. Arming only on success would let a defender who keeps missing
@@ -4314,14 +4516,7 @@ namespace TacticalDirector.MatchEngine
                     break;
 
                 case TackleOutcome.BallLoose:
-                    // Dispossessed, but nobody has it. The ball is left exactly where it lies and the
-                    // ordinary loose-ball paths (first touch while it moves, pickup once it settles)
-                    // decide who gets it — which is what makes this a 50-50 rather than a slower way of
-                    // awarding possession to the tackler.
-                    ReleaseControlledPossession(placeAtGround: false);
-                    ClearPassInFlight();
-                    _tackleFlag[carrier] = true;
-                    _tackleLooseCount++;
+                    ApplyBallLooseOutcome(tackler, carrier);
                     break;
 
                 case TackleOutcome.Foul:
@@ -4335,6 +4530,55 @@ namespace TacticalDirector.MatchEngine
                     break;
             }
         }
+
+        /// <summary>
+        /// #14 §3.6.5.8 (A′, <c>ERR-014-011</c>): the carrier is dispossessed and nobody has the ball.
+        /// The ball is released and given the knock velocity from the duel geometry, and the carrier is
+        /// fenced out of ordinary recovery for the rest of this frame. Ordinary loose-ball paths (first
+        /// touch while it moves, pickup once it settles) then decide who gets it — a 50-50 rather than a
+        /// slower way of awarding possession to either player.
+        ///
+        /// <para>Before A′ the ball was left where it lay with zero velocity, and the carrier, standing
+        /// over it, re-took it by passive pickup in the same frame in all 37 #440 Stage A episodes. The
+        /// knock is a plain BallState write through <c>BallCollision.ApplyKick</c> (already serialized);
+        /// it consumes no RNG and records no touch, exactly as the pre-A′ release recorded none.</para>
+        /// </summary>
+        private void ApplyBallLooseOutcome(int tackler, int carrier)
+        {
+            ReleaseControlledPossession(placeAtGround: false);
+            ClearPassInFlight();
+
+            Vector2 knock = TackleOutcomeResolver.LooseBallVelocity(
+                _agents[carrier].Position, _agents[carrier].Velocity, _agents[carrier].FacingDirection,
+                _agents[tackler].Position, _agents[tackler].Velocity);
+            BallCollision.ApplyKick(
+                ref _ball, new Vector3(knock.x, knock.y, 0f), Vector3.zero,
+                tackler, _clock.CurrentMatchTimeSeconds, logger: null);
+
+            _ballLooseFenceMask |= 1u << carrier;
+            _tackleFlag[carrier] = true;
+            _tackleLooseCount++;
+        }
+
+        /// <summary>A′ (#14 §3.6.5.8): true while <paramref name="agentId"/> was dispossessed by a
+        /// BallLoose outcome earlier in the current frame.</summary>
+        private bool IsBallLooseFenced(int agentId) =>
+            agentId >= 0 && agentId < MatchEngineConstants.SQUAD_SIZE
+            && (_ballLooseFenceMask & (1u << agentId)) != 0u;
+
+        /// <summary>A′: clears the frame-local fence. Called at Input entry, at every restart and at
+        /// Events entry so the mask is zero at Snapshot and at every off-tick surface.</summary>
+        private void ClearBallLooseFence() => _ballLooseFenceMask = 0u;
+
+        /// <summary>Test-only (A′): applies the production §3.6.5.8 BallLoose consequence for this
+        /// tackler/carrier pair outside a tick, so a test can drive the Physics/Resolve admission paths
+        /// against the armed fence. The fence clears at the next RunTick's Input phase.</summary>
+        internal void TestOnly_ApplyBallLooseOutcome(int tackler, int carrier) =>
+            ApplyBallLooseOutcome(tackler, carrier);
+
+        /// <summary>Test-only (A′): the live fence mask (0 except between a BallLoose outcome and the
+        /// end of that frame).</summary>
+        internal uint TestOnly_BallLooseFenceMask => _ballLooseFenceMask;
 
         /// <summary>
         /// The §3.6.5 draw: a keyed SplitMix64 derivation over
@@ -4425,6 +4669,18 @@ namespace TacticalDirector.MatchEngine
         }
 
         /// <summary>
+        /// TEAM possession (see "THE THREE POSSESSION SURFACES"): the agent on the ball, else the receiver of a
+        /// live pass, else <see cref="MatchEngineConstants.NO_POSSESSION"/>. The single composition of the union —
+        /// shared by <see cref="FillPositioningSnapshot"/> (#12's phase gate) and the W13.1 mark-target gate so the
+        /// two can never disagree about who has the ball. Pure read of two fields; no state.
+        /// </summary>
+        private int TeamPossessionAgent()
+        {
+            int owner = _possessingAgentId;
+            return owner >= 0 ? owner : _passInFlightReceiverId;
+        }
+
+        /// <summary>
         /// Fills team <paramref name="team"/>'s reused <see cref="PositioningPerceptionSnapshot"/> from
         /// current world state. Agents are written in roster order (k = 0..PLAYERS_PER_TEAM−1), which is
         /// EntityId-ascending (EntityId = roster index = team·PLAYERS_PER_TEAM + k), as #12 requires.
@@ -4435,7 +4691,7 @@ namespace TacticalDirector.MatchEngine
         {
             PositioningPerceptionSnapshot snap = _posSnapshots[team];
             FormationSlotRecord[] formation =
-                PositioningAIConstants.GetFormationSlots(MatchEngineConstants.STAGE0_FORMATION);
+                PositioningAIConstants.GetFormationSlots(_positioning[team].Formation);
 
             snap.TickIndex = tickIndex;
             snap.BallPosition = MirrorPitchIfAway(team, _ball.Position);
@@ -4450,7 +4706,7 @@ namespace TacticalDirector.MatchEngine
             // declaration block): whoever is on the ball, else whoever a live pass is travelling to,
             // else nobody. Deliberately a superset of `owner >= 0` rather than an alternative to it,
             // so the classifier reads one possession concept and never reconstructs a second.
-            int possessingAgent = owner >= 0 ? owner : _passInFlightReceiverId;
+            int possessingAgent = TeamPossessionAgent();
             snap.HasTeamPossession = possessingAgent >= 0;
             snap.TeamPossessionIsOwnTeam =
                 possessingAgent >= 0 && _teamIds[possessingAgent] == team;
@@ -4479,7 +4735,8 @@ namespace TacticalDirector.MatchEngine
                     position: MirrorPitchIfAway(team, _agents[i].Position),
                     isActive: !_isSentOff[i],       // match-flow completion: red-carded agents excluded
                     role: isGk ? RoleId.GK : formation[k].Role,
-                    isGoalkeeper: isGk);
+                    isGoalkeeper: isGk,
+                    duty: _activePlayerTactics[i].Duty);
 
                 if (!isGk) activeOutfield++;
 
@@ -4628,7 +4885,7 @@ namespace TacticalDirector.MatchEngine
         /// <see cref="MarkDirective.OffensiveLineDepth"/>; Balanced ⇒ 0.5). The team's goalkeeper anchors the COVER_GK_ZONE
         /// last-man check (§3.9).
         /// </summary>
-        private void FillDefensiveSnapshot(int team, int tickIndex)
+        private void FillDefensiveSnapshot(int team, int tickIndex, bool markMovementActive)
         {
             DefensiveSnapshot snap = _defSnapshots[team];
             int owner = _possessingAgentId;
@@ -4637,6 +4894,9 @@ namespace TacticalDirector.MatchEngine
 
             snap.TickIndex = tickIndex;
             snap.DefensiveTeamId = team;
+            // W13.1 (ERR-014-010): per-tick input that activates #14 Invariant 4 — true only while the
+            // mark-movement switch is on; false (the default) leaves #14 exactly as before.
+            snap.MarkMovementActive = markMovementActive;
             snap.BallPosition = MirrorPitchIfAway(team, ballXY);
             snap.BallVelocity = MirrorVelocityIfAway(team, ballVelXY);
             snap.PossessionOwnerEntityId = owner;
@@ -5267,34 +5527,33 @@ namespace TacticalDirector.MatchEngine
         /// per-episode latch + <see cref="PlayerAttributeProjection.ToGoalkeeper"/> projection + commit.
         /// RunMechanicsAI clears the latch when the ball is no longer armed. The former heuristic is gone.</summary>
 
-        /// <summary>§4.2 header trigger: the single nearest active outfield agent within head range of a
-        /// loose airborne ball commits a header seeded from <see cref="PlayerAttributeProjection.ToHeading"/>
-        /// (the projection's live consumer). At most one per airborne episode per agent (KD-7). Records the
-        /// committed attrs for the <c>TestOnly_</c> projection proof.</summary>
+        /// <summary>§4.2 header trigger: commit one outfielder for a forecast airborne arrival
+        /// or for the proximity trigger (ERR-010-007). Each player commits at most once per
+        /// episode (KD-7) and only after any previous attempt has ended.</summary>
         private void TryCommitHeaderIntents()
         {
             Vector3 bp = _ball.Position;
             bool airborneLoose = bp.z >= MatchEngineConstants.HeaderTriggerMinBallHeightM
                                  && _possessingAgentId == MatchEngineConstants.NO_POSSESSION;
-
-            // §4.2 candidate selection (pure): nearest active outfielder to a loose airborne ball, or −1.
-            int nearest = GkHeadingIntentSource.NearestHeaderCandidate(
-                in bp, airborneLoose, _agents, _isGoalkeeper, _isSentOff, MatchEngineConstants.SQUAD_SIZE);
-
-            // Clear the per-agent episode latch for every agent that is not the current nearest candidate.
-            for (int i = 0; i < MatchEngineConstants.SQUAD_SIZE; i++)
+            if (!airborneLoose)
             {
-                if (i != nearest)
-                {
-                    _headerCommittedThisEpisode[i] = false;
-                }
+                Array.Clear(_headerCommittedThisEpisode, 0, _headerCommittedThisEpisode.Length);
+                return;
             }
-            if (nearest < 0 || _headerCommittedThisEpisode[nearest])
+
+            float range = MatchEngineConstants.HeaderTriggerRangeM;
+            int candidate = FindAnticipatedHeaderCandidate(range * range, out int jumpDelay);
+            if (candidate < 0)
+            {
+                candidate = GkHeadingIntentSource.NearestHeaderCandidate(
+                    in bp, in _ball.Velocity, airborneLoose, _agents, _isGoalkeeper, _isSentOff, MatchEngineConstants.SQUAD_SIZE);
+            }
+            if (candidate < 0 || _headerCommittedThisEpisode[candidate] || _heading.HasActiveIntent(candidate))
             {
                 return;
             }
 
-            int t = _teamIds[nearest];
+            int t = _teamIds[candidate];
             var intent = new HeaderIntent
             {
                 PowerIntent = MatchEngineConstants.HeaderTriggerPowerIntent,
@@ -5306,21 +5565,180 @@ namespace TacticalDirector.MatchEngine
                 // ERR-010-002: was a FIXED point — the opponent's goal centre, from anywhere on the
                 // pitch, for every header by either side. Now the situational aim: clear wide when deep,
                 // aim at goal when advanced, continuous between (§4.2a).
-                TargetIntent = GkHeadingIntentSource.HeaderAimTarget(in _agents[nearest].Position, t),
+                TargetIntent = GkHeadingIntentSource.HeaderAimTarget(in _agents[candidate].Position, t),
                 AttemptCommittedTick = (int)_clock.CurrentTacticalTick,
                 SetPieceContext = SetPieceContext.OpenPlay,
             };
             HeadingAgentAttributes attrs =
-                PlayerAttributeProjection.ToHeading(in _canonicalAttrs[nearest], t, fatigue: 0f);
-            _heading.CommitIntent(nearest, intent, attrs, _ball, (int)_clock.CurrentTick);
+                PlayerAttributeProjection.ToHeading(in _canonicalAttrs[candidate], t, fatigue: 0f);
+            int frame = (int)_clock.CurrentTick;
+            _heading.CommitIntent(candidate, intent, attrs, _ball, frame, frame + jumpDelay);
             _lastCommittedHeaderAttrs = attrs;
             _lastHeaderAttrsValid = true;
-            _headerCommittedThisEpisode[nearest] = true;
+            _headerCommittedThisEpisode[candidate] = true;
+        }
+
+        /// <summary>
+        /// Finds an outfielder who must start the jump before the ball enters the proximity trigger.
+        /// The forecast only selects an intent. Heading still tests the actual contact frame.
+        /// </summary>
+        private int FindAnticipatedHeaderCandidate(float rangeSq, out int jumpDelay)
+        {
+            int apexAge = HeadingJumpKinematics.ComputeApexFrame(0);
+            int firstContactAge = Mathf.Max(0, apexAge - HeadingMechanicsConstants.FramesEarlyTolerance);
+            int lastContactAge = Mathf.Min(HeadingJumpKinematics.ComputeLandingFrame(0),
+                apexAge + HeadingMechanicsConstants.FramesLateTolerance);
+            int lastJumpDelay = DeterministicSimConstants.AI_PHASE_STRIDE - 1;
+            Span<Vector3> flightBuffer = stackalloc Vector3[lastContactAge + lastJumpDelay + 1];
+            int flightFrames = ForecastAirborneBall(flightBuffer);
+            ReadOnlySpan<Vector3> flight = flightBuffer.Slice(0, flightFrames);
+            float dt = DeterministicSimConstants.FrameSeconds;
+
+            float radius = HeadingMechanicsConstants.HeadContactVolumeRadiusM;
+            float radiusSq = radius * radius;
+            int selected = -1;
+            jumpDelay = 0;
+            int earliestContact = flight.Length - 1;
+            float bestDistanceSq = radiusSq;
+            float lowestContactHeight = float.PositiveInfinity;
+            for (int offset = firstContactAge; offset < flight.Length; offset++)
+            {
+                lowestContactHeight = Mathf.Min(lowestContactHeight, flight[offset].z);
+            }
+
+            for (int i = 0; i < MatchEngineConstants.SQUAD_SIZE; i++)
+            {
+                ref readonly AgentState agent = ref _agents[i];
+                float dx = agent.Position.x - _ball.Position.x;
+                float dy = agent.Position.y - _ball.Position.y;
+                if (dx * dx + dy * dy <= rangeSq)
+                {
+                    continue;
+                }
+
+                // An anticipated episode has already started even while the ball is still
+                // approaching from outside the proximity trigger's radius.
+                if (_headerCommittedThisEpisode[i])
+                {
+                    _headerCommittedThisEpisode[i] = FlightEntersRange(agent.Position, agent.Velocity, flight, rangeSq);
+                    if (_headerCommittedThisEpisode[i])
+                    {
+                        continue;
+                    }
+                }
+
+                if (_isGoalkeeper[i] || _isSentOff[i] || _heading.HasActiveIntent(i) ||
+                    agent.CurrentState == AgentMovementState.GROUNDED ||
+                    agent.CurrentState == AgentMovementState.STUMBLING ||
+                    _ball.Velocity.x * dx + _ball.Velocity.y * dy < 0f)
+                {
+                    continue;
+                }
+
+                // Reject outfielders who cannot get near this flight even at full sprint.
+                float topSpeed = Mathf.Max(agent.Speed, LocomotionConstants.TOP_SPEED_MAX);
+                float reachLimit = topSpeed * flight.Length * dt + radius;
+                if (earliestContact < firstContactAge ||
+                    !FlightEntersRange(agent.Position, Vector2.zero, flight, reachLimit * reachLimit))
+                {
+                    continue;
+                }
+
+                float reach = HeadingJumpKinematics.ComputeJumpReach(
+                    PlayerAttributeProjection.ToHeading(in _canonicalAttrs[i], _teamIds[i], fatigue: 0f));
+                // JumpReach is the maximum head height. Reject a flight that stays above
+                // even that height plus the contact tolerance before integrating player movement.
+                if (lowestContactHeight - reach > HeadingMechanicsConstants.HeadContactVolumeHeightM)
+                {
+                    continue;
+                }
+
+                AgentState projectedAgent = agent;
+                float time = _clock.CurrentMatchTimeSeconds;
+                for (int frameOffset = 0; frameOffset <= earliestContact; frameOffset++)
+                {
+                    // Advance a copy under the held command. Future AI commands and contacts
+                    // can change the result, which only the real Heading update can confirm.
+                    _movement.Update(ref projectedAgent, in _attrs[i], in _perfs[i], in _commands[i],
+                        dt, time + frameOffset * dt, _isCollisionKnockdown[i], _collisionForces[i],
+                        _activePlayerTactics[i].Instructions.TightMarking);
+                    if (frameOffset < firstContactAge)
+                    {
+                        continue;
+                    }
+
+                    Vector3 position = flight[frameOffset];
+                    float px = position.x - projectedAgent.Position.x;
+                    float py = position.y - projectedAgent.Position.y;
+                    float horizontalSq = px * px + py * py;
+                    if (horizontalSq > radiusSq)
+                    {
+                        continue;
+                    }
+
+                    int firstAge = Mathf.Max(firstContactAge, frameOffset - lastJumpDelay);
+                    int lastAge = Mathf.Min(lastContactAge, frameOffset);
+                    for (int age = firstAge; age <= lastAge; age++)
+                    {
+                        float dz = position.z - HeadingJumpKinematics.ComputeHeadZ(0, reach, age);
+                        float distanceSq = horizontalSq + dz * dz;
+                        if (Mathf.Abs(dz) <= HeadingMechanicsConstants.HeadContactVolumeHeightM &&
+                            distanceSq <= (frameOffset == earliestContact ? bestDistanceSq : radiusSq))
+                        {
+                            selected = i;
+                            jumpDelay = frameOffset - age;
+                            earliestContact = frameOffset;
+                            bestDistanceSq = distanceSq;
+                        }
+                    }
+                }
+            }
+
+            return selected;
+        }
+
+        private int ForecastAirborneBall(Span<Vector3> flight)
+        {
+            BallState projectedBall = _ball;
+            int count = 0;
+            while (count < flight.Length && projectedBall.State == BallStateType.Airborne)
+            {
+                // The tactical trigger precedes integration, so offset zero is one step ahead.
+                BallPhysicsCore.UpdateBallPhysics(ref projectedBall, DeterministicSimConstants.FrameSeconds,
+                    SurfaceType.GrassDry, Vector3.zero, logger: null, matchTime: 0f, out bool hitGoalFrame);
+                if (hitGoalFrame || projectedBall.State != BallStateType.Airborne)
+                {
+                    break;
+                }
+
+                flight[count++] = projectedBall.Position;
+            }
+
+            return count;
+        }
+
+        private static bool FlightEntersRange(Vector2 position, Vector2 velocity,
+            ReadOnlySpan<Vector3> flight, float rangeSq)
+        {
+            float dt = DeterministicSimConstants.FrameSeconds;
+            for (int offset = 0; offset < flight.Length; offset++)
+            {
+                Vector2 projected = position + velocity * ((offset + 1) * dt);
+                float dx = flight[offset].x - projected.x;
+                float dy = flight[offset].y - projected.y;
+                if (dx * dx + dy * dy <= rangeSq)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private void RunPhysicsPhase()
         {
             EventBus.BeginPhase(PhaseId.Physics);
+            if (_collisionTrace != null) TracePhysicsBegin((long)_clock.CurrentTick);
             if (_matchEnded)
             {
                 return;
@@ -5358,8 +5776,11 @@ namespace TacticalDirector.MatchEngine
             // Match-flow completion (design note §3): a sent-off agent is frozen — forced to a stop
             // command every tick, overriding whatever the last AI dispatch left held (they will never
             // receive a new one, per the RunAiPhase skip above). Decelerates to rest and stays there.
+            // ERR-002-002: derive the per-agent acceleration opt-in from snapshotted active tactics.
+            Span<bool> accelerateMovingTracks = stackalloc bool[MatchEngineConstants.SQUAD_SIZE];
             for (int i = 0; i < MatchEngineConstants.SQUAD_SIZE; i++)
             {
+                accelerateMovingTracks[i] = _activePlayerTactics[i].Instructions.TightMarking;
                 if (_isSentOff[i])
                 {
                     _commands[i] = MovementCommand.Stop(_agents[i].Position);
@@ -5369,9 +5790,11 @@ namespace TacticalDirector.MatchEngine
             // Agents: the batch seam skips goalkeepers (Stage 0 — GK locomotion is Spec #11).
             // currentTime is the seconds-domain match clock (step B1), as OscillationGuard compares
             // elapsed transition times against WindowSeconds.
+            if (_collisionTrace != null) TraceMovementRead();
             _movement.UpdateAllAgents(
                 _agents, _attrs, _perfs, _commands, _isGoalkeeper,
-                _isCollisionKnockdown, _collisionForces, dt, _clock.CurrentMatchTimeSeconds);
+                _isCollisionKnockdown, _collisionForces, dt, _clock.CurrentMatchTimeSeconds,
+                accelerateMovingTracks);
 
             // GK LOCOMOTION (§5.Z.15). The batch seam above skips goalkeepers, and until now nothing
             // moved them: boot placement WAS the keeper's position for the whole ninety minutes
@@ -5568,8 +5991,14 @@ namespace TacticalDirector.MatchEngine
         private void RunResolvePhase()
         {
             EventBus.BeginPhase(PhaseId.Resolve);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || UNITY_INCLUDE_TESTS
+            if (_ball.State == BallStateType.OutOfPlay)
+                ObserveBallLooseStageA(BallLooseStageAKind.OutOfPlay);
+#endif
             if (_matchEnded)
             {
+                if (_collisionTrace != null)
+                    TraceResolveSkipped((long)_clock.CurrentTick, CollisionPassStatus.SkippedMatchEnded);
                 return;
             }
 
@@ -5590,6 +6019,8 @@ namespace TacticalDirector.MatchEngine
             if (ApplyPendingKeeperHandlingOffence())
             {
                 // The whistle ends this frame before stale collision/strike executors can act.
+                if (_collisionTrace != null)
+                    TraceResolveSkipped((long)_clock.CurrentTick, CollisionPassStatus.SkippedPendingWhistle);
                 return;
             }
 
@@ -5605,6 +6036,7 @@ namespace TacticalDirector.MatchEngine
 
             // C2 — physical collision remains in Resolve. W3's Physics feed is detection-only and
             // cannot mutate ball/agent state, so pre-W3 response ordering is preserved.
+            if (_collisionTrace != null) TraceBeforeCollisions(frameNumber);
             _collisionSystem.UpdateCollisions(
                 _agents, _attrs, _teamIds, _isGoalkeeper,
                 knockdownOut: _isCollisionKnockdown,
@@ -5616,6 +6048,7 @@ namespace TacticalDirector.MatchEngine
                 matchTime: matchTime,
                 eventConsumer: _eventConsumer,
                 ballDeflected: out bool ballDeflected);
+            if (_collisionTrace != null) TraceAfterCollisions();
             uint touches = _collisionSystem.AppliedBallTouchMask;
             for (int i = 0; i < MatchEngineConstants.SQUAD_SIZE; i++)
                 if ((touches & (1u << i)) != 0u) RecordPlayerBallTouch(i);
@@ -5933,7 +6366,12 @@ namespace TacticalDirector.MatchEngine
         private void ApplyRestart(Vector2 position, int awardedTeam, RestartCue cue,
             bool freeSubstitutionWindow = false, bool publishSubstitutionsNow = true)
         {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || UNITY_INCLUDE_TESTS
+            ObserveBallLooseStageA(BallLooseStageAKind.Restart, awardedTeam, detail: (int)cue);
+#endif
             ClearHandlingLawAtRestart();
+            // A′ (ERR-014-011): a law stop ends the tackle frame's fence; the award itself is law-governed.
+            ClearBallLooseFence();
             ObserveW8(W8StageAKind.Restart, awardedTeam, _possessingAgentId, cue);
             _ball = BallState.CreateAtPosition(new Vector3(
                 position.x, position.y, MatchEngineConstants.BALL_REST_HEIGHT_M));
@@ -6248,6 +6686,9 @@ namespace TacticalDirector.MatchEngine
             }
 
             var foulEvt = new FoulCommittedEvent(offender, victim, location, foulKind);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || UNITY_INCLUDE_TESTS
+            ObserveBallLooseStageA(BallLooseStageAKind.Foul, offender, victim);
+#endif
             EventBus.Publish(in foulEvt);
 
             byte? drawnKind = DetermineCardKind(v);
@@ -6543,6 +6984,11 @@ namespace TacticalDirector.MatchEngine
                 {
                     continue;
                 }
+                // A′ (ERR-014-011): the carrier just dispossessed this frame cannot receive the knock.
+                if (IsBallLooseFenced(i))
+                {
+                    continue;
+                }
                 Vector2 toAgent = _agents[i].Position - ballPosXY;
                 float distSq = toAgent.sqrMagnitude;
                 if (distSq > bestSq)
@@ -6571,6 +7017,9 @@ namespace TacticalDirector.MatchEngine
             FirstTouchResult result = _firstTouch.EvaluateFirstTouch(context);
             _firstTouch.ApplyTouchResult(result, context);
             ObserveW8(W8StageAKind.FirstTouch, toucher, (int)result.PossessionOutcome);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || UNITY_INCLUDE_TESTS
+            ObserveBallLooseStageA(BallLooseStageAKind.FirstTouch, toucher, detail: (int)result.PossessionOutcome);
+#endif
 
             switch (result.PossessionOutcome)
             {
@@ -6679,6 +7128,11 @@ namespace TacticalDirector.MatchEngine
                 {
                     continue;
                 }
+                // A′ (ERR-014-011): the carrier just dispossessed this frame cannot pick the ball back up.
+                if (IsBallLooseFenced(i))
+                {
+                    continue;
+                }
 
                 float distSq = (_agents[i].Position - ballPosXY).sqrMagnitude;
                 if (distSq > bestSq)
@@ -6697,6 +7151,9 @@ namespace TacticalDirector.MatchEngine
             {
                 TakeControlledPossession(claimer);
                 ObserveW8(W8StageAKind.LoosePickup, claimer);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || UNITY_INCLUDE_TESTS
+            ObserveBallLooseStageA(BallLooseStageAKind.LoosePickup, claimer);
+#endif
             }
         }
 
@@ -6834,6 +7291,8 @@ namespace TacticalDirector.MatchEngine
         /// <summary>Phase 5 — Events. Enters the Events phase and drains the tick's ledger.</summary>
         private void RunEventsPhase()
         {
+            // A′ (ERR-014-011): the fence ends with the frame's mechanics, before Snapshot serializes.
+            ClearBallLooseFence();
             EventBus.BeginPhase(PhaseId.Events);
             EventBus.DrainTick();
         }
@@ -6921,6 +7380,10 @@ namespace TacticalDirector.MatchEngine
             // _perfs (it stays the boot-neutral constant) — when it begins to, _perfs becomes
             // cross-tick state and MUST be serialized here (bump SNAPSHOT_SCHEMA_VERSION at that point).
             //
+            // v29: kickoff initialization/family are serialized explicitly. The selected controller's
+            // binding, cache and every row are serialized below. Unselected preallocated controllers
+            // remain boot identities and are never selected after kickoff. Per-agent Duty inputs are
+            // rebuilt each stride from serialized active PlayerTactic, so the carrier adds no state.
             // CROSS-TICK COVERAGE (D4 v8, completed by v17): every cross-tick gameplay surface is serialized.
             // NOTE (snapshot-deserialize-design.md KD-8): the v8-era "no cross-tick state is excluded" claim
             // below became STALE at v15, when match-flow completion added the match-flow.card-severity
@@ -6959,6 +7422,13 @@ namespace TacticalDirector.MatchEngine
             // Tick is also carried in the header; included here so the payload is self-describing
             // when decoded in isolation (replay/save tooling reads the payload directly).
             CanonicalSerializer.WriteU64(buf, ref o, _clock.CurrentTick);
+
+            // v29 / owner P3-B exception: catalogue metadata precedes all positioning state.
+            for (int t = 0; t < MatchEngineConstants.TEAM_COUNT; t++)
+            {
+                CanonicalSerializer.WriteBool(buf, ref o, _kickoffFormationInitialized[t]);
+                CanonicalSerializer.WriteI32(buf, ref o, (int)_kickoffFormations[t]);
+            }
 
             WriteBallState(buf, ref o, in _ball);
 
@@ -7067,12 +7537,14 @@ namespace TacticalDirector.MatchEngine
             }
             CanonicalSerializer.WriteI32(buf, ref o, _settledPossessionTeam);
 
+            // v29: count-prefixed contiguous rows; selected catalogue is in kickoff metadata.
             // v12 (c) — #25 per-team rotation state (FR-RO-013; #25 Appendix B order: the binding
             // permutation, then the LastComposedTarget cache — restore loads it VERBATIM, a re-seed
             // would break byte-identity (PASS-1 H-1) — then the per-pair state in table-row order).
             for (int t = 0; t < MatchEngineConstants.TEAM_COUNT; t++)
             {
                 RotationController rot = _positioning[t].CaptureRotationState();
+                CanonicalSerializer.WriteI32(buf, ref o, rot.PairCount);
                 for (int k = 0; k < rot.SquadSize; k++)
                 {
                     CanonicalSerializer.WriteI32(buf, ref o, rot.GetSlotOfAgent(k));
@@ -7316,6 +7788,18 @@ namespace TacticalDirector.MatchEngine
             }
 
             WriteHandlingLawState(buf, ref o);
+
+            // v30 (W13-F5/F6/F7, Agent Movement #2 §3.5.3.1): the tracking half of every held MovementCommand —
+            // IsTracking, TargetVelocity, IssueTimeS. Cross-tick: written on a stride, read every physics tick (the
+            // extrapolation origin and feed-forward). Appended last so no earlier offset moves; the six-field block
+            // above stays as it was.
+            for (int i = 0; i < MatchEngineConstants.SQUAD_SIZE; i++)
+            {
+                CanonicalSerializer.WriteBool(buf, ref o, _commands[i].IsTracking);
+                CanonicalSerializer.WriteF32(buf, ref o, _commands[i].TargetVelocity.x);
+                CanonicalSerializer.WriteF32(buf, ref o, _commands[i].TargetVelocity.y);
+                CanonicalSerializer.WriteF32(buf, ref o, _commands[i].IssueTimeS);
+            }
             payload.BytesWritten = o;
         }
 
@@ -7357,8 +7841,26 @@ namespace TacticalDirector.MatchEngine
 
             // Tick (the payload's self-describing copy) — restore the clock to the saved tick so the next
             // RunTick advances to tick+1, continuing the run exactly where the save was taken.
+            if (payload.BytesWritten - o < sizeof(ulong)
+                + MatchEngineConstants.TEAM_COUNT * (sizeof(byte) + sizeof(int)))
+                throw new InvalidOperationException("Truncated kickoff formation metadata.");
             ulong tick = CanonicalSerializer.ReadU64(buf, ref o);
             _clock.RestoreFromSnapshot(tick);
+
+            for (int t = 0; t < MatchEngineConstants.TEAM_COUNT; t++)
+            {
+                byte initialized = CanonicalSerializer.ReadU8(buf, ref o);
+                int formation = CanonicalSerializer.ReadI32(buf, ref o);
+                if (initialized > 1 || (formation != (int)TacticFormation.F442
+                    && formation != (int)TacticFormation.F433 && formation != (int)TacticFormation.F4231)
+                    || (initialized == 0 && (tick != 0UL || formation != (int)TacticFormation.F442)))
+                    throw new InvalidOperationException("Invalid kickoff formation metadata.");
+                _kickoffFormationInitialized[t] = initialized != 0;
+                _kickoffFormations[t] = (TacticFormation)formation;
+                _positioning[t].InitializeFormation(
+                    TacticalDirector.PositioningAI.TacticTranslation.ToFormationFamily(_kickoffFormations[t]),
+                    _posSnapshots[t]);
+            }
 
             ReadBallState(buf, ref o, ref _ball);
 
@@ -7441,7 +7943,7 @@ namespace TacticalDirector.MatchEngine
 
             for (int t = 0; t < MatchEngineConstants.TEAM_COUNT; t++)
             {
-                ReadRotationState(buf, ref o, _positioning[t]);
+                ReadRotationState(buf, ref o, _positioning[t], payload.BytesWritten);
             }
 
             for (int t = 0; t < MatchEngineConstants.TEAM_COUNT; t++)
@@ -7647,6 +8149,18 @@ namespace TacticalDirector.MatchEngine
 
             ReadHandlingLawState(buf, ref o);
             ValidateRestoredKeeperHandControl();
+
+            // v30 — the tracking half of each held command (writer mirror above); rebuild the full command.
+            for (int i = 0; i < MatchEngineConstants.SQUAD_SIZE; i++)
+            {
+                bool isTracking = CanonicalSerializer.ReadBool(buf, ref o);
+                Vector2 targetVelocity = new Vector2(CanonicalSerializer.ReadF32(buf, ref o), CanonicalSerializer.ReadF32(buf, ref o));
+                float issueTimeS = CanonicalSerializer.ReadF32(buf, ref o);
+                MovementCommand c = _commands[i];
+                _commands[i] = MovementCommand.ReconstructFromSnapshot(
+                    c.TargetPosition, c.DesiredState, c.DecelerationMode, c.FacingMode, c.FacingTarget,
+                    c.OverrideSafetyConstraints, isTracking, targetVelocity, issueTimeS);
+            }
 
             // Trailing region: the event ledger. RunSnapshotPhase appends the canonical event-ledger bytes
             // (EventBus.SerializeLedger — a 1-byte domain tag + u32 count, then any Tier A records) AFTER the
@@ -7987,9 +8501,16 @@ namespace TacticalDirector.MatchEngine
         /// <summary>Reads one team's #25 rotation state in the writer's block order and restores it through
         /// the <see cref="RotationController"/>'s validating restore seams (RestoreBinding / RestorePairState /
         /// RestoreLastComposedTarget).</summary>
-        private static void ReadRotationState(byte[] buf, ref int o, PositioningAITick tick)
+        private static void ReadRotationState(byte[] buf, ref int o, PositioningAITick tick, int payloadLength)
         {
             RotationController rot = tick.CaptureRotationState();
+            if (payloadLength - o < sizeof(int))
+                throw new InvalidOperationException("Truncated rotation row count.");
+            int pairCount = CanonicalSerializer.ReadI32(buf, ref o);
+            int remaining = payloadLength - o - rot.SquadSize * MatchEngineConstants.ROTATION_AGENT_STATE_BYTES;
+            if (pairCount != rot.PairCount || remaining < 0
+                || pairCount > remaining / MatchEngineConstants.ROTATION_PAIR_STATE_BYTES)
+                throw new InvalidOperationException("Rotation row count does not match kickoff formation.");
 
             int squadSize = rot.SquadSize;
             int[] binding = new int[squadSize];
@@ -8005,7 +8526,6 @@ namespace TacticalDirector.MatchEngine
                 rot.RestoreLastComposedTarget(k, target);
             }
 
-            int pairCount = rot.PairCount;
             for (int r = 0; r < pairCount; r++)
             {
                 RotationPairState pair = default;
@@ -8193,11 +8713,14 @@ namespace TacticalDirector.MatchEngine
             DismarkIntensity dismark = (DismarkIntensity)CanonicalSerializer.ReadI32(buf, ref o);
             BuildUpStructure buildUp = (BuildUpStructure)CanonicalSerializer.ReadI32(buf, ref o);
             RotationFreedom rotation = (RotationFreedom)CanonicalSerializer.ReadI32(buf, ref o);
+            int scheme = CanonicalSerializer.ReadI32(buf, ref o);
+            if (scheme < (int)MarkingScheme.Mixed || scheme > (int)MarkingScheme.ManOriented)
+                throw new InvalidOperationException($"Invalid snapshot marking scheme ordinal {scheme}.");
 
             return new TeamTactic(
                 mentality, formation, tempo, width, passing, pressing, line, defensiveLine, defWidth,
                 transitionWon, transitionLost, offsideTrap, triggerMask, focusPlay, gkDist, timeWasting,
-                marking, dismark, buildUp, rotation);
+                marking, dismark, buildUp, rotation, (MarkingScheme)scheme);
         }
 
         /// <summary>Reads a <see cref="PlayerTactic"/> in the <see cref="WritePlayerTactic"/> (Appendix B) field order.</summary>
@@ -8271,6 +8794,7 @@ namespace TacticalDirector.MatchEngine
             CanonicalSerializer.WriteI32(buf, ref o, (int)t.DismarkIntensity);
             CanonicalSerializer.WriteI32(buf, ref o, (int)t.BuildUpStructure);
             CanonicalSerializer.WriteI32(buf, ref o, (int)t.RotationFreedom);
+            CanonicalSerializer.WriteI32(buf, ref o, (int)t.MarkingScheme);
         }
 
         /// <summary>Serializes the full <see cref="BallState"/> field set in canonical order.
@@ -9161,6 +9685,10 @@ namespace TacticalDirector.MatchEngine
             {
                 EndGoalkeeperHandEpisode(previous);
             }
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || UNITY_INCLUDE_TESTS
+            if (previous != agentId)
+                ObserveBallLooseStageA(BallLooseStageAKind.Possession, previous: previous, next: agentId);
+#endif
         }
 
         /// <summary>
@@ -11218,4 +11746,22 @@ namespace TacticalDirector.MatchEngine
 // | 2.15 | 2026-11-06 | — | ERR-011-021: exact 60 Hz hand-control deadline, schema v28, law/feet split and regression coverage. |
 // | 2.16 | 2026-11-06 | — | PR #542 review: conditional editor/development/test call for the post-attachment ball fixture; release Resolve omits it. |
 // | 2.17 | 2026-11-10 | — | W13.0 / ERR-014-008: TestOnly_MarkAssignment read seam (per-team #14 committed assignment). No behaviour, schema or RNG change. |
+// | 2.18 | 2026-11-09 | — | Kickoff-fixed formation/Duty routing, count-prefixed v29 state and outcome validation. |
+// | 2.18 (branch-local W13) | 2026-11-11 | — | W13.1 / ERR-014-010: #14 mark-target composition in RunMechanicsAI under MatchEngineConstants.MarkMovementEnabled (default off; engine-wide); shared TeamPossessionAgent helper (behaviour-neutral); FillDefensiveSnapshot sets MarkMovementActive; TestOnly_ArmMarkMovement / TestOnly_MarkTarget / TestOnly_PressRole seams. No schema, RNG or domain-tag change; switch off = byte-identical. |
+// | 2.19 | 2026-11-12 | — | W13.1c / ERR-008-028: RunMechanicsAI writes TacticalContext.MarkTargetSpeed (the marked man's current speed; 0 for COVER_GK_ZONE) beside the mark target; TestOnly_MarkTargetSpeed seam. No schema, RNG or domain-tag change; switch off = unchanged. |
+// | 2.20 | 2026-11-12 | — | ERR-008-028 amendment: the marked man's speed selection extracted to the pure internal SelectMarkTargetSpeed (unit-tested); no behaviour change. |
+// | 2.21 | 2026-11-12 | — | W13.1c final pass: read-only TestOnly_Command seam (walk / jog command flips in a descriptive test). No behaviour, schema or RNG change. |
+// | 2.22 | 2026-11-16 | — | Merge main 3871c9ac (#434 / PR #543 at v2.18) into W13: both version histories kept; no code hunk conflicted. No behaviour, schema or RNG change; MarkMovementEnabled stays false. |
+// | 2.17 (branch-local #440) | 2026-11-10 | — | #440 Stage A development-only observer at tackle/ownership/censor boundaries. No gameplay, snapshot, RNG or tuning change. |
+// | 2.23 | 2026-11-18 | — | Merge main 4cdb4823 into #440 Stage A (PR #544): both version histories kept; no code hunk conflicted. No behaviour, schema or RNG change. |
+// | 2.24 | 2026-11-18 | — | A′ / ERR-014-011 (#14 §3.6.5.8, owner decision D1): BallLoose releases the ball with the geometry knock and fences the carrier out of first touch, loose pickup and keeper hand contact for the tackle frame. Fence is frame-local (cleared at Input, restart and Events), never serialized; no schema, RNG or draw change. |
+// | 2.25 | 2026-11-20 | — | ERR-010-005 (#441): TryCommitHeaderIntents passes _ball.Velocity to GkHeadingIntentSource.NearestHeaderCandidate, which now skips an agent the ball is moving away from (design §4.2 "moving toward them"). Ends the passer's commit on their own pass (#441 §6.7: 1,600 of 1,702 pass-attributed commits). No new constant, cross-tick state, schema, RNG stream, domain tag or draw site; snapshot digests change via the serialized Heading attempt state; ball/agent trajectories bit-identical on the six frozen seeds (#441 §6.8). |
+// | 2.26 | 2026-11-20 | — | ERR-010-005 PR #559 review P2: TryCommitHeaderIntents clears an agent's KD-7 episode latch only when the ball is possessed or below HeaderTriggerMinBallHeightM, or the agent is outside HeaderTriggerRangeM of it. It no longer clears every non-nearest agent, so a ball reversing in range (or a nearer agent interrupting) cannot re-commit the same agent. Same serialized bool[]; no schema, RNG or constant change. |
+// | 2.27 | 2026-11-21 | — | W13 blockers (F5-F10) and default flip: RunMechanicsAI writes TacticalContext.MarkTargetVelocity (pure SelectMarkTargetVelocity replaces SelectMarkTargetSpeed; ERR-008-029) and floors the mark stand-off at the two #2 hitbox radii + MinStoppingDistanceM (MarkContactFloorM; ERR-014-012); Serialize/DeserializeWorldState append the v30 tracking half of each held MovementCommand (ERR-002-001); TestOnly_MarkTargetSpeed replaced by TestOnly_MarkTargetVelocity; + TestOnly_TackleIntents. No RNG stream / domain tag / draw-order change. |
+// | 2.28    | 2026-11-23 | —      | W13.2: stage and serialize per-team schemes in v31; expose the pending scheme to AI preset decisions. |
+// | 2.29    | 2026-11-23 | —      | ERR-021-011: optionally carry the pending scheme into a team tactic update. |
+// | 2.30    | 2026-12-04 | —      | Clarify the Stage 0 header and GK triggers at the existing tactical call site. |
+// | 2.31    | 2026-12-07 | —      | #441: forecast aerial arrivals outside proximity range and commit one scheduled takeoff on the tactical stride. |
+// | 2.32    | 2026-12-07 | —      | ERR-010-007 review: protect live attempts and skip movement projection for flights above jump reach. |
+// | 2.33    | 2026-12-12 | —      | Collision trace seam: Physics/Resolve call MatchEngine.CollisionTrace.cs helpers only when _collisionTrace != null (null by default). Records pass status, pre-collision capture, examined pairs, whistle cancellation and the movement read. Not serialized; no schema, RNG, event or behaviour change. |
 #endregion

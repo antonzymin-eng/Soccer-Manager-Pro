@@ -1,0 +1,31 @@
+# Source identity — pinned-host Unity run of PR #569 (claude/career-save-digest-on-load) at ae68453e
+# Compile and EditMode ran in a new detached worktree with no Library; the player was built afterwards from it.
+
+commit: ae68453e589c37b461d5741b1d802b0e6b0f011b ("Advance six version pointers to the v0.45 client design and v2.252 src changelog")
+parent: 1245f08193173ae94eb2a2f52577e30c7f80aaae ("Check a career save against its sidecar digest on load"); ae68453e changes only docs
+src tree unchanged since 1245f081: yes
+tree (root): fbeade1113e38288919853b8097bfb055fa041b3
+tree src: c1cedfe9e51e6738656238872f2db965c5780256
+tree Packages: d71ce2b8dcdf897a4088717b7847023315f9423b
+tree ProjectSettings: 5dec802e2a7397b9e02b933200a8db0860bc5eea
+tree Assets: 070170334b81ce03dfccc4f26025f1cbfd7a0f63
+
+worktree: full detached git worktree (not sparse)
+Assets/Scripts: directory junction -> <worktree>/src (created after checkout; deliberately untracked)
+Library before compile: absent
+worktree modifications during compile and EditMode: none
+
+compile: 2026-11-30T14:44:50Z – 2026-11-30T14:47:16Z, exit=0
+EditMode (TacticalDirector.ClientApp.Tests): 2026-11-30T14:47:29Z – 2026-11-30T14:55:22Z, exit=0
+
+# Player build only (2026-11-30T14:55:42Z – 2026-11-30T14:56:41Z, "Build Finished, Result: Success.", 0 error CS):
+#   ?? Assets/CareerProbe/CareerProbe.cs (+ folder .meta)  scratch driver, copied here as career-probe-driver.cs.txt
+#   M  ProjectSettings/UnityConnectSettings.asset          written by Unity during the build itself
+# Assets/Scenes/Scene.unity was not changed: Career is already on at startup (_enableCareer: 1).
+# None of these were committed.
+player pass 1 (setup): 2026-11-30T14:56:48Z – 2026-11-30T14:56:57Z, exit=0
+player pass 2 (continue): 2026-11-30T14:57:12Z – 2026-11-30T14:57:18Z, exit=0
+
+unity: 6000.4.9f1 (f7258d6eebbe), revision 16197005
+host: owner's Windows 11 Home 10.0.26300 (x64) machine, Mono scripting backend
+owner's Editor: open on the main checkout throughout; not attached to this worktree; Unity MCP not used

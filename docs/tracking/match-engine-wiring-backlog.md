@@ -10,13 +10,143 @@
 
 ---
 
-> **UPDATED October 20, 2026 (local #441 candidate), v1.40:** The corrected six-seed
+> **UPDATED December 14, 2026 (W13 merge-commit audit against main `d59866c`), v1.58:** Documentation only.
+> - **W13 is merged, not branch-local.** `git log origin/main -- src/match-engine/MatchEngineConstants.cs`
+>   puts the default flip (`35a8a7f`, OD-2, schema 29 → 30) and the F5–F10 fixes (`70aa11d`) on main through
+>   PR #562 (merge `2f513fbc`, November 23, 2026). Follow-ups on main: PR #564 (`2d89e45a`, November 24;
+>   W13.2 schemes, §10 protocol, pinned-host receipt), PR #563 (`4e3c9605`, November 24; `ERR-002-001`
+>   amendment, a tracking agent leaves DECELERATING at the tracked speed) and PR #566 (`f829720a`,
+>   November 24; [120-match re-measurement](evidence/w13-flip-remeasurement-20261124/README.md)). Earlier
+>   W13 stages: PR #545 (`c7ec1131`) and PR #547 (`d290d844`, which also carries the W13.0 review fixes `fd73de7`). The W13 heading, its branch-dated
+>   subsection markers and sequence row 9 now cite these merges.
+> - **Still open for W13** ([open issues](open-issues.md#w13-defender-marking)): the
+>   [loose-ball knockdown](open-issues.md#w13-loose-ball-knockdowns) owner decision; the general
+>   [launch and walking acceleration](open-issues.md#agent-launch-walk-acceleration) entry; stand-off
+>   calibration under KD-W1; completion of the current-schema §10 capture; and the #434 player-control
+>   blocker, which the flip did not discharge.
+> - **W3 / row 7** now point at the latest #441 record, [§6.12](header-reachability-441-counters.md#612-contact-regression-and-live-play-measurement--december-8-2026) (December 8; PR #577,
+>   merge `78445940`), instead of the §6.7 November 20 rerun.
+> - **#434 part (i):** the "Draft PR #543 awaits" sentence in W3's #434 scope paragraph is annotated:
+>   PR #543 merged as `75485fc` (November 16, 2026).
+> - No wiring, spec, `[GT]`, schema or RNG change.
+
+> **UPDATED (prior) December 12, 2026 (status sync to main `7463566`), v1.57:** Documentation only.
+> - **W13:** the default-on switch merged to main in PR #562 (`2f513fb`, November 23, 2026). The v1.56
+>   note below called the branch unmerged; that is superseded. The pinned-host check closed with PR #564's
+>   receipt at `e6fe2224` ([receipt](evidence/host-w13fu-e6fe2224-20261124/README.md)). Still open: the
+>   §10 capture, stand-off calibration under KD-W1, the loose-ball knockdown finding and the #434
+>   player-control blocker ([open issue](open-issues.md#w13-defender-marking)). The W13 sequence row
+>   and §2 "Still open" list are updated to match.
+> - **Sequencing (§5):** calibration is off the PM-2 path. PM-2 keeps the current quick-sim constants
+>   and discloses the D-17 scale and D-09 shape limitations; the governed refit is a depth-phase item.
+> - **#441 (W3's Head side):** two contact-reachability repairs merged. PR #574 (December 4,
+>   `ERR-010-006`) keeps Heading attempts live through the contact window. PR #577 (December 8,
+>   `ERR-010-007`) forecasts header arrivals and schedules takeoff. #577's pinned Unity rerun at `657de028`
+>   passed, and its opt-in census found 2 executed outside-range headers in 6 matches
+>   ([receipt](evidence/host-err010007-35f4cc93-20261207/README.md)). **#441 stays open** on aerial
+>   positioning and contest frequency
+>   ([measurement record](header-reachability-441-counters.md#612-contact-regression-and-live-play-measurement--december-8-2026)).
+>   W3 stays WIRED BUT DORMANT until that evidence exists.
+> - **W9** keeps all three gates: #441 resolved, D-06 (the `ActionType` encoding decision), and the
+>   composure-noise rebaseline that ordinal 8 forces.
+> - **E5 (FR-PO-052):** the post-J-05 re-baseline ran December 4–5, 2026 on the pinned host (PR #576,
+>   merged December 7; [receipts](evidence/host-e5-1ba25e03-20261204/README.md)). Future re-baselines stay
+>   scheduled as per-tick cost moves. PR #580's perception cache merged after this baseline.
+> - KD-W1 is unchanged.
+
+> **UPDATED (prior) November 21, 2026 (W13 blockers fixed; default flipped ON), v1.56:** W13-F5..F10 fixed on branch
+> `claude/laughing-knuth-rj7vec` (unmerged): Agent Movement #2 §3.5.3.1 tracking command (`ERR-002-001`),
+> #8 §3.5.6 tracking MOVE (`ERR-008-029`), #14 Step 8a tackle reconciliation (`ERR-014-010` amendment 2) and
+> §3.13.1 contact floor (`ERR-014-012`); snapshot schema 29 → 30. `MarkMovementEnabled` now defaults to `true`
+> (OD-2). The 120-match off/on measurement is retained ([evidence](evidence/w13-flip-measurement-20261121/README.md)).
+> Results, per match, off → on:
+> - goals −16 to −17%;
+> - tackle attempts ×2.3;
+> - collision knockdowns +49% (new issue);
+> - #434 formation / Duty sensitivity reduced for F433 but not for F4231 or Duty.
+>
+> Pinned Unity, frozen lane and calibration are still open.
+
+> **UPDATED (prior) November 20, 2026 (ERR-010-005 review: KD-7 latch), v1.55:** The trigger's episode latch now
+> clears only when the ball is possessed, lands or leaves that agent's range, so a ball turning back
+> cannot re-commit the same agent (PR #559 review P2). Census and trajectories unchanged; the v1.54
+> physical-identity wording below is narrowed to position, velocity and score.
+
+> **UPDATED (prior) November 20, 2026 (#441 trigger selection fix, ERR-010-005), v1.54:** The Stage-0 header
+> trigger no longer commits a player the ball is moving away from. On the six frozen seeds, commits
+> fall 1,765 → 142 and passer self-commits 1,600 → 3; prepared and executed Head contacts stay at 0, so
+> W3 remains wired but dormant. Ball and agent position and velocity after every tick, and the scores (2–3, 1–4, 8–1, 3–5, 4–8, 4–5), are bit-identical pre/post on all six seeds; the snapshot digests differ, and the probe does not establish which serialized fields (Heading attempt state, the KD-7 latch) account for that. No new constant, so KD-W1 is not engaged.
+> [#441 counters §6.8](header-reachability-441-counters.md#68-post-fix-rerun--err-010-005-approach-condition-november-20-2026).
+
+> **UPDATED (prior) November 20, 2026 (W8 C sequence status), v1.53:** Sequence row 8 now records
+> W8 C and its paired measurement as complete. The October #441 note is a single quote.
+
+> **UPDATED (prior) November 20, 2026 (#441 current-main diagnosis), v1.52:** The [post-C rerun](header-reachability-441-counters.md#67-current-main-rerun--november-20-2026)
+> found one missed arrival, a stride-aligned early failure and a composed experimental off-stride
+> header. #441 remains open and gates W9.
+
+> **UPDATED (prior) November 19, 2026 (status sync: #434, #440 and W13 merged), v1.51:** PR #543 (#434 kickoff formation/Duty) merged November 16 (`75485fca`). PR #547 (W13.1 and W13.1c; mark movement switched OFF by default) merged November 16 (`d290d844`). PR #544 (#440 Stage A) and PR #549 (A′, `ERR-014-011`) merged November 19 UTC (`ea631129`, `a78a9a7a`). Documentation only: no engine, spec, `[GT]`, schema or RNG change. Still open: the W13 default flip (OD-2; W13-F5, F6, F7 and F9 block it), W13's §10 measurement and W13-F10; #434's player-control blocker, whose diagnosis has no recorded result; #440's B′ decisions D2, D4 and D6.
+
+> **UPDATED (prior) November 18, 2026 (#440 A′ characterized and Unity-validated), v1.50:** Six-seed before/after characterization (D1, descriptive, `docs/tracking/evidence/ball-loose-a-prime-char-20261118/`): same-frame carrier regain 24/24 before (`7ccc847f`) → 0/29 after (`e3029d1a`); every knocked ball moving at frame end (median 1.90 m/s). First-regain bins after: f+1..3 7, f+4..12 9, f+13..24 2, f+25..60 1, no regain in the window 10, censored 0; cumulative f+24 18/29. The fence mostly defers the carrier's regain rather than turning the ball over (tackler acquisitions 9 → 3); reported, not gated. Pinned-host Unity 6000.4.9f1 at `e3029d1a` (`docs/tracking/evidence/host-a-prime-e3029d1a-20261118/`): compile 0 `error CS`; MatchEngine 1,075 passed / 0 failed / 17 skipped / 1 inconclusive (the standing tackle-share case), DefensiveAI 153 / 0 / 28; all 14 `MatchEngineBallLooseReleaseTests` and 19 `TackleOutcomeResolverTests` pass. W2 stays wired and active.
+
+> **UPDATED (prior) November 18, 2026 (#440 A′ implemented, `ERR-014-011`), v1.49:** A′ (#440, owner decision D1) is implemented on branch `claude/440-a-prime`, `ERR-014-011` filed and resolved in the same commit. A `BALL_LOOSE` tackle used to leave the ball at rest at the carrier's feet, and he re-took it in the same frame (37 of 37 Stage A episodes). #14 §3.6.5.8 now knocks the ball with `0.6·max(c, 2.0 m/s)·n + 0.5·v_c` (n tackler→carrier, c closing speed; three un-calibrated `[GT]` plus a 0.01 m `[FIXED]` facing fallback) and fences the carrier out of first touch, loose pickup and keeper hand contact for that frame. The fence is a frame-local mask cleared at Input, every restart and Events entry; never serialized; no schema, RNG, draw-site or draw-order change. W2 stays wired and active; the change is behavioural by design. The D1 six-seed characterization and pinned-host Unity run are still to do.
+
+> **UPDATED (prior) November 18, 2026 (#440 owner decision D1; PR #544 merges main `4cdb4823`), v1.48:** Owner decision D1 (November 18, 2026) cuts #440 to A′: a geometry-derived BallLoose knock plus the one-frame carrier fence, accepted by correctness tests only. The Stage B 48-run experiment, its 25% caps and the fixed 2.5 m/s knock are withdrawn; Stage A's observer and evidence are the before-baseline. See [design v1.6](w-440-ball-loose-design.md#owner-decision-d1--november-18-2026). The branch-local #440 v1.41–v1.44 entries below are kept as history.
+
+> **UPDATED (prior) November 16, 2026 (W13 merges main `3871c9ac`), v1.47:** W13's branch-local v1.41–v1.46 entries and main's #434 v1.41–v1.46 entries are both kept below, newest first. #434 (PR #543) is now on main beneath W13; W13.1 still ships switched OFF, and the W13 section's open items (F5–F10, §10 measurement, OD-2) are unchanged.
+
+> **UPDATED (prior) November 13, 2026 (W13 landing checks), v1.46:** W13.0 D1/D2 are recorded as merged to main (PR #545, `c7ec1131`). On `6491de79` (W13 merged with main `39de4662`): six-seed full-match switch-off digests equal main on every tick, armed control differs ([six-seed full-match switch-off comparison](evidence/w13-switch-off-neutrality-20261113/README.md), non-certifying .NET 8.0.425); pinned Unity compile and MatchEngine / DefensiveAI / DecisionTree EditMode 0 failures ([pinned-host receipt](evidence/host-w13-6491de79-20261113/README.md)). Frozen-lane identity and §10 remain open; the default stays off.
+
+> **UPDATED (prior) November 12, 2026 (movement feedback review), v1.45:** Promote the already-recorded stale tackle limitation to W13-F9 and a dedicated open issue, with the actual-tick reproduction attached to ERR-014-010. Add W13-F10 for unresolved mirror asymmetry, blocking tight-floor calibration; qualify F5 speed caps, F6 gameplay impact and deterministic rerun independence. No production fix, new parameter, schema or approval change.
+
+> **UPDATED (prior) November 12, 2026 (W13.1c final pass), v1.44:** **Corrected-rig re-measurement of the W13.1c mark pace tier; NO production behaviour change, no new constant.** The marking rig left each teleported man's cached `Speed` / movement state stale (the scripted man ran his own AI inside every physics step), so the v1.43 numbers and the home / away asymmetry are superseded: peak marker-to-man gap home / away 2.6 m/s 2.73 / 2.78 m, 3.5 m/s 2.73 / 2.78 m, 5.0 m/s 3.09 / 3.13 m — an **uncorrected, phase-dependent lag**, plan target 3.0 m not met at 5.0 m/s (regression coverage only). Follow-ups **W13-F5** (goalward runner: still GROUNDED 19 / 40 strides, not only a rig artefact), **W13-F6** (gate flapping + OscillationGuard locks at any jog-band speed), **W13-F7** (stationary-man orbit) and **W13-F8** (1.0 m `TightMarking` stand-off at body contact) each **block the default flip (OD-2)**; the candidate real fix (Agent Movement #2 arrival braking / target-speed command, or a gate position term) is an owner decision. The `RotateVelocityToward` assert was a rig artefact (whole suite strict, none emitted). Probe digests unchanged. See W13 below.
+
+> **UPDATED (prior) November 12, 2026, v1.43:** **W13.1c review (High): the "mark pace tier" resolution did not hold in the jog band and is amended (`ERR-008-028`).** The always-on speed tier made a marker overshoot and orbit a 2.6–3.5 m/s man (peaks 8–10 m); the tier now applies only while the marker is slower than his man, which removes the overshoot but leaves a stable lag (peak 1.36–4.39 m; the plan's 3.0 m is not met for home runs). A man running at his goal-side marker collides with him and leaves the marker GROUNDED (rig, descriptive, `[Explicit]`): **open, follow-up W13-F5, blocks the default flip (OD-2).** Probe digests unchanged. See W13 below.
+
+> **UPDATED (prior) November 12, 2026, v1.42:** **W13.1 (mark movement, switched OFF by default) and W13.1c (mark pace tier) are landed on branch `claude/great-sagan-rpcmhp`, **unmerged** (W13.1 commits `7bee32d`, `3e42e76`, `af1aa4d`; review fixes `c57c035`, `68ceb7e` — pushed; W13.1c `1be7609` and this close-out are local, not pushed).** `ERR-014-010` (+ review amendment), `ERR-008-027`, `ERR-021-010`, `ERR-008-028`; `ERR-008-026` is an intentionally-unused tombstone. Validation is the non-certifying Linux gate only; frozen-lane identity and §10, Unity compile and stand-off calibration are pending; the default flip (OD-2) is a separate owner decision. Plan: [w-defender-marking-wiring-plan.md](w-defender-marking-wiring-plan.md).
+
+> **UPDATED (prior) November 10, 2026, v1.46:** #543 review follow-up adds [per-team scoring](evidence/formation-duty-20261109/README.md#characterization), allocation coverage and a [named player-control blocker](open-issues.md#formation-duty-player-control-blocker). Diagnosis is explicitly HOLD for Opus's single design; no new trace analysis or game code. Owner will run final-head Unity validation. Player-facing controls remain blocked until marking movement is fixed and validated; current preset/API reachability is acknowledged.
+
+> **UPDATED (prior) November 10, 2026, v1.45:** #434 kickoff formation/Duty is implemented in [draft PR #543](https://github.com/antonzymin-eng/Soccer-Manager-Pro/pull/543), with [90-match characterization and exact six-seed C0 identity](evidence/formation-duty-20261109/README.md). Full local gate passes; material non-default scoring changes are descriptive and require owner review. The pinned Unity host remains pending, so this is not a landed/certified item. #440 is separate; no Stage B fix is authorized.
+
+> **UPDATED (prior) November 10, 2026, v1.41:** **W13 opened — Defensive AI #14's mark assignment moves no defender (cross-references C10).** W13.0 (two live #14 defects, `ERR-014-008` / `ERR-014-009`) is **landed on branch `claude/great-sagan-rpcmhp`, **unmerged** (commits `b91a8ce` D1, `5d99fa0` D2, `fd73de7` review fixes; the branch has been pushed; it is not merged)**; W13.1 (the wiring, switched off by default) is **not started**. Validation is the non-certifying Linux gate only; frozen-lane characterization, digest adoption and pinned-Unity validation are pending. Plan: [w-defender-marking-wiring-plan.md](w-defender-marking-wiring-plan.md).
+
+> **UPDATED (prior) November 10, 2026, v1.44 (branch-local #440 accepted protocol revisions):** [Design v1.5](w-440-ball-loose-design.md) records the owner reply accepting G2 through f+60, f+24 descriptive, twelve fixed seeds / 48 runs, the retained 30 pooled complete-window floor and a 50% per-team review warning. It fixes the expanded seed list before results and retains mandatory review after any pass. Pooled 25% caps, C mechanism/policy/new parameter and source/run freeze remain pending; no Stage B code/capture. Stage A definitions/results and governing Unity target 210ede77 are unchanged.
+
+> **UPDATED (prior) November 10, 2026, v1.43 (branch-local #440 protocol review):** [Design v1.4](w-440-ball-loose-design.md) proposes pooled-only 25% gates and f+1..f+24 carrier-return window, with geometric caveats and descriptive time-to-regain distribution through f+60. Team/seed and f+1..f+3 reports are descriptive; no team quota. Proposed 30 pooled coverage floor can end inconclusive. No gameplay/capture or approval; C/D and state audit remain as before. Exact-source CI 210ede77 is green; Unity remains pending.
+
+> **UPDATED (prior) November 10, 2026, v1.42 (branch-local #440 design follow-up):** [Design v1.3](w-440-ball-loose-design.md) proposes option C as a measured experiment, not a shipping decision: 25% / 25% ceilings, f+1..f+3, fixed denominators/censor/coverage rules and stop/report/no tuning. Static audit requires an identically zero frame-local fence at save/off-tick boundaries or serialization/schema bump. D is fallback only. No new game code/capture; owner approval remains required before Stage B.
+
+> **UPDATED (prior) November 10, 2026, v1.41 (branch-local #440 Stage A):** [Draft PR #544](https://github.com/antonzymin-eng/Soccer-Manager-Pro/pull/544) measures main, independently of unmerged #434. [Census](evidence/ball-loose-stage-a-20261110/README.md): 37/37 tackle-frame carrier regains, all passive pickup; enabled/disabled and independent-main streams match exactly. Full local gate passes. #440 stays open: fix, proposed parameter and scoped no-regain policy require the owner decision in [design v1.2](w-440-ball-loose-design.md). No gameplay/spec/GT/schema change; pinned Unity remains pending.
+
+> **UPDATED (prior) November 9, 2026, v1.43:** The documentation-only [#434 preflight
+> v1.2](w-434-formation-duty-preflight.md) corrects a false claim: formation translation is
+> new consumer-side work, not an existing method. Its C0–C9 plan isolates Duty by side,
+> includes both teams on F4231, conditions base-reference reuse on source/probe evidence,
+> and separates hard correctness stops from football metrics with no established numeric
+> acceptance bands. P1–P4, the budget and slot-table acknowledgment remain pending.
+
+> **UPDATED (prior) November 9, 2026, v1.42:** The documentation-only [#434 preflight
+> v1.1](w-434-formation-duty-preflight.md) includes all eight production formation reads,
+> full F442-to-F433/F4231 slot mappings and a proposed non-default six-seed characterization
+> matrix. It compares split-row and contiguous count-prefixed v29 encodings, conditionally
+> preferring the latter with an explicit append-only-procedure exception. P1–P4 and acceptance
+> of the disclosed mapping tradeoff remain owner decisions; no gameplay or #440 change.
+
+> **UPDATED (prior) November 9, 2026, v1.41:** The owner approved narrowing #434 part (i) to
+> kickoff-only formation plus live Duty routing; in-match formation switching is a separate
+> follow-up. The documentation-only [#434 preflight](w-434-formation-duty-preflight.md)
+> records the production-read inventory and proposes the kickoff boundary, mid-match request
+> policy, v29 encoding and default-tactics comparison. Those implementation decisions remain
+> pending. No gameplay, schema, RNG, tuning or #440 change is made by this preflight.
+
+> **UPDATED (prior) October 20, 2026 (local #441 candidate), v1.40:** The corrected six-seed
 > arrival census records one geometric passage among 36,961,525 overlapping hypothetical
 > starts. Neither witness start is selectable under the existing 10 Hz/first-eligible-start
 > contract on the observed trajectories. A one- or two-physics-frame delayed take-off remains
 > a possible #10 timing-contract change, without composed contact proof. The initial local
-> zero remains withdrawn. #441 and W9 stay open. Develop #441 independently of W8 C, but
-> land only after C measurement; #434/#440 retain D-05. Definitions, limits and preserved
+> zero remains withdrawn. The [post-C rerun](header-reachability-441-counters.md#67-current-main-rerun--november-20-2026) supersedes this pre-C
+> status for current sequencing. October definitions, limits and preserved
 > evidence: [#441 counters §6.4–§6.5](header-reachability-441-counters.md#64-run-3--october-20-2026-corrected-local-arrival-census)
 > and [evidence package](evidence/header441-reachability-20261020/README.md).
 
@@ -32,7 +162,7 @@
 > frame in 1,721). Over the observed jump the ball never comes within 1 m horizontally in 1,528, and at its closest
 > horizontal approach it is above the head band in 1,740. These are closest-pass measures, not apex positions.
 > Not measured: missed genuine aerial arrivals and launch origin.
-> #441 stays open and still precedes W9; KD-W1 holds. Record: `header-reachability-441-counters.md` v0.4 (since advanced to v0.14) §6.
+> #441 stays open and still precedes W9; KD-W1 holds. Record: `header-reachability-441-counters.md` v0.4 (since advanced to v0.27) §6.
 >
 > **UPDATED (prior) October 10, 2026 (v1.35):** #441 counters landed, observation only: an internal, null-by-default
 > `HeadingMechanics` observer and the env-gated `header-reachability` measurement-lane instrument, with a
@@ -310,7 +440,14 @@ the witnesses prove geometry only, not a prepared or executed contact. The first
 withdrawn. Delivery, positioning and the contact/start contract still require investigation.
 [#441's definitions and result](header-reachability-441-counters.md#64-run-3--october-20-2026-corrected-local-arrival-census)
 and [preserved evidence](evidence/header441-reachability-20261020/README.md) bound this reading.
-#441 stays open and gates W9. Develop it independently now; land after W8 C measurement.
+The November 20 [current-main rerun](header-reachability-441-counters.md#67-current-main-rerun--november-20-2026)
+found one different strict arrival after W8 C, #434 and #440 A′. Its stride-aligned start failed early
+in live replay, while an experimental off-stride start executed the header. The latest record is
+[#441 §6.12](header-reachability-441-counters.md#612-contact-regression-and-live-play-measurement--december-8-2026)
+(December 8, 2026; PR #574 merged as `1af9a9a`): the pinned-host Unity census at PR #577's head
+`657de028` (December 8, before its merge as `78445940`; the merge differs from that head only under
+`docs/`, with `src/` and `tools/` identical) played six matches and recorded four attempts committed at a horizontal distance beyond `HeaderTriggerRangeM`, two of which became prepared contacts and then executed headers (seeds `0x0000000000000001` and `0x0000000099887766`). #441 stays open on aerial positioning
+and contest frequency, and gates W9.
 
 **Owner decision recorded September 23, 2026:** classify W3 **wired but dormant**. The Hand path and
 cross-claim plumbing are live; production Head participation is dormant upstream and remains owned by
@@ -327,6 +464,30 @@ like `MISSED`). #434 is re-authored on current `main`, not merged from the stale
 window, only with digest-identity evidence at default tactics on the frozen seeds; otherwise it waits
 for B→C. The owner has placed part (i) in PM-2 scope; PM-2 inclusion of
 (ii) and (iii) remains a D-08 question. Packet: `pre-b-decision-packets.md`.
+
+**Owner-approved scope reduction, November 9, 2026:** part (i) now selects positioning's
+formation at kickoff and keeps it fixed for the match, retaining FR-PA-039. Duty still routes
+per player throughout. In-match formation switching and formation-dependent lineup selection
+remain separate follow-ups. The [preflight](w-434-formation-duty-preflight.md) v1.4
+preserves owner acceptance of P1–P4, no numeric bands, the lineup limitation and the
+120-match fallback. [Implementation evidence](evidence/formation-duty-20261109/README.md)
+records full Linux validation, six-seed C0 exact identity and all 90 primary matches.
+World-state v29 restores the selected catalogue before state. Draft PR #543 awaits
+owner football review and pinned Unity compile/whole-assembly validation. *(v1.58: PR #543 merged
+to main as `75485fc`, November 16, 2026.)* #434 parts
+(ii)/(iii) remain excluded from PM-2. #440 Stage A is independent and has no gameplay fix.
+
+**Preflight review revision, November 9, 2026:** v1.1 expands the retained F442 identity/lineup
+limitations, dispositions the `SquadRating` reads, and proposes non-default formation/Duty
+characterization in addition to default identity. Two v29 encodings and their maintenance costs
+are presented for P3. The original documentation commit's Linux functional and Markdown-link CI
+jobs passed; this is not gameplay implementation or owner acceptance of P1–P4.
+
+**Second preflight review revision, November 9, 2026:** v1.2 identifies the missing explicit
+formation conversion, with live-input fallback and invalid-save tests/amendment work. It
+replaces the characterization proposal with one-sided mirrored Duty and both-F4231 contrasts,
+conditional inert-base reuse and explicit budgets. Non-default football metrics are descriptive
+unless numerical bounds are approved before capture; no measurement or gameplay change is claimed.
 
 **Durable evidence pointer:** `docs/tracking/evidence/pr439-w3/` preserves the result-bearing six-seed tables and run/artifact provenance. Its pre-W3 W3-specific zeros are explicitly structural placeholders, not measured activity; the table delta is not a pure W3 effect because the landing state also contains the W6 reattachment correction, #442/#443 merge and review-closure gameplay fixes. `docs/tracking/evidence/pr439-ref-archive/` preserves all 16 evidence-ref histories plus cited-run/ref/disposition ledgers. On 2026-09-25 all 16 `evidence/pr439-*` refs were deleted by the authorized exact-head atomic cleanup; `ref-disposition.tsv` records all 16 rows as `delete_now=true`, while `run-heads.tsv` remains the 15-row cited-run ledger. Deleted ref names remain provenance and their histories are retained in the archive.
 
@@ -472,6 +633,8 @@ residual ([open issue](open-issues.md#d07-keeper-avoidance)). D-07 general outsi
 itself landed in PR #515 (`1a3b4271`). Current ordering belongs to roadmap §5.1a.
 
 ### W9 — DT-emitted HEADER
+**Status (v1.57, December 12, 2026):** still blocked on all three gates: #441 resolved (open after the
+PR #574 and #577 repairs), owner decision D-06, and the composure-noise rebaseline below.
 Already recorded in OPEN ISSUES. Headers are triggered by an engine-side proximity heuristic, not
 decided by the tree. Blocked on `ActionType` ordinal 8 overflowing the 3-bit composure-noise field,
 which forces a rebaseline — a real cost, and the reason it has not been done.
@@ -508,6 +671,92 @@ specular reflection that filled its place.
 was a passive mirror of the incoming ball — `TargetIntent` computed a real aim point and it changed
 nothing downstream. Resolved as of `ERR-010-002`; the detection gap that let it ship unnoticed is
 not.
+
+### W13 — Defensive AI #14's mark assignment never moves a defender — ⚠️ **W13.0 MERGED (PR #545, `c7ec1131`); W13.1 AND W13.1c MERGED (PR #547, `d290d844`, November 16, 2026); BLOCKERS F5–F10 FIXED AND DEFAULT FLIPPED ON, MERGED (PR #562, `2f513fbc`, November 23, 2026); W13.2 AND PINNED-HOST CHECK MERGED (PR #564, `2d89e45a`); `ERR-002-001` AMENDMENT MERGED (PR #563, `4e3c9605`); RE-MEASUREMENT RECORDED (PR #566, `f829720a`); OPEN: LOOSE-BALL KNOCKDOWN DECISION, LAUNCH/WALKING ACCELERATION, CALIBRATION UNDER KD-W1, §10 CAPTURE, #434 PLAYER-CONTROL BLOCKER (v1.58)**
+**Evidence (plan §1.1, verified at main `d4b026aa`):** #14 assigns MAN_MARK / INTERCEPT_RUNNER / COVER_GK_ZONE every 10 Hz stride, but its assignments reach gameplay only through tackle intents (`TackleIntentEvaluator`, the assigned opponent within 3 m) and the trap's demotion of DEFENSE-line marks. The per-agent `GetAssignment` has no production caller, the team `MarkDirective` is read by nothing but a `TestOnly_` seam, and `MarkAssignment.TargetPosition` has no reader outside `defensive-ai` except the serializer. No invariant (1 back-line ZONAL, 2 ≤ 4 MAN_MARK, 3 20 m) constrains anything that moves today. **C10** (§4: `MarkAssigner` is ball-blind) is the same finding from the tackle side; no earlier item covered movement. The highest prior item was W12, so this is W13.
+
+**W13.0 — D1 (`b91a8ce`) and D2 (`5d99fa0`) merged to main in PR #545 (`c7ec1131`, November 10, 2026); the review fixes (`fd73de7`) are on branch `claude/great-sagan-rpcmhp`, unmerged.** *(v1.58: `fd73de7` (`fd73de7746cf`) merged to main in PR #547, `d290d844`, November 16, 2026, through that merge's second parent.)* Two live defects found while verifying the plan: **D1 `ERR-014-008`** (the away team's #14 defended the wrong goal: `DefendsX0(teamId)` against a snapshot already in the defending team's canonical frame) and **D2 `ERR-014-009`** (retained marks kept their commit-time `TargetPosition`, blinding Invariant 3). Both were fixed with their spec text (#14 §1/§2/§3/§5) and tests; KD-W1 exempts defect fixes. D-05 (no behaviour-changing landing inside an open A→B / B→C window) was **not verified** from this checkout (the plan's OD-1 says to check `path-to-playable-roadmap.md` at commit time); the owner approved landing W13.0 first. **Validation to date is the non-certifying Linux `dotnet-ci` gate only.** Pending hand-offs, none run: the frozen-lane (SDK 8.0.426 / CLR 8.0.32) six-seed characterization and digest adoption (plan §9 ④, owner decision), and the pinned Unity 6000.4.9f1 compile and EditMode validation (`src/CLAUDE.md`).
+
+**Review item L3 (known limitation, not fixed):** `DefensiveAITick` computes tackle intents (Step 6) before the trap (Step 7) and Invariant 3 (Step 8), so a COMMIT can be published for a mark demoted in the same tick — more often now that Invariant 3 measures the live distance. Fix candidates (demote first, or drop intents for demoted marks) change tackle exposure again, so they follow the measurement.
+
+**Review item L7 — behavioural shifts to measure (do not tune):** away-team threat ranking / mark targets, INTERCEPT_RUNNER eligibility, last-man and COVER_GK_ZONE, coverage depth and the COMMIT / JOCKEY / HOLD mix, trap arming and step-up, Invariant 1/2 demotion order; both teams: Invariant 3 on the live distance inside a dwell lock, immediate release of a mark on a sent-off / absent target; downstream, the away tackle rate and foul / card exposure. **Every measurement taken before W13.0 is confounded for the away team** (#543 traces, #440 windows, the W2 tackle census, any home-versus-away comparison); re-capture before reading a stratum difference (plan rule R5).
+
+**W13.1 and W13.1c — landed on branch `claude/great-sagan-rpcmhp`, **unmerged** (W13.1 commits `7bee32d`, `3e42e76`, `af1aa4d`; review fixes `c57c035`, `68ceb7e` — pushed; W13.1c `1be7609` and this close-out are local, not pushed).** *(v1.58: superseded. All six commits are on main through PR #547, `d290d844`, November 16, 2026; the default-OFF statement below was superseded by the PR #562 flip.)* Behind `MatchEngineConstants.MarkMovementEnabled` (`Config.GetBool("match-engine", "MarkMovementEnabled", false)`, **default OFF, engine-wide**): #14 `MarkTargetComposer` (goal-side point at an un-calibrated 2.0 m stand-off, 1.0 m with the agent's #21 `TightMarking`; COVER_GK_ZONE passthrough; no target for ZONAL, a stale tick, a missing or inactive man, or a team in possession), gated Invariant 4 (one marker per opponent; with the switch active the invariant order is 1 → 3 → 4 → 2, otherwise exactly the old 1 → 2 → 3), `TacticalContext.HasMarkTarget` / `MarkTarget` / `MarkTargetSpeed`, the #8 MOVE override (pitch-clamped, no depth adjustment) and PRESS priority-2 skip for marking agents, and the W13.1c pace tier (a mark-point MOVE paces at the larger of its distance tier and the man's speed tier, `JogEnter` / `SprintEnter`, no new constant). Spec + code together: #14 §1–§6 / Appendix A (new §3.13.1, FR-DA-038 / 039), #8 §2.2.6 / §3.1.7.2 / §3.1.8.2 / §3.5.6, #21 §2.2.2 / §3.4. No schema, RNG or domain-tag change; no new serialized state. **Switch-off identity evidence (non-certifying, Linux SDK 8.0.133):** the env-gated `TD_MARK_IDENTITY_PROBE=1` six-seed snapshot digests at frame 18,000 are **identical** between the W13.0 tip `f64729d`, the W13.1 tip, the review-fix tip and the W13.1c tip: seed `0x0123456789ABCDEF` `3CAD6A39B3E087A2A78807692CB63DB34F120DD4330F2BF69F08137608AB8BC0`; `0x1111111111111111` `FB6717A39DDA03ABE898E15692B224E2D4D55721C021A6D892AE676E5E4EEAF5`; `0x2222222222222222` `99AA9073DBF048DC5D1489F49AF0B5F6D1E70861E0A862CBCFFAD09F5A5E8D1E`; `0x3333333333333333` `04447EE6D6D411E0F0C62CEEA353067AE5DCCC5AA88EE921232C4D04FCD7C216`; `0xDEADBEEFCAFEBABE` `D968089D888FEC524B97F6AE47EA24194BC92259590EF780C842A1C09F481A1C`; `0x0F0F0F0F0F0F0F0F` `E010223EEDCD40F5B5ADC00D0E48F7BD987DCF7456229468B8EB09B1AB64337A`. This is evidence on one toolchain, not a frozen-lane or certified result. **Gates (non-certifying Linux, SDK 8.0.133, NOT the frozen lane):** W13.0 baseline 4,505 passed / 0 failed / 225 skipped; after W13.1 + review fixes 4,582 / 0 / 226; after W13.1c **4,606 passed / 0 failed / 226 skipped** (`bash tools/run-tests-local.sh --pr`, PASSED; Defensive AI 148 / 28, Decision Tree 161 / 4, Match Engine 977 / 17; the +1 skip is the env-gated identity probe, and the two `[Explicit]` descriptive cases are not counted). `tools/doc-consistency-check.py` PASS; `tools/recurring-defect-lint.py` at the f64729d baseline (123 errors).
+
+**Not done / not verified:** the pinned Unity 6000.4.9f1 compile and EditMode validation; the frozen-lane (SDK 8.0.426 / CLR 8.0.32) six-seed full-match identity of the switch-off build against the W13.0 tip and the §10 football measurement (60 armed matches); calibration of the 2.0 m / 1.0 m stand-offs (un-calibrated `[GT]`, KD-W1). **`MarkMovementEnabled` stays default OFF; flipping it is a separate owner decision (OD-2) that follows §10, and the player-facing Formation / Duty controls stay blocked until then.** The F4231 kickoff test and the #543 `MatchEngineFormationDutyTests` re-run wait for #543 to merge.
+
+**Known limitations (recorded, not fixed):** (1) tackle intents are computed before the trap and the invariants, so an agent demoted by Invariant 3 or 4 may still issue a tackle intent in that stride when armed (extension of the W13.0 L3 note); (2) *(withdrawn, final pass)* the `RotateVelocityToward` degenerate-velocity assert the marking rig tripped was a rig artefact — the teleported man's cached `Speed` / state was stale; with the rig corrected the whole suite runs strict and emits none (archived in `open-issues-resolved.md`); (3) **pace tier (ERR-008-028, amended twice):** the first W13.1c version applied the man's speed tier unconditionally and made a marker overshoot and orbit a 2.6–3.5 m/s man (peaks 8–10 m); it now applies only while the marker is slower than his man, which removes the overshoot but leaves an **uncorrected, phase-dependent lag** — corrected-rig peak marker-to-man gap, home / away, man accelerating at 2 m/s² for 60 strides, 2.0 m stand-off: 2.6 m/s 2.73 / 2.78 m, 3.5 m/s 2.73 / 2.78 m, 5.0 m/s 3.09 / 3.13 m (v1.43's table was taken on a contaminated rig); the plan's "≤ 3.0 m" is not met at 5.0 m/s, and those two cases pass with the gate reverted so they are regression coverage only; the tests assert goal-side from stride 2 and a gap below `MoveJogThreshold` (6.0 m), not the peaks; the earlier "mark lost at stride 54" was Invariant 3; (3a) **W13-F6 — BLOCKS THE FLIP:** the gate compares speed MAGNITUDES (not the along-run component) with no hysteresis, so the command flips WALK / JOG at any jog-band speed and trips Agent Movement's OscillationGuard (>6 transitions/s ⇒ 0.5 s lock): 2.6 m/s 32 / 59 flips, 4 lock entries, 23 locked strides; 3.5 m/s 37 flips, 3 locks, 15 locked strides; 5.0 m/s 13 flips, 0 locks (`Descriptive_RunnerEnvelope_PeaksCommandFlipsAndGuardLocks`, `[Explicit]`); (3b) **W13-F5 — BLOCKS THE FLIP:** a man running toward the defended goal at his goal-side marker collides with him and the marker is GROUNDED (speed 0.00) for 19 of 40 strides on the corrected rig (minimum gap 0.68 / 0.50 m, ends 6–10 m behind; `Descriptive_GoalwardRunner_MarkerStateAndContact`, `[Explicit]`; not only a rig artefact); (3c) **W13-F7 — BLOCKS THE FLIP:** the marker orbits a stationary man's mark point (constant 2.20 m/s, 0.01–0.86 m from the point over the last 15 of 60 strides; `Descriptive_StationaryMan_MarkerSettlingAndSeparation`, `[Explicit]`; predates W13.1c); (3d) **W13-F8 — BLOCKS FLIPPING WITH `TightMarking`:** the 1.0 m tight stand-off is at body contact — against a 2.6 m/s runner the marker sits 0.82–0.84 m away, level, and is not goal-side on 54 of 60 strides away / 1 of 60 home; against a stationary man 0.82–1.11 m, goal-side 12 / 15 home and 4 / 15 away; the static `TightMarking_UsesTheTightStandoff` test (composed target position) still passes; the tight runner cases are descriptive only; a constant / contact-aware floor / goal-side criterion change is a calibration / owner decision (KD-W1); **candidate real fix for F5–F7 (owner decision): an Agent Movement #2 arrival-braking / target-speed command, or a position term / latch in the gate (a new un-calibrated dial) — not invented here**; (4) a marker leaves his man for a loose ball in reach (descriptive: INTERCEPT 20 of 20 decisions, both teams); (5) the switch is config-level, engine-wide (both teams) and not serialized, so a restored engine must be re-armed (OD-11, locked by test); (6) per-team `MarkingScheme` is W13.2, not built.
+
+**Remaining W13 follow-ups (not started):** **W13-F5** the goalward-runner collision (still GROUNDED 19 / 40 strides on the corrected rig, min gap 0.68 / 0.50 m, ends 6–10 m behind; diagnose in the engine with a free-running attacker; **blocks the default flip**); **W13-F6** the gate's WALK / JOG flapping and OscillationGuard locks at any jog-band speed (**blocks the default flip**); **W13-F7** the stationary-man orbit (**blocks the default flip**); **W13-F8** the 1.0 m `TightMarking` stand-off at body contact (**blocks flipping with `TightMarking`**; calibration / owner decision); the real fix for F5–F7 and the residual pace-tier lag is an Agent Movement #2 arrival-braking / target-speed command or a gate position term — an owner decision; **W13.2** per-team `MarkingScheme` (a #21 field and a world-schema bump after #543's v29); **W13-F1** `MarkTargetEntityId` (ERR for the #14 §7.2 / #21 §3.5 stage conflict); **F2** between-lines pickup (only if §10 shows residual exposure); **F4** trap step-up after the D4 unit fix — the plan defines no F3. Formation / Duty player controls stay blocked until the default flip (OD-2). The §3 retained-trace diagnosis is a hand-off to the #543 owner's agent and does not block code.
+
+**Additional tracked follow-ups (November 12 review):** **[W13-F9](open-issues-resolved.md#w13-stale-tackle-after-demotion)** promotes the stale-request limitation above to an explicit default-flip blocker; attach fix/replay evidence to the existing ERR-014-010 record, not a duplicate ERR. **[W13-F10](open-issues-resolved.md#w13-mirror-asymmetry)** tracks unexplained home/away differences and blocks using the F8 probe data to set the tight-marking floor. Existing [F5](open-issues-resolved.md#w13-goalward-runner-collision), [F6](open-issues-resolved.md#w13-gate-flapping-guard-locks), [F7](open-issues-resolved.md#w13-stationary-man-orbit) and [F8](open-issues-resolved.md#w13-tight-standoff-body-contact) remain their owning issue records; movement planning links them instead of creating a parallel status register. See their dated review qualifications.
+
+
+**Blockers fixed and default flipped ON — November 21, 2026 (branch `claude/laughing-knuth-rj7vec`; merged to main in PR #562, `2f513fbc`, November 23, 2026 — flip commit `35a8a7f`, F5–F10 commit `70aa11d`).**
+
+- **F5 / F6 / F7** — `ERR-002-001` + `ERR-008-029`. A mark-point MOVE is now one Agent Movement #2 §3.5.3.1 *tracking*
+  command: the point's velocity as feed-forward plus arrival braking within the controlled floor, extrapolated at
+  60 Hz from the 10 Hz command (≤ 0.2 s). The W13.1c walk / jog tier is withdrawn. Corrected rig, both teams:
+  - 0 command changes and 0 guard locks; was 32 / 59 flips and 4 locks at 2.6 m/s.
+  - Peak gap 2.17 m at 2.6 / 3.5 / 5.0 m/s; was 2.73–3.13 m.
+  - Goalward runner: 0 / 40 GROUNDED strides; was 19 / 40.
+  - Stationary man: the marker settles at 0.00 m/s, 0.05 m from the point; he used to orbit at 2.20 m/s.
+
+  A first 0.1 s staleness limit dropped the feed-forward on the sixth frame of every stride. That alone left 2–3
+  guard locks per run; 0.2 s removed them.
+- **F8** — `ERR-014-012`. The stand-off is floored at the two hitbox radii + 0.1 m. A tight marker is goal-side 15 / 15
+  against a stationary man and on every stride against a 2.6 m/s runner; was 4 / 15 and 6 / 60 away.
+- **F9** — `ERR-014-010` amendment 2. #14 Step 8a reconciles tackle requests with the final assignments. Not
+  switch-gated.
+- **F10** — explained. Mirror rounding was amplified by the flip and the orbit. Home and away are now
+  stride-identical, except where bodies touch.
+
+**November 23 follow-up.** Tight goalward contact is resolved. W13.2 activates per-team marking
+schemes, and the six-seed frozen same-schema identity check passed. Distance tuning is deferred
+under KD-W1. The current-schema §10 capture and descriptive pilots are tracked in the
+[W13 follow-up validation](w13-follow-up-validation.md).
+
+The former `[Explicit]` descriptions are now asserted regressions in `MatchEngineMarkingTests`.
+`MarkMovementEnabled` defaults to **true** (OD-2).
+
+**Flip measurement** ([evidence](evidence/w13-flip-measurement-20261121/README.md); descriptive, non-certifying Linux,
+6 seeds × #434 C0–C9 × off / on; per-match means, off → on):
+
+| Metric | Off | On |
+|---|---|---|
+| Goals, home | 6.37 | 5.27 |
+| Goals, away | 4.90 | 4.13 |
+| Shots | | +16 to +24% |
+| Tackles missed | 10.7 | 24.8 |
+| Tackle fouls | 0.53 | 1.12 |
+| Grounded agent-ticks | | +55% |
+| Guard-lock entries | | −21% |
+
+#434 sensitivity (changed team's goals against C0):
+
+| Case | Off | On |
+|---|---|---|
+| F433 home | ×2.70 | ×1.33 |
+| F433 away | ×2.05 | ×0.87 |
+| F4231 home | ×1.56 | ×2.10 |
+| all-Attack home | ×2.89 | ×3.33 |
+
+New finding [`w13-loose-ball-knockdowns`](open-issues.md#w13-loose-ball-knockdowns): collision knockdowns rise from
+1,884 to 2,799 per match. Most happen with the ball loose, when both teams compose mark points.
+
+**Still open (updated v1.58, December 14, 2026; source: [open issues](open-issues.md#w13-defender-marking)):**
+- the [loose-ball knockdown finding](open-issues.md#w13-loose-ball-knockdowns), an owner decision;
+- [general launch and walking acceleration under tracking](open-issues.md#agent-launch-walk-acceleration)
+  (opened November 23 in the W13 review);
+- stand-off calibration (KD-W1; after W9/W10 and the loose-ball marking decision);
+- completion of the current-schema §10 capture;
+- the #434 player-control blocker (not discharged).
+
+*Closed since this list was first written:* the pinned Unity compile and EditMode run (PR #564's
+receipt at `e6fe2224`); switch-off identity on the pinned runtime (November 23, six seeds); W13.2,
+activated November 23 and merged in PR #564 (`2d89e45a`); the `ERR-002-001` DECELERATING-exit
+amendment (PR #563, `4e3c9605`) and the 120-match post-#563 re-measurement (PR #566, `f829720a`).
+
 
 ---
 
@@ -670,7 +919,9 @@ Recorded so a later sweep does not re-litigate them.
 owns parallel lanes, the one-host queue and decisions. The table below retains historical wiring
 order and evidence; its old W2 activation/KD-7a notes are dated records, not current blockers.
 Current engine path is pre-B freeze → B/A→B evidence → C/B→C evidence, then included fidelity
-landings and the selected anchor's governed calibration. #441 precedes W9; W10 also waits for
+landings. PM-2 keeps the current quick-sim constants and discloses the engine/quick-sim scale
+mismatch (D-17) and the shape limitation (D-09); there is no refit before PM-2. The governed
+calibration and refit belong to the depth phase (v1.57). #441 precedes W9; W10 also waits for
 the #7/#8/#11 reaction contract corrections. Substitutions are a census-dependent edge, and
 the #3 field documentation correction has no blocking consumer. The PM-2 anchor decision can
 select a subset of later fidelity work; final complete-engine calibration still obeys KD-W1.
@@ -687,9 +938,10 @@ throughout; `[GT]` landings are frozen per KD-W1 until the final pass.
 | 4 | ~~**W4** keeper perception~~ ✅ **WIRED Sep 13, 2026** (PR #403) | Live all-body LOS now gates DT `SAVE` without contaminating the W1 raw-`SaveArmed` rush veto; real body deflections restart reaction timing in the same Resolve call through a dedicated non-shot seam. No new serialized state or event ABI. W12 subsequently landed as sequence row 5. |
 | 5 | ~~**W12** gate-firing instrument~~ ✅ **LANDED Sep 14, 2026** (PR #410) | Pre-#398 runtime census + separate unread-serialized-field sweep are recorded; the pass feed is dark before W5 by measurement, not inference. |
 | 6 | ~~**W5**~~ / ~~**W7**~~ / ~~**W6**~~ ✅ **WIRED Sep 15, 2026** | W5/W7 are landed and W6 now gives open-play possession a physical Controlled carrier/attachment/release path. W6 itself did not arm W2. The separately pre-registered P-W6-1 run and same-head/same-seed disarmed control are complete and clear the historical stall blocker; only the separate production activation change remains before the post-W2 calibration pass. |
-| 7 | **W3** + AGENT_BALL fan-out — **WIRED BUT DORMANT** | PR #439 is landed; do not rebuild the fan-out. #441 owns Head-contact reachability before W9; develop independently of W8 C now, land after its measurement. |
-| 8 | **W8 B → C**, then **W9**, **W10** | B landed in PR #511; C law/measurement remains. Preserve A→B/B→C isolation and consumer-specific spec/host gates in roadmap §5.1. |
-| — | **then** governed calibration and quick-sim recapture/refit | Complete-engine calibration stays under KD-W1; PM-2 uses its explicitly selected anchor, with KD-7a/KD-8 shape disposition before milestone closeout. |
+| 7 | **W3** + AGENT_BALL fan-out — **WIRED BUT DORMANT** | PR #439 is landed; do not rebuild the fan-out. #441 owns Head-contact reachability before W9. The latest record is [#441 §6.12](header-reachability-441-counters.md#612-contact-regression-and-live-play-measurement--december-8-2026) (December 8, 2026): the pinned-host Unity census at PR #577's head `657de028` (December 8, before its merge as `78445940`; the merge differs from that head only under `docs/`, with `src/` and `tools/` identical) played six matches and recorded four attempts committed at a horizontal distance beyond `HeaderTriggerRangeM`, two of which became prepared contacts and then executed headers (seeds `0x0000000000000001` and `0x0000000099887766`). #441 stays open on aerial positioning and contest frequency. The November 20 [post-C rerun](header-reachability-441-counters.md#67-current-main-rerun--november-20-2026) is historical. |
+| 8 | **W8 B → C** ✅ **LANDED**, then **W9**, **W10** | B landed in PR #511. W8 C landed November 6 in PR #542, with the law change and paired B→C measurement complete. See the [roadmap §5.1](path-to-playable-roadmap.md) for the remaining W9/W10 gates and the [W8 C results](w8-c-implementation-results.md) for the measurement. |
+| 9 | **W13** defender-marking wiring — **W13.0 / W13.1 / W13.1c MERGED (PR #545 `c7ec1131`; PR #547 `d290d844`); blockers F5–F10 fixed and the default flipped ON, merged in PR #562 (`2f513fbc`, November 23, 2026); W13.2 per-team schemes merged in PR #564 (`2d89e45a`); follow-ups PR #563 (`4e3c9605`) and PR #566 (`f829720a`) merged** | It is a behaviour-changing landing outside any open A→B / B→C window: W8 C has landed. The flip measurement is retained. The pinned-host check closed with PR #564's receipt, and the pinned runtime reproduced switch-off identity on November 23 ([evidence](evidence/w13-follow-ups-20261123/README.md)). Still open (v1.58): the loose-ball knockdown owner decision (`w13-loose-ball-knockdowns`), general launch and walking acceleration (`agent-launch-walk-acceleration`), stand-off calibration (KD-W1), completion of the current-schema §10 capture, and the #434 player-control blocker. |
+| — | **then, in the depth phase,** governed calibration and quick-sim recapture/refit | Complete-engine calibration stays under KD-W1. **Not on the PM-2 path (D-17, v1.57):** the PM-2 A4a check failed on November 24, 2026; PM-2 keeps the current quick-sim constants and discloses the scale mismatch (D-17) and the shape limitation (D-09). The single governed recapture/refit and lock is a depth-phase item ([roadmap §5.1a](path-to-playable-roadmap.md#51a-working-sequence-to-early-access--november-2-2026)). |
 > **W2's ARMING gates two separate held decisions, and is itself blocked by a third, un-isolated
 > finding — recorded August 17, 2026 with the owner's decision pass, corrected same-day (L11).** This
 > is a sequencing fact, not a new item, and it belongs in the sequence table's line of sight. The first
@@ -782,6 +1034,34 @@ HISTORY v2.1 entry for the record of this update.
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 1.58 | 2026-12-14 | — | W13 merge-commit audit against main `d59866c`, documentation only: W13 heading, branch-dated subsection markers and sequence row 9 cite PR #545 `c7ec1131`, #547 `d290d844`, #562 `2f513fbc`, #564 `2d89e45a`, #563 `4e3c9605`, #566 `f829720a`, and the W13.0 review fixes `fd73de7` via #547; W13 open list adds the launch/walking acceleration entry and the loose-ball owner decision; W3 and row 7 point at #441 §6.12 (PR #577 `78445940`) and state the census condition and timing; PR #543 merge `75485fc` annotated. No wiring, spec or `[GT]` change. |
+| 1.57 | 2026-12-12 | — | Status sync to main `7463566`, documentation only: W13 switch merged (PR #562) and pinned-host check closed (PR #564); W13 sequence row and §2 open list made current (W13.2 merged); §5 calibration taken off the PM-2 path per D-17; #441 repairs PR #574 / #577 recorded, #441 open; W9's three gates restated; E5 re-baseline dated. No wiring or `[GT]` change. |
+| 1.56 | 2026-11-21 | — | W13 blockers F5–F10 fixed (`ERR-002-001`, `ERR-008-029`, `ERR-014-010` amendment 2, `ERR-014-012`); `MarkMovementEnabled` default flipped to true; 120-match flip measurement recorded; open-issue links repointed to the archive; sequence row 9 updated. |
+| 1.55 | 2026-11-20 | — | ERR-010-005 review P2: KD-7 latch cleared only on possession, landing or leaving range; physical-identity wording narrowed. Census unchanged. |
+| 1.54 | 2026-11-20 | — | ERR-010-005 (#441): header trigger skips an agent the ball is moving away from; commits 1,765 → 142, executed still 0. W3 status unchanged. |
+| 1.53 | 2026-11-20 | — | Record W8 C and its paired measurement as complete in sequence row 8. Join the October #441 note into one quote. |
+| 1.52 | 2026-11-20 | — | Point W3 and the landing sequence at the post-C #441 result in §6.7, with the October result retained as historical evidence. #441 remains a W9 prerequisite. |
+| 1.51 | 2026-11-19 | — | Status sync: #434 (PR #543), W13.1/W13.1c (PR #547) and #440 A′ (PRs #544, #549) recorded as merged; W13 heading updated. Documentation only. |
+| 1.50 | 2026-11-18 | — | #440 A′: D1 six-seed characterization (0/29 same-frame regains; regain mostly deferred, reported not gated) and pinned-host Unity pass recorded. |
+| 1.49 | 2026-11-18 | — | #440 A′ implemented (ERR-014-011): geometry knock + same-frame carrier fence; correctness tests; characterization and Unity pending. |
+| 1.48 | 2026-11-18 | — | #440 D1: cut to A′ (geometry knock + one-frame fence, correctness acceptance); Stage B experiment and caps withdrawn. PR #544 merged with main; branch-local #440 v1.41–v1.44 rows kept. No code. |
+| 1.47 | 2026-11-16 | — | Merge main `3871c9ac` into W13: both histories kept; W13's v1.41–v1.46 rows are branch-local W13. No status or design change. |
+| 1.46 (branch-local W13) | 2026-11-13 | — | W13 landing checks: W13.0 status corrected to merged (PR #545); switch-off full-match neutrality vs main (non-certifying) and pinned Unity host receipt at `6491de79` recorded. No design change. |
+| 1.45 (branch-local W13) | 2026-11-12 | — | Promote the stale-request limitation to F9 under ERR-014-010; track unresolved mirror asymmetry as F10 and hold tight-floor calibration; qualify F5/F6 evidence without changing gameplay. |
+| 1.44 (branch-local W13) | 2026-11-12 | — | **W13.1c final pass (documentation, tests, one read-only test seam; no production behaviour change, no new constant):** corrected-rig re-measurement (peaks 2.73 / 2.78, 2.73 / 2.78, 3.09 / 3.13 m; "uncorrected, phase-dependent lag"); follow-ups W13-F5 (re-stated), **W13-F6 / F7 / F8** added, F5–F8 each block the default flip (OD-2); degenerate-velocity assert withdrawn as a rig artefact; candidate real fix recorded as an owner decision; six-seed probe digests unchanged. |
+| 1.43 (branch-local W13) | 2026-11-12 | — | **W13.1c review (High) — `ERR-008-028` amended:** the unconditional speed tier overshot / orbited jog-band men; now only while the marker is slower than his man (overshoot removed, lag up to 4.39 m remains, plan 3.0 m not met for home runs, asserted bound `MoveJogThreshold` 6.0 m + goal-side). Goalward-runner collision (marker GROUNDED) recorded as W13-F5 and an open issue, blocking the flip; JogEnter-boundary no-hysteresis, the stride-54 cause (Invariant 3) and the asserted bounds recorded. |
+| 1.42 (branch-local W13) | 2026-11-12 | — | **W13.1 and W13.1c landed on branch `claude/great-sagan-rpcmhp`, unmerged; the wiring ships switched OFF** (`ERR-014-010`, `ERR-008-027`, `ERR-021-010`, `ERR-008-028`). Six-seed switch-off digests at frame 18,000 equal the W13.0 tip (non-certifying Linux). Follow-ups W13.2 / F1 / F2 / F4 open; frozen-lane identity, §10, Unity compile, calibration and the flip pending. Known limitations and the degenerate-velocity assert recorded. |
+| 1.46 | 2026-11-10 | — | #543 owner review: per-team headline, player-control blocker, scoped allocation coverage/raw requests; diagnosis held for Opus, owner Unity pending. |
+| 1.45 | 2026-11-10 | — | #434 implemented/measured: 90 primary matches, exact default identity, full Linux gate pass; pinned Unity and normal owner review pending. |
+| 1.41 (branch-local W13) | 2026-11-10 | — | **W13 opened (cross-references C10); W13.0 landed on branch `claude/great-sagan-rpcmhp`, unmerged** (`ERR-014-008` / `ERR-014-009`); W13.1 not started. Review L3 (intents computed before the demotion invariants) and the L7 shifts to measure recorded; every pre-fix measurement is confounded for the away team. Linux gate only; frozen-lane and pinned-Unity validation pending. |
+| 1.44 (branch-local #440) | 2026-11-10 | — | Owner accepts f+60/12 seeds/48 runs/30 pooled complete windows/50% team warning and review after a pass; design v1.5 freezes reproducible seeds. C/caps/policy/parameter/run freeze still pending; no code/capture. |
+| 1.43 (branch-local #440) | 2026-11-10 | — | Branch-local #440 proposed protocol: extended carrier window, pooled-only gates, censored first-regain reports; no new code/capture or approval. |
+| 1.42 (branch-local #440) | 2026-11-10 | — | Branch-local #440 design v1.3: bounded C proposal, conditional save/off-tick fence audit; D fallback only, owner stop before Stage B. |
+| 1.41 (branch-local #440) | 2026-11-10 | — | Branch-local #440 Stage A census complete; observer neutrality, 37 immediate re-picks, local gate pass. No gameplay fix; owner mechanism/parameter/policy and Unity pending. |
+| 1.44 | 2026-11-09 | — | #434 P1–P4 and slot limitation accepted in-session; runtime/spec/tests authored, full validation/capture pending. No #440 change. |
+| 1.43 | 2026-11-09 | — | #434 preflight v1.2: new formation-translation work correctly identified, conditional base reuse, C0–C9 matrix, explicit budget and stop-versus-characterization distinction. Decisions remain pending; no gameplay change. |
+| 1.42 | 2026-11-09 | — | #434 preflight v1.1: eight-read inventory, full slot-risk disclosure, non-default characterization, encoding alternatives, initialization/client/provenance corrections and prior-commit CI receipts. Gameplay decisions remain pending. |
+| 1.41 | 2026-11-09 | — | Records owner-approved kickoff-only #434 scope and documentation-only preflight. Kickoff boundary, mixed requests, v29 encoding and comparison contract are proposals awaiting owner decisions. No gameplay implementation or #440 change. |
 | 1.40 | 2026-10-20 | — | Local #441 candidate: corrected six-seed arrival census and bounded witness classification linked to the preserved package. No selectable witness under the existing 10 Hz/first-eligible-start contract on observed trajectories; delayed take-off remains a possible #10 timing-contract change without composed contact proof. Initial zero withdrawn; #441/W9 open. Develop independently of C, land after its measurement. D-05 and D-07 landed status unchanged. |
 | 1.39 | 2026-10-18 | — | D-07 option A landed in PR #515 (merge 1a3b4271); removed from the still-open list; six-seed census 0 D-07 free kicks; keeper-avoidance residual tracked in open-issues. C and calibration remain separate. |
 | 1.38 | 2026-10-18 | — | W8 B / own-release implementation landed in #511; final-head CI/host met, post-law baseline adopted; exact touch/team follow-up required in both B→C arms. C/D-07 and calibration remain separate. |

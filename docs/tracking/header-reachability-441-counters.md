@@ -5,15 +5,16 @@
 > counter can and cannot distinguish. It is the definitions record that
 > `src/match-engine/tests/HeaderReachabilityDiagnosticTests.cs` cites. Issue #441 must be explained
 > before W9 (roadmap step 9).
-> **Status:** v0.14 — corrected local six-seed result in §6.4: one geometric arrival, whose two
-> witness starts cannot be selected under the existing 10 Hz/first-eligible-start contract on the
-> observed trajectories. A 1–2-frame delayed take-off remains a timing-only #10 contract-change
-> candidate, not a demonstrated composed contact. The independent sanity definition in §3.8 is
-> frozen October 20; its cadence was corrected October 22 after the invalid October 21 attempt.
-> The accepted October 22 sanity result in §6.6 records sparse broad height/proximity overlap,
-> without establishing head-contact reachability or a football rate.
-> The earlier arrival result (§6.3) remains withdrawn. #441 remains open and gates W9; development
-> proceeds independently of W8 C, with landing held until the C measurement completes.
+> **Status:** v0.20 — §6.10 separates the Heading attempt lifetime repair from the cadence experiment.
+> v0.19: §6.9 records the combined #441 cadence and attempt lifetime experiment.
+> v0.18: §6.8 records the KD-7 latch correction from the PR #559 review (census unchanged).
+> v0.17: §6.8 measures the `ERR-010-005` trigger fix: commits fall from 1,765 to 142 and
+> passer self-commits from 1,600 to 3, with still 0 prepared and 0 executed headers.
+> §6.7 reruns the six frozen seeds after W8 C, #434 and #440 A′.
+> Current main has one missed arrival with a tactical-stride geometric witness. A commit
+> on that stride fails early. An experimental off-stride start executes the header.
+> §6.4 preserves the corrected October census, §6.6 preserves the independent proximity
+> check, and §6.3 records the withdrawn initial arrival result. #441 remains open and gates W9.
 > **Authority:** a measurement record, not a spec. It changes no `[GT]` value, gameplay path, schema,
 > RNG stream or draw order. KD-W1 still applies: nothing here authorizes tuning.
 
@@ -652,6 +653,401 @@ follows. This local shim result is neither Linux CI nor Unity/Mono certification
 prerequisite remain open.** Land #441 only after the W8 C measurement; #434/#440 retain D-05's
 after-B→C placement.
 
+### 6.7 Current-main rerun — November 20, 2026
+
+**Measured source:** `ceb0384afbe393dcb3d4cf6c8ed89796e9ba95a3`, after W8 C, #434,
+and #440 A′. Linux x64, .NET 8.0.32 (SDK 8.0.426), Debug Unity shim. The focused
+`HeaderReachabilityDiagnosticTests` and `MatchEngineGkHeadingTests` run passed 40 cases,
+with the opt-in corpus skipped in that invocation. The per-frame observer-neutrality case
+passed. [Commands and raw receipts](evidence/header441-current-main-20261120/README.md).
+
+#### Frozen corpus
+
+| Counter | Total |
+|---|---:|
+| Commits / jump starts | 1,765 / 1,765 |
+| Ever predicted / prepared / executed | 15 / 0 / 0 |
+| `PositionedPoorly` / `MistimedEarly` | 1,754 / 10 |
+| Overwritten attempts | 1 |
+| `PositionedPoorly`: aerial check / no contact frame | 33 / 1,721 |
+| Timing-valid trajectory-height forecast, static XY / moving XY, among `PositionedPoorly` | 0 / 1 |
+| Replica mismatches | 0 |
+| Strict geometric arrival passages / covered by actual start | 1 / 0 |
+| Passages with a stride-aligned geometric witness | 1 |
+
+The first zero in the shipped attempt chain remains prepared Head contacts. The counter
+recorded 1,692 of 1,765 commits below 1 m, and 1,729 of 1,754 `PositionedPoorly` forecasts
+put closest XY approach before the attempt window. Latest-observed commit provenance was
+Pass 1,702, Deflection 6 and Bounce 57. Of the pass-attributed commits, 1,600 (94.0%)
+were by the recorded passer. Their median time since the pass event was nine physics frames.
+This is the count of `commitSource` rows with source `Pass` and equal committing-agent and
+source-agent IDs. It confirms frequent same-passer selection in this corpus. These labels
+describe the last observed ball event and do not establish which pass profile or movement
+decision caused the miss. The lone timing-valid moving-head forecast was seed
+`0xD1A6D05E`, agent 7, commit 192360. It had no
+corresponding observed strict arrival.
+
+The broad check observed 1,943,994 callbacks across 1,944,000 completed ticks. Of 36,902
+loose frames in the 1.5–2.6 m band, 285 (0.77%) had an active outfielder within 1 m XY,
+across 33 passages. The nearest active outfielder was more than 2 m away in 35,245
+frames (95.51%). All six end digests matched the independently observed strict corpus.
+
+#### Current missed passage
+
+Seed `0x1`, away agent 15, flight 1840. The latest observed source was home agent 9's
+PassKick at frame 113385. Agent 9 committed at 113394. Agent 15 was eligible to start at
+113400, but the tactical producer saw them 1.6295 m from the loose ball, outside its 1.5 m
+range. After the same tick's ball and agent integration, the separation was 1.4709 m.
+Production waited until the next stride, 113406. The attempt finished `PositionedPoorly`
+at 113427.
+
+The strict census and bounded replay found three timing-valid geometric pairs at
+contact frames 113410–113411. Only 113400 is a legal start under the current 10 Hz
+selection and first-eligible-start rule. The live replay follows the real seed from
+kickoff and supplies the same HeadingIntent at each experimental start. The test
+holds the receiver's latch at 113406 in the experimental arms to prevent the
+later shipped commit from overwriting the injected intent.
+
+| Take-off frame | Geometric witness frame | Observed live replay |
+|---:|---:|---|
+| 113406 (shipped) | — | `PositionedPoorly` at 113427 |
+| 113400 (tactical stride) | 113411 | `MistimedEarly` at 113409, on a prediction for 113410 |
+| 113399 | 113410 | `MistimedEarly` at 113409, on the current frame |
+| 113398 | 113410 | Prepared and executed at 113410, with one `HeaderExecutedEvent` |
+
+Heading §3.2 compares the predicted contact frame with the jump's earliest legal frame.
+For take-off at 113399, the apex is 113419 and the nine-frame early tolerance opens the
+window at 113410. A prediction for the current frame, 113409, is therefore early by one frame.
+Heading makes that verdict terminal, so this arm never reaches the geometric witness on
+113410. This follows the current rule and isolates its consequence for a flight that is still
+in contact geometry on a legal frame.
+
+This passage has both a producer timing miss and a realization boundary. Selecting the
+outfielder on the existing stride still lets Heading's terminal early rule discard the
+attempt before the legal contact frame. The successful experimental start at 113398 is
+four frames after the previous tactical stride. It is a verified contact under existing
+geometry and contact timing, with the take-off externally supplied by the diagnostic.
+A production change needs a supported selection and take-off policy or a revision of
+the terminal early rule. The replay does not establish either policy. #441 remains open.
+
+#### Archived passage replay
+
+The same bounded seed-1 production replay from §6.4 found zero
+witnesses for agent 6 across frames 125430–125500 on current main. The historical passage
+can still distinguish the take-off arms when staged. The replay feeds the archived
+pre-Heading ball positions and velocities and agent XY positions into the live tactical
+commit at 125454 and the 60 Hz Heading/GK drive. The delayed arms withhold the first
+one or two drives for the isolated intent. It observes the prepared contact, executed
+contact and drained `HeaderExecutedEvent`.
+
+| Delay (frames) | Take-off frame | Prepared and executed frame | Published header events | Terminal failure |
+|---:|---:|---:|---:|---|
+| 0 | 125454 | — | 0 | `PositionedPoorly` at 125475 |
+| 1 | 125455 | 125466 | 1 | — |
+| 2 | 125456 | 125467 | 1 | — |
+
+The replay isolates the historical passage from other participants and stages the original
+loose flight each frame. It demonstrates that both witnesses can reach execution through
+the existing contact pipeline. Production would need a take-off selection rule to select
+a different frame; a fixed delay across live play has no support from this staged result alone.
+
+### 6.8 Post-fix rerun — `ERR-010-005` approach condition, November 20, 2026
+
+**Change measured:** the §4.2 header trigger now skips an agent the ball is moving away from,
+`v_xy · (agent − ball)_xy ≥ 0` ([`gk-heading-engine-integration-design.md` §4.2](gk-heading-engine-integration-design.md#42-header-trigger)).
+Pre-fix is §6.7 at `ceb0384a`. Post-fix is the same six seeds and the same instrument on the branch
+carrying `ERR-010-005` (Linux x64, .NET SDK 8.0.134, Debug Unity shim).
+[Receipts](evidence/header441-err010005-20261120/README.md).
+
+| Counter | Pre-fix (§6.7) | Post-fix |
+|---|---:|---:|
+| Commits / jump starts | 1,765 / 1,765 | 142 / 142 |
+| Pass-attributed commits / by the recorded passer | 1,702 / 1,600 | 88 / 3 |
+| Commits with the ball below 1 m | 1,692 | 93 |
+| Ever predicted / prepared / executed | 15 / 0 / 0 | 14 / 0 / 0 |
+| `PositionedPoorly` / `MistimedEarly` | 1,754 / 10 | 132 / 10 |
+| `PositionedPoorly` forecasts closest before the attempt window | 1,729 | 109 |
+| Overwritten attempts | 1 | 0 |
+| Strict geometric arrivals / covered by an actual start | 1 / 0 | 1 / 0 |
+
+The fix removed 1,623 commits (92%), almost all of them the passer's commit on their own pass. It did
+not produce a prepared or executed header. Ever-predicted moved only 15 → 14 and `MistimedEarly`
+stayed at 10, so almost none of the attempts that came close before the fix were the passer's.
+Three passer commits remain; each passed the approach condition (for example a ball travelling back
+toward the passer). They were not investigated individually.
+
+The one strict arrival is the §6.7 passage (seed `0x1`, agent 15, contact frame 113410) with
+identical ball state. It is still missed. Its producer miss (agent 15 is 1.6295 m from the ball on
+the 113400 stride) and Heading's terminal early rule are untouched by this fix. The
+`otherPlayerCommit` flag for that passage drops from 1 to 0 because agent 9 no longer commits on
+their own pass at 113394.
+
+**Physical trajectories.** A probe hashing ball and agent position and velocity after every tick gives
+identical hashes pre/post on all six seeds, with the same final scores (2–3, 1–4, 8–1, 3–5, 4–8, 4–5).
+No prepared contact existed before or after. The snapshot digests differ. The probe reads no other
+engine state, so it does not establish which serialized fields account for that (Heading attempt state
+and the trigger's KD-7 latch are both serialized). A match in which a removed passer commit would
+otherwise have reached contact could differ physically; none occurred here.
+
+**Review amendment (PR #559 P2).** The first landing (`e6e2255`) kept the base rule of clearing the
+KD-7 latch for every non-nearest agent, so a ball reversing inside an agent's range could commit that
+agent twice. The latch now clears only on possession, landing or leaving that agent's range
+([design §4.2 KD-7](gk-heading-engine-integration-design.md#42-header-trigger)). Rerun with the
+correction: every aggregate above is unchanged (142 commits, 0 overwrites, 14 predicted, 0 prepared,
+0 executed, the same missed arrival), the six snapshot digests change again, and the physical hashes
+are unchanged.
+
+**Reading.** `ERR-010-005` is a correctness fix to the trigger's selection, not a reachability
+fix. #441's first zero remains prepared Head contacts, and the remaining levers are those §6.7
+named: the 10 Hz producer timing and the terminal early verdict. #441 remains open and gates W9.
+
+### 6.9 Trigger and attempt lifetime repair — December 4, 2026
+
+The combined experiment in [PR #573](https://github.com/antonzymin-eng/Soccer-Manager-Pro/pull/573)
+moves the Stage 0 trigger to the integrated 60 Hz world immediately before Heading. Its
+Heading change keeps attempts live through the last legal contact frame, including when
+Heading forecasts an early overlap or a temporary miss. The experiment uses the existing
+KD-7 latch and contact geometry.
+
+The [mirrored off-stride match-tick regression](https://github.com/antonzymin-eng/Soccer-Manager-Pro/blob/476deb3d0e05b179ce78ba636880c2e0fb979fe2/src/match-engine/tests/MatchEngineGkHeadingTests.cs)
+stages an incoming ball just outside trigger range. Both sides commit on frame 6 at
+`cd0d41d1`. With the cadence change alone, both commit on frame 2 and fail to prepare a
+contact. The combined repair commits on frame 2, survives the early forecast, and prepares
+and publishes one header on frame 13, the first legal frame. The
+[Heading lifecycle cases](../../src/heading-mechanics/Tests/HeadingAimCompositionTests.cs)
+also fail before the repair. Afterward they verify a successful contact on the final legal
+frame and a single expiry event for an early-only overlap.
+
+#### Current default six-seed rerun
+
+Both arms ran `HeaderReachabilityDiagnostic_ReportsFrozenSixSeedCounters` with
+`TD_HEADER441_DIAGNOSTIC=1` on Linux x64, .NET SDK 8.0.428, Debug Unity shim. The base
+was `cd0d41d1`. The repair was `476deb3d`. Both arms ran all six seeds to tick 324000
+with zero predictor replica mismatches.
+
+| Counter | Base | Cadence and lifetime repair |
+|---|---:|---:|
+| Commits and jump starts | 182 | 251 |
+| Attempts ever assigned a predicted contact frame | 20 | 22 |
+| Prepared Head contacts | 0 | 0 |
+| Executed headers | 0 | 0 |
+| Strict geometric arrivals / covered by actual jump starts | 5 / 0 | 5 / 0 |
+
+The current default produces five distinct arrivals (§3.7). The physics-rate trigger
+commits all five players on the corresponding pass flight, just 4–8 frames before
+the first geometric contact. The legal window opens at jump age 11 frames.
+
+A bounded observation-only replay enumerated 21 start/contact pairs across these five
+passages that meet Heading's timing and geometry on the observed ball and player paths.
+At each takeoff witness the ball was loose, above the trigger's minimum height,
+and approaching the player. All 21 horizontal distances exceeded the 1.5 m commit range:
+
+| Seed | Player | First contact frame | Actual commit frame with repair | Closest distance at a legal takeoff (m) |
+|---|---:|---:|---:|---:|
+| `0x0F1E2D3C4B5A6978` | 21 | 23014 | 23010 | 3.5118 |
+| `0x0F1E2D3C4B5A6978` | 18 | 40976 | 40968 | 1.6607 |
+| `0x99887766` | 19 | 13115 | 13110 | 3.5575 |
+| `0x99887766` | 13 | 26893 | 26887 | 2.5361 |
+| `0x5A5A5A5A` | 13 | 21899 | 21892 | 1.9750 |
+
+The range gate excludes every observed legal takeoff, so #441 remains open.
+
+#### Historical configuration replay
+
+In a separate seed-`0x1` replay with the historical `MarkMovementEnabled=false`
+configuration from §6.7, away agent 15 commits and starts the jump at 113400. Heading
+forecasts an early hit, prepares contact at 113411, and publishes one header event on
+that frame. The replay uses ordinary match ticks and the production trigger.
+
+### 6.10 Heading lifetime-only arm — December 4, 2026
+
+The lifetime-only repair (`ERR-010-006`) keeps the Stage 0 producer on the 10 Hz tactical stride.
+Heading evaluates contacts at 60 Hz through the earlier of landing and the last frame allowed
+by the timing tolerance. If an update skips past that final frame, it still reports the miss once.
+
+The [mirrored tactical-commit regression](../../src/match-engine/tests/MatchEngineGkHeadingTests.cs)
+commits each player on frame 6. Both cases observe a pre-window forecast. The base ends the
+attempt without a prepared contact. The lifetime-only repair prepares and publishes one
+header on frame 17, the first legal frame. The [Heading lifecycle tests](../../src/heading-mechanics/Tests/HeadingAimCompositionTests.cs)
+cover expiry for an early-only overlap, successful contact on the final legal frame, and a
+single failure on the first update after a skipped window.
+
+A separate process binds `JumpApexFraction=0.92`, which places landing on frame 39 and the late
+timing boundary on frame 42. A ball forecast to enter the volume after landing yields zero
+failure events in the original combined experiment. The lifetime-only repair reports one
+`PositionedPoorly` event on frame 39 and consumes the attempt.
+
+#### Current default six-seed comparison
+
+The lifetime-only arm used the production code of `91e6b3b2` and the same
+`HeaderReachabilityDiagnostic_ReportsFrozenSixSeedCounters` invocation as §6.9.
+All six seeds reached tick 324000 on Linux .NET SDK 8.0.428 with zero predictor replica
+mismatches.
+
+| Counter | Base `cd0d41d1` | Lifetime only | Combined `476deb3d` |
+|---|---:|---:|---:|
+| Commits / jump starts | 182 / 182 | 182 / 182 | 251 / 251 |
+| Eligibility evaluations | 3,714 | 4,914 | 6,777 |
+| Attempts ever assigned a predicted contact | 20 | 20 | 22 |
+| `MistimedEarly` / `PositionedPoorly` | 16 / 166 | 13 / 169 | 7 / 244 |
+| Prepared / executed | 0 / 0 | 0 / 0 | 0 / 0 |
+| Strict arrivals / covered | 5 / 0 | 5 / 0 | 5 / 0 |
+
+The five current-default passages still require a takeoff outside the Stage 0 trigger range
+(§6.9), so #441 remains open.
+
+#### Historical seed-1 replay with the tactical producer
+
+The bounded §6.7 replay uses `MarkMovementEnabled=false`. At frame 113400, the 10 Hz
+producer sees agent 15 at 1.6295 m from the ball before integration and 1.4709 m afterward.
+It commits on frame 113406, and neither the base nor the lifetime-only arm prepares a
+contact on this natural path. The base reports `PositionedPoorly` on frame 113427 and
+the lifetime-only arm reports the same cause at the actual expiry on frame 113432.
+
+The replay also supplies an intent at 113400 and preserves its episode latch across the
+next stride to isolate Heading. At that same takeoff frame, the base fails as
+`MistimedEarly` on frame 113409. The lifetime-only arm prepares and publishes one header
+on frame 113411.
+
+#### Cadence decision
+
+The cadence experiment remains pending an owner decision. A future cadence proposal has to
+account for the planned W9 Decision Tree producer at 10 Hz and for the asymmetry against keeper
+claims, which currently use the 10 Hz stride. The combined corpus contains no live Head
+contacts from which to measure a contest advantage.
+
+### 6.11 Forecast aerial arrivals and schedule takeoff — December 7, 2026
+
+The Stage 0 producer uses the 10 Hz tactical stride to look past the 1.5 m proximity trigger.
+It forecasts the ball with Ball Physics and shortlisted outfielders with their held movement
+commands. When the forecast puts the ball in Heading's existing contact volume at a legal age,
+the producer can commit before the ball enters proximity range and schedule takeoff within the
+stride. The existing per-attempt ideal frame carries the planned apex until takeoff. Actual
+contact still goes through Heading's 60 Hz update and W3 arbitration.
+
+The full-match regression plays frozen seed `0x0F1E2D3C4B5A6978` through tick 324000.
+Its observers require a prepared Head contact from a commit outside proximity range and a
+matching `HeaderExecutedEvent` for that player and frame. On Linux .NET SDK 8.0.428
+with the Unity shim, base `79d439a6` had 0 prepared and 0 executed. The revised trigger
+had 1 prepared and 1 executed. The producer committed away agent 21 at frame 22986
+with the ball 8.284 m away. Takeoff at frame 22988 led to contact at frame 23014,
+jump age 26. [Full-match regression](../../src/match-engine/tests/MatchEngineGkHeadingTests.cs)
+
+The six-seed rerun used the Linux shim at `8c4b1e96`. All matches reached full time.
+The observer counted production commits, prepared Head contacts and published
+`HeaderExecutedEvent` events. At each prepared contact it also checked for a W3
+resolution with multiple participants on that frame.
+
+| Frozen seed | Commits | Prepared | Executed | Mixed Hand/Head resolutions |
+|---|---:|---:|---:|---:|
+| `0x0F1E2D3C4B5A6978` | 28 | 1 | 1 | 0 |
+| `0x00000000D1A6D05E` | 40 | 0 | 0 | 0 |
+| `0x0000000000000001` | 27 | 0 | 0 | 0 |
+| `0x00000000ABCDEF12` | 38 | 0 | 0 | 0 |
+| `0x0000000099887766` | 39 | 1 | 1 | 0 |
+| `0x000000005A5A5A5A` | 18 | 1 | 1 | 0 |
+| Total | 190 | 3 | 3 | 0 |
+
+The three headers establish contact reachability in production match ticks. The corpus
+recorded zero mixed Hand/Head resolutions. The mirrored composed W3 contest tests still pass.
+Pinned Unity validation is pending.
+
+#### Pinned-host run — the regression across six seeds (December 8)
+
+On the pinned host, Unity 6000.4.9f1 at `35f4cc93`, seed `0x0F1E2D3C4B5A6978` reached full time with 0
+prepared and 0 executed outside-range headers, so the single-seed regression failed. A six-seed probe there
+found 3 executed headers in 6 matches, as on Linux, but on other seeds. Two were committed outside proximity
+range: `0x0000000000000001` and `0x0000000099887766`. Unity Mono and the .NET shim play different matches from
+the same seed.
+
+The regression now plays the six frozen seeds in their frozen order and stops after the first full match that
+prepares and executes such a header. Unity reaches it on the third seed; the Linux shim on the first.
+[Pinned-host receipt](evidence/host-err010007-35f4cc93-20261207/README.md)
+
+#### Review follow-up — ERR-010-007
+
+The primary regression stages both attack directions and gives the old proximity trigger
+a nearer candidate. Both cases fail on `79d439a6` because the closer player is picked.
+With the forecast, both cases select the reachable receiver, save before takeoff, and
+execute a header at the planned contact frame after restore. The restored continuation
+matches the original snapshot digest on every frame. Separate locks cover an eligible
+player waiting until the planned frame, a stumbling player waiting until recovery, a
+forecast latch outside proximity range, and a new episode preserving a jump in progress.
+The existing full-match regression remains a live-play smoke test.
+
+The original timed Linux pre-commit run exceeded 60 seconds. The untimed unit/property
+selection from that run had 4,886 passes and 206 skips. That selection excludes full-match
+`sim_` tests. The full Linux PR gate is a separate check.
+
+#### PR gate and corpus rerun
+
+The Linux PR gate passed on `b6ed3757` against main `79d439a6` on December 7, 2026.
+`TD_APPROVAL_BASE_REF=79d439a6c016c05834d4020b19b55e4aed403928 bash tools/run-tests-local.sh --pr`
+ran on .NET SDK 8.0.428. The console reported **4,945 passed, 229 skipped and zero failures**
+across 37 assemblies. The TRX contains 4,945 Passed and 250 NotExecuted rows. The MatchEngine suite reported 1,123 passes, including the
+90-minute smoke test and both mirrored selection-and-restore cases. The smoke test
+took **2 min 50.386 s** of wall time in the PR gate with a 20-minute timeout. The
+owner-held RED ledger and quarantine were empty. Coverage was unmeasured because the
+configured resolver included 21 assemblies through the changed test projects' production
+references and exceeded the cap of eight. [Local gate and TRX receipts](evidence/header441-err010007-20261207/README.md)
+
+A fresh run of all six frozen matches at `b6ed3757` reproduced every row in the table above.
+It recorded 190 commits, zero live-attempt overwrites, three prepared and executed headers,
+and zero mixed Hand/Head resolutions. #441 remains open. Pinned Unity validation and the
+certified FR-PO-052 capture are pending.
+
+#### Paired Linux performance measurements
+
+Both arms used Release .NET 8.0.428, one pinned CPU and tiered compilation disabled.
+Each workload ran in base, review, review, base order. The base was `79d439a6`.
+The stress probe timed the production GK/Heading tactical drive with 20 stationary
+outfielders around an airborne pass, starting 3.0–4.6 m ahead of the ball and offset
+0.4–1.2 m across its lane. The ball started at 15 m/s. Each process warmed 10,000
+calls and timed 20,000 calls at the same staged state. The capstone used the
+FR-PO-052 harness with `TD_PERF_RUN_COUNT=20` per process.
+
+| Workload | Base p50 | Review p50 | Base p99 | Review p99 |
+|---|---:|---:|---:|---:|
+| Airborne tactical drive, 5 m launch | 0.00025 ms | 0.00538–0.00540 ms | 0.00045–0.00048 ms | 0.037–0.054 ms |
+| Airborne tactical drive, 2.5 m launch | 0.00025–0.00026 ms | 0.0974–0.0977 ms | 0.00039–0.00045 ms | 0.370–1.770 ms |
+| FR-PO-052 kickoff capstone, per tick | 0.0731–0.0816 ms | 0.0844–0.0956 ms | 0.6449–0.6943 ms | 0.6316–1.0445 ms |
+
+The stress loop recorded zero managed bytes on the calling thread in every arm.
+Before the height rejection, the 5 m workload measured about 0.097 ms p50 in the
+review arm. The rejection skips movement projection when the ball stays above the
+maximum head height plus the existing tolerance. The 2.5 m workload still incurs
+projection work, and its wall-clock tail varied between runs. These measurements
+are Linux-only. The certified FR-PO-052 run remains a pinned Unity check.
+
+### 6.12 Contact regression and live-play measurement — December 8, 2026
+
+`HeaderForecast_PicksReachableReceiverOverNearerPlayer_AndExecutesAfterRestore` is the contact
+regression for PR #577. The two mirrored cases stage the same flight and require selection of
+the receiver outside proximity range, the scheduled takeoff, execution on the expected physics
+frame and matching replay digests after restoring the committed attempt.
+
+For live-play measurement, use the existing `header-reachability` instrument
+(`TD_HEADER441_DIAGNOSTIC=1`). It plays all six seeds to full time and reports per-seed and
+aggregate `outsideProximity` rows. These rows count attempts committed at a horizontal distance
+greater than `HeaderTriggerRangeM`, then report the prepared and executed contacts from those
+attempts. Zero outcomes are valid measurements. The census checks its own accounting and
+prediction replica separately. See §5 for the measurement lane.
+
+The focused Linux run passed 58 tests, including both staged cases. The opt-in diagnostic
+then played all six matches on the Release .NET 8.0.426 shim. It reported four outside-proximity
+commits, three prepared contacts and three executions. Three seeds executed one header each.
+The other three reported zero. The measurement verifier passed.
+
+The Unity 6000.4.9f1 receipts at prior heads document the platform's live-play outcomes, including
+the zero count on the first seed. The updated staged gate awaits a pinned-host rerun.
+[Prior host receipts](evidence/host-err010007-35f4cc93-20261207/README.md)
+
+Pinned-host rerun at `657de028`, Unity 6000.4.9f1: the whole `MatchEngine.Tests` assembly passed
+1,139 with 0 failures, 19 skips and the existing tackle-share inconclusive. Both staged cases passed.
+The opt-in census passed on all six matches. It reported four outside-proximity commits, two prepared
+contacts and two executions, on seeds `0x0000000000000001` and `0x0000000099887766`, and three
+executed headers in all. [Second follow-up](evidence/host-err010007-35f4cc93-20261207/README.md#second-follow-up-pr-head-657de028-december-8)
+
 ## Version history
 
 | Version | Date | Change |
@@ -670,3 +1066,16 @@ after-B→C placement.
 | v0.12 | October 20, 2026 | Narrows Run 3's exclusion to selection under the existing 10 Hz/first-eligible-start contract; retains delayed take-off by one or two physics frames as an unproven timing-only #10 contract-change candidate. Links the stable archive and distinguishes measured source bytes from a later history-date correction. Freezes the independent §3.8 height-band sanity definition, controls and reconciliations before its run; results remain pending. |
 | v0.13 | October 22, 2026 | H1: correct §3.8 cadence to 324000 attempted/completed calls and 323999 callbacks at frames 1–323999, preserving the tick-324000 digest comparison. Adds exact per-attempt validation, real first-tick/full-time controls, rejected cadence defects, flushed diagnostics and modest progress. Records the invalid October 21 first attempt in §6.6; corrected sanity results pending. Historical October 20 freeze, Run 3 strict census and delayed-takeoff candidate remain unchanged. |
 | v0.14 | October 22, 2026 | Records the accepted corrected six-seed independent height-band sanity result and preserved raw/self-test identities. All six 324000-call runs observed 323999 callbacks, matched the Run 3 digest pins, and reconciled 35417 band frames, 355 near frames/pairs and 39 passages. Interprets sparse broad proximity narrowly; #441/W9 remain open, W8 C landing gate and D-05 unchanged. |
+| v0.15 | November 20, 2026 | Reruns #526's diagnostics on six seeds after W8 C, #434 and #440 A′. Records one current missed arrival, its stride-aligned early failure and its composed off-stride contact, plus the historical replay. |
+| v0.16 | November 20, 2026 | Quantifies the recorded passer/committer overlap and explains the 113399 early verdict against the existing window. Adds the scripted digest check and exact-tree Linux pre-commit receipt. |
+| v0.17 | November 20, 2026 | Adds §6.8, the six-seed rerun after `ERR-010-005` (trigger skips an agent the ball is moving away from): commits 1,765 → 142, passer self-commits 1,600 → 3, prepared/executed unchanged at 0; the §6.7 arrival is still missed. |
+| v0.18 | November 20, 2026 | §6.8: KD-7 latch correction rerun (aggregates and physical hashes unchanged, digests change); physical-identity wording narrowed to position, velocity and score. |
+| v0.19 | December 4, 2026 | §6.9 records the trigger and lifetime repair, its regression tests, and the current-default and historical-configuration runs. |
+| v0.20 | December 4, 2026 | §6.10 records the lifetime-only arm with the tactical producer, the landing boundary, and the historical and current-default comparisons. |
+| v0.21 | December 7, 2026 | Adds §6.11 with the forecast takeoff, full-match regression and six-seed rerun. |
+| v0.22 | December 7, 2026 | Adds the ERR-010-007 review regressions, episode guard and paired Linux performance results. |
+| v0.23 | December 7, 2026 | Records the completed Linux PR gate and the six-seed rerun on the review commit. |
+| v0.24 | December 7, 2026 | Preserves the Linux gate output and TRX reports, records the full-match regression duration, and states the coverage outcome. |
+| v0.25 | December 8, 2026 | Records the pinned-host run and the six-seed full-match regression. |
+| v0.26 | December 8, 2026 | §6.12 makes the staged home and away forecast cases the contact gate and moves outside-proximity live outcomes to the opt-in census. |
+| v0.27 | December 8, 2026 | §6.12 records the pinned-host rerun at `657de028`: staged gate passed, census 4 / 2 / 2 under Unity. |

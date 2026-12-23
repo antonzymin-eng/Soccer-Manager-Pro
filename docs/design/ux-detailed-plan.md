@@ -1,11 +1,16 @@
 # System XI — Detailed UX Execution Plan
 
 **Created:** September 4, 2026  
-**Last Updated:** October 30, 2026\
-**Version:** 1.35\
+**Last Updated:** November 30, 2026 (v1.41 — T0b renderer targets and S0 re-verification.)
+**Last Updated (prior):** November 20, 2026 (v1.40 — Career Home standings paged for keyboard reach.)
+**Last Updated (prior):** November 19, 2026 (v1.39 — Schedule keyboard acceptance run; fixture list paged.)
+**Last Updated (prior):** November 19, 2026 (v1.38 — Career Home schedule UX acceptance criteria.)
+**Last Updated (prior):** November 5, 2026 (v1.37 — T5: refresh authoritative S2 transfer/finance status and link the supplement; host gates unchanged.)
+**Last Updated (prior):** November 4, 2026\
+**Version:** 1.41\
 **Status:** PLAN — ACCEPTED BY THE PROJECT OWNER September 9, 2026; F0–F4 + S0 A–F COMPLETE; G PASS FOR v0.5; H PASS FOR v0.2; I PASS — IMPLEMENTATION HANDOFF; S0 J TECHNICAL REVIEW FAIL October 19; FIXES J-01/J-02/J-04 LANDED October 22; J-05 LANDED October 30 (PR #520); S0 GATE J PASS AND ACCEPTED BY THE OWNER October 30, 2026\
 **Parent:** [`ux-high-level-plan.md`](ux-high-level-plan.md)  
-**Release target:** Early Access centered on PM-2, with PM-1 as prerequisite
+**Release target:** owner-played PM-2 with PM-1 as prerequisite; Early Access is not currently planned (roadmap D-14).
 
 ---
 
@@ -747,6 +752,11 @@ A `FUTURE-BLOCKED` capability may appear in a low-fidelity future-flow design on
 
 S1 Gates D–I become priority work after S0 has passed Gate G or the project owner explicitly determines that parallel S1 work cannot delay an unresolved S0 Blocker/Major.
 
+**T0b Gate H renderer (effective on landing).** Prepare S1 high-fidelity images for the UI Toolkit screen binding. Use UGUI
+for PM-2 season screens released under
+[the career-lane rules](../tracking/ui-toolkit-presentation-design.md#41-pm-2-dependency-and-fallbacks).
+The release carries through PM-2 career-lane acceptance.
+
 ### Gate-I condition
 
 Full S1 implementation handoff requires every EA-critical control to have either:
@@ -801,15 +811,52 @@ The Home/Season surface should answer:
 
 Candidate modules are admitted only when their data is `LIVE`/`DESIGNABLE` or explicitly future-labelled.
 
+### Schedule candidate
+
+Career Home presents fixture and calendar rows as read-only text. Keyboard focus moves through
+Schedule, Fixtures, Calendar and the week controls. In pinned-host S1 validation, use keyboard only
+to find the next opponent, date and venue, then browse a later week and return to the current week.
+Verify that the rows remain readable at 100% and 200% text scale and that focus stays visible.
+Record whether finding and reading fixtures requires individually focusable rows before closing the
+schedule UX item.
+
+**Result (November 19, 2026, pinned host, [evidence](../tracking/evidence/host-ad8d4f80-20261119/README.md)).**
+At 1280×720 the keyboard-only task passed at 100%: the summary and the first fixture row name the next
+opponent, date and venue, week browsing works, and the focus ring was visible at every stop. At 200%, the
+unpaged 38-row list sat between Calendar and the first save control, and rows 11–25 never came on screen
+without a mouse. One read-only block was therefore not enough. The owner chose paging over individually
+focusable rows. The list shows eight fixtures under a position heading, with *Earlier fixtures*, *Upcoming
+fixtures* and *Later fixtures* controls that follow the calendar's boundary-focus rule. Re-run at both
+scales, every line of every page was fully on screen at some stop in a Tab cycle, measured on the
+rendered line bounds. Rows stay read-only text. Shift+Tab, long
+club names and other window sizes were not verified in this run.
+
+**Standings (November 20, 2026, pinned host, [evidence](../tracking/evidence/host-52d1f000-standings-20261120/README.md)).** The league table was
+read-only text after the last Career Home control, so no key scrolled it into view. At 200%, no row was
+ever fully on screen during a Tab cycle; at 100%, 1366×768, only 2 of 21 were. The owner chose the #551
+answer. The table shows eight rows under a *Positions 9 to 16 of 20* heading, with *Higher positions*,
+*Your position* and *Lower positions* controls after the rows. *Your position* is the default page. Re-run,
+every page was fully readable by keyboard at 100% and 200% at 1366×768 and 1920×1080. With 62-character
+names and expanded copy at 1366×768 and 200%, two pages missed their heading and two rows. Review fixes
+in the same PR made the page heading and rows one Tab stop. Focus shows its top even when the page is
+taller than the window, and Down/Up scroll it. A page change also keeps the focused control in view.
+Re-run, every page was readable at all three text settings and both sizes.
+
 ## 7.6 S1 usability tasks
+
+**November 4 owner scope amendment (roadmap D-11):** interactive career matches and coach
+delegation wait together until staff ships. Current S1 validates PM-2's existing Home round-resolution
+journey. All eight task IDs/outcomes remain prescribed; the preparation/round tasks below are
+explicitly re-scoped, not omitted. The later interactive/delegation journey needs a separate
+contract/source-backed UX delta. This amendment grants no Gate-F/G/J pass or participant waiver.
 
 Two participants attempt, at minimum:
 
 - start or resume the supported career mode;
 - identify next match and league position;
-- reach preparation;
+- inspect the admitted next-fixture readiness context (Home/fixture/squad information, without requiring career Tactics Setup);
 - progress correctly;
-- complete a round through the match/report loop;
+- resolve a round from Career Home and read its result/table feedback;
 - understand the changed table/result;
 - save/quit/resume according to the product promise;
 - find settings/accessibility.
@@ -849,12 +896,16 @@ Recorded September 6, 2026 by symbol search over `src/`, **not** by folder namin
 | Training/progression (#28/#29) | implementation present (T0) | `src/training-system/`, `src/player-progression/` |
 | Injuries/availability (#41) | implementation present (T0) | `src/injuries-medical/` |
 | **Board objectives** | **partially present** | `BoardState`, `BoardObjective` in `src/season-save/` — another capability living under a differently-named assembly |
-| Transfers/contracts (#31) | **implementation-absent** | no type matches; `HeadingSpinTransfer` and `GoalkeeperPositioningContract` are physics false positives |
+| Transfers/contracts (#31) | **DESIGNABLE / LIVE (host-free) / HOST-UNVERIFIED** | November 5 refresh: `src/transfers/` T0–T2, `SeasonLoop.SubmitTransferBid` / `DiagnoseTransferBid`, client market/source/coordinator; Unity pages pending |
 | Scouting (#32) | **implementation-absent** | no matching type in `src/` |
-| Finances / wages | **implementation-absent** | no matching type; `BudgetRollupEntry` is a `performance-optimization` perf budget, not club finance |
+| Finances / wages | **DESIGNABLE / LIVE (host-free) / HOST-UNVERIFIED** | November 5 refresh: `src/club-finances/`, `SeasonLoop.FinanceView`, `ClubFinancesSource`; wage-bill producer remains absent (#40 KD-5) |
 | Staff | **implementation-absent** | no matching type in `src/` |
 
-The four marked implementation-absent are `FUTURE-BLOCKED` for UX purposes: design research is permitted, an implementation handoff is not. **The false positives are the point of recording the evidence column** — a folder-name or bare-keyword search would have reported transfers, contracts and budgets as present, and reported board objectives as absent. Every row is re-derived at F1.1 against the tree of the day.
+The remaining implementation-absent rows (scouting and staff) stay `FUTURE-BLOCKED`: research is permitted,
+an implementation handoff is not. Transfers and finances now have owner seams and host-free client code;
+their Gate A and draft Gates B–C are in [ux-s2-transfers-finances.md](ux-s2-transfers-finances.md).
+The November 5 refresh supersedes only those two September hypotheses. It supplies no Unity-host or UX
+acceptance evidence; every capability remains gated on its actual implementation and verification.
 
 ---
 
@@ -961,7 +1012,11 @@ After Gate H/I:
 - cosmetic preference changes normally defer;
 - navigation/action changes return to A/B;
 - new domain mutation needs return to Gate A and the owning system;
-- journey packet version records the change.
+- journey packet version records the change;
+- under the T0b amendment, a renderer rebuild of an S0-accepted screen reruns all renderer-sensitive Gate J checks and needs
+  explicit owner re-acceptance before it replaces the current screen. The mixed Match View reruns
+  full Gate J after its pinned-host focus handoff entry check. See
+  [the UI Toolkit presentation plan](../tracking/ui-toolkit-presentation-design.md#3-owner-questions).
 
 ---
 
@@ -1086,7 +1141,8 @@ timing from F4 exit to pre-Gate-F; under that revised rule F4 is complete and th
   subsequent September 11 decisions assign Anton Zymin, make participant identities private, and
   leave the two real independent completions binding at Gate G;
 - no simulation, view-model, command, save or navigation contract is created, and the career-return move F2 identified is still owed by the client workstream, not by UX;
-- **S2 stays `FUTURE-BLOCKED`** where §8.1 records the owning implementation as absent.
+- **S2 is capability-gated:** the Transfers/Finances rows in §8.1 are DESIGNABLE with LIVE host-free code
+  and HOST-UNVERIFIED rendering; absent scouting/staff capabilities remain `FUTURE-BLOCKED`.
 
 Acceptance is a dated project-owner decision recorded here, in `docs/tracking/open-issues.md`, `docs/tracking/CHANGELOG.md` and `docs/tracking/file-manifest.md`. It is not an agent's to record, infer or extend.
 
@@ -1132,3 +1188,9 @@ Acceptance is a dated project-owner decision recorded here, in `docs/tracking/op
 | 1.33 | October 19, 2026 | S0 Gate-J technical review against the real client on the pinned host: FAIL on two substitution-contract gaps (J-01 keeper pairs, J-02 Law 3 windows). B8/B10 host obligations discharged. Owner items J-04 (visual) and J-05 (10× delivers about 5.5×) remain. Record: `docs/tracking/p5b-real-client-acceptance.md`. Gate definitions unchanged. |
 | 1.34 | October 22, 2026 | S0 Gate J: the owner's October 20 decisions are implemented and host-verified (J-01 greyed goalkeeper pairs with reasons, J-02 typed refusal rows with the button kept, J-04 H v0.2 skin with whole-pitch view and statistics in the rail). Technical verdict CONDITIONAL PASS. Record: `docs/tracking/p5b-real-client-acceptance.md` v0.2. |
 | 1.35 | October 30, 2026 | S0 Gate J **ACCEPTED**: the B8/B10 re-capture and an uninterrupted I-Q15 pass on the H v0.2 skin (October 29), the owner's wording approval and J-04 visual acceptance (October 28) and J-05 (PR #520, merged `642294d1`; 10× at 601–602 ticks/s) completed §7 of [`p5b-real-client-acceptance.md`](../tracking/p5b-real-client-acceptance.md); the owner signed off on October 30 (record v0.15 §19). |
+| 1.36 | November 4, 2026 | Apply owner D-11 deferral of interactive career/delegation until staff; current S1 retains all eight tasks with readiness inspection, Home round/result feedback and between-round save/resume. Update current D-14 release-target pointer. No gate verdict or prior approval/evidence changed. |
+| 1.37 | 2026-11-05 | T5: refresh authoritative S2 transfer/finance status and link the supplement; host gates unchanged. |
+| 1.40 | November 20, 2026 | Record the standings keyboard-reach gap and the owner's paging fix. |
+| 1.41 | November 30, 2026 | T0b: record the S1 Gate H renderer and the Gate J and owner re-acceptance requirements for S0 rebuilds. |
+| 1.39 | November 19, 2026 | Record the schedule keyboard run: 200% reach gap, owner's paging decision and the passing re-run. |
+| 1.38 | November 19, 2026 | Record the Career Home schedule candidate and its pinned-host keyboard and text-scale acceptance checks. |

@@ -1,0 +1,158 @@
+Source: CloseChanceDiagnosticTests output, sections C1 to C4c.
+
+ticksPerMatch=324000  seeds=6  thirdDepth=35.0 m  boxDepth=16.5 m  episodeExitDwell=60 ticks
+
+seed 0x0F1E2D3C4B5A6978   final 10-2   rawCrossings=292  episodes=290  boxEpisodes=31  shots=36
+seed 0x00000000D1A6D05E   final 6-5   rawCrossings=308  episodes=307  boxEpisodes=24  shots=24
+seed 0x5EED000000000003   final 11-1   rawCrossings=298  episodes=297  boxEpisodes=28  shots=35
+seed 0x5EED000000000004   final 8-1   rawCrossings=296  episodes=295  boxEpisodes=29  shots=31
+seed 0x00000000D1A6D05F   final 4-5   rawCrossings=302  episodes=301  boxEpisodes=30  shots=30
+seed 0x1A2B3C4D5E6F7081   final 4-5   rawCrossings=282  episodes=280  boxEpisodes=31  shots=35
+C1. FINAL-THIRD EPISODES — the denominator, re-counted.
+  rawCross = the §5.Z.23 boundary-crossing count (comparable to its 306.7).
+  episodes = the same spells with a 1 s exit dwell, so a ball rattling across
+  x = 35 counts once. box% / shot% are per EPISODE. Football reference:
+  ~110 final-third entries, ~45 box entries (~40%), ~25 shots per match.
+  seed             | rawCross | episodes | meanLen(s) | meanMinDepth | box% | shot% | shots | turnover% | retreat% | cleared%
+  0x0F1E2D3C4B5A6978 |      292 |      290 |       5.75 |         26.0 | 11 % |  10 % |    36 |      53 % |     41 % |      6 %
+  0x00000000D1A6D05E |      308 |      307 |       5.06 |         26.9 |  8 % |   7 % |    24 |      60 % |     38 % |      1 %
+  0x5EED000000000003 |      298 |      297 |       5.35 |         26.8 |  9 % |   8 % |    35 |      56 % |     44 % |      1 %
+  0x5EED000000000004 |      296 |      295 |       5.83 |         26.6 | 10 % |   8 % |    31 |      57 % |     42 % |      1 %
+  0x00000000D1A6D05F |      302 |      301 |       5.92 |         26.5 | 10 % |   8 % |    30 |      56 % |     42 % |      2 %
+  0x1A2B3C4D5E6F7081 |      282 |      280 |       5.99 |         26.5 | 11 % |   9 % |    35 |      52 % |     47 % |      1 %
+  per match          |      296 |      295 |       5.64 |         26.6 |  9 % |   8 % |    31 |      56 % |     42 % |      2 %
+
+C2. SUPPORT GEOMETRY while the ball is in the final third (0.1 s samples).
+  attackersInBox  = attacking outfield players inside the 16.5 x 40.32 m area.
+  deepestAgent    = distance from the attacked goal line to the most advanced
+                    attacker. deepestSlot = the same for the most advanced
+                    TARGET SLOT #12 composed for them this heartbeat.
+  A deepestSlot above 16.5 m means no player is being ASKED into the box.
+  Football: 2-4 attackers in the box on a settled final-third possession.
+  runner% = share of samples where #15 had a LIVE committed RUNNER (an intent
+  whose ValidThroughTick is this stride); runnerSlot = that runner's own target.
+  seed             | samples | meanInBox | inBox=0 | =1 | =2 | 3+ | deepestAgent | deepestSlot | slotInBox% | runner% | runnerSlot
+  0x0F1E2D3C4B5A6978 |   16692 |      0.04 |    97 % | 3 % | 0 % | 0 % |         24.5 |        25.3 |        3 % |     6 % |       80.7
+  0x00000000D1A6D05E |   15596 |      0.06 |    94 % | 6 % | 0 % | 0 % |         23.9 |        25.4 |        2 % |     9 % |       81.1
+  0x5EED000000000003 |   15951 |      0.06 |    95 % | 5 % | 1 % | 0 % |         23.9 |        25.3 |        3 % |    10 % |       81.0
+  0x5EED000000000004 |   17227 |      0.04 |    96 % | 4 % | 0 % | 0 % |         23.6 |        25.2 |        2 % |    12 % |       80.9
+  0x00000000D1A6D05F |   17863 |      0.10 |    91 % | 7 % | 1 % | 0 % |         22.9 |        25.3 |        2 % |    15 % |       80.9
+  0x1A2B3C4D5E6F7081 |   16811 |      0.06 |    95 % | 5 % | 0 % | 0 % |         23.7 |        25.2 |        2 % |    11 % |       81.0
+  pooled            |  100140 |      0.06 |    95 % | 5 % | 1 % | 0 % |         23.7 |        25.3 |        2 % |    11 % |       80.9
+
+  #12 committed phase while the ball is in the final third, and the
+  IN_POSSESSION-conditional support numbers:
+    InPoss 43.0 % | OutOfPoss 52.6 % | TransToAtk  3.6 % | TransToDef  0.7 %
+    while IN_POSSESSION: meanAttackersInBox=0.05  deepestSlot=23.3 m  (box edge 16.5 m)
+
+  #12 InPoss-gate sizing, per seed then pooled:
+  seed             | samples | ownerless% | inFlight% | ATK: InPoss/OutOfPoss/TransAtk/TransDef | DEF: InPoss/OutOfPoss/TransAtk/TransDef
+  0x0F1E2D3C4B5A6978 |   16692 |     84.9 % |    66.9 % | 42 %/51 %/ 5 %/ 2 % | 51 %/42 %/ 2 %/ 5 %
+  0x00000000D1A6D05E |   15596 |     84.7 % |    72.8 % | 46 %/50 %/ 3 %/ 0 % | 50 %/46 %/ 0 %/ 3 %
+  0x5EED000000000003 |   15951 |     80.8 % |    70.0 % | 40 %/56 %/ 4 %/ 0 % | 56 %/40 %/ 0 %/ 4 %
+  0x5EED000000000004 |   17227 |     78.1 % |    68.7 % | 44 %/53 %/ 3 %/ 0 % | 53 %/44 %/ 0 %/ 3 %
+  0x00000000D1A6D05F |   17863 |     77.8 % |    67.3 % | 45 %/51 %/ 3 %/ 1 % | 51 %/45 %/ 1 %/ 3 %
+  0x1A2B3C4D5E6F7081 |   16811 |     76.4 % |    64.7 % | 42 %/54 %/ 4 %/ 0 % | 54 %/42 %/ 0 %/ 4 %
+  pooled            |  100140 |     80.4 % |    68.3 % | 43 %/53 %/ 4 %/ 1 % | 53 %/43 %/ 1 %/ 4 %
+
+  Item 7: the counterfactual race — a point 8 m goalward of the ball (arbitrary-by-instrument; see
+  CounterfactualRaceProjectionM's own doc), and who would reach it first.
+  attackerNearer% below 50% means the defending side already owns that space
+  before anyone plays a ball there — by attacking team, per seed then pooled.
+  seed/team        | samples | meanAttackerDist | meanDefenderDist | attackerNearer%
+  0x0F1E2D3C4B5A6978/home |   10527 |             9.00 |             8.03 |            37 %
+  0x0F1E2D3C4B5A6978/away |    6165 |             8.62 |             7.05 |            35 %
+  0x00000000D1A6D05E/home |    6800 |             7.23 |             6.16 |            39 %
+  0x00000000D1A6D05E/away |    8796 |             8.83 |             7.44 |            35 %
+  0x5EED000000000003/home |    8430 |             9.66 |             8.98 |            39 %
+  0x5EED000000000003/away |    7521 |             8.47 |             7.04 |            31 %
+  0x5EED000000000004/home |    9099 |             9.08 |             8.07 |            35 %
+  0x5EED000000000004/away |    8128 |             9.11 |             7.74 |            32 %
+  0x00000000D1A6D05F/home |    8952 |             7.81 |             7.02 |            38 %
+  0x00000000D1A6D05F/away |    8911 |             8.73 |             7.72 |            36 %
+  0x1A2B3C4D5E6F7081/home |    8901 |             9.46 |             8.36 |            34 %
+  0x1A2B3C4D5E6F7081/away |    7910 |             9.78 |             8.20 |            31 %
+  pooled/home      |   52709 |             8.77 |             7.83 |            37 %
+  pooled/away      |   47431 |             8.93 |             7.56 |            33 %
+  pooled/ALL       |  100140 |             8.85 |             7.70 |            35 %
+
+C3. WHAT THE CARRIER DECIDES in the final third (one row per heartbeat decision).
+  passGain  = carrier's distance to goal MINUS the pass target's, in metres:
+              positive means the ball is being moved toward the goal.
+  intoBox%  = share of passes whose target position is inside the penalty area.
+  dribCos   = mean cosine between the chosen dribble direction and the direction
+              to the goal. ~0 means the choice is blind to where the goal is.
+  seed             | decisions | pass% | drib% | shoot% | hold% | passGain(m) | prog% | intoBox% | dribCos | dribFwd% | shootDist
+  0x0F1E2D3C4B5A6978 |       950 |  23 % |  41 % |    4 % |   5 % |      -21.23 |  29 % |      0 % |  -0.063 |     48 % |      24.2
+  0x00000000D1A6D05E |      1220 |  15 % |  61 % |    3 % |   4 % |      -24.30 |  26 % |      2 % |  -0.321 |     35 % |      18.9
+  0x5EED000000000003 |      1441 |  12 % |  65 % |    4 % |   4 % |      -26.66 |  26 % |      1 % |  -0.243 |     35 % |      25.4
+  0x5EED000000000004 |      1945 |   9 % |  71 % |    2 % |   6 % |      -26.48 |  24 % |      0 % |   0.070 |     56 % |      23.4
+  0x00000000D1A6D05F |      2538 |   7 % |  77 % |    1 % |   5 % |      -25.45 |  26 % |      1 % |   0.076 |     59 % |      21.6
+  0x1A2B3C4D5E6F7081 |      1853 |  11 % |  68 % |    2 % |   6 % |      -24.04 |  24 % |      1 % |   0.179 |     64 % |      24.7
+  pooled            |      9947 |  11 % |  67 % |    2 % |   5 % |      -24.57 |  26 % |      1 % |  -0.003 |     53 % |      23.4
+
+C4. PASS OUTCOMES (v1.2) — launched only while the ball is in the PASSING
+  team's own attacking third, per this report's brief. home = team 0, away =
+  team 1, split throughout: this project has shipped three home/away
+  asymmetry defects from home-only fixtures and measurement (#8 ERR-008-002).
+
+C4a. PASS-TYPE DISTRIBUTION + the ThroughBall near-miss gate (#8 §3.1.3.4,
+  DerivePassType). Percentages are of that row's own launched count (n).
+  inBand15-30% = the IntendedDistance gate ThroughBall needs; fastReceiver% =
+  the velocity-toward-goal gate (see file header on why this is a proxy for,
+  not a replay of, what #8 itself evaluated at option-generation time). Both
+  true is necessary for ThroughBall; a zero ThroughBall% with a non-zero
+  fastReceiver% here convicts the DISTANCE gate instead, and vice versa.
+  seed/team        |   n | Ground | Driven | Lofted | ThruBall | AerThru | Cross | Chip | unkType | inBand | fastRcv | meanVel | maxVel
+  0x0F1E2D3C4B5A6978/home | 108 |   55 % |    0 % |   18 % |     12 % |     0 % |  16 % |  0 % |     0 % |   27 % |    41 % |    0.26 |   2.66
+  0x0F1E2D3C4B5A6978/away |  88 |   56 % |    0 % |   24 % |      5 % |     0 % |  16 % |  0 % |     0 % |   18 % |    45 % |    0.46 |   4.00
+  0x00000000D1A6D05E/home |  79 |   41 % |    0 % |   37 % |      6 % |     0 % |  16 % |  0 % |     0 % |   14 % |    48 % |    0.49 |   4.58
+  0x00000000D1A6D05E/away |  89 |   52 % |    0 % |   26 % |      6 % |     0 % |  17 % |  0 % |     0 % |   21 % |    37 % |    0.26 |   5.28
+  0x5EED000000000003/home |  79 |   48 % |    0 % |   30 % |      3 % |     0 % |  19 % |  0 % |     0 % |   15 % |    33 % |    0.04 |   2.32
+  0x5EED000000000003/away |  75 |   31 % |    0 % |   49 % |      5 % |     0 % |  15 % |  0 % |     0 % |   17 % |    39 % |    0.40 |   4.41
+  0x5EED000000000004/home |  95 |   40 % |    0 % |   36 % |      5 % |     0 % |  19 % |  0 % |     0 % |    9 % |    39 % |    0.22 |   2.70
+  0x5EED000000000004/away |  74 |   43 % |    0 % |   39 % |      4 % |     0 % |  14 % |  0 % |     0 % |   15 % |    43 % |    0.14 |   3.15
+  0x00000000D1A6D05F/home |  93 |   51 % |    0 % |   28 % |      6 % |     0 % |  15 % |  0 % |     0 % |   22 % |    51 % |    0.50 |   3.80
+  0x00000000D1A6D05F/away |  77 |   31 % |    0 % |   42 % |      9 % |     0 % |  18 % |  0 % |     0 % |   12 % |    38 % |    0.11 |   3.65
+  0x1A2B3C4D5E6F7081/home |  88 |   40 % |    0 % |   32 % |      7 % |     0 % |  22 % |  0 % |     0 % |   17 % |    44 % |    0.42 |   7.91
+  0x1A2B3C4D5E6F7081/away |  90 |   50 % |    0 % |   20 % |      9 % |     0 % |  21 % |  0 % |     0 % |   20 % |    40 % |   -0.01 |   2.20
+  pooled/home      | 542 |   46 % |    0 % |   30 % |      7 % |     0 % |  18 % |  0 % |     0 % |   18 % |    43 % |    0.32 |   7.91
+  pooled/away      | 493 |   44 % |    0 % |   32 % |      6 % |     0 % |  17 % |  0 % |     0 % |   17 % |    40 % |    0.22 |   5.28
+  pooled/ALL       | 1035 |   45 % |    0 % |   31 % |      7 % |     0 % |  17 % |  0 % |     0 % |   18 % |    42 % |    0.27 |   7.91
+
+C4b. PASS OUTCOME (item 3): COMPLETED (the intended receiver gains
+  possession), INTERCEPTED (an opponent does), TURNOVER (a different
+  team-mate does), DEAD (a restart or goal intervenes first), UNRESOLVED
+  (none of the above by full time). n = the sum of the five outcome counts,
+  which should equal C4a's launched n for the same row — a mismatch would
+  mean a launched pass fell through every branch in ResolvePendingPass.
+  seed/team        |   n | completed% | intercepted% | turnover% |  dead% | unresolved%
+  0x0F1E2D3C4B5A6978/home | 108 |       37 % |         43 % |      20 % |    0 % |         0 %
+  0x0F1E2D3C4B5A6978/away |  88 |       35 % |         42 % |      23 % |    0 % |         0 %
+  0x00000000D1A6D05E/home |  79 |       25 % |         62 % |      13 % |    0 % |         0 %
+  0x00000000D1A6D05E/away |  89 |       29 % |         54 % |      17 % |    0 % |         0 %
+  0x5EED000000000003/home |  79 |       25 % |         59 % |      15 % |    0 % |         0 %
+  0x5EED000000000003/away |  75 |       15 % |         64 % |      21 % |    0 % |         0 %
+  0x5EED000000000004/home |  95 |       31 % |         44 % |      25 % |    0 % |         0 %
+  0x5EED000000000004/away |  74 |       24 % |         57 % |      19 % |    0 % |         0 %
+  0x00000000D1A6D05F/home |  93 |       19 % |         57 % |      24 % |    0 % |         0 %
+  0x00000000D1A6D05F/away |  77 |       23 % |         48 % |      29 % |    0 % |         0 %
+  0x1A2B3C4D5E6F7081/home |  88 |       24 % |         53 % |      23 % |    0 % |         0 %
+  0x1A2B3C4D5E6F7081/away |  90 |       30 % |         57 % |      13 % |    0 % |         0 %
+  pooled/home      | 542 |       27 % |         52 % |      20 % |    0 % |         0 %
+  pooled/away      | 493 |       27 % |         53 % |      20 % |    0 % |         0 %
+  pooled/ALL       | 1035 |       27 % |         53 % |      20 % |    0 % |         0 %
+
+C4c. COMPLETION RATE BY PASS TYPE — the headline number of this exercise.
+  Pooled only (all 6 seeds): most per-seed per-type cells have single-digit
+  denominators or none at all, which a per-seed breakdown here would present
+  as a misleadingly precise percentage; see C4a/C4b for the per-seed raw
+  launched/outcome counts this table pools.
+  type          |  n(home) | comp%(home) |  n(away) | comp%(away) |  n(all) | comp%(all)
+  Ground        |      249 |        52 % |      219 |        57 % |     468 |       54 %
+  Driven        |        0 |         0 % |        0 |         0 % |       0 |        0 %
+  Lofted        |      160 |         2 % |      160 |         1 % |     320 |        1 %
+  ThroughBall   |       37 |        35 % |       31 |        16 % |      68 |       26 %
+  AerialThrough |        0 |         0 % |        0 |         0 % |       0 |        0 %
+  Cross         |       96 |         2 % |       83 |         0 % |     179 |        1 %
+  Chip          |        0 |         0 % |        0 |         0 % |       0 |        0 %

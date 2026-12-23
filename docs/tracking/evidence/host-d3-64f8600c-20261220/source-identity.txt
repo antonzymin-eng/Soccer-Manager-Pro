@@ -1,0 +1,26 @@
+D3 fix validation (PR #593) source identity (paths redacted).
+commit: 64f8600c95555b0522d370133946f96c272ae145
+parent: 0e287f5cb9de249b6b65c5f52a60dd40b0e3e9b0
+tree (root): 277a9eefd9afbdd73b9da36173c86cc24dd503f0
+tree src: d54756719bded57bada287d22624a9e61909097f
+tree Packages: d71ce2b8dcdf897a4088717b7847023315f9423b
+tree ProjectSettings: 5dec802e2a7397b9e02b933200a8db0860bc5eea
+tree Assets: 59605cb658b051be53d5d7dc1b224ebe3965caa1
+sparse patterns (as recorded): /* !/docs/tracking/evidence/
+junction: Junction -> <worktree>\src
+working tree: detached worktree, sparse (everything except docs/tracking/evidence/; the pattern was set without Git Bash
+path conversion this time, so the evidence folders were not checked out), git lfs pull --include=src/**,Assets/**,
+Assets/Scripts junction -> <worktree>/src; Library empty at start.
+
+Batch runs (UTC; porcelain = git status --porcelain line count after the run):
+start 2026-12-21T02:20:59Z head=64f8600c95555b0522d370133946f96c272ae145 src-tree=d54756719bded57bada287d22624a9e61909097f library-present=no
+compile 2026-12-21T02:20:59Z 2026-12-21T02:22:19Z exit=0 errorCS=0 tundra-success=1
+editmode-gfx 2026-12-21T02:22:19Z 2026-12-21T02:22:54Z exit=0 errorCS=0 porcelain=0
+explicit 2026-12-21T02:22:54Z 2026-12-21T02:23:14Z exit=0 errorCS=0 porcelain=0
+done 2026-12-21T02:23:14Z
+
+Interactive Editor session (same worktree, same commit, Library from the batch runs):
+launch    2026-12-21T02:23:26Z  -projectPath <worktree> -logFile <log-dir>/interactive-editor.log (interactive-editor-log.txt.xz)
+play mode 2026-12-21T02:25Z-02:29Z  Claude's computer-use input (OS-level keys and clicks)
+close     2026-12-21T02:29:15Z (File > Exit), exited 02:29:18Z rc=0; porcelain after close: 0 lines
+Local date for every part: December 20, 2026 (host clock UTC-8). No code change between the parts.

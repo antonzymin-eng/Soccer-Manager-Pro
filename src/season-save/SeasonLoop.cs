@@ -1,6 +1,12 @@
 // File:     src/season-save/SeasonLoop.cs
 // Created:  2026-07-26
-// Modified: 2026-10-20 (AR round 5 L17/S-L2/S-L4/S-L5 — v1.46: doc comments only — Progression names the mutators' real visibility,
+// Modified: 2026-12-21
+// Author:   —
+// Modified (prior): 2026-11-20 (#44 T3 review: route quick-sim probability preflight through the existing driver.)
+// Modified: 2026-11-20 (#44 T3: quick-sim returns synthetic cards for the regular #44 commit.)
+// Modified: 2026-11-18 (Cooperative career shutdown.)
+// Modified: 2026-11-05 (AR-2: T1 owner diagnosis and budget headroom; ERR-031-017 / ERR-030-059 / ERR-038-006.)
+//           Prior: 2026-10-20 (AR round 5 L17/S-L2/S-L4/S-L5 — v1.46: doc comments only — Progression names the mutators' real visibility,
 //           the constructor/Restore/RollToNextSeason/SubmitTransferBid exception docs list every confirmed cause, ActiveMatch and
 //           AvailableTransferBudget are sim-thread-only, AvailableTransferBudget is the season CEILING.)
 //           Prior: 2026-10-20 (AR round 4 S4-L2/L3/L5 — v1.45: the constructor's KD-4 refusal is SeasonCalendar.RequireCursorInvariant; RollToNextSeason's
@@ -74,7 +80,6 @@
 //           comment sentence deleted (L1). v1.21 Restore threads disciplineOrNull (H1); v1.20 #44
 //           T2's four discipline drive points; v1.19 the BirthWorldDay-vs-clock composition check;
 //           the pass 1-3 recording chain and the pass-5 doc fix are the rows below.)
-// Author:   —
 // Spec:     Season & Competition Loop #30 §3.3 (day advance / KD-2 tick order), §3.4 (playing a round /
 //           KD-9), §3.5 (season-boundary roll / KD-6), §4.3 (the composition root), §4.6 (the #22
 //           producer boundary / KD-3), §4.7 (CS0104), Appendix B.1;
@@ -99,6 +104,7 @@
 
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Threading;
 
 using TacticalDirector.ClubFinances;
 using TacticalDirector.Discipline;
@@ -137,6 +143,8 @@ namespace TacticalDirector.SeasonSave
     /// </summary>
     public sealed class SeasonLoop
     {
+        // Instance-only test seam at the real engine checkpoint, after observing a complete tick batch.
+        internal System.Action RoundCancellationCheckpointProbe;
         private readonly WorldStore _world;
         private readonly SeasonState _state;
         private readonly List<MatchResult> _outcomes = new List<MatchResult>();
@@ -205,6 +213,9 @@ namespace TacticalDirector.SeasonSave
             /// </summary>
             void RequireCommittableConfig();
 
+            /// <summary>Validates the season model's card probabilities before a round that may quick-sim.</summary>
+            void RequireQuickSimCardProbabilities();
+
             /// <summary>
             /// One club's FR-DC-011 ban-serving decrement for a played fixture, over the club's own
             /// roster (<paramref name="clubPlayerIds"/> — ERR-044-014: #44 no longer derives club
@@ -216,8 +227,7 @@ namespace TacticalDirector.SeasonSave
             void OnClubFixturePlayed(int clubId, int[] clubPlayerIds, int[] fieldedPlayerIds);
 
             /// <summary>
-            /// Commits this fixture's folded cards (FR-DC-010). <paramref name="foldOrNull"/> is null on
-            /// the quick-sim path, which synthesizes no cards — serving still ran.
+            /// Commits this fixture's buffered cards (FR-DC-010). A cardless quick-sim may supply null.
             /// </summary>
             void CommitFixtureCards(CardLedgerFold foldOrNull);
         }
@@ -235,6 +245,10 @@ namespace TacticalDirector.SeasonSave
 
             /// <inheritdoc />
             public void RequireCommittableConfig() => CardLedgerFold.RequireCommittableConfig();
+
+            /// <inheritdoc />
+            public void RequireQuickSimCardProbabilities() => RoundResolutionModel.RequireCardProbabilities(
+                SeasonLoopConstants.QuickSimYellowProbability, SeasonLoopConstants.QuickSimStraightRedProbability);
 
             /// <inheritdoc />
             public void OnClubFixturePlayed(int clubId, int[] clubPlayerIds, int[] fieldedPlayerIds) =>
@@ -827,6 +841,23 @@ namespace TacticalDirector.SeasonSave
             return outcome;
         }
 
+        /// <summary>Read-only #31 bid diagnosis against live roster/window state. SIM-THREAD ONLY (ERR-030-059).</summary>
+        public TransferBidIssue DiagnoseTransferBid(in Offer offer)
+        {
+            if (_transfers == null || _progression == null)
+                throw new System.InvalidOperationException("Transfers are not wired on this loop.");
+            return new TransferCommands(new SeasonTransferRoster(_progression, _career))
+                .Diagnose(in offer, _world.CurrentWorldTick, _transfers);
+        }
+
+        /// <summary>Read-only owner transfer headroom for a club. SIM-THREAD ONLY (ERR-030-059).</summary>
+        public long RemainingTransferBudget(int clubId)
+        {
+            ClubFinances.ClubFinances finances = SeasonFinanceRuntime.StageFor(_finances, clubId, out int _);
+            return TransferCommands.RemainingTransferBudget(in finances,
+                _transfers != null && _transfers.ManagedClubId == clubId ? _transfers : null);
+        }
+
         /// <summary>
         /// A value-copy snapshot of the live #40 entries for the save root. The clone prevents a save
         /// consumer from becoming a second mutation owner.
@@ -965,7 +996,13 @@ namespace TacticalDirector.SeasonSave
         /// the re-run inside the next day-advance's <see cref="RunWorldTickInFixedOrder"/> is a no-op
         /// over the cursors.
         /// </remarks>
-        public MatchResult[] AdvanceAndPlayNextRound()
+        public MatchResult[] AdvanceAndPlayNextRound() => AdvanceAndPlayNextRound(CancellationToken.None);
+
+        /// <summary>Resolves the whole round using the loop's owned squads, with cooperative shutdown checkpoints.</summary>
+        /// <param name="cancellation">The host's shutdown token. The caller must discard this loop if cancelled,
+        /// because daily steps and earlier fixtures may already have changed its state.</param>
+        /// <exception cref="System.OperationCanceledException">Cancellation was observed. Discard this loop without saving it.</exception>
+        public MatchResult[] AdvanceAndPlayNextRound(CancellationToken cancellation)
         {
             // The reachable entry point for a loop that owns its provider (ERR-028-010). When #28 is
             // wired the constructor PROJECTS the provider from the progression store and keeps it
@@ -983,7 +1020,7 @@ namespace TacticalDirector.SeasonSave
                     + "supplies the rosters.");
             }
 
-            return PlayNextRound(_careerSquads);
+            return PlayNextRound(_careerSquads, cancellation);
         }
 
         /// <summary>
@@ -1025,12 +1062,12 @@ namespace TacticalDirector.SeasonSave
                     nameof(squads));
             }
 
-            return PlayNextRound(squads);
+            return PlayNextRound(squads, CancellationToken.None);
         }
 
         // The one body both overloads run. Extracted rather than duplicated: two copies of a
         // twelve-guard round resolution is the parallel-surface defect this repo keeps filing.
-        private MatchResult[] PlayNextRound(ISquadProvider squads)
+        private MatchResult[] PlayNextRound(ISquadProvider squads, CancellationToken cancellation)
         {
             if (_state.Calendar.IsSeasonComplete)
             {
@@ -1086,9 +1123,14 @@ namespace TacticalDirector.SeasonSave
             // substitute an implementation whose RequireCommittableConfig() throws, proving the call is
             // both reached and reached BEFORE RunCareerDaySteps/the fixture loop below
             // (SeasonLoopDisciplineTests.RequireCommittableConfigDriver_RunsBeforeAnyFixtureIsResolved).
+            cancellation.ThrowIfCancellationRequested();
             if (_disciplineDriver != null)
             {
                 _disciplineDriver.RequireCommittableConfig();
+                if (Mode != RoundResolutionMode.FullEngine)
+                {
+                    _disciplineDriver.RequireQuickSimCardProbabilities();
+                }
             }
 
             // ERR-030-027: the fixture day's own career day-steps run BEFORE the round, in the same
@@ -1106,9 +1148,10 @@ namespace TacticalDirector.SeasonSave
 
             for (int i = 0; i < indices.Length; i++)
             {
+                cancellation.ThrowIfCancellationRequested();
                 Fixture fixture = _state.FixtureAt(indices[i]);
                 MatchResult result = ResolveFixture(
-                    in fixture, squads, worldDay,
+                    in fixture, squads, worldDay, cancellation,
                     out int[] homeXi, out int[] awayXi,
                     out int[] homeRosterIds, out int[] awayRosterIds, out CardLedgerFold fold);
 
@@ -1213,6 +1256,7 @@ namespace TacticalDirector.SeasonSave
                 results[i] = result;
             }
 
+            cancellation.ThrowIfCancellationRequested();
             _state.AdvanceCursorOneRound();
             return results;
         }
@@ -1802,7 +1846,7 @@ namespace TacticalDirector.SeasonSave
         /// </para>
         /// </summary>
         private MatchResult ResolveFixture(
-            in Fixture fixture, ISquadProvider squads, uint worldDay,
+            in Fixture fixture, ISquadProvider squads, uint worldDay, CancellationToken cancellation,
             out int[] homeXi, out int[] awayXi,
             out int[] homeRosterIds, out int[] awayRosterIds, out CardLedgerFold foldOrNull)
         {
@@ -1811,15 +1855,9 @@ namespace TacticalDirector.SeasonSave
             if (ShouldPlayThroughEngine(Mode, managed))
             {
                 return PlayThroughEngine(
-                    in fixture, squads, worldDay, out homeXi, out awayXi,
+                    in fixture, squads, worldDay, cancellation, out homeXi, out awayXi,
                     out homeRosterIds, out awayRosterIds, out foldOrNull);
             }
-
-            // The quick-sim synthesizes no cards at all (#44 §1.1 / §7.2 — card generation is
-            // engine-only at minimal, and quick-sim synthesis is #30-owned and deferred to T3), so
-            // there is no fold on this branch. Ban SERVING still happens for both clubs, in
-            // PlayNextRound, which is what FR-DC-011's "regardless of resolution path" requires.
-            foldOrNull = null;
 
             Squad homeRoster = ResolveSquad(squads, fixture.HomeClubId);
             Squad awayRoster = ResolveSquad(squads, fixture.AwayClubId);
@@ -1848,13 +1886,19 @@ namespace TacticalDirector.SeasonSave
             // (#28) all move ratings — and getting that wrong would silently resolve a season against stale
             // strengths. Selection is pure and the cost is microseconds against a season measured in
             // milliseconds; revisit only if profiling says otherwise.
-            return RoundResolutionModel.Resolve(
+            MatchResult result = RoundResolutionModel.Resolve(
                 in fixture,
                 _state.Seed,
                 _state.SeasonNumber,
                 SquadRating.StartingElevenMean(home),
                 SquadRating.StartingElevenMean(away),
                 worldDay);
+            foldOrNull = _disciplineDriver == null
+                ? null
+                : RoundResolutionModel.SynthesizeCards(
+                    in fixture, _state.Seed, _state.SeasonNumber, homeXi, awayXi,
+                    SeasonLoopConstants.QuickSimYellowProbability, SeasonLoopConstants.QuickSimStraightRedProbability);
+            return result;
         }
 
         /// <summary>
@@ -1903,7 +1947,7 @@ namespace TacticalDirector.SeasonSave
         /// </para>
         /// </summary>
         private MatchResult PlayThroughEngine(
-            in Fixture fixture, ISquadProvider squads, uint worldDay,
+            in Fixture fixture, ISquadProvider squads, uint worldDay, CancellationToken cancellation,
             out int[] homeXi, out int[] awayXi,
             out int[] homeRosterIds, out int[] awayRosterIds, out CardLedgerFold foldOrNull)
         {
@@ -1937,6 +1981,8 @@ namespace TacticalDirector.SeasonSave
             _activeMatch = engine;
             try
             {
+                cancellation.ThrowIfCancellationRequested();
+                int ticksUntilCheckpoint = SeasonLoopConstants.ROUND_CANCELLATION_POLL_TICKS;
                 while (!engine.MatchEnded)
                 {
                     engine.RunTick();
@@ -1945,8 +1991,15 @@ namespace TacticalDirector.SeasonSave
                     // (#37 KD-7): a skipped call does not defer those records, it loses them. Read-only,
                     // so the fixture's digest is identical observed or not (FR-DC-003).
                     fold?.ObserveTick(tap);
+                    if (--ticksUntilCheckpoint == 0)
+                    {
+                        RoundCancellationCheckpointProbe?.Invoke();
+                        cancellation.ThrowIfCancellationRequested();
+                        ticksUntilCheckpoint = SeasonLoopConstants.ROUND_CANCELLATION_POLL_TICKS;
+                    }
                 }
 
+                cancellation.ThrowIfCancellationRequested();
                 // The fold is handed back UNCOMMITTED, deliberately — see PlayNextRound, where the
                 // commit is sequenced after this fixture's own ban-serving decrement. A fixture that
                 // throws mid-match therefore commits nothing: the buffered half-fixture is discarded
@@ -2086,6 +2139,19 @@ namespace TacticalDirector.SeasonSave
         private Squad SelectAvailable(Squad squad) =>
             AvailabilityComposition.Compose(
                 squad, _career, _discipline, DisciplineConstants.LeagueCompetitionKey);
+
+        /// <summary>
+        /// Returns the automatic starting XI from the supplied current roster using today's availability.
+        /// An incomplete roster yields an empty array. The next round runs its day steps before selecting
+        /// the XI, so recovery, new injuries, or progression can change the selection even on the same day.
+        /// </summary>
+        public int[] PreviewStartingEleven(Squad squad)
+        {
+            if (squad == null) throw new System.ArgumentNullException(nameof(squad));
+            return SquadRating.CanFieldStartingEleven(squad)
+                ? SquadRating.StartingElevenPlayerIds(SelectAvailable(squad))
+                : System.Array.Empty<int>();
+        }
 
         /// <summary>
         /// The eleven a filtered squad fields, or <c>null</c> when nothing needs it.
@@ -2551,4 +2617,11 @@ namespace TacticalDirector.SeasonSave
 // | 1.44 | 2026-10-20 | — | AR round 4 M13 (ERR-028-028 widening): doc comment on Progression only — every mutator (AdvanceDay, PrepareSeasonBoundary, CommitSeasonBoundary, CanMovePlayer/MovePlayer) is internal. No behaviour change. |
 // | 1.45 | 2026-10-20 | — | AR round 4 S4-L2/L3/L5: the constructor's KD-4 refusal delegates to SeasonCalendar.RequireCursorInvariant (shared with League.CreateLoop; ParamName stays "season"); RollToNextSeason's ArgumentException doc lists all four (d″) causes and #28's worldDay-span refusal, plus SummerWindowFor's ArgumentOutOfRangeException; TransfersSnapshot and FinanceView state that they are sim-thread-only. |
 // | 1.46 | 2026-10-20 | — | AR round 5 (doc comments only, no behaviour change): L17 Progression's doc names the mutators' real visibility (internal to PlayerProgression, visible to SeasonSave and the test assemblies via InternalsVisibleTo; CanMovePlayer is a predicate); S-L2 the constructor, Restore, RollToNextSeason and SubmitTransferBid list the InvalidOperationException / ArgumentException causes confirmed in source (cursor-vs-clock band, PrepareSettlement and StageFor uninitialized finances, #28 Prepare, PrepareRosterSync, BeginNextSeason); S-L4 ActiveMatch and AvailableTransferBudget are sim-thread-only; S-L5 AvailableTransferBudget is documented as the season ceiling (headroom = ceiling - TransfersSnapshot().CommittedSpendThisWindow). |
+// | 1.47 | 2026-11-05 | — | T1 owner diagnosis and budget headroom; ERR-031-017 / ERR-030-059 / ERR-038-006. |
+// | 1.48 | 2026-11-18 | — | Add opt-in stop checkpoints between complete season fixtures and match tick batches. |
+// | 1.49 | 2026-11-18 | — | Read the shutdown checkpoint interval from the season constant catalogue. |
+// | 1.50 | 2026-11-20 | — | #44 T3: quick-sim buffers both XIs' cards and commits them after ban serving. |
+// | 1.51 | 2026-11-20 | — | #44 T3 review: route the probability preflight through the existing discipline driver. |
+// | 1.52 | 2026-12-21 | — | Expose the existing filter and automatic starting XI as a read-only preview. |
+// | 1.53 | 2026-12-21 | — | Document that the preview precedes any kickoff-day changes. |
 #endregion

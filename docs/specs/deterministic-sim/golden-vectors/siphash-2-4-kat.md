@@ -2,7 +2,7 @@
 
 **Purpose:** Verifies the `RNG_STREAM_HASH` constant in Deterministic Simulation Spec #16 §3.4 against the canonical SipHash-2-4 reference test vectors. Pinned by §9.5 acceptance criterion #4 (b) of #16.
 **Created:** May 6, 2026
-**Source:** Aumasson, J.-P. and D. J. Bernstein, *SipHash: a fast short-input PRF*, INDOCRYPT 2012, Appendix A (the canonical 64-output-byte test vector table). The same table is embedded in the SipHash reference implementation at https://github.com/veorq/SipHash/blob/master/vectors.h.
+**Source:** Aumasson, J.-P. and D. J. Bernstein, *SipHash: a fast short-input PRF*, INDOCRYPT 2012, Appendix A (the canonical 64-output-byte test vector table). The same table is embedded in the SipHash reference implementation in [`vectors.h`](https://raw.githubusercontent.com/veorq/SipHash/master/vectors.h).
 **Authority:** Aumasson & Bernstein 2012 Appendix A.
 
 ---
@@ -138,3 +138,4 @@ This case verifies the project's `RNG_STREAM_HASH` binding (per #16 §3.2.4) has
 | 1.0 | May 6, 2026 | Initial KAT file. 64-entry reference table reproduced from Aumasson & Bernstein 2012 Appendix A. Project-specific case stubbed pending first successful reference-implementation run. |
 | 1.1 | May 14, 2026 | **Byte-exact hand-verification pass against Aumasson & Bernstein 2012 Appendix A** and the `veorq/SipHash` reference `vectors.h` (per #16 §9.5 #4(b) spec-level sub-condition, §9 v1.3). All 64 output rows match byte-for-byte; metadata (16-byte key `000102…0f`; `k0 = 0x0706050403020100`, `k1 = 0x0f0e0d0c0b0a0908` via little-endian load; SipHash-2-4 round counts c=2 / d=4; 64-bit little-endian output convention; increasing-length input `0x00, 0x01, …, 0x(i-1)`) all correct. No findings; no content changes required. Project-specific case remains stubbed (no change). §9.5 #4(b) spec-level sub-condition: **SATISFIED** as of this commit. |
 | 1.2 | June 12, 2026 | **Project-specific case PINNED**: v1.0 stub's `StreamKey(16 bytes)` corrected to u64 per the §3.4 `HASH_INPUT_FIELD_WIDTHS` table the stub itself cited; fixture re-anchored to the `serialize-canonical-corpus.md` D-03 preimage (`StreamKey = 0x0102030405060708`, `actionOrdinal = 1`, `drawIndex = 0`); `(k0, k1)` taken from the simultaneously pinned `hkdf-sha256-kat.md` Test Case 4. Output `0x9E847C2A31BDDB4E` pinned by the C# KAT suite (`src/deterministic-sim/tests/SipHash24KatTests.cs`, which also executes all 64 reference vectors — the prior in-repo suite covered only vectors 0–7) and an independent Python mirror. |
+| 1.3 | November 30, 2026 | Link directly to the upstream reference header. |

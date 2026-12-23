@@ -1,0 +1,896 @@
+// Scratch host-session driver for UI Toolkit T0a (session 2). Never committed to src.
+// A runtime port of Assets/Editor/UiToolkitSpike/UiToolkitSpike.cs (same UXML/USS/TSS, same F8/F9/F10
+// behaviour), plus a scripted keyboard/pointer driver. Active only with -t0aProbe <scenario> -probeDir <dir>.
+// Keys and clicks are posted to this player's own window as Windows messages (WM_KEYDOWN/WM_KEYUP,
+// WM_MOUSEMOVE/WM_LBUTTON*), so they reach Unity through the same message path a physical key uses.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Text;
+
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.TextCore.Text;
+using UnityEngine.UIElements;
+
+using TacticalDirector.MatchClientUnity;
+using UguiButton = UnityEngine.UI.Button;
+using UguiSelectable = UnityEngine.UI.Selectable;
+using UguiText = UnityEngine.UI.Text;
+using Object = UnityEngine.Object;
+
+public sealed class T0aPlayerProbe : MonoBehaviour
+{
+    // ---------- Win32 ----------
+    private const uint WM_KEYDOWN = 0x0100, WM_KEYUP = 0x0101, WM_MOUSEMOVE = 0x0200, WM_LBUTTONDOWN = 0x0201, WM_LBUTTONUP = 0x0202;
+    private const int VK_TAB = 0x09, VK_RETURN = 0x0D, VK_SHIFT = 0x10, VK_PRIOR = 0x21, VK_NEXT = 0x22, VK_F8 = 0x77, VK_F9 = 0x78, VK_F10 = 0x79;
+    private delegate bool EnumProc(IntPtr hwnd, IntPtr lParam);
+    [DllImport("user32.dll")] private static extern bool EnumWindows(EnumProc proc, IntPtr lParam);
+    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr hwnd, out uint pid);
+    [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr hwnd);
+    [DllImport("user32.dll")] private static extern bool PostMessage(IntPtr hwnd, uint msg, IntPtr w, IntPtr l);
+    [DllImport("user32.dll")] private static extern uint MapVirtualKey(uint code, uint mapType);
+    [DllImport("kernel32.dll")] private static extern uint GetCurrentProcessId();
+    [DllImport("user32.dll")] private static extern bool GetKeyboardState(byte[] state);
+    [DllImport("user32.dll")] private static extern bool SetKeyboardState(byte[] state);
+    private const int VK_LSHIFT = 0xA0;
+    [StructLayout(LayoutKind.Sequential)] private struct POINT { public int X, Y; }
+    [DllImport("user32.dll")] private static extern bool ClientToScreen(IntPtr hwnd, ref POINT p);
+    [DllImport("user32.dll")] private static extern bool GetCursorPos(out POINT p);
+    [DllImport("user32.dll")] private static extern bool SetCursorPos(int x, int y);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct KEYBDINPUT { public ushort wVk; public ushort wScan; public uint dwFlags; public uint time; public IntPtr dwExtraInfo; }
+    [StructLayout(LayoutKind.Explicit, Size = 40)]
+    private struct INPUT { [FieldOffset(0)] public uint type; [FieldOffset(8)] public KEYBDINPUT ki; }
+    [DllImport("user32.dll", SetLastError = true)] private static extern uint SendInput(uint n, INPUT[] inputs, int size);
+
+    // Unity reads modifier state globally, which posted messages cannot set; SendInput sets it (Shift only).
+    private static uint SendShift(bool down)
+    {
+        var input = new INPUT { type = 1, ki = new KEYBDINPUT { wVk = VK_LSHIFT, wScan = 0x2A, dwFlags = down ? 0u : 2u } };
+        return SendInput(1, new[] { input }, Marshal.SizeOf<INPUT>());
+    }
+
+    // Posted messages do not update the thread's key state, which modifier checks read, so set it too.
+    private static void SetShiftState(bool down)
+    {
+        var state = new byte[256];
+        GetKeyboardState(state);
+        byte v = down ? (byte)0x80 : (byte)0;
+        state[VK_SHIFT] = v;
+        state[VK_LSHIFT] = v;
+        SetKeyboardState(state);
+    }
+
+    private static IntPtr FindOwnWindow()
+    {
+        IntPtr found = IntPtr.Zero;
+        uint me = GetCurrentProcessId();
+        EnumWindows((h, _) =>
+        {
+            GetWindowThreadProcessId(h, out uint pid);
+            if (pid == me && IsWindowVisible(h)) { found = h; return false; }
+            return true;
+        }, IntPtr.Zero);
+        return found;
+    }
+
+    private IntPtr _hwnd;
+    private bool _shiftHeld;
+
+    private IntPtr KeyLParam(int vk, bool up)
+    {
+        uint scan = vk == VK_SHIFT ? 0x2Au : MapVirtualKey((uint)vk, 0);
+        long l = 1 | (scan << 16);
+        if (vk == VK_PRIOR || vk == VK_NEXT || (vk >= 0x25 && vk <= 0x28)) l |= 1L << 24; // extended key (paging, arrows)
+        if (up) l |= (1L << 30) | (1L << 31);
+        return new IntPtr(l);
+    }
+
+    private void PostKeyDown(int vk) => PostMessage(_hwnd, WM_KEYDOWN, new IntPtr(vk), KeyLParam(vk, false));
+    private void PostKeyUp(int vk) => PostMessage(_hwnd, WM_KEYUP, new IntPtr(vk), KeyLParam(vk, true));
+
+    // ---------- probe state ----------
+    private string _scenario, _dir, _log;
+    private ClientShellBehaviour _shell;
+    private S0ScreensBehaviour _screens;
+    private EventSystem _eventSystem;
+    private Rail _rail;
+    private readonly List<string> _keysSeen = new List<string>();
+    private int _uguiClicks;
+    private readonly Dictionary<UguiButton, string> _hooked = new Dictionary<UguiButton, string>();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void Boot()
+    {
+        string[] args = Environment.GetCommandLineArgs();
+        string scenario = null, dir = null;
+        for (int i = 0; i < args.Length - 1; i++)
+        {
+            if (args[i] == "-t0aProbe") scenario = args[i + 1];
+            if (args[i] == "-probeDir") dir = args[i + 1];
+        }
+        if (scenario == null || dir == null) return;
+        Application.runInBackground = true;
+        var go = new GameObject("T0aPlayerProbe");
+        DontDestroyOnLoad(go);
+        var probe = go.AddComponent<T0aPlayerProbe>();
+        probe._scenario = scenario;
+        probe._dir = dir;
+        probe._log = Path.Combine(dir, "probe-" + scenario + "-" + Screen.width + "x" + Screen.height + ".log");
+        File.WriteAllText(probe._log, "");
+        probe.Mark($"boot scenario={scenario} screen={Screen.width}x{Screen.height} unity={Application.unityVersion}");
+        Application.logMessageReceived += (msg, stack, type) =>
+        {
+            if (msg.StartsWith("[UI Toolkit T0a]", StringComparison.Ordinal) || type == LogType.Exception || type == LogType.Error)
+                probe.Mark("LOG " + type + ": " + msg);
+        };
+    }
+
+    internal void Mark(string s) => File.AppendAllText(_log, $"{DateTime.UtcNow:HH:mm:ss.fff} f={Time.frameCount} {s}\n");
+
+    private void Update()
+    {
+        // Positive control: what the legacy Input Manager saw this frame (the API S0 itself reads).
+        foreach (KeyCode k in new[] { KeyCode.Tab, KeyCode.Return, KeyCode.LeftShift, KeyCode.F8, KeyCode.F9, KeyCode.F10, KeyCode.PageDown, KeyCode.PageUp, KeyCode.DownArrow, KeyCode.UpArrow, KeyCode.Escape })
+            if (Input.GetKeyDown(k)) _keysSeen.Add(k + (k == KeyCode.Tab && (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift)) ? "+Shift" : "") + "@" + Time.frameCount);
+        if (Input.GetMouseButtonDown(0)) _keysSeen.Add("Mouse0@" + Time.frameCount + " pos=" + Input.mousePosition);
+    }
+
+    private IEnumerator Start()
+    {
+        yield return Frames(30);
+        _hwnd = FindOwnWindow();
+        Mark("hwnd=" + _hwnd);
+        for (int i = 0; i < 300 && _eventSystem == null; i++)
+        {
+            _eventSystem = EventSystem.current;
+            yield return null;
+        }
+        _shell = _eventSystem != null ? _eventSystem.GetComponentInParent<ClientShellBehaviour>() : null;
+        _screens = _shell != null ? _shell.GetComponent<S0ScreensBehaviour>() : null;
+        Mark($"shell={(_shell != null)} screens={(_screens != null)} module={_eventSystem?.currentInputModule?.GetType().Name} eventSystems={Object.FindObjectsByType<EventSystem>(FindObjectsSortMode.None).Length}");
+        yield return Frames(20);
+        HookUguiButtons();
+        IEnumerator run = _scenario switch
+        {
+            "baseline" => Baseline(),
+            "stock" => Stock(),
+            "isolated" => Isolated(),
+            "scale" => Scale(),
+            "matchbaseline" => MatchBaseline(),
+            "extras" => Extras(),
+            _ => Unknown()
+        };
+        yield return run;
+        Mark("DONE");
+        File.WriteAllText(Path.Combine(_dir, _scenario + "-" + Screen.width + "x" + Screen.height + ".done"), "ok");
+        yield return Frames(10);
+        Application.Quit();
+    }
+
+    private IEnumerator Unknown() { Mark("unknown scenario"); yield break; }
+
+    private static IEnumerator Frames(int n) { for (int i = 0; i < n; i++) yield return null; }
+
+    // ---------- observation ----------
+    private void HookUguiButtons()
+    {
+        foreach (UguiButton b in Object.FindObjectsByType<UguiButton>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID))
+        {
+            if (_hooked.ContainsKey(b)) continue;
+            string label = Label(b);
+            _hooked[b] = label;
+            b.onClick.AddListener(() => { _uguiClicks++; Mark($"UGUI onClick '{label}' (total {_uguiClicks})"); });
+        }
+    }
+
+    private static string Label(Component c)
+    {
+        UguiText t = c.GetComponentInChildren<UguiText>(true);
+        return t != null && !string.IsNullOrEmpty(t.text) ? t.text.Replace("\n", " / ") : c.name;
+    }
+
+    private string ActiveScreens()
+    {
+        if (_shell == null) return "?";
+        var names = new List<string>();
+        foreach (Transform child in _shell.transform)
+            if (child.gameObject.activeInHierarchy && child.name != "T0a UI Toolkit rail") names.Add(child.name);
+        return string.Join("|", names);
+    }
+
+    private string Sel()
+    {
+        GameObject s = _eventSystem != null ? _eventSystem.currentSelectedGameObject : null;
+        if (s == null) return "(none)";
+        var sel = s.GetComponent<UguiSelectable>();
+        return sel != null ? "'" + Label(sel) + "'" : s.name + " (not a Selectable)";
+    }
+
+    private string State(string tag)
+    {
+        string keys = _keysSeen.Count == 0 ? "-" : string.Join(",", _keysSeen);
+        _keysSeen.Clear();
+        return $"STATE {tag}: screens={ActiveScreens()} ugui={Sel()} toolkit={_rail?.FocusName ?? "(no rail)"} " +
+               $"probeActivations={_rail?.Submits.ToString() ?? "-"} uguiClicks={_uguiClicks} s0Enabled={_screens?.enabled} shellEnabled={_shell?.enabled} keysSeen=[{keys}]";
+    }
+
+    private IEnumerator Key(int vk, string tag, bool shift = false, int settle = 4)
+    {
+        if (shift)
+        {
+            uint sent = SendShift(true);
+            if (sent != 1) Mark("SendInput(Shift down) returned " + sent + " err " + Marshal.GetLastWin32Error());
+            SetShiftState(true);
+            PostMessage(_hwnd, WM_KEYDOWN, new IntPtr(VK_SHIFT), new IntPtr(1 | (0x2A << 16)));
+            _shiftHeld = true;
+            yield return Frames(2);
+        }
+        if (shift) SetShiftState(true);
+        PostKeyDown(vk);
+        yield return Frames(2);
+        if (shift) SetShiftState(true);
+        PostKeyUp(vk);
+        yield return Frames(2);
+        if (shift)
+        {
+            PostMessage(_hwnd, WM_KEYUP, new IntPtr(VK_SHIFT), new IntPtr(1 | (0x2A << 16) | (3L << 30)));
+            SendShift(false);
+            SetShiftState(false);
+            _shiftHeld = false;
+        }
+        yield return Frames(settle);
+        Mark(State(tag));
+    }
+
+    private IEnumerator Click(Vector2 screenPointYUp, string tag)
+    {
+        int x = Mathf.RoundToInt(screenPointYUp.x), y = Mathf.RoundToInt(Screen.height - screenPointYUp.y);
+        var lp = new IntPtr((y << 16) | (x & 0xFFFF));
+        // Unity reads the pointer position from the real cursor, so place it over this window's target
+        // and post the button messages to this window only (no click can reach another application).
+        GetCursorPos(out POINT saved);
+        var p = new POINT { X = x, Y = y };
+        ClientToScreen(_hwnd, ref p);
+        SetCursorPos(p.X, p.Y);
+        PostMessage(_hwnd, WM_MOUSEMOVE, IntPtr.Zero, lp);
+        yield return Frames(3);
+        Vector3 before = Input.mousePosition;
+        PostMessage(_hwnd, WM_LBUTTONDOWN, new IntPtr(1), lp);
+        yield return Frames(2);
+        PostMessage(_hwnd, WM_LBUTTONUP, IntPtr.Zero, lp);
+        yield return Frames(5);
+        SetCursorPos(saved.X, saved.Y);
+        Mark(State(tag + $" click client=({x},{y}) unityMouseAtPress={before}"));
+    }
+
+    private IEnumerator Shot(string name)
+    {
+        // The project has no ScreenCapture/ImageConversion module, so read the backbuffer and write a BMP.
+        string path = Path.Combine(_dir, $"{_scenario}-{Screen.width}x{Screen.height}-{name}.bmp");
+        yield return new WaitForEndOfFrame();
+        int w = Screen.width, h = Screen.height;
+        var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
+        tex.ReadPixels(new Rect(0, 0, w, h), 0, 0, false);
+        tex.Apply(false);
+        Color32[] px = tex.GetPixels32();
+        Object.Destroy(tex);
+        int row = (w * 3 + 3) & ~3;
+        var bytes = new byte[54 + row * h];
+        void W32(int o, int v) { bytes[o] = (byte)v; bytes[o + 1] = (byte)(v >> 8); bytes[o + 2] = (byte)(v >> 16); bytes[o + 3] = (byte)(v >> 24); }
+        bytes[0] = (byte)'B'; bytes[1] = (byte)'M'; W32(2, bytes.Length); W32(10, 54); W32(14, 40); W32(18, w); W32(22, h);
+        bytes[26] = 1; bytes[28] = 24; W32(34, row * h);
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                Color32 c = px[y * w + x]; // ReadPixels rows are bottom-up, as BMP expects
+                int o = 54 + y * row + x * 3;
+                bytes[o] = c.b; bytes[o + 1] = c.g; bytes[o + 2] = c.r;
+            }
+        File.WriteAllBytes(path, bytes);
+        Mark("SHOT " + Path.GetFileName(path));
+    }
+
+    private UguiButton FindButton(string label) =>
+        Object.FindObjectsByType<UguiButton>(FindObjectsSortMode.InstanceID)
+            .FirstOrDefault(b => b.isActiveAndEnabled && Label(b) == label);
+
+    private static Vector2 Centre(RectTransform rt)
+    {
+        var corners = new Vector3[4];
+        rt.GetWorldCorners(corners); // Screen Space Overlay: world == screen pixels
+        return (corners[0] + corners[2]) * 0.5f;
+    }
+
+    private bool Covered(Vector2 screenYUp)
+    {
+        if (_rail == null) return false;
+        Rect r = _rail.RailScreenRect();
+        return r.Contains(new Vector2(screenYUp.x, Screen.height - screenYUp.y));
+    }
+
+    private IEnumerator TabCycle(string label, bool backward, int max)
+    {
+        string first = null;
+        for (int i = 1; i <= max; i++)
+        {
+            yield return Key(VK_TAB, $"{label} {(backward ? "Shift+Tab" : "Tab")} #{i}", backward);
+            string now = _rail?.FocusName != null && _rail.FocusName != "(none)" ? "tk:" + _rail.FocusName : "ugui:" + Sel();
+            if (first == null) first = now;
+            else if (now == first) { Mark($"{label}: wrapped to first stop after {i - 1} moves"); yield break; }
+        }
+    }
+
+    private void AttachRail(bool isolate)
+    {
+        Transform mainMenu = _shell.transform.Find("Main Menu");
+        _rail = new Rail(this, _shell, _screens, _eventSystem, mainMenu, isolate);
+        _rail.Create();
+        HookUguiButtons();
+        Mark($"attached rail isolate={isolate} railRect={_rail.RailScreenRect()} panelScale={_rail.PanelScale}");
+    }
+
+    // ---------- scenarios ----------
+    private IEnumerator Baseline()
+    {
+        Mark(State("main menu, no rail"));
+        yield return Shot("00-menu-idle");
+        yield return TabCycle("baseline", false, 20);
+        yield return Shot("01-menu-after-tabs");
+        yield return TabCycle("baseline", true, 20);
+        // Enter activation on the demo button (S0's Enter path is StandaloneInputModule Submit).
+        UguiButton demo = FindButton("Play a demo match");
+        for (int i = 0; i < 20 && demo != null && _eventSystem.currentSelectedGameObject != demo.gameObject; i++)
+            yield return Key(VK_TAB, "baseline seek demo button");
+        yield return Shot("02-demo-focused");
+        yield return Key(VK_RETURN, "baseline Enter on demo button", settle: 10);
+        yield return Shot("03-after-enter");
+    }
+
+    private IEnumerator Stock()
+    {
+        AttachRail(false);
+        yield return Frames(10);
+        Mark(State("stock attached"));
+        yield return Shot("00-menu-rail");
+        yield return Key(VK_TAB, "stock Tab to first S0 stop");
+        yield return Key(VK_F8, "stock F8 request rail focus", settle: 6);
+        yield return Shot("01-after-f8");
+        yield return Key(VK_TAB, "stock Tab #1 after F8");
+        yield return Key(VK_TAB, "stock Tab #2 after F8");
+        yield return Key(VK_TAB, "stock Shift+Tab #1 after F8", true);
+        yield return Key(VK_F8, "stock F8 second request", settle: 6);
+        yield return Key(VK_RETURN, "stock Enter while rail requested", settle: 10);
+        // Pointer: click a rail button directly.
+        Vector2 probe = _rail.ElementScreenCentreYUp("submit-probe");
+        yield return Click(probe, "stock click rail 'Test keyboard activation'");
+        yield return Key(VK_TAB, "stock Tab after rail click");
+        yield return Key(VK_RETURN, "stock Enter after rail click", settle: 10);
+        yield return Shot("02-after-rail-click");
+        // Return to menu if Enter navigated away.
+        if (!ActiveScreens().Contains("Main Menu"))
+        {
+            UguiButton back = FindButton("Back") ?? FindButton("Cancel");
+            Mark("left Main Menu; back button " + (back != null ? Label(back) : "none"));
+            if (back != null) { back.onClick.Invoke(); yield return Frames(10); }
+        }
+        // Pointer: click an uncovered UGUI control.
+        UguiButton demo = FindButton("Play a demo match");
+        if (demo != null)
+        {
+            Vector2 c = Centre((RectTransform)demo.transform);
+            Mark($"demo button centre {c} coveredByRail={Covered(c)}");
+            yield return Click(c, "stock click uncovered UGUI 'Play a demo match'");
+            yield return Frames(10);
+            yield return Shot("03-after-ugui-click");
+            if (ActiveScreens().Contains("Main Menu"))
+            {
+                Mark("pointer click did not open Tactics Setup; invoking the demo button's onClick to continue the route");
+                demo.onClick.Invoke();
+                yield return Frames(10);
+            }
+        }
+        // Demo route to Match View with the rail attached.
+        UguiButton start = FindButton("Start match");
+        Mark("start button " + (start != null));
+        if (start != null) { start.onClick.Invoke(); }
+        for (int i = 0; i < 300 && !ActiveScreens().Contains("Match View"); i++) yield return null;
+        yield return Frames(120);
+        HookUguiButtons();
+        Mark(State("match view with rail"));
+        yield return Shot("04-match-view-rail");
+        // Uncovered UGUI control on Match View, then a pitch marker.
+        var candidates = Object.FindObjectsByType<UguiButton>(FindObjectsSortMode.InstanceID)
+            .Where(b => b.isActiveAndEnabled && b.IsInteractable() && !Covered(Centre((RectTransform)b.transform)))
+            .Select(b => Label(b) + " @" + Centre((RectTransform)b.transform)).ToArray();
+        Mark("match view uncovered UGUI buttons: " + string.Join(" ; ", candidates));
+        UguiButton pause = Object.FindObjectsByType<UguiButton>(FindObjectsSortMode.InstanceID)
+            .FirstOrDefault(b => b.isActiveAndEnabled && b.IsInteractable() && Label(b).StartsWith("Pause", StringComparison.Ordinal));
+        if (pause != null && !Covered(Centre((RectTransform)pause.transform)))
+            yield return Click(Centre((RectTransform)pause.transform), "stock click uncovered Match View 'Pause'");
+        var markers = Object.FindObjectsByType<UguiSelectable>(FindObjectsSortMode.InstanceID)
+            .Where(s => s.isActiveAndEnabled && s.IsInteractable() && !(s is UguiButton) && !Covered(Centre((RectTransform)s.transform))).ToArray();
+        Mark("uncovered non-button selectables: " + string.Join(" ; ", markers.Take(8).Select(s => Label(s) + " @" + Centre((RectTransform)s.transform))));
+        UguiSelectable marker = Object.FindObjectsByType<UguiSelectable>(FindObjectsSortMode.InstanceID)
+            .FirstOrDefault(s => s.isActiveAndEnabled && s.IsInteractable() && s.transform.parent != null && s.transform.parent.name.Contains("Pitch") && !Covered(Centre((RectTransform)s.transform)));
+        if (marker != null)
+            yield return Click(Centre((RectTransform)marker.transform), $"stock click pitch control '{Label(marker)}'");
+        yield return Key(VK_TAB, "stock Match View Tab");
+        yield return Shot("05-match-view-after-input");
+    }
+
+    // Same Match View pointer steps as Stock, without the rail, so rail effects can be told from S0's own.
+    private IEnumerator MatchBaseline()
+    {
+        UguiButton demo = FindButton("Play a demo match");
+        yield return Click(Centre((RectTransform)demo.transform), "matchbaseline click 'Play a demo match'");
+        yield return Frames(10);
+        FindButton("Start match")?.onClick.Invoke();
+        for (int i = 0; i < 300 && !ActiveScreens().Contains("Match View"); i++) yield return null;
+        yield return Frames(120);
+        HookUguiButtons();
+        Mark(State("match view without rail"));
+        yield return Shot("00-match-view");
+        UguiButton pause = Object.FindObjectsByType<UguiButton>(FindObjectsSortMode.InstanceID)
+            .FirstOrDefault(b => b.isActiveAndEnabled && b.IsInteractable() && Label(b).StartsWith("Pause", StringComparison.Ordinal));
+        if (pause != null) yield return Click(Centre((RectTransform)pause.transform), "matchbaseline click 'Pause'");
+        UguiSelectable marker = Object.FindObjectsByType<UguiSelectable>(FindObjectsSortMode.InstanceID)
+            .FirstOrDefault(s => s.isActiveAndEnabled && s.IsInteractable() && Label(s) == "A11");
+        if (marker != null) yield return Click(Centre((RectTransform)marker.transform), "matchbaseline click pitch control 'A11'");
+        yield return Key(VK_TAB, "matchbaseline Match View Tab");
+        yield return Shot("01-after-input");
+    }
+
+    // S0 behaviours the rail does not otherwise exercise: arrow keys, pointer-vs-keyboard focus styling,
+    // recovery when the focused control becomes unavailable, and keeping focus visible across a scale change.
+    private IEnumerator Extras()
+    {
+        const int VK_UP = 0x26, VK_DOWN = 0x28, VK_ESCAPE = 0x1B;
+        AttachRail(true);
+        yield return Frames(10);
+        yield return Key(VK_TAB, "extras Tab to S0");
+        yield return Key(VK_F8, "extras F8 enter rail", settle: 6);
+        for (int i = 1; i <= 3; i++) yield return Key(VK_DOWN, $"extras Down #{i}");
+        for (int i = 1; i <= 3; i++) yield return Key(VK_UP, $"extras Up #{i}");
+        Mark($"  axes after arrows: Vertical raw {Input.GetAxisRaw("Vertical")}");
+        yield return Key(VK_ESCAPE, "extras Escape");
+        // Pointer click on a rail button while the rail owns focus: activation count and resulting focus.
+        Vector2 probe = _rail.ElementScreenCentreYUp("submit-probe");
+        yield return Click(probe, "extras pointer click 'Test keyboard activation'");
+        yield return Shot("00-after-pointer-click");
+        // Recovery: disable the focused control, then hide the next one.
+        yield return Key(VK_TAB, "extras Tab before disable");
+        string target = _rail.FocusName;
+        _rail.Q(target).SetEnabled(false);
+        yield return Frames(4);
+        Mark(State($"extras after SetEnabled(false) on focused {target}"));
+        yield return Key(VK_TAB, "extras Tab after disable");
+        _rail.Q(target).SetEnabled(true);
+        yield return Frames(2);
+        if (_rail.FocusName == "(none)") yield return Key(VK_F8, "extras F8 re-enter rail after disable test", settle: 6);
+        yield return Key(VK_TAB, "extras Tab to pick a control to hide");
+        target = _rail.FocusName;
+        if (target == "(none)") { Mark("extras: no toolkit focus for the hide test"); yield break; }
+        _rail.Q(target).style.display = DisplayStyle.None;
+        yield return Frames(4);
+        Mark(State($"extras after display:none on focused {target}"));
+        yield return Key(VK_TAB, "extras Tab after hide");
+        _rail.Q(target).style.display = DisplayStyle.Flex;
+        yield return Frames(4);
+        // Scale change while scrolled: first without, then with a GeometryChanged → ScrollTo(focus) guard.
+        for (int pass = 0; pass < 2; pass++)
+        {
+            if (pass == 1) _rail.KeepFocusVisible();
+            if (_rail.FocusName == "(none)") yield return Key(VK_F8, $"extras pass {pass} F8 enter rail", settle: 6);
+            while (_rail.ScaleIndex != 1) yield return Key(VK_F9, $"extras pass {pass} F9 to uss200", settle: 10);
+            for (int i = 0; i < 6 && _rail.FocusName != "cycle-scale"; i++) yield return Key(VK_TAB, $"extras pass {pass} seek cycle-scale");
+            _rail.ScrollToBottom();
+            yield return Frames(6);
+            Mark($"  pass {pass} before F9 (scrolled to bottom, focus cycle-scale): " + _rail.FocusVisibility());
+            yield return Key(VK_F9, $"extras pass {pass} F9 to panel200", settle: 12);
+            Mark($"  pass {pass} after F9 to panel200: " + _rail.FocusVisibility());
+            yield return Shot($"1{pass}-pass{pass}-after-scale-change");
+        }
+    }
+
+    private IEnumerator Isolated()
+    {
+        AttachRail(true);
+        yield return Frames(10);
+        yield return Shot("00-menu-rail");
+        yield return Key(VK_TAB, "isolated Tab to first S0 stop");
+        string uguiBefore = Sel();
+        yield return Key(VK_F8, "isolated F8 enter rail", settle: 6);
+        yield return Shot("01-rail-focused");
+        for (int i = 1; i <= 6; i++) yield return Key(VK_TAB, $"isolated Tab #{i}");
+        for (int i = 1; i <= 6; i++) yield return Key(VK_TAB, $"isolated Shift+Tab #{i}", true);
+        // Move to submit-probe and press Enter once.
+        for (int i = 0; i < 6 && _rail.FocusName != "submit-probe"; i++) yield return Key(VK_TAB, "isolated seek submit-probe");
+        yield return Shot("02-submit-focused");
+        yield return Key(VK_RETURN, "isolated Enter once on submit-probe", settle: 10);
+        for (int i = 0; i < 6 && _rail.FocusName != "return-focus"; i++) yield return Key(VK_TAB, "isolated seek return-focus");
+        yield return Key(VK_RETURN, "isolated Enter on return-focus", settle: 10);
+        Mark($"selection before F8 was {uguiBefore}");
+        yield return Key(VK_TAB, "isolated S0 Tab after return");
+        yield return Key(VK_TAB, "isolated S0 Shift+Tab after return", true);
+        // Round trip with F8.
+        yield return Key(VK_F8, "isolated F8 enter again", settle: 6);
+        yield return Key(VK_TAB, "isolated Tab in rail (round trip)");
+        yield return Key(VK_F8, "isolated F8 return", settle: 6);
+        yield return Key(VK_TAB, "isolated S0 Tab after F8 return");
+        // Pointer outside the rail while the rail owns focus.
+        yield return Key(VK_F8, "isolated F8 enter for pointer check", settle: 6);
+        UguiButton demo = FindButton("Play a demo match");
+        Vector2 outside = demo != null ? Centre((RectTransform)demo.transform) : new Vector2(Screen.width * 0.2f, Screen.height * 0.5f);
+        Vector2 blank = new Vector2(8, 8);
+        yield return Click(blank, "isolated click blank area outside rail (bottom-left corner)");
+        yield return Key(VK_TAB, "isolated Tab after blank click");
+        yield return Key(VK_F8, "isolated F8 enter before UGUI click", settle: 6);
+        yield return Click(outside, "isolated click UGUI 'Play a demo match' while rail owns focus");
+        yield return Frames(10);
+        yield return Shot("03-after-outside-click");
+        if (!ActiveScreens().Contains("Main Menu"))
+        {
+            UguiButton back = FindButton("Back") ?? FindButton("Cancel");
+            Mark("left Main Menu; back " + (back != null ? Label(back) : "none"));
+            if (back != null) { back.onClick.Invoke(); yield return Frames(10); }
+        }
+        // Detach while the rail owns focus.
+        yield return Key(VK_TAB, "isolated Tab before final F8");
+        yield return Key(VK_F8, "isolated F8 before detach", settle: 6);
+        _rail.Dispose("detach while focused");
+        _rail = null;
+        yield return Frames(5);
+        Mark(State("after detach"));
+        yield return Key(VK_TAB, "after detach Tab");
+        yield return Key(VK_TAB, "after detach Shift+Tab", true);
+        yield return Shot("04-after-detach");
+    }
+
+    private IEnumerator Scale()
+    {
+        AttachRail(true);
+        yield return Frames(10);
+        yield return Key(VK_TAB, "scale Tab to S0");
+        yield return Key(VK_F8, "scale F8 enter rail", settle: 6);
+        string[] names = { "100", "uss200", "panel200" };
+        for (int s = 0; s < 3; s++)
+        {
+            if (s > 0) yield return Key(VK_F9, "scale F9 cycle", settle: 10);
+            yield return Frames(10);
+            yield return Key(VK_F10, $"scale F10 layout {names[s]}");
+            Mark("LAYOUT " + names[s] + ": " + _rail.Measure());
+            yield return Shot($"{s}0-{names[s]}-top");
+            for (int i = 1; i <= 6; i++)
+            {
+                yield return Key(VK_TAB, $"scale {names[s]} Tab #{i}");
+                Mark("  focus-visible " + _rail.FocusVisibility());
+                if (_rail.FocusName == "return-focus") break;
+            }
+            yield return Shot($"{s}1-{names[s]}-last-button");
+            for (int i = 1; i <= 4; i++)
+            {
+                yield return Key(VK_PRIOR, $"scale {names[s]} PageUp #{i}");
+                Mark("  scroll " + _rail.ScrollState());
+            }
+            for (int i = 1; i <= 8; i++)
+            {
+                yield return Key(VK_NEXT, $"scale {names[s]} PageDown #{i}");
+                Mark("  scroll " + _rail.ScrollState());
+            }
+            yield return Shot($"{s}2-{names[s]}-paged-bottom");
+            // Back to the first stop for the next setting.
+            for (int i = 0; i < 6 && _rail.FocusName != "cycle-scale"; i++) yield return Key(VK_TAB, "scale back to cycle-scale", true);
+        }
+    }
+
+    // ---------- runtime port of the editor spike's rail ----------
+    private sealed class Rail
+    {
+        private readonly T0aPlayerProbe _probe;
+        private readonly ClientShellBehaviour _shell;
+        private readonly S0ScreensBehaviour _screens;
+        private readonly EventSystem _eventSystem;
+        private readonly Transform _mainMenu;
+        private readonly bool _isolate;
+        private GameObject _host;
+        private PanelSettings _settings;
+        private FontAsset _font;
+        private VisualElement _rail;
+        private ScrollView _scroll;
+        private Label _status;
+        private Button _scaleButton;
+        private GameObject _previousSelection;
+        private int? _focusRequestFrame;
+        private bool _sawFocusIn, _ownsFocus;
+        private int _scale;
+        internal int Submits;
+
+        internal Rail(T0aPlayerProbe probe, ClientShellBehaviour shell, S0ScreensBehaviour screens, EventSystem es, Transform mainMenu, bool isolate)
+        {
+            _probe = probe; _shell = shell; _screens = screens; _eventSystem = es; _mainMenu = mainMenu; _isolate = isolate;
+        }
+
+        internal float PanelScale => _settings != null ? _settings.scale : 0f;
+
+        internal string FocusName
+        {
+            get
+            {
+                var f = _rail?.focusController?.focusedElement as VisualElement;
+                return f != null && _rail.Contains(f) ? f.name : "(none)";
+            }
+        }
+
+        private VisualElement ToolkitFocus
+        {
+            get
+            {
+                var f = _rail?.focusController?.focusedElement as VisualElement;
+                return f != null && _rail.Contains(f) ? f : null;
+            }
+        }
+
+        internal void Create()
+        {
+            var layout = Resources.Load<VisualTreeAsset>("T0aSpike/Spike");
+            var theme = Resources.Load<ThemeStyleSheet>("T0aSpike/Spike");
+            if (layout == null || theme == null) throw new InvalidOperationException("T0a resources missing: layout=" + (layout != null) + " theme=" + (theme != null));
+            _settings = ScriptableObject.CreateInstance<PanelSettings>();
+            _settings.name = "T0a temporary panel settings";
+            _settings.themeStyleSheet = theme;
+            _settings.scaleMode = PanelScaleMode.ConstantPixelSize;
+            _settings.scale = 1f;
+            _settings.sortingOrder = 10;
+
+            _host = new GameObject("T0a UI Toolkit rail");
+            _host.transform.SetParent(_shell.transform, false);
+            _host.SetActive(false);
+            var document = _host.AddComponent<UIDocument>();
+            document.visualTreeAsset = layout;
+            document.panelSettings = _settings;
+            _host.SetActive(true);
+
+            _rail = Require<VisualElement>(document.rootVisualElement, "spike-rail");
+            _scroll = Require<ScrollView>(_rail, "spike-scroll");
+            _status = Require<Label>(_rail, "spike-status");
+            _scaleButton = Require<Button>(_rail, "cycle-scale");
+            _scaleButton.clicked += CycleScale;
+            Require<Button>(_rail, "submit-probe").clicked += () =>
+            {
+                Submits++;
+                UpdateStatus();
+                Debug.Log("[UI Toolkit T0a] Probe activations: " + Submits);
+            };
+            Require<Button>(_rail, "return-focus").clicked += () => ReturnToUgui("return button");
+            _rail.RegisterCallback<FocusInEvent>(OnRailFocus);
+            _rail.RegisterCallback<KeyDownEvent>(ScrollWithKeyboard);
+            // Instrumentation: every key and navigation event UI Toolkit delivers into the rail.
+            _rail.RegisterCallback<KeyDownEvent>(e => _probe.Mark($"  TK KeyDown key={e.keyCode} char={(int)e.character} mods={e.modifiers} target={(e.target as VisualElement)?.name}"), TrickleDown.TrickleDown);
+            _rail.RegisterCallback<NavigationMoveEvent>(e => _probe.Mark($"  TK NavigationMove dir={e.direction} target={(e.target as VisualElement)?.name}"), TrickleDown.TrickleDown);
+            _rail.RegisterCallback<NavigationSubmitEvent>(e => _probe.Mark($"  TK NavigationSubmit target={(e.target as VisualElement)?.name}"), TrickleDown.TrickleDown);
+            _rail.RegisterCallback<PointerDownEvent>(e => _probe.Mark($"  TK PointerDown pos={e.position} target={(e.target as VisualElement)?.name}"), TrickleDown.TrickleDown);
+            BindFont(Require<Label>(_rail, "font-sample"));
+            UpdateStatus();
+            document.StartCoroutine(ObserveInput());
+        }
+
+        internal Rect RailScreenRect() => _rail.worldBound.width > 0
+            ? new Rect(_rail.worldBound.x * _settings.scale, _rail.worldBound.y * _settings.scale, _rail.worldBound.width * _settings.scale, _rail.worldBound.height * _settings.scale)
+            : Rect.zero;
+
+        internal Vector2 ElementScreenCentreYUp(string name)
+        {
+            Rect r = _rail.Q(name).worldBound;
+            float s = _settings.scale;
+            return new Vector2(r.center.x * s, Screen.height - r.center.y * s);
+        }
+
+        private void BindFont(Label sample)
+        {
+            Font source = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            _font = FontAsset.CreateFontAsset(source);
+            if (_font == null) throw new InvalidOperationException("Unity could not create the sample SDF font asset.");
+            sample.style.unityFontDefinition = FontDefinition.FromSDFFont(_font);
+            bool complete = _font.HasCharacters(sample.text, out uint[] missing, tryAddCharacter: true);
+            Debug.Log("[UI Toolkit T0a] Runtime SDF asset from Unity's built-in " + source.name + ": " + (complete ? "all probe glyphs available" :
+                "missing " + string.Join(", ", missing?.Select(cp => $"U+{cp:X4}") ?? Array.Empty<string>())) +
+                $"; atlas {_font.atlasWidth}x{_font.atlasHeight}, characters {_font.characterTable.Count}, populationMode {_font.atlasPopulationMode}");
+        }
+
+        private static T Require<T>(VisualElement root, string name) where T : VisualElement =>
+            root.Q<T>(name) ?? throw new InvalidOperationException("Missing UXML element " + name + ".");
+
+        private IEnumerator ObserveInput()
+        {
+            VisualElement lastToolkitFocus = null;
+            GameObject lastUguiSelection = null;
+            while (true)
+            {
+                yield return null;
+                if (_eventSystem == null || _shell == null || _rail.panel == null) yield break;
+                if (Input.GetKeyDown(KeyCode.F8))
+                {
+                    if (_focusRequestFrame.HasValue || _ownsFocus || ToolkitFocus != null) ReturnToUgui("F8");
+                    else EnterToolkit();
+                }
+                CheckFocusHandoff();
+                if (Input.GetKeyDown(KeyCode.F9)) CycleScale();
+                if (Input.GetKeyDown(KeyCode.F10)) RecordLayout();
+                VisualElement focus = ToolkitFocus;
+                GameObject selection = _eventSystem.currentSelectedGameObject;
+                if (lastToolkitFocus != focus || lastUguiSelection != selection)
+                {
+                    Debug.Log($"[UI Toolkit T0a] Frame {Time.frameCount}: Toolkit focus {focus?.name ?? "(none)"}, EventSystem selection {(selection == null ? "(none)" : selection.name)}.");
+                    lastToolkitFocus = focus;
+                    lastUguiSelection = selection;
+                }
+            }
+        }
+
+        private void EnterToolkit()
+        {
+            if (_isolate && (_mainMenu == null || !_mainMenu.gameObject.activeInHierarchy || !_shell.enabled || _screens == null || !_screens.enabled))
+            {
+                Debug.LogWarning("[UI Toolkit T0a] Return to the running Main Menu before testing isolated focus.");
+                return;
+            }
+            _previousSelection = _eventSystem.currentSelectedGameObject;
+            _focusRequestFrame = Time.frameCount;
+            _sawFocusIn = false;
+            if (_isolate)
+            {
+                _shell.enabled = false;
+                _screens.enabled = false;
+                _ownsFocus = true;
+            }
+            Debug.Log($"[UI Toolkit T0a] Frame {Time.frameCount}: requested UGUI → Toolkit focus.");
+            _scaleButton.Focus();
+        }
+
+        private void CheckFocusHandoff()
+        {
+            if (_ownsFocus && (_mainMenu == null || !_mainMenu.gameObject.activeInHierarchy)) { ReturnToUgui("Main Menu was left"); return; }
+            VisualElement focus = ToolkitFocus;
+            if (_focusRequestFrame is int requestFrame)
+            {
+                if (Time.frameCount == requestFrame) return;
+                if (focus == null)
+                {
+                    string observed = _sawFocusIn ? "FocusIn was observed, then focus was lost" : "no FocusIn was observed";
+                    Debug.LogWarning($"[UI Toolkit T0a] Frame {Time.frameCount}: handoff requested on frame {requestFrame} did not settle inside Toolkit ({observed}).");
+                    ReturnToUgui("focus entry did not settle");
+                    return;
+                }
+                _focusRequestFrame = null;
+                _sawFocusIn = false;
+                Debug.Log($"[UI Toolkit T0a] Frame {Time.frameCount}: Toolkit focus confirmed on {focus.name}.");
+            }
+            else if (_ownsFocus && focus == null)
+            {
+                ReturnToUgui("Toolkit lost focus");
+            }
+        }
+
+        private void ReturnToUgui(string reason)
+        {
+            VisualElement focus = ToolkitFocus;
+            bool hadProbeFocus = _focusRequestFrame.HasValue || _ownsFocus || focus != null || _previousSelection != null;
+            _focusRequestFrame = null;
+            _sawFocusIn = false;
+            focus?.Blur();
+            if (_ownsFocus)
+            {
+                if (_screens != null) _screens.enabled = true;
+                if (_shell != null) _shell.enabled = true;
+                _ownsFocus = false;
+            }
+            if (hadProbeFocus && _eventSystem != null)
+            {
+                if (!IsUguiSelection(_eventSystem.currentSelectedGameObject))
+                    _eventSystem.SetSelectedGameObject(IsUguiSelection(_previousSelection) ? _previousSelection : null);
+                GameObject selection = _eventSystem.currentSelectedGameObject;
+                Debug.Log($"[UI Toolkit T0a] Frame {Time.frameCount}: returned to UGUI ({reason}). EventSystem selection {(selection == null ? "(none)" : selection.name)}.");
+            }
+            _previousSelection = null;
+        }
+
+        private static bool IsUguiSelection(GameObject c) => c != null && c.activeInHierarchy && c.TryGetComponent<UguiSelectable>(out var s) && s.IsInteractable();
+
+        private void OnRailFocus(FocusInEvent evt)
+        {
+            if (_focusRequestFrame.HasValue) _sawFocusIn = true;
+            if (evt.target is VisualElement target && _scroll.contentContainer.Contains(target))
+            {
+                _scroll.ScrollTo(target);
+                Debug.Log($"[UI Toolkit T0a] Frame {Time.frameCount}: Toolkit focus entered {target.name}.");
+            }
+        }
+
+        private void ScrollWithKeyboard(KeyDownEvent evt)
+        {
+            if (evt.keyCode != KeyCode.PageUp && evt.keyCode != KeyCode.PageDown) return;
+            float direction = evt.keyCode == KeyCode.PageDown ? 1f : -1f;
+            _scroll.verticalScroller.value += direction * _scroll.contentViewport.layout.height * 0.75f;
+            evt.StopPropagation();
+        }
+
+        private void CycleScale()
+        {
+            _scale = (_scale + 1) % 3;
+            _rail.EnableInClassList("spike-large-text", _scale == 1);
+            _settings.scale = _scale == 2 ? 2f : 1f;
+            UpdateStatus();
+            Debug.Log("[UI Toolkit T0a] Scale: " + (_scale == 0 ? "Baseline" : _scale == 1 ? "Uss200" : "Panel200"));
+        }
+
+        private void UpdateStatus()
+        {
+            string scale = _scale == 1 ? "200% text via USS" : _scale == 2 ? "200% via panel scale" : "100% text";
+            _status.text = $"{scale} · {Submits} test activations";
+        }
+
+        private void RecordLayout()
+        {
+            Label sample = Require<Label>(_rail, "long-copy");
+            Rect viewport = _scroll.contentViewport.layout;
+            Debug.Log($"[UI Toolkit T0a] {Screen.width}×{Screen.height}, scale {_scale}, panel scale {_settings.scale}, " +
+                $"fixture font {sample.resolvedStyle.fontSize:0.#}, text box {sample.layout.width:0.#}×{sample.layout.height:0.#}, " +
+                $"viewport {viewport.width:0.#}×{viewport.height:0.#}, content height {_scroll.contentContainer.layout.height:0.#}, scroll {_scroll.verticalScroller.value:0.#}.");
+        }
+
+        internal string Measure()
+        {
+            var sb = new StringBuilder();
+            sb.Append($"rail {_rail.layout.width:0.#}x{_rail.layout.height:0.#} viewport {_scroll.contentViewport.layout.height:0.#} content {_scroll.contentContainer.layout.height:0.#} maxScroll {_scroll.verticalScroller.highValue:0.#};");
+            foreach (string n in new[] { "cycle-scale", "long-copy", "font-sample", "submit-probe", "return-focus" })
+            {
+                var e = _rail.Q<UnityEngine.UIElements.TextElement>(n);
+                Vector2 need = e.MeasureTextSize(e.text, e.layout.width - e.resolvedStyle.paddingLeft - e.resolvedStyle.paddingRight, VisualElement.MeasureMode.Exactly, 0, VisualElement.MeasureMode.Undefined);
+                float avail = e.layout.height - e.resolvedStyle.paddingTop - e.resolvedStyle.paddingBottom;
+                sb.Append($" {n}: font {e.resolvedStyle.fontSize:0.#} box {e.layout.width:0.#}x{e.layout.height:0.#} textNeeds {need.y:0.#} {(need.y <= avail + 1f ? "fits" : "CLIPPED")};");
+            }
+            return sb.ToString();
+        }
+
+        internal string FocusVisibility()
+        {
+            var f = ToolkitFocus;
+            if (f == null) return "no toolkit focus";
+            Rect vp = _scroll.contentViewport.worldBound, b = f.worldBound;
+            bool full = b.yMin >= vp.yMin - 0.5f && b.yMax <= vp.yMax + 0.5f;
+            bool partial = b.yMax > vp.yMin && b.yMin < vp.yMax;
+            return $"{f.name} bounds y {b.yMin:0}-{b.yMax:0} viewport y {vp.yMin:0}-{vp.yMax:0}: {(full ? "fully visible" : partial ? "PARTLY visible" : "HIDDEN")}; {ScrollState()}";
+        }
+
+        internal VisualElement Q(string name) => _rail.Q(name);
+        internal int ScaleIndex => _scale;
+        internal void ScrollToBottom() => _scroll.verticalScroller.value = _scroll.verticalScroller.highValue;
+
+        // Candidate guard for T1 components: after any layout change, scroll the focused element back into view.
+        internal void KeepFocusVisible()
+        {
+            _scroll.contentContainer.RegisterCallback<GeometryChangedEvent>(_ =>
+            {
+                var f = ToolkitFocus;
+                if (f != null && _scroll.contentContainer.Contains(f)) _scroll.ScrollTo(f);
+            });
+            _probe.Mark("  KeepFocusVisible guard registered (GeometryChangedEvent → ScrollTo(focused))");
+        }
+
+        internal string ScrollState() => $"value {_scroll.verticalScroller.value:0.#} / max {_scroll.verticalScroller.highValue:0.#}";
+
+        internal void Dispose(string reason)
+        {
+            ReturnToUgui("probe detached: " + reason);
+            if (_host != null) { _host.SetActive(false); Object.Destroy(_host); }
+            if (_settings != null) Object.Destroy(_settings);
+            if (_font != null) Object.Destroy(_font);
+        }
+    }
+}

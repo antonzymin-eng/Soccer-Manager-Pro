@@ -1,0 +1,142 @@
+// Created: 2026-12-16. Read-only MatchEngine audit probe.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using TacticalDirector.AgentMovement;
+using TacticalDirector.DecisionTree;
+
+namespace TacticalDirector.MatchEngine
+{
+    [TestFixture]
+    public sealed class AuditMirror
+    {
+        private const float GeometryTolerance = 0.002f;
+
+        [TestCase(48f, 34f, true)]
+        [TestCase(73f, 14f, true)]
+        [TestCase(82f, 29f, true)]
+        [TestCase(87f, 40f, true)]
+        [TestCase(94f, 30f, true)]
+        [TestCase(60f, 23f, false)]
+        public void FirstDivergence(float x, float y, bool held)
+        {
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
+            var home = Capture(0, x, y, held);
+            var away = Capture(1, x, y, held);
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = false;
+            Assert.AreEqual(home.Count, away.Count);
+            var first = new HashSet<string>();
+            for (int i = 0; i < home.Count; i++)
+            {
+                var h = home[i];
+                var a = away[i];
+                Assert.AreEqual(h.Tick, a.Tick);
+                Assert.AreEqual(h.Agent, a.Agent);
+                if (h.Tick < 6) continue;
+                Notice("phase12", h.Phase != a.Phase, h, a, h.Phase, a.Phase);
+                Notice("slot12", Apart(h.Slot, a.Slot), h, a, h.Slot, a.Slot);
+                Notice("press13", h.Press != a.Press, h, a, h.Press, a.Press);
+                Notice("mark14", h.Mark != a.Mark || h.HasMark != a.HasMark || (h.HasMark && Apart(h.MarkPoint, a.MarkPoint)), h, a,
+                    (h.Mark, h.HasMark, h.MarkPoint), (a.Mark, a.HasMark, a.MarkPoint));
+                Notice("intent15", h.Intent != a.Intent, h, a, h.Intent, a.Intent);
+                Notice("action8", h.Type != a.Type || h.Target != a.Target, h, a,
+                    (h.Type, h.Target, h.Point, h.Utility), (a.Type, a.Target, a.Point, a.Utility));
+                Notice("placement8", h.Type == ActionType.SHOOT && a.Type == ActionType.SHOOT && Math.Abs(h.ShotU - a.ShotU) > 1e-5f, h, a, h.ShotU, a.ShotU);
+                Notice("score8", Math.Abs(h.Utility - a.Utility) > 1e-5f, h, a,
+                    (h.Type, h.Target, h.Utility), (a.Type, a.Target, a.Utility));
+                Notice("command", h.Tracking != a.Tracking || h.Move != a.Move || Apart(h.MovePoint, a.MovePoint), h, a,
+                    (h.Tracking, h.Move, h.MovePoint), (a.Tracking, a.Move, a.MovePoint));
+                Notice("pos", Apart(h.Pos, a.Pos), h, a, h.Pos, a.Pos);
+                Notice("possessor", h.Owner != a.Owner, h, a, h.Owner, a.Owner);
+            }
+
+            void Notice(string stage, bool differs, Row h, Row a, object homeValue, object awayValue)
+            {
+                if (differs && first.Add(stage))
+                    TestContext.WriteLine(FormattableString.Invariant($"MIRROR x={x} y={y} held={held} stage={stage} tick={h.Tick} role={h.Agent} home={homeValue} away={awayValue}"));
+            }
+            if (first.Count == 0) TestContext.WriteLine($"MIRROR x={x} y={y} held={held} no divergence through tick 60");
+        }
+
+        private static bool Apart(Vector2 a, Vector2 b) => (a - b).sqrMagnitude > GeometryTolerance * GeometryTolerance;
+        private static Vector2 Mirror(Vector2 p) => new Vector2(105f - p.x, 68f - p.y);
+        private static int Swap(int id) => id < 0 ? id : (id + 11) % 22;
+
+        private static List<Row> Capture(int phaseTeam, float x, float y, bool held)
+        {
+            var e = new MatchEngine(0x0123456789ABCDEFUL);
+            e.EnableGkHeading();
+            e.RunTick();
+            var positions = Enumerable.Range(0, 22).Select(i => e.TestOnly_AgentSnapshot(i).Position).ToArray();
+            positions[9] = new Vector2(x, y);
+            positions[10] = new Vector2(Mathf.Min(99f, x + 8f), Mathf.Min(61f, y + 9f));
+            positions[8] = new Vector2(x - 6f, Mathf.Max(7f, y - 9f));
+            positions[15] = new Vector2(x + 5f, Mathf.Min(62f, y + 4f));
+            for (int canonical = 0; canonical < 22; canonical++)
+            {
+                int i = phaseTeam == 0 ? canonical : Swap(canonical);
+                Vector2 pos = phaseTeam == 0 ? positions[canonical] : Mirror(positions[canonical]);
+                var state = e.TestOnly_AgentSnapshot(i);
+                state.Position = state.LastValidPosition = pos;
+                state.Velocity = Vector2.zero;
+                state.Speed = 0f;
+                state.FacingDirection = new Vector2(i < 11 ? 1 : -1, 0);
+                state.CurrentState = AgentMovementState.IDLE;
+                e.TestOnly_SetAgent(i, in state);
+                var command = MovementCommand.Stop(pos);
+                e.TestOnly_SetCommand(i, in command);
+            }
+            var ball = phaseTeam == 0 ? positions[9] : Mirror(positions[9]);
+            if (held) e.TestOnly_SetPossession(phaseTeam == 0 ? 9 : 20);
+            else
+            {
+                ball += new Vector2(phaseTeam == 0 ? 2f : -2f, phaseTeam == 0 ? 1f : -1f);
+                e.TestOnly_ForceBallLoose(new Vector3(ball.x, ball.y, 0.11f), new Vector3(phaseTeam == 0 ? 3f : -3f, 0f, 0f));
+            }
+
+            var result = new List<Row>();
+            while (e.CurrentTick < 60)
+            {
+                e.RunTick();
+                for (int c = 0; c < 22; c++)
+                {
+                    int i = Id(c);
+                    var action = e.TestOnly_DtLastAction(i);
+                    var command = e.TestOnly_Command(i);
+                    var mark = e.TestOnly_MarkTarget(i);
+                    result.Add(new Row
+                    {
+                        Tick = (int)e.CurrentTick, Agent = c,
+                        Phase = e.TestOnly_PositioningState(i / 11).CurrentPhase.ToString(),
+                        Slot = Point(e.TestOnly_FormationSlot(i)),
+                        Press = e.TestOnly_PressRole(i).ToString(),
+                        Mark = Id(e.TestOnly_MarkAssignment(i).TargetEntityId),
+                        HasMark = mark.HasTarget, MarkPoint = Point(mark.Target),
+                        Intent = e.TestOnly_HasAttackIntent(i),
+                        ShotU = action.ShotParams.PlacementTarget.x,
+                        Type = action.Type, Target = Id(action.TargetAgentId), Point = Point(action.TargetPosition),
+                        Utility = action.UtilityScore,
+                        Move = command.DesiredState, MovePoint = Point(command.TargetPosition), Tracking = command.IsTracking,
+                        Pos = Point(e.TestOnly_AgentSnapshot(i).Position), Owner = Id(e.PossessingAgentId),
+                    });
+                }
+            }
+            return result;
+            int Id(int i) => phaseTeam == 0 ? i : Swap(i);
+            Vector2 Point(Vector2 p) => phaseTeam == 0 ? p : Mirror(p);
+        }
+
+        private sealed class Row
+        {
+            public int Tick, Agent, Target, Mark, Owner;
+            public Vector2 Slot, Point, MarkPoint, MovePoint, Pos;
+            public string Phase, Press;
+            public bool HasMark, Intent, Tracking;
+            public ActionType Type;
+            public AgentMovementState Move;
+            public float Utility, ShotU;
+        }
+    }
+}

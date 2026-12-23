@@ -1,0 +1,107 @@
+// Created: 2026-12-16. Read-only MatchEngine audit probe.
+using System;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using TacticalDirector.AgentMovement;
+using TacticalDirector.CollisionSystem;
+
+namespace TacticalDirector.MatchEngine
+{
+    [TestFixture]
+    public sealed class AuditHandoff
+    {
+        [TestCase(0)]
+        [TestCase(1)]
+        public void EnterAndRecover(int side)
+        {
+            var e = new MatchEngine(0x0123456789ABCDEFUL);
+            e.RunTick();
+            var trace = e.TestOnly_ArmCollisionTrace();
+            var a = 1 + side * 11;
+            var b = 1 + (1 - side) * 11;
+            float sign = side == 0 ? 1 : -1;
+            Place(e, a, new Vector2(side == 0 ? 20f : 85f, side == 0 ? 60f : 8f), sign * 8f);
+            Place(e, b, e.TestOnly_AgentSnapshot(a).Position + new Vector2(sign * 0.6f, 0f), -sign * 8f);
+            e.RunTick();
+            var fallTick = (int)e.CurrentTick;
+            Assert.IsTrue((trace.KnockdownMaskAfterPass & (1u << a)) != 0, "no fall recorded");
+            Assert.AreNotEqual(AgentMovementState.GROUNDED, e.TestOnly_AgentSnapshot(a).CurrentState);
+            e.RunTick();
+            Assert.IsTrue((trace.DeliveredKnockdownMask & (1u << a)) != 0);
+            var entered = (int)e.CurrentTick;
+            var entry = e.TestOnly_AgentSnapshot(a);
+            Assert.AreEqual(fallTick + 1, entered);
+            Assert.AreEqual(AgentMovementState.GROUNDED, entry.CurrentState);
+            Assert.AreEqual(GroundedReason.COLLISION, entry.GroundedReason);
+            Assert.AreEqual(0f, entry.Speed);
+            var attrs = e.TestOnly_MovementAttributes(a);
+            var required = AgentStateMachine.CalculateGroundedDwell(attrs.Balance, attrs.Strength, GroundedReason.COLLISION, entry.CollisionForce);
+            AgentState previous;
+            AgentState recovered = entry;
+            do
+            {
+                previous = recovered;
+                e.RunTick();
+                recovered = e.TestOnly_AgentSnapshot(a);
+            } while (recovered.CurrentState == AgentMovementState.GROUNDED && e.CurrentTick < (ulong)(entered + 155));
+            Assert.AreEqual(AgentMovementState.IDLE, recovered.CurrentState);
+            Assert.AreEqual(GroundedReason.NONE, recovered.GroundedReason);
+            Assert.AreEqual(0f, recovered.CollisionForce);
+            Assert.That(previous.TimeInState, Is.GreaterThanOrEqualTo(required));
+            Assert.That(previous.TimeInState, Is.LessThan(required + 0.017f));
+            float collisionDoc = Mathf.Clamp(1.2f - 0.03f * attrs.Strength, 0.5f, 2f);
+            TestContext.WriteLine(FormattableString.Invariant($"HANDOFF side={side} fall={fallTick} entry={entered} exit={e.CurrentTick} strength={attrs.Strength} balance={attrs.Balance} normalizedForce={entry.CollisionForce:F6} dwellRequired={required:F6} lastDwell={previous.TimeInState:F6} doc3Dwell={collisionDoc:F6}"));
+        }
+
+        [TestCase(0)]
+        [TestCase(1)]
+        public void StumbleSignalAndCarrierResistance(int side)
+        {
+            var without = Contact(side, false);
+            var with = Contact(side, true);
+            Assert.AreEqual(CollisionDrawZone.Stumble, without.zone);
+            Assert.IsTrue(without.stumbled);
+            Assert.IsTrue(with.stumbled);
+            Assert.AreEqual(without.force, with.force, 1e-4f);
+            Assert.AreEqual(without.probability, with.probability, 1e-6f);
+            Assert.AreEqual(without.next, with.next);
+            Assert.AreNotEqual(AgentMovementState.STUMBLING, without.next);
+            TestContext.WriteLine(FormattableString.Invariant($"STUMBLE side={side} force={with.force:F3} pWithCarrier={with.probability:F6} pWithoutCarrier={without.probability:F6} next={with.next}"));
+        }
+
+        private static (CollisionDrawZone zone, bool stumbled, float force, float probability, AgentMovementState next) Contact(int side, bool carrier)
+        {
+            var e = new MatchEngine(0x0123456789ABCDEFUL);
+            e.RunTick();
+            var trace = e.TestOnly_ArmCollisionTrace();
+            int a = 1 + side * 11;
+            int b = a + 1;
+            float sign = side == 0 ? 1 : -1;
+            Place(e, a, new Vector2(side == 0 ? 20f : 85f, side == 0 ? 60f : 8f), sign * 8f);
+            Place(e, b, e.TestOnly_AgentSnapshot(a).Position + new Vector2(sign * 0.6f, 0f), -sign * 8f);
+            if (carrier) e.TestOnly_SetPossession(a);
+            e.RunTick();
+            var contact = Enumerable.Range(0, e.TestOnly_CollisionContactRecordCount)
+                .Select(e.TestOnly_CollisionContactRecord).Single(c => c.LowAgentId == a && c.HighAgentId == b);
+            if (carrier) Assert.AreEqual(a, trace.PossessingAgentIdAtCollision);
+            Assert.AreEqual(0u, trace.KnockdownMaskAfterPass & (1u << a));
+            e.RunTick();
+            return (contact.LowDrawZone, contact.LowStumbled, contact.ImpactForce,
+                contact.LowDrawProbability, e.TestOnly_AgentSnapshot(a).CurrentState);
+        }
+
+        private static void Place(MatchEngine e, int id, Vector2 pos, float speed)
+        {
+            var state = e.TestOnly_AgentSnapshot(id);
+            state.Position = state.LastValidPosition = pos;
+            state.Velocity = new Vector2(speed, 0f);
+            state.FacingDirection = new Vector2(Mathf.Sign(speed), 0f);
+            state.Speed = Mathf.Abs(speed);
+            state.CurrentState = AgentMovementState.SPRINTING;
+            e.TestOnly_SetAgent(id, in state);
+            var command = MovementCommand.SprintUrgent(pos + 10f * state.FacingDirection);
+            e.TestOnly_SetCommand(id, in command);
+        }
+    }
+}

@@ -4,7 +4,7 @@
 
 **Created:** February 16, 2026, 5:00 PM PST  
 **Revised:** February 16, 2026, 6:45 PM PST  
-**Version:** 1.1  
+**Version:** 1.2
 **Status:** Draft  
 **Stage:** Stage 0 â€” Physics Foundation  
 **Specification:** #3 of 20  
@@ -382,37 +382,17 @@ position2 += correction2;
 
 #### A.5.1 Problem Statement
 
-Determine when a collision causes an agent to stumble (brief recovery) or fall (grounded state).
+Estimate the fall and stumble outcomes of agent-agent collisions from impact force and
+gameplay-calibrated thresholds. The governing §3.3.2 formula divides impulse magnitude by
+the configured contact duration (ERR-003-001). For example, an impulse of 150 kg·m/s over
+0.15 s gives 1,000 N. The thresholds depend on Strength and the fall branch is eligible
+only for opposing teams. One fall draw chooses knockdown or stumble. Otherwise, the
+stumble branch makes its own draw when force exceeds the stumble threshold (ERR-003-013).
 
-#### A.5.2 Design Rationale
-
-**This is a gameplay-tuned system, not physics-derived.**
-
-Real football players fall based on complex biomechanical factors (balance, foot placement, anticipation, intent to dive). Simulating this accurately is beyond Stage 0 scope. Instead, we use a severity-based probabilistic system tuned to achieve realistic-looking fall/stumble ratios.
-
-**Severity Calculation:**
-
-```
-severity = |impulse| Ã— framerate
-         = |j| Ã— 60
-```
-
-This produces a collision severity score (not true Newtonian force). The Ã— 60 factor converts from "per frame" to "per second" scale.
-
-**Threshold Comparison:**
-
-```
-fall_threshold = FALL_FORCE_BASE + (Strength Ã— FALL_FORCE_PER_STRENGTH)
-stumble_threshold = fall_threshold Ã— STUMBLE_THRESHOLD_FRACTION
-```
-
-- If severity > fall_threshold: Calculate P(fall)
-- If severity > stumble_threshold: Calculate P(stumble)
-- Otherwise: No effect
-
-**Important calibration note (v1.1):** The severity values for typical collisions (~16,000â€“33,000) significantly exceed the base thresholds (500â€“1,500). This means most moderate-to-hard collisions will exceed thresholds. The probability ramp (FALL_PROBABILITY_RANGE) is where the actual tuning occurs. Implementation must validate that the resulting fall/stumble ratios match targets (5% fall, 25% stumble, 70% none) and adjust thresholds if needed.
-
-**Source:** Empirically chosen for gameplay. Target ratios (5%/25%/70%) based on observation of professional matches.
+Section 3.4.1 describes the Stage 0 handoff. MatchEngine consumes the knockdown flag and
+force and discards the stumble signal. The 5%/25%/70% fall/stumble/no-effect targets in
+§8.2.3 are historical calibration targets for Collision outputs. A stumble signal is
+distinct from a visible movement-state transition.
 
 ---
 
@@ -658,42 +638,16 @@ Step 2: Corrections
 
 ---
 
-### B.3 Collision Severity Verification
+### B.3 Contact Force Verification
 
-#### B.3.1 Typical Collision Severity (FL-001)
+The following examples use the default 0.15 s contact duration (§3.3.2, ERR-003-001).
+Assume two 85 kg opponents with restitution 0.3 and a Strength 10 recipient. The
+fall and stumble thresholds are 1,000 N and 500 N.
 
-**Setup:**
-- Equal mass head-on collision (from B.1.1)
-- |j| = 552.5 kgÂ·m/s
-
-**Calculation:**
-
-```
-severity = |j| Ã— 60
-         = 552.5 Ã— 60
-         = 33,150 severity units
-```
-
-**Note:** This exceeds the outline's threshold range (500â€“1,500). Implementation must calibrate thresholds.
-
----
-
-#### B.3.2 Gentle Brush Collision (FL-002)
-
-**Setup:**
-- Agent 1: m1 = 85 kg, v1 = (2, 0) m/s (jogging)
-- Agent 2: m2 = 85 kg, v2 = (1, 0) m/s (jogging same direction)
-- Relative velocity: 1 m/s
-
-**Calculation:**
-
-```
-v_rel = 1 m/s
-j = -(1.3) Ã— 1 / (0.02353) = -55.25 kgÂ·m/s
-severity = 55.25 Ã— 60 = 3,315 severity units
-```
-
-Much lower severity than head-on collision, but still above outline thresholds.
+| Example | Closing speed (m/s) | Impulse magnitude (kg·m/s) | Average force (N) | Response band |
+|---|---:|---:|---:|---|
+| Head-on (B.1.1) | 10 | 552.5 | 3,683.3 | Fall branch with probability 1 |
+| Gentle brush (same direction) | 1 | 55.25 | 368.3 | Below both thresholds |
 
 ---
 
@@ -840,3 +794,9 @@ This configuration tests maximum query load (many overlapping cells).
 ---
 
 **END OF APPENDICES A, B, C**
+
+### Revision history (collision handoff audit)
+
+| Date | Erratum | Change |
+|---|---|---|
+| 2026-12-17 | ERR-003-012 / ERR-003-013 | v1.2. Point the threshold appendix to the governing force, sampling and output definitions. |

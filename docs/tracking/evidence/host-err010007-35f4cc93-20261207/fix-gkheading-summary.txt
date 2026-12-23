@@ -1,0 +1,15 @@
+# #441 follow-up: sim_match_engine_header_trigger_reaches_contact_in_full_match across the six frozen seeds
+# Source: head 35f4cc93 plus the revised src/match-engine/tests/MatchEngineGkHeadingTests.cs (blob 65bff911),
+# committed on the PR branch after this run. Only that file differs from 35f4cc93.
+
+## Unity 6000.4.9f1 (pinned host, Mono, batch mode), fixture TacticalDirector.MatchEngine.MatchEngineGkHeadingTests
+<test-run id="2" testcasecount="45" result="Passed" total="45" passed="45" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-08 16:33:55Z" end-time="2026-12-08 16:39:39Z" duration="343.581551">
+error CS lines in the Editor log: 0; warning CS lines: 0
+Headers committed outside the proximity range, per full match: 0x0F1E2D3C4B5A6978: 0 prepared / 0 executed; 0x00000000D1A6D05E: 0 prepared / 0 executed; 0x0000000000000001: 1 prepared / 1 executed;
+
+## Linux .NET SDK 8.0.425 (Unity shim, non-certifying), run-gate.sh --fast, same fixture filter
+Passed!  - Failed:     0, Passed:    45, Skipped:     0, Total:    45, Duration: 2 m 9 s - TacticalDirector.MatchEngine.Tests.dll (net8.0)
+Gate PASSED, quarantine empty
+## Linux, the one test with detailed console output (linux-fullmatch-detailed.txt.xz)
+Passed sim_match_engine_header_trigger_reaches_contact_in_full_match [1 m 57 s]
+Headers committed outside the proximity range, per full match: 0x0F1E2D3C4B5A6978: 1 prepared / 1 executed;

@@ -1,0 +1,24 @@
+# Source identity — pinned-host Unity run of PR #577 head 35f4cc93 (#441 ERR-010-007)
+# Created December 7, 2026. Both arms are sparse detached worktrees (Assets, Packages, ProjectSettings, src) with an
+# empty Library and an untracked Assets/Scripts junction to their own src. Git LFS objects under src were pulled
+# before the valid capture set (td_mxcsr.dll is the only LFS file in those paths).
+
+head commit: 35f4cc93be13d2a2926de125cea0b260841b2fca (PR #577 head; parents e77071475b0c869cd7741f0abdddab356fc0de6f)
+head tree src: cce0b05f6cd65b12fe0cdf688977096d8a49df21
+head tree Packages: d71ce2b8dcdf897a4088717b7847023315f9423b
+head tree ProjectSettings: 5dec802e2a7397b9e02b933200a8db0860bc5eea
+head tree Assets: 070170334b81ce03dfccc4f26025f1cbfd7a0f63
+base commit: 79d439a6c016c05834d4020b19b55e4aed403928 (main; PR #577 base)
+base tree src: bb70ed5e51aca37f5025725ba2d98379658f63c1
+base tree Packages: d71ce2b8dcdf897a4088717b7847023315f9423b
+base tree ProjectSettings: 5dec802e2a7397b9e02b933200a8db0860bc5eea
+base tree Assets: 070170334b81ce03dfccc4f26025f1cbfd7a0f63
+src diff base..head: src/heading-mechanics/{HeaderContactState,HeadingMechanics}.cs, src/heading-mechanics/Tests/HeadingAimCompositionTests.cs,
+  src/match-engine/MatchEngine.cs, src/match-engine/tests/MatchEngineGkHeadingTests.cs (5 files, +448/-40); SNAPSHOT_SCHEMA_VERSION 31 on both
+head git status --short before EditMode: 0 lines; after EditMode: 0 lines
+probe: an untracked src/match-engine/tests/Probe441Tests.cs (probe441-Probe441Tests.cs.txt) was added after the EditMode run,
+  run once, then deleted with its .meta; git status --short afterwards: 0 lines;
+  ignored-inclusive src/Packages/ProjectSettings porcelain: 0 lines
+unity: m_EditorVersionWithRevision: 6000.4.9f1 (f7258d6eebbe)
+host: owner's Windows 11 Home 10.0.26300 (x64), i5-9300H, Mono scripting backend, batch mode; the owner's open Editor was not used
+run windows (UTC): see runs.txt — imports 2026-12-08T00:42–00:45Z, valid perf set 00:53–01:00Z, EditMode 01:00–01:34Z, probe 01:35–01:45Z

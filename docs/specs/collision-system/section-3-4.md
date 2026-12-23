@@ -23,6 +23,17 @@ public class CollisionSystem
     private readonly SpatialHashGrid _spatialHash;
     private CollisionPairBitfield _processedPairs;
     private DeterministicRNG _rng;
+
+    // Per-agent accumulator arrays, allocated at construction and cleared each pass.
+    private Vector3[] _pendingVelocityImpulse, _pendingPositionCorrection;
+    private bool[] _pendingGrounded, _pendingStumble;
+    private float[] _pendingImpactForce;
+    
+    // Contact-onset tracking (FR-07, ERR-003-011). Pairs in agent-agent contact this frame and on
+    // the previous frame. The only cross-frame state in this class; serialized through
+    // CollisionContactState so a restore mid-contact does not re-emit a spent onset.
+    private CollisionPairBitfield _contactPairsThisFrame;
+    private CollisionPairBitfield _contactPairsPrevFrame;
     
     // Buffers for collision events (reused each frame)
     private readonly List<CollisionEvent> _collisionEvents;
@@ -39,10 +50,15 @@ public class CollisionSystem
     /// Initializes the collision system with pre-allocated buffers.
     /// Called once at simulation initialization.
     /// </summary>
-    public CollisionSystem()
+    public CollisionSystem(int agentCapacity = 22)
     {
         _spatialHash = new SpatialHashGrid();
         _processedPairs = new CollisionPairBitfield();
+        _pendingVelocityImpulse = new Vector3[agentCapacity];
+        _pendingPositionCorrection = new Vector3[agentCapacity];
+        _pendingGrounded = new bool[agentCapacity];
+        _pendingStumble = new bool[agentCapacity];
+        _pendingImpactForce = new float[agentCapacity];
         _collisionEvents = new List<CollisionEvent>(SpatialHashConstants.MAX_COLLISION_PAIRS_PER_FRAME);
         
         // Pre-allocate event list capacity
@@ -60,7 +76,7 @@ public class CollisionSystem
     /// Performs collision detection and response for all entities.
     /// 
     /// Called once per frame after Agent Movement and Ball Physics updates.
-    /// Modifies agent velocities/positions and may trigger state changes.
+    /// Applies accumulated velocity and position changes and publishes per-agent response flags.
     /// 
     /// Performance: <0.5ms worst case (see Section 2.4)
     /// </summary>
@@ -70,13 +86,17 @@ public class CollisionSystem
     /// <param name="frameNumber">Current frame number (for RNG seeding)</param>
     /// <param name="matchTime">Current match time (for event timestamps)</param>
     /// <param name="eventBuffer">Output buffer for collision events</param>
+    /// <param name="knockdownOut">Per-agent knockdown flags</param>
+    /// <param name="knockdownForceOut">Dimensionless force in [0,1] for each knockdown</param>
+    /// <param name="stumbleOut">Per-agent stumble signals with knockdown priority</param>
     public void UpdateCollisions(
         Agent[] agents,
         ref BallState ball,
         ulong matchSeed,
         int frameNumber,
         float matchTime,
-        ICollisionEventConsumer eventBuffer)
+        ICollisionEventConsumer eventBuffer,
+        bool[] knockdownOut, float[] knockdownForceOut, bool[] stumbleOut)
     {
         #if UNITY_EDITOR || DEVELOPMENT_BUILD
         using var _ = CollisionProfiler.UpdateMarker.Auto();
@@ -91,6 +111,21 @@ public class CollisionSystem
         // Reset frame state
         _processedPairs.Clear();
         _collisionEventCount = 0;
+        for (int id = 0; id < agents.Length; id++)
+        {
+            _pendingVelocityImpulse[id] = Vector3.zero;
+            _pendingPositionCorrection[id] = Vector3.zero;
+            _pendingGrounded[id] = false;
+            _pendingStumble[id] = false;
+            _pendingImpactForce[id] = 0f;
+            knockdownOut[id] = false;
+            knockdownForceOut[id] = 0f;
+            stumbleOut[id] = false;
+        }
+        
+        // Roll contact-onset state forward (FR-07, ERR-003-011). Runs once per executed pass only.
+        _contactPairsPrevFrame = _contactPairsThisFrame;
+        _contactPairsThisFrame.Clear();
         
         // ============================================================
         // PHASE 1: Populate spatial hash
@@ -138,6 +173,7 @@ public class CollisionSystem
         {
             ProcessAllCollisionPairs(agents, ref ball, matchTime);
         }
+        ApplyAccumulatedResponses(agents, knockdownOut, knockdownForceOut, stumbleOut);
         
         // ============================================================
         // PHASE 4: Publish events
@@ -230,6 +266,13 @@ public class CollisionSystem
             return false; // No collision
         }
         
+        // Two grounded agents do not interact. The pair is not recorded in the onset set on this
+        // pass, so it emits a new onset on the next pass that processes it (FR-07, ERR-003-011).
+        if (props1.IsGrounded && props2.IsGrounded)
+        {
+            return false;
+        }
+        
         manifold.Entity1ID = id1;
         manifold.Entity2ID = id2;
         
@@ -245,13 +288,12 @@ public class CollisionSystem
             var response = CollisionResponse.CalculateAgentAgentResponse(
                 in props1, in props2, in manifold, isSameTeam, ref _rng);
             
-            // Apply responses to agents
-            ApplyAgentResponse(agents[id1], response.VelocityImpulse1, response.PositionCorrection1,
-                response.TriggerGrounded1, response.TriggerStumble1, response.GroundedDuration1);
-            
-            ApplyAgentResponse(agents[id2], response.VelocityImpulse2, response.PositionCorrection2,
-                response.TriggerGrounded2, response.TriggerStumble2, response.GroundedDuration2);
-            
+            // Accumulate against the pre-pass snapshots. Write back after all pairs.
+            AccumulateAgentResponse(id1, response.VelocityImpulse1, response.PositionCorrection1,
+                response.TriggerGrounded1, response.TriggerStumble1, response.ImpactForce);
+            AccumulateAgentResponse(id2, response.VelocityImpulse2, response.PositionCorrection2,
+                response.TriggerGrounded2, response.TriggerStumble2, response.ImpactForce);
+
             // Package foul detection data
             ContactTypeClassifier.DetermineInstigatorAndVictim(
                 in props1, in props2, manifold.Normal,
@@ -280,10 +322,22 @@ public class CollisionSystem
                 InstigatorPlayingBall = false // TODO: Query tactical system
             };
             
-            // Record collision event
-            RecordCollisionEvent(matchTime, CollisionType.AGENT_AGENT, id1, id2,
-                new Vector3(manifold.ContactPoint.x, manifold.ContactPoint.y, 0),
-                response.ImpactForce, foulData);
+            // Contact-onset event gate (FR-07, ERR-003-011). The response above runs on every executed
+            // pass that processes this overlap (not on a frame with no pass, a both-grounded skip, or
+            // a pair beyond the ceiling); the event is emitted only when the pair was not recorded on the
+            // previous EXECUTED pass. A pair skipped (both grounded) or not reached (ceiling) on that
+            // pass emits again even if it never separated; a frame with no pass changes nothing.
+            int lo = id1 < id2 ? id1 : id2;
+            int hi = id1 < id2 ? id2 : id1;
+            bool wasInContact = _contactPairsPrevFrame.IsSet(lo, hi);
+            _contactPairsThisFrame.Set(lo, hi);
+            
+            if (!wasInContact)
+            {
+                RecordCollisionEvent(matchTime, CollisionType.AGENT_AGENT, id1, id2,
+                    new Vector3(manifold.ContactPoint.x, manifold.ContactPoint.y, 0),
+                    response.ImpactForce, foulData);
+            }
         }
         
         return true;
@@ -330,37 +384,47 @@ public class CollisionSystem
     // RESPONSE APPLICATION
     // ================================================================
     
-    private void ApplyAgentResponse(
-        Agent agent,
-        Vector3 velocityImpulse,
-        Vector3 positionCorrection,
-        bool triggerGrounded,
-        bool triggerStumble,
-        float groundedDuration)
+    private void AccumulateAgentResponse(
+        int id, Vector3 impulse, Vector3 correction,
+        bool triggerGrounded, bool triggerStumble, float impactForce)
     {
-        // Apply velocity impulse
-        if (velocityImpulse.sqrMagnitude > 0.0001f)
-        {
-            agent.ApplyVelocityImpulse(velocityImpulse);
-        }
-        
-        // Apply position correction
-        if (positionCorrection.sqrMagnitude > 0.0001f)
-        {
-            agent.ApplyPositionCorrection(positionCorrection);
-        }
-        
-        // Trigger state changes
+        _pendingVelocityImpulse[id] += impulse;
+        _pendingPositionCorrection[id] += correction;
         if (triggerGrounded)
         {
-            agent.TriggerGroundedState(GroundedReason.COLLISION, groundedDuration);
+            _pendingGrounded[id] = true;
+            _pendingImpactForce[id] = Mathf.Max(_pendingImpactForce[id], impactForce);
         }
-        else if (triggerStumble)
+        else if (triggerStumble && !_pendingGrounded[id])
         {
-            agent.TriggerStumbleState();
+            _pendingStumble[id] = true;
         }
     }
-    
+
+    // Immediately after the pair loop, apply each agent's accumulated velocity
+    // and position deltas and publish the per-agent flags into the output arrays.
+    private void ApplyAccumulatedResponses(
+        Agent[] agents, bool[] knockdownOut, float[] knockdownForceOut, bool[] stumbleOut)
+    {
+        for (int id = 0; id < agents.Length; id++)
+        {
+            if (_pendingVelocityImpulse[id].sqrMagnitude > 0.0001f)
+            {
+                agents[id].ApplyVelocityImpulse(_pendingVelocityImpulse[id]);
+            }
+            if (_pendingPositionCorrection[id].sqrMagnitude > 0.0001f)
+            {
+                agents[id].ApplyPositionCorrection(_pendingPositionCorrection[id]);
+            }
+
+            knockdownOut[id] = _pendingGrounded[id];
+            knockdownForceOut[id] = _pendingGrounded[id]
+                ? Mathf.Clamp01(_pendingImpactForce[id] / CollisionPhysicsConstants.MaxCollisionForceRef)
+                : 0f;
+            stumbleOut[id] = !_pendingGrounded[id] && _pendingStumble[id];
+        }
+    }
+
     // ================================================================
     // EVENT RECORDING
     // ================================================================
@@ -403,6 +467,29 @@ public class CollisionSystem
     }
 }
 ```
+
+**Stage 0 handoff (ERR-003-012).** The pseudocode above isolates response accumulation.
+Production `CollisionSystem.UpdateCollisions` reads pre-pass snapshots and writes the accumulated
+velocity and position deltas to the live agent states. It clears the three output arrays on each
+executed pass. The force numerator is the strongest **knockdown-producing** impact for that
+agent in the pass, measured in newtons and at least zero. Divide by the positive reference
+`MaxCollisionForceRef` [DERIVED], the sum of `FallForceBase`,
+`AttributeMax × FallForcePerStrength` and `FallProbabilityRange`, then clamp to [0, 1].
+With the default 2,000 N reference, knockdown-producing impacts of 1,200 N and 1,500 N
+deliver 0.75. A knockdown at 2,400 N delivers 1.0.
+
+MatchEngine B4 passes the Resolve(N) knockdown arrays to eligible Agent Movement recipients
+during Physics(N+1). Knockdown enters `GROUNDED` with reason `COLLISION`. Agent Movement
+caches entry force and computes recovery using Strength and Balance under
+[Spec #2 §3.1.5](../agent-movement/section-3-1-part-3.md#315-state-transition-logic).
+MatchEngine uses `stumbleOut` as scratch. The movement state machine continues to evaluate
+turn-induced stumbling.
+
+A keeper-handling whistle clears all three output arrays in `FinishKeeperWhistle`.
+When a pending whistle skips the collision pass, Physics in that tick has already consumed
+the preceding pass's outputs. The clear prevents their delivery on the following tick.
+A whistle after an executed collision pass clears that pass's outputs before any delivery.
+At full time, Physics returns before the movement update.
 
 ### 3.4.2 Collision Event Interface
 
@@ -517,7 +604,6 @@ public static class BallCollisionHandler
 
 | Limitation | Impact | Resolution Target |
 |------------|--------|-------------------|
-| **Agility proxy** | Grounded duration uses Strength as Agility proxy; may differ by ~0.3s | Stage 1: Add Agility to AgentPhysicalProperties |
 | **Body part always TORSO** | All agent-ball contacts treated as torso contact | Stage 1: Height-based body part detection |
 | **VictimHasBall always false** | Foul detection lacks possession context | Stage 1: Integration with possession system |
 | **InstigatorPlayingBall always false** | Cannot determine if contact was ball-directed | Stage 1: Integration with tactical intent system |
@@ -532,10 +618,21 @@ public static class BallCollisionHandler
 | Agent Movement Â§3.5.4 (AgentPhysicalProperties) | âœ“ | All fields consumed correctly |
 | Agent Movement Â§3.5.4.2 (Mass formula: 72.5â€“100 kg) | âœ“ | Used in impulse calculation |
 | Agent Movement Â§3.5.4.3 (HitboxRadius formula: 0.35â€“0.50m) | âœ“ | Used in cell size derivation |
-| Agent Movement Â§3.1.2 (GROUNDED/STUMBLING states) | âœ“ | State triggers defined |
+| Agent Movement Â§3.1.2 (GROUNDED/STUMBLING states) | âœ“ | Next-Physics knockdown handoff under ERR-003-012 |
 | Ball Physics Â§3.1.10.1 (BodyPart enum, OnCollision) | âœ“ | Interface matches |
 | Ball Physics Â§3.1.1 (Coordinate system) | âœ“ | Origin, axes consistent |
 | Master Vol 1 Â§1.3 (Determinism) | âœ“ | Deterministic RNG implemented |
+
+---
+
+### Revision history
+
+| Date | ERR | Change |
+|---|---|---|
+| 2026-12-17 | ERR-003-012 | Specify the accumulated outputs, strongest knockdown force and Resolve-to-Physics handoff, including keeper-whistle clearing. |
+| 2026-12-14 | ERR-003-011 amendment 3 | The onset-gate comment scopes the response to overlaps processed in an executed pass, matching FR-07 as narrowed by amendment 2. |
+| 2026-12-12 (later) | ERR-003-011 amendment | Onset is defined over executed passes. The pseudocode gains the both-grounded skip that production has (`CollisionSystem.ProcessAgentAgent`) and comments on when a still-overlapping pair re-emits. |
+| 2026-12-12 | ERR-003-011 | §3.4.1 pseudocode gains the contact-onset event gate and the two pair bitfields that FR-07 now specifies, matching `CollisionSystem.ProcessAgentAgent`. The response pseudocode is unchanged. |
 
 ---
 

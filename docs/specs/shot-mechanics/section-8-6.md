@@ -22,7 +22,7 @@ Each constant or formula in Sections 3.2–3.10 is classified as one of:
 |---|---|---|
 | `V = V_BASE × ContactZoneModifier × PowerModifier × LongShotsBonus × FormModifier` | ACADEMIC-INFORMED | Structure from [LEES-1998] force-velocity framework |
 | `V_BASE = f(KickPower, Technique)` | ACADEMIC-INFORMED + [GT] | [LEES-1998] / [KELLIS-2007] direction; [GT] scaling |
-| `V_FLOOR = 8.0 m/s` | ACADEMIC-INFORMED + [GT] | [STATSBOMB-OPEN] context; [GT] minimum |
+| `V_FLOOR = 24.0 m/s` | [GT] (measured calibration) | Retuned 10 → 24 by measurement (ERR-006-004, Appendix A.1). The former 8.0 here was `V_ABSOLUTE_MIN`'s value (corrected by ERR-006-005) |
 | `V_CEILING = 35.0 m/s` | ACADEMIC-INFORMED | [LEES-1998] 28–34 m/s range; ceiling set at +1 m/s margin |
 | `ContactZoneModifier[Centre] = 1.00` | DESIGN-AUTHORITY | Reference contact; no modifier |
 | `ContactZoneModifier[OffCentre] = 0.85` | ACADEMIC-INFORMED + [GT] | [NUNOME-2006] ~15% reduction; [GT] fine-tuning |
@@ -266,6 +266,7 @@ Zero [VER] items remain. All pre-approval actions resolved.
 | 1.2 | February 24, 2026 | Claude (AI) / Anton | All remaining pre-approval blockers resolved. (1) §3.4 spin validation: all four spin base values analytically validated against Ball Physics §3.1.4 Magnus model — TOPSPIN_BASE[Centre]=25 rad/s produces +1.47m dip over 20m ✅; SIDESPIN_BASE[OffCentre]=28 rad/s produces 1.85m lateral curl over 20m ✅; BACKSPIN_BASE[BelowCentre]=30 rad/s reduces effective gravity by 16.5% without reversing it ✅; SPIN_ABSOLUTE_MAX=80 rad/s conservative vs 150 rad/s literature ✅. (2) SHOT_WF_BASE_ERROR_PENALTY reclassified from ACADEMIC-INFORMED+[VER] to [GT] per Appendix OI-App-C-01 and §3.8.9 DD-3.8-01. (3) Cross-spec corrections issued: Pass Mechanics §8 v1.1 (NUNOME-2006 and ASAI-2002 DOIs corrected) and Ball Physics §8 v1.4 (CARRE-2002 DOI and title corrected). Audit summary table updated: [VER] count = 0. Section 8 ready for sign-off. |
 | 1.3 | February 26, 2026 | Claude (AI) / Anton | Cross-spec correction from Perception System §8 v1.2 DOI verification. [BEILOCK-2010] corrected to [BEILOCK-2007]: year corrected from 2010 to 2007; DOI corrected from 10.1002/9781118270011.ch20 to 10.1002/9781118270011.ch19. All occurrences updated (citation block §8.1.3, citation summary §8.5 ×2, audit §8.6.6 ×3, cross-reference table). |
 | 1.4 | March 6, 2026 | Claude (AI) / Anton | Comprehensive audit corrections: Decision Tree #7→#8, Goalkeeper Mechanics #10→#11 (spec renumbering cascade). |
+| 1.5 | December 9, 2026 | — | ERR-006-005: the `V_FLOOR` row read 8.0 m/s (`V_ABSOLUTE_MIN`'s value); now 24.0 m/s per ERR-006-004. The other rows of this table still describe the pre-§3.2 formula structure and were not revised here. |
 
 ---
 

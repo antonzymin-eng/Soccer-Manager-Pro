@@ -1,0 +1,12 @@
+param([string]$Png, [string]$Regions)
+# Regions: "name:x0,y0,x1,y1|name:..." ; prints the three most common colours per region.
+Add-Type -AssemblyName System.Drawing
+$bmp = [System.Drawing.Bitmap]::FromFile($Png)
+function Hex($c) { "#{0:x2}{1:x2}{2:x2}" -f $c.R, $c.G, $c.B }
+foreach ($spec in $Regions.Split('|')) {
+  $name, $box = $spec.Split(':'); $r = $box.Split(',') | ForEach-Object { [int]$_ }; $h = @{}; $n = 0
+  for ($y = $r[1]; $y -le $r[3]; $y++) { for ($x = $r[0]; $x -le $r[2]; $x++) { $k = Hex ($bmp.GetPixel($x, $y)); $h[$k] = 1 + $h[$k]; $n++ } }
+  $top = $h.GetEnumerator() | Sort-Object Value -Descending | Select-Object -First 3 | ForEach-Object { "{0} {1:P0}" -f $_.Key, ($_.Value / $n) }
+  "{0,-14} {1}" -f $name, ($top -join '  ')
+}
+$bmp.Dispose()

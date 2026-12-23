@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# UI Toolkit T1 host session 1, guide step 1 (docs/agent-guides/ui-toolkit-t1-host.md at 946767d5).
+# Empty-Library batch compile, then EditMode TacticalDirector.UiToolkit.Tests, then the [Explicit]
+# PlayerCompilationExcludesTheGallery case on its own. Unity MCP not used.
+# Worktree: sparse detached (everything except docs/tracking/evidence/), LFS pulled for src/** and
+# Assets/**, Assets/Scripts = junction to the worktree's own src (untracked).
+set -u
+U="/c/Program Files/Unity/Hub/Editor/6000.4.9f1/Editor/Unity.exe"
+W=<worktree>
+WW="<worktree>"
+O=<log-dir>
+OW="<log-dir>"
+EXPECT=946767d59921c458d812a1113b28afa725fe2d6c
+mkdir -p "$O"
+log() { echo "$*" | tee -a "$O/runs.txt"; }
+
+head=$(git -C $W rev-parse HEAD)
+[ "$head" = "$EXPECT" ] || { echo "HEAD $head is not $EXPECT"; exit 1; }
+[ "$(git -C $W status --short --untracked-files=no | wc -l)" -eq 0 ] || { echo "worktree not clean"; exit 1; }
+[ -d "$W/Library" ] && { echo "Library exists; this run needs an empty Library"; exit 1; }
+[ "$(stat -c %s $W/src/deterministic-sim/native/td_mxcsr.dll)" -gt 10000 ] || { echo "td_mxcsr.dll is an LFS pointer"; exit 1; }
+if env | grep -q '^TD_'; then echo "TD_* environment switches set:"; env | grep '^TD_'; exit 1; fi
+[ -e "$O/runs.txt" ] && { echo "$O/runs.txt exists; move old logs away first"; exit 1; }
+
+{
+  echo "commit: $head"
+  echo "parents: $(git -C $W rev-parse HEAD^1)"
+  for t in "" src Packages ProjectSettings Assets; do echo "tree ${t:-(root)}: $(git -C $W rev-parse HEAD:$t)"; done
+  echo "sparse patterns: $(git -C $W sparse-checkout list | tr '\n' ' ')"
+  echo "junction: $(powershell -NoProfile -Command "(Get-Item '$WW/Assets/Scripts').LinkType + ' -> ' + (Get-Item '$WW/Assets/Scripts').Target")"
+} > "$O/identity-raw.txt"
+
+log "start $(date -u +%FT%TZ) head=$head src-tree=$(git -C $W rev-parse HEAD:src) library-present=no"
+
+s=$(date -u +%FT%TZ)
+"$U" -batchmode -nographics -projectPath "$WW" -quit -logFile "$OW/compile.log"
+rc=$?
+log "compile $s $(date -u +%FT%TZ) exit=$rc errorCS=$(grep -c 'error CS' $O/compile.log) tundra-success=$(grep -c 'Tundra build success' $O/compile.log)"
+if [ $rc -ne 0 ] || grep -q 'error CS' $O/compile.log; then
+  log "compile not clean; EditMode not started"
+  exit 1
+fi
+
+s=$(date -u +%FT%TZ)
+"$U" -batchmode -nographics -projectPath "$WW" -runTests -testPlatform EditMode -assemblyNames "TacticalDirector.UiToolkit.Tests" \
+  -testResults "$OW/editmode-results.xml" -logFile "$OW/editmode-editor.log"
+rc=$?
+log "editmode $s $(date -u +%FT%TZ) exit=$rc errorCS=$(grep -c 'error CS' $O/editmode-editor.log) porcelain=$(git -C $W status --short --untracked-files=no | wc -l)"
+
+s=$(date -u +%FT%TZ)
+"$U" -batchmode -nographics -projectPath "$WW" -runTests -testPlatform EditMode \
+  -testFilter "TacticalDirector.UiToolkit.Tests.UiComponentTests.PlayerCompilationExcludesTheGallery" \
+  -testResults "$OW/explicit-results.xml" -logFile "$OW/explicit-editor.log"
+rc=$?
+log "explicit $s $(date -u +%FT%TZ) exit=$rc errorCS=$(grep -c 'error CS' $O/explicit-editor.log) porcelain=$(git -C $W status --short --untracked-files=no | wc -l)"
+log "done $(date -u +%FT%TZ)"

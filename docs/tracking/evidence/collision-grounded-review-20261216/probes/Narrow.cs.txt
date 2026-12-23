@@ -1,0 +1,134 @@
+// Created: 2026-12-16. Read-only MatchEngine audit probe.
+using System;
+using System.Linq;
+using NUnit.Framework;
+using UnityEngine;
+using TacticalDirector.AgentMovement;
+using TacticalDirector.CollisionSystem;
+using TacticalDirector.DecisionTree;
+using TacticalDirector.ShotMechanics;
+
+namespace TacticalDirector.MatchEngine
+{
+    [TestFixture]
+    public sealed class AuditNarrow
+    {
+        [TestCase(0)]
+        [TestCase(1)]
+        public void CarrierProbability(int side)
+        {
+            var idle = Impact(side, false);
+            var carrier = Impact(side, true);
+            Assert.AreEqual(CollisionDrawZone.Fall, idle.zone);
+            Assert.That(idle.probability, Is.GreaterThan(0.05f).And.LessThan(0.95f));
+            Assert.AreEqual(idle, carrier);
+            TestContext.WriteLine(FormattableString.Invariant($"CARRIER side={side} force={carrier.force:F3} p={carrier.probability:F6} with and without Controlled possession"));
+        }
+
+        private static (CollisionDrawZone zone, float force, float probability) Impact(int side, bool carrier)
+        {
+            var e = new MatchEngine(0x0123456789ABCDEFUL);
+            e.RunTick();
+            var trace = e.TestOnly_ArmCollisionTrace();
+            int a = 1 + side * 11, b = 1 + (1 - side) * 11;
+            float sign = side == 0 ? 1f : -1f;
+            Vector2 first = side == 0 ? new Vector2(20f, 60f) : new Vector2(85f, 8f);
+            Place(e, a, first, sign * 1.8f);
+            Place(e, b, first + new Vector2(0.63f * sign, 0f), -sign * 1.8f);
+            if (carrier) e.TestOnly_SetPossession(a);
+            e.RunTick();
+            if (carrier) Assert.AreEqual(a, trace.PossessingAgentIdAtCollision);
+            var r = Enumerable.Range(0, e.TestOnly_CollisionContactRecordCount)
+                .Select(e.TestOnly_CollisionContactRecord)
+                .Single(x => x.LowAgentId == Math.Min(a, b) && x.HighAgentId == Math.Max(a, b));
+            return (a < b ? r.LowDrawZone : r.HighDrawZone, r.ImpactForce,
+                a < b ? r.LowDrawProbability : r.HighDrawProbability);
+        }
+
+        [Test]
+        public void Arrival()
+        {
+            Vector2 origin = new Vector2(52.5f, 34f);
+            Vector2 slot = origin + new Vector2(3f, 0);
+            var walk = MovementCommand.WalkTo(slot);
+            var track = MovementCommand.Track(slot, Vector2.zero, 0f);
+            Observe(walk);
+            Observe(track);
+
+            void Observe(MovementCommand command)
+            {
+                var movement = new AgentMovementSystem(60f);
+                var state = AgentState.CreateAtPosition(origin, Vector2.right);
+                var attrs = PlayerAttributes.CreateDefault();
+                var perf = PerformanceContext.CreateNeutral();
+                Vector2 previous = origin;
+                float path = 0f, max = 0f, min = float.MaxValue;
+                for (int i = 0; i < 720; i++)
+                {
+                    movement.Update(ref state, in attrs, in perf, in command, 1f / 60f, i / 60f, false, 0f);
+                    if (i >= 120)
+                    {
+                        float d = (state.Position - slot).magnitude;
+                        min = Mathf.Min(min, d);
+                        max = Mathf.Max(max, d);
+                        path += (state.Position - previous).magnitude;
+                    }
+                    previous = state.Position;
+                }
+                if (command.IsTracking) Assert.That(state.Speed, Is.LessThan(0.01f));
+                else Assert.That(state.Speed, Is.GreaterThan(1f));
+                TestContext.WriteLine(FormattableString.Invariant($"ARRIVAL track={command.IsTracking} finishSpeed={state.Speed:F4} finishDistance={(state.Position - slot).magnitude:F4} minLast10={min:F4} maxLast10={max:F4} pathLast10={path:F4}"));
+            }
+        }
+
+        [TestCase(0, 82f, 29f)]
+        [TestCase(1, 82f, 29f)]
+        [TestCase(0, 87f, 40f)]
+        [TestCase(1, 87f, 40f)]
+        public void ShotPlacement(int side, float x, float y)
+        {
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = true;
+            var e = new MatchEngine(0x0123456789ABCDEFUL);
+            e.EnableGkHeading();
+            e.RunTick();
+            var positions = Enumerable.Range(0, 22).Select(i => e.TestOnly_AgentSnapshot(i).Position).ToArray();
+            positions[9] = new Vector2(x, y);
+            positions[10] = new Vector2(x + 8f, y + 9f);
+            positions[8] = new Vector2(x - 6f, y - 9f);
+            positions[15] = new Vector2(x + 5f, y + 4f);
+            for (int c = 0; c < 22; c++)
+            {
+                var pos = side == 0 ? positions[c] : new Vector2(105f - positions[c].x, 68f - positions[c].y);
+                Place(e, side == 0 ? c : (c + 11) % 22, pos, 0f);
+            }
+            int shooter = side == 0 ? 9 : 20;
+            e.TestOnly_SetPossession(shooter);
+            while (e.CurrentTick < 6) e.RunTick();
+            var act = e.TestOnly_DtLastAction(shooter);
+            Assert.AreEqual(ActionType.SHOOT, act.Type);
+            var exec = e.TestOnly_ShotExecutorState(shooter);
+            Assert.AreEqual(act.ShotParams.PlacementTarget.x, exec.Request.PlacementTarget.x);
+            var goal = GoalGeometryProvider.Get();
+            float yGoal = goal.LeftPostY + goal.GoalWidth * exec.Request.PlacementTarget.x;
+            float yGoalWorld = side == 0 ? yGoal : 68f - yGoal;
+            Vector2 start = side == 0 ? positions[9] : new Vector2(105f-x,68f-y);
+            bool farPost = (yGoalWorld - 34f) * (start.y - 34f) < 0f;
+            Assert.AreEqual(side == 0, farPost);
+            TestContext.WriteLine(FormattableString.Invariant($"SHOT side={side} worldShooter=({start.x},{start.y}) tick={e.CurrentTick} canonicalU={exec.Request.PlacementTarget.x:F2} worldTargetY={yGoalWorld:F3} farPost={farPost}"));
+            UnityEngine.TestTools.LogAssert.ignoreFailingMessages = false;
+        }
+
+        private static void Place(MatchEngine e, int id, Vector2 pos, float speed)
+        {
+            var state = e.TestOnly_AgentSnapshot(id);
+            state.Position = state.LastValidPosition = pos;
+            state.Velocity = new Vector2(speed, 0f);
+            state.Speed = Mathf.Abs(speed);
+            state.FacingDirection = new Vector2(speed == 0f ? (id < 11 ? 1 : -1) : Mathf.Sign(speed), 0f);
+            state.CurrentState = speed == 0f ? AgentMovementState.IDLE : AgentMovementState.JOGGING;
+            e.TestOnly_SetAgent(id, in state);
+            var command = speed == 0f ? MovementCommand.Stop(pos) : MovementCommand.MoveTo(pos + 10f * state.FacingDirection);
+            e.TestOnly_SetCommand(id, in command);
+        }
+    }
+}

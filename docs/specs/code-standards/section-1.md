@@ -6,8 +6,8 @@ dependency contracts for Spec #20. Authoritative reference for what this specifi
 owns, what it cites, and what is out of scope.
 
 **Created:** May 7, 2026
-**Modified:** November 2, 2026
-**Version:** 1.4
+**Modified:** December 4, 2026
+**Version:** 1.5
 **Status:** AMENDMENT DRAFT (A3.1b post-merge correction; approved v1.0.4 baseline remains in force)
 **Specification Number:** 20 of 20 (Stage 0 — Physics Foundation)
 **Authoring spec:** `outline-detailed.md` v1.3, §SECTION 1
@@ -254,8 +254,8 @@ rule and the enforced rule.
 **Upstream — pinned implementation authority:**
 - `docs/tracking/certification-platform.md` — the certified Stage 0 host is Windows 11 /
   Unity **6000.4.9f1** / Mono. FR-CS-008 is active with a **C# 9.0 working ceiling**
-  (`ERR-020-008`); the language row distinguishes that policy from the still-open
-  pinned-host compiler-argument evidence in §7.5 D5. The historical placeholder gate
+  (`ERR-020-008`); the language row records the pinned-host compiler argument
+  (`-langversion:9.0`), which resolved §7.5 D5 on December 4, 2026. The historical placeholder gate
   fired when the platform was certified. The verification correction applies to the
   approved baseline independently of the pending A3.1a/A3.1b amendment package.
 
@@ -297,6 +297,7 @@ checks. Unsupported semantic claims remain report-only.
 | 1.2 | September 3, 2026 | Claude Code | **A3.1b stale-claim sweep completed here.** §1.4's downstream bullet still described `src/CLAUDE.md` as future work ("The future `src/CLAUDE.md` will contain concrete paths and assembly definitions"); the file exists, and §1.4's own architecture-governance bullets and both other outline tiers had already been corrected in A3.1b. Restated as existing. **KD-4 deliberately NOT modernized here.** An automated review of PR #351 asked for the normative KD-4 text to be updated to match live tooling; the owner declined that scope for this slice — A3.1b is a synchronization and finding-closure pass, and rewriting a Key Design Decision's statement is a governance-semantic change, not a stale-wording fix. §5.1's "Tooling status" paragraph already frames KD-4 as the historical Stage 0 decision and records that the Stage 0+1 transition has since arrived, which is where reviewers meet the question. Tracked separately for A3.4. No FR, count, KD, authority-matrix row or scope boundary changed. | PENDING — A3.4 |
 | 1.3 | October 10, 2026 | — | **`ERR-020-008` — expired platform-placeholder dependency corrected.** §1.4 still described `certification-platform.md` as a placeholder gating FR-CS-008. The pin was certified on July 19, 2026, so the gate has fired. §1.4 now records the pinned host and points to §3.1.3 for the working C# 9.0 ceiling. This is an erratum against the approved baseline. It does not approve or activate the separate A3.1a/A3.1b amendment, and it does not include the separately pending owner-reviewed verification amendment (direct `.asmdef` verification, final-head Unity compile requirement). | — |
 | 1.4 | November 2, 2026 | Codex | **PR #527 / `ERR-020-008` verification amendment.** Adds the governing Unity compile authority and the supplemental Linux boundary to the approved baseline. Records C# 9.0 as the working ceiling; host compiler-argument confirmation remains open in D5. Preserves the October 10 activation erratum. The separate A3.1a/A3.1b architecture amendment remains pending A3.4. | — |
+| 1.5 | December 4, 2026 | — | **`ERR-020-008` D5 closure (PR #572 review).** §1.4's upstream note no longer calls the pinned-host compiler-argument evidence open; it points to the §7.5 D5 resolution (`-langversion:9.0`, signed off December 4, 2026). |
 
 ---
 

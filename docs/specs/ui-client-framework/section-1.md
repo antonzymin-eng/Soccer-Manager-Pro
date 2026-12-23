@@ -1,9 +1,12 @@
 # UI / Client Framework #38 — Section 1: Introduction, Scope, Dependencies, Key Decisions
 
 **Created:** July 22, 2026
-**Last Updated:** July 22, 2026 (v0.2 — section-file PASS-1 (2M+2L) → AR-2 convergence; APPROVED)
-**Version:** 0.2
+**Last Updated:** November 30, 2026 (v0.4 — owner approved the T0b amendment text.)
+**Last Updated (prior):** November 30, 2026 (v0.3 — T0b: Apply the renderer-neutral framework boundary to UI Toolkit and UGUI.)
+**Last Updated (prior):** July 22, 2026 (v0.2 — section-file PASS-1 (2M+2L) → AR-2 convergence; APPROVED)
+**Version:** 0.4
 **Status:** APPROVED
+**T0b amendment:** Owner-approved November 30, 2026. Effective on landing ([§9.6.1](section-9-approval-checklist.md#961-t0b-amendment-review--november-30-2026)).
 **Source:** `docs/tracking/ui-client-framework-design.md` v0.2
 
 ---
@@ -17,10 +20,8 @@ existing public command seams. It computes no game state. The rule that shapes t
 existing public, sim-validated seam** — the `match-viewer` layer contract.
 
 This spec is the **framework slice** (KD-2). It defines the contract every screen obeys; the screens
-themselves are Wave-7 specs. It is authored as a **forward design** (nothing built yet — the #21–#37
-posture), and its UGUI rendering binding is gated on Unity host access (the standing "full in-Unity
-rendering blocked on Unity host access" OPEN ISSUE); this slice pins the **layer contract + the pure
-testable substrate**, not the rendering.
+themselves are Wave-7 specs. The framework slice defines the **layer contract and the pure, testable
+substrate**. The Unity rendering bindings follow §7.2 and require Unity-host verification.
 
 ## 1.2 Cadence and layer
 
@@ -44,7 +45,8 @@ never advances the sim (`RunTick` is the streamer's, not the UI's). It is presen
   view model for unbuilt data.
 - Commentary/animation/audio depth (#48); localization/a11y (#49); the on-disk save/migration contract
   (#30/#50). The UI composes them; it owns none of their logic (KD-5).
-- The **UGUI rendering binding** (prefabs/canvases/layout) — Unity-host-gated (§7.2).
+- The **Unity rendering binding** (UI Toolkit documents and styles, UGUI canvases and prefabs,
+  layout and input wiring) — Unity-host-gated (§7.2).
 
 ## 1.4 The layer reality (verified against source)
 
@@ -117,11 +119,13 @@ computes no game state, xG, or localized text itself.
 | Sim mutation (tactics, subs, day-advance) | the owning sim/loop spec's public seam | **dispatches** to it (adds no seam) |
 | The match observation surface | `MatchEngine` / `LiveMatchStreamer` | **reads** the latest immutable frame |
 | Screen layouts / bindings for management data | Wave-7 screen specs | **out of scope** (gated on data specs) |
-| UGUI rendering (canvases/prefabs) | Unity-host-gated impl | **deferred** (§7.2) |
+| Unity rendering (UI Toolkit and UGUI) | Unity client implementation | **Unity-host-gated** (§7.2) |
 
 #region VersionHistory
 | Version | Date | Author | Notes |
 |---|---|---|---|
 | 0.1 | 2026-07-22 | — | Initial section from the converged supplement. Scope/deps/KD-1..5/boundary matrix, grounded in the verified layer taxonomy + `match-viewer`/`LiveMatchServer`/command seams. Status IN REVIEW. |
 | 0.2 | 2026-07-22 | — | Section-file PASS-1 (0H+2M+2L; M-1 match-view reads streamer frame, M-2 cross-thread command marshaling FR-UI-023/F6, L-1 dispatcher split, L-2 Pop-below-root) → AR-2 convergence; APPROVED. See section-9 §9.3.1. |
+| 0.3 | 2026-11-30 | Codex | T0b: Apply the renderer-neutral framework boundary to UI Toolkit and UGUI. |
+| 0.4 | 2026-11-30 | Codex | Record owner approval of the T0b text reviewed at `e9a21326`. |
 #endregion

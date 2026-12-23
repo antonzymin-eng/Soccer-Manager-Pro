@@ -1,0 +1,42 @@
+E5 FR-PO-052 re-baseline — source identity (created December 4, 2026)
+
+Arms (each a sparse detached worktree: Assets, Packages, ProjectSettings, src; new empty Library;
+untracked Assets/Scripts junction to src; git status clean before the runs):
+
+  post  1ba25e03c0e8bb14bc4dfb3cb4503e5b57e1b1c4  main after PR #575 (December 4, 2026)
+        trees: root e5e14212f6ffcf7b0282e7c7322107efaef8adc5  src bd781ff565f134e701ec88c0eda5aa5d7ce79a85
+               Assets 070170334b81ce03dfccc4f26025f1cbfd7a0f63  Packages d71ce2b8dcdf897a4088717b7847023315f9423b
+               ProjectSettings 5dec802e2a7397b9e02b933200a8db0860bc5eea
+  j05   642294d10499c29cf76e2e8f799862fcbce6d61e  merge of PR #520 (J-05: design P1a + P1b)
+        trees: root 585ec80407f54cfed518dae25d62455d2c3aef5e  src e7c4ab4992c4d12104f9296133c4b8cee57e9050
+               Assets dd8cde21cb8f442beb23fb0dfd5916eec6bd5c55  Packages d71ce2b8…  ProjectSettings 5dec802e…
+  pre   2f8858087e9c41555102fa37010277a21112981b  first parent of 642294d1 (main just before J-05)
+        trees: root 4aad9dad30cbcad41b44d59b9600405dc614ad21  src ef305bd8a1be9917c4df43bfb8773aca9de4304e
+               Assets dd8cde21…  Packages d71ce2b8…  ProjectSettings 5dec802e…
+  cert  224ee7eb8d2647ab1e75a5e69cafee534dbdca8b  the commit certified on July 19, 2026 (control)
+        trees: root b33ba07f2e44571db2b4954395a1bf47eeafc124  src cfe96309028206eca517db6ed8021cc6b91516e5
+               Assets 93c597e7ce15b5fb7dc305f9db678777b45558fb  Packages 48bb3d9c8a38dfbaeba466a7b3e549ed21ffd664
+               ProjectSettings d5eab53a6e23684d66717b4ab02beea83ccd54d0
+        (the July packages and project settings, so this arm reproduces the July build, not just its src)
+
+Harness: MatchEngineCapstonePerfHarness.cs and MatchEngineCapstonePerfHarnessTests.cs are the same code
+in all four arms (the one later commit touching them, 7fb95eaa, changed a header comment only).
+
+Host: the owner's Windows 11 Home machine (10.0.26300), Intel(R) Core(TM) i5-9300H CPU @ 2.40GHz,
+4 cores / 8 logical, Unity 6000.4.9f1 (f7258d6eebbe), Mono. Power plan: Razer Cortex Power Plan.
+The owner's own Editor (on the main checkout) stayed open and idle throughout; it was not used.
+Background apps running: VPN client, network optimizer, Unity Hub, Steam helper. Host CPU load sampled
+after each run: 0-48% (the batch Unity process itself at startup and shutdown; a 3 s per-process
+sample during runs showed only the batch Unity above 0.4 s of CPU).
+
+Runs (UTC; exact times per run in runs.txt; test start/end in each results/*.xml):
+  imports                      2026-12-04 23:44:12 - 23:47:15 (post, pre, cert)
+  session 1, rounds 1-3        2026-12-04 23:47:31 - 23:55:39 (order: post pre cert | pre cert post | cert post pre)
+  branch tests                 2026-12-04 23:57:48 - 23:58:12
+  j05 import (exit 1, EPERM)   2026-12-04 23:59:07 - 23:59:31
+  session 2, rounds 4-6        2026-12-04 23:59:31 - 2026-12-05 00:07:13 (order: j05 pre post | pre post j05 | post j05 pre)
+
+Each perf run: TD_PERF_RUN_COUNT=100, -testFilter TacticalDirector.MatchEngine.MatchEngineCapstonePerfHarnessTests,
+EditMode, batch mode. 100 runs x 600 ticks = 60,000 timed RunTick calls per run.
+
+Certified capture: post r3, test span 2026-12-04T23:54:12Z - 23:54:32Z (results/perf-post-r3.xml).
