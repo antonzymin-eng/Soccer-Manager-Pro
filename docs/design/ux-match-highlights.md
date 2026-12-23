@@ -2,8 +2,8 @@
 
 **Created:** December 23, 2026\
 **Last Updated:** December 23, 2026\
-**Version:** 0.3\
-**Status:** GATE A RECORDED; GATE B DRAFTED; GATE C SKETCHED. Owner direction accepted December 23, 2026 (§8): depth phase. Reviewed by the integrity and evidence advisors and corrected (§10). Not approved for implementation\
+**Version:** 0.4\
+**Status:** GATE A RECORDED; GATE B DRAFTED; GATE C SKETCHED. Owner direction accepted December 23, 2026 (§8): depth phase. Corrected after advisor and Codex reviews (§10). Not approved for implementation\
 **Purpose:** audit and design a Match View mode in which the match runs on and only its highlights are
 drawn, with an adjustable highlight level (owner request, December 23, 2026).\
 **Execution authority:** [`ux-detailed-plan.md`](ux-detailed-plan.md) §5 (Gates A–J) and §13 (a new
@@ -31,7 +31,7 @@ Audited at `84eb8a3`. Labels are `ux-detailed-plan.md` §3.
 
 | # | Element | Classification | Evidence |
 |---|---|---|---|
-| R1 | Goals, cards | `LIVE` | `GoalAwardedEvent`, `CardIssuedEvent` on the per-tick tap (`MatchEngine.TickLedgerRecord<T>`). The scoring team is reliable. `Scorer` is the last settled holder: it can be −1 or name the wrong player, including an opponent |
+| R1 | Goals, cards | `LIVE` | `GoalAwardedEvent`, `CardIssuedEvent` on the per-tick tap (`MatchEngine.TickLedgerRecord<T>`). The scoring team is reliable. `Scorer` is the last settled holder: it can be −1 or name the wrong player, including an opponent. No reliable scorer identity exists |
 | R2 | Shots | `LIVE` on the tap | `ShotExecutedEvent` (0x01) with `DistanceToGoal`. It carries no outcome and no origin. 40–51 per match (§3) |
 | R3 | Keeper contacts | `LIVE` on the tap; a **save** is `DESIGNABLE` | `SaveAttemptedEvent` (0x14) is a hand contact or a missed attempt, including failed cross claims. It is not a save (§3) |
 | R4 | Chance quality | `FUTURE-BLOCKED` | `XgLocationModel` coefficients are illustrative. In four matches conversion did not rise between the 0.20–0.30 and ≥ 0.30 bands (36% and 35%). The sample is small and affected by the keeper-rush defect: xG is unproven as a filter, not shown to be useless |
@@ -90,13 +90,19 @@ highlights level the simulation runs a constant **lead** ahead of what is shown.
 skipped ones.
 
 ```
-drawn(p) = some T in K has  T − PRE ≤ p ≤ T + POST
-        or some A, B in K have  A + POST < p < B − PRE  and  (B − PRE) − (A + POST) − 1 ≤ BRIDGE
+start(T) = max(T − PRE, first tick of T's half)
+end(T)   = min(T + POST, last tick of T's half)
+drawn(p) = some T in K has  start(T) ≤ p ≤ end(T)
+        or some A, B in K have  end(A) < p < start(B)  and  start(B) − end(A) − 1 ≤ BRIDGE
 rate(p)  = drawn(p) ? selected playback speed : gap speed
 ```
 
-Triggers are kept back to `p − POST − BRIDGE`, so the rule needs no memory of earlier results. A lead-in never starts
-before the latest kick-off or half-time.
+Triggers are kept back to `p − POST − BRIDGE`, so the rule needs no memory of earlier results.
+
+**Half limits.** A clip stays inside the half its trigger belongs to. There are exactly two halves: from the first tick of the match,
+and from the first tick whose period is the second half. The `KickOff` restart cue must **not** be used for this: the engine
+also emits it on every goal tick, which would start each goal's clip at the goal and remove its build-up. If a clip ends one half and
+another starts the next, play is simply drawn straight through.
 
 **Each transport step** follows from `s`, `p`, the target lead `L` (0 for Full match, otherwise `LEAD`), user pause and
 whether the engine has ended:
@@ -128,8 +134,9 @@ them (2.65 s) are within `BRIDGE`, so play is drawn straight through.
 
 **Checked.** Replaying the recorded events, revealing each trigger only once `T ≤ s`, drew exactly the intended ticks in all four
 matches at every level. A transport model with kick-off, four mid-match level changes and full time showed every tick
-once, in order, and simulated exactly 324,000. This checks the rule and the steps, not an implementation. The kick-off
-clamp and Skip were not exercised.
+once, in order, and simulated exactly 324,000. This checks the rule and the steps, not an implementation. The half
+limits left every clip in the four matches unchanged, and drew the intended ticks for made-up goals on, just before and
+just after the boundary. Skip was not exercised.
 
 **The goal moment is unsolved.** On the goal tick the engine puts the ball on the centre spot, so the frame at `T` never shows
 it in the net, and `POST` shows restart play. Gate D must define this, for example by holding frame `T − 1`. Ten of the
@@ -141,18 +148,24 @@ it in the net, and `POST` shows restart play. Gate D must define this, for examp
    switch has its history. It runs after the statistics aggregator with its own fault latch; neither can disarm the other.
 2. **Match outcome is unaffected.** The same *tick-stamped* command log gives the same digest at every level. The same clicks
    do not, because they land on different ticks. Nothing enters the snapshot: no schema change, no RNG.
-3. **Manager changes apply at `s`,** up to 15 match seconds after the moment shown. That is about half a second of waiting
+3. **Requests are handled at `s`,** up to 15 match seconds after the moment shown. That is about half a second of waiting
    between highlights at 30×, and up to 15 s of real time during one at 1×. Commands are serviced during a drain through the
    existing off-tick pass, so they do not wait for it to finish.
+   - A **mentality** change takes effect when handled, so 15 match seconds is its full delay.
+   - A **substitution** is only *accepted* then. As in Full match, it waits for the next eligible stoppage, can be cancelled by a red
+     card, and is dropped at full time. So 15 match seconds does **not** bound when the player comes on. The lead also costs
+     something extra: a stoppage already simulated but not yet shown is missed, so the manager can ask before a throw-in appears on
+     screen and still have to wait for the one after it.
 4. **Nothing shown may be newer than `p`.** Known surfaces that read `s` today:
 
    | Surface | Rule |
    |---|---|
-   | Mentality and substitution outcomes, with their reason text and minute | The receipt settles internal state at once, so the control is not locked. The row reads "Sent" until `p` reaches the tick it was applied |
+   | Mentality outcome and any refusal, with reason text and minute | The receipt settles internal state at once, so the control is not locked. The row reads "Sent" until `p` reaches the tick it was handled |
+   | Substitution progress | Two separate steps. "Sent" becomes "Accepted — waiting for a stoppage" when `p` reaches the acceptance tick. It becomes "Substituted" or "Not applied" only when the *shown* frame proves it, which `ClientChangeRequests.ObserveFrame` already does if given that frame |
    | `Streamer.IsPaused` | Means user pause, or full time *shown* |
    | Statistics, including "incomplete through minute N" | The observer builds one publication per match second and keeps `LEAD` in seconds + 1 (16). The screen picks the newest one not after `p` |
    | `MatchSession.CurrentTick` and `MatchEnded` | Not for display |
-   | Event list and screen-reader announcements | Released at `p`. The lead also gives the time needed to check whether a goal followed a contact before calling it a save |
+   | Event list and screen-reader announcements | Released at `p`. A save row is released later, at `T` + 2 s (§7) |
 
    `TryGetLatestFrame` returns the newest *published* frame, which here is the shown one, so #38 needs no amendment.
 5. **One named exception:** tactical input closes when the engine ends, up to 15 match seconds before full time is
@@ -199,10 +212,15 @@ Means of the §3 matches with highlights at 1×, assuming the gap speed is susta
   list fill the space. Tactics, substitutions, statistics and pause stay in the same places.
 - **During a highlight:** the normal pitch at the selected 1×/3×/5×/10× speed. In these levels the speed control sets
   highlight speed only and is labelled that way.
-- **Event list, at every level:** goals, cards, substitutions, half-time and derived saves. A contact is called a save only if it
-  followed a shot by the other team, is not labelled `Missed`, and no goal follows within 2 s; repeats within 1 s are one row. A goal
-  names the team. It names a scorer only when that player is on the scoring team. Names come from the frame at `T`,
-  because a substitution changes who holds a slot.
+- **Event list, at every level:** goals, cards, substitutions, half-time and derived saves.
+  - **Goals name the team only,** until a reliable scorer identity exists (R1).
+  - **Saves.** A contact is called a save only if it followed a shot by the other team, is not labelled `Missed`, and no goal
+    follows within 2 s; repeats within 1 s are one row. The row appears when the shown tick reaches `T` + 2 s, or at full time
+    shown if that is sooner, and is listed at its contact time. This is the same at every level. Full match has no lead, so it cannot
+    know earlier. With a lead it could, but a contact shown without its save row would then give away the goal.
+  - **Player names** (cards, saves) come from the roster just before the event: the frame at `T − 1`, plus any
+    substitution published earlier on the same tick. The frame at `T` is wrong, because the engine awards a goal or card and
+    then makes waiting substitutions at the restart on that same tick.
 - **Skip this highlight:** marks every trigger in the current drawn block as skipped. Its result still appears in the
   list. Triggers learned later are unaffected.
 - **Blocked paths:** before the first frame and at full time the control is unavailable with a reason; a
@@ -250,10 +268,12 @@ focus staying put when a highlight starts; 200% text; and a highlight starting w
 
 | Test | Must assert |
 |---|---|
-| Drawn ticks | The exact set, including ticks that must *not* be drawn; triggers near kick-off and full time; Skip |
+| Drawn ticks | The exact set, including ticks that must *not* be drawn; triggers near kick-off, both sides of half-time and full time; a goal keeps its full build-up despite its own `KickOff` cue; Skip |
 | Real match | Every goal in the ledger is drawn at every highlights level. Trigger extraction and list teams are mirrored home and away |
 | Determinism | Through the transport step, with a non-empty log including a substitution and level changes mid-match and at full time: equal digest **and** equal final tick at every level. Control: moving one command changes the digest |
 | No spoilers | With a goal, card, substitution, refused command and full time inside the lead, each §5.4 surface is unchanged before `T` and updated after it |
+| Event list | The save row appears at `T` + 2 s in Full match, in highlights, across a switch to Full match inside those 2 s, and at full time; never when a goal follows. A yellow card with a substitution on the same tick names the booked player |
+| Substitutions | Accepted and executed show as separate steps; one accepted and never executed ends as "Not applied" at full time shown; one asked for after an unseen stoppage waits for the next |
 | Progress | The shown tick never goes back, never stalls outside pause and fill, and reaches the last tick |
 | Pacing | A 30× → 1× change does not oversleep; a slow host does not rush the start of a highlight; Stop returns promptly |
 | Configuration | `PRE + BRIDGE > 15` s, out-of-range values and a gap speed above its cap are refused at load |
@@ -269,7 +289,7 @@ They do not approve the provisional constants (§4), the code split (§7) or imp
 | # | Question | Decision |
 |---|---|---|
 | Q1 | When is it built? | Depth phase, presentation tranche, alongside #48. The depth phase follows PM-3; its order is still roadmap D-15. The mode has no use in career matches before the staff system, and the goal rate makes Key crowded today. Take the §6 host measurement earlier if a host slot is free |
-| Q2 | Is a change landing up to 15 match seconds after the moment shown acceptable? | Yes. Removing it means cutting the build-up or rewinding |
+| Q2 | Is a change landing up to 15 match seconds after the moment shown acceptable? | Yes. Removing it means cutting the build-up or rewinding. (The question did not say that a substitution can also miss a stoppage already simulated; §5.3 now does) |
 | Q3 | Are these five levels right, and which is the default? | Yes; default Full match, then remember the last choice |
 | Q4 | Does the first version need real commentary (#48)? | No. Start with the event list; #48 fills the same space later |
 
@@ -286,7 +306,7 @@ They do not approve the provisional constants (§4), the code split (§7) or imp
 audio cues are emitted from the live tap at `s`. Before the two are composed, the feed needs a through-tick and cues must be
 released at the shown tick. #48 has no assembly, so amend it with its T0 landing, not now.
 
-## 10. Advisor review — December 23, 2026
+## 10. Reviews — December 23, 2026
 
 Two read-only advisors reviewed v0.2 (integrity: 4 High, 11 Medium, 8 Low; evidence: 4 High, 7 Medium, 5 Low). The evidence counts used
 here were recomputed by script. Main corrections:
@@ -299,6 +319,11 @@ here were recomputed by script. Main corrections:
 
 **One departure from the advice:** the integrity review had commands wait during a drain. This draft services them through the
 existing off-tick pass instead, which avoids a delay of up to 15 s.
+
+**Codex review of PR #602, December 23, 2026: four findings, all confirmed in source and fixed in v0.4.** Goals now name the team
+only; the save row has a defined release tick; a substitution's acceptance and execution are separate; and clips are limited by the
+half, not by the `KickOff` cue. Checking them found two more: cards had the same naming fault as goals, and releasing save rows
+early would have given goals away.
 
 ## Appendix A — measurement method
 
@@ -330,15 +355,16 @@ def triggers(ev, level):                      # tick lists per event type
 
 def drawn(tr, p, s):
     K = [T for T in tr if p - POST - BRIDGE <= T <= s]
-    if any(T - PRE <= p <= T + POST for T in K): return True
-    A = [T for T in K if T + POST < p]; B = [T for T in K if T - PRE > p]
-    return bool(A and B) and (min(B) - PRE) - (max(A) + POST) - 1 <= BRIDGE
+    if any(start(T) <= p <= end(T) for T in K): return True        # start/end as in §4
+    A = [end(T) for T in K if end(T) < p]; B = [start(T) for T in K if start(T) > p]
+    return bool(A and B) and min(B) - max(A) - 1 <= BRIDGE
 ```
 
 ## Version history
 
 | Version | Date | Notes |
 |---|---|---|
+| 0.4 | December 23, 2026 | Codex review corrections (§10): team-only goals, save-row release, substitution steps, half limits, name source. No change to levels, constants or counts. |
 | 0.3 | December 23, 2026 | Advisor review corrections (§10): transport steps, stateless rule, revised Extended, spoiler surfaces, speed evidence, test plan, next steps. |
 | 0.2 | December 23, 2026 | Record the owner's answers to §8; correct the depth phase's position (after PM-3, not directly after PM-2). No design change. |
 | 0.1 | December 23, 2026 | Initial Gate A audit, four-match measurement, fixed-lead rule, draft Gate B, Gate C sketch, owner questions. Not independently reviewed. |
