@@ -12,7 +12,13 @@ break it, and do not edit historical entries.
 
 ---
 
-> **Last Updated:** December 23, 2026 (match highlights design started) — Owner request
+> **Last Updated:** December 23, 2026 (match highlights direction accepted) — The owner accepted the four
+> recommendations in `docs/design/ux-match-highlights.md` (now v0.2): depth phase, a lead of up to 15 match
+> seconds, five levels with Full match as the default, and an event list before #48 commentary. The
+> roadmap (v1.25) adds the mode to the depth phase's presentation tranche. Documentation only; the .NET
+> gate was not run. Document consistency passed.
+
+> **Last Updated (prior):** December 23, 2026 (match highlights design started) — Owner request
 > logged as `match-highlights-request` and drafted in `docs/design/ux-match-highlights.md` v0.1:
 > Gate A audit, draft Gate B, Gate C sketch. The simulation runs a fixed 15 match seconds ahead of the
 > screen; levels select by event type. Four full matches (Linux, non-certifying) gave 15 / 23 / 34

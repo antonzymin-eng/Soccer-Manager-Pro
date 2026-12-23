@@ -1,6 +1,8 @@
 # Path to Playable — Implementation Roadmap
 
-**Last Updated:** December 21, 2026 (later) — v1.24: Checklist item 1 is **done**: the owner merged the Squad and Availability screens in PR #595 (`ed642d33`). Items 2 and 3 are next and have no remaining blocker; the acceptance head is the owner's choice. At `ed642d33`, `bash tools/pm2-acceptance/check-driver.sh` gave `HARNESS OK` (exit 0) on Windows Git Bash with .NET SDK 8.0.425, against the rebuilt ClientApp assemblies. It is not a Unity compile, so driver v2.6 is still uncompiled by Unity.
+**Last Updated:** December 23, 2026 — v1.25: Owner decision: the match highlights viewing mode joins the depth phase's presentation tranche ([draft design](../design/ux-match-highlights.md)). PM-2 and PM-3 scope and the order of the depth phase (D-15) are unchanged.
+
+**Last Updated (prior):** December 21, 2026 (later) — v1.24: Checklist item 1 is **done**: the owner merged the Squad and Availability screens in PR #595 (`ed642d33`). Items 2 and 3 are next and have no remaining blocker; the acceptance head is the owner's choice. At `ed642d33`, `bash tools/pm2-acceptance/check-driver.sh` gave `HARNESS OK` (exit 0) on Windows Git Bash with .NET SDK 8.0.425, against the rebuilt ClientApp assemblies. It is not a Unity compile, so driver v2.6 is still uncompiled by Unity.
 
 **Last Updated (prior):** December 21, 2026 — v1.23: The pinned-host compile and keyboard checks for the PM-2 Squad and Availability screens pass at `1b7c8810` ([receipt](evidence/host-pm2-1b7c8810-20261221/README.md)). Checklist item 1 closes when the owner merges the candidate.
 
@@ -777,7 +779,9 @@ delegation stay deferred until staff ships (D-11).
      implementation evidence;
    - engine realism: perception P2–P4, governed calibration passes under KD-W1, then the single
      governed recapture/refit and lock, resolving D-09;
-   - presentation: #48 match presentation depth, #51 audio;
+   - presentation: #48 match presentation depth, #51 audio, and the match highlights viewing mode
+     ([draft design](../design/ux-match-highlights.md); needs its independent review and a Unity speed
+     measurement above 10× first);
    - performance: E5/FR-PO-052 rebaselining as systems add per-tick cost. The post-J-05 re-baseline
      ran December 4–5, 2026 on the pinned host (PR #576, merged December 7;
      [receipts](evidence/host-e5-1ba25e03-20261204/README.md),
@@ -1143,6 +1147,7 @@ which is now the critical path to **PM-1** and to any calibrated table:
 
 | Version | Date | Change |
 |---------|------|--------|
+| v1.25 | December 23, 2026 | Owner decision: add the match highlights viewing mode to the depth phase's presentation tranche. No change to PM-2, PM-3 or D-15. |
 | v1.24 | December 21, 2026 | Checklist item 1 done: Squad and Availability merged in PR #595 (`ed642d33`). Career-lane item 4 and the C3 row are updated to match. `check-driver.sh` reports `HARNESS OK` at `ed642d33`; Unity has still not compiled the driver. Items 2 and 3 are next. No decision, scope or order changed. |
 | v1.23 | December 21, 2026 | Checklist item 1: record the passing pinned-host checks for the Squad and Availability candidate at `1b7c8810`; the item closes on merge. |
 | v1.22 | December 21, 2026 | Record the Squad and Availability UGUI candidate and keep item 1 open for pinned-host verification. |

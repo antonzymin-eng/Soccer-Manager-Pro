@@ -2,8 +2,8 @@
 
 **Created:** December 23, 2026\
 **Last Updated:** December 23, 2026\
-**Version:** 0.1\
-**Status:** GATE A RECORDED; GATE B DRAFTED; GATE C SKETCHED. Not reviewed, not scheduled, not approved for implementation. Owner questions open (§8)\
+**Version:** 0.2\
+**Status:** GATE A RECORDED; GATE B DRAFTED; GATE C SKETCHED. Owner answered §8 on December 23, 2026: depth phase. Not independently reviewed; not approved for implementation\
 **Purpose:** audit and design a Match View mode in which the match runs on and only its highlights are
 drawn, with an adjustable highlight level (owner request, December 23, 2026).\
 **Execution authority:** [`ux-detailed-plan.md`](ux-detailed-plan.md) §5 (Gates A–J) and §13 (a new
@@ -203,18 +203,21 @@ gives an identical digest at every level; no surface shows a value newer than `p
 goes back, including on a level change; `LEAD < PRE + BRIDGE` is refused at load; observer failure
 falls back to Full match.
 
-## 8. Owner questions
+## 8. Owner decisions
 
-| # | Question | Recommendation |
+Anton Zymin accepted all four recommendations on December 23, 2026 ("I agree with your recommendations").
+They settle direction. They do not approve the provisional constants (§4), the code split (§7) or implementation.
+
+| # | Question | Decision |
 |---|---|---|
-| Q1 | When is it built? | Depth phase (roadmap D-15), after PM-2. It has no use in career matches before the staff system, and the goal rate makes Key crowded today. Take the §6 host measurement earlier if a host slot is free |
+| Q1 | When is it built? | Depth phase, presentation tranche, alongside #48. The depth phase follows PM-3; its order is still roadmap D-15. The mode has no use in career matches before the staff system, and the goal rate makes Key crowded today. Take the §6 host measurement earlier if a host slot is free |
 | Q2 | Is a change landing up to 15 match seconds after the moment shown acceptable? | Yes. Removing it means cutting the build-up or rewinding |
 | Q3 | Are these five levels right, and which is the default? | Yes; default Full match, then remember the last choice |
 | Q4 | Does the first version need real commentary (#48)? | No. Start with the event list; #48 fills the same space later |
 
 ## 9. Next steps
 
-1. Owner answers §8.
+1. ~~Owner answers §8.~~ Done December 23, 2026.
 2. Independent adversarial review of §§2–7.
 3. Unity host speed measurement (§6).
 4. Gates C–F, then a contract amendment to the client design (§5 phase, §6.4 wording) before code.
@@ -256,4 +259,5 @@ for p in range(1, END + 1):
 
 | Version | Date | Notes |
 |---|---|---|
+| 0.2 | December 23, 2026 | Record the owner's answers to §8; correct the depth phase's position (after PM-3, not directly after PM-2). No design change. |
 | 0.1 | December 23, 2026 | Initial Gate A audit, four-match measurement, fixed-lead rule, draft Gate B, Gate C sketch, owner questions. Not independently reviewed. |
