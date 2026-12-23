@@ -12,7 +12,16 @@ break it, and do not edit historical entries.
 
 ---
 
-> **Last Updated:** December 23, 2026 (Competition Structure #43 T2) — Implemented
+> **Last Updated:** December 23, 2026 (match highlights design started) — Owner request
+> logged as `match-highlights-request` and drafted in `docs/design/ux-match-highlights.md` v0.1:
+> Gate A audit, draft Gate B, Gate C sketch. The simulation runs a fixed 15 match seconds ahead of the
+> screen; levels select by event type. Four full matches (Linux, non-certifying) gave 15 / 23 / 34
+> highlights per match at Key / Extended / Comprehensive. Unity speed above 10× is unmeasured and gates the
+> mode. Recorded, not fixed: #37 §1.4 says no shot or save event is published, but the tap carries both.
+> Documentation only: no `src/`, spec, snapshot schema or RNG change. The .NET gate was not run.
+> Document consistency passed.
+
+> **Last Updated (prior):** December 23, 2026 (Competition Structure #43 T2) — Implemented
 > the additional round-robin records, COMP v2 snapshot codec and pure promotion/relegation
 > transform. SeasonSave reuses the fixture and table owners to generate schedules, apply
 > results and stage the adjacent-division swap. Career saves still write COMP v1, and the
