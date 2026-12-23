@@ -1,11 +1,12 @@
 # Competition Structure #43 — Section 4: Architecture
 
 **Created:** July 24, 2026
-**Last Updated:** December 22, 2026 (v0.4 — Record the dependency correction and the fixed-size T1 codec gates (ERR-043-002/003).)
+**Last Updated:** December 22, 2026 (v0.5 — Specify the T2 round-robin mapping at the assembly boundary (ERR-043-002).)
+**Last Updated (prior):** December 22, 2026 (v0.4 — Record the dependency correction and the fixed-size T1 codec gates (ERR-043-002/003).)
 **Last Updated (prior):** December 22, 2026 (v0.3 — Correct the assembly direction and record T1 save composition.)
 **Last Updated (prior):** December 22, 2026 (v0.2 — Record the T0 assembly and #44 league id reference.)
 **Last Updated (prior):** July 24, 2026 (v0.1 — initial)
-**Version:** 0.4
+**Version:** 0.5
 **Status:** APPROVED
 
 ---
@@ -14,8 +15,9 @@
 
 The **`TacticalDirector.Competition`** assembly uses the #16 canonical serializer at T1.
 The season composition root owns every call to #30’s `FixtureScheduler` and `LeagueTable`.
-For additional round-robin instances, it calls those helpers per instance and passes the
-resulting fixture and standings values to #43. The root retains the engine-facing
+For each additional round-robin instance, the root converts #30's fixture and table values
+to the competition-owned records in §2.2. It converts those records back when it needs
+to call #30's helpers, including `LeagueTable.FromRows` on restore. The root retains the engine-facing
 `SeasonState` reference and applies membership changes through #30's command API (FR-CP-002/017).
 
 ```
@@ -24,8 +26,9 @@ SeasonSave (#30 composition) ───► #43 Competition (T1 save composition)
 #43 Competition ────────────────► #16 DeterministicSim (serialization at T1)
 ```
 
-The graph remains acyclic through T1 (ERR-043-002). SeasonSave already depends on Discipline, so a reverse
-Competition → SeasonSave reference would close a cycle through Discipline.
+SeasonSave already depends on Discipline, so a reverse Competition → SeasonSave reference would
+close a cycle. T2 keeps the same dependency direction by storing only competition-owned records
+(ERR-043-002).
 
 ## 4.2 File layout (proposed, at T-phase)
 
@@ -80,4 +83,5 @@ league's fixture and table data.
 | 0.2 | 2026-12-22 | — | Record the T0 assembly and #44 league id reference. |
 | 0.3 | 2026-12-22 | — | Correct the assembly direction and record T1 save composition. |
 | 0.4 | 2026-12-22 | — | Record the dependency correction and the fixed-size T1 codec gates (ERR-043-002/003). |
+| 0.5 | 2026-12-22 | — | Specify the T2 round-robin mapping at the assembly boundary (ERR-043-002). |
 #endregion

@@ -1,11 +1,12 @@
 # Competition Structure #43 — Section 7: Future Extensions & T-Phase Plan
 
 **Created:** July 24, 2026
-**Last Updated:** December 22, 2026 (v0.6 — Record the required save and restore arguments and reference #30's T1 guard exemption.)
+**Last Updated:** December 22, 2026 (v0.7 — Carry the loaded registry through all resume paths when T2 adds variable state.)
+**Last Updated (prior):** December 22, 2026 (v0.6 — Record the required save and restore arguments and reference #30's T1 guard exemption.)
 **Last Updated (prior):** December 22, 2026 (v0.5 — Record T1 persistence, compatibility and the composition boundary.)
 **Last Updated (prior):** December 22, 2026 (v0.4 — record the T0 league partition binding).
 **Last Updated (prior):** October 30, 2026 (v0.3 — §7.4 records implementation-time findings under roadmap C6; prior: July 24, 2026 (v0.2 — cross-set AR pass 3; prior v0.1 initial))
-**Version:** 0.6
+**Version:** 0.7
 **Status:** APPROVED
 
 ---
@@ -78,7 +79,8 @@ The October 30, 2026 review recorded these findings for the corresponding implem
   `CareerSession.Resume` forwards the loaded registry. The approved v8 exception supplies the
   implicit league binding during load. #30 Appendix B.1 records the narrowly scoped T1 guard
   exemption and requires an overwrite guard and a club-coherence check in the same change as
-  the first writable variable registry (ERR-030-060).
+  the first writable variable registry (ERR-030-060). At that landing, verify that every
+  resume path takes the loaded registry. T1 constructor defaulting is the genesis convenience.
 
 #region VersionHistory
 | Version | Date | Author | Notes |
@@ -89,4 +91,5 @@ The October 30, 2026 review recorded these findings for the corresponding implem
 | 0.4 | 2026-12-22 | — | Links the T0 assembly and records the compiler-checked discipline partition key in §7.4. |
 | 0.5 | 2026-12-22 | — | Record T1 persistence, compatibility and the composition boundary. |
 | 0.6 | 2026-12-22 | — | Record the required save and restore arguments and reference #30's T1 guard exemption. |
+| 0.7 | 2026-12-22 | — | Carry the loaded registry through all resume paths when T2 adds variable state. |
 #endregion

@@ -19,6 +19,8 @@
 
 ---
 
+> **Implementation follow-up (ERR-043-002).** The approved section files specify [competition-owned round-robin records](../specs/competition-structure/section-2.md#22-data-structures) and [conversion at the season composition root](../specs/competition-structure/section-4.md).
+
 ## 0. Scope
 
 **The competition set as a first-class collection**: cups, continental competitions, and

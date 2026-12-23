@@ -1,8 +1,9 @@
 # Competition Structure #43 — Section 3: Core Algorithms
 
 **Created:** July 24, 2026
-**Last Updated:** July 24, 2026 (v0.2 — cross-set AR pass 3; prior v0.1 initial)
-**Version:** 0.2
+**Last Updated:** December 22, 2026 (v0.3 — Describe round-robin conversion and result updates at composition (ERR-043-002).)
+**Last Updated (prior):** July 24, 2026 (v0.2 — cross-set AR pass 3; prior v0.1 initial)
+**Version:** 0.3
 **Status:** APPROVED
 
 ---
@@ -14,7 +15,10 @@ The `CompetitionSet` is a canonically-ordered collection of instances. Instance 
 #30's pure machinery:
 
 - **RoundRobin** — `Fixtures := FixtureScheduler.Generate(entrants, instanceSeed)`;
-  `Table := LeagueTable.Empty(entrants)`; results apply via the same `ApplyResult` discipline.
+  `Table := LeagueTable.Empty(entrants)`. The season composition root calls these helpers and stores
+  their output as #43's records (§2.2). To apply a result, the root reconstructs the #30 working
+  table from the saved rows, invokes `ApplyResult`, and replaces the affected fixture and standings
+  records together. Restoring an existing season uses the saved records.
   `instanceSeed := DeriveInstanceSeed(worldSeed, competitionId, seasonNumber)` (a pure derivation —
   distinct instances never share a fixture sequence).
 - **Knockout** — rounds are drawn (§3.2) and persisted (§3.3); fixtures for a round are the drawn
@@ -123,4 +127,5 @@ this view only when `instances.length > 1` — the minimal path never reaches it
 |---|---|---|---|
 | 0.1 | 2026-07-24 | — | Initial §3 (registry/formats + instance seeds, keyed Fisher–Yates draw + worked example, bracket lifecycle + coherence gates, promotion/relegation + worked example, merged fixture-day view), promoted from design supplement v0.3. Status IN REVIEW. |
 | 0.2 | 2026-07-24 | — | Cross-set AR pass 3: **M-1** — §3.3 gains the FR-CP-026 winner-determination rule (a level scoreline resolves via the keyed `ShootoutTiebreak` draw `mod 2`; no draw on a decisive result) — previously a drawn cup match had no specified winner. **M-2** — the coherence-gate paragraph names the FR-CP-027 power-of-two presumption. **L** — §3.5 disambiguates "entrants" to the **full entrant set** (round-level entrants are unknowable at scheduling time) and adds the slotting-infeasibility fail-loud (F2). |
+| 0.3 | 2026-12-22 | — | Describe round-robin conversion and result updates at composition (ERR-043-002). |
 #endregion

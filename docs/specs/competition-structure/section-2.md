@@ -1,9 +1,10 @@
 # Competition Structure #43 — Section 2: Requirements, Data Structures, Failure Modes
 
 **Created:** July 24, 2026
-**Last Updated:** December 22, 2026 (v0.4 — Align FR-CP-003 with the v1 COMP header (ERR-043-003).)
+**Last Updated:** December 22, 2026 (v0.5 — Define competition-owned round-robin records (ERR-043-002).)
+**Last Updated (prior):** December 22, 2026 (v0.4 — Align FR-CP-003 with the v1 COMP header (ERR-043-003).)
 **Last Updated (prior):** July 24, 2026 (v0.3 — cross-set AR pass 3; prior v0.2 PASS-1, v0.1 initial)
-**Version:** 0.4
+**Version:** 0.5
 **Status:** APPROVED
 
 ---
@@ -17,7 +18,7 @@
 | FR-CP-003 | A season under the singleton collection (`{instance 0}`) MUST advance **byte-identical** to bare #30: no draw, no stream registered, the (a') point unvisited, the sub-blob carries the COMP identifier, version, instance count and instance-0 binding only. | MUST | KD-8 |
 | FR-CP-004 | `CompetitionId` MUST be config-assigned at genesis (deterministic; instance 0 = 0; never reused); the registry MUST store and decode instances in ascending `CompetitionId` order. | MUST | KD-1 |
 | FR-CP-005 | Entrant sets MUST be stored, decoded, and fed to every draw in **canonical ascending `ClubId` order**; a shuffled-input entrant set MUST produce the same pairings as the canonical input (no unordered iteration ever feeds a draw). | MUST | KD-7 |
-| FR-CP-006 | Round-robin instances MUST reuse #30's `FixtureScheduler.Generate(clubIds, seed)` and `LeagueTable` per instance; #43 MUST NOT re-implement fixture-generation or table logic. The per-instance seed MUST be a **pure, draw-free derivation** `instanceSeed = DeriveInstanceSeed(worldSeed, competitionId, seasonNumber)` (no stream, no cursor — a deterministic hash, the #30 `DeriveNextSeasonSeed` class); distinct instances MUST NOT share a fixture sequence. | MUST | KD-1/KD-2 |
+| FR-CP-006 | Round-robin instances MUST reuse #30's `FixtureScheduler.Generate(clubIds, seed)` and `LeagueTable` per instance. The composition root MUST call #30's helpers and map to the #43 records in §2.2. #43 MUST NOT re-implement fixture-generation or table logic. The per-instance seed MUST be a **pure, draw-free derivation** `instanceSeed = DeriveInstanceSeed(worldSeed, competitionId, seasonNumber)` (no stream, no cursor — a deterministic hash, the #30 `DeriveNextSeasonSeed` class); distinct instances MUST NOT share a fixture sequence. | MUST | KD-1/KD-2 |
 | FR-CP-007 | *(deep)* Knockout/group draws MUST be **position-independent keyed draws** on the `competition.draws` stream (`entityId = competitionId`) with a fixed-radix action ordinal over `(seasonNumber, roundIndex, slotIndex, purpose)` (§3.2; APPEND-only purposes); **no cursor** MUST exist or be serialized. | MUST | KD-2 |
 | FR-CP-008 | The minimal tier MUST register **no** RNG stream; `_RESERVED_0x2C_` / `SubsystemOrdinals.Competition = 94` MUST remain RESERVED at approval (created by the ERR-043-001 sweep); promotion to `DOMAIN_TAG_COMPETITION = 0x2C` happens at the deep tier's first draw (spec-text-first). | MUST | KD-2 |
 | FR-CP-009 | *(deep)* A round's drawn permutation MUST be keyed Fisher–Yates over the canonical entrant base (draw `i` keyed with `slotIndex = i`); pairings are `drawn[0]v[1], [2]v[3], …`. | MUST | KD-2/KD-7 |
@@ -51,7 +52,7 @@ public sealed class Competition
     /* int CompetitionId;                    // genesis-assigned, deterministic; 0 = the #30 league (FR-CP-004)
        CompetitionFormat Format;
        int[] EntrantClubIds;                 // canonical ascending (FR-CP-005); EMPTY for instance 0 (lives in #30)
-       RoundRobin (non-league): Fixture[] + LeagueTable   — the #30 types, per instance (FR-CP-006)
+       RoundRobin (non-league): RoundRobinFixtureRecord[] + RoundRobinStandingRecord[]
        Knockout:  BracketState               — persisted rounds (FR-CP-010)
        GroupThenKnockout: group RoundRobin instances + BracketState */
 }
@@ -66,6 +67,16 @@ public sealed class CompetitionSet { /* Competition[] (canonical order); divisio
 // KD-2 (deep) — draw purposes; APPEND-only, never reorder.
 public enum CompetitionDrawPurpose : byte { Pairing = 0, GroupAssign = 1, ShootoutTiebreak = 2 /* deep may APPEND */ }
 ```
+
+**Round-robin records (T2, FR-CP-006, ERR-043-002).** Competition owns both value records. A
+`RoundRobinFixtureRecord` stores the round index, home and away club ids, and played flag. A
+`RoundRobinStandingRecord` stores the club id, played, won, drawn, lost, goals for, goals against,
+goal difference and points. Each retained list belongs to one `CompetitionId`. Fixture and result
+values exposed outside that instance carry the id (FR-CP-020).
+
+The season composition root converts between the records and #30's fixture and table types.
+The records are the saved state of additional round-robin instances. Instance 0 is a binding
+to the league in #30 and carries neither record list.
 
 ## 2.3 Failure modes
 
@@ -85,4 +96,5 @@ public enum CompetitionDrawPurpose : byte { Pairing = 0, GroupAssign = 1, Shooto
 | 0.2 | 2026-07-24 | — | Section-file AR PASS-1 (M): FR-CP-006 pins the per-instance seed as a **pure draw-free derivation** (`DeriveInstanceSeed(worldSeed, competitionId, seasonNumber)`, distinct instances never share a fixture sequence) — §3.1 introduced it with no FR/test coverage, letting an implementer draw it from a stream and break the draw-free minimal claim. |
 | 0.3 | 2026-07-24 | — | Cross-set AR pass 3: **M-1** — new FR-CP-026 pins the **keyed knockout tie-break** (`ShootoutTiebreak` purpose, winner = entrant at `draw mod 2` on a level result) — a drawn cup match had NO specified winner while F4 required one, an undefined behaviour on a common input. **M-2** — new FR-CP-027 pins the **power-of-two entrant/group-count config gate** (fail-loud at genesis) — the §3.3 halving/pairing gates silently assumed 2^k; byes deferred to §7.2. **L** — F2 gains the non-power-of-two config and merged-view slotting-infeasibility conditions. `ShootoutTiebreak = 2` appended to `CompetitionDrawPurpose`. |
 | 0.4 | 2026-12-22 | — | Align FR-CP-003 with the v1 COMP header (ERR-043-003). |
+| 0.5 | 2026-12-22 | — | Define competition-owned round-robin records (ERR-043-002). |
 #endregion

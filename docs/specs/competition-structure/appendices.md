@@ -1,10 +1,11 @@
 # Competition Structure #43 — Appendices
 
 **Created:** July 24, 2026
-**Last Updated:** December 22, 2026 (v0.4 — Record the COMP format-identifier back-propagation (ERR-043-003).)
+**Last Updated:** December 22, 2026 (v0.5 — Define the T2 fixture and standings payload ownership (ERR-043-002).)
+**Last Updated (prior):** December 22, 2026 (v0.4 — Record the COMP format-identifier back-propagation (ERR-043-003).)
 **Last Updated (prior):** December 22, 2026 (v0.3 — Pin the COMP block written by T1.)
 **Last Updated (prior):** July 24, 2026 (v0.2 — cross-set AR pass 3; prior v0.1 initial)
-**Version:** 0.4
+**Version:** 0.5
 **Status:** APPROVED
 
 ---
@@ -41,14 +42,18 @@ sibling posture; every length-prefixed read `Require`-bounded against `total −
 | per instance: CompetitionId | i32 | **strictly ascending** (F4); 0 = the league binding |
 | per instance: Format | u8 | ordinal-stable |
 | per instance: entrantCount + EntrantClubIds | u32 + i32×n | **strictly ascending `ClubId`** (F4); 0 entrants for instance 0 (lives in #30) |
-| per RoundRobin instance: fixtures + table | — | the #30 value types, canonically serialized (absent for instance 0) |
+| per non-league RoundRobin instance (T2): fixtureCount + fixture records | u32 + records | #43-owned values from §2.2 in #30 scheduler order. Each record carries round index, home and away club ids, and played flag. |
+| per non-league RoundRobin instance (T2): standingsCount + standings records | u32 + records | #43-owned integer rows from §2.2 in strictly ascending `ClubId` order. |
 | per Knockout instance: roundCount; per round: entrants (drawn order) + winners | u32 + i32×… | the F4 coherence gates run at decode (winner ∈ pairing; halving) |
 | division chain (deep): divisionCount + per-division CompetitionId | u32 + i32×n | the promotion/relegation subject (KD-4). Absent from v1. |
 | (trailing-byte guard) | — | `if (o != len) throw` (F3) |
 
 **No `RngCursor`/`actionOrdinal` field** (FR-CP-014 — keyed draws). Deep extensions (two-legged
 ties, seeding pots) **append** behind the version gate; the layout above is never reordered.
-Instance 0 carries no fixture/table data — the league lives in #30's blob (one source of truth).
+Instance 0 carries no fixture or standings records. The league lives in #30's blob. T2 adds
+the two record lists behind its version gate and pins their field encoding at that landing.
+The enclosing instance supplies `CompetitionId` for each decoded record. These lists are
+absent from COMP v1 (ERR-043-002).
 
 ## Appendix C — Worked examples
 
@@ -74,4 +79,5 @@ standings ⇒ same swap, two runs identical.
 | 0.2 | 2026-07-24 | — | Cross-set AR pass 3 (M-1 follow-through): the `CP_PURPOSE_RADIX` row enumerates `ShootoutTiebreak = 2` (FR-CP-026). |
 | 0.3 | 2026-12-22 | — | Pin the COMP block written by T1. |
 | 0.4 | 2026-12-22 | — | Record the COMP format-identifier back-propagation (ERR-043-003). |
+| 0.5 | 2026-12-22 | — | Define the T2 fixture and standings payload ownership (ERR-043-002). |
 #endregion
