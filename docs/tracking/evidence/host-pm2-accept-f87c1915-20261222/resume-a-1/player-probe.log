@@ -1,0 +1,283 @@
+2026-12-23T05:00:15.2860648Z frame=0 boot v2.6 mode=resume-a saveDir=<persistentDataPath>\careers baselineDir= resumeAt=5 resumeTo=8 stallSeconds=900
+2026-12-23T05:00:15.8845530Z frame=10 DUMP main menu
+    [button] Play a demo match
+    [text] Manage the home side in one demo match. The opponent is AI-managed.
+    [button] Load career
+    [button(disabled)] Continue career
+    [button] New career
+    [text] No loadable career save. Start a career or choose Load to inspect slots.
+    [text] From the touchline
+
+2026-12-23T05:00:15.8865596Z frame=10 click 'New career'
+2026-12-23T05:00:15.9368936Z frame=20 click 'Select Thorncliff United'
+2026-12-23T05:00:15.9610226Z frame=30 click 'Start career'
+2026-12-23T05:00:16.1730530Z frame=103 DUMP career home at start
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] Thorncliff United (you)
+    [text] 20
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] Stanbury Athletic
+    [text] 19
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] Redmarsh Rovers
+    [text] 18
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] Quarrywood Town
+    [text] 17
+    [button(disabled)] Lower positions
+    [button] Your position
+    [button] Higher positions
+    [text] Pts
+    [text] GD
+    [text] GA
+    [text] GF
+    [text] L
+    [text] D
+    [text] W
+    [text] P
+    [text] Club
+    [text] Pos
+    [text] Positions 17 to 20 of 20
+    [text] League table
+    [button] Return to Main Menu (without saving)
+    [button] Save to manual slot 3
+    [button] Save to manual slot 2
+    [button] Save to manual slot 1
+    [text] Saves may become incompatible until the release-readiness checkpoint. Keep a manual save before leaving.
+    [button] Schedule
+    [button] Availability
+    [button] Squad
+    [button] Advance one day
+    [text] Thorncliff United | Season 1, day 0 | Position 20 | Rounds 0/38 / Last action: Career started / Injured players: 0. Board target: position 10 or better. Objective off track. / Next: Kesgrave Rovers (home), day 7, in 7 days.
+    [text] Career home
+
+2026-12-23T05:00:16.5732746Z frame=174 click 'Resolve matchday (on Career Home)'
+2026-12-23T05:02:59.1081160Z frame=57652 ROUNDS autosave played=1 expected=1
+2026-12-23T05:02:59.5020626Z frame=57723 click 'Resolve matchday (on Career Home)'
+2026-12-23T05:05:26.8235626Z frame=116179 ROUNDS autosave played=2 expected=2
+2026-12-23T05:05:27.1643002Z frame=116250 click 'Resolve matchday (on Career Home)'
+2026-12-23T05:07:39.2139308Z frame=175558 ROUNDS autosave played=3 expected=3
+2026-12-23T05:07:39.5132250Z frame=175629 click 'Resolve matchday (on Career Home)'
+2026-12-23T05:09:53.4411598Z frame=235320 ROUNDS autosave played=4 expected=4
+2026-12-23T05:09:53.7428739Z frame=235391 click 'Resolve matchday (on Career Home)'
+2026-12-23T05:12:07.4928277Z frame=294964 ROUNDS autosave played=5 expected=5
+2026-12-23T05:12:07.5004092Z frame=294965 DUMP career home at matchday 5 before Save to manual slot 1
+    [text] 0
+    [text] -7
+    [text] 9
+    [text] 2
+    [text] 5
+    [text] 0
+    [text] 0
+    [text] 5
+    [text] Langmere Athletic
+    [text] 20
+    [text] 1
+    [text] -10
+    [text] 14
+    [text] 4
+    [text] 4
+    [text] 1
+    [text] 0
+    [text] 5
+    [text] Pendleton City
+    [text] 19
+    [text] 1
+    [text] -9
+    [text] 16
+    [text] 7
+    [text] 4
+    [text] 1
+    [text] 0
+    [text] 5
+    [text] Ashford Town
+    [text] 18
+    [text] 3
+    [text] -10
+    [text] 31
+    [text] 21
+    [text] 4
+    [text] 0
+    [text] 1
+    [text] 5
+    [text] Thorncliff United (you)
+    [text] 17
+    [button(disabled)] Lower positions
+    [button] Your position
+    [button] Higher positions
+    [text] Pts
+    [text] GD
+    [text] GA
+    [text] GF
+    [text] L
+    [text] D
+    [text] W
+    [text] P
+    [text] Club
+    [text] Pos
+    [text] Positions 17 to 20 of 20
+    [text] League table
+    [button] Return to Main Menu (without saving)
+    [button] Save to manual slot 3
+    [button] Save to manual slot 2
+    [button] Save to manual slot 1
+    [text] Saves may become incompatible until the release-readiness checkpoint. Keep a manual save before leaving.
+    [button] Schedule
+    [button] Availability
+    [button] Squad
+    [text] Round 5 results / Pendleton City 0 - 2 Ironbridge United / Kesgrave Rovers 2 - 2 Halloway City / Eastvale Athletic 0 - 1 Northgate United / Marlow Heath 7 - 1 Dunhaven United / Stanbury Athletic 7 - 0 Belmont Rovers / Redmarsh Rovers 1 - 2 Oakenfield FC / Quarrywood Town 0 - 1 Granton Wanderers / Thorncliff United (you) 8 - 5 Ashford Town / Carrowmore City 1 - 0 Fernbrook FC / Juniper Park FC 2 - 0 Langmere Athletic
+    [button] Advance one day
+    [text] Thorncliff United | Season 1, day 35 | Position 17 | Rounds 5/38 / Last action: Round resolved / Injured players: 2. Board target: position 10 or better. Objective off track. / Next: Langmere Athletic (away), day 42, in 7 days.
+    [text] Career home
+
+2026-12-23T05:12:07.5065212Z frame=294966 click 'Save to manual slot 1'
+2026-12-23T05:12:07.5608247Z frame=294976 COPY manual-1 -> resume-a-manual-1.tdsave bytes=117779 sha256=59140312C6B159BADC14079B71DBC7CE46E7E2D0A48F874F0B866D4F111DD64E
+2026-12-23T05:12:07.5700814Z frame=294976 ROUNDS manual-1 played=5 expected=5
+2026-12-23T05:12:07.8605630Z frame=295047 click 'Resolve matchday (on Career Home)'
+2026-12-23T05:14:20.4758334Z frame=354650 ROUNDS autosave played=6 expected=6
+2026-12-23T05:14:20.8113015Z frame=354721 click 'Resolve matchday (on Career Home)'
+2026-12-23T05:16:32.1601136Z frame=411915 ROUNDS autosave played=7 expected=7
+2026-12-23T05:16:32.5192233Z frame=411986 click 'Resolve matchday (on Career Home)'
+2026-12-23T05:18:43.5924933Z frame=469329 ROUNDS autosave played=8 expected=8
+2026-12-23T05:18:43.5996455Z frame=469330 DUMP career home at matchday 8 before the final save
+    [text] 9
+    [text] -19
+    [text] 27
+    [text] 8
+    [text] 5
+    [text] 0
+    [text] 3
+    [text] 8
+    [text] Carrowmore City
+    [text] 16
+    [text] 9
+    [text] -9
+    [text] 14
+    [text] 5
+    [text] 3
+    [text] 3
+    [text] 2
+    [text] 8
+    [text] Eastvale Athletic
+    [text] 15
+    [text] 9
+    [text] -8
+    [text] 56
+    [text] 48
+    [text] 5
+    [text] 0
+    [text] 3
+    [text] 8
+    [text] Thorncliff United (you)
+    [text] 14
+    [text] 9
+    [text] -5
+    [text] 15
+    [text] 10
+    [text] 5
+    [text] 0
+    [text] 3
+    [text] 8
+    [text] Granton Wanderers
+    [text] 13
+    [text] 9
+    [text] 0
+    [text] 14
+    [text] 14
+    [text] 3
+    [text] 3
+    [text] 2
+    [text] 8
+    [text] Halloway City
+    [text] 12
+    [text] 10
+    [text] -4
+    [text] 16
+    [text] 12
+    [text] 4
+    [text] 1
+    [text] 3
+    [text] 8
+    [text] Pendleton City
+    [text] 11
+    [text] 13
+    [text] 2
+    [text] 9
+    [text] 11
+    [text] 3
+    [text] 1
+    [text] 4
+    [text] 8
+    [text] Fernbrook FC
+    [text] 10
+    [text] 13
+    [text] 7
+    [text] 12
+    [text] 19
+    [text] 1
+    [text] 4
+    [text] 3
+    [text] 8
+    [text] Kesgrave Rovers
+    [text] 9
+    [button] Lower positions
+    [button] Your position
+    [button] Higher positions
+    [text] Pts
+    [text] GD
+    [text] GA
+    [text] GF
+    [text] L
+    [text] D
+    [text] W
+    [text] P
+    [text] Club
+    [text] Pos
+    [text] Positions 9 to 16 of 20
+    [text] League table
+    [button] Return to Main Menu (without saving)
+    [button] Save to manual slot 3
+    [button] Save to manual slot 2
+    [button] Save to manual slot 1
+    [text] Saves may become incompatible until the release-readiness checkpoint. Keep a manual save before leaving.
+    [button] Schedule
+    [button] Availability
+    [button] Squad
+    [text] Round 8 results / Dunhaven United 0 - 3 Pendleton City / Belmont Rovers 0 - 1 Northgate United / Oakenfield FC 0 - 0 Halloway City / Granton Wanderers 1 - 2 Ironbridge United / Ashford Town 0 - 3 Kesgrave Rovers / Fernbrook FC 1 - 1 Eastvale Athletic / Langmere Athletic 1 - 1 Marlow Heath / Juniper Park FC 1 - 3 Stanbury Athletic / Carrowmore City 0 - 4 Redmarsh Rovers / Thorncliff United (you) 4 - 15 Quarrywood Town
+    [button] Advance one day
+    [text] Thorncliff United | Season 1, day 56 | Position 14 | Rounds 8/38 / Last action: Round resolved / Injured players: 2. Board target: position 10 or better. Objective off track. / Next: Stanbury Athletic (away), day 63, in 7 days.
+    [text] Career home
+
+2026-12-23T05:18:43.6069157Z frame=469331 click 'Save to manual slot 2'
+2026-12-23T05:18:43.6728047Z frame=469341 ROUNDS manual-2 played=8 expected=8
+2026-12-23T05:18:43.6758720Z frame=469341 COPY manual-2 -> resume-a-manual-2.tdsave bytes=118115 sha256=70ADD6AA8CE023F51761C2C8661D72352C9BC91C1889E6E3DDA617B0DEFB25A6
+2026-12-23T05:18:43.6778816Z frame=469342 RESULT PASS
+2026-12-23T05:18:44.6637868Z frame=470013 Application.Quit(0) failures=0

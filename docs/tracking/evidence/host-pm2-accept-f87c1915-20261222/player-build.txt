@@ -1,0 +1,115 @@
+Win64 player build, main f87c1915, with driver v2.6 in Assets/CareerProbe/ (runbook 4.3 step 1).
+Command, both builds: Unity.exe -batchmode -nographics -quit -projectPath <worktree> -buildWindows64Player <player-dir>/SystemXI.exe -logFile <log-dir>/<log>
+
+[build] player build 2026-12-23T03:26:11Z 2026-12-23T03:26:19Z exit=1 errorCS=3 finished=0
+[build] player build 2 (screencapture module) 2026-12-23T03:26:48Z 2026-12-23T03:27:53Z exit=0 errorCS=0 finished=1
+
+## build-1-failed.log: the driver as committed, project packages as committed
+  1x Built from '6000.4/staging' branch; Version is '6000.4.9f1 (f7258d6eebbe) revision 16197005'; Using compiler version '194234433'; Build Type 'Release'
+  3x Assets\CareerProbe\CareerAcceptanceProbe.cs(243,51): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+  3x Assets\CareerProbe\CareerAcceptanceProbe.cs(243,27): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+  3x Assets\CareerProbe\CareerAcceptanceProbe.cs(255,53): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+  3x Assets\CareerProbe\CareerAcceptanceProbe.cs(255,27): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+  3x Assets\CareerProbe\CareerAcceptanceProbe.cs(265,53): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+  3x Assets\CareerProbe\CareerAcceptanceProbe.cs(265,27): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+  3x Assets\CareerProbe\CareerAcceptanceProbe.cs(281,51): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+  3x Assets\CareerProbe\CareerAcceptanceProbe.cs(281,27): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+  3x Assets\CareerProbe\CareerAcceptanceProbe.cs(466,17): error CS0103: The name 'ScreenCapture' does not exist in the current context
+  3x Assets\CareerProbe\CareerAcceptanceProbe.cs(548,51): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+  3x Assets\CareerProbe\CareerAcceptanceProbe.cs(548,27): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+  3x Assets\CareerProbe\CareerAcceptanceProbe.cs(639,51): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+  3x Assets\CareerProbe\CareerAcceptanceProbe.cs(639,27): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+  3x Assets\CareerProbe\CareerAcceptanceProbe.cs(653,51): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+  3x Assets\CareerProbe\CareerAcceptanceProbe.cs(653,27): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+  1x *** Tundra build failed (3.63 seconds), 13 items updated, 1242 evaluated
+  1x Exiting without the bug reporter. Application will terminate with return code 1
+
+## build-2.log: same driver bytes, com.unity.modules.screencapture added in this throwaway worktree. This is the player that ran.
+  1x Built from '6000.4/staging' branch; Version is '6000.4.9f1 (f7258d6eebbe) revision 16197005'; Using compiler version '194234433'; Build Type 'Release'
+  4x Assets\Scripts\match-client-unity\ClientShellBehaviour.cs(173,34): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+  4x Assets\Scripts\match-client-unity\ClientShellBehaviour.cs(181,17): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+  4x Assets\CareerProbe\CareerAcceptanceProbe.cs(243,51): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+  4x Assets\CareerProbe\CareerAcceptanceProbe.cs(243,27): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+  4x Assets\CareerProbe\CareerAcceptanceProbe.cs(255,53): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+  4x Assets\CareerProbe\CareerAcceptanceProbe.cs(255,27): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+  4x Assets\CareerProbe\CareerAcceptanceProbe.cs(265,53): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+  4x Assets\CareerProbe\CareerAcceptanceProbe.cs(265,27): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+  4x Assets\CareerProbe\CareerAcceptanceProbe.cs(281,51): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+  4x Assets\CareerProbe\CareerAcceptanceProbe.cs(281,27): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+  4x Assets\CareerProbe\CareerAcceptanceProbe.cs(548,51): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+  4x Assets\CareerProbe\CareerAcceptanceProbe.cs(548,27): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+  4x Assets\CareerProbe\CareerAcceptanceProbe.cs(639,51): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+  4x Assets\CareerProbe\CareerAcceptanceProbe.cs(639,27): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+  4x Assets\CareerProbe\CareerAcceptanceProbe.cs(653,51): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+  4x Assets\CareerProbe\CareerAcceptanceProbe.cs(653,27): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+  1x *** Tundra build success (15.85 seconds), 246 items updated, 1242 evaluated
+  1x *** Tundra build success (1.60 seconds), 2 items updated, 4 evaluated
+  1x *** Tundra build success (9.43 seconds), 377 items updated, 430 evaluated
+  1x *** Tundra build success (0.14 seconds), 0 items updated, 498 evaluated
+  1x Build Finished, Result: Success.
+  1x Exiting without the bug reporter. Application will terminate with return code 0
+
+## git status --short in the build worktree after build 2 (none of it committed)
+ M Packages/manifest.json
+ M Packages/packages-lock.json
+ M ProjectSettings/UnityConnectSettings.asset
+?? Assets/CareerProbe.meta
+?? Assets/CareerProbe/
+
+## git diff of the tracked files (UnityConnectSettings.asset was written by Unity during the build)
+diff --git a/Packages/manifest.json b/Packages/manifest.json
+index 2b8dab36..60b67ceb 100644
+--- a/Packages/manifest.json
++++ b/Packages/manifest.json
+@@ -1,5 +1,6 @@
+ {
+   "dependencies": {
++    "com.unity.modules.screencapture": "1.0.0",
+     "com.unity.ai.assistant": "2.19.0-pre.2",
+     "com.unity.ide.rider": "3.0.31",
+     "com.unity.ide.visualstudio": "2.0.22",
+diff --git a/Packages/packages-lock.json b/Packages/packages-lock.json
+index 2e283479..33bfd974 100644
+--- a/Packages/packages-lock.json
++++ b/Packages/packages-lock.json
+@@ -90,6 +90,12 @@
+       "source": "builtin",
+       "dependencies": {}
+     },
++    "com.unity.modules.imageconversion": {
++      "version": "1.0.0",
++      "depth": 1,
++      "source": "builtin",
++      "dependencies": {}
++    },
+     "com.unity.modules.imgui": {
+       "version": "1.0.0",
+       "depth": 1,
+@@ -108,6 +114,14 @@
+       "source": "builtin",
+       "dependencies": {}
+     },
++    "com.unity.modules.screencapture": {
++      "version": "1.0.0",
++      "depth": 0,
++      "source": "builtin",
++      "dependencies": {
++        "com.unity.modules.imageconversion": "1.0.0"
++      }
++    },
+     "com.unity.modules.ui": {
+       "version": "1.0.0",
+       "depth": 1,
+diff --git a/ProjectSettings/UnityConnectSettings.asset b/ProjectSettings/UnityConnectSettings.asset
+index 029ad8b9..7a17e8f7 100644
+--- a/ProjectSettings/UnityConnectSettings.asset
++++ b/ProjectSettings/UnityConnectSettings.asset
+@@ -4,7 +4,7 @@
+ UnityConnectSettings:
+   m_ObjectHideFlags: 0
+   serializedVersion: 1
+-  m_Enabled: 0
++  m_Enabled: 1
+   m_TestMode: 0
+   m_EventOldUrl: https://api.uca.cloud.unity3d.com/v1/events
+   m_EventUrl: https://cdp.cloud.unity3d.com/v1/events

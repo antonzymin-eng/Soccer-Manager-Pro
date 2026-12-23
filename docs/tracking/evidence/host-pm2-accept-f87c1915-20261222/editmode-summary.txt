@@ -1,0 +1,53 @@
+# EditMode summary - main f87c1915. Generated from the redacted NUnit XML in this directory.
+# The whole suite ran once, split into two Unity processes side by side in two worktrees at the same commit.
+
+Combined: 38 test assemblies, total=5265 passed=5026 failed=0 inconclusive=3 skipped=236
+
+## Every test assembly except MatchEngine.Tests (37 assemblies, Direct3D 11)
+test-run: total=4068 passed=3855 failed=0 inconclusive=2 skipped=211 start=2026-12-23 02:51:44Z end=2026-12-23 03:15:16Z duration=1412.07173
+  TacticalDirector.AgentMovement.Tests.dll: total=110 passed=110 failed=0 inconclusive=0 skipped=0
+  TacticalDirector.AttackingAI.Tests.dll: total=90 passed=67 failed=0 inconclusive=0 skipped=23
+  TacticalDirector.BallPhysics.Tests.dll: total=120 passed=120 failed=0 inconclusive=0 skipped=0
+  TacticalDirector.ClientApp.Tests.dll: total=321 passed=317 failed=0 inconclusive=0 skipped=4
+  TacticalDirector.ClubFinances.Tests.dll: total=70 passed=70 failed=0 inconclusive=0 skipped=0
+  TacticalDirector.CollisionSystem.Tests.dll: total=53 passed=44 failed=0 inconclusive=0 skipped=9
+  TacticalDirector.DecisionTree.Tests.dll: total=158 passed=154 failed=0 inconclusive=0 skipped=4
+  TacticalDirector.DefensiveAI.Tests.dll: total=191 passed=163 failed=0 inconclusive=0 skipped=28
+  TacticalDirector.DeterministicSim.Tests.dll: total=91 passed=90 failed=0 inconclusive=0 skipped=1
+  TacticalDirector.Discipline.Tests.dll: total=151 passed=151 failed=0 inconclusive=0 skipped=0
+  TacticalDirector.EventSystem.Tests.dll: total=66 passed=55 failed=0 inconclusive=1 skipped=10
+  TacticalDirector.FirstTouch.Tests.dll: total=79 passed=71 failed=0 inconclusive=0 skipped=8
+  TacticalDirector.GoalkeeperMechanics.Tests.dll: total=138 passed=111 failed=0 inconclusive=0 skipped=27
+  TacticalDirector.HeadingMechanics.Tests.dll: total=96 passed=81 failed=0 inconclusive=0 skipped=15
+  TacticalDirector.InjuriesMedical.Tests.dll: total=76 passed=76 failed=0 inconclusive=0 skipped=0
+  TacticalDirector.LivingWorld.Tests.dll: total=129 passed=129 failed=0 inconclusive=0 skipped=0
+  TacticalDirector.Localization.Tests.dll: total=67 passed=67 failed=0 inconclusive=0 skipped=0
+  TacticalDirector.MatchAnalytics.Tests.dll: total=59 passed=59 failed=0 inconclusive=0 skipped=0
+  TacticalDirector.MatchClientCore.Tests.dll: total=192 passed=192 failed=0 inconclusive=0 skipped=0
+  TacticalDirector.MatchClientWeb.Tests.dll: total=64 passed=64 failed=0 inconclusive=0 skipped=0
+  TacticalDirector.MatchViewer.Tests.dll: total=78 passed=78 failed=0 inconclusive=0 skipped=0
+  TacticalDirector.PassMechanics.Tests.dll: total=107 passed=95 failed=0 inconclusive=0 skipped=12
+  TacticalDirector.PerceptionSystem.Tests.dll: total=74 passed=59 failed=0 inconclusive=0 skipped=15
+  TacticalDirector.PerformanceOptimization.Tests.dll: total=10 passed=10 failed=0 inconclusive=0 skipped=0
+  TacticalDirector.PlayerDatabase.Tests.dll: total=50 passed=50 failed=0 inconclusive=0 skipped=0
+  TacticalDirector.PlayerProgression.Tests.dll: total=193 passed=193 failed=0 inconclusive=0 skipped=0
+  TacticalDirector.PositioningAI.Tests.dll: total=156 passed=143 failed=0 inconclusive=0 skipped=13
+  TacticalDirector.PressingAI.Tests.dll: total=91 passed=65 failed=0 inconclusive=0 skipped=26
+  TacticalDirector.ProjectConstants.Tests.dll: total=26 passed=26 failed=0 inconclusive=0 skipped=0
+  TacticalDirector.SeasonSave.Tests.dll: total=577 passed=573 failed=0 inconclusive=0 skipped=4
+  TacticalDirector.ShotMechanics.Tests.dll: total=102 passed=89 failed=0 inconclusive=1 skipped=12
+  TacticalDirector.TacticalInstructions.Tests.dll: total=59 passed=59 failed=0 inconclusive=0 skipped=0
+  TacticalDirector.TestingStrategy.Tests.dll: total=33 passed=33 failed=0 inconclusive=0 skipped=0
+  TacticalDirector.TrainingSystem.Tests.dll: total=52 passed=52 failed=0 inconclusive=0 skipped=0
+  TacticalDirector.Transfers.Tests.dll: total=79 passed=79 failed=0 inconclusive=0 skipped=0
+  TacticalDirector.UiFramework.Tests.dll: total=52 passed=52 failed=0 inconclusive=0 skipped=0
+  TacticalDirector.UiToolkit.Tests.dll: total=8 passed=8 failed=0 inconclusive=0 skipped=0
+  INCONCLUSIVE TacticalDirector.EventSystem.Tests.EventBusWiringSmokeTests.Boot_PublishOnePerSpec_DrainTick_SerializeLedger_DigestStable [0.004 s]: Golden digest not yet pinned. Observed sha256=de1e5d82327d5b74e5b9483ac04fd277862847b77c54157eca0702c583d2faa6 — pin atomically with the AM #2 registrar landing.
+  INCONCLUSIVE TacticalDirector.ShotMechanics.Tests.BodyMechanicsTests.BM007_PoorMechanicsHighPower_StumbleTriggered [0.000 s]: BM-007: Could not produce Score < StumbleThreshold under test inputs; skip stumble check.
+  Skipped by fixture: AttackingAIAntiChaosOrderTests 2, AttackingAIIntegrationTests 21, BalanceValidationTests 4, CareerDriftDiagnosticTests 1, CollisionSystemIntegrationTests 9, ConformanceGateStubs 7, DefensiveAIIntegrationTests 28, DeferredStageTests 10, DeterministicSimSaveLoadTests 1, EngineScoringDiagnosticTests 1, FailedSaveEmissionTests 5, FirstTouchIntegrationTests 8, HeadingMechanicsIntegrationTests 15, IntegrationTestStubs 11, PassMechanicsIntegrationTests 12, PerceptionSystemIntegrationTests 15, PilotPm2ResumeProbeTests 1, PositioningAITests 13, PressingAIIntegrationTests 26, RoundResolutionCalibrationHarnessTests 2, S0MovementDiagnosticTests 1, S0SimThroughputDiagnosticTests 2, ShotMechanicsIntegrationTests 12, ValidationScenarioStubs 4
+
+## TacticalDirector.MatchEngine.Tests (-nographics)
+test-run: total=1197 passed=1171 failed=0 inconclusive=1 skipped=25 start=2026-12-23 02:51:25Z end=2026-12-23 03:25:54Z duration=2068.8122986
+  TacticalDirector.MatchEngine.Tests.dll: total=1197 passed=1171 failed=0 inconclusive=1 skipped=25
+  INCONCLUSIVE TacticalDirector.MatchEngine.MatchEngineTackleTests.ATackleFoulIsGivenAsASlideTackleAndNotJudgedTwice [0.010 s]: too few connecting challenges to judge the share (won=5 loose=15 foul=4 missed=87 dispossessions=20) Expected: greater than 30 But was: 24
+  Skipped by fixture: CloseChanceDiagnosticTests 1, FoulRateDiagnosticTests 1, GkContactRateDiagnosticTests 1, GkRushDiagnosticTests 1, GkSaveDiagnosticTests 2, GoalConversionDiagnosticTests 1, HeaderReachabilityDiagnosticTests 1, MarkingFlipMeasurementTests 2, MatchBalanceDiagnosticTests 2, MatchEngineCollisionTraceTests 2, MatchEngineMarkingTests 1, P3KickoffLocalizationTests 1, PilotShotGkTraceTests 3, PlatformDivergenceDiagnosticTests 1, ShotOutcomeDiagnosticTests 1, TackleIntentDiagnosticTests 1, W12GateFiringDiagnosticTests 1, W8BDistributionDiagnosticTests 1, W8StageADiagnosticTests 1

@@ -1,24 +1,23 @@
 # PM-2 Acceptance — Pinned-Host Runbook
 
-**Created:** December 12, 2026 · **Version:** 0.13\
+**Created:** December 12, 2026 · **Version:** 0.14\
 **Purpose:** One host booking that covers PM-2 acceptance checklist items 2 and 3
 ([roadmap §5.1a](path-to-playable-roadmap.md#51a-working-sequence-to-early-access--november-2-2026), *PM-2 acceptance
 checklist*): the final-head Career Home season with visible tie-break ordering, and quit-and-resume through the Unity
 client. It records how to run them and what counts as a pass. It decides nothing and does not accept PM-2.\
-**Status:** READY TO RUN once the owner chooses an acceptance head. Checklist item 1 merged December 21, 2026 (PR #595,
-`ed642d33`), so nothing blocks this run. Driver v2.6 passes `bash tools/pm2-acceptance/check-driver.sh`, which uses the
-real assemblies, working Unity stubs and a behaviour harness. Latest result: `HARNESS OK` (exit 0) at `ed642d33` on
-December 21, 2026, on Windows Git Bash with .NET SDK 8.0.425 and 0 uncommitted paths under `src/` and
-`tools/pm2-acceptance/`. Unity has not yet compiled the driver. If the acceptance head is later than `ed642d33`,
-re-run the check there (§2).
+**Status:** RUN December 22, 2026, at `f87c1915`: `season`, `resume-a` and `resume-b` each returned `PASS` (exit 0) on
+the first attempt, and the whole EditMode suite had 0 failures ([receipt](evidence/host-pm2-accept-f87c1915-20261222/README.md)).
+Checklist items 2 and 3 are done for that head. Repeat this runbook only if the owner chooses a later acceptance head.
+Unity compiles driver v2.6 only with the module that §4.3 step 1 adds; `check-driver.sh` stubs `ScreenCapture`, so its
+`HARNESS OK` does not show that gap.
 
 ## 1. What this run covers, and what it does not
 
 | Checklist item | Covered here | How |
 | --- | --- | --- |
 | 1. Squad/selection and availability screens | No (done) | Merged in UGUI December 21, 2026 (PR #595, `ed642d33`); pinned-host checks passed at `1b7c8810` ([receipt](evidence/host-pm2-1b7c8810-20261221/README.md)). Choose an acceptance head at or after `ed642d33`. |
-| 2. Final-head pinned-host season, with visible tie-break ordering | **Yes** | Driver mode `season` (§4.3) |
-| 3. Unity quit-and-resume on the acceptance build | **Yes** | Driver modes `resume-a` then `resume-b` (§4.4) |
+| 2. Final-head pinned-host season, with visible tie-break ordering | **Yes** (done at `f87c1915`) | Driver mode `season` (§4.3) |
+| 3. Unity quit-and-resume on the acceptance build | **Yes** (done at `f87c1915`) | Driver modes `resume-a` then `resume-b` (§4.4) |
 | 4. Owner play | No | Owner session after this run passes |
 | 5. S1 participant round | No | S1 Gates B–I |
 
@@ -74,6 +73,9 @@ The host run adds what those cannot show: UGUI shows those cells, and a resume s
 | `season` | **171–228 min** | One measured run, 114 min (December 10), with the 1.5–2× allowance |
 | `resume-a` (8 matchdays) + `resume-b` (3 matchdays) | ~35–70 min | About 3 min per round including day steps, with the same allowance |
 
+Measured December 22, 2026, at `f87c1915`: compile 2 min; the whole EditMode suite 35 min as two parallel processes;
+player build 1 min; `season` 84 min; `resume-a` 19 min; `resume-b` 7 min.
+
 Book about five to six hours of exclusive host time. A run that ends early is not a reason to skip a step.
 
 ## 4. Procedure
@@ -109,7 +111,10 @@ The player writes to `<persistentDataPath>/careers`, the same folder as any real
 
 ### 4.3 Season with visible tie-break ordering
 
-1. Copy the driver to `Assets/CareerProbe/CareerAcceptanceProbe.cs` (never commit it). Build the Win64 player in a
+1. Copy the driver to `Assets/CareerProbe/CareerAcceptanceProbe.cs` (never commit it). Add
+   `"com.unity.modules.screencapture": "1.0.0"` to `dependencies` in the throwaway worktree's `Packages/manifest.json`
+   (never commit it; record the diff): the project does not include that built-in module, and without it the driver
+   stops with `CS0103` on `ScreenCapture`. Build the Win64 player in a
    third batch process, for example with `-buildWindows64Player <player-dir>/SystemXI.exe`. Record the exact
    command. Pass: `Build Finished, Result: Success.`, 0 `error CS`.
 2. `<persistentDataPath>/careers` must not exist or must be empty (§4.0).
@@ -248,6 +253,7 @@ the mid-season save; process 2 is a fresh player process that loads that save.
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.14 | December 22, 2026 | Run at `f87c1915`, all modes `PASS`: status, scope table and measured times. §4.3 step 1 adds the `screencapture` module, which the first player build showed was missing. Pass conditions and driver v2.6 unchanged. |
 | 0.13 | December 21, 2026 | Item 1 merged (PR #595, `ed642d33`); the scope table and status say so. Status records `HARNESS OK` from `check-driver.sh` at `ed642d33`; Unity has still not compiled the driver. |
 | 0.12 | December 21, 2026 | Codex review of `04abf4a5`: item 1 points to the Squad and Availability host receipt; items 2 and 3 still run after the screens merge. |
 | 0.11 | December 16, 2026 | Codex review of `b8f5470` (PR #584, P3): `redaction.diff.txt` holds the original host paths, so it is host-only, saved in `<log-dir>` beside the raw files and never committed. The committed README records only that the path-only comparison passed, per file, with the count of differing lines. `raw-hashes.txt` names files relative to `<log-dir>` and is committed. |
