@@ -1,12 +1,13 @@
 # Competition Structure #43 — Appendices
 
 **Created:** July 24, 2026
-**Last Updated:** December 23, 2026 (v0.6 — Pin the standalone COMP v2 round-robin layout and the live v1 boundary.)
+**Last Updated:** December 23, 2026 (v0.7 — Add the season number to the unreleased COMP v2 layout (ERR-043-004).)
+**Last Updated (prior):** December 23, 2026 (v0.6 — Pin the standalone COMP v2 round-robin layout and the live v1 boundary.)
 **Last Updated (prior):** December 22, 2026 (v0.5 — Define the T2 fixture and standings payload ownership (ERR-043-002).)
 **Last Updated (prior):** December 22, 2026 (v0.4 — Record the COMP format-identifier back-propagation (ERR-043-003).)
 **Last Updated (prior):** December 22, 2026 (v0.3 — Pin the COMP block written by T1.)
 **Last Updated (prior):** July 24, 2026 (v0.2 — cross-set AR pass 3; prior v0.1 initial)
-**Version:** 0.6
+**Version:** 0.7
 **Status:** APPROVED
 
 ---
@@ -44,6 +45,7 @@ sibling posture; every length-prefixed read `Require`-bounded against `total −
 | per instance: CompetitionId | i32 | **strictly ascending** (F4); 0 = the league binding |
 | per instance: Format | u8 | ordinal-stable |
 | per instance: entrantCount + EntrantClubIds | u32 + i32×n | **strictly ascending `ClubId`** (F4); 0 entrants for instance 0 (lives in #30) |
+| v2 additional division: seasonNumber | i32 | The season of the fixtures and standings, #30's zero-based number. Negative values are rejected (ERR-043-004). |
 | v2 additional division: fixtureCount + fixture records | u32 + records | #30 scheduler order. Record fields are round index, home and away club ids (i32 each) and played (u8, 0 or 1). The enclosing instance supplies the fixture's competition id. |
 | v2 additional division: standingsCount + standings records | u32 + records | Strictly ascending `ClubId`. Each row is nine i32 values in §2.2 order. |
 | future Knockout instance: roundCount; per round: entrants (drawn order) + winners | u32 + i32×… | the F4 coherence gates run at decode (winner ∈ pairing; halving) |
@@ -54,7 +56,7 @@ sibling posture; every length-prefixed read `Require`-bounded against `total −
 ties, seeding pots) **append** behind the version gate; the layout above is never reordered.
 Instance 0 carries no fixture or standings records. The league lives in #30's blob. COMP v2
 writes instance 0 first, then the positive id and RoundRobin format of the additional division,
-its entrant ids, fixtures and standings. The standalone codec validates the two lists against
+its entrant ids, season number, fixtures and standings. The standalone codec validates the two lists against
 the entrant ids and checks played counts against the fixtures. Live career files continue to
 use COMP v1 while the season loop supports only instance 0 (ERR-043-002, ERR-030-060).
 
@@ -84,4 +86,5 @@ standings ⇒ same swap, two runs identical.
 | 0.4 | 2026-12-22 | — | Record the COMP format-identifier back-propagation (ERR-043-003). |
 | 0.5 | 2026-12-22 | — | Define the T2 fixture and standings payload ownership (ERR-043-002). |
 | 0.6 | 2026-12-23 | — | Pin the standalone COMP v2 round-robin layout and the live v1 boundary. |
+| 0.7 | 2026-12-23 | — | Add the season number to the unreleased COMP v2 layout (ERR-043-004). |
 #endregion

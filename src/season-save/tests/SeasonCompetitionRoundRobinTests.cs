@@ -1,12 +1,14 @@
 // File:     src/season-save/tests/SeasonCompetitionRoundRobinTests.cs
 // Created:  2026-12-23
-// Modified: 2026-12-23
+// Modified: 2026-12-23 (ERR-043-004 season number, T-CP-DET-007)
+// Prior-Modified: 2026-12-23
 // Author:   —
 // Spec:     Competition Structure #43 §§2–5 and Appendix B; Code Standards #20
 // Purpose:  Verifies the T2 season composition seam and continuation of division snapshots.
 
 
 using System;
+using System.Collections.Generic;
 
 using NUnit.Framework;
 
@@ -32,6 +34,8 @@ namespace TacticalDirector.SeasonSave
 
             CollectionAssert.AreEqual(new[] { 10, 20, 30 }, restored.EntrantClubIds);
             Assert.AreEqual(7, restored.CompetitionId);
+            Assert.AreEqual(1, afterFirst.SeasonNumber, "Applying a result keeps the division in its season.");
+            Assert.AreEqual(1, restored.SeasonNumber);
             Assert.AreEqual(restored.CompetitionId, restored.Fixtures[0].CompetitionId);
             Assert.IsTrue(restored.Fixtures[0].Played);
             Assert.IsFalse(initial.Fixtures[0].Played);
@@ -105,6 +109,52 @@ namespace TacticalDirector.SeasonSave
             }
         }
 
+        /// <summary>T-CP-PRO-005: finished tables from different seasons cannot be paired, in either direction.</summary>
+        [TestCase(0, 6)]
+        [TestCase(6, 0)]
+        public void StagedSwapRefusesADivisionFromAnotherSeason(int primarySeason, int lowerSeason)
+        {
+            SeasonState primary = FinishedPrimary(primarySeason);
+
+            var error = Assert.Throws<InvalidOperationException>(() =>
+                SeasonCompetitionRoundRobin.StageMembership(primary, FinishedLower(lowerSeason), 1, 1));
+            StringAssert.Contains("same season", error.Message);
+            Assert.DoesNotThrow(() =>
+                SeasonCompetitionRoundRobin.StageMembership(primary, FinishedLower(primarySeason), 1, 1),
+                "The season must be the only reason for the refusal.");
+        }
+
+        /// <summary>
+        /// T-CP-DET-007: every competition and season gets its own fixture sequence from one club set.
+        /// The fixtures are compared rather than the encoded bytes, which also differ by id and season.
+        /// </summary>
+        [Test]
+        public void EachCompetitionAndSeasonGetsADistinctRepeatableFixtureSequence()
+        {
+            var entrants = new int[12];
+            for (int i = 0; i < entrants.Length; i++)
+            {
+                entrants[i] = i;
+            }
+
+            var owners = new Dictionary<string, string>();
+            for (int competitionId = 1; competitionId <= 4; competitionId++)
+            {
+                for (int season = 0; season <= 4; season++)
+                {
+                    string sequence = FixtureSequence(competitionId, entrants, 19, season);
+                    string owner = $"competition {competitionId}, season {season}";
+                    Assert.IsFalse(owners.TryGetValue(sequence, out string other),
+                        $"{owner} repeats the fixtures of {other}.");
+                    owners.Add(sequence, owner);
+                    Assert.AreEqual(sequence, FixtureSequence(competitionId, entrants, 19, season));
+                }
+            }
+
+            Assert.IsFalse(owners.ContainsKey(FixtureSequence(1, entrants, 20, 0)),
+                "The world seed must reach the fixture sequence.");
+        }
+
         [Test]
         public void LiveLoopRejectsTheAdditionalDivisionInsteadOfIgnoringIt()
         {
@@ -115,10 +165,49 @@ namespace TacticalDirector.SeasonSave
             Assert.Throws<InvalidOperationException>(() => SeasonLoop.Restore(
                 world, SeasonStateCodec.Encode(primary), registry));
         }
+
+        private static string FixtureSequence(int competitionId, int[] entrants, ulong worldSeed, int season)
+        {
+            RoundRobinDivision division =
+                SeasonCompetitionRoundRobin.Create(competitionId, entrants, worldSeed, season);
+            var parts = new string[division.Fixtures.Count];
+            for (int i = 0; i < parts.Length; i++)
+            {
+                RoundRobinFixtureRecord fixture = division.Fixtures[i];
+                parts[i] = $"{fixture.RoundIndex}:{fixture.HomeClubId}v{fixture.AwayClubId}";
+            }
+            return string.Join(",", parts);
+        }
+
+        private static SeasonState FinishedPrimary(int seasonNumber)
+        {
+            var primary = SeasonState.CreateNew(
+                new[] { 1, 2 }, 2, 0, new BoardObjective(1), 5, 7, seasonNumber: seasonNumber);
+            for (int index = 0; index < primary.FixtureCount; index++)
+            {
+                Fixture fixture = primary.FixtureAt(index);
+                primary.ApplyResult(new MatchResult(fixture.HomeClubId, fixture.AwayClubId, 0, 0,
+                    fixture.RoundIndex, primary.Calendar.DayOfRound(fixture.RoundIndex)));
+                primary.MarkFixturePlayed(index);
+                primary.AdvanceCursorOneRound();
+            }
+            return primary;
+        }
+
+        private static RoundRobinDivision FinishedLower(int seasonNumber)
+        {
+            RoundRobinDivision lower = SeasonCompetitionRoundRobin.Create(8, new[] { 5, 9 }, 19, seasonNumber);
+            for (int index = 0; index < lower.Fixtures.Count; index++)
+            {
+                lower = SeasonCompetitionRoundRobin.ApplyResult(lower, index, 0, 0);
+            }
+            return lower;
+        }
     }
 }
 
 #region VersionHistory
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-12-23 | —      | Initial T2 implementation. |
+// | 1.1     | 2026-12-23 | —      | Lock the promotion season check and T-CP-DET-007. |
 #endregion

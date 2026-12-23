@@ -14,7 +14,13 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 23, 2026 (Competition Structure #43 T2) — **v2.288.**
+> **Last Updated:** December 23, 2026 (Competition Structure #43 T2 review) — **v2.289.**
+> ERR-043-004: `RoundRobinDivision` v1.1 takes a season number, `CompetitionSaveCodec` v1.3 stores it in
+> COMP v2, and `SeasonCompetitionRoundRobin` v1.1 refuses a cross-season swap. Tests:
+> `CompetitionSetTests` v1.4, `SeasonCompetitionRoundRobinTests` v1.1 and `SeasonSaveManagerTests` v1.31.
+> Linux shim suites that depend on the change: 1,074 passed, 8 skipped, 0 failed (SeasonSave 583, Competition 21, Discipline 151, ClientApp 319). The full PR gate was not run locally. The pinned Unity Editor compile is pending.
+
+> **Last Updated (prior):** December 23, 2026 (Competition Structure #43 T2) — **v2.288.**
 > Added the immutable division records, standalone COMP v2 layout and SeasonCompetitionRoundRobin
 > integration seam. Tested result application after restore and the staged membership swap
 > using #30 final standings. SeasonSaveManager and SeasonLoop reject a two-division registry
@@ -3073,6 +3079,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.289 | 2026-12-23 | — | ERR-043-004: division season number in the record, COMP v2 and the staged swap. Tests for T-CP-DET-007 and T-CP-SAV-003. |
 | 2.288 | 2026-12-23 | — | #43 T2 round-robin records, standalone COMP v2 codec, fixture and table conversion, and staged promotion/relegation. |
 | 2.287 | 2026-12-22 | — | Competition #43 T0/T1 and review. The COMP v1 codec reports malformed data consistently. SeasonSaveManager v1.37 and SeasonLoop v1.55 require the competition registry. CareerSession v1.12 carries it from the loaded save. |
 | 2.286 | 2026-12-17 | — | ERR-003-012: MatchEngineCollisionTraceTests v1.2 covers one-time knockdown delivery across a pending keeper whistle for both teams. |

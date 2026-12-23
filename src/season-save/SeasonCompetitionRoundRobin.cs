@@ -1,6 +1,7 @@
 // File:     src/season-save/SeasonCompetitionRoundRobin.cs
 // Created:  2026-12-23
-// Modified: 2026-12-23
+// Modified: 2026-12-23 (ERR-043-004 season check)
+// Prior-Modified: 2026-12-23
 // Author:   —
 // Spec:     Competition Structure #43 §§2–5 and Appendix B; Code Standards #20
 // Purpose:  Maps additional division records to the season-owned league algorithms.
@@ -50,7 +51,7 @@ namespace TacticalDirector.SeasonSave
                 records[i] = new RoundRobinFixtureRecord(
                     competitionId, fixture.RoundIndex, fixture.HomeClubId, fixture.AwayClubId, fixture.Played);
             }
-            return new RoundRobinDivision(competitionId, entrants, records,
+            return new RoundRobinDivision(competitionId, seasonNumber, entrants, records,
                 CopyStandings(LeagueTable.Empty(entrants)));
         }
 
@@ -78,7 +79,8 @@ namespace TacticalDirector.SeasonSave
                 fixture.CompetitionId, fixture.RoundIndex, fixture.HomeClubId, fixture.AwayClubId, played: true);
             var entrants = new int[division.EntrantClubIds.Count];
             division.EntrantClubIds.CopyTo(entrants, 0);
-            return new RoundRobinDivision(division.CompetitionId, entrants, fixtures, CopyStandings(table));
+            return new RoundRobinDivision(
+                division.CompetitionId, division.SeasonNumber, entrants, fixtures, CopyStandings(table));
         }
 
         /// <summary>Stages the (a') membership swap from the primary and additional division's final tables.</summary>
@@ -107,6 +109,13 @@ namespace TacticalDirector.SeasonSave
             {
                 return PromotionRelegation.Apply(primary.ClubIds, Array.Empty<int>(),
                     upperOrder, Array.Empty<int>(), promotionCount, relegationCount);
+            }
+
+            if (lower.SeasonNumber != primary.SeasonNumber)
+            {
+                throw new InvalidOperationException(
+                    $"Competition {lower.CompetitionId} holds season {lower.SeasonNumber}, but the primary league " +
+                    $"is in season {primary.SeasonNumber}. Promotion needs final tables from the same season.");
             }
 
             foreach (RoundRobinFixtureRecord fixture in lower.Fixtures)
@@ -161,4 +170,5 @@ namespace TacticalDirector.SeasonSave
 #region VersionHistory
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-12-23 | —      | Initial T2 implementation. |
+// | 1.1     | 2026-12-23 | —      | Refuse promotion between tables of different seasons (ERR-043-004). |
 #endregion

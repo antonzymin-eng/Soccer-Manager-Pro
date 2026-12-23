@@ -1,9 +1,10 @@
 # Competition Structure #43 — Section 3: Core Algorithms
 
 **Created:** July 24, 2026
-**Last Updated:** December 22, 2026 (v0.3 — Describe round-robin conversion and result updates at composition (ERR-043-002).)
+**Last Updated:** December 23, 2026 (v0.4 — Require final tables from the season being completed in §3.4 (ERR-043-004).)
+**Last Updated (prior):** December 22, 2026 (v0.3 — Describe round-robin conversion and result updates at composition (ERR-043-002).)
 **Last Updated (prior):** July 24, 2026 (v0.2 — cross-set AR pass 3; prior v0.1 initial)
-**Version:** 0.3
+**Version:** 0.4
 **Status:** APPROVED
 
 ---
@@ -90,6 +91,7 @@ re-derivation cross-check possible (T-CP-DET-004).
 
 ```
 ApplyPromotionRelegation(divisions /* ordered chain, final tables */, membership):
+    require every division's seasonNumber equals the season being completed    # F2 (ERR-043-004)
     for d in 0 .. divisions.length - 2:
         down := bottom RELEGATION_COUNT of divisions[d].Table.OrderedView()    # FR-SN-007 total order
         up   := top    PROMOTION_COUNT  of divisions[d+1].Table.OrderedView()
@@ -128,4 +130,5 @@ this view only when `instances.length > 1` — the minimal path never reaches it
 | 0.1 | 2026-07-24 | — | Initial §3 (registry/formats + instance seeds, keyed Fisher–Yates draw + worked example, bracket lifecycle + coherence gates, promotion/relegation + worked example, merged fixture-day view), promoted from design supplement v0.3. Status IN REVIEW. |
 | 0.2 | 2026-07-24 | — | Cross-set AR pass 3: **M-1** — §3.3 gains the FR-CP-026 winner-determination rule (a level scoreline resolves via the keyed `ShootoutTiebreak` draw `mod 2`; no draw on a decisive result) — previously a drawn cup match had no specified winner. **M-2** — the coherence-gate paragraph names the FR-CP-027 power-of-two presumption. **L** — §3.5 disambiguates "entrants" to the **full entrant set** (round-level entrants are unknowable at scheduling time) and adds the slotting-infeasibility fail-loud (F2). |
 | 0.3 | 2026-12-22 | — | Describe round-robin conversion and result updates at composition (ERR-043-002). |
+| 0.4 | 2026-12-23 | — | Require final tables from the season being completed in §3.4 (ERR-043-004). |
 #endregion

@@ -1,6 +1,7 @@
 // File:     src/competition/CompetitionSaveCodec.cs
 // Created:  2026-12-22
-// Modified: 2026-12-23 (#43 T2 round-robin foundation)
+// Modified: 2026-12-23 (ERR-043-004 season number)
+// Prior-Modified: 2026-12-23 (#43 T2 round-robin foundation)
 // Prior-Modified: 2026-12-22 (#43 T1 review, ERR-043-003)
 // Prior-Modified: 2026-12-22
 // Author:   —
@@ -49,7 +50,7 @@ namespace TacticalDirector.Competition
             if (division != null)
             {
                 version = CompetitionConstants.COMPETITION_DIVISION_SAVE_FORMAT_VERSION;
-                size = checked(size + BINDING_BYTES + 2 * sizeof(uint)
+                size = checked(size + BINDING_BYTES + sizeof(int) + 2 * sizeof(uint)
                     + division.EntrantClubIds.Count * sizeof(int)
                     + division.Fixtures.Count * FIXTURE_BYTES
                     + division.Standings.Count * STANDING_BYTES);
@@ -83,6 +84,7 @@ namespace TacticalDirector.Competition
                 CanonicalSerializer.WriteI32(bytes, ref offset, clubId);
             }
 
+            CanonicalSerializer.WriteI32(bytes, ref offset, division.SeasonNumber);
             CanonicalSerializer.WriteU32(bytes, ref offset, (uint)division.Fixtures.Count);
             foreach (RoundRobinFixtureRecord fixture in division.Fixtures)
             {
@@ -186,6 +188,8 @@ namespace TacticalDirector.Competition
                     entrants[i] = CanonicalSerializer.ReadI32(bytes, ref offset);
                 }
 
+                SaveBlobFramingHelpers.Require(offset, sizeof(int), bytes.Length, "Competition save", "division season number");
+                int seasonNumber = CanonicalSerializer.ReadI32(bytes, ref offset);
                 RoundRobinFixtureRecord[] fixtures = ReadFixtures(bytes, ref offset, id);
                 RoundRobinStandingRecord[] standings = ReadStandings(bytes, ref offset);
                 if (offset != bytes.Length)
@@ -193,7 +197,7 @@ namespace TacticalDirector.Competition
                     throw new InvalidDataException($"Competition save has {bytes.Length - offset} trailing bytes.");
                 }
 
-                return new CompetitionSet(new RoundRobinDivision(id, entrants, fixtures, standings));
+                return new CompetitionSet(new RoundRobinDivision(id, seasonNumber, entrants, fixtures, standings));
             }
             catch (Exception error) when (error is ArgumentException || error is InvalidOperationException)
             {
@@ -249,4 +253,5 @@ namespace TacticalDirector.Competition
 // | 1.0     | 2026-12-22 | —      | Adds the versioned league block. |
 // | 1.1     | 2026-12-22 | —      | Report malformed block values consistently. |
 // | 1.2     | 2026-12-23 | —      | Encode and restore version 2 division snapshots. |
+// | 1.3     | 2026-12-23 | —      | Version 2 carries the division's season number (ERR-043-004). |
 #endregion

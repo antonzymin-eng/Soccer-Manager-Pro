@@ -1,6 +1,7 @@
 // File:     src/competition/RoundRobinDivision.cs
 // Created:  2026-12-23
-// Modified: 2026-12-23
+// Modified: 2026-12-23 (ERR-043-004 season number)
+// Prior-Modified: 2026-12-23
 // Author:   —
 // Spec:     Competition Structure #43 §§2–5 and Appendix B; Code Standards #20
 // Purpose:  Owns an immutable, coherent additional round-robin snapshot.
@@ -17,6 +18,8 @@ namespace TacticalDirector.Competition
     {
         /// <summary>Stable id of the enclosing competition.</summary>
         public int CompetitionId { get; }
+        /// <summary>Season the fixtures and standings belong to, on #30's zero-based numbering.</summary>
+        public int SeasonNumber { get; }
         /// <summary>Entrant club ids in strictly ascending order.</summary>
         public ReadOnlyCollection<int> EntrantClubIds { get; }
         /// <summary>Fixtures in their original scheduler order.</summary>
@@ -27,6 +30,7 @@ namespace TacticalDirector.Competition
         /// <summary>Copies and validates a complete snapshot of an additional division.</summary>
         public RoundRobinDivision(
             int competitionId,
+            int seasonNumber,
             int[] entrantClubIds,
             RoundRobinFixtureRecord[] fixtures,
             RoundRobinStandingRecord[] standings)
@@ -35,6 +39,12 @@ namespace TacticalDirector.Competition
             {
                 throw new ArgumentOutOfRangeException(nameof(competitionId), competitionId,
                     "An additional division needs a positive competition id.");
+            }
+
+            if (seasonNumber < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(seasonNumber), seasonNumber,
+                    "A division's season number cannot be negative.");
             }
 
             if (entrantClubIds == null)
@@ -60,6 +70,7 @@ namespace TacticalDirector.Competition
             RequireCoherentStandings(entrants, rowCopy, playedByClub);
 
             CompetitionId = competitionId;
+            SeasonNumber = seasonNumber;
             EntrantClubIds = Array.AsReadOnly(entrants);
             Fixtures = Array.AsReadOnly(fixtureCopy);
             Standings = Array.AsReadOnly(rowCopy);
@@ -176,4 +187,5 @@ namespace TacticalDirector.Competition
 #region VersionHistory
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-12-23 | —      | Initial T2 implementation. |
+// | 1.1     | 2026-12-23 | —      | Carry the season number (ERR-043-004). |
 #endregion

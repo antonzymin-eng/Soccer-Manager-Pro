@@ -1,6 +1,7 @@
 // File:     src/competition/tests/CompetitionSetTests.cs
 // Created:  2026-12-22
-// Modified: 2026-12-23 (#43 T2 round-robin foundation)
+// Modified: 2026-12-23 (ERR-043-004 season number)
+// Prior-Modified: 2026-12-23 (#43 T2 round-robin foundation)
 // Prior-Modified: 2026-12-22 (#43 T1 review, ERR-043-003)
 // Prior-Modified: 2026-12-22 (#43 T1)
 // Prior-Modified: 2026-12-22
@@ -107,11 +108,12 @@ namespace TacticalDirector.Competition.Tests
         [TestCase(21, 0)]  // second competition id overlaps the league binding
         [TestCase(25, 1)]  // second competition has a knockout format
         [TestCase(34, 5)]  // second entrant duplicates the first
-        [TestCase(54, 2)]  // noncanonical played flag
-        [TestCase(54, 1)]  // played fixture is missing from the standings
+        [TestCase(41, 0x80)] // season number is negative
+        [TestCase(58, 2)]  // noncanonical played flag
+        [TestCase(58, 1)]  // played fixture is missing from the standings
         public void DivisionCodecRejectsIncoherentRecords(int offset, byte value)
         {
-            var division = new RoundRobinDivision(1, new[] { 5, 9 }, new[]
+            var division = new RoundRobinDivision(1, 3, new[] { 5, 9 }, new[]
             {
                 new RoundRobinFixtureRecord(1, 0, 5, 9, false),
                 new RoundRobinFixtureRecord(1, 1, 9, 5, false)
@@ -122,6 +124,7 @@ namespace TacticalDirector.Competition.Tests
             });
             byte[] bytes = CompetitionSaveCodec.Encode(new CompetitionSet(division));
             Assert.AreEqual(2, bytes[4], "A second division uses its own block version.");
+            Assert.AreEqual(3, bytes[38], "The season number follows the entrant ids.");
             Assert.AreNotEqual(value, bytes[offset]);
             bytes[offset] = value;
 
@@ -187,4 +190,5 @@ namespace TacticalDirector.Competition.Tests
 // | 1.1 | 2026-12-22 | — | Allow the shared serializer assembly. |
 // | 1.2 | 2026-12-22 | — | Verify unified malformed-data exceptions and count diagnostics. |
 // | 1.3 | 2026-12-23 | — | Lock the T2 membership transform and malformed division records. |
+// | 1.4 | 2026-12-23 | — | Pin the season number's position and reject a negative one (ERR-043-004). |
 #endregion

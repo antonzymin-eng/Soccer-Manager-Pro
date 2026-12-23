@@ -1,6 +1,7 @@
 // File:     src/season-save/tests/SeasonSaveManagerTests.cs
 // Created:  2026-07-22
-// Modified: 2026-12-23 (#43 T2 round-robin foundation)
+// Modified: 2026-12-23 (#43 T2 review: load side of the league-only guard)
+// Prior-Modified: 2026-12-23 (#43 T2 round-robin foundation)
 // Prior-Modified: 2026-12-22 (#43 T1 review, ERR-030-060)
 // Prior-Modified: 2026-12-22 (#43 T1)
 // Prior-Modified: 2026-10-18 (#31 T1 — call sites carry the transfers block)
@@ -559,6 +560,28 @@ namespace TacticalDirector.SeasonSave
                 transfersOrNull: null, competitions: registry));
             CollectionAssert.AreEqual(before, File.ReadAllBytes(path));
             Assert.IsNull(SeasonSaveManager.Load(path).Competitions.SecondDivision);
+        }
+
+        [Test]
+        public void LoadRejectsACareerFrameCarryingAnAdditionalDivision()
+        {
+            // Save refuses this registry, so only a frame rebuilt around a valid COMP v2 block reaches Load.
+            string path = TempPath("two-division.save");
+            SeasonState season = MidSeasonState();
+            SeasonSaveManager.Save(new SeasonLoop(PopulatedStore(), season), matchOrNull: null, path);
+            SeasonSaveBlobs b = SeasonSaveCodec.Decode(File.ReadAllBytes(path));
+            byte[] twoDivisions = CompetitionSaveCodec.Encode(new CompetitionSet(
+                SeasonCompetitionRoundRobin.Create(1, new[] { 50, 51 }, 88, season.SeasonNumber)));
+            Assert.IsNotNull(CompetitionSaveCodec.Decode(twoDivisions).SecondDivision,
+                "The block itself must be valid, or this tests the codec instead of the career guard.");
+            File.WriteAllBytes(path, SeasonSaveCodec.Encode(
+                b.WorldBlob, b.SeasonBlob, new TrainingBlock(b.TrainingBlob), new MedicalBlock(b.MedicalBlob),
+                new AppearanceBlock(b.AppearanceBlob), new ProgressionBlock(b.ProgressionBlob),
+                new DisciplineBlock(b.DisciplineBlob), new FinanceBlock(b.FinanceBlob),
+                new TransfersBlock(b.TransfersBlob), new CompetitionBlock(twoDivisions), b.MatchBlob));
+
+            var error = Assert.Throws<InvalidDataException>(() => SeasonSaveManager.Load(path));
+            StringAssert.Contains("only the league binding", error.Message);
         }
 
         [Test]
@@ -2908,4 +2931,5 @@ namespace TacticalDirector.SeasonSave
 // | 1.28 | 2026-12-22 | — | Cover competition framing and legacy optional-match framing. |
 // | 1.29 | 2026-12-22 | — | Lock the required registry and preserve its identity at Restore. |
 // | 1.30 | 2026-12-23 | — | Keep standalone division snapshots out of career slots. |
+// | 1.31 | 2026-12-23 | — | Lock the load-side refusal of a two-division career frame. |
 #endregion

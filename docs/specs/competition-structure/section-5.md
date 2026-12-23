@@ -1,10 +1,11 @@
 # Competition Structure #43 — Section 5: Test Plan
 
 **Created:** July 24, 2026
-**Last Updated:** December 22, 2026 (v0.5 — Specify the T2 round-robin round-trip and assembly checks (ERR-043-002).)
+**Last Updated:** December 23, 2026 (v0.6 — Add the cross-season promotion check and T-CP-SAV-003 (ERR-043-004).)
+**Last Updated (prior):** December 22, 2026 (v0.5 — Specify the T2 round-robin round-trip and assembly checks (ERR-043-002).)
 **Last Updated (prior):** December 22, 2026 (v0.4 — Document the Linux reference-capture procedure for T-CP-NEU-001.)
 **Last Updated (prior):** July 24, 2026 (v0.3 — cross-set AR pass 3; prior v0.2 PASS-1, v0.1 initial)
-**Version:** 0.5
+**Version:** 0.6
 **Status:** APPROVED
 
 ---
@@ -75,7 +76,8 @@
 - **T-CP-PRO-004** — `ClubId`s unchanged by the transform; #43 mutates membership only (static
   assertion — no #27/#31-style migration dispatch); step (c)'s regenerated fixtures use the
   **post-transform** club sets (FR-CP-017).
-- **T-CP-PRO-005 (F2)** — mismatched division tables (a club in neither/both) fail loud.
+- **T-CP-PRO-005 (F2)** — mismatched division tables (a club in neither/both) fail loud. Finished
+  tables from different seasons fail loud in both directions (ERR-043-004).
 
 ## 5.5 Merged calendar (KD-5, deep)
 
@@ -91,6 +93,8 @@
 - **T-CP-SAV-002 (F3/F4)** — bad version / out-of-bounds length (overflow-safe `total − offset`) /
   trailing bytes / non-ascending `CompetitionId`s or entrant `ClubId`s / duplicate entrants /
   incoherent brackets all throw at decode.
+- **T-CP-SAV-003** — while live careers are league-only, both the career save and the career load refuse
+  a valid two-division block (§7.1). A refused save leaves the existing file unchanged.
 - **T-CP-SHAPE-001** — the serialized block contains **no** `RngCursor`/`actionOrdinal` field
   (schema-shape assertion, FR-CP-014).
 - **T-CP-INT-001** — every field integer; no float in #43 (static/reflection assertion, FR-CP-023).
@@ -116,4 +120,5 @@ boundary now (the singleton-collection equality) and fully at the deep T-phase.
 | 0.3 | 2026-07-24 | — | Cross-set AR pass 3 (M-1/M-2 follow-through): new **T-CP-BRK-004** locks the keyed `ShootoutTiebreak` winner on a level pairing (+ zero tie-break draws on decisive results); new **T-CP-BRK-005** locks the FR-CP-027 power-of-two config gate; §5.8 ranges extended to FR-CP-027. |
 | 0.4 | 2026-12-22 | — | Document the Linux reference-capture procedure for T-CP-NEU-001. |
 | 0.5 | 2026-12-22 | — | Specify the T2 round-robin round-trip and assembly checks (ERR-043-002). |
+| 0.6 | 2026-12-23 | — | Add the cross-season promotion check and T-CP-SAV-003 (ERR-043-004). |
 #endregion

@@ -1,11 +1,12 @@
 # Competition Structure #43 — Section 2: Requirements, Data Structures, Failure Modes
 
 **Created:** July 24, 2026
-**Last Updated:** December 23, 2026 (v0.6 — Record the competition id on each round-robin fixture value.)
+**Last Updated:** December 23, 2026 (v0.7 — Tie each division snapshot to its season and refuse cross-season promotion (ERR-043-004).)
+**Last Updated (prior):** December 23, 2026 (v0.6 — Record the competition id on each round-robin fixture value.)
 **Last Updated (prior):** December 22, 2026 (v0.5 — Define competition-owned round-robin records (ERR-043-002).)
 **Last Updated (prior):** December 22, 2026 (v0.4 — Align FR-CP-003 with the v1 COMP header (ERR-043-003).)
 **Last Updated (prior):** July 24, 2026 (v0.3 — cross-set AR pass 3; prior v0.2 PASS-1, v0.1 initial)
-**Version:** 0.6
+**Version:** 0.7
 **Status:** APPROVED
 
 ---
@@ -28,7 +29,7 @@
 | FR-CP-012 | #43 state MUST persist as an opaque, independently version-gated `COMPETITION_SAVE_FORMAT_VERSION` sub-blob composed into #30's `SeasonSaveCodec`; the codec MUST NOT parse it; #43 MUST NOT bump `WORLD_STORE_FORMAT_VERSION`; instance 0's league data MUST NOT be duplicated into it. | MUST | KD-6 |
 | FR-CP-013 | The sub-blob codec MUST fail loud (F3) on a version mismatch, an out-of-bounds length prefix (overflow-safe `total − offset` bound), or trailing bytes — the `SeasonSaveCodec` posture. | MUST | KD-6/F3 |
 | FR-CP-014 | The serialized block MUST contain no `RngCursor`/`actionOrdinal` field (keyed draws — the FR-TX-018/FR-SC-014 posture). | MUST | KD-2/KD-6 |
-| FR-CP-015 | *(deep)* Promotion/relegation MUST be a **pure deterministic transform** (no draw) at FR-SN-031's (a') — bottom `RELEGATION_COUNT` of division `d` swap with top `PROMOTION_COUNT` of division `d+1` over the divisions' **final** standings (#30's FR-SN-007 total order precludes ties) — executed **before** #40's (b') finance settlement. | MUST | KD-4 |
+| FR-CP-015 | *(deep)* Promotion/relegation MUST be a **pure deterministic transform** (no draw) at FR-SN-031's (a') — bottom `RELEGATION_COUNT` of division `d` swap with top `PROMOTION_COUNT` of division `d+1` over the divisions' **final** standings **of the same season** (#30's FR-SN-007 total order precludes ties) — executed **before** #40's (b') finance settlement. | MUST | KD-4 |
 | FR-CP-016 | The transform MUST mutate **division membership only**: `ClubId`s never re-key; no cross-system migration hook is dispatched (squads/finances/knowledge key by stable ids and never notice). | MUST | KD-4 |
 | FR-CP-017 | *(deep)* The transform's membership output MUST be applied to **every** division instance's entrant set — including instance 0's `SeasonState.ClubIds` via #30's command API — **before** roll step (c) regenerates fixtures; the code-side (a') hook is a T-phase #30 coordination (soft-reserved ERR-030-008), not built at approval. | MUST | KD-4 |
 | FR-CP-018 | The transform MUST be a **no-op in a one-division world** and MUST run inside #30's restartable boundary roll (a mid-roll save restores to the same continuation — the FR-SN-029 contract extended over (a')). | MUST | KD-4 |
@@ -73,7 +74,8 @@ public enum CompetitionDrawPurpose : byte { Pairing = 0, GroupAssign = 1, Shooto
 `RoundRobinFixtureRecord` stores the competition id, round index, home and away club ids,
 and played flag. A
 `RoundRobinStandingRecord` stores the club id, played, won, drawn, lost, goals for, goals against,
-goal difference and points. Each retained list belongs to one `CompetitionId`. Fixture and result
+goal difference and points. Each retained list belongs to one `CompetitionId` and one season. The
+division stores that season number, using #30's zero-based numbering (ERR-043-004). Fixture and result
 values exposed outside that instance carry the id (FR-CP-020).
 
 The season composition root converts between the records and #30's fixture and table types.
@@ -85,7 +87,7 @@ to the league in #30 and carries neither record list.
 | ID | Condition | Handling |
 |---|---|---|
 | **F1** | An operation naming an unknown `CompetitionId`, or an entrant `ClubId` outside the #27 club universe | **Fail loud** — identity validity is a caller-contract bug (the #31 F6 class). |
-| **F2** | *(deep)* A draw requested on a non-knockout instance / before the prior round fully resolves; a transform invoked with mismatched division tables (a club in neither/both divisions); a `Knockout`/`GroupThenKnockout` instance configured with a non-power-of-two entrant/group count (FR-CP-027); merged-view slotting finding **no legal day** for a cup round under the `[GT]` spacing (a config-coherence error, at season-scheduling time) | **Fail loud** — command/sequencing/config-contract bugs. |
+| **F2** | *(deep)* A draw requested on a non-knockout instance / before the prior round fully resolves; a transform invoked with mismatched division tables (a club in neither/both divisions, or tables from different seasons); a `Knockout`/`GroupThenKnockout` instance configured with a non-power-of-two entrant/group count (FR-CP-027); merged-view slotting finding **no legal day** for a cup round under the `[GT]` spacing (a config-coherence error, at season-scheduling time) | **Fail loud** — command/sequencing/config-contract bugs. |
 | **F3** | Competition sub-blob: bad `COMPETITION_SAVE_FORMAT_VERSION` / out-of-bounds length prefix / trailing bytes | **Fail loud** — the `SeasonSaveCodec` posture (FR-CP-013). |
 | **F4** | Decoded bracket/registry incoherence: winner ∉ its pairing; non-halving round counts; non-ascending `CompetitionId`s / entrant `ClubId`s; a duplicate entrant | **Fail loud** — corrupt state never repaired silently (FR-CP-011, the #32 F4 / #22 strict-order class). |
 | **F5** | *(deep)* A draw-ordinal input outside its fixed radix bound (`roundIndex`/`slotIndex`/`purpose`) | **Fail loud** — the §3.2 bound guards (the #41/#32 keyed-ordinal discipline). |
@@ -100,4 +102,5 @@ to the league in #30 and carries neither record list.
 | 0.4 | 2026-12-22 | — | Align FR-CP-003 with the v1 COMP header (ERR-043-003). |
 | 0.5 | 2026-12-22 | — | Define competition-owned round-robin records (ERR-043-002). |
 | 0.6 | 2026-12-23 | — | Record the competition id on each round-robin fixture value. |
+| 0.7 | 2026-12-23 | — | Tie each division snapshot to its season and refuse cross-season promotion (ERR-043-004). |
 #endregion
