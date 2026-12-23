@@ -1,6 +1,7 @@
 // File:     src/competition/CompetitionSaveCodec.cs
 // Created:  2026-12-22
-// Modified: 2026-12-22
+// Modified: 2026-12-22 (#43 T1 review, ERR-043-003)
+// Prior-Modified: 2026-12-22
 // Author:   —
 // Spec:     Competition Structure #43 FR-CP-003/012/013/025, Appendix B; Code Standards #20
 // Purpose:  Encodes and validates the independently versioned league binding.
@@ -58,23 +59,34 @@ namespace TacticalDirector.Competition
             }
 
             int offset = 0;
-            SaveBlobFramingHelpers.Require(offset, sizeof(uint), bytes.Length, "Competition save", "magic");
-            if (CanonicalSerializer.ReadU32(bytes, ref offset) != CompetitionConstants.COMPETITION_SAVE_MAGIC)
+            if (bytes.Length < HEADER_BYTES)
             {
-                throw new InvalidDataException("Competition save has an unexpected format identifier.");
+                throw new InvalidDataException($"Competition save header requires {HEADER_BYTES} bytes, found {bytes.Length}.");
             }
 
-            SaveBlobFramingHelpers.Require(offset, sizeof(uint), bytes.Length, "Competition save", "version");
-            if (CanonicalSerializer.ReadU32(bytes, ref offset) != CompetitionConstants.COMPETITION_SAVE_FORMAT_VERSION)
+            uint magic = CanonicalSerializer.ReadU32(bytes, ref offset);
+            if (magic != CompetitionConstants.COMPETITION_SAVE_MAGIC)
             {
-                throw new InvalidDataException("Competition save uses an unsupported version.");
+                throw new InvalidDataException($"Competition save format identifier 0x{magic:X8} is invalid. Expected COMP.");
             }
 
-            int count = SaveBlobFramingHelpers.ReadCount(
-                bytes, ref offset, bytes.Length, BINDING_BYTES, "Competition save", "instance");
+            uint version = CanonicalSerializer.ReadU32(bytes, ref offset);
+            if (version != CompetitionConstants.COMPETITION_SAVE_FORMAT_VERSION)
+            {
+                throw new InvalidDataException($"Competition save version {version} is unsupported. " +
+                    $"Expected {CompetitionConstants.COMPETITION_SAVE_FORMAT_VERSION}.");
+            }
+
+            uint count = CanonicalSerializer.ReadU32(bytes, ref offset);
             if (count != LEAGUE_ONLY_COUNT)
             {
-                throw new InvalidDataException("Competition save v1 requires exactly one competition.");
+                throw new InvalidDataException($"Competition save v1 requires exactly one competition, found {count}.");
+            }
+
+            int expectedBytes = HEADER_BYTES + BINDING_BYTES;
+            if (bytes.Length != expectedBytes)
+            {
+                throw new InvalidDataException($"Competition save v1 requires {expectedBytes} bytes, found {bytes.Length}.");
             }
 
             int id = CanonicalSerializer.ReadI32(bytes, ref offset);
@@ -83,12 +95,8 @@ namespace TacticalDirector.Competition
             if (id != CompetitionConstants.LEAGUE_COMPETITION_ID || format != CompetitionFormat.RoundRobin
                 || entrants != 0)
             {
-                throw new InvalidDataException("Competition save contains an invalid league binding.");
-            }
-
-            if (offset != bytes.Length)
-            {
-                throw new InvalidDataException("Competition save contains trailing bytes.");
+                throw new InvalidDataException($"Competition save has invalid league binding " +
+                    $"(id {id}, format {(byte)format}, entrants {entrants}).");
             }
 
             return new CompetitionSet(new Competition(id, format));
@@ -99,4 +107,5 @@ namespace TacticalDirector.Competition
 #region VersionHistory
 // | Version | Date       | Author | Notes                            |
 // | 1.0     | 2026-12-22 | —      | Adds the versioned league block. |
+// | 1.1     | 2026-12-22 | —      | Report malformed block values consistently. |
 #endregion

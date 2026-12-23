@@ -14,7 +14,9 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 17, 2026 (Collision #3 regression) — **v2.286 (first recorded as v2.282).** `MatchEngineCollisionTraceTests.cs` v1.2 adds a mirrored pending-whistle test for first delivery, unsaturated normalized force and continued dwell after Resolve skips the collision pass (ERR-003-012). Test only.
+> **Last Updated:** December 22, 2026 (Competition Structure #43 T0/T1) — **v2.287.** Added the Competition assembly, league id, immutable registry, COMP codec and tests, plus the SeasonSave frame wrapper. `SeasonSaveManager.Save` and `SeasonLoop.Restore` now require the registry. `CareerSession` forwards the loaded instance, and client slots support the approved v8 exception. Regression coverage exercises malformed blocks, required arguments, restore identity, v8 upgrade and the 40-checkpoint pre-#43 comparison. The Linux PR gate passed 5,018 tests with 236 skipped and zero failures (MatchEngine 1,154, SeasonSave 575, ClientApp 319, Competition 12). Tooling passed 383 tests with two skipped. The pinned Unity 6000.4.9f1 compile is pending.
+
+> **Last Updated (prior):** December 17, 2026 (Collision #3 regression) — **v2.286 (first recorded as v2.282).** `MatchEngineCollisionTraceTests.cs` v1.2 adds a mirrored pending-whistle test for first delivery, unsaturated normalized force and continued dwell after Resolve skips the collision pass (ERR-003-012). Test only.
 
 > **Last Updated (prior):** December 17, 2026 (Collision #3 audit) — **v2.285 (first recorded as v2.281).** `CollisionSystem.cs` v1.15 documents the Stage 0 MatchEngine stumble scratch output under ERR-003-012. XML comment only.
 
@@ -3064,6 +3066,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.287 | 2026-12-22 | — | Competition #43 T0/T1 and review. The COMP v1 codec reports malformed data consistently. SeasonSaveManager v1.37 and SeasonLoop v1.55 require the competition registry. CareerSession v1.12 carries it from the loaded save. |
 | 2.286 | 2026-12-17 | — | ERR-003-012: MatchEngineCollisionTraceTests v1.2 covers one-time knockdown delivery across a pending keeper whistle for both teams. |
 | 2.285 | 2026-12-17 | — | ERR-003-012: describe the Stage 0 stumble scratch output in the CollisionSystem v1.15 XML comment. |
 | 2.284 | 2026-12-21 | — | UI Toolkit D3 fix (PR #593): `UiKeyboardScope` v1.3 defers focus-outline removal after blur; `UiComponentTests` v1.5. |

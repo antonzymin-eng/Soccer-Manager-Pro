@@ -1,6 +1,7 @@
 // File:     src/season-save/tests/SeasonSaveManagerTests.cs
 // Created:  2026-07-22
-// Modified: 2026-12-22 (#43 T1)
+// Modified: 2026-12-22 (#43 T1 review, ERR-030-060)
+// Prior-Modified: 2026-12-22 (#43 T1)
 // Prior-Modified: 2026-10-18 (#31 T1 — call sites carry the transfers block)
 //           Prior: 2026-09-10, later (ERR-030-050 — the finance fixture is made coherent with the season it
 //           is saved against: the two-club {3, 7} helper described a club universe MidSeasonState
@@ -191,7 +192,8 @@ namespace TacticalDirector.SeasonSave
             WorldStore world = PopulatedStore();
             SeasonState season = MidSeasonState();
             string path = TempPath("season.save");
-            SeasonSaveManager.Save(world, season, matchOrNull: null, path, NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null);
+            SeasonSaveManager.Save(world, season, matchOrNull: null, path, NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                competitions: new CompetitionSet());
             Assert.IsTrue(File.Exists(path), "Save must produce the destination file atomically.");
 
             // Capture is non-mutating, so the saved store itself is a valid uninterrupted reference.
@@ -226,7 +228,8 @@ namespace TacticalDirector.SeasonSave
             Assert.AreEqual(1, world.Arcs.ArcCount, "only PopulatedStore's manual arc exists; the trigger has not fired yet");
 
             string path = TempPath("season-flagon.save");
-            SeasonSaveManager.Save(world, MidSeasonState(), matchOrNull: null, path, NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null);
+            SeasonSaveManager.Save(world, MidSeasonState(), matchOrNull: null, path, NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                competitions: new CompetitionSet());
 
             // Uninterrupted reference: the saved (non-mutated) world advances one day and fires.
             world.AdvanceDay();
@@ -264,7 +267,8 @@ namespace TacticalDirector.SeasonSave
             Assert.AreEqual((ulong)n, match.CurrentTick);
 
             string path = TempPath("season-match.save");
-            SeasonSaveManager.Save(world, season, match, path, NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null);
+            SeasonSaveManager.Save(world, season, match, path, NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                competitions: new CompetitionSet());
             Assert.IsTrue(File.Exists(path));
 
             // Reference chains from the saved (non-mutated) objects.
@@ -402,7 +406,8 @@ namespace TacticalDirector.SeasonSave
             SeasonSaveManager.Save(
                 world, season, match, path,
                 TrainingBlocksMatching(progression), MedicalBlocksMatching(progression),
-                AppearanceBlocksMatching(progression), progression, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null);
+                AppearanceBlocksMatching(progression), progression, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                competitions: new CompetitionSet());
             Assert.IsTrue(File.Exists(path));
 
             // Reference chain from the SAVED (non-mutated) match object — it is still configured with
@@ -442,7 +447,8 @@ namespace TacticalDirector.SeasonSave
             // never touches the (absent) match, returning a null Match.
             WorldStore world = PopulatedStore();
             string path = TempPath("nomatch-provider.save");
-            SeasonSaveManager.Save(world, MidSeasonState(), matchOrNull: null, path, NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null);
+            SeasonSaveManager.Save(world, MidSeasonState(), matchOrNull: null, path, NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                competitions: new CompetitionSet());
 
             SeasonSaveContents contents = SeasonSaveManager.Load(path, Provider(DistinctSquad(1)));
             Assert.IsNull(contents.Match,
@@ -463,7 +469,8 @@ namespace TacticalDirector.SeasonSave
         {
             WorldStore world = PopulatedStore();
             string path = TempPath("corrupt.save");
-            SeasonSaveManager.Save(world, MidSeasonState(), matchOrNull: null, path, NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null);
+            SeasonSaveManager.Save(world, MidSeasonState(), matchOrNull: null, path, NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                competitions: new CompetitionSet());
 
             byte[] bytes = File.ReadAllBytes(path);
             File.WriteAllBytes(path, new ArraySegment<byte>(bytes, 0, bytes.Length / 2).ToArray());
@@ -481,7 +488,8 @@ namespace TacticalDirector.SeasonSave
             match.ConfigureSquads(DistinctSquad(1), DistinctSquad(2));
             for (int i = 0; i < 30; i++) match.RunTick();
             string path = TempPath("distinct.save");
-            SeasonSaveManager.Save(world, MidSeasonState(), match, path, NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null);
+            SeasonSaveManager.Save(world, MidSeasonState(), match, path, NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                competitions: new CompetitionSet());
 
             Assert.Throws<NotSupportedException>(
                 () => SeasonSaveManager.Load(path),
@@ -492,7 +500,8 @@ namespace TacticalDirector.SeasonSave
         public void Save_NullWorld_Throws()
         {
             Assert.Throws<ArgumentNullException>(
-                () => SeasonSaveManager.Save(null, MidSeasonState(), matchOrNull: null, TempPath("x.save"), NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null));
+                () => SeasonSaveManager.Save(null, MidSeasonState(), matchOrNull: null, TempPath("x.save"), NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()));
         }
 
         [Test]
@@ -502,7 +511,34 @@ namespace TacticalDirector.SeasonSave
             // than write a file that Load could not reconstruct a season from.
             Assert.Throws<ArgumentNullException>(
                 () => SeasonSaveManager.Save(
-                    PopulatedStore(), null, matchOrNull: null, TempPath("x.save"), NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null));
+                    PopulatedStore(), null, matchOrNull: null, TempPath("x.save"), NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()));
+        }
+
+        [Test]
+        public void SaveAndRestore_RequireAndPreserveTheCompetitionRegistry()
+        {
+            string path = TempPath("league.save");
+            WorldStore world = PopulatedStore();
+            SeasonState season = MidSeasonState();
+            SeasonSaveManager.Save(new SeasonLoop(world, season), matchOrNull: null, path);
+            byte[] before = File.ReadAllBytes(path);
+
+            var saveError = Assert.Throws<ArgumentNullException>(() => SeasonSaveManager.Save(
+                world, season, matchOrNull: null, path, NoTraining, NoMedical, NoAppearance,
+                ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances,
+                transfersOrNull: null, competitions: null));
+            Assert.AreEqual("competitions", saveError.ParamName);
+            CollectionAssert.AreEqual(before, File.ReadAllBytes(path));
+
+            SeasonSaveContents loaded = SeasonSaveManager.Load(path);
+            byte[] seasonBlob = SeasonStateCodec.Encode(loaded.Season);
+            var restoreError = Assert.Throws<ArgumentNullException>(
+                () => SeasonLoop.Restore(loaded.World, seasonBlob, competitions: null));
+            Assert.AreEqual("competitions", restoreError.ParamName);
+
+            SeasonLoop resumed = SeasonLoop.Restore(loaded.World, seasonBlob, loaded.Competitions);
+            Assert.AreSame(loaded.Competitions, resumed.Competitions);
         }
 
         [Test]
@@ -514,7 +550,8 @@ namespace TacticalDirector.SeasonSave
             var ex = Assert.Throws<ArgumentNullException>(
                 () => SeasonSaveManager.Save(
                     PopulatedStore(), MidSeasonState(), matchOrNull: null, TempPath("x.season"),
-                    NoTraining, NoMedical, NoAppearance, progression: null, discipline: new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null),
+                    NoTraining, NoMedical, NoAppearance, progression: null, discipline: new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "Save must refuse a null progression — null is not the empty set, and this block " +
                 "carries the roster (FR-PG-017 / #28 KD-4).");
             Assert.AreEqual("progression", ex.ParamName);
@@ -525,10 +562,12 @@ namespace TacticalDirector.SeasonSave
         {
             WorldStore world = PopulatedStore();
             string path = TempPath("overwrite.save");
-            SeasonSaveManager.Save(world, MidSeasonState(), matchOrNull: null, path, NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null);
+            SeasonSaveManager.Save(world, MidSeasonState(), matchOrNull: null, path, NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                competitions: new CompetitionSet());
 
             world.AdvanceDay();
-            Assert.DoesNotThrow(() => SeasonSaveManager.Save(world, MidSeasonState(), matchOrNull: null, path, NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null),
+            Assert.DoesNotThrow(() => SeasonSaveManager.Save(world, MidSeasonState(), matchOrNull: null, path, NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                competitions: new CompetitionSet()),
                 "Re-saving over an existing file must atomically replace it (File.Replace), not throw.");
             Assert.IsFalse(File.Exists(path + ".tmp"), "The temp file must not survive a successful save.");
         }
@@ -609,7 +648,8 @@ namespace TacticalDirector.SeasonSave
 
             SeasonSaveManager.Save(
                 PopulatedStore(), MidSeasonState(), matchOrNull: null, path, training, medical, appearance,
-                ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null);
+                ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                competitions: new CompetitionSet());
 
             SeasonSaveContents got = SeasonSaveManager.Load(path);
 
@@ -651,7 +691,8 @@ namespace TacticalDirector.SeasonSave
             // caller SAYS "no training state" with NoTraining/NoMedical; Save has no default that would
             // let it stay silent, because silence and real-state-dropped look identical on reload.
             string path = TempPath("no-training.season");
-            SeasonSaveManager.Save(PopulatedStore(), MidSeasonState(), matchOrNull: null, path, NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null);
+            SeasonSaveManager.Save(PopulatedStore(), MidSeasonState(), matchOrNull: null, path, NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                competitions: new CompetitionSet());
 
             SeasonSaveContents got = SeasonSaveManager.Load(path);
 
@@ -674,19 +715,22 @@ namespace TacticalDirector.SeasonSave
             Assert.Throws<ArgumentNullException>(
                 () => SeasonSaveManager.Save(
                     PopulatedStore(), MidSeasonState(), matchOrNull: null, TempPath("x.season"),
-                    null, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null),
+                    null, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "A null training set must fail loud — say Array.Empty to mean empty (FR-TR-018).");
 
             Assert.Throws<ArgumentNullException>(
                 () => SeasonSaveManager.Save(
                     PopulatedStore(), MidSeasonState(), matchOrNull: null, TempPath("x.season"),
-                    NoTraining, null, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null),
+                    NoTraining, null, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "A null medical set must fail loud — say Array.Empty to mean empty (FR-MD-017).");
 
             Assert.Throws<ArgumentNullException>(
                 () => SeasonSaveManager.Save(
                     PopulatedStore(), MidSeasonState(), matchOrNull: null, TempPath("x.season"),
-                    NoTraining, NoMedical, null, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null),
+                    NoTraining, NoMedical, null, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "A null appearance set must fail loud on the same terms (#30 Appendix B) — its two " +
                 "siblings had this lock from T1 and it did not (AR pass 3).");
         }
@@ -707,7 +751,8 @@ namespace TacticalDirector.SeasonSave
             Assert.Throws<ArgumentException>(
                 () => SeasonSaveManager.Save(
                     PopulatedStore(), MidSeasonState(), matchOrNull: null, TempPath("x.season"),
-                    oneTrainingClub, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null),
+                    oneTrainingClub, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "a career triple whose sets disagree on the club set must be refused at Save");
         }
 
@@ -750,7 +795,8 @@ namespace TacticalDirector.SeasonSave
                     new[] { TBlock(0, 7), TBlock(1, 7) },
                     new[] { MBlock(0, 7), MBlock(1, 7) },
                     new[] { ABlock(0, 7), ABlock(1, 7) },
-                    ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null),
+                    ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "a cross-club duplicate PlayerId is refused at Save exactly as FromBlocks refuses "
                 + "it at load (ERR-041-019)");
         }
@@ -771,7 +817,8 @@ namespace TacticalDirector.SeasonSave
                     new ClubTrainingStates[1],
                     new[] { MBlock(0) },
                     new[] { ABlock(0) },
-                    ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null),
+                    ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "a never-constructed block is refused by name, not by NullReferenceException");
             Assert.That(ex.Message, Does.Contain("default value"),
                 "the refusal must come from the default-block branch, not a downstream mismatch");
@@ -791,7 +838,8 @@ namespace TacticalDirector.SeasonSave
                     new[] { TBlock(0, 7), TBlock(1, 30) },
                     new[] { MBlock(0, 7), MBlock(2, 30) },
                     new[] { ABlock(0, 7), ABlock(1, 30) },
-                    ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null),
+                    ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "same lengths, different club SET — refused");
 
             Assert.Throws<ArgumentException>(
@@ -800,7 +848,8 @@ namespace TacticalDirector.SeasonSave
                     new[] { TBlock(0, 7, 9) },
                     new[] { MBlock(0, 7) },
                     new[] { ABlock(0, 7) },
-                    ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null),
+                    ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "same club, different player COUNT — refused");
 
             Assert.Throws<ArgumentException>(
@@ -809,7 +858,8 @@ namespace TacticalDirector.SeasonSave
                     new[] { TBlock(0, 7) },
                     new[] { MBlock(0, 8) },
                     new[] { ABlock(0, 7) },
-                    ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null),
+                    ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "same club, same count, different player IDS — refused");
 
             string path = TempPath("permuted.season");
@@ -819,7 +869,8 @@ namespace TacticalDirector.SeasonSave
                     new[] { TBlock(1, 30), TBlock(0, 7) },
                     new[] { MBlock(0, 7), MBlock(1, 30) },
                     new[] { ABlock(1, 30), ABlock(0, 7) },
-                    ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null),
+                    ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "the gate is order-insensitive on clubs — the codecs canonicalize at encode");
 
             SeasonSaveContents got = SeasonSaveManager.Load(path);
@@ -845,7 +896,8 @@ namespace TacticalDirector.SeasonSave
                 () => SeasonSaveManager.Save(
                     world, MidSeasonState(), matchOrNull: null, TempPath("x.season"),
                     new[] { TBlock(7, 100) }, new[] { MBlock(7, 100) }, new[] { futureAppearance },
-                    ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null),
+                    ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "a future-dated appearance anchor wedges the career; refuse it at the write");
 
             var futureTraining = TBlock(7, 100);
@@ -854,7 +906,8 @@ namespace TacticalDirector.SeasonSave
                 () => SeasonSaveManager.Save(
                     world, MidSeasonState(), matchOrNull: null, TempPath("x.season"),
                     new[] { futureTraining }, new[] { MBlock(7, 100) }, new[] { ABlock(7, 100) },
-                    ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null),
+                    ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "a future-dated training cursor silently freezes the player out of the day step");
 
             var futureMedical = MBlock(7, 100);
@@ -863,7 +916,8 @@ namespace TacticalDirector.SeasonSave
                 () => SeasonSaveManager.Save(
                     world, MidSeasonState(), matchOrNull: null, TempPath("x.season"),
                     new[] { TBlock(7, 100) }, new[] { futureMedical }, new[] { ABlock(7, 100) },
-                    ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null),
+                    ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "…and the medical cursor likewise");
         }
 
@@ -880,7 +934,8 @@ namespace TacticalDirector.SeasonSave
                     new[] { TBlock(7, 100), TBlock(7, 101) },
                     new[] { MBlock(7, 100), MBlock(7, 101) },
                     new[] { ABlock(7, 100), ABlock(7, 101) },
-                    ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null),
+                    ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "a club appearing twice in the career triple is refused by name");
             Assert.That(ex.Message, Does.Contain("twice"),
                 "the refusal must come from the duplicate-club branch, not a phantom mismatch");
@@ -903,7 +958,8 @@ namespace TacticalDirector.SeasonSave
                 () => SeasonSaveManager.Save(
                     laggedWorld, MidSeasonState(), matchOrNull: null, TempPath("x.season"),
                     new[] { laggingTraining }, new[] { MBlock(7, 100) }, new[] { ABlock(7, 100) },
-                    ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null),
+                    ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "a training cursor two behind the clock wedges the career on the next advance (F7)");
 
             // Medical-only lag (AR pass 9 M1): the training cursor sits at the LEGITIMATE lag of 1,
@@ -918,7 +974,8 @@ namespace TacticalDirector.SeasonSave
                 () => SeasonSaveManager.Save(
                     laggedWorld, MidSeasonState(), matchOrNull: null, TempPath("x.season"),
                     new[] { okT }, new[] { laggingMedical }, new[] { ABlock(7, 100) },
-                    ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null),
+                    ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "a medical cursor two behind the clock is refused on its own — the training cursor "
                 + "is in-band, so this throw can only come from the medical predicate");
 
@@ -928,7 +985,8 @@ namespace TacticalDirector.SeasonSave
                 () => SeasonSaveManager.Save(
                     laggedWorld, MidSeasonState(), matchOrNull: null, TempPath("ok.season"),
                     new[] { okTraining }, new[] { MBlock(7, 100) }, new[] { ABlock(7, 100) },
-                    ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null),
+                    ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "the pre-increment convention's lag of exactly one is the NORMAL saved state");
         }
 
@@ -977,7 +1035,8 @@ namespace TacticalDirector.SeasonSave
                 () => SeasonSaveManager.Save(
                     world, MidSeasonState(), matchOrNull: null, TempPath("x.season"),
                     TrainingMatching(7, 100), MedicalMatching(7, 100), AppearanceMatching(7, 100),
-                    future, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null),
+                    future, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "ERR-028-007: a future-dated progression cursor must be refused at Save, exactly like " +
                 "its #29/#41 siblings.");
         }
@@ -992,7 +1051,8 @@ namespace TacticalDirector.SeasonSave
                 () => SeasonSaveManager.Save(
                     laggedWorld, MidSeasonState(), matchOrNull: null, TempPath("x.season"),
                     TrainingMatching(7, 100), MedicalMatching(7, 100), AppearanceMatching(7, 100),
-                    lagging, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null),
+                    lagging, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "ERR-028-007: a progression cursor two behind the clock must be refused — AdvanceDay " +
                 "REPLAYS a gap, so a mispaired file would bank days of growth from one day's inputs, " +
                 "invisibly (worse than the sibling cursors' silent-freeze failure mode).");
@@ -1008,7 +1068,8 @@ namespace TacticalDirector.SeasonSave
                 () => SeasonSaveManager.Save(
                     laggedWorld, MidSeasonState(), matchOrNull: null, TempPath("ok-progression.season"),
                     TrainingMatching(7, 100), MedicalMatching(7, 100), AppearanceMatching(7, 100),
-                    ok, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null),
+                    ok, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "the pre-increment convention's lag of exactly one is the NORMAL saved state.");
         }
 
@@ -1055,7 +1116,8 @@ namespace TacticalDirector.SeasonSave
                 () => SeasonSaveManager.Save(
                     world, MidSeasonState(), matchOrNull: null, TempPath("x.season"),
                     TrainingMatching(7, 100), MedicalMatching(7, 100), AppearanceMatching(7, 100),
-                    future, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null),
+                    future, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "M2(b): a future-dated BirthWorldDay must be refused at Save, exactly like the " +
                 "progression cursor above.");
             StringAssert.Contains("BirthWorldDay", ex.Message,
@@ -1130,7 +1192,8 @@ namespace TacticalDirector.SeasonSave
                 () => SeasonSaveManager.Save(
                     PopulatedStore(), MidSeasonState(), matchOrNull: null, TempPath("x.season"),
                     TrainingMatching(8, 100), MedicalMatching(8, 100), AppearanceMatching(8, 100),
-                    progression, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null),
+                    progression, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "the progression set carries club 7 and the career sets club 8 — all four describe one "
                 + "career and must agree.");
         }
@@ -1146,7 +1209,8 @@ namespace TacticalDirector.SeasonSave
                 () => SeasonSaveManager.Save(
                     PopulatedStore(), MidSeasonState(), matchOrNull: null, TempPath("x.season"),
                     TrainingMatching(7, 999), MedicalMatching(7, 999), AppearanceMatching(7, 999),
-                    progression, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null));
+                    progression, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()));
         }
 
         [Test]
@@ -1159,7 +1223,8 @@ namespace TacticalDirector.SeasonSave
             Assert.DoesNotThrow(
                 () => SeasonSaveManager.Save(
                     PopulatedStore(), MidSeasonState(), matchOrNull: null, TempPath("x.season"),
-                    NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null));
+                    NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()));
         }
 
         private static ClubTrainingStates[] TrainingMatching(int club, int playerId) =>
@@ -1214,12 +1279,14 @@ namespace TacticalDirector.SeasonSave
             SeasonSaveManager.Save(
                 world, MidSeasonState(), matchOrNull: null, path,
                 TrainingMatching(7, 100), MedicalMatching(7, 100), AppearanceMatching(7, 100),
-                populated, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null);
+                populated, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                competitions: new CompetitionSet());
 
             Assert.Throws<InvalidOperationException>(
                 () => SeasonSaveManager.Save(
                     PopulatedStore(), MidSeasonState(), matchOrNull: null, path,
-                    NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null),
+                    NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "ERR-028-008: an empty progression store must not overwrite a file carrying a roster.");
 
             SeasonSaveContents reloaded = SeasonSaveManager.Load(path);
@@ -1245,13 +1312,15 @@ namespace TacticalDirector.SeasonSave
             SeasonSaveManager.Save(
                 world, MidSeasonState(), matchOrNull: null, path,
                 TrainingMatching(7, 100), MedicalMatching(7, 100), AppearanceMatching(7, 100),
-                populated, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null);
+                populated, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                competitions: new CompetitionSet());
 
             Assert.Throws<InvalidOperationException>(
                 () => SeasonSaveManager.Save(
                     PopulatedStore(), MidSeasonState(), matchOrNull: null, path,
                     NoTraining, NoMedical, NoAppearance,
-                    ProgressionFor(PBlock(7, 100, lastAdvancedWorldDay: 1u)), new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null),
+                    ProgressionFor(PBlock(7, 100, lastAdvancedWorldDay: 1u)), new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "an empty career triple must not overwrite a file carrying one — the roster surviving "
                 + "beside the hole is what makes this silent.");
 
@@ -1273,7 +1342,8 @@ namespace TacticalDirector.SeasonSave
                 () => SeasonSaveManager.Save(
                     PopulatedStore(), MidSeasonState(), matchOrNull: null, path,
                     NoTraining, NoMedical, NoAppearance,
-                    ProgressionFor(PBlock(7, 100, lastAdvancedWorldDay: 1u)), new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null),
+                    ProgressionFor(PBlock(7, 100, lastAdvancedWorldDay: 1u)), new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "an empty career triple may freely create a new file — nothing there to protect.");
             Assert.IsTrue(File.Exists(path));
         }
@@ -1288,13 +1358,15 @@ namespace TacticalDirector.SeasonSave
             SeasonSaveManager.Save(
                 PopulatedStore(), MidSeasonState(), matchOrNull: null, path,
                 NoTraining, NoMedical, NoAppearance,
-                ProgressionFor(PBlock(7, 100, lastAdvancedWorldDay: 1u)), new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null);
+                ProgressionFor(PBlock(7, 100, lastAdvancedWorldDay: 1u)), new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                competitions: new CompetitionSet());
 
             Assert.DoesNotThrow(
                 () => SeasonSaveManager.Save(
                     PopulatedStore(), MidSeasonState(), matchOrNull: null, path,
                     NoTraining, NoMedical, NoAppearance,
-                    ProgressionFor(PBlock(7, 100, lastAdvancedWorldDay: 1u)), new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null),
+                    ProgressionFor(PBlock(7, 100, lastAdvancedWorldDay: 1u)), new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "overwriting an already career-less file is not a loss and must stay legal.");
         }
 
@@ -1306,7 +1378,8 @@ namespace TacticalDirector.SeasonSave
             Assert.DoesNotThrow(
                 () => SeasonSaveManager.Save(
                     PopulatedStore(), MidSeasonState(), matchOrNull: null, path,
-                    NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null),
+                    NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "an empty store may freely create a new file — there is nothing there to protect.");
             Assert.IsTrue(File.Exists(path));
         }
@@ -1317,12 +1390,14 @@ namespace TacticalDirector.SeasonSave
             string path = TempPath("already-empty-roster.season");
             SeasonSaveManager.Save(
                 PopulatedStore(), MidSeasonState(), matchOrNull: null, path,
-                NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null);
+                NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                competitions: new CompetitionSet());
 
             Assert.DoesNotThrow(
                 () => SeasonSaveManager.Save(
                     PopulatedStore(), MidSeasonState(), matchOrNull: null, path,
-                    NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null),
+                    NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "an empty store may overwrite a file that itself already carries an empty roster.");
         }
 
@@ -1349,7 +1424,7 @@ namespace TacticalDirector.SeasonSave
             DisciplineState tally = TallyFor(100);
 
             SeasonLoop restored = SeasonLoop.Restore(
-                world, SeasonStateCodec.Encode(MidSeasonState()), RoundResolutionMode.QuickSimAll,
+                world, SeasonStateCodec.Encode(MidSeasonState()), new CompetitionSet(), RoundResolutionMode.QuickSimAll,
                 careerOrNull: null, careerSquadsOrNull: null, progressionOrNull: null,
                 disciplineOrNull: tally);
 
@@ -1393,7 +1468,8 @@ namespace TacticalDirector.SeasonSave
             SeasonSaveManager.Save(
                 world, MidSeasonState(), matchOrNull: null, path,
                 TrainingMatching(7, 100), MedicalMatching(7, 100), AppearanceMatching(7, 100),
-                populated, TallyFor(100), disciplineWired: true, NoFinances, transfersOrNull: null);
+                populated, TallyFor(100), disciplineWired: true, NoFinances, transfersOrNull: null,
+                competitions: new CompetitionSet());
 
             // Everything else about the second save is legitimate — the roster and the career triple are
             // both populated, so neither sibling guard has anything to say. Only the tally is missing.
@@ -1402,7 +1478,8 @@ namespace TacticalDirector.SeasonSave
                     PopulatedStore(), MidSeasonState(), matchOrNull: null, path,
                     TrainingMatching(7, 100), MedicalMatching(7, 100), AppearanceMatching(7, 100),
                     ProgressionFor(PBlock(7, 100, lastAdvancedWorldDay: 1u)), new DisciplineState(),
-                    disciplineWired: false, NoFinances, transfersOrNull: null),
+                    disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "a save driving no discipline must not overwrite a file carrying a tally — the roster "
                 + "and the whole career surviving beside the hole is exactly what makes this silent.");
 
@@ -1426,7 +1503,8 @@ namespace TacticalDirector.SeasonSave
                 () => SeasonSaveManager.Save(
                     PopulatedStore(), MidSeasonState(), matchOrNull: null, path,
                     NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(),
-                    disciplineWired: false, NoFinances, transfersOrNull: null),
+                    disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "an unwired save may freely create a new file — there is nothing there to protect.");
             Assert.IsTrue(File.Exists(path));
         }
@@ -1440,13 +1518,15 @@ namespace TacticalDirector.SeasonSave
             SeasonSaveManager.Save(
                 PopulatedStore(), MidSeasonState(), matchOrNull: null, path,
                 NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(),
-                disciplineWired: false, NoFinances, transfersOrNull: null);
+                disciplineWired: false, NoFinances, transfersOrNull: null,
+                competitions: new CompetitionSet());
 
             Assert.DoesNotThrow(
                 () => SeasonSaveManager.Save(
                     PopulatedStore(), MidSeasonState(), matchOrNull: null, path,
                     NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(),
-                    disciplineWired: false, NoFinances, transfersOrNull: null),
+                    disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "overwriting an already card-less file is not a loss and must stay legal.");
         }
 
@@ -1462,11 +1542,13 @@ namespace TacticalDirector.SeasonSave
 
             SeasonSaveManager.Save(
                 world, MidSeasonState(), matchOrNull: null, path,
-                NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, TallyFor(100), disciplineWired: true, NoFinances, transfersOrNull: null);
+                NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, TallyFor(100), disciplineWired: true, NoFinances, transfersOrNull: null,
+                competitions: new CompetitionSet());
 
             SeasonSaveContents contents = SeasonSaveManager.Load(path);
             SeasonLoop resumed = SeasonLoop.Restore(
                 contents.World, SeasonStateCodec.Encode(contents.Season),
+                contents.Competitions,
                 RoundResolutionMode.QuickSimAll,
                 careerOrNull: null, careerSquadsOrNull: null, progressionOrNull: null,
                 disciplineOrNull: contents.Discipline);
@@ -1500,11 +1582,13 @@ namespace TacticalDirector.SeasonSave
 
             SeasonSaveManager.Save(
                 world, MidSeasonState(), matchOrNull: null, path,
-                NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, TallyFor(100), disciplineWired: true, NoFinances, transfersOrNull: null);
+                NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, TallyFor(100), disciplineWired: true, NoFinances, transfersOrNull: null,
+                competitions: new CompetitionSet());
 
             SeasonSaveContents contents = SeasonSaveManager.Load(path);
             SeasonLoop resumed = SeasonLoop.Restore(
                 contents.World, SeasonStateCodec.Encode(contents.Season),
+                contents.Competitions,
                 RoundResolutionMode.QuickSimAll);
 
             Assert.IsNull(resumed.Discipline, "Precondition: this resume drives no discipline.");
@@ -1542,7 +1626,8 @@ namespace TacticalDirector.SeasonSave
             SeasonSaveManager.Save(
                 PopulatedStore(), MidSeasonState(), matchOrNull: null, path,
                 NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, TallyFor(100),
-                disciplineWired: true, NoFinances, transfersOrNull: null);
+                disciplineWired: true, NoFinances, transfersOrNull: null,
+                competitions: new CompetitionSet());
             Assert.AreEqual(1, SeasonSaveManager.Load(path).Discipline.Count,
                 "Precondition: the destination carries the row the second save must not be able to "
                 + "delete.");
@@ -1551,7 +1636,8 @@ namespace TacticalDirector.SeasonSave
                 () => SeasonSaveManager.Save(
                     PopulatedStore(), MidSeasonState(), matchOrNull: null, path,
                     NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty,
-                    new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null),
+                    new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "the public long form must be able to SAY it drives no discipline, and be refused for "
                 + "it. While it asserted disciplineWired: true on the caller's behalf, this exact call "
                 + "wrote a zero-entry DISC block over a populated one with every gate green — and "
@@ -1641,7 +1727,8 @@ namespace TacticalDirector.SeasonSave
             SeasonSaveManager.Save(
                 PopulatedStore(), MidSeasonState(), matchOrNull: null, path,
                 NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(),
-                disciplineWired: false, finances, transfersOrNull: null);
+                disciplineWired: false, finances, transfersOrNull: null,
+                competitions: new CompetitionSet());
 
             ClubFinanceEntry[] got = SeasonSaveManager.Load(path).Finances;
 
@@ -1700,7 +1787,8 @@ namespace TacticalDirector.SeasonSave
             SeasonSaveManager.Save(
                 PopulatedStore(), MidSeasonState(), matchOrNull: null, path,
                 NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(),
-                disciplineWired: false, NoFinances, transfersOrNull: null);
+                disciplineWired: false, NoFinances, transfersOrNull: null,
+                competitions: new CompetitionSet());
 
             ClubFinanceEntry[] got = SeasonSaveManager.Load(path).Finances;
             Assert.IsNotNull(got, "an empty finance set restores as an empty array, never as null.");
@@ -1717,7 +1805,8 @@ namespace TacticalDirector.SeasonSave
                 () => SeasonSaveManager.Save(
                     PopulatedStore(), MidSeasonState(), matchOrNull: null, TempPath("x.season"),
                     NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(),
-                    disciplineWired: false, finances: null, transfersOrNull: null),
+                    disciplineWired: false, finances: null, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "Pass Array.Empty<ClubFinanceEntry>() to say a season tracks no finances (FR-FN-020).");
         }
 
@@ -1790,7 +1879,8 @@ namespace TacticalDirector.SeasonSave
             SeasonSaveManager.Save(
                 PopulatedStore(), MidSeasonState(), matchOrNull: null, path,
                 NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(),
-                disciplineWired: false, SeasonClubFinances(), transfersOrNull: null);
+                disciplineWired: false, SeasonClubFinances(), transfersOrNull: null,
+                competitions: new CompetitionSet());
             Assert.AreEqual(4, SeasonSaveManager.Load(path).Finances.Length,
                 "Precondition: the destination carries the entries the second save must not delete.");
 
@@ -1798,7 +1888,8 @@ namespace TacticalDirector.SeasonSave
                 () => SeasonSaveManager.Save(
                     PopulatedStore(), MidSeasonState(), matchOrNull: null, path,
                     NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(),
-                    disciplineWired: false, NoFinances, transfersOrNull: null),
+                    disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "a finance-less save over a populated finance block must be refused, not written: "
                 + "FR-FN-025 makes the entry permanent once created, so the empty set here is a drop.");
 
@@ -1817,12 +1908,14 @@ namespace TacticalDirector.SeasonSave
             Assert.DoesNotThrow(() => SeasonSaveManager.Save(
                 PopulatedStore(), MidSeasonState(), matchOrNull: null, path,
                 NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(),
-                disciplineWired: false, NoFinances, transfersOrNull: null));
+                disciplineWired: false, NoFinances, transfersOrNull: null,
+                competitions: new CompetitionSet()));
 
             Assert.DoesNotThrow(() => SeasonSaveManager.Save(
                 PopulatedStore(), MidSeasonState(), matchOrNull: null, path,
                 NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(),
-                disciplineWired: false, NoFinances, transfersOrNull: null),
+                disciplineWired: false, NoFinances, transfersOrNull: null,
+                competitions: new CompetitionSet()),
                 "an empty finance set over an empty one is the ONLY composition available before #40 "
                 + "T2, so it must save freely.");
         }
@@ -1836,7 +1929,7 @@ namespace TacticalDirector.SeasonSave
         /// </summary>
         private static SeasonLoop LoopDriving(WorldStore world, DisciplineState tally) =>
             SeasonLoop.Restore(
-                world, SeasonStateCodec.Encode(MidSeasonState()), RoundResolutionMode.QuickSimAll,
+                world, SeasonStateCodec.Encode(MidSeasonState()), new CompetitionSet(), RoundResolutionMode.QuickSimAll,
                 careerOrNull: null, careerSquadsOrNull: null, progressionOrNull: null,
                 disciplineOrNull: tally);
 
@@ -2090,7 +2183,8 @@ namespace TacticalDirector.SeasonSave
             Assert.Throws<InvalidOperationException>(
                 () => SeasonSaveManager.Save(
                     world, MidSeasonState(), matchOrNull: null, TempPath("cursor-behind.season"),
-                    NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null),
+                    NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet()),
                 "Save must refuse a world already past the season's next fixture day — Load refuses "
                 + "this file, and this root never writes what its own Load refuses.");
 
@@ -2128,7 +2222,8 @@ namespace TacticalDirector.SeasonSave
                 done.AdvanceCursorOneRound();
             }
 
-            SeasonSaveManager.Save(world, done, matchOrNull: null, path, NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null);
+            SeasonSaveManager.Save(world, done, matchOrNull: null, path, NoTraining, NoMedical, NoAppearance, ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                competitions: new CompetitionSet());
 
             SeasonSaveContents got = SeasonSaveManager.Load(path);
             Assert.IsTrue(got.Season.Calendar.IsSeasonComplete,
@@ -2791,4 +2886,5 @@ namespace TacticalDirector.SeasonSave
 // |         |            |        | rather than as a set — order is the property under test.        |
 // | 1.27 | 2026-10-18 | — | #31 T1 (ERR-030-054): long-form Save call sites pass transfersOrNull: null; frame Encode call sites pass an unwired TransfersBlock; Codec_FrameBlocksSitInTheirPinnedOrder pins the transfers block as frame field 11, match moves to 12. |
 // | 1.28 | 2026-12-22 | — | Cover competition framing and legacy optional-match framing. |
+// | 1.29 | 2026-12-22 | — | Lock the required registry and preserve its identity at Restore. |
 #endregion

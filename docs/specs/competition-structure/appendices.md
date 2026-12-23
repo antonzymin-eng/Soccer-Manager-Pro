@@ -1,9 +1,10 @@
 # Competition Structure #43 — Appendices
 
 **Created:** July 24, 2026
-**Last Updated:** December 22, 2026 (v0.3 — Pin the COMP block written by T1.)
+**Last Updated:** December 22, 2026 (v0.4 — Record the COMP format-identifier back-propagation (ERR-043-003).)
+**Last Updated (prior):** December 22, 2026 (v0.3 — Pin the COMP block written by T1.)
 **Last Updated (prior):** July 24, 2026 (v0.2 — cross-set AR pass 3; prior v0.1 initial)
-**Version:** 0.3
+**Version:** 0.4
 **Status:** APPROVED
 
 ---
@@ -63,7 +64,7 @@ regenerates both divisions' fixtures from the **post-swap** club sets (FR-CP-017
 keeps its `ClubId`; squads, finances, and knowledge overlays are untouched (FR-CP-016). Same
 standings ⇒ same swap, two runs identical.
 
-**C.3 Minimal identity.** A singleton collection: the sub-blob is `magic=COMP, version=1, instanceCount=1,
+**C.3 Minimal identity.** A singleton collection: the sub-blob is `magic=COMP (ERR-043-003), version=1, instanceCount=1,
 {0, RoundRobin, 0 entrants}`. The frame adds this block while the earlier payloads retain their layouts and contents (T-CP-NEU-001).
 
 #region VersionHistory
@@ -72,4 +73,5 @@ standings ⇒ same swap, two runs identical.
 | 0.1 | 2026-07-24 | — | Initial appendices (constant catalogue, sub-blob layout, worked draw/promotion/identity examples), promoted from design supplement v0.3. Status IN REVIEW. |
 | 0.2 | 2026-07-24 | — | Cross-set AR pass 3 (M-1 follow-through): the `CP_PURPOSE_RADIX` row enumerates `ShootoutTiebreak = 2` (FR-CP-026). |
 | 0.3 | 2026-12-22 | — | Pin the COMP block written by T1. |
+| 0.4 | 2026-12-22 | — | Record the COMP format-identifier back-propagation (ERR-043-003). |
 #endregion

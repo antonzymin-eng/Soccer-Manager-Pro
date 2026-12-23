@@ -1,10 +1,11 @@
 # Competition Structure #43 — Section 7: Future Extensions & T-Phase Plan
 
 **Created:** July 24, 2026
-**Last Updated:** December 22, 2026 (v0.5 — Record T1 persistence, compatibility and the composition boundary.)
+**Last Updated:** December 22, 2026 (v0.6 — Record the required save and restore arguments and reference #30's T1 guard exemption.)
+**Last Updated (prior):** December 22, 2026 (v0.5 — Record T1 persistence, compatibility and the composition boundary.)
 **Last Updated (prior):** December 22, 2026 (v0.4 — record the T0 league partition binding).
 **Last Updated (prior):** October 30, 2026 (v0.3 — §7.4 records implementation-time findings under roadmap C6; prior: July 24, 2026 (v0.2 — cross-set AR pass 3; prior v0.1 initial))
-**Version:** 0.5
+**Version:** 0.6
 **Status:** APPROVED
 
 ---
@@ -73,12 +74,11 @@ The October 30, 2026 review recorded these findings for the corresponding implem
   the binding. Per-competition suspension scoping remains a deep-tier change.
 
 - **Save-block integration (T1, #30 Appendix B.1).** Every v9 write carries the same valid league
-  binding, including calls to the long-form writer. There is no empty registry or variable membership
-  at T1, so defaulting that binding cannot erase competition state on either write path.
-  `SeasonLoop.Restore` takes the reconstructed registry, which `CareerSession.Resume` forwards.
-  The legacy v8 frame supplies the implicit league binding at load. T2 introduces variable
-  membership. That phase must add the family overwrite guard and cross-blob club coherence check
-  with its first writable multi-instance state (ERR-030-036/038/039/050).
+  binding. Long-form Save and `SeasonLoop.Restore` require a non-null registry.
+  `CareerSession.Resume` forwards the loaded registry. The approved v8 exception supplies the
+  implicit league binding during load. #30 Appendix B.1 records the narrowly scoped T1 guard
+  exemption and requires an overwrite guard and a club-coherence check in the same change as
+  the first writable variable registry (ERR-030-060).
 
 #region VersionHistory
 | Version | Date | Author | Notes |
@@ -88,4 +88,5 @@ The October 30, 2026 review recorded these findings for the corresponding implem
 | 0.3 | 2026-10-30 | — | §7.4: C6 findings recorded from the wide check against implemented code (#44 literal mirror, save-block integration). No normative text changed. |
 | 0.4 | 2026-12-22 | — | Links the T0 assembly and records the compiler-checked discipline partition key in §7.4. |
 | 0.5 | 2026-12-22 | — | Record T1 persistence, compatibility and the composition boundary. |
+| 0.6 | 2026-12-22 | — | Record the required save and restore arguments and reference #30's T1 guard exemption. |
 #endregion

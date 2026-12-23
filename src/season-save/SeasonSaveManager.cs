@@ -1,6 +1,7 @@
 // File:     src/season-save/SeasonSaveManager.cs
 // Created:  2026-07-22
-// Modified: 2026-12-22 (#43 T1)
+// Modified: 2026-12-22 (#43 T1 review, ERR-030-060)
+// Prior-Modified: 2026-12-22 (#43 T1)
 // Prior-Modified: 2026-11-18 (Profile serialization separately from filesystem work.)
 // Modified: 2026-10-20 (AR round 4 S4-L3 — v1.34: the guard summary's <see cref> names the real long-form Save signature; comments only.)
 // Modified: 2026-10-20 (L2 doc drift — v1.33: Load summary names the #31 transfers state and the FOUR
@@ -178,7 +179,7 @@ namespace TacticalDirector.SeasonSave
         /// roster, every contract must name a player that club's roster carries
         /// (<see cref="SeasonTransfersCoherence"/>).
         /// </para></param>
-        /// <param name="competitions">The league registry. Null uses the sole T1 binding.</param>
+        /// <param name="competitions">The required, non-null competition registry (ERR-030-060).</param>
         public static void Save(
             WorldStore world,
             SeasonState season,
@@ -192,7 +193,7 @@ namespace TacticalDirector.SeasonSave
             bool disciplineWired,
             ClubFinanceEntry[] finances,
             TransfersState transfersOrNull,
-            CompetitionSet competitions = null)
+            CompetitionSet competitions)
         {
             if (world == null)
             {
@@ -203,6 +204,10 @@ namespace TacticalDirector.SeasonSave
             {
                 throw new ArgumentNullException(nameof(season),
                     "A season save always carries a season state (FR-SN-019).");
+            }
+            if (competitions == null)
+            {
+                throw new ArgumentNullException(nameof(competitions));
             }
             // These two are REQUIRED and reject null rather than defaulting to the empty set. A default
             // of "null ⇒ empty" reads as a convenience, but what it actually means is that at T2 —
@@ -309,9 +314,7 @@ namespace TacticalDirector.SeasonSave
                 var disciplineBlock = new DisciplineBlock(DisciplineSaveCodec.Encode(discipline));
                 var financeBlock = new FinanceBlock(ClubFinancesSaveCodec.Encode(canonicalFinances));
                 var transfersBlock = new TransfersBlock(TransfersSaveCodec.Encode(transfersOrNull));
-                // T1 has one valid registry, so the default and a loaded binding encode identically.
-                var competitionBlock = new CompetitionBlock(CompetitionSaveCodec.Encode(
-                    competitions ?? new CompetitionSet()));
+                var competitionBlock = new CompetitionBlock(CompetitionSaveCodec.Encode(competitions));
                 byte[] matchBlob = matchOrNull != null ? MatchSaveManager.Encode(matchOrNull) : null;
                 blob = SeasonSaveCodec.Encode(
                     worldBlob, seasonBlob, in trainingBlock, in medicalBlock, in appearanceBlock,
@@ -1540,4 +1543,5 @@ namespace TacticalDirector.SeasonSave
 // | 1.34    | 2026-10-20 | —      | AR round 4 S4-L3 (comments only): the DisciplineState guard summary's <see cref> pointed at a Save overload that no longer exists (the long form gained ClubFinanceEntry[] and TransfersState); it names the real signature. |
 // | 1.35 | 2026-11-18 | — | Measure serialization separately from save file work on the pinned host. |
 // | 1.36 | 2026-12-22 | — | Compose the competition registry in the season save. |
+// | 1.37 | 2026-12-22 | — | Require the competition registry before encoding (ERR-030-060). |
 #endregion

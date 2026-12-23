@@ -1,7 +1,8 @@
 # Season & Competition Loop Specification #30 — Appendices
 
 **Created:** July 22, 2026
-**Last Updated:** December 22, 2026 (v1.13 — Align the version catalogue and the planned #50 cutoff with the v8 reader.)
+**Last Updated:** December 22, 2026 (v1.14 — Record the competition constants, required save and restore seam, and the T1 guard exemption (ERR-030-060).)
+**Last Updated (prior):** December 22, 2026 (v1.13 — Align the version catalogue and the planned #50 cutoff with the v8 reader.)
 **Last Updated (prior):** December 22, 2026 (v1.12 — Record the v9 competition frame and v8 read compatibility.)
 **Last Updated (prior):** November 20, 2026 (v1.11 — #44 T3 adds the quick-sim card discriminators and probability defaults.)
 **Last Updated (prior):** October 20, 2026 (v1.10 — ERR-030-058 (AR round 3, wording): the third cross-blob rule said "Four guards implement it today" while listing five (the #31 `RequireDestinationCarriesNoTransfers` guard was appended by ERR-030-054 without the count); now "Five", re-verified against `SeasonSaveManager`'s five `RequireDestinationCarriesNo*` methods. Prior update follows)
@@ -22,7 +23,7 @@
 **Last Updated (prior):** August 7, 2026 (v0.5 — the #29/#41 balance pass D2 (ERR-041-010(b)): Appendix B's outer-frame description gains the three mandatory career sub-blobs — the #29 training and #41 medical blocks (frame v2→3, landed at their T1 and previously unrecorded here) and the new #30 appearance block (frame v3→4), between the season block and the optional match block)
 **Last Updated (prior):** July 27, 2026 (v0.4 — back-props ERR-030-017 (#47 conditional authored sub-blob) + ERR-030-019 (#50 `SaveOriginStamp` in the outer frame) landed atomically with the ten-spec approval wave; Appendix B's outer-frame description amended)
 **Last Updated (prior):** July 25, 2026 (v0.3 — ERR-030-010 Appendix C venue correction, found at #30 T0)
-**Version:** 1.13
+**Version:** 1.14
 **Status:** APPROVED
 **Source:** `docs/tracking/season-competition-loop-design.md` v0.2
 
@@ -36,6 +37,9 @@ precedent — the spec's contract is the shapes/directions, the `[GT]` numbers a
 | Constant | Tag | Value | Meaning |
 |---|---|---|---|
 | `SEASON_SAVE_FORMAT_VERSION` | `[FIXED]` | 9 | outer season-frame version (owned by `SeasonSaveConstants`) — 1 → 2 at #30 T1 (the season block), 2 → 3 at #29/#41 T1 (the training + medical blocks), 3 → 4 at the balance pass D2 (the appearance block; Appendix B), 4 → 5 at #28 T1 (ERR-030-030): the mandatory `PROG` career-state sub-blob, 5 → 6 at #44 T1 (ERR-030-035): the mandatory `DISC` discipline sub-blob, 6 → 7 at #40 T1b (ERR-030-049): the mandatory `FNCE` finance sub-blob, 7 → 8 at #31 T1 (ERR-030-054): the mandatory `XFER` transfers sub-blob, 8 → 9 at #43 T1 (the mandatory `COMP` competition sub-blob). The codec reads v8 and v9 as described in Appendix B. General migration remains deferred under D-10 / #50. *(Row corrected at AR pass 13 M4 — it read 2 while Appendix B in this same file described the v4 frame; corrected again August 8, 2026 — it read 4 while #28 T1 shipped the v5 frame the same day.)* |
+| `SEASON_SAVE_FORMAT_VERSION_LEGACY_LEAGUE` | `[FIXED]` | 8 | accepted league-only read layout (ERR-030-060 and the one-off D-10 exception) |
+| `COMPETITION_SAVE_MAGIC` | `[CROSS]` | `"COMP"` | competition block identifier owned by #43 Appendix A |
+| `COMPETITION_SAVE_FORMAT_VERSION` | `[CROSS]` | 1 | competition block version owned by #43 Appendix A |
 | `SEASON_STATE_FORMAT_VERSION` | `[FIXED]` | 1 | the season sub-blob's own version (new) |
 | `APPEARANCE_SAVE_MAGIC` | `[FIXED]` | `"APPR"` | the appearance sub-blob's self-identifying leading tag (Appendix B.1; the ERR-029-005/ERR-041-009 rule — a format version is not a format identifier) |
 | `APPEARANCE_SAVE_FORMAT_VERSION` | `[FIXED]` | 1 | the appearance sub-blob's own version (Appendix B.1) |
@@ -154,7 +158,7 @@ discipline → finance → transfers → competition → [match]`.)*
 The [competition block](../competition-structure/appendices.md#appendix-b--competition-sub-blob-layout-kd-6)
 persists the singleton league binding with the `COMP` identifier. The v8 reader uses the same
 frame layout through transfers, then reads any optional match. The save manager supplies the
-implicit league binding for v8, and subsequent writes use v9. Frames older than v8 remain unsupported.
+implicit league binding for v8 under the approved one-off D-10 exception. Subsequent writes use v9. Frames older than v8 remain unsupported (ERR-030-060).
 
 **B.1 The appearance sub-blob's byte layout (ERR-030-028, balance-pass AR pass 5).** Pinned here
 because **each supported version keeps its original byte layout** — the exact reasoning ERR-029-004 / ERR-041-008 recorded when the sibling #29/#41
@@ -317,12 +321,18 @@ in the file — where #28's roster loss at least leaves the bootstrap. **A block
 after this rule MUST bring its own guard**; inheriting a sibling's predicate is what made ERR-030-036 the
 third recurrence of ERR-028-008's shape.
 
+**Competition registry at T1 (ERR-030-060).** The long-form writer requires a non-null
+`CompetitionSet` and the loop writer forwards the loop's registry. Both can encode only the one
+canonical v1 league binding. That invariant is the T1 exception to a separate destination guard.
+The first phase that writes variable competition state MUST add the competition overwrite guard
+and cross-blob club-coherence check in the same change.
+
 The `SeasonLoop` composition boundary carries the other half: **every persisted block family must be
 expressible on the resume path as soon as its frame can contain populated state**, or the correct resume
 cannot be written and the guard above becomes the only thing standing between a resumed career and the
 loss. `SeasonLoop.Restore`'s parameter list is that surface (`careerOrNull`, `careerSquadsOrNull`,
-`progressionOrNull`, `disciplineOrNull`, `financesOrNull`, `transfersOrNull` — the last added at #31 T1,
-ERR-030-054). Whether the runtime producer is wired is
+`progressionOrNull`, `disciplineOrNull`, `financesOrNull`, `transfersOrNull`, and the required
+`competitions` argument from `SeasonSaveContents.Competitions` at #43 T1 (ERR-030-060)). Whether the runtime producer is wired is
 irrelevant: a populated block can arrive from `Load`, and a subsequent `Save(SeasonLoop, ...)` MUST
 preserve it. `ERR-030-050` expressly supersedes `ERR-030-049`'s producer-wired narrowing without rewriting
 that historical row. #40 T1b therefore owns the finance carrier and resume seam; T2 owns only production
@@ -437,4 +447,5 @@ is a **total order** — no two rows ever compare equal (FR-SN-007).
 | 1.11 | 2026-11-20 | — | #44 T3 adds the quick-sim card discriminators and probability defaults. |
 | 1.12 | 2026-12-22 | — | Record the v9 competition frame and v8 read compatibility. |
 | 1.13 | 2026-12-22 | — | Record the #43 T1 bump in the version catalogue and distinguish current v8 read support from the planned #50 cutoff. |
+| 1.14 | 2026-12-22 | — | Record the competition constants, required save and restore seam, and the T1 guard exemption (ERR-030-060). |
 #endregion

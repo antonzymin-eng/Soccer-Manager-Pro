@@ -1,10 +1,11 @@
 # Competition Structure #43 — Section 4: Architecture
 
 **Created:** July 24, 2026
-**Last Updated:** December 22, 2026 (v0.3 — Correct the assembly direction and record T1 save composition.)
+**Last Updated:** December 22, 2026 (v0.4 — Record the dependency correction and the fixed-size T1 codec gates (ERR-043-002/003).)
+**Last Updated (prior):** December 22, 2026 (v0.3 — Correct the assembly direction and record T1 save composition.)
 **Last Updated (prior):** December 22, 2026 (v0.2 — Record the T0 assembly and #44 league id reference.)
 **Last Updated (prior):** July 24, 2026 (v0.1 — initial)
-**Version:** 0.3
+**Version:** 0.4
 **Status:** APPROVED
 
 ---
@@ -23,7 +24,7 @@ SeasonSave (#30 composition) ───► #43 Competition (T1 save composition)
 #43 Competition ────────────────► #16 DeterministicSim (serialization at T1)
 ```
 
-The graph remains acyclic through T1. SeasonSave already depends on Discipline, so a reverse
+The graph remains acyclic through T1 (ERR-043-002). SeasonSave already depends on Discipline, so a reverse
 Competition → SeasonSave reference would close a cycle through Discipline.
 
 ## 4.2 File layout (proposed, at T-phase)
@@ -50,9 +51,10 @@ season is #30's season plus an inert registry.
 
 `CompetitionSaveCodec.Encode(CompetitionSet) → byte[]` produces the opaque sub-blob; the root
 places it after transfers and before the optional match in #30's version 9 frame. The reader
-supplies the league binding for version 8. At T1 the codec validates the format identifier,
-version and league binding. It bounds reads against `total − offset` and rejects trailing bytes
-(F3/F4). The multi-instance codec will enforce ascending competition and entrant ids and
+supplies the league binding for the approved v8 compatibility exception. At T1 the codec
+validates the `COMP` identifier (ERR-043-003), version, instance count and league binding.
+It checks the header size before reading and requires the exact v1 block size before reading the
+binding (F3/F4). The multi-instance codec will enforce ascending competition and entrant ids and
 validate bracket coherence. Appendix B defines the layout. The #30 season block owns the
 league's fixture and table data.
 
@@ -77,4 +79,5 @@ league's fixture and table data.
 | 0.1 | 2026-07-24 | — | Initial §4 (assembly/reference direction, file layout, the instance-0 binding, save composition, root/#30 interface contracts), promoted from design supplement v0.3. Status IN REVIEW. |
 | 0.2 | 2026-12-22 | — | Record the T0 assembly and #44 league id reference. |
 | 0.3 | 2026-12-22 | — | Correct the assembly direction and record T1 save composition. |
+| 0.4 | 2026-12-22 | — | Record the dependency correction and the fixed-size T1 codec gates (ERR-043-002/003). |
 #endregion

@@ -1,6 +1,7 @@
 // File:     src/season-save/tests/SeasonSaveTransfersTests.cs
 // Created:  2026-10-18
-// Modified: 2026-12-22 (#43 T1)
+// Modified: 2026-12-22 (#43 T1 review, ERR-030-060)
+// Prior-Modified: 2026-12-22 (#43 T1)
 // Prior-Modified: 2026-10-20 (M6 orphan-contract negatives at Load and composition; L2 stale comment — v1.1)
 // Author:   —
 // Spec:     Transfers, Contracts & Negotiation #31 §4.4 / §5.5 T-TX-DET-001 / §7.1 T1, FR-TX-012/014/027/028;
@@ -15,6 +16,7 @@ using System.IO;
 
 using NUnit.Framework;
 
+using TacticalDirector.Competition;
 using TacticalDirector.ClubFinances;
 using TacticalDirector.Discipline;
 using TacticalDirector.InjuriesMedical;
@@ -69,7 +71,7 @@ namespace TacticalDirector.SeasonSave
             // The documented resume path must be able to carry it (the ERR-030-036 lesson), and a
             // Save As from the resumed loop must write the identical block.
             SeasonLoop resumed = SeasonLoop.Restore(
-                contents.World, SeasonStateCodec.Encode(contents.Season), RoundResolutionMode.QuickSimAll,
+                contents.World, SeasonStateCodec.Encode(contents.Season), contents.Competitions, RoundResolutionMode.QuickSimAll,
                 progressionOrNull: contents.Progression, financesOrNull: contents.Finances,
                 transfersOrNull: contents.Transfers);
             string copy = TempPath("resumed.season");
@@ -187,7 +189,8 @@ namespace TacticalDirector.SeasonSave
                 world, season, null, TempPath("orphan.season"),
                 Array.Empty<ClubTrainingStates>(), Array.Empty<ClubInjuryStates>(),
                 Array.Empty<ClubAppearanceStates>(), progression, new DisciplineState(),
-                disciplineWired: false, Array.Empty<ClubFinanceEntry>(), state));
+                disciplineWired: false, Array.Empty<ClubFinanceEntry>(), state,
+                competitions: new CompetitionSet()));
 
             Assert.That(e.ParamName, Is.EqualTo("transfersOrNull"));
             StringAssert.Contains("does not carry", e.Message);
@@ -347,4 +350,5 @@ namespace TacticalDirector.SeasonSave
 // |         |            |        | the roster rule at Load and at composition); stale "TransfersState's  |
 // |         |            |        | own id check" comment corrected (deleted by ERR-031-005).             |
 // | 1.2 | 2026-12-22 | — | Preserve the competition block when reframing. |
+// | 1.3 | 2026-12-22 | — | Pass the explicit competition registry at the save/restore seam. |
 #endregion

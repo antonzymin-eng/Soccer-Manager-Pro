@@ -1,6 +1,7 @@
 // File:     src/season-save/SeasonLoop.cs
 // Created:  2026-07-26
-// Modified: 2026-12-22 (#43 T1)
+// Modified: 2026-12-22 (#43 T1 review, ERR-030-060)
+// Prior-Modified: 2026-12-22 (#43 T1)
 // Prior-Modified: 2026-12-21
 // Author:   —
 // Modified (prior): 2026-11-20 (#44 T3 review: route quick-sim probability preflight through the existing driver.)
@@ -1685,6 +1686,8 @@ namespace TacticalDirector.SeasonSave
         /// or null when the save carried none. Threaded here so the documented resume path can carry it at
         /// all — the ERR-030-036 lesson (a Restore with no parameter for a block makes the correct resume
         /// inexpressible).</param>
+        /// <param name="competitions">The required #43 registry from <see cref="SeasonSaveContents.Competitions"/>
+        /// (ERR-030-060).</param>
         /// <exception cref="System.ArgumentException">The blob is malformed (F3), the restored pair
         /// violates the cursor invariant (F4), or a non-empty finance set disagrees with the season club
         /// universe.</exception>
@@ -1694,22 +1697,27 @@ namespace TacticalDirector.SeasonSave
         public static SeasonLoop Restore(
             WorldStore world,
             byte[] seasonBlob,
+            CompetitionSet competitions,
             RoundResolutionMode mode = RoundResolutionMode.ManagedThroughEngine,
             PlayerCareerStates careerOrNull = null,
             ISquadProvider careerSquadsOrNull = null,
             ProgressionEngine progressionOrNull = null,
             DisciplineState disciplineOrNull = null,
             ClubFinanceEntry[] financesOrNull = null,
-            TransfersState transfersOrNull = null,
-            CompetitionSet competitionsOrNull = null)
+            TransfersState transfersOrNull = null)
         {
+            if (competitions == null)
+            {
+                throw new System.ArgumentNullException(nameof(competitions));
+            }
+
             SeasonState restoredSeason = SeasonStateCodec.Decode(seasonBlob);
             ClubFinanceEntry[] restoredFinances = SeasonFinanceCoherence.NormalizeLegacyRestore(
                 restoredSeason, financesOrNull, nameof(financesOrNull));
 
             return new SeasonLoop(
                 world, restoredSeason, mode, careerOrNull, careerSquadsOrNull,
-                progressionOrNull, disciplineOrNull, restoredFinances, transfersOrNull, competitionsOrNull);
+                progressionOrNull, disciplineOrNull, restoredFinances, transfersOrNull, competitions);
         }
 
         /// <summary>
@@ -2634,4 +2642,5 @@ namespace TacticalDirector.SeasonSave
 // | 1.52 | 2026-12-21 | — | Expose the existing filter and automatic starting XI as a read-only preview. |
 // | 1.53 | 2026-12-21 | — | Document that the preview precedes any kickoff-day changes. |
 // | 1.54 | 2026-12-22 | — | Compose the competition registry in the season save. |
+// | 1.55 | 2026-12-22 | — | Require the loaded competition registry at Restore (ERR-030-060). |
 #endregion

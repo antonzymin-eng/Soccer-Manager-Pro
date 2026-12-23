@@ -1,8 +1,9 @@
 # Competition Structure #43 — Section 2: Requirements, Data Structures, Failure Modes
 
 **Created:** July 24, 2026
-**Last Updated:** July 24, 2026 (v0.3 — cross-set AR pass 3; prior v0.2 PASS-1, v0.1 initial)
-**Version:** 0.3
+**Last Updated:** December 22, 2026 (v0.4 — Align FR-CP-003 with the v1 COMP header (ERR-043-003).)
+**Last Updated (prior):** July 24, 2026 (v0.3 — cross-set AR pass 3; prior v0.2 PASS-1, v0.1 initial)
+**Version:** 0.4
 **Status:** APPROVED
 
 ---
@@ -13,7 +14,7 @@
 |---|---|---|---|
 | FR-CP-001 | A league MUST be a competition **instance** (`CompetitionFormat.RoundRobin`), not a separate type; `CompetitionFormat { RoundRobin = 0, Knockout = 1, GroupThenKnockout = 2 }` MUST be ordinal-stable. | MUST | KD-1 |
 | FR-CP-002 | Instance 0 MUST be a **binding row only** (an id/tag — "the league lives in #30"): #43 MUST hold no #30 object or live reference; instance-0 reads MUST go through the composition root against #30's read surface (FR-SN-032/033 respected). | MUST | KD-1 |
-| FR-CP-003 | A season under the singleton collection (`{instance 0}`) MUST advance **byte-identical** to bare #30: no draw, no stream registered, the (a') point unvisited, the sub-blob = version + the instance-0 binding only. | MUST | KD-8 |
+| FR-CP-003 | A season under the singleton collection (`{instance 0}`) MUST advance **byte-identical** to bare #30: no draw, no stream registered, the (a') point unvisited, the sub-blob carries the COMP identifier, version, instance count and instance-0 binding only. | MUST | KD-8 |
 | FR-CP-004 | `CompetitionId` MUST be config-assigned at genesis (deterministic; instance 0 = 0; never reused); the registry MUST store and decode instances in ascending `CompetitionId` order. | MUST | KD-1 |
 | FR-CP-005 | Entrant sets MUST be stored, decoded, and fed to every draw in **canonical ascending `ClubId` order**; a shuffled-input entrant set MUST produce the same pairings as the canonical input (no unordered iteration ever feeds a draw). | MUST | KD-7 |
 | FR-CP-006 | Round-robin instances MUST reuse #30's `FixtureScheduler.Generate(clubIds, seed)` and `LeagueTable` per instance; #43 MUST NOT re-implement fixture-generation or table logic. The per-instance seed MUST be a **pure, draw-free derivation** `instanceSeed = DeriveInstanceSeed(worldSeed, competitionId, seasonNumber)` (no stream, no cursor — a deterministic hash, the #30 `DeriveNextSeasonSeed` class); distinct instances MUST NOT share a fixture sequence. | MUST | KD-1/KD-2 |
@@ -83,4 +84,5 @@ public enum CompetitionDrawPurpose : byte { Pairing = 0, GroupAssign = 1, Shooto
 | 0.1 | 2026-07-24 | — | Initial §2 (FR-CP-001..025, data structures, F1..F6), promoted from design supplement v0.3. Status IN REVIEW. |
 | 0.2 | 2026-07-24 | — | Section-file AR PASS-1 (M): FR-CP-006 pins the per-instance seed as a **pure draw-free derivation** (`DeriveInstanceSeed(worldSeed, competitionId, seasonNumber)`, distinct instances never share a fixture sequence) — §3.1 introduced it with no FR/test coverage, letting an implementer draw it from a stream and break the draw-free minimal claim. |
 | 0.3 | 2026-07-24 | — | Cross-set AR pass 3: **M-1** — new FR-CP-026 pins the **keyed knockout tie-break** (`ShootoutTiebreak` purpose, winner = entrant at `draw mod 2` on a level result) — a drawn cup match had NO specified winner while F4 required one, an undefined behaviour on a common input. **M-2** — new FR-CP-027 pins the **power-of-two entrant/group-count config gate** (fail-loud at genesis) — the §3.3 halving/pairing gates silently assumed 2^k; byes deferred to §7.2. **L** — F2 gains the non-power-of-two config and merged-view slotting-infeasibility conditions. `ShootoutTiebreak = 2` appended to `CompetitionDrawPurpose`. |
+| 0.4 | 2026-12-22 | — | Align FR-CP-003 with the v1 COMP header (ERR-043-003). |
 #endregion

@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/CareerSessionTests.cs
 // Created:  2026-10-18
-// Modified: 2026-12-22 (#43 T1 full-season neutrality regression)
+// Modified: 2026-12-22 (#43 T1 review, ERR-030-060)
+// Prior-Modified: 2026-12-22 (#43 T1 full-season neutrality regression)
 // Prior-Modified: 2026-11-25
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P7 (D-P7-1/2), roadmap C4,
@@ -18,7 +19,6 @@ using System.Security.Cryptography;
 
 using NUnit.Framework;
 
-using TacticalDirector.Competition;
 using TacticalDirector.SeasonSave;
 using TacticalDirector.Transfers;
 
@@ -238,10 +238,6 @@ namespace TacticalDirector.ClientApp.Tests
             CareerSession resumed = CareerSession.Resume(tempB.Slots, CareerSaveSlot.Manual2, RoundResolutionMode.QuickSimAll);
             Assert.AreEqual(CareerChangeKind.Resumed, resumed.LastChange.Kind);
             Assert.AreEqual(interrupted.ManagedClubName, resumed.ManagedClubName);
-            SeasonSaveBlobs saved = SeasonSaveCodec.Decode(
-                File.ReadAllBytes(tempB.Slots.SavePath(CareerSaveSlot.Manual2)));
-            CollectionAssert.AreEqual(saved.CompetitionBlob, CompetitionSaveCodec.Encode(resumed.Loop.Competitions),
-                "resume must preserve the competition binding in the save frame.");
             Assert.IsNotNull(resumed.Loop.TransfersSnapshot(), "resume must retain #31 wiring.");
             CollectionAssert.AreEqual(
                 TransfersSaveCodec.Encode(interrupted.Loop.TransfersSnapshot()),
@@ -323,4 +319,5 @@ namespace TacticalDirector.ClientApp.Tests
 // |         |            |        | the next Continue picks the older intact slot.                 |
 // | 1.4 | 2026-12-22 | — | Verify the resumed competition binding against the frame. |
 // | 1.5 | 2026-12-22 | — | Pin full-season save bytes against the pre-#43 baseline. |
+// | 1.6 | 2026-12-22 | — | Use the season-save identity test for the registry contract. |
 #endregion

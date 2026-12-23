@@ -1,6 +1,7 @@
 // File:     src/competition/tests/CompetitionSetTests.cs
 // Created:  2026-12-22
-// Modified: 2026-12-22 (#43 T1)
+// Modified: 2026-12-22 (#43 T1 review, ERR-043-003)
+// Prior-Modified: 2026-12-22 (#43 T1)
 // Prior-Modified: 2026-12-22
 // Author:   —
 // Spec:     Competition Structure #43 §5.1 and §5.7; Discipline & Suspensions #44 FR-DC-012
@@ -95,10 +96,11 @@ namespace TacticalDirector.Competition.Tests
 
             byte[] truncated = new byte[bytes.Length - 1];
             Array.Copy(bytes, truncated, truncated.Length);
-            Assert.Throws<InvalidOperationException>(() => CompetitionSaveCodec.Decode(truncated));
+            Assert.Throws<InvalidDataException>(() => CompetitionSaveCodec.Decode(truncated));
 
             bytes[11] = 0x80;
-            Assert.Throws<InvalidOperationException>(() => CompetitionSaveCodec.Decode(bytes));
+            var invalidCount = Assert.Throws<InvalidDataException>(() => CompetitionSaveCodec.Decode(bytes));
+            StringAssert.Contains("2147483649", invalidCount.Message);
         }
 
         /// <summary>The competition assembly uses the shared serializer and owns its league binding.</summary>
@@ -120,4 +122,5 @@ namespace TacticalDirector.Competition.Tests
 // | Version | Date       | Author | Notes                            |
 // | 1.0     | 2026-12-22 | —      | Checks the T0 registry contract. |
 // | 1.1 | 2026-12-22 | — | Allow the shared serializer assembly. |
+// | 1.2 | 2026-12-22 | — | Verify unified malformed-data exceptions and count diagnostics. |
 #endregion
