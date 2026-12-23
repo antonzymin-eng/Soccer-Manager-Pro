@@ -1,0 +1,23 @@
+{
+    "name": "TacticalDirector.Audio.Tests",
+    "rootNamespace": "TacticalDirector.Audio.Tests",
+    "references": [
+        "TacticalDirector.Audio",
+        "TacticalDirector.TestingStrategy",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

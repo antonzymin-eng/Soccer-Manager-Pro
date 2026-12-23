@@ -14,7 +14,12 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 23, 2026 (Competition Structure #43 T2) — **v2.288.**
+> **Last Updated:** December 23, 2026 (Match Presentation #48 T0 and Audio #51 T0) — **v2.289.**
+> New assemblies `match-presentation` (cue and commentary identities, value types, selection mix,
+> animation derivation, cue mapper) and `audio` (bus set, cue catalogue, caption decisions, ducking
+> rules), each with a test assembly. No existing source file changed.
+>
+> **Last Updated (prior):** December 23, 2026 (Competition Structure #43 T2) — **v2.288.**
 > Added the immutable division records, standalone COMP v2 layout and SeasonCompetitionRoundRobin
 > integration seam. Tested result application after restore and the staged membership swap
 > using #30 final standings. SeasonSaveManager and SeasonLoop reject a two-division registry
@@ -3073,6 +3078,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.289 | 2026-12-23 | — | #48 T0 `src/match-presentation/` and #51 T0 `src/audio/`, with tests. No production consumer. |
 | 2.288 | 2026-12-23 | — | #43 T2 round-robin records, standalone COMP v2 codec, fixture and table conversion, and staged promotion/relegation. |
 | 2.287 | 2026-12-22 | — | Competition #43 T0/T1 and review. The COMP v1 codec reports malformed data consistently. SeasonSaveManager v1.37 and SeasonLoop v1.55 require the competition registry. CareerSession v1.12 carries it from the loaded save. |
 | 2.286 | 2026-12-17 | — | ERR-003-012: MatchEngineCollisionTraceTests v1.2 covers one-time knockdown delivery across a pending keeper whistle for both teams. |

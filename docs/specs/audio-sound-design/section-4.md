@@ -1,8 +1,9 @@
 # Audio & Sound Design #51 — Section 4: Architecture
 
 **Created:** July 27, 2026
-**Last Updated:** July 27, 2026 (v0.1 — initial section-file set)
-**Version:** 0.1
+**Last Updated:** December 23, 2026 (v0.2 — ERR-051-001 discharged with #51 T0)
+**Last Updated (prior):** July 27, 2026 (v0.1 — initial section-file set)
+**Version:** 0.2
 **Status:** APPROVED
 
 ---
@@ -40,6 +41,8 @@ src/audio/
 ├── CueKey.cs                   # #51's OWN catalogue identity — never #48's CueId
 ├── CaptionId.cs                # #51-OWNED; #49 reads it, #51 holds no #49 type
 ├── CaptionDecision.cs          # no default; `default` is DEFINED invalid (FR-AU-024)
+├── AssetRef.cs                 # one asset or a variant SET; the host picks (ERR-051-001)
+├── CueParams.cs                # attenuation, pan, loop — not #48's CueParams (ERR-051-001)
 ├── CueEntry.cs                 # ctor REFUSES an undeclared caption decision
 ├── CueCatalogue.cs             # CueKey -> CueEntry; internally completeness-checkable
 ├── DuckingRow.cs               # (trigger, ducked, attenuation, attack, release)
@@ -61,7 +64,8 @@ surface, and no tap — it is the only presentation-class spec in this wave that
 simulation.
 
 **CS0104 pre-check.** #51 introduces `AudioBus`, `CueKey`, `CaptionId`, `CaptionDecision`, `CueEntry`,
-`CueCatalogue`, `DuckingRow`, `DuckingTable`, `AudioSettingsFragment`, `IAudioPlayback`, `AudioMixer`.
+`CueCatalogue`, `DuckingRow`, `DuckingTable`, `AudioSettingsFragment`, `IAudioPlayback`, `AudioMixer`,
+`AudioConstants`, and the two this list first omitted, `AssetRef` and `CueParams` (ERR-051-001).
 Each was checked against every name that could be in scope with it before authoring, because this project
 has hit CS0104 twice (`TacticTranslation`, `PlayerAttributes`).
 
@@ -171,4 +175,5 @@ assumed.
 | Version | Date | Author | Notes |
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial §4 (the leaf assembly referencing nothing; file layout with three deliberate absences and the `CueParams` collision named as real, unavoidable and confined to exactly one file; the closed bus graph argued as a correctness decision rather than a simplification; the shell join, with R-2's dumping-ground warning placed at the file it concerns; §4.5 the one inbound edge, with the argument that the layer scan must therefore be **directional** or it will flag the correct architecture and invite the wrong repair; state and persistence; neighbour contracts and a standing review item naming the half a reference graph cannot prove). Status IN REVIEW. |
+| 0.2 | 2026-12-23 | — | **ERR-051-001** (with T0 code): `AssetRef` and `CueParams` added to the file layout and to the CS0104 list. The scan was re-run over the full list at the T0 head: the only shared name is `CueParams`, as designed. |
 #endregion

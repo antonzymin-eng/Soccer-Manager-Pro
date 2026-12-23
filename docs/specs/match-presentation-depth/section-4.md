@@ -1,21 +1,34 @@
 # Match Presentation Depth #48 — Section 4: Architecture
 
 **Created:** July 27, 2026
-**Last Updated:** July 27, 2026 (v0.1 — initial section-file set)
-**Version:** 0.1
+**Last Updated:** December 23, 2026 (v0.2 — ERR-048-002, landed with #48 T0)
+**Last Updated (prior):** July 27, 2026 (v0.1 — initial section-file set)
+**Version:** 0.2
 **Status:** APPROVED
 
 ---
 
 ## 4.1 Assembly and reference direction
 
-New assembly **`TacticalDirector.MatchPresentation`** at `src/match-presentation/`, referencing
-**`TacticalDirector.MatchEngine`** (the observation surface) and **`TacticalDirector.MatchViewer`** (frame
-types) — and nothing else.
+New assembly **`TacticalDirector.MatchPresentation`** at `src/match-presentation/`. Unity requires an
+`.asmdef` to list every assembly whose types its sources name, so the permitted set is exact and grows
+only with a T-phase (ERR-048-002):
+
+| Assembly | From | Why |
+|---|---|---|
+| `MatchEngine` | T0 | squad size, team count and agent-id space; from T1, the observation surface |
+| `EventSystem` | T0 | the match event records and the card kinds |
+| `BallPhysics` | T0 | `RestartType`; from T1, `BallState` behind `BallView` |
+| `DeterministicSim` | T0 | the physics tick rate |
+| `ProjectConstants` | T0 | the `[GT]` config loader |
+| `AgentMovement` | T1 | `AgentState` behind `AgentView` |
+| `MatchViewer` | T2 | frame types |
+
+Nothing else may be referenced. `T-MP-BOUND-003` asserts the set exactly.
 
 ```
 #38 (ui-framework) ──▶ {#48, match-viewer, match-client-core, match-engine}
-#48                ──▶ {match-engine, match-viewer}
+#48                ──▶ {match-engine, match-viewer, and the foundations tabled above}
 boundary(MatchTextBoundary) ──▶ {#48, #49}
 shell(CueSinkAdapter)       ──▶ {#48, #51}
 ```
@@ -36,7 +49,9 @@ identities; the **adapters** at the shell and boundary are what touch `#51` and
 #48 either**, which is what keeps a Wave-8 spec from becoming a Wave-7 dependency (FR-MP-025).
 
 **CS0104 pre-check.** #48 introduces `CommentaryIntent`, `CueId`, `CommentaryLine`, `CommentarySlots`,
-`CommentaryFeedView`, `AnimationFrameView`, `CommentaryRecorder`, `CueMapper`, `ICueSink`, `CueParams`.
+`CommentaryFeedView`, `AnimationFrameView`, `CommentaryRecorder`, `CueMapper`, `ICueSink`, `CueParams`,
+and, from T0 (ERR-048-002), `NoOpCueSink`, `AgentPose`, `GaitState`, `SelectionMix`, `AnimationDeriver`
+and `MatchPresentationConstants`. The one shared name is `CueParams`, which #51 also declares by design.
 Each was checked against every name that could be in scope with it before authoring, because this project
 has hit CS0104 twice (`TacticTranslation`, `PlayerAttributes`). Note `CommentarySlots` is deliberately
 **not** named `InteractionSlots` / `MediaSlots` / `InboxSlots` — FR-LC-014 pins that the producers' slots
@@ -48,14 +63,19 @@ are **disjoint**, so a shared name would suggest a compatibility that must not e
 src/match-presentation/
 ├── MatchPresentationConstants.cs   # the Appendix A catalogue — no magic numbers in formula code
 ├── CommentaryIntent.cs             # APPEND-only; the #49 LocalOrdinal AND an export-embedded value
-├── CueId.cs                        # APPEND-only; #51's catalogue will be keyed on it
+├── CueId.cs                        # APPEND-only; the SHELL's CueId -> CueKey table is keyed on it
 ├── CommentaryLine.cs               # {tick, intent, slots} — native values only
 ├── CommentarySlots.cs              # #48's disjoint slots
 ├── CommentaryRecorder.cs           # FM-MP-01 — runs on the TICK thread
 ├── SelectionMix.cs                 # FM-MP-02 — local keyed SplitMix64; no stream, no cursor
 ├── AnimationDeriver.cs             # FM-MP-03 — over the observation history; no engine field
 ├── CueMapper.cs                    # FM-MP-04 — the CueId validity guard lives HERE, not in the sink
+├── CueParams.cs                    # when, who, where — not #51's CueParams
 ├── ICueSink.cs                     # declared by #48; the SHELL implements it (FR-MP-025)
+├── NoOpCueSink.cs                  # the FR-MP-026 default
+├── PresentationGate.cs             # the F1–F3 input gates, shared by every surface
+├── AgentPose.cs                    # one agent's derived pose
+├── GaitState.cs                    # Walk / Jog / Sprint
 ├── CommentaryFeedView.cs           # bounded by-value window (FR-MP-029)
 ├── AnimationFrameView.cs           # by-value; same `where T : struct` constraint
 └── tests/
@@ -206,4 +226,5 @@ against the observation surface is asserted **behaviourally** in §5.2, and the 
 | Version | Date | Author | Notes |
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial §4 (assembly with the `match-client-core` trap named as one line away, the CS0104 pre-check incl. the deliberate slot-type non-collision, file layout with three deliberate absences and the reason `SelectionMix` is stateless and separate, the shared tap as a joined #37 contract, the #38 hosting split and the read-direction thread discipline, the two identically-inverted seams, state and persistence, neighbour contracts). The standing review item is scoped to the **adapters** as well as to #48, since they are the only code holding both sides. Status IN REVIEW. |
+| 0.2 | 2026-12-23 | — | **ERR-048-002** (with T0 code): §4.1's "and nothing else" named two references, which cannot compile under Unity: an `.asmdef` must list every assembly whose types its sources name. Replaced with the exact T0 set plus the T1/T2 additions. §4.2 gains the five files T0 needed, and its `CueId` comment drops the claim ERR-048-001 withdrew. The CS0104 scan was re-run over the full list at the T0 head. |
 #endregion

@@ -1,6 +1,8 @@
 # Path to Playable — Implementation Roadmap
 
-**Last Updated:** December 21, 2026 (later) — v1.24: Checklist item 1 is **done**: the owner merged the Squad and Availability screens in PR #595 (`ed642d33`). Items 2 and 3 are next and have no remaining blocker; the acceptance head is the owner's choice. At `ed642d33`, `bash tools/pm2-acceptance/check-driver.sh` gave `HARNESS OK` (exit 0) on Windows Git Bash with .NET SDK 8.0.425, against the rebuilt ClientApp assemblies. It is not a Unity compile, so driver v2.6 is still uncompiled by Unity.
+**Last Updated:** December 23, 2026 — v1.25: At the owner's direction, #48 T0 and #51 T0 land off the critical path. Both are inert and the game stays silent. #51 T2 stays behind #48 T1 and #51 T1. #47 stays deferred until authored starts are in scope (D-13). PM-2 scope and order are unchanged.
+
+**Last Updated (prior):** December 21, 2026 (later) — v1.24: Checklist item 1 is **done**: the owner merged the Squad and Availability screens in PR #595 (`ed642d33`). Items 2 and 3 are next and have no remaining blocker; the acceptance head is the owner's choice. At `ed642d33`, `bash tools/pm2-acceptance/check-driver.sh` gave `HARNESS OK` (exit 0) on Windows Git Bash with .NET SDK 8.0.425, against the rebuilt ClientApp assemblies. It is not a Unity compile, so driver v2.6 is still uncompiled by Unity.
 
 **Last Updated (prior):** December 21, 2026 — v1.23: The pinned-host compile and keyboard checks for the PM-2 Squad and Availability screens pass at `1b7c8810` ([receipt](evidence/host-pm2-1b7c8810-20261221/README.md)). Checklist item 1 closes when the owner merges the candidate.
 
@@ -980,6 +982,13 @@ all of which govern shipped code with no numbered spec:
 > `docs/planning/audio-implementation-plan.md`. **#48 gains nothing from this** — it is not authorized
 > here, and #51 T2 and the G3 audible slice stay hard-blocked on #48 T0 existing (`D48`), with caption
 > rendering blocked on #49 (`D49`). No PM milestone is redefined.
+>
+> **UPDATE December 23, 2026 — owner direction.** The owner directed that #48 be implemented before
+> #51's match integration, with audio foundations in parallel, and #47 only once authored starts are in
+> scope. That supersedes "#48 gains nothing from this" above. **#48 T0** (`src/match-presentation/`) and
+> **#51 T0** (`src/audio/`) land together, which satisfies `D48`. Neither has a production consumer. Next
+> are #48 T1 and #51 T1, then #51 T2. **#47 is not started:** D-13 has not put authored content in scope.
+> The critical-path deferral above is unchanged.
 
 ---
 
@@ -1143,6 +1152,7 @@ which is now the critical path to **PM-1** and to any calibrated table:
 
 | Version | Date | Change |
 |---------|------|--------|
+| v1.25 | December 23, 2026 | #48 T0 and #51 T0 land off the critical path at the owner's direction; §6 note updated. #47 stays deferred pending D-13. No PM milestone changed. |
 | v1.24 | December 21, 2026 | Checklist item 1 done: Squad and Availability merged in PR #595 (`ed642d33`). Career-lane item 4 and the C3 row are updated to match. `check-driver.sh` reports `HARNESS OK` at `ed642d33`; Unity has still not compiled the driver. Items 2 and 3 are next. No decision, scope or order changed. |
 | v1.23 | December 21, 2026 | Checklist item 1: record the passing pinned-host checks for the Squad and Availability candidate at `1b7c8810`; the item closes on merge. |
 | v1.22 | December 21, 2026 | Record the Squad and Availability UGUI candidate and keep item 1 open for pinned-host verification. |

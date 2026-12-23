@@ -6,8 +6,9 @@ approach, and every file requiring revision. Fixes are deferred — this log is 
 authoritative remediation backlog.
 
 **Created:** February 19, 2026, 5:00 PM PST
-**Version:** 3.35
-**Updated:** December 22, 2026 (v3.35 — Complete the ERR-043-002 back-propagation for T2 round-robin storage. Prior update below.)
+**Version:** 3.36
+**Updated:** December 23, 2026 (v3.36 — #48 T0 and #51 T0: ERR-051-001 resolved; ERR-048-002 and ERR-051-002 filed and resolved with the code. Prior update below.)
+**Updated (prior):** December 22, 2026 (v3.35 — Complete the ERR-043-002 back-propagation for T2 round-robin storage. Prior update below.)
 **Updated (prior):** December 22, 2026 (v3.34 — #43 T1 review back-propagation, ERR-030-060 and ERR-043-002/003. Prior update below.)
 **Updated (prior):** December 17, 2026 (v3.33 — Collision #3 audit: ERR-003-012 and ERR-003-013 resolved in the spec. ERR-003-014 tracks carrier resistance.)
 
@@ -1270,7 +1271,9 @@ a new scheme. The browser and S0 presenter tests cover the two non-default schem
 | ERR-030-053 | #30 §3.5 / #40 T3b1, PR #491 Codex review: immediate settlement after the final round bypassed slot 11a, so T3b2 final-fixture revenue would be accounted after the completed-season accumulator reset. | Medium | #30 §§2/3/4; #40 §§3/5/7/checklist; SeasonLoop and boundary/continuation tests; tracking | ✅ **Resolved October 9, 2026, spec + code same landing.** Roll refuses before any writes until the world clock is past the final fixture day. `AdvanceDays(1)` owns pending-day completion against the old season; the roll never implicitly advances time. T-FN-DAY-008 locks unchanged refusal before/after restore and permitted completion continuation. No cursor, save-layout or RNG change. Non-zero revenue attribution remains T3b2 acceptance; pinned final-head Unity compile stays open. |
 | ERR-030-052 | Season & Competition Loop #30 §3.3 / #40 T3b1, October 8, 2026: the approved finance wiring slice required a daily position, but #30 numbered no finance slot and its shared career helper replays before a fixture and on subsequent advance. Putting cursor-free accrual there would invoke it twice on fixture days; adding a cursor would change saves unnecessarily. | High | #30 §§2/3/4; #40 §§1–7, outline, appendices/checklist; runtime/tests and tracking | ✅ **Resolved October 8, 2026, spec + code same landing.** New slot 11a is outside pre-round replay, after management/career slots 0–11 and before unchanged clock slot 12. `SeasonLoop` alone owns the day-completion call; `SeasonFinanceRuntime` invokes the primitive per initialized club with zero amounts and the sole #40-owned disabled gate. Empty generic composition remains unwired; no new cursor/save field, assembly or RNG change. T-FN-DAY-001–006 cover identity, invocation, order, save continuation and break/roll. Unity final-head compile remains tracked separately. |
 | ERR-030-051 | Season & Competition Loop #30 §3.5 / Club Finances & Economy #40 T-FN-DET-002 + Appendix B, found during #40 T2b implementation, September 11, 2026: #40 required a save taken inside synchronous `RollToNextSeason()` between (b') finance settlement and (c) regeneration, but #30 exposes no mid-call save seam and its all-or-nothing roll contract requires a refusal to leave every subsystem untouched. Committing finance at (b') before the later fallible `BeginNextSeason` would create a half-rolled state on refusal. | High | 8 (`season-competition-loop/section-3.md`, `section-4.md`; `club-finances-economy/section-4.md`, `section-5.md`, `section-7.md`, `appendices.md`, `section-9-approval-checklist.md`; this log) | ✅ **Resolved September 11, 2026, spec + code same T2b landing.** `FinanceStep.SettleFinances` remains semantically at (b'): `SeasonFinanceRuntime.PrepareSettlement` computes a complete per-club result from the final table before regeneration. The result is staged, not live, until #30's final fallible season commit (`BeginNextSeason`) succeeds; then it is copied into the canonical finance array before the remaining non-throwing boundary installs. Refused rolls leave finance state unchanged. `League.CreateLoop` owns one-time new-game bootstrap, restore continues through the T1b persisted carrier, and `SeasonLoopFinanceTests` locks bootstrap, keyed ledger routing, across-roll identity/settlement and refusal atomicity. T-FN-DET-002/Appendix B now test only supported before/after-call save semantics rather than an impossible internal save point. |
-| ERR-051-001 | Audio & Sound Design #51 **§2.2 / §4.2** — `CueEntry` names two **#51-owned** types, `AssetRef` and `CueParams`, that §4.2's file/type inventory never declares and the spec never shapes; because both are absent from §4.2's CS0104 pre-check enumeration, that pre-check has a **two-name hole**. Found by the audio G0 planning review. | Major | 4 | **RECORDED — OPEN.** Normative §2/§4 repair deliberately deferred to #51 T0 per Path-to-Playable **C6** (#51 has no `src/audio/` assembly). Durable record: `audio-sound-design/section-7.md` v0.2 (R-7 + §7.5). Discharged with T0 code + revert-failing regression proof. |
+| ERR-051-001 | Audio & Sound Design #51 **§2.2 / §4.2** — `CueEntry` names two **#51-owned** types, `AssetRef` and `CueParams`, that §4.2's file/type inventory never declares and the spec never shapes; because both are absent from §4.2's CS0104 pre-check enumeration, that pre-check has a **two-name hole**. Found by the audio G0 planning review. | Major | 4 | **RESOLVED December 23, 2026, with #51 T0** (`src/audio/`). |
+| ERR-051-002 | Audio & Sound Design #51 **Appendix C** — the ducking validation rules admit `Master`, which carries every bus, so a row naming it ducks its own trigger. Found implementing T0. | Medium | 3 | **RESOLVED December 23, 2026, with #51 T0.** |
+| ERR-048-002 | Match Presentation Depth #48 **§1 / §2.2 / §3.3 / §4.1 / §4.2 / §5 / §7.2 / Appendix A–B** — the permitted reference set cannot compile under Unity, and types and rules the algorithms rely on are missing. Found implementing T0. | Medium | 7 | **RESOLVED December 23, 2026, with #48 T0.** |
 | ERR-040-003 | Club Finances & Economy #40 §1.2 / FR-FN-003 / §3.1, found during the #40 T3a external review of PR #400, September 11, 2026: T3a's `FinanceStep.AccrueDailyRevenue` mutates `Balance` + `SeasonRevenueAccrued` without going through `ApplyTransaction`, which **three APPROVED section files forbade in unqualified MUST-level terms** — FR-FN-003 ("`ApplyTransaction` MUST be the sole entry point that mutates `Balance`/`WageBillAggregate` between boundaries"), §3.2's matching prose, and §1.2's scope line ("the single ledger-mutation entry point `ApplyTransaction`"). Two further defects surfaced in the same review and are folded in here. **(a)** `SeasonRevenueAccrued` became normatively non-negative at T3a (F8 refuses negative revenue components), yet `ClubFinances.ValidateCoherence` checked only the three budget/liability fields, so `ClubFinancesSaveCodec.Decode` — which does validate — admitted a negative accumulator from a corrupt or hand-edited save. **(b)** `SettleFinances` resets the accumulator to zero for the new season, and the ordering constraint that a future FFP term must read the completed season's value *before* that reset existed only as prose. | High | 16 (`club-finances-economy/section-1.md`, `section-2.md`, `section-3.md`, `section-4.md`, `section-5.md`, `section-7.md`; `src/club-finances/ClubFinances.cs`, `FinanceStep.cs`, `tests/ClubFinancesCritiqueTests.cs`, `tests/ClubFinancesSaveCodecTests.cs`; `CHANGELOG.md`, `CHANGELOG-src.md`, `open-issues.md`, `file-manifest.md`, `docs/agent-guides/project-reference.md`, this log) | ✅ **Resolved September 11–12, 2026, spec + code same T3a landing (PR #400), not one commit.** FR-FN-003 (§2 v0.5) now scopes the sole-mutation rule to the **externally-commanded** ledger and permits #40-owned autonomous deep-tier accrual bounded to `Balance` + `SeasonRevenueAccrued`, forbidden from touching `TransferBudget`/`WageBudget`/`WageBillAggregate` or creating a second caller-command ledger; §3.2 (v0.7) and §1.2 (v0.3) carry the same qualifier, the §1.2 divergence having been caught by the Codex reviewer on PR #400 after §2/§3 had already been corrected. **(a)** `ValidateCoherence` gains the `SeasonRevenueAccrued < 0` F1 check (`ClubFinances.cs` v1.4), which `Decode` already invokes per entry; `Decode_RejectsNegativeSeasonRevenueAccrued` patches a canonical blob at byte 48 and locks the rejection, and §2.3's F1 row plus §4.4's restore pseudocode name the field. **(b)** `SettleFinances` performs a direct `result.SeasonRevenueAccrued = 0` with the FFP insertion point pinned above it, reading `prior.SeasonRevenueAccrued`. An intermediate `completedSeasonRevenue` local and a `CloseCompletedSeasonRevenue(long)` helper were tried (`FinanceStep.cs` v1.7) and removed at v1.8: the helper discarded its only argument and returned a literal `0`, so its signature invited the FFP slice to return a non-zero carry that FR-FN-005's reset then contradicts. §3.1's pseudocode lagged that removal by one commit and is realigned here (v0.9) — the spec briefly instructed the next implementer to rebuild the construct the code had just deleted. **Determinism impact: none.** T3a is draw-free: no RNG stream, domain tag, draw site or draw order changes, `_RESERVED_0x29_` / `SubsystemOrdinals.ClubFinances = 91` stay RESERVED per `ERR-040-001`, `FINANCE_SAVE_FORMAT_VERSION` stays 1 (the six-field record already carried `SeasonRevenueAccrued`), and no assembly edge is added. **Recorded, not fixed:** `AccrueDailyRevenue` has no production caller — §7.1 bounds it to T3b1, an identity-zero #30 wiring slice that must close it before any economic tuning lands. |
 | ERR-008-025 | Decision Tree #8 **§3.1.13** named the wrong `TacticalContext.SaveAvailable` producer. Found October 10, 2026 by checking the spec against `MatchEngine.RunMechanicsAI` while closing the roadmap's #7/#8 specification gate. The spec said `SaveAvailable` came "from `GkHeadingIntentSource.SaveArmed` geometry". Since W4 (PR #403, September 13, 2026) the producer has been `KeeperPerceptionGate.SaveAvailable` (`src/match-engine/KeeperPerceptionGate.cs`): raw `SaveArmed` AND current-frame all-body line of sight via `OcclusionFilter.IsOccludedByAnyAgent`, with balls above `CollisionPhysicsConstants.AgentReachHeight` (2.0 m) never screened. The #11 rush veto deliberately stays on raw `SaveArmed`. An implementer following the spec would have dropped the visibility term. | Low | 1 (`decision-tree/section-3-1.md`) | ✅ **RESOLVED October 10, 2026 — spec text only; the code was already correct.** §3.1.13 (v1.9) names the producer and both conditions, says a screened armed threat clears the keeper's save intent (a dive in flight is preserved), says the rush veto stays on raw geometry, and adds a worked example: a ball at 1.0 m, screened → no SAVE; clear line → SAVE alone; at 2.5 m → never screened. SAVE generation, scoring and dispatch are unchanged. Determinism impact: none (no code, schema, RNG stream, domain tag, draw site or draw order). **Not done here:** Perception #7 does not yet document `OcclusionFilter.IsOccludedByAnyAgent`, the all-body variant beside its opponents-only `IsOccluded`. The roadmap pairs that #7 text with this fix as a W10 gate. |
 | ERR-008-026 | **Intentionally unused — no entry.** The W13 wiring plan (`docs/tracking/w-defender-marking-wiring-plan.md` §2) named `ERR-008-026` as the next free #8 id before it was filed; `.claude/skills/err-file-and-backprop/scripts/next_err_id.sh` greps `docs/`, so it counted the plan's mention as a use and allocated `ERR-008-027` to W13.1. The id is left as a gap rather than renumbered (the ERR-014-007 precedent). Do not reuse it. | — | 0 | Not allocated (W13.1, November 11, 2026). |
@@ -6284,7 +6287,7 @@ asserts land inside the existing dial-on test); `python3 tools/recurring-defect-
 ## ERR-051-001: Audio & Sound Design #51 §2.2/§4.2 — `CueEntry` names two #51-owned types the file inventory never declares and the CS0104 pre-check never checked
 
 **Filed:** September 6, 2026 — audio G0 planning review of `docs/planning/audio-implementation-plan.md`, confirmed by external review against the APPROVED section files.
-**Status:** 🟡 **RECORDED — OPEN. Normative repair deliberately deferred to #51 T0, per Path-to-Playable C6.**
+**Status:** ✅ **RESOLVED December 23, 2026, with #51 T0.** Resolution at the end of this entry; the text between is the original record.
 
 **The defect.** §2.2's `CueEntry` declares two fields whose types #51 owns:
 
@@ -6312,6 +6315,14 @@ and §2.2's own note states that *"`CueParams` is declared by both #48 and #51 a
 Until all five land, #51 T0 may not claim its catalogue contract complete.
 
 **Files owed at discharge:** `docs/specs/audio-sound-design/section-2.md`, `section-4.md`, `appendices.md`, `section-7.md` (§7.5 row moved to RESOLVED), and `src/audio/` with its test assembly.
+
+**Resolution (December 23, 2026).** All five obligations landed together.
+
+1. `AssetRef` is one or more positive, distinct asset ids, copied on construction. `CueParams` is an attenuation, a pan and a loop flag. It holds an attenuation and not a gain so that its default value plays the cue unchanged.
+2. Both are in §4.2's file layout and its collision list.
+3. §2.2 and Appendix B.2 state the landed shapes. §3.2 no longer reads a `Single` member that does not exist.
+4. The collision scan was re-run over all #48 and #51 type names in `src/`, `Assets/`, `Packages/` and `tools/` with the T0 code in place. The only shared name is `CueParams`, as §4.2 intends. It has not been re-run against the open PRs, so repeat it at merge.
+5. The multi-variant tests (`AssetRef_CarriesEveryVariant_InAuthoredOrder`, `AssetRef_VariantSet_SurvivesTheCatalogue_AndItsSourceBeingEdited`) fail when the set is reduced to its first asset, and when the index is ignored.
 
 ---
 
@@ -6462,11 +6473,50 @@ The core still references no producer, and S0 will consume only `Resolve` throug
 
 ---
 
+## ERR-051-002: Audio & Sound Design #51 Appendix C — a ducking row may name `Master`
+
+**Filed:** December 23, 2026. **Severity:** Medium. **Status:** ✅ RESOLVED December 23, 2026, with #51 T0.
+
+**How found.** Implementing the FR-AU-017 gate.
+
+**The defect.** Appendix C refuses a row whose trigger and target are the same bus, refuses cycles, and calls every member of the closed set nameable. `Master` is a member. It is also the composition point of every other bus (§4.3), so `Commentary → Master` ducks commentary itself, and `Master → Crowd` lets the crowd trigger its own ducking. Both are self-ducking under another name, and a cycle check over the listed edges finds neither.
+
+**Fix.** `Master` is refused on either side of a row. Appendix C also states the attenuation and time ranges.
+
+**Affected files.** #51 `appendices.md`, `section-2.md`, `section-7.md`; `src/audio/DuckingRow.cs`; `DuckingTableTests.Row_CannotNameMasterOrAnUndefinedBus_OnEitherSide`.
+
+**Determinism impact:** none.
+
+---
+
+## ERR-048-002: Match Presentation Depth #48 §4.1 and related — a reference set that cannot compile, and types the algorithms use but nothing defines
+
+**Filed:** December 23, 2026. **Severity:** Medium. **Status:** ✅ RESOLVED December 23, 2026, with #48 T0.
+
+**How found.** Implementing T0.
+
+**The defect.**
+
+1. §4.1 permits `MatchEngine` and `MatchViewer` "and nothing else". Unity requires an `.asmdef` to list every assembly whose types its sources name, and §3 names event records (`EventSystem`) and the tick rate (`DeterministicSim`). The set also omits the `[GT]` loader that #20 FR-CS-019 requires.
+2. §3.3 reads an `ObservationHistory` that no section defines. It does not say what happens with no history or across a tick gap, and it calls an undefined `AdvanceStateMachine`.
+3. `CueParams` and the FR-MP-026 no-op default are named but have no shape or file. `CueParams` also needs an absent-team sentinel, because fouls, cards and phase changes name no team.
+4. Appendix A.3 gives match-engine as the tick-rate authority. It is #16.
+5. §4.2, §5.6, §7.2 and Appendix B.2 still say #51's catalogue is keyed on `CueId`, which ERR-048-001 withdrew.
+
+**Fix.** §4.1 tables the exact reference set for each T-phase. The previous frame is the whole history: `Begin` starts one and `Derive` requires the preceding tick. The missing types, files and `MP_NO_TEAM` are specified. The two stale statements are corrected. No threshold, formula or prohibition changed, and `match-client-core` stays barred by name.
+
+**Affected files.** #48 `section-1.md` to `section-5.md`, `section-7.md`, `appendices.md`; `src/match-presentation/` and its tests.
+
+**Determinism impact:** none. #48 registers no stream and serializes nothing.
+
+---
+
 ## Maintenance History
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
 | 2.103 | 2026-11-16 | — | Merge remote main `75485fca` (PR #543) into PR #539: both Updated chains kept; the PR's duplicate v2.97–v2.99 labels marked branch-local #539. No ERR change. |
+| 3.36 | 2026-12-23 | — | Resolve ERR-051-001; file and resolve ERR-048-002 and ERR-051-002 with #48 T0 and #51 T0. |
 | 3.35 | 2026-12-22 | — | Finish the ERR-043-002 T2 storage back-propagation. |
 | 3.34 | 2026-12-22 | — | Record the #43 T1 review back-propagation under ERR-030-060 and ERR-043-002/003. |
 | 2.102 | 2026-11-05 | — | DOC-L1–L4: restore the verbatim v1.47 history and top v2.99–2.101 Updated chain; add four existing ERR bodies; complete ERR-030-059 composition/API inventory; record M1 capability-refusal back-propagation under ERR-038-006. Prior revision history remains in the Updated chain. |

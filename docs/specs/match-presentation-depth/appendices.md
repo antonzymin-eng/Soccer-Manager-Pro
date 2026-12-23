@@ -1,8 +1,9 @@
 # Match Presentation Depth #48 — Appendices
 
 **Created:** July 27, 2026
-**Last Updated:** July 27, 2026 (v0.2 — PASS-1 fix pass)
-**Version:** 0.2
+**Last Updated:** December 23, 2026 (v0.3 — ERR-048-002, landed with #48 T0)
+**Last Updated (prior):** July 27, 2026 (v0.2 — PASS-1 fix pass)
+**Version:** 0.3
 **Status:** APPROVED
 
 ---
@@ -22,6 +23,7 @@ All of these live in `MatchPresentationConstants.cs` (§4.2), so no formula file
 |---|---|---|---|
 | `MP_SELECTION_SEED` | `0x4D50_5245_5345_4E54` (`"MPRESENT"`) | `[FIXED]` | The domain-separating seed of FM-MP-02's local keyed SplitMix64. **Arbitrary but pinned**, and deliberately non-zero: it separates #48's selection space from every other local-mix site (`FixtureScheduler`, `LeagueBootstrap`, #35, #46) so two producers cannot draw correlated variants from the same key. **It is not a `[GT]` dial** — changing it re-shuffles every variant choice in the game and improves nothing, which is the definition of a value nobody should tune. |
 | `MP_NO_SUBJECT` | `-1` | `[FIXED]` | The absent-subject sentinel in `CommentarySlots` (§2.2). **`-1`, emphatically not `0`** — `0` is a valid agent id, and a sentinel that collides with real data is the defect the `NO_ROSTER_CLUB_ID = -1` precedent exists to avoid. FM-MP-02's `subjectAgentId + 1` shift then maps it to the mix's **neutral** `0` input rather than to `0xFFFFFFFF` (§3.7(g)). |
+| `MP_NO_TEAM` | `-1` | `[FIXED]` | The absent-team sentinel in `CueParams`, for cues whose event names no team (a foul, a card, a phase change). Not `0`, which is the home team. Added by ERR-048-002. |
 
 ### A.2 Derived
 
@@ -37,7 +39,7 @@ All of these live in `MatchPresentationConstants.cs` (§4.2), so no formula file
 |---|---|---|
 | `BallView`, `AgentView(i)`, `AgentTeamId(i)`, `AgentIsGoalkeeper(i)`, `PossessingAgentId`, `HomeScore`, `AwayScore`, `MatchEnded` | match-engine | **Value copies.** The complete pinned set — see Appendix C, and `T-MP-BOUND-008`. |
 | `MatchEngineConstants.SQUAD_SIZE` | match-engine | Source of `MP_ANIM_AGENT_CAPACITY` above. |
-| The physics tick rate (`TICKS_PER_SECOND` in FM-MP-03) | match-engine | The 60 Hz physics cadence, used **only** to convert a per-tick position delta into a velocity. Consumed verbatim; #48 declares no cadence of its own, because a second copy would silently mis-scale every gait threshold if the loop rate ever moved. |
+| The physics tick rate (`TICKS_PER_SECOND` in FM-MP-03) | #16 (`DeterministicSimConstants.PHYSICS_TICK_HZ`) | The 60 Hz physics cadence, used **only** to convert a per-tick position delta into a velocity. Consumed verbatim; #48 declares no cadence of its own, because a second copy would silently mis-scale every gait threshold if the loop rate ever moved. |
 | The per-tick event tap's record type | **#37** (FR-AN-002) | Joined as a third consumer, **never redefined** (FR-MP-007/008). |
 | `IViewModelSource<T>` (`where T : struct`) | #38 | The hosting contract — and the constraint that forces `CommentaryFeedView` to be a bounded by-value window rather than a handle (FR-MP-029). |
 | `TextTemplateId`, `LocalizedTextRequest`, `ILocalizer` | #49 | Used **only inside `MatchTextBoundary`**, which is **not** a #48 assembly (FR-LC-012). |
@@ -56,7 +58,7 @@ All of these live in `MatchPresentationConstants.cs` (§4.2), so no formula file
 
 | Constant | Value | Notes |
 |---|---|---|
-| `COMMENTARY_WINDOW_LINES` | `20` | The bounded window's fixed capacity (FR-MP-029). A **display** quantity: it sets how many lines a screen shows, not what is captured — the full transcript stays inside #48 regardless (§3.5). |
+| `COMMENTARY_WINDOW_LINES` | `20` | The bounded window's fixed capacity (FR-MP-029). A **display** quantity: it sets how many lines a screen shows, not what is captured — the full transcript stays inside #48 regardless (§3.5). A compile-time constant rather than a config value, because it sizes the view's inline fields. |
 | `MP_WALK_MAX` | `2.0` m/s | FM-MP-03 gait threshold: below this a derived speed classifies as `Walk`. |
 | `MP_JOG_MAX` | `5.0` m/s | FM-MP-03 gait threshold: below this, `Jog`; at or above, `Sprint`. |
 | `MP_FACING_MIN_SPEED` | `0.2` m/s | Below this the derived facing is **held** from the previous tick rather than recomputed from a near-zero velocity, whose direction is numerical noise (§3.7(k)). |
@@ -109,8 +111,9 @@ field-in-range yet semantically severe. Here `default` is **defined as invalid**
 ### B.2 `CueId` — APPEND-only (FR-MP-027)
 
 Same discipline, **a weaker reason, and it is worth keeping the two separate.** `CueId` ordinals are not
-embedded in any artifact and are not a #49 key; the contract exists because **#51's catalogue will be
-keyed on them**, which is a future dependency rather than a present one.
+embedded in any artifact and are not a #49 key; the contract exists because the **client shell's
+`CueId → CueKey` table is keyed on them** (FR-MP-027, as corrected by ERR-048-001). #51's own catalogue
+is keyed on `CueKey` and never sees `CueId`.
 
 `T-MP-LOC-003` asserts it **separately from `T-MP-LOC-002`** for exactly that reason: the two enums fail
 for different reasons, at different times, so a test that checked one and inferred the other would prove
@@ -178,4 +181,5 @@ that makes each such step deliberate.
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial appendices (A.1 Fixed with the argument that the selection seed is `[FIXED]` rather than `[GT]` and that `MP_NO_SUBJECT` must not be `0`; A.2 Derived, deriving both roster counts from their enums per the `POSITION_COUNT` precedent; A.3 Cross with the two deliberate exclusions; A.4 GT; B the two rosters with their **distinct** APPEND-only rationales and B.3 recording that #48 has **no save layout at all**; C the pinned observation-surface inventory with the addition rule restated at the table a future change would edit). Status IN REVIEW. |
 | 0.2 | 2026-07-27 | — | PASS-1 fixes. **M:** the three `[GT]` budget ceilings declared in §6.3 were **absent from this catalogue**, which is meant to be the single catalogue and is what a reader greps for tag discipline — **the #45 PASS-1 M-2 defect, now seen for the seventh time in this wave**, which is enough repetition to be a process finding rather than seven independent slips; added to A.4. **M:** the four *behavioural* `[GT]` rows (`COMMENTARY_WINDOW_LINES`, the two gait thresholds, the facing floor) were absent too, so §9.2's assertion that **no `[GT]` constant affects the simulation** had nothing to check itself against; added, with the paragraph naming exactly where that claim is verifiable. **L:** A.2 gained `MP_ANIM_AGENT_CAPACITY` (the view's inline capacity was otherwise an implicit duplicate of `SQUAD_SIZE`); A.3 gained the physics tick rate, which FM-MP-03 consumes and nothing declared; B.1 gained the `None = 0` note distinguishing a **refused** zero value from the zero-value *trap* the wave's siblings carry; B.3's absence of a byte-layout appendix stated as a classification, since every other spec in the wave has one; C's derived-not-read list extended to `Minute`. |
+| 0.3 | 2026-12-23 | — | **ERR-048-002** (with T0 code): added `MP_NO_TEAM`; corrected the tick-rate authority to #16; corrected B.2, which still said #51's catalogue is keyed on `CueId` after ERR-048-001 withdrew it; recorded why the window size is a compile-time constant. |
 #endregion

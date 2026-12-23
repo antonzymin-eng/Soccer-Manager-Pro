@@ -1,8 +1,9 @@
 # Match Presentation Depth #48 — Section 3: Algorithms
 
 **Created:** July 27, 2026
-**Last Updated:** July 27, 2026 (v0.1 — initial section-file set)
-**Version:** 0.1
+**Last Updated:** December 23, 2026 (v0.2 — ERR-048-002, landed with #48 T0)
+**Last Updated (prior):** July 27, 2026 (v0.1 — initial section-file set)
+**Version:** 0.2
 **Status:** APPROVED
 
 ---
@@ -83,15 +84,23 @@ noticeable (§7.4 R-4).
 ## 3.3 The animation derivation (FM-MP-03)
 
 ```
-DeriveAnimationFrame(int tick, in ObservationHistory h) -> AnimationFrameView:
+Begin(int tick, positions) -> AnimationFrameView:          # no history: Walk, facing unknown
+Derive(in AnimationFrameView previous, int tick, positions) -> AnimationFrameView:
+    require previous.IsSet and previous.Tick == tick - 1
     for each agent i:
-        v      := (h.Position(tick, i) - h.Position(tick - 1, i)) * TICKS_PER_SECOND   # derived
-        speed  := Length(v)
+        p      := previous.Pose(i)
+        v      := (positions[i] - p.Position) * TICKS_PER_SECOND                        # derived
+        speed  := Length(v)                                                            # must be finite
         gait   := speed < MP_WALK_MAX ? Walk : speed < MP_JOG_MAX ? Jog : Sprint
-        facing := speed > MP_FACING_MIN_SPEED ? Normalize(v) : h.Facing(tick - 1, i)   # hold on stop
-        state[i] := AdvanceStateMachine(state[i], gait, facing, tick)                  # #48's OWN state
-    return Snapshot(state)                                                              # by value
+        facing := speed > MP_FACING_MIN_SPEED ? Normalize(v) : p.Facing                # hold on stop
+        start  := gait == p.Gait ? p.GaitStartTick : tick
+        pose[i] := (positions[i], facing, gait, start)
+    return Frame(tick, pose)                                                            # by value
 ```
+
+**The previous frame is the whole history** (ERR-048-002), and the caller holds it, so derivation keeps no
+state. A gap in the tick is refused, because one tick's velocity computed over several would be
+overstated. After a scrub the caller uses `Begin`, which leaves facing unknown until the agent moves.
 
 **Every input is already on the observation surface**, and every output is display state living in #48
 (FR-MP-019). Position history gives velocity, velocity gives gait and facing, and the state machine that
@@ -199,4 +208,5 @@ regression that would ship silently, and (i) is the guard whose natural placemen
 | Version | Date | Author | Notes |
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial §3 (FM-MP-01..04: the live capture on the shared tap, the keyed selection mix, the animation derivation, cue mapping; the window snapshot and thread boundary; the §3.6 layering-not-numeric rule; fifteen worked examples). `tick`'s presence in the selection key is argued with its counterexample (e) rather than asserted, and the cue guard's placement at the mapper is argued from the no-op default being the *default* configuration. Status IN REVIEW. |
+| 0.2 | 2026-12-23 | — | **ERR-048-002** (with T0 code): §3.3 names its history (the previous frame), states what happens with no history and across a tick gap, and defines the state machine it left abstract. No threshold or formula changed. |
 #endregion

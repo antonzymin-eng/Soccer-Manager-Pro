@@ -1,0 +1,20 @@
+{
+    "name": "TacticalDirector.MatchPresentation",
+    "rootNamespace": "TacticalDirector.MatchPresentation",
+    "references": [
+        "TacticalDirector.MatchEngine",
+        "TacticalDirector.EventSystem",
+        "TacticalDirector.BallPhysics",
+        "TacticalDirector.DeterministicSim",
+        "TacticalDirector.ProjectConstants"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,8 +1,8 @@
 # Path to Playable — Audio Parallel Workstream Amendment
 
 > **Created:** September 6, 2026
-> **Last Updated:** September 7, 2026
-> **Version:** 0.5
+> **Last Updated:** December 23, 2026
+> **Version:** 0.6
 > **Status:** ROADMAP AMENDMENT — ACCEPTED by owner September 7, 2026
 > **Amends:** `docs/tracking/path-to-playable-roadmap.md`
 > **Scope:** implementation sequencing only. This document changes no APPROVED specification, no `SPEC_INDEX.md` row, and no PM-1/PM-2/PM-3 exit criterion.
@@ -37,6 +37,10 @@ These items are additive, host-free where specified, and do not advance or alter
 #51 **T2** shell integration and the G3 audible vertical slice require the real #48 T0 surfaces — `CueId`, #48 `CueParams`, and `ICueSink` — to exist first.
 
 This amendment **does not authorize audio work to invent, duplicate, or silently implement #48 inside #51 or the shell.** #48 remains a separate governed implementation landing. Until it exists, audio T2 is BLOCKED.
+
+**UPDATE December 23, 2026.** The owner directed that #48 be implemented before #51's match integration.
+#48 T0 landed that day under its own spec, at `src/match-presentation/`, so D48 is met. T2 still waits for
+#51 T1 and for #48 T1, whose recorder is what will emit cues. The rule against duplicating #48 stands.
 
 ### 2.3 Still blocked on #49 for caption rendering
 
@@ -99,3 +103,4 @@ All other Path-to-Playable sequencing and constraints remain unchanged.
 | 0.3 | 2026-09-06 | Corrected directive provenance to the September 4, 2026 owner instructions and removed stale T1/display-variation wording after variant member selection moved host-side at P4B. Its omission of UI was subsequently found to contradict the owner's explicit September 4 UI-parallel directive and is corrected by v0.4. No sequencing rule changed. |
 | 0.4 | 2026-09-06 | Restored UI to the recorded September 4 parallel-workstream authorization, while keeping this amendment audio-only and preserving D48/D49 as independent gates. Corrected the v0.2 history date to the Pacific-time edit date used by this project; all current version rows now follow the same local-date convention. |
 | 0.5 | 2026-09-07 | Owner accepted the narrow audio-parallel roadmap amendment and G0. #51 T0/T1 plus pipeline substrate are authorized after the planning landing reaches main; T2/G3 remains blocked on D48, caption rendering on D49, and bulk production remains behind G3. |
+| 0.6 | 2026-12-23 | Records the owner's December 23 direction and #48 T0, which meets D48. T2 waits for #51 T1 and #48 T1. No critical-path rule changed. |

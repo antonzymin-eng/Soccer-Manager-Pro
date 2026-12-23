@@ -1,8 +1,9 @@
 # Match Presentation Depth #48 — Section 7: Future Extensions & T-Phase Plan
 
 **Created:** July 27, 2026
-**Last Updated:** October 30, 2026 (v0.2 — §7.5 records implementation-time findings under roadmap C6; prior: July 27, 2026 (v0.1 — initial section-file set))
-**Version:** 0.2
+**Last Updated:** December 23, 2026 (v0.3 — T0 landed; ERR-048-002 resolved)
+**Last Updated (prior):** October 30, 2026 (v0.2 — §7.5 records implementation-time findings under roadmap C6; prior: July 27, 2026 (v0.1 — initial section-file set))
+**Version:** 0.3
 **Status:** APPROVED
 
 ---
@@ -37,7 +38,7 @@ simply has none — no error, no crash. T-MP-I-002 is the lock.
   **sink change, not a #48 change** — which is what the no-op-default seam bought.
 - **Richer commentary sources** — stat-driven lines from #37, which is a read-only source on the **same**
   tap (FR-MP-007). Additive: more intents, no new mechanism, no second tap.
-- **Additional cue categories** — an APPEND-only `CueId` extension, keyed by #51's catalogue.
+- **Additional cue categories** — an APPEND-only `CueId` extension, plus a row in the shell's `CueId → CueKey` table.
 - **Additional observation-derived animation fidelity** — anything derivable from the position history is
   a #48-internal state-machine change with **no** engine involvement (FR-MP-019).
 - **An additive read-only match-engine observation property**, *if* a future fidelity proves something
@@ -96,7 +97,7 @@ simply has none — no error, no crash. T-MP-I-002 is the lock.
 
 ## 7.5 Findings recorded against implemented code (roadmap C6, October 30, 2026)
 
-Recorded, not applied. This spec has no `src/` assembly, so under roadmap C6 these findings are discharged
+Recorded, not applied. When these were filed this spec had no `src/` assembly, so under roadmap C6 they are discharged
 in the landing named in each bullet, in the same commit as the code they govern. Found by the October 30,
 2026 wide check of assembly-less specs against implemented code on `main`. The normative text above is
 unchanged.
@@ -110,6 +111,25 @@ unchanged.
   model — a #48 consumer-side interface pumped by the root on the tick thread — and still MUST NOT add a
   second engine-side tap (F6).
 
+- **T0 landed December 23, 2026** at `src/match-presentation/`: the two rosters, the value types,
+  `SelectionMix`, `AnimationDeriver`, `CueMapper` over single event records, `ICueSink` and its no-op
+  default. It is inert. No production assembly references it, no tap consumer is registered and it reads no
+  engine state. **Owed to T1:** the consumer-side ledger interface that feeds the mapper and recorder; the
+  event-to-intent mapping; the T-MP-ID-001/003/005 full-match neutrality locks, which nothing at T0 can
+  exercise; the Appendix C members in T-MP-BOUND-008; and `MP_BUDGET_ONTICK_US`. **Owed to T2:** the
+  other two budget constants, the snapshot lock and FR-LC-008a coverage.
+
+- **ERR-048-002 (RESOLVED with T0).** §4.1's reference set could not compile under Unity, and the
+  inventory and data structures omitted types the algorithms use. See the error log.
+
+- **No producer exists for saves or chances.** §2.2 lists both as example intents. No event carries either,
+  so T0's roster omits them; they are appended when a producer lands. The roster is otherwise limited to
+  events the engine publishes today.
+
+- **`MatchPhaseChangedEvent.NewPhase` has no named constants in #17.** #48 mirrors the two documented
+  values, and nothing fails to compile if #17 re-encodes them. T1's full-match run must assert that both
+  phase cues fire.
+
 - **Unity host access exists.** T3's 3D-renderer condition ("when Unity host access exists") is met. The pinned Unity host is in use and S0 Gate J was accepted October 30,
   2026 (roadmap B9b). This removes a blocker only; it does not make the phase done.
 
@@ -118,4 +138,5 @@ unchanged.
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial §7 (T0–T3 with **T1 identified as the earliest point the neutrality claim is assertable** and the argument for not deferring it behind the UI binding; the predicted T2 thread-boundary failure and the silent T3 export failure both named; deep-tier extensions with the two externally-gated items marked; the not-planned list; risks R-1..R-6, with R-6 added for the tap-ownership drift that FR-MP-008 addresses in prose and T-MP-BOUND-006 addresses mechanically). Status IN REVIEW. |
 | 0.2 | 2026-10-30 | — | §7.5: C6 findings recorded from the wide check against implemented code (implemented tap shape, Unity host status). No normative text changed. |
+| 0.3 | 2026-12-23 | — | T0 landed. §7.5 records what it covers, what stays owed to T1/T2, and ERR-048-002. |
 #endregion

@@ -1,8 +1,9 @@
 # Audio & Sound Design #51 — Section 7: Future Extensions & T-Phase Plan
 
 **Created:** July 27, 2026
-**Last Updated:** November 2, 2026 (v0.3 — §7.6 records implementation-time findings under roadmap C6; prior: September 6, 2026 (v0.2 — record ERR-051-001 for T0 discharge))
-**Version:** 0.3
+**Last Updated:** December 23, 2026 (v0.4 — T0 landed; ERR-051-001 and ERR-051-002 resolved)
+**Last Updated (prior):** November 2, 2026 (v0.3 — §7.6 records implementation-time findings under roadmap C6; prior: September 6, 2026 (v0.2 — record ERR-051-001 for T0 discharge))
+**Version:** 0.4
 **Status:** APPROVED
 
 ---
@@ -94,27 +95,22 @@ than a change to it — so it is a sequencing dependency, not an open question.
   FR-MP-027 continues to instruct implementers to key #51's catalogue on `CueId`. The cost of deferring is
   not a stale sentence; it is that **the next person to implement either spec builds the forbidden
   reference in good faith**, and finds out at the assembly cycle.
-- **R-7 — ERR-051-001 is a pre-T0 type-definition hole.** `CueEntry` names #51-owned `AssetRef` and
-  `CueParams`, and §2 explicitly says #51 declares its own `CueParams`, but §4.2's file/type inventory
-  declares neither type and neither concrete shape is defined. The same omission means §4.2's CS0104
-  pre-check never checked those two names. Per Path-to-Playable C6 this finding is **recorded now, not
-  normatively hardened now**: the §2/§4 correction, concrete types, full collision re-scan, and a
-  regression/mutation proof that fails when the repaired invariant is reverted MUST land together with
-  #51 T0. Until then T0 is blocked from claiming its catalogue contract complete.
+- **R-7 — closed.** ERR-051-001 was a pre-T0 type-definition hole: `CueEntry` named `AssetRef` and
+  `CueParams`, which nothing defined or collision-checked. Discharged with T0 (§7.5).
 
-## 7.5 Pre-T0 recorded findings
+## 7.5 Findings discharged at T0 (December 23, 2026)
 
-| ERR | Status | T0 discharge obligation |
+| ERR | Status | How it was discharged |
 |---|---|---|
-| **ERR-051-001** | **RECORDED — OPEN; normative repair intentionally deferred to T0** | Define #51-owned `AssetRef` and `CueParams`; add both to §4.2's file/type inventory; reconcile §2's `CueEntry`/type declarations and Appendix B schema; rerun the project-wide collision scan including both omitted names; land the normative correction with the T0 code and regression/mutation proof. No prose-only §2/§4 hardening before the assembly. |
+| **ERR-051-001** | **RESOLVED** | `AssetRef` (a variant set, copied on construction) and `CueParams` defined in code and in §2.2; both added to §4.2's layout and collision list; Appendix B.2 reconciled; collision scan re-run at the T0 head; multi-variant regression tests, each shown to fail when the behaviour is reverted. |
+| **ERR-051-002** | **RESOLVED** | `Master` refused on either side of a ducking row (Appendix C). |
 
-This row is the C6 durable record, not a partial fix. It exists so the T0 implementer cannot miss a
-finding merely because the approved normative sections are intentionally left unchanged until executable
-proof exists.
+T0 is at `src/audio/`. It is inert and silent: no production assembly references it, there is no
+catalogue content, and Appendix C's magnitudes are still unset.
 
 ## 7.6 Findings recorded against implemented code (roadmap C6, November 2, 2026)
 
-Recorded, not applied. This spec has no `src/` assembly, so under roadmap C6 these findings are discharged
+Recorded, not applied. When these were filed this spec had no `src/` assembly, so under roadmap C6 they are discharged
 in the landing named in each bullet, in the same commit as the code they govern. Found by the November 2, 2026
 full check of this spec against implemented code on `main`. The normative text above is unchanged.
 
@@ -127,7 +123,16 @@ full check of this spec against implemented code on `main`. The normative text a
   `TacticalDirector.Localization` and `TacticalDirector.Audio`; #51 and #49's core both stay leaves, and §5.6's
   scan should assert that shape. KD-4 (a #51-owned `CaptionId`) is unaffected.
 
-- **Re-verified, unchanged:** there is still no audio code in `src/` (§1.4(a)), and no client-local settings
+- **`[GT]` values have no loader in a leaf assembly (owed to T1).** Code Standards #20 FR-CS-019 loads
+  `[GT]` values through `project-constants`, and §4.1 forbids #51 every reference. T0 declares no `[GT]`
+  constant, so nothing conflicts yet. T1 must say how the default gains reach #51; passing them in from the
+  shell keeps the leaf intact.
+
+- **T-AU-A11Y-004 cannot be tested against the schema.** It flags an *information-carrying* cue that takes
+  `NoCaption`, and no `CueEntry` field says which cues carry information. Settle this when the first
+  catalogue content is authored, before T3.
+
+- **Re-verified November 2, 2026:** there was no audio code in `src/` (§1.4(a)), and no client-local settings
   store exists or is owned by any spec (§1.4(e)), so KD-3's in-memory fallback remains the live case.
 
 #region VersionHistory
@@ -136,4 +141,5 @@ full check of this spec against implemented code on `main`. The normative text a
 | 0.1 | 2026-07-27 | — | Initial §7 (T0–T3, with the argument that T0 is where **every rule the spec enforces** lives, since all of them are construction-time refusals — so a playback-first ordering would land the sound before the discipline; the completeness check pinned to arrive **with** the adapter rather than after it; the predicted `CueParams` CS0104 failure and why the compile error is the good case; deep-tier extensions incl. a11y beyond captions; the not-planned list, which carries the two "natural fix" traps — moving `CaptionId` into #49, and reading sim state for a mix decision; risks R-1..R-6, with R-6 added because ERR-048-001 changes no code and is therefore the back-prop most likely to be deferred, at the price of the next implementer building the forbidden reference in good faith). Status IN REVIEW. |
 | 0.2 | 2026-09-06 | — | **C6 record-only landing for ERR-051-001.** Added R-7 and §7.5: `CueEntry` names #51-owned `AssetRef` / `CueParams`, but §4.2 inventories neither and neither shape is defined; therefore the original CS0104 pre-check omitted them too. This version deliberately does **not** patch normative §2/§4. The type definitions + §2/§4/Appendix reconciliation + collision re-scan + regression/mutation proof are pinned to land together at T0, when the assembly makes the fix executable. |
 | 0.3 | 2026-11-02 | — | §7.6: C6 findings recorded from a full check against implemented code (#49 reference direction after ERR-049-002). No normative text changed. |
+| 0.4 | 2026-12-23 | — | T0 landed. R-7 and §7.5 move to resolved. §7.6 records two findings owed to later phases. |
 #endregion

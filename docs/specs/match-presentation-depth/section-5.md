@@ -1,8 +1,9 @@
 # Match Presentation Depth #48 — Section 5: Test Plan
 
 **Created:** July 27, 2026
-**Last Updated:** July 27, 2026 (v0.1 — initial section-file set)
-**Version:** 0.1
+**Last Updated:** December 23, 2026 (v0.2 — ERR-048-002, landed with #48 T0)
+**Last Updated (prior):** July 27, 2026 (v0.1 — initial section-file set)
+**Version:** 0.2
 **Status:** APPROVED
 
 ---
@@ -29,7 +30,7 @@ Every value asserted below is **hand-derivable from §3.7** or is a relational p
 |---|---|
 | T-MP-BOUND-001 | **No sim assembly references #48** — the mechanical `.asmdef` reverse-reference scan #38's T0 ships (FR-UI-001), extended to #48's assembly. |
 | T-MP-BOUND-002 | **#48 does not reference `match-client-core`** (FR-MP-004). Asserted **specifically and by name**, not as a corollary of the scan above: that assembly is in the **same layer**, its `ILiveMatchMutations` is a real write path, and the reference is one line away. **The single most important structural assertion in this spec.** |
-| T-MP-BOUND-003 | #48 references neither `TacticalDirector.Localization` (FR-LC-012), `living-world`, `#51`, `SeasonSave`, nor any management spec. |
+| T-MP-BOUND-003 | #48 references neither `TacticalDirector.Localization` (FR-LC-012), `living-world`, `#51`, `SeasonSave`, nor any management spec. The `.asmdef` is also compared with the exact set §4.1 tables for the landed T-phase (ERR-048-002). |
 | T-MP-BOUND-004 | **#51 does not reference #48** — the symmetric half of FR-MP-025, asserted from #51's side so a Wave-8 spec cannot acquire a Wave-7 dependency. |
 | T-MP-BOUND-005 | **No foreign writes:** a `MatchEngine` and its observation surface handed alongside every #48 entry point are **field-unchanged** after capture, derivation, mapping and view-model projection. Asserted behaviourally — match-engine's types are reachable, so the reference graph cannot prove this (§4.7 standing item). |
 | T-MP-BOUND-006 | **#48 builds no second tap** (FR-MP-007 / F6) — asserted over the compiled surface: exactly one registration path exists, and it is a consumer registration rather than a tap construction. |
@@ -71,7 +72,7 @@ Every value asserted below is **hand-derivable from §3.7** or is a relational p
 |---|---|
 | T-MP-LOC-001 | **FR-LC-008a coverage** over the full `CommentaryIntent` roster: every defined intent has a base-locale template row (FR-MP-015). |
 | T-MP-LOC-002 | **`CommentaryIntent` ordinal stability** (FR-MP-014). A **save-correctness-class** lock even though #48 saves nothing: the ordinal is the #49 catalogue key **and** is embedded in exported artifacts, so a reorder re-points every catalogue row **and** mis-labels every existing export — neither with a version gate. |
-| T-MP-LOC-003 | **`CueId` ordinal stability** (FR-MP-027) — #51's catalogue will be keyed on it. Asserted separately, because the two enums fail for different reasons and checking one proves nothing about the other. |
+| T-MP-LOC-003 | **`CueId` ordinal stability** (FR-MP-027) — the shell's `CueId → CueKey` table is keyed on it. Asserted separately, because the two enums fail for different reasons and checking one proves nothing about the other. |
 | T-MP-LOC-004 | **#48 emits no display string** (FR-MP-016): a source-level assertion over `src/match-presentation/` finds no `string` field, no `string` return, and no string formatting. The export's rendered text is baked by the **boundary**, not here. |
 | T-MP-LOC-005 | The FR-LC-015 **value gate** refuses `CommentaryIntent.None` and undefined ordinals **before** any selection work, and holds through **any** #48 surface — not only through `MatchTextBoundary`, which any other consumer would bypass. |
 
@@ -104,4 +105,5 @@ matters, since neutrality when the feature is switched off proves nothing about 
 | Version | Date | Author | Notes |
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial §5. §5.1 leads with the unconditional-neutrality lock **at full depth**, since neutrality with the feature disabled proves nothing. T-MP-BOUND-002 is called out as the single most important structural assertion (the `match-client-core` write path is one line away and in the same layer); T-MP-BOUND-008 pins the *current* observation-property set so a KD-3 violation is visible in a diff; T-MP-DET-003 is written around its counterexample, because dropping `tick` from the key is a maximally visible regression that passes every other determinism test. Status IN REVIEW. |
+| 0.2 | 2026-12-23 | — | **ERR-048-002** (with T0 code): T-MP-BOUND-003 also pins the exact §4.1 set; T-MP-LOC-003 names the shell table, not #51's catalogue. |
 #endregion

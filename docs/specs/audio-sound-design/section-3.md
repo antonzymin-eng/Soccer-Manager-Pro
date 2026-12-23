@@ -1,8 +1,9 @@
 # Audio & Sound Design #51 — Section 3: Algorithms
 
 **Created:** July 27, 2026
-**Last Updated:** July 27, 2026 (v0.1 — initial section-file set)
-**Version:** 0.1
+**Last Updated:** December 23, 2026 (v0.2 — ERR-051-001 discharged with #51 T0)
+**Last Updated (prior):** July 27, 2026 (v0.1 — initial section-file set)
+**Version:** 0.2
 **Status:** APPROVED
 
 ---
@@ -52,11 +53,9 @@ Play(in CueKey key, in CueParams p):
     gain  := settings.Master.Gain * settings[bus].Gain * DuckGain(bus)
     if (settings.Master.Muted || settings[bus].Muted)  gain := 0
 
-    asset := entry.Asset.VariantCount > 1
-           ? entry.Asset.Variant(DisplayRandom.Next(entry.Asset.VariantCount))   # DISPLAY-SIDE ONLY
-           : entry.Asset.Single
-
-    host.Play(asset, bus, gain, p)                        # the Unity-gated half (KD-5)
+    host.Play(entry.Asset, bus, gain, p)                  # the Unity-gated half (KD-5)
+        # HOST SIDE: picks entry.Asset.Variant(DisplayRandom.Next(entry.Asset.VariantCount))
+        # DISPLAY-SIDE ONLY, and no selection state lives in #51 (ERR-051-001)
     if (entry.Caption.HasCaption)  captions.Show(entry.Caption.Caption)   # #49 renders (KD-4)
 ```
 
@@ -160,4 +159,5 @@ determinism.
 | Version | Date | Author | Notes |
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial §3 (FM-AU-01..04: the shell-owned resolve — placed outside #51 deliberately, since the completeness check can only live where both id spaces are visible; playback routing with display-side variation and the argument for why a `deterministic-sim` draw would make what is heard change what is saved; ducking on **bus activity** with the argument that the game-event phrasing reads identically to a designer and is architecturally different; the settings reset policy as the deliberate inverse of #50's refusal. Fifteen worked examples). Status IN REVIEW. |
+| 0.2 | 2026-12-23 | — | **ERR-051-001** (with T0 code): §3.2 reads the landed `AssetRef` shape and states that the host picks the variant. |
 #endregion

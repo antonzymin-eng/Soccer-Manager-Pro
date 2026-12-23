@@ -1,7 +1,8 @@
 # Match Presentation Depth #48 — Section 1: Introduction, Scope, Dependencies, Key Decisions
 
 **Created:** July 27, 2026
-**Last Updated:** August 15, 2026 (v0.3 — reviewed-findings pass: this section's §1.4(b) and KD-6 built
+**Last Updated:** December 23, 2026 (v0.4 — ERR-048-002, landed with #48 T0)
+**Last Updated (prior):** August 15, 2026 (v0.3 — reviewed-findings pass: this section's §1.4(b) and KD-6 built
 their live-capture argument and their determinism posture on "one tap feeds #37+#44" — Discipline &
 Suspensions #44's own KD-2 line, quoted here verbatim — which #44's `ERR-044-008` (August 15, 2026)
 refuted as unachievable under its own §4.1 reference rule, not merely unbuilt. Corrected at all three
@@ -10,7 +11,7 @@ a type shared across assemblies; #48's own argument that it must not build a sec
 unchanged, since it never depended on #37 and #44 sharing one)
 **Last Updated (prior):** July 27, 2026 (v0.2 — back-prop landed atomically with the ten-spec approval wave; see the version-history row)
 **Last Updated (prior):** July 27, 2026 (v0.1 — initial section-file set)
-**Version:** 0.3
+**Version:** 0.4
 **Status:** APPROVED
 
 ---
@@ -72,7 +73,7 @@ constraint the plan does not mention (§1.4(b)).
 
 ```
 #38 (ui-framework) → {#48, match-viewer, match-client-core, match-engine}
-#48 → {match-engine, match-viewer}
+#48 → {match-engine, match-viewer, and the foundations §4.1 tables}
 boundary(MatchTextBoundary) → {#48, #49}        shell(CueSinkAdapter) → {#48, #51}
 ```
 
@@ -244,7 +245,7 @@ holds the mapping).
 ### KD-5 — #48 composes as a sibling of `match-viewer`, hosted by #38
 
 #48 is its own assembly in the presentation layer, referencing `match-engine` (observation) and
-`match-viewer` (frame types) — **not** `match-client-core` (KD-1), **not**
+`match-viewer` (frame types), plus the foundation assemblies §4.1 tables — **not** `match-client-core` (KD-1), **not**
 `TacticalDirector.Localization` (FR-LC-012), **not** `living-world`, and nothing sim-side references it.
 
 #38 hosts it the way it hosts everything else: #48 exposes **immutable view-model value types** through
@@ -311,4 +312,5 @@ first, and because it is the property that makes #48 safe to enable by default.
 | 0.1 | 2026-07-27 | — | Initial §1 (scope with the content/trigger distinction stated in the out-of-scope table, dependencies + the doubly-inverted DAG, §1.4's verification findings — the built client layer, the missing post-match ledger reader, and the two already-answered questions — KD-1..KD-6 from supplement v0.6 plus **KD-7** promoted to its own decision, determinism posture). KD-7 is separated because *"neutral when on"* is the property that distinguishes #48 from every sibling and is what makes it safe to enable by default. Status IN REVIEW. |
 | 0.2 | 2026-07-27 | — | **ERR-048-001** (at #51's approval): KD-4's closing rationale corrected — the shell's `CueId → CueKey` mapping table is keyed on `CueId`, **not** #51's catalogue. See section-2. |
 | 0.3 | 2026-08-15 | — | **Reviewed-findings pass, cross-spec back-prop under `ERR-044-008`** (not a new id — #44's own error, whose fix this section quoted before the fix landed). §1.4(b)'s "one tap feeds #37+#44" quote of #44's KD-2, and the "that one shared tap" / "the shared tap" phrasing it fed at the (b) consequence paragraph and at KD-6, all built on a claim #44 §4.1's own reference rule made unachievable (`src/discipline/IDisciplineTickLedgerTap.cs`) and #44 itself withdrew the same day. Restated at all three sites: the engine's per-tick record fill is written once and read by independent accessor interfaces (#44's own `IDisciplineTickLedgerTap`, #37's when built); #48 would be a third such reader, not a third sharer of one type. §1.4(b)'s consequence — commentary can only be produced live, through that fill — is unchanged; only the "shared tap" framing was wrong. See `docs/tracking/spec-error-log.md` `ERR-044-008`. |
+| 0.4 | 2026-12-23 | — | **ERR-048-002** (with T0 code): the §1 dependency line and KD-5 point at §4.1, which now tables the full reference set. |
 #endregion

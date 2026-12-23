@@ -1,9 +1,9 @@
 # System XI — Audio Implementation & Production Plan
 
-**Status:** G0 ACCEPTED — P1/P2 AUTHORIZED AFTER THIS PLANNING PR LANDS
+**Status:** G0 ACCEPTED — P2 T0 LANDED (G2); D48 MET; P1 AND P3 NEXT
 **Started:** September 4, 2026  
-**Last Updated:** October 7, 2026
-**Version:** 1.9
+**Last Updated:** December 23, 2026
+**Version:** 2.0
 **Implementation gate:** G0 CLOSED by owner acceptance on September 7, 2026; P1/P2 may begin after this planning PR lands. No bulk audio production is authorized before G3.
 **Governs:** Audio & Sound Design #51 implementation plus the production pipeline for shippable audio assets.
 
@@ -34,15 +34,19 @@ The original Path-to-Playable roadmap deliberately deferred #48 and #51 past PM-
 
 ### 1.3 Verified repository starting point
 
-- No `src/audio/` assembly exists.
+*As verified at planning; the first and third items changed on December 23, 2026.*
+
+- `src/audio/` exists: #51 T0, inert and silent.
 - No runtime audio content exists under `Assets/`.
-- #48 has no `src/match-presentation-depth/` assembly and no live `CueId`/`ICueSink` implementation surface.
+- #48 T0 exists at `src/match-presentation/` with `CueId`, `CueParams` and `ICueSink`. Nothing emits a cue until #48 T1.
 - #49 now has the dependency-free L1 production assembly `TacticalDirector.Localization`; T3 caption rendering is still unavailable because L2 renderer/catalogue behavior and the approved caption boundary have not landed.
 - #38 `ui-framework` exists, but the audio plan must still honor FR-AU-022 if the shared settings-store integration is unavailable or declined.
 - Git LFS already covers `.wav`, `.mp3`, `.ogg`, `.aif`, and `.aiff`.
 - Unity is pinned to `6000.4.9f1`.
 
-### 1.4 Recorded T0 defect — `ERR-051-001`
+### 1.4 Recorded T0 defect — `ERR-051-001` (RESOLVED December 23, 2026)
+
+Discharged with #51 T0 (`spec-error-log.md`). The text below is the planning record.
 
 The planning review found a real pre-T0 specification defect:
 
@@ -336,6 +340,8 @@ Any collision discovered is resolved in the T0 design/spec/code landing, not pap
 
 T0 code + normative ERR-051-001 discharge + tests are green. The game remains exactly silent.
 
+**Met December 23, 2026 on the non-certifying Linux gate.** The pinned-host Unity compile is still due.
+
 ---
 
 # 7. P3 — T1 playback contract, mixer math, settings fragment
@@ -385,7 +391,9 @@ T1 host-free green and still silent.
 
 Before P4A begins, verify that #48 T0 has landed and actually provides the specified `CueId`, `CueParams`, and `ICueSink` surfaces.
 
-Until D48 is green:
+**D48 met December 23, 2026** by #48 T0. P4A also needs #48 T1, because nothing emits a cue before it, and P3 (#51 T1).
+
+Until D48 was green:
 
 - P1/P2/P3 may continue;
 - UI/crowd/music production may not scale beyond G3 prototypes because the complete runtime architecture is still unproven;
@@ -766,3 +774,4 @@ G0 was accepted by the owner on September 7, 2026 and the canonical G0 tracking 
 | 1.7 | 2026-09-29 | Synchronizes D49 with the #49 L1 landing (PR #468, restarting #397): the dependency-free localization L1 core assembly now exists, while P5B remains blocked on L2 renderer/catalogue behavior plus an approved #49/#51 caption boundary; the generic localization core acquires no audio dependency. |
 | 1.8 | 2026-10-07 | Records L2 implementation candidate with pre-merge gates pending; D49 still needs landed L2 and the approved caption boundary. No audio dependency is added to the generic core. |
 | 1.9 | 2026-10-07 | Follow L2 v0.7 after Codex canonical-base selection fix; corrected-head PR/Unity gates and landing still precede D49, and caption boundary remains open. |
+| 2.0 | 2026-12-23 | #51 T0 landed with ERR-051-001 resolved (G2, Linux gate only); #48 T0 landed, so D48 is met; corrected the #48 path. P4A now also waits for #48 T1. |

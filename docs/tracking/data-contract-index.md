@@ -197,6 +197,8 @@ read the value from the file.
 | The four screens + navigation graph | `interactive-unity-client-design.md` §5-P5a / v0.17 | `client-app` | `ClientScreens` (the catalogue), `ClientScreenFlow`, `ClientAppConstants` |
 | UI framework substrate | #38 | `ui-framework` | T0 substrate only — no screens, no UGUI binding |
 | Localization keys, templates, renderer | #49 §2.2, §3.2 | `localization` | `LocalizationKey`, `TextTemplateId`, `TemplateCatalogue`, `ILocalizer` / `Localizer` |
+| Commentary identities and values, animation poses, cue identities (**T0 only: inert, no consumer**) | #48 §2.2 | `match-presentation` | `CommentaryIntent`, `CommentaryLine`, `CommentarySlots`, `CommentaryFeedView`, `AnimationFrameView`, `AgentPose`, `CueId`, `CueParams`, `ICueSink` |
+| Audio buses, cue catalogue, ducking rules (**T0 only: silent, no consumer, no content**) | #51 §2.2 | `audio` | `AudioBus`, `CueKey`, `CaptionId`, `CaptionDecision`, `AssetRef`, `CueParams`, `CueEntry`, `CueCatalogue`, `DuckingRow`, `DuckingTable` |
 
 ---
 
@@ -219,9 +221,7 @@ about whether an implementation exists. This table is a navigational snapshot; v
 | #45 | `board-ownership-dynamics/` | board confidence, ownership |
 | #46 | `news-inbox-man-management/` | inbox items, man-management interactions |
 | #47 | `new-game-setup-db-editor/` | **authored** starting data (incl. new-game `PotentialAbility`) |
-| #48 | `match-presentation-depth/` | commentary/presentation depth |
 | #50 | `save-migration-versioning/` | cross-version save migration |
-| #51 | `audio-sound-design/` | audio events and mixing |
 | #53 | `club-infrastructure-facilities/` | facilities, infrastructure levels |
 | #54 | `manager-career-reputation/` | manager tenure, reputation, job market |
 
@@ -267,6 +267,7 @@ career-roster projection, `season-save`). They are three different layers of the
 
 | Version | Date | Change |
 |---------|------|--------|
+| v1.12 | December 23, 2026 | #48 T0 and #51 T0: both move from the no-assembly table to §7, marked inert. |
 | v1.11 | December 22, 2026 | Map the v8 read layout, competition save block and owning constants. |
 | v1.10 | December 22, 2026 | Add the #43 T0 registry pointer and move #43 out of the no-assembly table. |
 | v1.9 | November 16, 2026 | Merge main `3871c9ac` into W13: main's #434 v1.7 and W13's v1.7/v1.8 rows are all kept (W13's v1.7 marked branch-local W13). No row content changed. |

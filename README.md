@@ -28,7 +28,7 @@ and the four master design volumes under `docs/planning/`.
 
 ## Current state
 
-**Status snapshot — December 22, 2026:** The project has 41 production assemblies, including the #49 L1
+**Status snapshot — December 23, 2026:** The project has 43 production assemblies, including the #49 L1
 core `TacticalDirector.Localization` assembly. The specification frontier
 remains materially ahead of implementation. A2, the architecture-governance schema and
 executable-semantics freeze, closed September 2; A3 governance integration is in progress. The Unity

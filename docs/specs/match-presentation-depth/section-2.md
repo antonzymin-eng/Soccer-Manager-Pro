@@ -1,9 +1,10 @@
 # Match Presentation Depth #48 — Section 2: Requirements, Data Structures, Failure Modes
 
 **Created:** July 27, 2026
-**Last Updated:** July 27, 2026 (v0.3 — back-prop landed atomically with the ten-spec approval wave; see the version-history row)
+**Last Updated:** December 23, 2026 (v0.4 — ERR-048-002, landed with #48 T0)
+**Last Updated (prior):** July 27, 2026 (v0.3 — back-prop landed atomically with the ten-spec approval wave; see the version-history row)
 **Last Updated (prior):** July 27, 2026 (v0.2 — PASS-1 fix pass)
-**Version:** 0.3
+**Version:** 0.4
 **Status:** APPROVED
 
 ---
@@ -121,11 +122,34 @@ public readonly struct CommentaryFeedView
 public readonly struct AnimationFrameView
 {
     public readonly int Tick;
-    // per-agent derived pose/gait state, by value; fixed capacity over SQUAD_SIZE
+    public readonly bool IsSet;              // false only for default(AnimationFrameView)
+    // SQUAD_SIZE AgentPose values, inline (ERR-048-002)
+}
+
+public enum GaitState : int { Walk = 0, Jog, Sprint }
+
+// One agent's derived pose. Carries the position it came from, so a frame is all the history the next
+// frame needs. HasFacing is false until the agent first moves: no facing is read from the engine.
+public readonly struct AgentPose
+{
+    public readonly Vector2   Position, Facing;    // Facing is unit length, or zero when unknown
+    public readonly GaitState Gait;
+    public readonly int       GaitStartTick;       // when the current gait began
+}
+
+// What a cue carries: when, who, where. A DIFFERENT type from #51's CueParams (#51 §4.2).
+public readonly struct CueParams
+{
+    public readonly int     Tick;
+    public readonly int     TeamId;           // the team the EVENT names, or MP_NO_TEAM
+    public readonly int     SubjectAgentId;   // MP_NO_SUBJECT when absent
+    public readonly bool    HasLocation;
+    public readonly Vector3 Location;         // metres; zero when HasLocation is false
 }
 
 // #48 DECLARES this; the client SHELL implements it against #51 (FR-MP-025).
-public interface ICueSink { void Emit(CueId cue, in CueParams p); }   // default impl: no-op
+public interface ICueSink { void Emit(CueId cue, in CueParams p); }
+public sealed class NoOpCueSink : ICueSink { /* the FR-MP-026 default */ }
 ```
 
 **Types #48 consumes but does not declare:**
@@ -164,4 +188,5 @@ or pre-#51 run is expected to use it forever.
 | 0.1 | 2026-07-27 | — | Initial §2 (FR-MP-001..034, data structures, F1..F5) from supplement v0.6. Status IN REVIEW. |
 | 0.2 | 2026-07-27 | — | PASS-1 fixes. **M:** added **F2** with the guard placed at the **mapper**, not the sink — the sink's default is a no-op, so a `CueId` validity check living only there would be **silently absent in a headless run**, which is the default configuration. **M:** added **F3** — nothing said what #48 does with malformed observation input, and the two wrong answers are both natural: render a nonsense frame, or *sanitise* it and thereby hide a sim defect behind presentation. **M:** added **FR-MP-013** making `tick`'s presence in the selection key a requirement rather than a parenthetical; without it every occurrence of one intent for one agent picks the same variant for the whole match, which is the most visible possible regression in a commentary system. **L:** added F6/F7 (the second-tap and mutation-channel bars, as failure modes rather than only as FRs), the two *"not a failure mode"* notes, and wrote out `CommentaryLine`, `CommentarySlots`, `CommentaryFeedView`, `AnimationFrameView` and `ICueSink`, each annotated with the constraint that shapes it. |
 | 0.3 | 2026-07-27 | — | **ERR-048-001** (at #51's approval): **FR-MP-027 corrected.** It read *"#51's catalogue will be keyed on it"*, which **cannot be true** without the `#51 → #48` reference FR-MP-025 forbids two rows above — the two requirements were jointly impossible, and it would have surfaced as an **assembly cycle** once both specs were implemented. `CueId` is #48's semantic event identity; #51's catalogue is keyed on its own `CueKey`; the **shell** holds the mapping. Ordinal stability is **retained with a stronger rationale**. **Text-only: no #48 contract, code or test change.** |
+| 0.4 | 2026-12-23 | — | **ERR-048-002** (with T0 code): §2.2 defines the types the design named but never shaped (`CueParams`, the no-op sink, the pose and its gait). `AnimationFrameView` holds positions, so one frame is the history the next needs. |
 #endregion

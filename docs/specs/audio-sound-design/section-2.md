@@ -1,8 +1,9 @@
 # Audio & Sound Design #51 — Section 2: Requirements, Data Structures, Failure Modes
 
 **Created:** July 27, 2026
-**Last Updated:** July 27, 2026 (v0.2 — PASS-1 fix pass)
-**Version:** 0.2
+**Last Updated:** December 23, 2026 (v0.3 — ERR-051-001 discharged with #51 T0)
+**Last Updated (prior):** July 27, 2026 (v0.2 — PASS-1 fix pass)
+**Version:** 0.3
 **Status:** APPROVED
 
 ---
@@ -103,7 +104,27 @@ public readonly struct CaptionDecision
     public readonly int       JustificationId; // FR-AU-027: NoCaption must be justified
 }
 
-// One catalogue entry. Constructed only through a ctor that REFUSES an undeclared decision.
+// One asset or a SET of interchangeable variants, as opaque positive ids in authored order; copied on
+// construction, never empty, no repeats (ERR-051-001). It exposes the set and never picks from it: the
+// HOST selects, with display-only randomness (FR-AU-033). default(AssetRef) has no assets and is refused.
+public readonly struct AssetRef
+{
+    public AssetRef(ReadOnlySpan<int> assetIds);
+    public int VariantCount { get; }
+    public int Variant(int index);
+}
+
+// #51's playback parameters (ERR-051-001). The level is an ATTENUATION, so default(CueParams) plays the
+// cue unchanged; a gain field would make the default value silent.
+public readonly struct CueParams
+{
+    public readonly int  AttenuationPerMille;  // 0 (unchanged) .. 1000 (silent)
+    public readonly int  PanPerMille;          // -1000 (left) .. 0 .. 1000 (right)
+    public readonly bool IsLooping;
+}
+
+// One catalogue entry. The ctor REFUSES a default key, Master or an undefined bus, an undeclared caption
+// decision, and an empty asset reference.
 public readonly struct CueEntry
 {
     public readonly CueKey          Key;
@@ -116,7 +137,7 @@ public readonly struct CueEntry
 // Client config, [GT]. Triggered by BUS ACTIVITY, never by a game event (FR-AU-014).
 public readonly struct DuckingRow
 {
-    public readonly AudioBus Trigger, Ducked;       // Trigger != Ducked (FR-AU-017)
+    public readonly AudioBus Trigger, Ducked;       // Trigger != Ducked (FR-AU-017); neither is Master (ERR-051-002)
     public readonly int      AttenuationPerMille, AttackMs, ReleaseMs;
 }
 
@@ -175,4 +196,5 @@ build.
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial §2 (FR-AU-001..038, data structures, F1..F6) from supplement v0.4. Status IN REVIEW. |
 | 0.2 | 2026-07-27 | — | PASS-1 fixes. **M:** added **FR-AU-017 / F5** — the ducking table had no well-formedness rule at all, so a self-ducking row or a cycle between two buses could sustain indefinite attenuation; a mix that ducks itself into silence reports no error and offers no recovery, and it is exactly the kind of table a content author edits without a compiler. **M:** added **FR-AU-022 / F8** — R-3 names the declined-ownership case but nothing said what #51 *does* then, and the obvious answer (define our own file after all) is the one outcome KD-3 exists to prevent; the fallback is now in-memory-with-persistence-deferred, on the stated ground that **a sixth store is worse than no persistence because it cannot be undone once shipped**. **M:** added **FR-AU-027 / F3** — `NoCaption` with no justification requirement would have made KD-4's construction-time rule satisfiable by reflex, which is the same drift an audit suffers, arriving one step later. **L:** wrote out `AudioBus`, `CueKey`, `CaptionId`, `CaptionDecision`, `CueEntry`, `DuckingRow`, `AudioSettingsFragment` and `IAudioPlayback`, each annotated with the constraint that shapes it; recorded that `CaptionDecision`'s `default` is **defined as invalid** — the inverse of the zero-value trap the wave's siblings carry; and named the **`CueParams` collision** explicitly, since #48 and #51 each declare one and the shell adapter is the single file that sees both. |
+| 0.3 | 2026-12-23 | — | **ERR-051-001** (with T0 code): `AssetRef` and `CueParams` defined. `AssetRef` carries a variant set and never picks from it. `CueParams` holds an attenuation, not a gain, so its default value is neutral. `DuckingRow` buses exclude `Master` (ERR-051-002). |
 #endregion
