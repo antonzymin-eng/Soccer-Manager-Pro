@@ -453,5 +453,5 @@ is a **total order** — no two rows ever compare equal (FR-SN-007).
 | 1.13 | 2026-12-22 | — | Record the #43 T1 bump in the version catalogue and distinguish current v8 read support from the planned #50 cutoff. |
 | 1.14 | 2026-12-22 | — | Record the competition constants, required save and restore seam, and the T1 guard exemption (ERR-030-060). |
 | 1.15 | 2026-12-23 | — | **ERR-030-061**: `ResultExpectationGap` and `ResultExpectationHomeAdvantage` added to Appendix A, due with #33 T2. |
-| 1.16 | 2026-12-24 | — | The morale-feed back-prop is renumbered to **ERR-030-061**, because PR #600 already used its first id. No other change. This row and v1.15 were v1.13 and v1.12 on `codex/human-systems-t0`; renumbered at the merge with PR #600. |
+| 1.16 | 2026-12-24 | — | The morale-feed back-prop is renumbered to **ERR-030-061**, because PR #600 already used its first id. No other change. |
 #endregion

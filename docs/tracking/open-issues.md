@@ -1,6 +1,6 @@
 # Open Issues
 
-**Last Updated:** December 24, 2026 (PR #602 conflicts resolved) — Combines the entries opened by PRs #601 and #602. No other entry opened or archived. 51 active / 92 archived.
+**Last Updated:** December 24, 2026 (PRs #600 and #601 merged into #602) — Combines the entries opened by all three pull requests. 52 active / 92 archived.
 
 **Last Updated (prior):** December 24, 2026 (match highlights second review) — `match-highlights-request`: draft corrected to v0.8 after the second PR #602 review, and its measurement is now a committed instrument. `substitution-outcome-copy`: pointer to the wording corrected. 50 active / 92 archived.
 
@@ -14,6 +14,8 @@
 
 **Last Updated (prior):** December 23, 2026 — New entry `match-highlights-request`: owner request for a highlights-only viewing mode with an adjustable level; design started, not scheduled. 49 active / 92 archived.
 
+**Last Updated (prior):** December 24, 2026 (PR #600 review fixes merged into #601) — Combines the entries opened by both pull requests. 50 active / 92 archived.
+
 **Last Updated (prior):** December 24, 2026 — `human-systems-morale-dynamics` names the producer calls due with #35 T2 and #46 T3 (ERR-030-061, renumbered from the id PR #600 uses). No entry opened or archived. 49 active / 92 archived.
 
 **Last Updated (prior):** December 23, 2026 (T0b) — `human-systems-morale-dynamics` is rescoped to the remaining #33 T1/T2 work, because T0b replaced the morale formula (ERR-033-006 and ERR-033-007 resolved). No entry opened or archived. 49 active / 92 archived.
@@ -23,6 +25,8 @@
 **Last Updated (prior):** December 23, 2026 (later) — `human-systems-morale-dynamics` links the draft proposal `morale-reasons-design.md` and records the benching-penalty scope. No entry opened or archived. 49 active / 92 archived.
 
 **Last Updated (prior):** December 23, 2026 — New entry `human-systems-morale-dynamics`: #33 T0 morale resets between fixtures at the default values (ERR-033-006, owner decision). 49 active / 92 archived.
+
+**Last Updated (prior):** December 24, 2026 (PR #600 review) — New entry `league-decoder-standings-coherence`: #30's league decoder accepts standings that contradict their goals. 49 active / 92 archived.
 
 **Last Updated (prior):** December 21, 2026 (PRs #585, #587 and #597 combined) — `w13-defender-marking` gains its merge commits (#585) and `collision-movement-handoff-contract` now tracks only ERR-003-014, controlled-carrier fall resistance (#587). No entry opened or archived. 48 active / 92 archived.
 
@@ -197,6 +201,10 @@ The [tight goalward contact issue](open-issues-resolved.md#w13-tight-goalward-co
 <a id="collision-movement-handoff-contract"></a>
 
 - **Collision #3 controlled carriers use unadjusted fall resistance — OPEN (ERR-003-014).** *Recorded December 16, 2026.* FR-05 requires reduced effective Strength for the controlled carrier. The mirrored opposing-team probes measured `P(fall) = 0.732889` at 1,366.444 N both with and without controlled possession. MatchEngine has the carrier identity at collision time but supplies no possession input to Collision. Specify the effective-Strength reduction and the possession input before changing the evaluator. Then verify mirrored carrier and control cases in the unsaturated fall band and use the existing fall-rate evidence to measure the change. The documentation corrections to the knockdown handoff and draw order are recorded under ERR-003-012 and ERR-003-013. [Audit evidence](evidence/collision-grounded-review-20261216/README.md#3-specification-staleness-and-missing-carrier-resistance)
+
+<a id="league-decoder-standings-coherence"></a>
+
+- **The league save decoder accepts standings that contradict their goals or points — OPEN, low priority.** *Opened December 24, 2026 (PR #600 review).* `SeasonStateCodec.Decode` rebuilds each row through `LeagueTableRow.Create`, which checks only non-negative counts and won + drawn + lost = played. A row with one win and a 0–1 goal record is accepted. #43's additional-division snapshot had the same gap, closed under ERR-043-005. Normal play cannot produce such a row, and client career slots already refuse a save whose bytes no longer match the recorded digest, so this affects only edited or non-client saves. **Next step:** apply the #43 Appendix B goal-total rule in `LeagueTableRow.Create`. Decide separately whether to check points, because the points values are configurable.
 
 <a id="w13-loose-ball-knockdowns"></a>
 

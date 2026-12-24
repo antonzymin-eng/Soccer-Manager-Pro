@@ -1383,7 +1383,7 @@ Simulation #16), the per-tag region ordering defined in §3.2.3 and §4.2 applie
 | 1.21 | December 4, 2026 | — | **`ERR-020-008` D5 closure (PR #572).** The pinned host's compiler argument is recorded (`-langversion:9.0` in all 127 compiler response files of a clean Unity 6000.4.9f1 compile; evidence `host-d5-langversion-cd0d41d1-20261204`) and signed off by Anton Zymin as Platform Certification owner on December 4, 2026 (PR #572). §3.1.3's D5 paragraph now records the closure in place of the open trigger. Ceiling unchanged. |
 | 1.22 | December 18, 2026 | Codex | Seat the UI Toolkit components and Editor-only gallery in tier 9. Authored as v1.21 on November 30, 2026 on `codex/ui-toolkit-t1`; renumbered when the branch was merged with main, whose v1.21 (`ERR-020-008` D5 closure) landed first. | — |
 | 1.23 | December 22, 2026 | — | Seat Competition Structure #43 in tier 7. Discipline references its shared league id. | — |
-| 1.24 | December 23, 2026 | — | Seats Human Systems #33 in Management and records its read of the Data tier. Authored as v1.21 on `codex/human-systems-t0`; renumbered when the branch was merged with main, whose v1.21 and v1.22 landed first. Renumbered from v1.23 at the merge with PR #600, whose v1.23 comes first; the Management and Data rows now list both assemblies. | — |
+| 1.24 | December 23, 2026 | — | Seats Human Systems #33 in Management and records its read of the Data tier. Authored as v1.21 on `codex/human-systems-t0`; renumbered when the branch was merged with main, whose v1.21 and v1.22 landed first, and again when PR #600 (v1.23) was merged in. | — |
 
 ---
 

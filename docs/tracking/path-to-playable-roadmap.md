@@ -1,6 +1,8 @@
 # Path to Playable — Implementation Roadmap
 
-**Last Updated:** December 23, 2026 — v1.25: Owner decision: the match highlights viewing mode joins the depth phase's presentation tranche ([draft design](../design/ux-match-highlights.md)). PM-2 and PM-3 scope and the order of the depth phase (D-15) are unchanged.
+**Last Updated:** December 23, 2026 — v1.26: Owner decision: the match highlights viewing mode joins the depth phase's presentation tranche ([draft design](../design/ux-match-highlights.md)). PM-2 and PM-3 scope and the order of the depth phase (D-15) are unchanged.
+
+**Last Updated (prior):** December 24, 2026 — v1.25: C6's backlog count reflects #43's assembly. Its one review finding stays deferred, now to #43 T3.
 
 **Last Updated (prior):** December 21, 2026 (later) — v1.24: Checklist item 1 is **done**: the owner merged the Squad and Availability screens in PR #595 (`ed642d33`). Items 2 and 3 are next and have no remaining blocker; the acceptance head is the owner's choice. At `ed642d33`, `bash tools/pm2-acceptance/check-driver.sh` gave `HARNESS OK` (exit 0) on Windows Git Bash with .NET SDK 8.0.425, against the rebuilt ClientApp assemblies. It is not a Unity compile, so driver v2.6 is still uncompiled by Unity.
 
@@ -389,9 +391,10 @@ them past PM-3 on purpose, and §10 is explicit that finishing the specification
 roadmap's job. The implementation order is unchanged — it stays this document's. C6 governs only
 where hardening work *attaches*: **inside the landing, never ahead of it.**
 
-**Standing consequence for the live backlog.** Five specs carrying itemized findings in the
-football-judgment proxy review still have no `src/` assembly — **#34, #36, #43, #46, #54**. They hold
-**six** of the review's **27 open findings**. #31 leaves this class with its PR #407 T0 landing and
+**Standing consequence for the live backlog.** Four specs carrying itemized findings in the
+football-judgment proxy review still have no `src/` assembly — **#34, #36, #46, #54**. They hold
+**five** of the review's **27 open findings**. #43 now has an assembly (T0–T2), but its one finding is
+about the T3 knockout tie-break, which has no code yet, so it stays deferred until T3. #31 leaves this class with its PR #407 T0 landing and
 discharges both deferred findings in code + spec + tests. The other **21** findings remain the workable
 queue today.
 
@@ -1147,7 +1150,8 @@ which is now the critical path to **PM-1** and to any calibrated table:
 
 | Version | Date | Change |
 |---------|------|--------|
-| v1.25 | December 23, 2026 | Owner decision: add the match highlights viewing mode to the depth phase's presentation tranche. No change to PM-2, PM-3 or D-15. |
+| v1.26 | December 23, 2026 | Owner decision: add the match highlights viewing mode to the depth phase's presentation tranche. No change to PM-2, PM-3 or D-15. |
+| v1.25 | December 24, 2026 | C6 backlog: #43 has an assembly; its one finding stays deferred to T3. No order or decision changed. |
 | v1.24 | December 21, 2026 | Checklist item 1 done: Squad and Availability merged in PR #595 (`ed642d33`). Career-lane item 4 and the C3 row are updated to match. `check-driver.sh` reports `HARNESS OK` at `ed642d33`; Unity has still not compiled the driver. Items 2 and 3 are next. No decision, scope or order changed. |
 | v1.23 | December 21, 2026 | Checklist item 1: record the passing pinned-host checks for the Squad and Availability candidate at `1b7c8810`; the item closes on merge. |
 | v1.22 | December 21, 2026 | Record the Squad and Availability UGUI candidate and keep item 1 open for pinned-host verification. |

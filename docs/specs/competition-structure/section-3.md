@@ -1,9 +1,10 @@
 # Competition Structure #43 — Section 3: Core Algorithms
 
 **Created:** July 24, 2026
-**Last Updated:** December 22, 2026 (v0.3 — Describe round-robin conversion and result updates at composition (ERR-043-002).)
+**Last Updated:** December 24, 2026 (v0.4 — Specify the instance seed formula (ERR-043-004) and pass ranked club ids to the promotion transform (ERR-043-006).)
+**Last Updated (prior):** December 22, 2026 (v0.3 — Describe round-robin conversion and result updates at composition (ERR-043-002).)
 **Last Updated (prior):** July 24, 2026 (v0.2 — cross-set AR pass 3; prior v0.1 initial)
-**Version:** 0.3
+**Version:** 0.4
 **Status:** APPROVED
 
 ---
@@ -19,8 +20,20 @@ The `CompetitionSet` is a canonically-ordered collection of instances. Instance 
   their output as #43's records (§2.2). To apply a result, the root reconstructs the #30 working
   table from the saved rows, invokes `ApplyResult`, and replaces the affected fixture and standings
   records together. Restoring an existing season uses the saved records.
-  `instanceSeed := DeriveInstanceSeed(worldSeed, competitionId, seasonNumber)` (a pure derivation —
-  distinct instances never share a fixture sequence).
+  `instanceSeed := DeriveInstanceSeed(worldSeed, competitionId, seasonNumber)`, a pure derivation
+  owned by the season composition root:
+
+  ```
+  DeriveInstanceSeed(worldSeed, competitionId, seasonNumber):   # all values unitless
+      require competitionId >= 1 and seasonNumber >= 0          # i32; worldSeed is any u64
+      key := (u64(competitionId) << 32) | u64(seasonNumber)
+      return Mix(worldSeed XOR key XOR COMPETITION_INSTANCE_SEED_DOMAIN)   # SplitMix64 finalizer, any u64
+  ```
+
+  The key packs both ids without overlap, and XOR and `Mix` are one-to-one. Distinct instances in
+  one world therefore always get distinct seeds. They may still get the same schedule: two clubs
+  have only two possible schedules (ERR-043-004). **Worked example:** `worldSeed = 19`,
+  `competitionId = 1`, `seasonNumber = 0` gives `0x844D961346E0A85D`.
 - **Knockout** — rounds are drawn (§3.2) and persisted (§3.3); fixtures for a round are the drawn
   pairings.
 - **GroupThenKnockout** — a keyed group-assignment draw (`GroupAssign` purpose) partitions the
@@ -89,17 +102,19 @@ re-derivation cross-check possible (T-CP-DET-004).
 ## 3.4 Promotion/relegation (deep — FR-CP-015..018, at FR-SN-031's (a'))
 
 ```
-ApplyPromotionRelegation(divisions /* ordered chain, final tables */, membership):
-    for d in 0 .. divisions.length - 2:
-        down := bottom RELEGATION_COUNT of divisions[d].Table.OrderedView()    # FR-SN-007 total order
-        up   := top    PROMOTION_COUNT  of divisions[d+1].Table.OrderedView()
+ApplyPromotionRelegation(finalOrder /* per division, club ids best to worst */, membership):
+    # The composition root reads each finalOrder from #30's table (FR-SN-007 total order) and passes
+    # club ids only. #43 cannot reference #30's table types (§4.1, ERR-043-006).
+    for d in 0 .. finalOrder.length - 2:
+        down := last  RELEGATION_COUNT of finalOrder[d]
+        up   := first PROMOTION_COUNT  of finalOrder[d+1]
         require RELEGATION_COUNT == PROMOTION_COUNT                            # squad-size-preserving swap
         membership.Swap(down, up)                          # membership ONLY — ClubIds stable (FR-CP-016)
     # applied to every division instance's entrant set — incl. instance 0's SeasonState.ClubIds via
     # #30's command API (the T-phase ERR-030-008 hook) — BEFORE roll step (c) regenerates (FR-CP-017).
 ```
 
-Pure and draw-free; a no-op with one division (FR-CP-018). **Worked example:** division 1 (12
+T2 implements the two-division case. Pure and draw-free; a no-op with one division (FR-CP-018). **Worked example:** division 1 (12
 clubs), division 2 (12 clubs), counts = 3: final div-1 positions 10/11/12 (say clubs 8, 2, 19)
 swap with final div-2 positions 1/2/3 (say clubs 30, 27, 41). Next season div 1 = {…, 30, 27, 41},
 div 2 = {…, 8, 2, 19}; every club keeps its `ClubId`, squad, finances, and knowledge overlay
@@ -128,4 +143,5 @@ this view only when `instances.length > 1` — the minimal path never reaches it
 | 0.1 | 2026-07-24 | — | Initial §3 (registry/formats + instance seeds, keyed Fisher–Yates draw + worked example, bracket lifecycle + coherence gates, promotion/relegation + worked example, merged fixture-day view), promoted from design supplement v0.3. Status IN REVIEW. |
 | 0.2 | 2026-07-24 | — | Cross-set AR pass 3: **M-1** — §3.3 gains the FR-CP-026 winner-determination rule (a level scoreline resolves via the keyed `ShootoutTiebreak` draw `mod 2`; no draw on a decisive result) — previously a drawn cup match had no specified winner. **M-2** — the coherence-gate paragraph names the FR-CP-027 power-of-two presumption. **L** — §3.5 disambiguates "entrants" to the **full entrant set** (round-level entrants are unknowable at scheduling time) and adds the slotting-infeasibility fail-loud (F2). |
 | 0.3 | 2026-12-22 | — | Describe round-robin conversion and result updates at composition (ERR-043-002). |
+| 0.4 | 2026-12-24 | — | Specify the instance seed formula (ERR-043-004) and pass ranked club ids to the promotion transform (ERR-043-006). |
 #endregion
