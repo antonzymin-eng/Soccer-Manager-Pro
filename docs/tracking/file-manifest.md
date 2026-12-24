@@ -1,6 +1,8 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 23, 2026 (substitution messages fixed) (v2.378) — No file added or removed. **Modified:** `src/client-app/` `ClientChangeRecord.cs`, `ClientChangeRequests.cs`, `S0ScreenContent.cs`, `S0ScreenPresenter.cs` and four test files; `docs/design/` binding contracts v0.12, journey v0.38 and highlights v0.7; `match-flow-completion-design.md` v1.13, open issues, project reference, both changelogs and this manifest.
+**Last Updated:** December 24, 2026 (match highlights second review) (v2.379) — **New:** `src/client-app/tests/S0HighlightDiagnosticTests.cs` v1.0 (env-gated `TD_HIGHLIGHT_DIAGNOSTIC`) and its `.meta`. **Modified:** `src/client-app/tests/client-app-tests.asmdef` (references Pass, Shot, Heading and Goalkeeper Mechanics), `docs/design/ux-match-highlights.md` v0.8, open issues, project reference, both changelogs and this manifest.
+
+**Last Updated (prior):** December 23, 2026 (substitution messages fixed) (v2.378) — No file added or removed. **Modified:** `src/client-app/` `ClientChangeRecord.cs`, `ClientChangeRequests.cs`, `S0ScreenContent.cs`, `S0ScreenPresenter.cs` and four test files; `docs/design/` binding contracts v0.12, journey v0.38 and highlights v0.7; `match-flow-completion-design.md` v1.13, open issues, project reference, both changelogs and this manifest.
 
 **Last Updated (prior):** December 23, 2026 (substitution messages) (v2.377) — No file added or removed. **Modified:** `docs/tracking/open-issues.md`, `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest.
 
@@ -4355,6 +4357,8 @@ navigates only through `ClientScreenFlow`'s five moves.
 | `tests/CareerSaveSlotsTests.cs.meta` | Stable Unity asset identity |
 | `tests/CareerScreensTests.cs` | Career Home, season dispatcher, New Career, Load Career incl. corrupt-newest fallback (9) |
 | `tests/CareerScreensTests.cs.meta` | Stable Unity asset identity |
+| `tests/S0HighlightDiagnosticTests.cs` | Env-gated match-highlights measurement (highlights and drawn time per level, save-rule check) through `MatchSession` |
+| `tests/S0HighlightDiagnosticTests.cs.meta` | Stable Unity asset identity |
 | `tests/S0MovementDiagnosticTests.cs` | Env-gated S0 player-movement measurement (distance, spread, standing time) through `MatchSession` frames |
 | `tests/S0MovementDiagnosticTests.cs.meta` | Stable Unity asset identity |
 
@@ -4692,7 +4696,7 @@ spec — where one and a spec under `docs/specs/` disagree, the spec wins.
 | `docs/tracking/p5b-lifecycle-identity-plan.md` | v0.2 source-audited consumed implementation plan at f276f700: lifecycle, authored/frame identity, analytics, renderer Attach/detach, explicit report acknowledgement, teardown and pre-merge evidence; implementation pending |
 | `docs/tracking/localization-l2-plan.md` | v0.8 L2 implementation/evidence record: Q1–Q4 selected, seven source/two test files, ERR-049-005/006 resolved together; merged via #487, pinned Unity compile + Localization EditMode 67/67 passed post-merge on main `93de60f6` (October 9, 2026) |
 | `docs/design/ux-detailed-plan.md` | Detailed UX execution plan v1.42: draft match highlights design linked. Prior v1.41: T0b renderer targets and S0 re-verification. Prior v1.40: Career Home standings paged for 200% keyboard reach. Prior v1.39: Career Home schedule keyboard run recorded and the fixture list paged for 200% reach. Prior v1.38: Career Home schedule keyboard and text-scale acceptance. November 5 S2 transfer/finance status refreshed (LIVE host-free / HOST-UNVERIFIED); prior v1.36: November 4 owner scope keeps all eight S1 tasks on Home readiness/round/result/save flow; interactive career play is deferred until staff. Prior v1.35: S0 Gate J passed and accepted by the owner October 30, 2026 (J-05 landed through PR #520). v1.34: S0 Gate-J fixes J-01/J-02/J-04 landed October 22, CONDITIONAL PASS. v1.33: S0 Gate-J technical review FAIL October 19 (J-01/J-02; owner items J-04/J-05). Earlier (v1.32): P5b screens merged to main (#489, `1c8366d`); next step is the pinned-host run against main; v1.31: complete P5b screen candidate; next pinned-host validation after the consumed lifecycle/identity implementation planned, L2-dependent screens and Gate J remain due |
-| `docs/design/ux-match-highlights.md` | Match highlights viewing mode v0.7: Gate A audit, four-match measurement, fixed-lead rule and transport steps, draft Gate B, Gate C sketch, owner decisions and reviews. Depth phase |
+| `docs/design/ux-match-highlights.md` | Match highlights viewing mode v0.8: Gate A audit, four-match measurement, fixed-lead rule and transport steps, draft Gate B, Gate C sketch, owner decisions and reviews. Depth phase |
 | `docs/design/ux-baseline-evidence.md` | F1 output — baseline capability/evidence pack against the tree (v0.3, Sep 6, 2026) |
 | `docs/design/ux-experience-architecture.md` | F2 output — current vs. target experience architecture, held separate (v0.1, Sep 6, 2026) |
 | `docs/design/ux-shared-system.md` | F3 shared S0/S1 interaction system v0.5. Records T1 theme ownership and the pending shipping font and settings scope. The 1366/1920×1080/2560 cases are validation cases. |

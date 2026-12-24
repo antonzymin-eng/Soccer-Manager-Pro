@@ -1,8 +1,8 @@
 # System XI — Match highlights: Gate A audit and draft design
 
 **Created:** December 23, 2026\
-**Last Updated:** December 23, 2026\
-**Version:** 0.7\
+**Last Updated:** December 24, 2026\
+**Version:** 0.8\
 **Status:** GATE A RECORDED; GATE B DRAFTED; GATE C SKETCHED. Owner direction accepted December 23, 2026 (§8): depth phase. Corrected after advisor and Codex reviews (§10). Not approved for implementation\
 **Purpose:** audit and design a Match View mode in which the match runs on and only its highlights are
 drawn, with an adjustable highlight level (owner request, December 23, 2026).\
@@ -70,6 +70,9 @@ A keeper contact counts only within 3 s of a shot by the other team.
 
 - **Raw save attempts are the wrong trigger.** Of 86 events, 30 had no shot in the previous 10 s, 11 came
   within 1 s before a goal, and 9 repeated within 1 s. Listing them as "Save" would be false.
+- **A recent shot does not prove a save.** The engine publishes the same event when a keeper spills or parries an aerial
+  claim, and nothing in it says which happened. Of 48 touches within 3 s of an opposing shot, 37 had no other published touch or
+  stoppage in between and 11 did. One of the 48 was an aerial claim, and it is among the 11. §7 uses this test.
 - **Extended needs near misses.** Goals, red cards and save attempts alone left the closest shot in the data
   (4.4 m) undrawn. The distance trigger fixes that. It is a candidate definition, not a tuned one: 4 of the 54
   shots with xG ≥ 0.30 are still undrawn, all from further out.
@@ -151,7 +154,9 @@ it in the net, and `POST` shows restart play. Gate D must define this, for examp
 3. **Requests are handled at `s`,** up to 15 match seconds after the moment shown. That is about half a second of waiting
    between highlights at 30×, and up to 15 s of real time during one at 1×. Commands are serviced during a drain through the
    existing off-tick pass, so they do not wait for it to finish.
-   - A **mentality** change takes effect when handled, so 15 match seconds is its full delay.
+   - A **mentality** change is only *staged* when handled. The engine starts using it on its next tactical tick, normally within
+     0.1 match seconds. So 15 match seconds bounds the handling, not the effect. A change handled after the last tactical tick before
+     full time is acknowledged but never used; Full match has the same limit.
    - A **substitution** is only *accepted* then. As in Full match, it waits for the next eligible stoppage, can be cancelled by a red
      card, and is dropped at full time. So 15 match seconds does **not** bound when the player comes on. The lead also costs
      something extra: a stoppage already simulated but not yet shown is missed, so the manager can ask before a throw-in appears on
@@ -164,12 +169,19 @@ it in the net, and `POST` shows restart play. Gate D must define this, for examp
 
    | Surface | Rule |
    |---|---|
-   | Mentality outcome and any refusal, with reason text and minute | The receipt settles internal state at once, so the control is not locked. The row reads "Pending" until `p` reaches the tick it was handled |
+   | Mentality outcome and any refusal, with reason text and minute | The row reads "Pending" until `p` reaches the tick it was handled |
+   | Current mentality: match header, score strip, and the "current" value in the Mentality dialog | The newest change handled at or before `p`, so it changes together with its row |
+   | Mentality and Substitution buttons, and their "request pending" reasons | Unlock on the receipt. This shows only that a request was handled, never its outcome |
+   | Substitution choices, remaining-substitution limit and the reasons for both | Use the shown frame and the *shown* status of each request. A refused request therefore keeps both players reserved, and still counts towards the limit, until `p` reaches the refusal. Freeing them at once could reveal an unseen red card |
    | Substitution progress | Two separate steps. "Pending" becomes "Accepted" (waiting for the next eligible stoppage) when `p` reaches the acceptance tick. It then ends as "Applied", or as "Not applied" naming the sent-off player or full time, only when the *shown* frame proves it. `ClientChangeRequests.ObserveFrame` already does this if given the shown frame |
    | `Streamer.IsPaused` | Means user pause, or full time *shown* |
    | Statistics, including "incomplete through minute N" | The observer builds one publication per match second and keeps `LEAD` in seconds + 1 (16). The screen picks the newest one not after `p` |
    | `MatchSession.CurrentTick` and `MatchEnded` | Not for display |
    | Event list and screen-reader announcements | Released at `p`. A save row is released later, at `T` + 2 s (§7) |
+
+   **Shown state is separate from request state.** The client keeps the newest handled tactic internally and builds the next command
+   on it. Building on the shown value would undo a change that is handled but not yet shown. Today `ClientChangeRequests` holds one
+   value and one status for both uses, so this split is new work.
 
    `TryGetLatestFrame` returns the newest *published* frame, which here is the shown one, so #38 needs no amendment.
 5. **One named exception:** tactical input closes when the engine ends, up to 15 match seconds before full time is
@@ -218,8 +230,17 @@ Means of the §3 matches with highlights at 1×, assuming the gap speed is susta
   highlight speed only and is labelled that way.
 - **Event list, at every level:** goals, cards, substitutions, half-time and derived saves.
   - **Goals name the team only,** until a reliable scorer identity exists (R1).
-  - **Saves.** A contact is called a save only if it followed a shot by the other team, is not labelled `Missed`, and no goal
-    follows within 2 s; repeats within 1 s are one row. The row appears when the shown tick reaches `T` + 2 s, or at full time
+  - **Saves.** A contact gets a row only if it came within 3 s after a shot by the other team, is not labelled `Missed`, and no
+    goal follows within 2 s; repeats within 1 s are one row, named by the first. The row reads **Save** only if nothing published
+    between that shot and the contact shows another touch or a stoppage: no pass, header, other shot, earlier keeper contact,
+    possession gain, restart, goal or half-time. Otherwise it reads **Keeper contact**. The same tick needs care: keeper
+    contacts and headers happen before shots and possession changes, so a shot on the contact's own tick came after it, and a
+    header on that tick counts as another touch.
+  - **Known limit of "Save".** The engine publishes nothing for an uncontrolled first touch or a body deflection. In the four
+    matches 4 of the 37 contacts that pass had such a touch; none was an aerial claim. A save from a deflected shot is still a save, so
+    this is accepted, but an aerial claim after an unpublished touch could still be mislabelled. Ruling that out needs the engine
+    to publish which kind of attempt it was. That changes the event, and the digest, so it needs its own #11 change.
+  - **When the row appears.** It appears when the shown tick reaches `T` + 2 s, or at full time
     shown if that is sooner, and is listed at its contact time. This is the same at every level. Full match has no lead, so it cannot
     know earlier. With a lead it could, but a contact shown without its save row would then give away the goal.
   - **Player names** (cards, saves) come from the roster just before the event: the frame at `T − 1`, plus any
@@ -275,7 +296,9 @@ focus staying put when a highlight starts; 200% text; and a highlight starting w
 | Drawn ticks | The exact set, including ticks that must *not* be drawn; triggers near kick-off, both sides of half-time and full time; a goal keeps its full build-up despite its own `KickOff` cue; Skip |
 | Real match | Every goal in the ledger is drawn at every highlights level. Trigger extraction and list teams are mirrored home and away |
 | Determinism | Through the transport step, with a non-empty log including a substitution and level changes mid-match and at full time: equal digest **and** equal final tick at every level. Control: moving one command changes the digest |
-| No spoilers | With a goal, card, substitution, refused command and full time inside the lead, each §5.4 surface is unchanged before `T` and updated after it |
+| No spoilers | With a goal, card, substitution, mentality change, refused command and full time inside the lead, each §5.4 surface is unchanged before `T` and updated after it. That includes the header mentality, the dialog's current value, the substitution choices and the remaining limit. Case: a substitution refused because of an unseen red card frees neither player early |
+| Overlapping requests | A second mentality change sent while the first is handled but not yet shown keeps every other setting of the first. The header then shows each change in turn. One handled after the last tactical tick is acknowledged and never becomes active |
+| Save or keeper contact | A saved shot reads "Save". A shot followed by an unrelated cross that the keeper spills reads "Keeper contact", as do contacts after each other kind of published touch. Same-tick orderings are covered. Mirrored home and away |
 | Event list | The save row appears at `T` + 2 s in Full match, in highlights, across a switch to Full match inside those 2 s, and at full time; never when a goal follows. A yellow card with a substitution on the same tick names the booked player |
 | Substitutions | Accepted and executed show as separate steps; one accepted and never executed reads "Not applied", naming full time, only once full time is shown, and one cancelled by a red card gives that reason instead; one asked for after an unseen stoppage waits for the next |
 | Progress | The shown tick never goes back, never stalls outside pause and fill, and reaches the last tick |
@@ -302,8 +325,8 @@ They do not approve the provisional constants (§4), the code split (§7) or imp
 1. ~~Owner answers §8.~~ Done December 23, 2026.
 2. ~~Independent review.~~ Done December 23, 2026 (§10).
 3. Unity host speed measurement (§6). Gate C layout can start after it.
-4. After the keeper-rush fix and the depth-phase goal-rate recapture, re-run Appendix A on more seeds and squad pairs, with sides
-   swapped. Then settle Extended's definition and the constants.
+4. After the keeper-rush fix and the depth-phase goal-rate recapture, re-run the Appendix A instrument on more seeds and squad
+   pairs, with sides swapped (it takes seeds today; squad pairs and sides need adding). Then settle Extended's definition and the constants.
 5. Gates C–I, with the contract amendment to the client design (§5 phase, §6.4 wording) before code.
 
 **#48 dependency.** As approved, #48 would spoil this mode: its feed view returns the newest transcript lines, and its
@@ -329,13 +352,27 @@ only; the save row has a defined release tick; a substitution's acceptance and e
 half, not by the `KickOff` cue. Checking them found two more: cards had the same naming fault as goals, and releasing save rows
 early would have given goals away.
 
+**Second review of PR #602, December 24, 2026: four findings, all confirmed in source and fixed in v0.8.** Codex found that the
+current mentality would be shown before its own feedback row, that a recent shot does not prove a save, and that a handled mentality
+change is not yet an active one. Checking the first found the same leak in the substitution choices and limit. The measurement is now
+a committed instrument (Appendix A); it reproduced every §3 count and time except the xG figures, which it does not measure.
+
 ## Appendix A — measurement method
 
-A scratch .NET 8 console program, not added to `src/`. It builds `S0DemoFixture.CreateApproved()` with
-Balanced mentality and the seed replaced, attaches one observer through `MatchSession.AttachTickObserver`,
-calls `TickOnce()` until `MatchEnded`, and writes a row for every shot, save attempt, goal, card and restart. One
-process per match, because `EventBus` is process-static. xG uses the shooter's position on the tick the shot was
-published, because the event carries no origin.
+The instrument is `src/client-app/tests/S0HighlightDiagnosticTests.cs`. It is skipped unless its environment variable is set:
+
+```
+TD_HIGHLIGHT_DIAGNOSTIC=all bash tools/dotnet-ci/run-gate.sh --fast --test-filter "FullyQualifiedName~S0HighlightDiagnostic"
+```
+
+`all` runs the four seeds below, which are hexadecimal; a comma-separated list runs others. It builds
+`S0DemoFixture.CreateApproved()` with Balanced mentality and the seed replaced, attaches one observer through
+`MatchSession.AttachTickObserver`, and calls `TickOnce()` until `MatchEnded`. It then applies the §3 triggers and the §4 clip, half and
+bridge rules, and the §7 save test. Two test-only engine seams check the save test against the truth: the keeper's claim state
+and the touch trace. The rule itself uses published events only.
+
+The first measurement (v0.1–v0.7) used an uncommitted program. The instrument gives the same scores, counts and drawn times. It does
+not repeat two of that program's results: the xG figures (§2 R4, §3) and the tick-by-tick check of the §4 rule and transport model.
 
 | Seed | Score | Shots | Save attempts | Yellow/red cards | s |
 |---|---|---:|---:|---:|---:|
@@ -348,26 +385,20 @@ published, because the event carries no origin.
 ever switches them on, so keepers were active. A repeat with `true` gave the same events in all four matches and
 is not counted as extra evidence.
 
-The §3 counts come from the §4 rule replayed over those rows (60 ticks per match second):
+| Seed | Touches within 3 s of an opposing shot | "Save" | "Keeper contact" |
+|---|---:|---:|---:|
+| `9E3779B97F4A7C15` | 10 | 6 | 4 |
+| `5A5A5A5A` | 15 | 13 | 2 |
+| `11` | 12 | 10 | 2 |
+| `22` | 11 | 8 | 3 |
 
-```python
-def triggers(ev, level):                      # tick lists per event type
-    contact = [t for t, team in saves if any(0 <= t - q <= 180 and other != team for q, other, _ in shots)]
-    if level == "key":  return goals + reds
-    if level == "ext":  return goals + reds + contact + [q for q, _, dist in shots if dist <= 16.5]
-    if level == "comp": return goals + reds + contact + [q for q, _, _ in shots]
-
-def drawn(tr, p, s):
-    K = [T for T in tr if p - POST - BRIDGE <= T <= s]
-    if any(start(T) <= p <= end(T) for T in K): return True        # start/end as in §4
-    A = [end(T) for T in K if end(T) < p]; B = [start(T) for T in K if start(T) > p]
-    return bool(A and B) and min(B) - max(A) - 1 <= BRIDGE
-```
+These counts are before the "no goal within 2 s" and "repeats within 1 s" conditions of §7.
 
 ## Version history
 
 | Version | Date | Notes |
 |---|---|---|
+| 0.8 | December 24, 2026 | Second PR #602 review (§10): shown and internal request state separated, "Save" needs an unbroken link to the shot, mentality handling separated from activation, measurement instrument committed. No change to levels, constants or counts. |
 | 0.7 | December 23, 2026 | Use the substitution text now shipped in the client instead of draft wording (§5.3, §5.4, tests). No design change. |
 | 0.6 | December 23, 2026 | Owner condition on the lead: substitution waiting, made and expired must be distinguishable; adds separate end reasons (§5.3, §5.4, tests). |
 | 0.5 | December 23, 2026 | Owner reconfirmed the 15-second lead with its effect on substitutions stated (§8 Q2). No design change. |

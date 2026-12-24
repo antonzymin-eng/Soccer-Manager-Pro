@@ -14,7 +14,12 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 23, 2026 (substitution messages) — **v2.289.** `ClientChangeRecord` v1.3 adds `EndReason`
+> **Last Updated:** December 24, 2026 (match highlights instrument) — **v2.290.** New env-gated
+> `S0HighlightDiagnosticTests` v1.0 in ClientApp.Tests replaces the uncommitted program behind the match-highlights draft; the test
+> asmdef gains Pass, Shot, Heading and Goalkeeper Mechanics references. Skipped by default. No production code changed.
+> ClientApp suite: 326 passed, 5 skipped, 0 failed (Linux). The full PR gate was not re-run and the Unity compile is pending.
+
+> **Last Updated (prior):** December 23, 2026 (substitution messages) — **v2.289.** `ClientChangeRecord` v1.3 adds `EndReason`
 > (Unattributed, MatchEnded, OutgoingSentOff); `ClientChangeRequests` v1.4 sets it from the proving frame or the end barrier,
 > sent-off first. `S0ScreenPresenter` v1.6 shows an accepted substitution as Accepted and names the cause of a not-applied
 > one through four new `S0ScreenContent` v1.7 roles (155 → 159, wording pending owner approval). Client only. The full Linux PR gate passed: 5,037 tests, 236 skipped, 0 failed (MatchEngine 1,154, ClientApp 326). Coverage was not collected, because the change scope exceeded its limit.
@@ -3079,6 +3084,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.290 | 2026-12-24 | — | Env-gated `S0HighlightDiagnosticTests` measures highlight levels and the save rule; ClientApp test asmdef references four mechanics assemblies. No production change. |
 | 2.289 | 2026-12-23 | — | Substitution feedback separates accepted from pending and names full time or the sent-off player (`EndReason`, four roles, 159 total). |
 | 2.288 | 2026-12-23 | — | #43 T2 round-robin records, standalone COMP v2 codec, fixture and table conversion, and staged promotion/relegation. |
 | 2.287 | 2026-12-22 | — | Competition #43 T0/T1 and review. The COMP v1 codec reports malformed data consistently. SeasonSaveManager v1.37 and SeasonLoop v1.55 require the competition registry. CareerSession v1.12 carries it from the loaded save. |
