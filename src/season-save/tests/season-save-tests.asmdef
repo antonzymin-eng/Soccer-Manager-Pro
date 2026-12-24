@@ -2,6 +2,7 @@
     "name": "TacticalDirector.SeasonSave.Tests",
     "rootNamespace": "TacticalDirector.SeasonSave",
     "references": [
+        "TacticalDirector.Competition",
         "TacticalDirector.SeasonSave",
         "TacticalDirector.MatchEngine",
         "TacticalDirector.AgentMovement",

@@ -1,7 +1,9 @@
 # Competition Structure #43 — Design Supplement
 
 > **Created:** July 24, 2026
-> **Last Updated:** July 24, 2026 (v0.4 — **PROMOTED**; prior v0.3 AR-2 CONVERGENCE, v0.2 AR-1, v0.1 initial)
+> **Last Updated:** December 22, 2026 (v0.5 — Record #43 T0/T1 and the subsequent contract review.)
+
+> **Last Updated (prior):** July 24, 2026 (v0.4 — **PROMOTED**; prior v0.3 AR-2 CONVERGENCE, v0.2 AR-1, v0.1 initial)
 > **Status:** DESIGN SUPPLEMENT → **PROMOTED** (July 24, 2026) — 11-file section set authored at
 > `docs/specs/competition-structure/` (FR-CP-001..025) → section-file AR PASS-1 (1M+1L) → PASS-2 clean →
 > CONVERGENCE → R-01..R-05 signed → **APPROVED**; `SPEC_INDEX.md` row 43 added (**40 APPROVED**). **One
@@ -16,6 +18,8 @@
 > **Source plan:** `docs/tracking/spec-plans/spec-43-competition-structure.md` v0.1.
 
 ---
+
+> **Implementation follow-up (ERR-043-002).** The approved section files specify [competition-owned round-robin records](../specs/competition-structure/section-2.md#22-data-structures) and [conversion at the season composition root](../specs/competition-structure/section-4.md).
 
 ## 0. Scope
 
@@ -363,6 +367,7 @@ API before step (c), KD-4) and the deep multi-competition fixture-day driver (T3
 ## Version History
 | Version | Date | Change |
 |---------|------|--------|
+| v0.5 | December 22, 2026 | T0/T1 landed on the competition feature branch. The authoritative section files record the dependency direction, COMP v1 and v9 framing under ERR-043-002/003 and ERR-030-060. The owner approved v8 league loading as a one-off D-10 exception. |
 | v0.4 | July 24, 2026 | **PROMOTED** — 11-file section set (FR-CP-001..025), section-file AR to convergence (PASS-1 1M+1L → PASS-2 clean), R-01..R-05 signed, APPROVED; `SPEC_INDEX.md` row 43; ERR-043-001 filed (`spec-error-log.md` v1.39, `deterministic-sim/section-3.md` v1.0.14); ERR-030-008 soft-reserved. |
 | v0.3 | July 24, 2026 | AR-2 (0H+0M+2L) → **CONVERGENCE** (L-only round). **L-1** — §2's minimal bullet still said "by reference … wraps" after the AR-1 M-1 binding fix; reconciled to the binding-row wording. **L-2** — §8's #30 bullet scoped to "NO back-prop **at approval**" with a pointer to the T-phase ERR-030-008 coordinations. Full hostile re-read otherwise clean at High/Medium — ready to promote to section files. |
 | v0.2 | July 24, 2026 | AR-1 (0H+2M+1L). **M-1** — KD-1/§6: "instance 0 by reference" disambiguated to a **binding row** (an id/tag; #43 holds no #30 object — a stored live reference would bypass FR-SN-032's sole-writer discipline; instance-0 reads go through the root against #30's read surface). **M-2** — KD-4/§8: the (a') transform's **mechanical seam** named — its membership output must reach `SeasonState.ClubIds` (via #30's command API) before roll step (c) regenerates; the execution hook is a T-phase #30 coordination folded into the soft-reserved ERR-030-008 (the (a') *position* is pre-declared; the *hook* was silently unaddressed). **L** — `CompetitionId` allocation pinned (config-assigned at genesis, deterministic, instance 0 = 0, never reused); group-assignment draw purpose noted. |

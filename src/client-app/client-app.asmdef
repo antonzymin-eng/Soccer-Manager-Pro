@@ -12,6 +12,7 @@
         "TacticalDirector.Localization",
         "TacticalDirector.DeterministicSim",
         "TacticalDirector.SeasonSave",
+        "TacticalDirector.Competition",
         "TacticalDirector.LivingWorld",
         "TacticalDirector.PlayerProgression",
         "TacticalDirector.Discipline",

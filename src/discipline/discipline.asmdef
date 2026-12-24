@@ -2,6 +2,7 @@
     "name": "TacticalDirector.Discipline",
     "rootNamespace": "TacticalDirector.Discipline",
     "references": [
+        "TacticalDirector.Competition",
         "TacticalDirector.EventSystem",
         "TacticalDirector.PlayerDatabase",
         "TacticalDirector.DeterministicSim",
