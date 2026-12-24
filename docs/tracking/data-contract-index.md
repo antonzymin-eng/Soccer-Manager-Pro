@@ -73,6 +73,7 @@ file inventory. This file adds only the entity → (spec §, assembly) hop those
 | Fixture | #30 §2.2 | `season-save` | `Fixture` |
 | League table | #30 §2.2 | `season-save` | `LeagueTable`, `LeagueTableRow` |
 | Competition registry and league binding | #43 §4.3, §7.1 T0 | `competition` | `CompetitionSet`, `Competition`, `CompetitionConstants` |
+| Additional round-robin division | #43 §2.2, §3.1, §3.4 | `competition` (records), `season-save` (composition) | `RoundRobinDivision`, `RoundRobinFixtureRecord`, `RoundRobinStandingRecord`, `PromotionRelegation`, `SeasonCompetitionRoundRobin` |
 | Competition save block (`COMP`) | #43 Appendix B / #30 Appendix B.1 | `competition` (codec), `season-save` (frame slot) | `CompetitionSaveCodec`, `CompetitionBlock`, `SeasonSaveContents.Competitions` |
 | Season calendar / day cursor | #30 §2.2 | `season-save` | `SeasonCalendar` |
 | Board objective & job security | #30 §2.2 | `season-save` | `BoardObjective`, `BoardState` (job security becomes a derived read over #45 at its T2) |
@@ -151,7 +152,7 @@ read the value from the file.
 |---|---|---|
 | Season save frame (the root) | `SEASON_SAVE_FORMAT_VERSION` | `src/season-save/SeasonSaveConstants.cs` |
 | Legacy season frame (league-only reader) | `SEASON_SAVE_FORMAT_VERSION_LEGACY_LEAGUE` | `src/season-save/SeasonSaveConstants.cs` |
-| Competition sub-blob (`COMP`) | `COMPETITION_SAVE_MAGIC`, `COMPETITION_SAVE_FORMAT_VERSION` | `src/competition/CompetitionConstants.cs` |
+| Competition sub-blob (`COMP`) | `COMPETITION_SAVE_MAGIC`, `COMPETITION_SAVE_FORMAT_VERSION`, `COMPETITION_DIVISION_SAVE_FORMAT_VERSION` | `src/competition/CompetitionConstants.cs` |
 | Season sub-blob | `SEASON_STATE_FORMAT_VERSION` | `src/season-save/SeasonLoopConstants.cs` |
 | Appearance sub-blob (`APPR`) | `APPEARANCE_SAVE_FORMAT_VERSION` | `src/season-save/SeasonSaveConstants.cs` |
 | Progression sub-blob (`PROG`) | `PROGRESSION_SAVE_FORMAT_VERSION` | `src/player-progression/PlayerProgressionConstants.cs` |
@@ -267,6 +268,7 @@ career-roster projection, `season-save`). They are three different layers of the
 
 | Version | Date | Change |
 |---------|------|--------|
+| v1.12 | December 24, 2026 | Map the #43 T2 division records, composition seam and COMP v2 constant. |
 | v1.11 | December 22, 2026 | Map the v8 read layout, competition save block and owning constants. |
 | v1.10 | December 22, 2026 | Add the #43 T0 registry pointer and move #43 out of the no-assembly table. |
 | v1.9 | November 16, 2026 | Merge main `3871c9ac` into W13: main's #434 v1.7 and W13's v1.7/v1.8 rows are all kept (W13's v1.7 marked branch-local W13). No row content changed. |

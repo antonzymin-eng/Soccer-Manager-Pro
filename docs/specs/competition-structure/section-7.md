@@ -1,13 +1,14 @@
 # Competition Structure #43 — Section 7: Future Extensions & T-Phase Plan
 
 **Created:** July 24, 2026
-**Last Updated:** December 23, 2026 (v0.8 — Record the T2 round-robin and promotion implementation seams and remaining career integration.)
+**Last Updated:** December 24, 2026 (v0.9 — Record the version stamp prerequisite for two-division career saves and the knockout finding deferred to T3.)
+**Last Updated (prior):** December 23, 2026 (v0.8 — Record the T2 round-robin and promotion implementation seams and remaining career integration.)
 **Last Updated (prior):** December 22, 2026 (v0.7 — Carry the loaded registry through all resume paths when T2 adds variable state.)
 **Last Updated (prior):** December 22, 2026 (v0.6 — Record the required save and restore arguments and reference #30's T1 guard exemption.)
 **Last Updated (prior):** December 22, 2026 (v0.5 — Record T1 persistence, compatibility and the composition boundary.)
 **Last Updated (prior):** December 22, 2026 (v0.4 — record the T0 league partition binding).
 **Last Updated (prior):** October 30, 2026 (v0.3 — §7.4 records implementation-time findings under roadmap C6; prior: July 24, 2026 (v0.2 — cross-set AR pass 3; prior v0.1 initial))
-**Version:** 0.8
+**Version:** 0.9
 **Status:** APPROVED
 
 ---
@@ -40,6 +41,10 @@ composition uses that same club set for finance, roster and resume. Before enabl
 both divisions in the career loop, carry the entire club universe through those owners
 and allow the managed club to continue in its new division. The (a') commit, second-division
 fixture-day advancement and variable-registry career save guard remain part of that landing.
+
+That landing must also make the client's sidecar stamp (`CareerSaveSlots.NestedFormatStamp`) record
+the COMP version actually written. The stamp is currently the constant v1. A v2 save stamped as v1
+would be listed as loadable by a build that can only read v1, instead of as incompatible.
 
 ## 7.2 Deferred (recorded, not built)
 
@@ -93,6 +98,10 @@ The October 30, 2026 review recorded these findings for the corresponding implem
   the first writable variable registry (ERR-030-060). At that landing, verify that every
   resume path takes the loaded registry. T1 constructor defaulting is the genesis convenience.
 
+- **Knockout tie-break (T3).** The football-judgment review's one #43 finding is that FR-CP-026
+  resolves a level tie with no reference to either team. The code it governs is T3 and does not
+  exist yet, so the finding stays open until that landing.
+
 #region VersionHistory
 | Version | Date | Author | Notes |
 |---|---|---|---|
@@ -104,4 +113,5 @@ The October 30, 2026 review recorded these findings for the corresponding implem
 | 0.6 | 2026-12-22 | — | Record the required save and restore arguments and reference #30's T1 guard exemption. |
 | 0.7 | 2026-12-22 | — | Carry the loaded registry through all resume paths when T2 adds variable state. |
 | 0.8 | 2026-12-23 | — | Record the T2 round-robin and promotion implementation seams and remaining career integration. |
+| 0.9 | 2026-12-24 | — | Record the version stamp prerequisite for two-division career saves and the knockout finding deferred to T3. |
 #endregion

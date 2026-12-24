@@ -1,7 +1,9 @@
 # Competition Structure #43 — Design Supplement
 
 > **Created:** July 24, 2026
-> **Last Updated:** December 22, 2026 (v0.5 — Record #43 T0/T1 and the subsequent contract review.)
+> **Last Updated:** December 24, 2026 (v0.6 — Record the T2 foundation and its review.)
+
+> **Last Updated (prior):** December 22, 2026 (v0.5 — Record #43 T0/T1 and the subsequent contract review.)
 
 > **Last Updated (prior):** July 24, 2026 (v0.4 — **PROMOTED**; prior v0.3 AR-2 CONVERGENCE, v0.2 AR-1, v0.1 initial)
 > **Status:** DESIGN SUPPLEMENT → **PROMOTED** (July 24, 2026) — 11-file section set authored at
@@ -367,6 +369,7 @@ API before step (c), KD-4) and the deep multi-competition fixture-day driver (T3
 ## Version History
 | Version | Date | Change |
 |---------|------|--------|
+| v0.6 | December 24, 2026 | T2 foundation added on the competition feature branch and reviewed in PR #600. The review filed ERR-043-004, ERR-043-005 and ERR-043-006. Careers still use the league-only registry. |
 | v0.5 | December 22, 2026 | T0/T1 landed on the competition feature branch. The authoritative section files record the dependency direction, COMP v1 and v9 framing under ERR-043-002/003 and ERR-030-060. The owner approved v8 league loading as a one-off D-10 exception. |
 | v0.4 | July 24, 2026 | **PROMOTED** — 11-file section set (FR-CP-001..025), section-file AR to convergence (PASS-1 1M+1L → PASS-2 clean), R-01..R-05 signed, APPROVED; `SPEC_INDEX.md` row 43; ERR-043-001 filed (`spec-error-log.md` v1.39, `deterministic-sim/section-3.md` v1.0.14); ERR-030-008 soft-reserved. |
 | v0.3 | July 24, 2026 | AR-2 (0H+0M+2L) → **CONVERGENCE** (L-only round). **L-1** — §2's minimal bullet still said "by reference … wraps" after the AR-1 M-1 binding fix; reconciled to the binding-row wording. **L-2** — §8's #30 bullet scoped to "NO back-prop **at approval**" with a pointer to the T-phase ERR-030-008 coordinations. Full hostile re-read otherwise clean at High/Medium — ready to promote to section files. |

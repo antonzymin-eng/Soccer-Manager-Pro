@@ -1,6 +1,7 @@
 // File:     src/season-save/SeasonCompetitionRoundRobin.cs
 // Created:  2026-12-23
-// Modified: 2026-12-23
+// Modified: 2026-12-24 (#43 T2 review, ERR-043-004/005)
+// Prior-Modified: 2026-12-23
 // Author:   —
 // Spec:     Competition Structure #43 §§2–5 and Appendix B; Code Standards #20
 // Purpose:  Maps additional division records to the season-owned league algorithms.
@@ -19,15 +20,14 @@ namespace TacticalDirector.SeasonSave
     /// </summary>
     public static class SeasonCompetitionRoundRobin
     {
-        /// <summary>Builds the next saved schedule and empty standings from an entrant set.</summary>
-        public static RoundRobinDivision Create(
-            int competitionId, int[] entrantClubIds, ulong worldSeed, int seasonNumber)
+        /// <summary>
+        /// The schedule seed of an additional division (#43 §3.1, FR-CP-006). A pure derivation with no
+        /// RNG stream. Within one world, different (competition id, season) pairs always give different
+        /// seeds. Small divisions have few possible schedules, so two seeds may still give the same one
+        /// (ERR-043-004).
+        /// </summary>
+        public static ulong DeriveInstanceSeed(ulong worldSeed, int competitionId, int seasonNumber)
         {
-            if (entrantClubIds == null)
-            {
-                throw new ArgumentNullException(nameof(entrantClubIds));
-            }
-
             if (competitionId <= CompetitionConstants.LEAGUE_COMPETITION_ID)
             {
                 throw new ArgumentOutOfRangeException(nameof(competitionId));
@@ -38,10 +38,23 @@ namespace TacticalDirector.SeasonSave
                 throw new ArgumentOutOfRangeException(nameof(seasonNumber));
             }
 
+            ulong key = ((ulong)(uint)competitionId << 32) | (uint)seasonNumber;
+            return RoundResolutionModel.Mix(
+                worldSeed ^ key ^ CompetitionConstants.COMPETITION_INSTANCE_SEED_DOMAIN);
+        }
+
+        /// <summary>Builds the next saved schedule and empty standings from an entrant set.</summary>
+        public static RoundRobinDivision Create(
+            int competitionId, int[] entrantClubIds, ulong worldSeed, int seasonNumber)
+        {
+            if (entrantClubIds == null)
+            {
+                throw new ArgumentNullException(nameof(entrantClubIds));
+            }
+
             var entrants = (int[])entrantClubIds.Clone();
             Array.Sort(entrants);
-            ulong key = ((ulong)(uint)competitionId << 32) | (uint)seasonNumber;
-            ulong seed = RoundResolutionModel.Mix(worldSeed ^ key);
+            ulong seed = DeriveInstanceSeed(worldSeed, competitionId, seasonNumber);
             Fixture[] schedule = FixtureScheduler.Generate(entrants, seed);
             var records = new RoundRobinFixtureRecord[schedule.Length];
             for (int i = 0; i < schedule.Length; i++)
@@ -121,12 +134,23 @@ namespace TacticalDirector.SeasonSave
                 upperOrder, ClubIdsInTableOrder(WorkingTable(lower).OrderedView()), promotionCount, relegationCount);
         }
 
+        // #30 owns the points rule, so stored points are checked here rather than in the #43 codec.
+        // Changing the points values partway through a season is refused, not mixed into one table.
         private static LeagueTable WorkingTable(RoundRobinDivision division)
         {
             var rows = new LeagueTableRow[division.Standings.Count];
             for (int i = 0; i < rows.Length; i++)
             {
                 RoundRobinStandingRecord row = division.Standings[i];
+                long expectedPoints = (long)row.Won * SeasonLoopConstants.WinPoints
+                    + (long)row.Drawn * SeasonLoopConstants.DrawPoints
+                    + (long)row.Lost * SeasonLoopConstants.LossPoints;
+                if (row.Points != expectedPoints)
+                {
+                    throw new InvalidOperationException(
+                        $"Club {row.ClubId} has {row.Points} points but its results are worth {expectedPoints}.");
+                }
+
                 rows[i] = LeagueTableRow.Create(
                     row.ClubId, row.Played, row.Won, row.Drawn, row.Lost, row.GoalsFor, row.GoalsAgainst, row.Points);
             }
@@ -161,4 +185,5 @@ namespace TacticalDirector.SeasonSave
 #region VersionHistory
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-12-23 | —      | Initial T2 implementation. |
+// | 1.1     | 2026-12-24 | —      | Name and domain-separate the instance seed; check stored points (ERR-043-004/005). |
 #endregion
