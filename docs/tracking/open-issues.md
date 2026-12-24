@@ -1,6 +1,8 @@
 # Open Issues
 
-**Last Updated:** December 23, 2026 (T0b) — `human-systems-morale-dynamics` is rescoped to the remaining #33 T1/T2 work, because T0b replaced the morale formula (ERR-033-006 and ERR-033-007 resolved). No entry opened or archived. 49 active / 92 archived.
+**Last Updated:** December 24, 2026 — `human-systems-morale-dynamics` names the producer calls due with #35 T2 and #46 T3 (ERR-030-061, renumbered from the id PR #600 uses). No entry opened or archived. 49 active / 92 archived.
+
+**Last Updated (prior):** December 23, 2026 (T0b) — `human-systems-morale-dynamics` is rescoped to the remaining #33 T1/T2 work, because T0b replaced the morale formula (ERR-033-006 and ERR-033-007 resolved). No entry opened or archived. 49 active / 92 archived.
 
 **Last Updated (prior):** December 23, 2026 (latest) — `human-systems-morale-dynamics`: the owner approved the morale-reasons design and the specs are amended; the entry now tracks the #33 T0b code rework. No entry opened or archived. 49 active / 92 archived.
 
@@ -294,7 +296,7 @@ The [tight goalward contact issue](open-issues-resolved.md#w13-tight-goalward-co
 
 <a id="human-systems-morale-dynamics"></a>
 
-- **Human Systems #33 morale is not connected to the season — OPEN, due at #33 T1 and T2.** *Opened December 23, 2026 (review of the #33 T0 landing); rescoped the same day when T0b replaced the morale formula and closed ERR-033-006 / ERR-033-007.* `src/human-systems/` now keeps one remembered strength per cause ([`morale-reasons-design.md`](morale-reasons-design.md)), but nothing calls it. **Remaining:** T1 adds the save block (#33 §4.5). T2 connects results, injuries and transfers (#30 §3.3.3, ERR-030-060) and must repeat the season measurement as T-HS-REA-012. **Also due at T2:** `PairwiseRelationshipStore` fixes its roster at construction, so a transfer or youth arrival has no membership operation (#33 §7.5). **No evidence yet** for the settling-in and long-injury values (−60‰ each); do not tune them until T2 (KD-W1).
+- **Human Systems #33 morale is not connected to the season — OPEN, due at #33 T1 and T2.** *Opened December 23, 2026 (review of the #33 T0 landing); rescoped the same day when T0b replaced the morale formula and closed ERR-033-006 / ERR-033-007.* `src/human-systems/` now keeps one remembered strength per cause ([`morale-reasons-design.md`](morale-reasons-design.md)), but nothing calls it. **Remaining:** T1 adds the save block (#33 §4.5). T2 connects results, injuries and transfers (#30 §3.3.3, ERR-030-061) and must repeat the season measurement as T-HS-REA-012. **Also due at T2:** `PairwiseRelationshipStore` fixes its roster at construction, so a transfer or youth arrival has no membership operation (#33 §7.5). **Due with #35 T2 and #46 T3:** each producer's slot-3 drain, which must empty its queue, and its drop at an accepted transfer, landed together (#30 §3.3.3). **No evidence yet** for the settling-in and long-injury values (−60‰ each); do not tune them until T2 (KD-W1).
 
 <a id="transfer-counterparty-ledger"></a>
 

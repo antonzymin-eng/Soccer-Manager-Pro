@@ -1,9 +1,10 @@
 # News, Inbox & Man-Management #46 — Section 7: Future Extensions & T-Phase Plan
 
 **Created:** July 27, 2026
-**Last Updated:** December 23, 2026 (v0.4 — ERR-046-001: man-management deltas go to their own #33 morale cause)
+**Last Updated:** December 24, 2026 (v0.5 — ERR-030-061: the transfer-drop finding is decided)
+**Last Updated (prior):** December 23, 2026 (v0.4 — ERR-046-001: man-management deltas go to their own #33 morale cause)
 **Last Updated (prior):** November 2, 2026 (v0.3 — §7.6 records ERR-031-005 consequences under roadmap C6; prior: October 30, 2026 (v0.2 — §7.5 records implementation-time findings under roadmap C6; prior: July 27, 2026 (v0.1 — initial section-file set)))
-**Version:** 0.4
+**Version:** 0.5
 **Status:** APPROVED
 
 ---
@@ -126,8 +127,9 @@ spec has none, so its affected text is listed here and rewritten at the landing 
 
 - **FR-NW-028's drop boundary does not cover transfers.** It drops an undelivered `PendingDelta` whose target
   leaves the managed roster "in lockstep with #33's FR-HS-027", but that boundary is #28's season-boundary
-  churn (regen and retirement). A transfer out of the managed club, now live, reaches no such boundary. T3
-  needs a drop at the transfer commit site, or an explicit decision, matching #35 §7.6.
+  churn (regen and retirement). A transfer out of the managed club, now live, reaches no such boundary.
+  **Decided by ERR-030-061 (December 24, 2026):** the delta is dropped when the bid is accepted (FR-NW-028, #30 §3.3.3),
+  as for #35. T3 builds the drop with the drain.
 
 - **#28's season boundary is live and staged (ERR-028-025, October 19, 2026).** #30 §3.5 now prepares
   #28's boundary plan at step (d), commits it after (e), and then drops each retiree's per-player state by
@@ -142,4 +144,5 @@ spec has none, so its affected text is listed here and rewritten at the landing 
 | 0.2 | 2026-10-30 | — | §7.5: C6 findings recorded from the wide check against implemented code (save-block integration). No normative text changed. |
 | 0.3 | 2026-11-02 | — | §7.6: C6 findings recorded after ERR-031-005 (ERR-031-005: #31 producer, FR-NW-028 boundary; #28 staged season boundary). No normative text changed. |
 | 0.4 | 2026-12-23 | — | **ERR-046-001**: the T3 failure note and R-6 follow #46's own #33 cause. |
+| 0.5 | 2026-12-24 | — | **ERR-030-061** (PR #601 review): §7.6 records that an accepted transfer drops undelivered deltas; T3 builds it. |
 #endregion

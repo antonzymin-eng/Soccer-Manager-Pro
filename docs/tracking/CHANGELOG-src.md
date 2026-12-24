@@ -14,7 +14,9 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 23, 2026 (later) — **v2.288 — Human Systems #33 T0b, morale reasons (ERR-033-006, ERR-033-007).** New `MoraleCause`, `MoraleReason`, `MoraleReasonRules`, `ResultExpectation` and `AssemblyInfo`, all v1.0. `HumanSystemsState`, `HumanSystemsDay`, `HumanSystemsDayInput`, `HumanSystemsConstants` and `MatchDayResult` move to v1.1: morale follows remembered strengths instead of the day's inputs, and the win delta, benching penalty, damping and minutes bound are gone. `MoraleReasonTests` v1.0 is new; `HumanSystemsT0Tests` v1.2 drops the old formula tests. No other assembly references it. No save block, schema, RNG stream, domain tag or draw site.
+> **Last Updated:** December 24, 2026 — **v2.289 — Human Systems #33, PR #601 review.** `HumanSystemsState` v1.2: `RecordClubResult` throws `ArgumentException` for a repeated player id before changing any player (#33 F8). `MoraleReasonTests` v1.1 adds two cases, adjacent and separated, which both failed against v1.1 of the class. No save block, schema, RNG stream, domain tag or draw site.
+
+> **Last Updated (prior):** December 23, 2026 (later) — **v2.288 — Human Systems #33 T0b, morale reasons (ERR-033-006, ERR-033-007).** New `MoraleCause`, `MoraleReason`, `MoraleReasonRules`, `ResultExpectation` and `AssemblyInfo`, all v1.0. `HumanSystemsState`, `HumanSystemsDay`, `HumanSystemsDayInput`, `HumanSystemsConstants` and `MatchDayResult` move to v1.1: morale follows remembered strengths instead of the day's inputs, and the win delta, benching penalty, damping and minutes bound are gone. `MoraleReasonTests` v1.0 is new; `HumanSystemsT0Tests` v1.2 drops the old formula tests. No other assembly references it. No save block, schema, RNG stream, domain tag or draw site.
 
 > **Last Updated (prior):** December 23, 2026 — **v2.287 — Human Systems #33 T0.** New `src/human-systems/` assembly (`TacticalDirector.HumanSystems`, Management tier): `MoraleState`, `PersonalityProfile`, `HumanSystemsState`, `HumanSystemsDay`, `HumanSystemsDayInput`, `MatchDayResult`, `PairwiseRelationship`, `PairwiseRelationshipStore`, `CliqueDeriver`, `HumanSystemsView`, `MentoringPlan` and `HumanSystemsConstants`, all v1.0. `HumanSystemsT0Tests` v1.1 adds the damped-target lock (T-HS-MOR-001), both bounds of the routed deltas and the player ID guards. No other assembly references it. No save block, schema, RNG stream, domain tag or draw site.
 
@@ -3068,6 +3070,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.289 | 2026-12-24 | — | Human Systems #33: `RecordClubResult` refuses a repeated player id (PR #601 review). |
 | 2.288 | 2026-12-23 | — | Human Systems #33 T0b: morale reasons replace the T0 morale formula (ERR-033-006, ERR-033-007). |
 | 2.287 | 2026-12-23 | — | Human Systems #33 T0: new `src/human-systems/` assembly at v1.0 and `HumanSystemsT0Tests` v1.1. |
 | 2.286 | 2026-12-17 | — | ERR-003-012: MatchEngineCollisionTraceTests v1.2 covers one-time knockdown delivery across a pending keeper whistle for both teams. |

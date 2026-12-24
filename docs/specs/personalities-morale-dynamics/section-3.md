@@ -1,12 +1,13 @@
 # Personalities, Morale & Squad Dynamics #33 — Section 3: Algorithms
 
 **Created:** July 23, 2026
-**Last Updated:** December 23, 2026 (v0.6 — morale reasons, ERR-033-006/-007)
+**Last Updated:** December 24, 2026 (v0.7 — transfer drop and repeated player ids, ERR-030-061)
+**Last Updated (prior):** December 23, 2026 (v0.6 — morale reasons, ERR-033-006/-007)
 **Last Updated (prior):** December 23, 2026 (v0.5 — ERR-033-006 pointer)
 **Last Updated (prior):** December 23, 2026 (v0.4 — T0 implementation)
 **Last Updated (prior):** July 27, 2026 (v0.3 — back-prop landed atomically with the ten-spec approval wave; see the version-history row)
 **Last Updated (prior):** July 23, 2026 (v0.2 — AR-1 fix pass; prior v0.1 initial)
-**Version:** 0.6
+**Version:** 0.7
 **Status:** APPROVED
 
 ---
@@ -72,7 +73,7 @@ RecordReason(strength[], cause, deltaPermille):                 # event causes o
 ### 3.1.1 The first causes (FR-HS-031/-033)
 
 **Recent results.** `RecordClubResult(playerIds, result, expectation)` calls `RecordReason` once per player with
-the per-mille value below. It validates every argument and player before changing any of them.
+the per-mille value below. It validates every argument and player, and refuses a repeated player, before changing any of them.
 
 | Result | Favourite | Even | Underdog |
 |---|---:|---:|---:|
@@ -137,7 +138,9 @@ producer adds one enum value and no field.
 player's #33 entries at the season-boundary churn; a **producer-side pending delta** for a player who has
 just retired or been transferred must be dropped with them. Otherwise an undelivered delta outlives its
 subject and lands on whoever next holds that `PlayerId`. **The rule is what must exist, not where it is
-filed** — it may equivalently be stated producer-side.
+filed** — it may equivalently be stated producer-side. For a transfer, #30 §3.3.3 makes the drop, before
+`OnClubChanged`. Player ids are stable since ERR-031-005, so the delta would otherwise follow the player himself
+to his new club.
 
 ## 3.4 The #22 read-surface assembly (KD-1 — the load-bearing path)
 
@@ -202,4 +205,5 @@ because the 20‰ step still limits the first day.
 | 0.4 | 2026-12-23 | — | Records the minimal morale coefficients and the relationship hold policy used at T0. |
 | 0.5 | 2026-12-23 | — | §3.1 points to ERR-033-006 (open). No normative text changed. |
 | 0.6 | 2026-12-23 | — | **ERR-033-006** (owner-approved): §3.1 rewritten around remembered reasons (`RecordReason`, fade, caps, trait sensitivity); new §3.1.1 (first three causes) and §3.6 (worked example); §3.3 gives #35 and #46 their own causes and adds `ReasonsOf`. **ERR-033-007**: the benching penalty is removed. |
+| 0.7 | 2026-12-24 | — | PR #601 review: §3.3 names where a transfer drops pending deltas (**ERR-030-061**); §3.1.1 refuses a repeated player. |
 #endregion

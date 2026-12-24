@@ -1,11 +1,12 @@
 # Personalities, Morale & Squad Dynamics #33 — Section 2: Requirements, Data Structures, Failure Modes
 
 **Created:** July 23, 2026
-**Last Updated:** December 23, 2026 (v0.6 — morale reasons, ERR-033-006/-007)
+**Last Updated:** December 24, 2026 (v0.7 — transfer drop and repeated player ids, ERR-030-061)
+**Last Updated (prior):** December 23, 2026 (v0.6 — morale reasons, ERR-033-006/-007)
 **Last Updated (prior):** December 23, 2026 (T0 implementation)
 **Last Updated (prior):** July 27, 2026 (v0.4 — back-prop landed atomically with the ten-spec approval wave; see the version-history row)
 **Last Updated (prior):** July 23, 2026 (v0.3 — AR-2 fix pass; prior v0.2 AR-1, v0.1 initial)
-**Version:** 0.6
+**Version:** 0.7
 **Status:** APPROVED
 
 ---
@@ -40,11 +41,11 @@
 | FR-HS-024 | #33 exposes read-only morale accessors for #31/#35/#45. **Amended by ERR-033-004 (at #46's approval): no consumer writes #33 morale, #46 included.** **Amended by ERR-033-006:** each producer (#35, #46) supplies a delta that the root records under that producer's **own cause**; the shared `ExternalDeltaPermille` of ERR-033-003 is retired. No producer holds a #33-callable mutator for `MoralePermille`. All consumers remain **deferred** (FR-LW-031) — no interface built ahead of the producer/consumer. | MUST | KD-3 |
 | FR-HS-025 | Morale is a **projection OUT** of #33 — **no two-way coupling** with any consumer (avoids determinism-ordering fragility). | MUST | KD-3 |
 | FR-HS-026 | #33 state persists as an opaque, independently version-gated `HUMAN_SYSTEMS_SAVE_FORMAT_VERSION` sub-blob composed into #30's `SeasonSaveCodec` — **not** a `WORLD_STORE_FORMAT_VERSION` bump. Fail-loud on version mismatch / out-of-bounds length prefix / trailing bytes (F3/F5). Serialize-don't-regenerate. | MUST | KD-7 |
-| FR-HS-027 | **Extended by ERR-033-002 (at #35's approval): a routed input's pending source-side value is dropped with the player's entries** — otherwise an undelivered external delta outlives its subject and lands on whoever next holds that `PlayerId`. Roster-membership lifecycle is in lockstep with #28's season-boundary churn: a regen inserts neutral `MoraleState.Create()`/`PersonalityProfile.Create()` for the fresh `PlayerId` and drops it from prior teammates' pairwise sets; a retirement removes the retiree's per-player + pairwise entries. Keyed by `PlayerId`, applied by the roster owner (#30). Reasons are part of the player's entries. A change of club is FR-HS-033, not a removal. | MUST | KD-7 |
+| FR-HS-027 | **Extended by ERR-033-002 (at #35's approval): a routed input's pending source-side value is dropped with the player's entries** — otherwise an undelivered external delta outlives its subject and lands on whoever next holds that `PlayerId`. Roster-membership lifecycle is in lockstep with #28's season-boundary churn: a regen inserts neutral `MoraleState.Create()`/`PersonalityProfile.Create()` for the fresh `PlayerId` and drops it from prior teammates' pairwise sets; a retirement removes the retiree's per-player + pairwise entries. Keyed by `PlayerId`, applied by the roster owner (#30). Reasons are part of the player's entries. A change of club is FR-HS-033, not a removal: the player's #33 entries stay, but his pending source-side values MUST still be dropped when the transfer is accepted (#30 §3.3.3). | MUST | KD-7 |
 | FR-HS-028 | #33 **never** references #30 or `living-world`; the reference DAG (`root → {#30, #22, #33}`, `#33 → {#27, #16, project-constants}`) is **acyclic**. | MUST | KD-1/KD-7 |
 | FR-HS-029 | #33 MUST keep exactly **one signed integer strength per `MoraleCause` per player**, within `±CAP[cause]`. An **event** cause is changed by `RecordReason`, which adds a delta and clamps, and it fades once per day step. A **standing** cause is **replaced** every day step by the day's committed value, clamped. | MUST | KD-9 |
 | FR-HS-030 | `MoraleCause` values are serialized: **append-only**, never reused, and never changed between event and standing. A value MUST be allocated only in the landing that builds its source. | MUST | KD-9 |
-| FR-HS-031 | Each played fixture MUST record `RecentResults` **exactly once** for every player on each club's **unfiltered** roster, from the club's result and its `ResultExpectation`. Selection, minutes and availability MUST NOT change it. | MUST | KD-9 |
+| FR-HS-031 | Each played fixture MUST record `RecentResults` **exactly once** for every player on each club's **unfiltered** roster, from the club's result and its `ResultExpectation`. Selection, minutes and availability MUST NOT change it. A list that repeats a player MUST be refused (F8). | MUST | KD-9 |
 | FR-HS-032 | #33 MUST NOT carry a playing-time cause until a manager can choose a line-up **and** a player has a squad role to compare against (ERR-033-007). That cause MUST exclude injured and suspended players. | MUST | KD-9 |
 | FR-HS-033 | When a player changes club, every cause except `LongInjury` MUST be cleared and `SettlingIn` MUST then be recorded. `MoralePermille`, the traits and the day cursor follow the player unchanged. | MUST | KD-9 |
 | FR-HS-034 | #33 MUST expose a read-only copy of a player's non-zero causes with both the raw strength and the trait-scaled effect, ordered by `MoraleCause`. | MUST | KD-9 |
@@ -127,7 +128,7 @@ public enum ResultExpectation : byte { None = 0, Underdog, Even, Favourite }
 | F5 | Out-of-bounds length prefix / trailing bytes in the sub-blob. | Fail loud (overflow-safe `ReadCount`). |
 | F6 | Re-advancing the same `worldDay` for a player is a **no-op**; a `worldDay` **gap** (> 1 day since `LastAdvancedWorldDay`, when not the sentinel) fails loud. | No-op / fail loud. |
 | F7 | A pairwise `PlayerId` outside the club universe (#27's `Squad` enumeration) reaching a consuming seam. | Fail loud (the #27/#40 club-universe check). |
-| F8 | An undefined or `None` cause, result or expectation; an event delta outside `±1000`; `RecordReason` on a standing cause; a standing value on an event cause; a player with no #33 record. | Fail loud, before any strength changes. |
+| F8 | An undefined or `None` cause, result or expectation; an event delta outside `±1000`; `RecordReason` on a standing cause; a standing value on an event cause; a player with no #33 record; a player listed twice for one club result. | Fail loud, before any strength changes. |
 
 #region VersionHistory
 | Version | Date | Author | Notes |
@@ -138,4 +139,5 @@ public enum ResultExpectation : byte { None = 0, Underdog, Even, Favourite }
 | 0.4 | 2026-07-27 | — | **ERR-033-003** (filed **jointly** by #35 and #46): `HumanSystemsDayInput` gains a **producer-agnostic** `ExternalDeltaPermille`, **summed across producers and clamped by the root**. Supersedes the supplement's per-producer `MediaDeltaPermille`, which would have needed a third field the moment a second producer arrived. **Transient struct — no `HUMAN_SYSTEMS_SAVE_FORMAT_VERSION` bump.** **ERR-033-004** (at #46's approval): FR-HS-024 corrected — **no consumer writes #33 morale, #46 included**; its seam *is* the routed delta. **ERR-033-002** (at #35's approval): FR-HS-027 extended so a pending routed delta is dropped with the player's entries. |
 | 0.5 | 2026-12-23 | — | FR-HS-028 records the Foundation dependency for #20's gameplay config loader. |
 | 0.6 | 2026-12-23 | — | **ERR-033-006** (owner-approved): FR-HS-029..034 and F8 added; FR-HS-002/005/010/012/024/027 amended; `MoraleCause`, `MoraleReason` and `ResultExpectation` added; `HumanSystemsDayInput` now carries only standing values, so its result, minutes, board and external fields are gone. **ERR-033-007**: FR-HS-032 bars a playing-time cause until line-up choice and squad role exist. |
+| 0.7 | 2026-12-24 | — | PR #601 review: FR-HS-027 states that a transfer drops pending source-side values (**ERR-030-061**); FR-HS-031 and F8 refuse a repeated player id. |
 #endregion

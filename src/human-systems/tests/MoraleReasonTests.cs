@@ -1,6 +1,6 @@
 // File:     src/human-systems/tests/MoraleReasonTests.cs
 // Created:  2026-12-23
-// Modified: 2026-12-23
+// Modified: 2026-12-24
 // Author:   —
 // Spec:     Personalities, Morale & Squad Dynamics #33 §3.1, §3.6, §5.3a; Code Standards #20
 // Purpose:  Locks how morale remembers, fades, limits and reports its reasons.
@@ -136,6 +136,19 @@ namespace TacticalDirector.HumanSystems.Tests
             Assert.Throws<KeyNotFoundException>(() => state.RecordReason(999, MoraleCause.RecentResults, 1));
             Assert.Throws<KeyNotFoundException>(() => state.OnClubChanged(999));
             Assert.That(state.ReasonsOf(PLAYER, Span<MoraleReason>.Empty), Is.Zero);
+        }
+
+        // T-HS-REA-005 / F8. The repeated ID need not be next to the first one.
+        [TestCase(new[] { PLAYER, PLAYER })]
+        [TestCase(new[] { PLAYER, TEAM_MATE, PLAYER })]
+        public void RepeatedPlayerFailsBeforeChangingAnyPlayer(int[] playerIds)
+        {
+            HumanSystemsState state = CreateState();
+            state.AddPlayer(TEAM_MATE);
+            Assert.Throws<ArgumentException>(() =>
+                state.RecordClubResult(playerIds, MatchDayResult.Win, ResultExpectation.Even));
+            Assert.That(state.ReasonsOf(PLAYER, Span<MoraleReason>.Empty), Is.Zero);
+            Assert.That(state.ReasonsOf(TEAM_MATE, Span<MoraleReason>.Empty), Is.Zero);
         }
 
         // F8. The day input refuses anything but in-range standing values.
@@ -388,4 +401,5 @@ namespace TacticalDirector.HumanSystems.Tests
 #region VersionHistory
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-12-23 | —      | Initial #33 T0b coverage (ERR-033-006). |
+// | 1.1     | 2026-12-24 | —      | Lock the refusal of a repeated player ID (F8). |
 #endregion

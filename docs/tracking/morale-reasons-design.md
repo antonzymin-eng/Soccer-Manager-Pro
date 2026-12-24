@@ -1,6 +1,6 @@
 # Morale reasons — design proposal for Human Systems #33
 
-> **Created:** December 23, 2026 · **Version:** 0.3 · **Status:** APPROVED by the project owner on December 23, 2026
+> **Created:** December 23, 2026 · **Version:** 0.4 · **Status:** APPROVED by the project owner on December 23, 2026
 > (§8). The changes are written into the owning specs, and **where this document and a spec differ, the spec
 > wins**. The code landed at #33 T0b; saving (T1) and season wiring
 > (T2) are still due.
@@ -196,7 +196,7 @@ values are `[GT]` proposals.
 
 ## 7. What approval changed
 
-Filed as `ERR-033-006`, `ERR-033-007`, `ERR-030-060`, `ERR-031-018`, `ERR-035-001`, `ERR-045-003` and `ERR-046-001`.
+Filed as `ERR-033-006`, `ERR-033-007`, `ERR-030-061`, `ERR-031-018`, `ERR-035-001`, `ERR-045-003` and `ERR-046-001`.
 #33 keeps the type name `HumanSystemsDayInput`, now holding only the day's standing values.
 
 | Spec | Change |
@@ -242,3 +242,4 @@ Order of work: the spec changes (landed), the code at #33 T0b (landed), then T1.
 | 0.1 | December 23, 2026 | Initial draft for owner review. |
 | 0.2 | December 23, 2026 | Owner approved decisions 1–4. Status, §7 and §8 updated; the specs now carry the design. |
 | 0.3 | December 23, 2026 | Records that T0b landed. |
+| 0.4 | December 24, 2026 | §7 cites ERR-030-061, renumbered because PR #600 uses the first id. |

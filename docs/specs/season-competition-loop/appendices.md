@@ -1,7 +1,8 @@
 # Season & Competition Loop Specification #30 — Appendices
 
 **Created:** July 22, 2026
-**Last Updated:** December 23, 2026 (v1.12 — ERR-030-060: result-expectation constants, due with #33 T2)
+**Last Updated:** December 24, 2026 (v1.13 — ERR-030-061: renumbered id only)
+**Last Updated (prior):** December 23, 2026 (v1.12 — ERR-030-061: result-expectation constants, due with #33 T2)
 **Last Updated (prior):** November 20, 2026 (v1.11 — #44 T3 adds the quick-sim card discriminators and probability defaults.)
 **Last Updated (prior):** October 20, 2026 (v1.10 — ERR-030-058 (AR round 3, wording): the third cross-blob rule said "Four guards implement it today" while listing five (the #31 `RequireDestinationCarriesNoTransfers` guard was appended by ERR-030-054 without the count); now "Five", re-verified against `SeasonSaveManager`'s five `RequireDestinationCarriesNo*` methods. Prior update follows)
 **Last Updated (prior):** October 20, 2026 (v1.9 — ERR-030-055: Appendix B.1's transfers-coherence paragraph claimed "none of the three can write or admit what another refuses" — false, because the roster authority differs by site; narrowed to what the code guarantees. Prior update follows)
@@ -432,5 +433,6 @@ is a **total order** — no two rows ever compare equal (FR-SN-007).
 | 1.9 | 2026-10-20 | — | **ERR-030-055** (wording correction, spec + test same pass): B.1's transfers-coherence paragraph ended "so none of the three can write or admit what another refuses" — false: composition checks roster membership against the loop's resolved roster provider, `Save`/`Load` against the file's `PROG` projection only (none for a careerless save), so a state composed over a provider that is not the progression store can be admitted at one site and refused at another. Narrowed to what the code guarantees: managed-club rule always, roster membership against the `PROG` projection when the file carries one and against the composition's provider at composition. Orphan-contract negatives added at `Load` and at composition (`SeasonSaveTransfersTests`). |
 | 1.10 | 2026-10-20 | — | **ERR-030-058** (AR round 3, wording correction, spec-text only — the code was already right): the third cross-blob rule's "Four guards implement it today" corrected to "Five"; the sentence lists `RequireDestinationCarriesNoRoster`, `…NoCareer`, `…NoDiscipline`, `…NoFinances` and `…NoTransfers` (five `private static` methods in `SeasonSaveManager.cs`). The header `**Version:**` line, stale at 1.8 since the v1.9 row, is brought to 1.10. |
 | 1.11 | 2026-11-20 | — | #44 T3 adds the quick-sim card discriminators and probability defaults. |
-| 1.12 | 2026-12-23 | — | **ERR-030-060**: `ResultExpectationGap` and `ResultExpectationHomeAdvantage` added to Appendix A, due with #33 T2. |
+| 1.12 | 2026-12-23 | — | **ERR-030-061**: `ResultExpectationGap` and `ResultExpectationHomeAdvantage` added to Appendix A, due with #33 T2. |
+| 1.13 | 2026-12-24 | — | The morale-feed back-prop is renumbered to **ERR-030-061**, because PR #600 already used its first id. No other change. |
 #endregion

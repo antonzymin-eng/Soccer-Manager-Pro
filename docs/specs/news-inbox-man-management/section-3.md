@@ -1,9 +1,10 @@
 # News, Inbox & Man-Management #46 — Section 3: Algorithms
 
 **Created:** July 27, 2026
-**Last Updated:** December 23, 2026 (v0.2 — ERR-046-001: man-management deltas go to their own #33 morale cause)
+**Last Updated:** December 24, 2026 (v0.3 — ERR-030-061: oldest-first delivery and `DropPendingDeltas`)
+**Last Updated (prior):** December 23, 2026 (v0.2 — ERR-046-001: man-management deltas go to their own #33 morale cause)
 **Last Updated (prior):** July 27, 2026 (v0.1 — initial section-file set)
-**Version:** 0.2
+**Version:** 0.3
 **Status:** APPROVED
 
 ---
@@ -142,18 +143,23 @@ is a **client bug** and throws; a departed player or a spent window is a **named
 
 ```
 TryTakePendingDelta(int playerId, out int deltaPermille) -> bool:
-    if not TryFindPending(playerId, out i):
+    if not TryFindPending(playerId, out i):       # i = the OLDEST matching row
         deltaPermille := 0; return false          # NOT an error -- #30 asks for EVERY player
     deltaPermille := pending[i].DeltaPermille
-    RemoveAt(i)                                   # cleared ON DELIVERY -> exactly-once (FR-NW-025)
-    return true
+    RemoveAt(i)                                   # cleared ON DELIVERY -> exactly-once (FR-NW-025);
+    return true                                   # keeps the other rows in insertion order
+
+DropPendingDeltas(int playerId):
+    remove every row for playerId                 # none is legal; never throws (FR-NW-028)
 ```
+
+#30 calls `DropPendingDeltas` when a player retires and when a transfer is accepted (#30 §3.3.3, ERR-030-061).
 
 and, at the **root** (#30 §3.3.3):
 
 ```
 # inside #30's RunWorldTickInFixedOrder(), step 3, per player -- root-side code
-if inbox.TryTakePendingDelta(playerId, out var d):
+while inbox.TryTakePendingDelta(playerId, out var d):                   # until empty (ERR-030-061)
     humanSystems.RecordReason(playerId, MoraleCause.ManagerTalk, d)     # cause allocated by #33 at T3
 ```
 
@@ -207,4 +213,5 @@ the deliberate asymmetry a "consistency" pass would unify in the wrong direction
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial §3 (FM-NW-01..05: append with id allocation and compaction, query with lazy retention and the write-nothing guarantee, the monotone read watermark, man-management with its refuse/throw split, the routed drain with the root's post-sum clamp; arithmetic convention; seventeen worked examples). The `Copy(payload)` snapshot at `Append` is stated explicitly — retaining the projector's live array is the `SpawnArc` / `TacticPreset.Players` / `MatchReplay` defect class this project has hit three times. Status IN REVIEW. |
 | 0.2 | 2026-12-23 | — | **ERR-046-001**: §3.5's root code records under #46's own cause; the sum, the clamp and `EXTERNAL_DELTA_MIN/MAX` are gone; worked example (o) follows. |
+| 0.3 | 2026-12-24 | — | **ERR-030-061** (PR #601 review): §3.5 returns the oldest row, drains until empty, and adds `DropPendingDeltas`, used at retirement and at an accepted transfer. |
 #endregion

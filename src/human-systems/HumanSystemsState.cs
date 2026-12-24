@@ -1,6 +1,6 @@
 // File:     src/human-systems/HumanSystemsState.cs
 // Created:  2026-12-23
-// Modified: 2026-12-23
+// Modified: 2026-12-24
 // Author:   —
 // Spec:     Personalities, Morale & Squad Dynamics #33; Code Standards #20
 // Purpose:  Owns the per-player records keyed by stable career player ID.
@@ -106,7 +106,7 @@ namespace TacticalDirector.HumanSystems
 
         /// <summary>
         /// Records one played fixture for every listed player. The caller passes the club’s whole roster, whoever played
-        /// or was available, once per fixture (FR-HS-031). An unknown player changes nobody.
+        /// or was available, once per fixture (FR-HS-031). An unknown or repeated player changes nobody (F8).
         /// </summary>
         public void RecordClubResult(ReadOnlySpan<int> playerIds, MatchDayResult result, ResultExpectation expectation)
         {
@@ -116,6 +116,11 @@ namespace TacticalDirector.HumanSystems
                 if (!_players.ContainsKey(playerIds[i]))
                 {
                     throw new KeyNotFoundException($"Player {playerIds[i]} has no human-systems record.");
+                }
+
+                if (playerIds.Slice(0, i).IndexOf(playerIds[i]) >= 0)
+                {
+                    throw new ArgumentException($"Player {playerIds[i]} is listed more than once.", nameof(playerIds));
                 }
             }
 
@@ -163,4 +168,5 @@ namespace TacticalDirector.HumanSystems
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-12-23 | —      | Initial #33 T0 implementation. |
 // | 1.1     | 2026-12-23 | —      | T0b: remembers morale reasons and records results and transfers (ERR-033-006). |
+// | 1.2     | 2026-12-24 | —      | RecordClubResult refuses a repeated player ID (F8). |
 #endregion

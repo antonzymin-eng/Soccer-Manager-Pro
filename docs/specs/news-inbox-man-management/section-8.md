@@ -1,9 +1,10 @@
 # News, Inbox & Man-Management #46 — Section 8: Cross-References & Back-Propagations
 
 **Created:** July 27, 2026
-**Last Updated:** December 23, 2026 (v0.3 — ERR-046-001: man-management deltas go to their own #33 morale cause)
+**Last Updated:** December 24, 2026 (v0.4 — ERR-030-061: renumbered id only)
+**Last Updated (prior):** December 23, 2026 (v0.3 — ERR-046-001: man-management deltas go to their own #33 morale cause)
 **Last Updated (prior):** July 27, 2026 (v0.2 — PASS-1 fix pass: ERR-030 renumbering)
-**Version:** 0.3
+**Version:** 0.4
 **Status:** APPROVED
 
 ---
@@ -15,7 +16,7 @@
 | XC-046-001 | #30 §2.2 `Fixture` | `{ RoundIndex, HomeClubId, AwayClubId, Played }` — *"the fixture list is the immutable schedule"*, and the result goes to the **table, not the fixture**. **The fact KD-1 rests on:** an item's scoreline is not recomputable from a save. |
 | XC-046-002 | #30 §3.4 `AdvanceAndPlayNextRound` / `EmitMatchOutcome` | `Table.ApplyResult(result)` → `EmitMatchOutcome(result)` → `f.Played := true`. The `result` in hand at that instant carries the scoreline — the **only** moment an accurate match item can be captured (ERR-030-025). |
 | XC-046-003 | #30 FR-SN-017 | #30 is *"the **producer only**"* of the match outcome — so a #46 projector at that site reads a committed value and imposes nothing on #30. |
-| XC-046-004 | #30 §3.3 step 3 | #46's **drain** point: a loop over producers, each recorded under its own #33 cause (ERR-030-024, amended by ERR-030-060). |
+| XC-046-004 | #30 §3.3 step 3 | #46's **drain** point: a loop over producers, each recorded under its own #33 cause (ERR-030-024, amended by ERR-030-061). |
 | XC-046-005 | #30 §3.3 `RunWorldTickInFixedOrder` | #46 cites **no step number of its own** (KD-7). Its world-tick projectors run at **their producers'** already-pinned steps, so #46's emission ordering is inherited, not defined (§7.4 R-4). |
 | XC-046-006 | #33 FR-HS-002 | #33 owns per-`PlayerId` `MoraleState` + `PersonalityProfile`; *"no other assembly writes them."* |
 | XC-046-007 | #33 FR-HS-024 | *"#46 is the only consumer that **writes** #33 morale (man-management)."* Note #46 appears there **only as the writer** — the read-accessor list is *"#31/#35/#45"*. |
@@ -92,4 +93,5 @@ re-checked.
 | 0.1 | 2026-07-27 | — | Initial §8 (XC-046-001..020, the approval-time back-props, the deferred set, the not-a-back-prop list, and the no-external-citation rationale) from supplement v0.6. Status IN REVIEW. |
 | 0.2 | 2026-07-27 | — | PASS-1 fix. **M:** the supplement's proposed **`ERR-030-014`** was **already filed** — it is ERR-030-014 itself, the match-engine playability defect found while running #30's T2 calibration pilot on July 26, the same day the supplement was written. Verified against `spec-error-log.md`; reassigned to **`ERR-030-024`**. Filing against a used id is the collision class the project's numbering discipline exists to prevent, and it would have landed silently because nothing cross-checks a proposed id against the log. (`-015` is genuinely free and is unchanged.) **L:** §8.4 gained the explicit **#16 asymmetry with #35** — #46 has no reserved value to promote at all — since "no #16 row" reads as an oversight in a wave where most specs file one. |
 | 0.3 | 2026-12-23 | — | **ERR-046-001**: XC-046-004/-008/-010 follow; §8.2 marks the shared field and clamp as superseded. |
+| 0.4 | 2026-12-24 | — | The morale-feed back-prop is renumbered to **ERR-030-061**, because PR #600 already used its first id. No other change. |
 #endregion

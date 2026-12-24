@@ -1,9 +1,10 @@
 # News, Inbox & Man-Management #46 — Section 5: Test Plan
 
 **Created:** July 27, 2026
-**Last Updated:** December 23, 2026 (v0.2 — ERR-046-001: man-management deltas go to their own #33 morale cause)
+**Last Updated:** December 24, 2026 (v0.3 — ERR-030-061: oldest-first and transfer-drop tests)
+**Last Updated (prior):** December 23, 2026 (v0.2 — ERR-046-001: man-management deltas go to their own #33 morale cause)
 **Last Updated (prior):** July 27, 2026 (v0.1 — initial section-file set)
-**Version:** 0.2
+**Version:** 0.3
 **Status:** APPROVED
 
 ---
@@ -62,10 +63,10 @@ Note the **two distinct scopes**; conflating them would overstate what the minim
 
 | ID | Test |
 |---|---|
-| T-NW-I-001 | §3.7(p): **delivery exactly once.** A delta survives a save between the talk and the next step 3, is delivered once on restore, and a second step 3 the same day finds nothing. |
+| T-NW-I-001 | §3.7(p): **delivery exactly once.** A delta survives a save between the talk and the next step 3, is delivered once on restore, and a second step 3 the same day finds nothing. Two waiting deltas for one player come back oldest first (FR-NW-025). |
 | T-NW-I-002 | §3.7(o): **causes stay separate** (ERR-046-001). #35 pending `+600` and #46 pending `+700` for one player-day give two strengths, each clamped to its own cause's cap; neither changes the other. *(Replaces the post-sum clamp test.)* |
 | T-NW-I-003 | **One cause per producer:** a delivered talk changes only #46's morale cause, and #46 names no #33 type (FR-NW-026). |
-| T-NW-I-004 | §3.7(q): **the deliberate asymmetry.** A pending *delta* for a departed player is **dropped** (F8) while an *item* about them is **retained** (FR-NW-016) — asserted as one test over one scenario, so a later "consistency" pass unifying them fails here rather than in play. |
+| T-NW-I-004 | §3.7(q): **the deliberate asymmetry.** A pending *delta* for a departed player, retired or transferred, is **dropped** (F8) while an *item* about them is **retained** (FR-NW-016) — asserted as one test over one scenario, so a later "consistency" pass unifying them fails here rather than in play. |
 | T-NW-I-005 | **The KD-1 lock** (§3.7(b)): a match item's scoreline survives a save/restore **and is still correct after the league table has absorbed further results** — asserted against a table that no longer carries that fixture's result. This is the property the derived-view design would have failed. |
 | T-NW-I-006 | State → `Encode` → `Decode` is **field-identical**: an empty store, a populated log, a watermark with a non-empty exception set, an undelivered delta, and the per-source cursors. |
 | T-NW-I-007 | Round-trip through a full `SeasonSaveCodec` frame: #46's sub-blob is **opaque** to the outer codec, and the world / season / match / sibling blobs are **byte-unchanged**. |
@@ -138,4 +139,5 @@ where a query-time mutation (§3.2) would surface, since only a composed save/re
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial §5. The two identity scopes are separate tests (T-NW-ID-001/002) because only the second describes the shipped minimal tier; T-NW-U-009 is flagged as **the KD-7 lock**, since a query that writes would oblige #46 to take a tick slot; T-NW-LOC-002/003 are separate because the two enums fail in two different ways and checking one proves nothing about the other; T-NW-BOUND-004 asserts producer-immutability over the **projectors**, the one place a foreign write can hide given #46 references nothing. Status IN REVIEW. |
 | 0.2 | 2026-12-23 | — | **ERR-046-001**: T-NW-ID-002, T-NW-I-002 and T-NW-I-009 follow #46's own #33 cause. |
+| 0.3 | 2026-12-24 | — | **ERR-030-061** (PR #601 review): T-NW-I-001 covers delivery order and T-NW-I-004 both kinds of departure. |
 #endregion

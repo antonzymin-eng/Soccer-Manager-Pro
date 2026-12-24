@@ -1,11 +1,12 @@
 # Personalities, Morale & Squad Dynamics #33 — Section 5: Test Plan
 
 **Created:** July 23, 2026
-**Last Updated:** December 23, 2026 (v0.5 — T0b code landed, ERR-033-006/-007)
+**Last Updated:** December 24, 2026 (v0.6 — repeated player ids)
+**Last Updated (prior):** December 23, 2026 (v0.5 — T0b code landed, ERR-033-006/-007)
 **Last Updated (prior):** December 23, 2026 (v0.4 — morale reasons, ERR-033-006/-007)
 **Last Updated (prior):** December 23, 2026 (v0.3 — T-HS-MOR-001)
 **Last Updated (prior):** July 23, 2026 (v0.2 — AR-1 fix pass; prior v0.1 initial)
-**Version:** 0.5
+**Version:** 0.6
 **Status:** APPROVED
 
 ---
@@ -59,7 +60,7 @@ Tests land at T-phase; this is the acceptance contract.
 - **T-HS-REA-002** — Every event cause fades to exactly 0 from `+CAP` and from `−CAP`, symmetrically, and stays 0.
 - **T-HS-REA-003** — `RecordReason` clamps at both caps. A stored strength above the cap is clamped by the next step.
 - **T-HS-REA-004** — All nine §3.1.1 result values, and one record per player for every player passed.
-- **T-HS-REA-005** — An invalid player or argument in `RecordClubResult` throws and changes no player (F8).
+- **T-HS-REA-005** — An invalid player, a repeated player or an invalid argument in `RecordClubResult` throws and changes no player (F8).
 - **T-HS-REA-006** — `LongInjury` starts at 28 days, is absent at 27, is replaced rather than accumulated on
   repeated days, and becomes 0 the day the condition ends.
 - **T-HS-REA-007** — `OnClubChanged` clears every cause except `LongInjury`, records `SettlingIn` once, leaves morale
@@ -156,4 +157,5 @@ Tests land at T-phase; this is the acceptance contract.
 | 0.3 | 2026-12-23 | — | Adds T-HS-MOR-001, which locks the damped morale target. |
 | 0.4 | 2026-12-23 | — | **ERR-033-006 / ERR-033-007**: T-HS-REA-001..013 added, T-HS-MOR-001 retired at T0b, traceability extended to FR-HS-034. |
 | 0.5 | 2026-12-23 | — | T0b landed: T-HS-MOR-001 is gone from the code; T-HS-REA-001..010 and -013 are implemented. T-HS-REA-011 is due at T1 and T-HS-REA-012 at T2. |
+| 0.6 | 2026-12-24 | — | PR #601 review: T-HS-REA-005 covers a repeated player id. Implemented. |
 #endregion

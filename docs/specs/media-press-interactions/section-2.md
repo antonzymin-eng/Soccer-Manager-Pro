@@ -1,9 +1,10 @@
 # Media & Press Interactions #35 — Section 2: Requirements, Data Structures, Failure Modes
 
 **Created:** July 27, 2026
-**Last Updated:** December 23, 2026 (v0.3 — ERR-035-001: media deltas go to their own #33 morale cause)
+**Last Updated:** December 24, 2026 (v0.4 — ERR-030-061: whole-queue delivery and the transfer drop)
+**Last Updated (prior):** December 23, 2026 (v0.3 — ERR-035-001: media deltas go to their own #33 morale cause)
 **Last Updated (prior):** July 27, 2026 (v0.2 — PASS-1 fix pass)
-**Version:** 0.3
+**Version:** 0.4
 **Status:** APPROVED
 
 ---
@@ -67,8 +68,8 @@
 | FR-ME-031 | The minimal tier MUST ship **zero or one** entry: one with `targetKind = Player` when the conference has a subject, and **zero** when `SubjectPlayerId == MEDIA_NO_SUBJECT`. A fallback entry against `PlayerId 0` MUST NOT be substituted — `0` is a **real player**. | MUST | KD-8 |
 | FR-ME-032 | `deltaPermille` MUST be bounded to `[MEDIA_DELTA_MIN, MEDIA_DELTA_MAX]` (`[-1000, +1000]`) and the entry count by `MEDIA_MAX_CONSEQUENCE_TARGETS`, both enforced at the **authoring boundary**. | MUST | KD-8 |
 | FR-ME-033 | A **zero delta MUST NOT be recorded**. An answer whose consequence is `0` — including the no-comment option most expiries resolve to — writes **no** `PendingDelta` row (the #44 canonical `(0,0)`-drop rule). | MUST | KD-7 |
-| FR-ME-034 | Delivery MUST occur through `TryTakePendingDelta` at **#30's tick step 3**, where #30 records it under #35's own #33 morale cause (ERR-035-001), and the entry MUST be **cleared on delivery** — so a delta is applied **exactly once**. | MUST | KD-3 |
-| FR-ME-035 | An undelivered delta whose target **leaves the managed roster** MUST be **dropped** at the same boundary #33 drops that player's entries — **never migrated**, and never left in the blob (FR-HS-027 lockstep). | MUST | KD-7 |
+| FR-ME-034 | Delivery MUST occur through `TryTakePendingDelta` at **#30's tick step 3**, where #30 records it under #35's own #33 morale cause (ERR-035-001), and the entry MUST be **cleared on delivery** — so a delta is applied **exactly once**. Each call returns the player's **oldest** pending delta, and #30 MUST call until it returns `false` (ERR-030-061). | MUST | KD-3 |
+| FR-ME-035 | An undelivered delta whose target **leaves the managed roster** MUST be **dropped** — for a retirement at the boundary where #33 drops that player's entries (FR-HS-027 lockstep), and for a transfer when the bid is accepted (#30 §3.3.3, ERR-030-061). **Never migrated**, and never left in the blob. | MUST | KD-7 |
 
 **#46 discovery and persistence**
 
@@ -165,7 +166,7 @@ public readonly struct MediaSlots
 | **F6** | Re-advancing the same `worldDay`; **or** a `worldDay` gap past `LastAdvancedWorldDay` (when not the sentinel). | **No-op** / **fail loud**, respectively (the #33 F6 guard, verbatim). |
 | **F7** | The pending-conference queue is **full** at enqueue. | **Drop the new conference** on a recorded branch — **not** a throw (FR-ME-023). The one deliberate non-fail-loud refusal in #35, and it is deliberate because the alternative lets an unopened inbox kill a career. |
 | **F8** | Bad `MEDIA_SAVE_FORMAT_VERSION`, an out-of-bounds length prefix, trailing bytes, or an out-of-contract value on restore. | **Fail loud** — version gate read **first**; the bound compared against `total − offset`, never `offset + need`, which can wrap negative on a crafted near-`int.MaxValue` prefix. |
-| **F9** | An undelivered `PendingDelta` whose `TargetId` is no longer on the managed roster. | **Dropped** at the #33 FR-HS-027 boundary — never migrated, never delivered to whoever now holds a re-keyed id (KD-7). Not an error: a press reaction to a departed player has no subject left. |
+| **F9** | An undelivered `PendingDelta` whose `TargetId` is no longer on the managed roster. | **Dropped** at the #33 FR-HS-027 boundary or at the accepted transfer (FR-ME-035) — never migrated, never delivered at the player's new club (KD-7). Not an error: a press reaction to a departed player has no subject left. |
 
 **Deliberately not a failure mode: a `TryTakePendingDelta` for a player with nothing pending.** It returns
 `false` and the caller supplies `0` — the #45 `TryProjectBoardModifier` posture, *"not modelled" is a named
@@ -178,4 +179,5 @@ must not be exceptional.
 | 0.1 | 2026-07-27 | — | Initial §2 (FR-ME-001..038, data structures, F1..F9) from supplement v0.7. Status IN REVIEW. |
 | 0.2 | 2026-07-27 | — | PASS-1 fixes. **M:** added **FR-ME-010 / F5** — the question/option ordinal band had a `[FIXED]` boundary constant but **no stated failure mode**, so a catalogue row with a question intent in the option band (or vice versa) was undetectable; both the authoring boundary and decode now check it. **M:** added **FR-ME-015** making `HasCitedEpisode` a requirement rather than a KD-1 aside, and recorded in `MediaSlots` that the field is **absent by decision** rather than present-and-false — a present-but-false field is what a later maintainer flips. **L:** `MediaTriggerInput`, `MediaSlots` and `MediaCursors` written out in full (v0.1 described them in prose); added the *"not a failure mode"* note for an empty `TryTakePendingDelta`, since #30 iterates every player and absence is the common case; F7's non-fail-loud refusal flagged as #35's one deliberate exception, with its reason. |
 | 0.3 | 2026-12-23 | — | **ERR-035-001**: FR-ME-034 delivers the delta to #35's own #33 cause. |
+| 0.4 | 2026-12-24 | — | **ERR-030-061** (PR #601 review): FR-ME-034 delivers every pending delta, oldest first; FR-ME-035 and F9 also drop at an accepted transfer. |
 #endregion

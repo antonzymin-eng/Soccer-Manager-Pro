@@ -1,9 +1,10 @@
 # Media & Press Interactions #35 — Section 1: Introduction, Scope, Dependencies, Key Decisions
 
 **Created:** July 27, 2026
-**Last Updated:** December 23, 2026 (v0.3 — ERR-035-001: media deltas go to their own #33 morale cause)
+**Last Updated:** December 24, 2026 (v0.4 — ERR-030-061: undelivered deltas are dropped at a transfer)
+**Last Updated (prior):** December 23, 2026 (v0.3 — ERR-035-001: media deltas go to their own #33 morale cause)
 **Last Updated (prior):** July 27, 2026 (v0.2 — PASS-1 fix pass)
-**Version:** 0.3
+**Version:** 0.4
 **Status:** APPROVED
 
 ---
@@ -314,13 +315,13 @@ serialized fact rather than an inferred one, and makes double-delivery across a 
 
 **A pending delta names a `PlayerId`, so it needs a roster-lifecycle rule** — the same one #33 needed and
 wrote down as FR-HS-027 (regen inserts / retirement removes, in lockstep with #28's season-boundary churn),
-and which #31 extends by **re-keying** a club-scoped `PlayerId` on transfer. Without a rule, an undelivered
+and which does not cover a transfer. Without a rule, an undelivered
 delta targeting a retiring player is never drained (nothing iterates him at step 3) and lives in an
-APPEND-only blob forever, and one targeting a transferred player could be delivered to **whoever now holds
-that id**. The rule: an undelivered delta whose target leaves the managed roster is **dropped** at the same
-boundary #33 drops that player's entries — never migrated. A press reaction to a departed player has no
-subject left, so dropping is semantically right as well as safe, and it keeps #35 out of #31's re-key
-protocol entirely.
+APPEND-only blob forever, and one targeting a sold player would be delivered **at his new club**, because he keeps
+his `PlayerId` (ERR-031-005). The rule: an undelivered delta whose target leaves the managed roster is **dropped**,
+at the season boundary for a retirement and when the bid is accepted for a transfer (#30 §3.3.3) — never
+migrated. A press reaction to a departed player has no subject left, so dropping is semantically right as well as
+safe. #30 makes the call, so #35 does not reference #31.
 
 ### KD-8 — Consequence scope: one code path at both tiers
 
@@ -390,4 +391,5 @@ quietly shift the options.
 | 0.1 | 2026-07-27 | — | Initial §1 (scope, out-of-scope table, dependencies + tiered DAG, §1.4's three verification findings, KD-1..KD-9 from supplement v0.7, determinism posture). Status IN REVIEW. |
 | 0.2 | 2026-07-27 | — | PASS-1 fixes. **M:** **KD-10** promoted from a paragraph inside KD-1 to a key decision — the `MediaIntent` ordinal contract is a *save-correctness* property with no version gate behind it, and burying it under the text-seam decision is how it gets missed by a reviewer scanning the KD list. **L:** KD-3 now carries the `ExternalDeltaPermille` producer-agnostic naming inline (v0.7 recorded it only in the back-prop table, so §1 still read `MediaDeltaPermille`); KD-9's *"what the precondition is not"* note records that the document itself made that error three times, which is the honest reason it needs pinning. |
 | 0.3 | 2026-12-23 | — | **ERR-035-001** (#33 ERR-033-006 back-prop): KD-3 routes the delta to #35's own #33 cause instead of the shared `ExternalDeltaPermille`, and records that effects now last; KD-9 follows. |
+| 0.4 | 2026-12-24 | — | **ERR-030-061** (PR #601 review): KD-7 drops an undelivered delta at an accepted transfer as well as at retirement, and its reason no longer cites the retired re-key. |
 #endregion

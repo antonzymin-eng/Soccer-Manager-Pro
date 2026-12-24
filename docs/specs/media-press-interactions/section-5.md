@@ -1,9 +1,10 @@
 # Media & Press Interactions #35 — Section 5: Test Plan
 
 **Created:** July 27, 2026
-**Last Updated:** December 23, 2026 (v0.3 — ERR-035-001: media deltas go to their own #33 morale cause)
+**Last Updated:** December 24, 2026 (v0.4 — ERR-030-061: oldest-first and transfer-drop tests)
+**Last Updated (prior):** December 23, 2026 (v0.3 — ERR-035-001: media deltas go to their own #33 morale cause)
 **Last Updated (prior):** July 27, 2026 (v0.2 — PASS-1 fix pass)
-**Version:** 0.3
+**Version:** 0.4
 **Status:** APPROVED
 
 ---
@@ -74,13 +75,14 @@ by silently accepting a client bug.
 | T-ME-I-001 | §3.8(n): **delivery exactly once.** A delta recorded on day 103 is drained at day 104's step 3, cleared, and a second step-3 call the same day returns `false`. |
 | T-ME-I-002 | §3.8(o): **the invariant the blob exists for.** A save taken between the answer and the next step 3 carries the pending row; the restored run delivers it **exactly once** — not zero times (dropped) and not twice (re-applied). |
 | T-ME-I-003 | §3.8(p): **drop-on-departure** (F9 / FR-ME-035). A pending delta whose target retires at the season boundary is **removed**; and across a full season of roster churn the blob **does not grow**. The second half is what catches a partial implementation that removes the player from iteration but leaves the row. |
-| T-ME-I-004 | A pending delta whose target is **transferred** (a #31 re-key) is **dropped**, not delivered to whoever now holds that id. Asserted directly, because silent mis-delivery to a real player is the failure mode, and it produces no error. |
+| T-ME-I-004 | A pending delta whose target is **transferred** is **dropped** when the bid is accepted, not delivered at his new club (FR-ME-035). Other players' rows stay. Asserted directly, because the wrong delivery produces no error. |
 | T-ME-I-005 | State → `Encode` → `Decode` is **field-identical**, including the `MEDIA_NOT_ADVANCED_SENTINEL` cursor, an empty queue, a pending conference, an answered conference, and an undelivered delta. |
 | T-ME-I-006 | Round-trip through a full `SeasonSaveCodec` frame: #35's sub-blob is **opaque** to the outer codec, and the world / season / match / sibling blobs are **byte-unchanged**. |
 | T-ME-I-007 | The two format versions move **independently**: bumping `MEDIA_SAVE_FORMAT_VERSION` does not require a `SEASON_SAVE_FORMAT_VERSION` bump, and vice versa. |
 | T-ME-I-008 | **`HUMAN_SYSTEMS_SAVE_FORMAT_VERSION` is untouched** — #35 adds one `MoraleCause` value to #33's existing `(cause, strength)` list and no field (ERR-035-001). #35 stores only its undelivered deltas. |
 | T-ME-I-009 | **A zero delta writes no row** (FR-ME-033): a season of expiries whose no-comment option carries `0` leaves the pending-delta block **empty**, so *"is a delta pending for this player?"* stays answerable by presence. |
 | T-ME-I-010 | **Causes stay separate** (§4.4, ERR-035-001): with #35 and #46 each delivering a delta at its own bound for one player, #33 holds two strengths, each at its own cap, and neither changes the other. *(Replaces the post-sum clamp test.)* |
+| T-ME-I-011 | **Oldest first** (FR-ME-034, ERR-030-061): with rows A, B (another player) and C recorded in that order, calls for the first player return A, then C, then `false`, and B is untouched — also when a save and restore falls between A and C. |
 
 ## 5.6 Localization compliance (#49)
 
@@ -139,4 +141,5 @@ exactly where the two-seam requirement (§4.4) would fail if only the queue seam
 | 0.1 | 2026-07-27 | — | Initial §5 (identity, lifecycle units keyed to the §3.8 worked examples, the refuse/throw split, determinism, delivery + save integration, localization compliance, fail-loud, structural, the T-phase closed-loop scenario). Status IN REVIEW. |
 | 0.2 | 2026-07-27 | — | PASS-1 fixes. **M:** added **T-ME-ID-002** — the KD-9 precondition trap asserted as its own test, so a suite written to the weaker *"no conference answered"* precondition **fails** rather than silently proving less; this document's own review cycle made that error three times, so a prose warning is demonstrably insufficient. **M:** added **T-ME-FAIL-007** (a decoded zero delta must throw) — FR-ME-033 makes the row impossible to produce, so accepting one on decode would silently break the presence invariant T-ME-I-009 rests on. **M:** added **T-ME-I-010** (the root's post-sum clamp) and **T-ME-I-008** (`HUMAN_SYSTEMS_SAVE_FORMAT_VERSION` untouched) — both consequences of the shared `ExternalDeltaPermille` field that were asserted in prose only. **L:** added T-ME-U-015 (check ordering), T-ME-LOC-007 (the gate is #35's, not the adapter's), T-ME-BOUND-006 (no `RegisterStream` at minimal, asserted over the compiled surface since the deep tier legitimately references #16), T-ME-DET-004 (the `+1` shift's collision property); T-ME-DET-003 explicitly scoped to a **relational** assertion, since pinning a `SelectionValue` output would be a fabricated hash; the away-mirror rationale attached to T-ME-U-002. |
 | 0.3 | 2026-12-23 | — | **ERR-035-001**: T-ME-ID-001, T-ME-I-008 and T-ME-I-010 follow #35's own #33 cause. |
+| 0.4 | 2026-12-24 | — | **ERR-030-061** (PR #601 review): T-ME-I-011 added; T-ME-I-004 tests the accepted transfer instead of the retired re-key. |
 #endregion
