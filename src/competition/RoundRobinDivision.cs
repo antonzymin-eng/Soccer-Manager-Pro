@@ -59,6 +59,7 @@ namespace TacticalDirector.Competition
             RequireCanonicalEntrants(entrants);
             int[] playedByClub = CountPlayedFixtures(competitionId, entrants, fixtureCopy);
             RequireCoherentStandings(entrants, rowCopy, playedByClub);
+            RequireAgreementOnOnlyMatches(entrants, fixtureCopy, rowCopy);
 
             CompetitionId = competitionId;
             EntrantClubIds = Array.AsReadOnly(entrants);
@@ -202,6 +203,30 @@ namespace TacticalDirector.Competition
             }
         }
 
+        // ERR-043-005: when a completed fixture is the only match for both clubs, each row is that match's
+        // score seen from one side. Longer histories cannot be separated, because scores are not saved.
+        private static void RequireAgreementOnOnlyMatches(
+            int[] entrants, RoundRobinFixtureRecord[] fixtures, RoundRobinStandingRecord[] standings)
+        {
+            foreach (RoundRobinFixtureRecord fixture in fixtures)
+            {
+                if (!fixture.Played)
+                {
+                    continue;
+                }
+
+                RoundRobinStandingRecord home = standings[Array.BinarySearch(entrants, fixture.HomeClubId)];
+                RoundRobinStandingRecord away = standings[Array.BinarySearch(entrants, fixture.AwayClubId)];
+                if (home.Played == 1 && away.Played == 1
+                    && (home.Won != away.Lost || home.Lost != away.Won
+                        || home.GoalsFor != away.GoalsAgainst || home.GoalsAgainst != away.GoalsFor))
+                {
+                    throw new ArgumentException(
+                        $"Clubs {home.ClubId} and {away.ClubId} disagree about their only match.", nameof(standings));
+                }
+            }
+        }
+
         // ERR-043-005: every win is by at least one goal, every loss is by at least one goal, and a draw
         // leaves the difference unchanged. For a club that has played, these bounds hold exactly when some
         // set of scores produces the row.
@@ -218,4 +243,5 @@ namespace TacticalDirector.Competition
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-12-23 | —      | Initial T2 implementation. |
 // | 1.1     | 2026-12-24 | —      | Refuse impossible goal totals and unmirrored legs (ERR-043-005). |
+// | 1.2     | 2026-12-24 | —      | Compare the two rows of a fixture that is both clubs' only match (ERR-043-005). |
 #endregion
