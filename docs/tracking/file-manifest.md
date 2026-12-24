@@ -1,6 +1,10 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 24, 2026 (PR #600 review) (v2.371) — No file added or removed.
+**Last Updated:** December 24, 2026 (Spec #47 start-year draft) (v2.372) — **New:**
+`docs/tracking/spec-47-start-year-amendment-draft.md` v0.1 (PROPOSED Spec #47 amendment).
+**Modified:** `docs/tracking/CHANGELOG.md` and this manifest. No path removed; documentation only.
+
+**Last Updated (prior):** December 24, 2026 (PR #600 review) (v2.371) — No file added or removed.
 **Modified:** the #43 T2 division, constants, composition seam and their two test files, #43
 §§2/3/5/7 and Appendices, and the error log (v3.36), open issues, roadmap (v1.25), proxy review,
 data-contract index (v1.12) and design supplement (v0.6). Maintained error-log pointers advance to v3.36.

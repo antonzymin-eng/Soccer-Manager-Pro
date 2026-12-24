@@ -12,7 +12,14 @@ break it, and do not edit historical entries.
 
 ---
 
-> **Last Updated:** December 24, 2026 (PR #600 review) — Fixed the review findings on the
+> **Last Updated:** December 24, 2026 (Spec #47 start-year draft) — Added
+> `spec-47-start-year-amendment-draft.md` v0.1, a PROPOSED amendment giving each career a start
+> year and a season label such as "2026/27". Authored careers would store the year in the #47
+> block; generated careers would use a fixed constant, so their saves would not change. Three owner
+> decisions (OD-1 to OD-3) are pending. Spec #47 is not modified. Documentation only: no source,
+> test, save format or tuning change, and the .NET gate was not run.
+
+> **Last Updated (prior):** December 24, 2026 (PR #600 review) — Fixed the review findings on the
 > Competition Structure #43 T2 foundation. A division snapshot now refuses goal totals that no set
 > of scores could produce, and legs that do not mirror (ERR-043-005). Before the fix, a division
 > crediting the loser of a 0–1 match with the win survived a save round trip, as did one with a
