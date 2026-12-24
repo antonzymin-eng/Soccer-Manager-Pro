@@ -1,6 +1,7 @@
 // File:     src/competition/RoundRobinDivision.cs
 // Created:  2026-12-23
-// Modified: 2026-12-23
+// Modified: 2026-12-24 (#43 T2 review, ERR-043-005)
+// Prior-Modified: 2026-12-23
 // Author:   —
 // Spec:     Competition Structure #43 §§2–5 and Appendix B; Code Standards #20
 // Purpose:  Owns an immutable, coherent additional round-robin snapshot.
@@ -127,7 +128,30 @@ namespace TacticalDirector.Competition
                     played[away]++;
                 }
             }
+
+            RequireMirroredLegs(fixtures, roundCount / 2);
             return played;
+        }
+
+        // #43 Appendix B (ERR-043-005): the list is the #30 scheduler's output, whose second leg repeats
+        // the first in the same order with venues reversed. The per-round checks above cannot see a
+        // round moved from one leg to the other.
+        private static void RequireMirroredLegs(RoundRobinFixtureRecord[] fixtures, int roundsPerLeg)
+        {
+            int fixturesPerLeg = fixtures.Length / 2;
+            for (int i = 0; i < fixturesPerLeg; i++)
+            {
+                RoundRobinFixtureRecord first = fixtures[i];
+                RoundRobinFixtureRecord second = fixtures[fixturesPerLeg + i];
+                if (second.RoundIndex != first.RoundIndex + roundsPerLeg
+                    || second.HomeClubId != first.AwayClubId || second.AwayClubId != first.HomeClubId)
+                {
+                    throw new ArgumentException(
+                        $"Second-leg fixture {second.HomeClubId} v {second.AwayClubId} in round {second.RoundIndex} " +
+                        $"does not reverse {first.HomeClubId} v {first.AwayClubId} in round {first.RoundIndex}.",
+                        nameof(fixtures));
+                }
+            }
         }
 
         private static void RequireCoherentStandings(
@@ -158,6 +182,13 @@ namespace TacticalDirector.Competition
                     throw new ArgumentException($"Club {row.ClubId} has totals without a played fixture.", nameof(standings));
                 }
 
+                if (!HasPossibleGoalTotals(in row))
+                {
+                    throw new ArgumentException(
+                        $"Club {row.ClubId} cannot have {row.Won} wins and {row.Lost} losses with " +
+                        $"{row.GoalsFor} goals for and {row.GoalsAgainst} against.", nameof(standings));
+                }
+
                 wins += row.Won;
                 losses += row.Lost;
                 draws += row.Drawn;
@@ -170,10 +201,21 @@ namespace TacticalDirector.Competition
                 throw new ArgumentException("Division standings totals do not balance.", nameof(standings));
             }
         }
+
+        // ERR-043-005: every win is by at least one goal, every loss is by at least one goal, and a draw
+        // leaves the difference unchanged. For a club that has played, these bounds hold exactly when some
+        // set of scores produces the row.
+        private static bool HasPossibleGoalTotals(in RoundRobinStandingRecord row)
+        {
+            return row.GoalsFor >= row.Won && row.GoalsAgainst >= row.Lost
+                && (row.Lost > 0 || row.GoalDifference >= row.Won)
+                && (row.Won > 0 || row.GoalDifference <= -row.Lost);
+        }
     }
 }
 
 #region VersionHistory
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-12-23 | —      | Initial T2 implementation. |
+// | 1.1     | 2026-12-24 | —      | Refuse impossible goal totals and unmirrored legs (ERR-043-005). |
 #endregion

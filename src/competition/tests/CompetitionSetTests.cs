@@ -1,6 +1,7 @@
 // File:     src/competition/tests/CompetitionSetTests.cs
 // Created:  2026-12-22
-// Modified: 2026-12-23 (#43 T2 round-robin foundation)
+// Modified: 2026-12-24 (#43 T2 review, ERR-043-005)
+// Prior-Modified: 2026-12-23 (#43 T2 round-robin foundation)
 // Prior-Modified: 2026-12-22 (#43 T1 review, ERR-043-003)
 // Prior-Modified: 2026-12-22 (#43 T1)
 // Prior-Modified: 2026-12-22
@@ -111,7 +112,108 @@ namespace TacticalDirector.Competition.Tests
         [TestCase(54, 1)]  // played fixture is missing from the standings
         public void DivisionCodecRejectsIncoherentRecords(int offset, byte value)
         {
+            byte[] bytes = CompetitionSaveCodec.Encode(new CompetitionSet(UnplayedTwoClubDivision()));
+            Assert.AreEqual(2, bytes[4], "A second division uses its own block version.");
+            Assert.AreNotEqual(value, bytes[offset]);
+            bytes[offset] = value;
+
+            Assert.Throws<InvalidDataException>(() => CompetitionSaveCodec.Decode(bytes));
+        }
+
+        /// <summary>Every truncated length and one extra byte are refused as invalid data.</summary>
+        [Test]
+        public void DivisionCodecRejectsEveryTruncationAndTrailingBytes()
+        {
+            byte[] bytes = CompetitionSaveCodec.Encode(new CompetitionSet(UnplayedTwoClubDivision()));
+            for (int length = 0; length < bytes.Length; length++)
+            {
+                var truncated = new byte[length];
+                Array.Copy(bytes, truncated, length);
+                Assert.Throws<InvalidDataException>(() => CompetitionSaveCodec.Decode(truncated),
+                    $"length {length}");
+            }
+
+            var padded = new byte[bytes.Length + 1];
+            Array.Copy(bytes, padded, bytes.Length);
+            Assert.Throws<InvalidDataException>(() => CompetitionSaveCodec.Decode(padded));
+        }
+
+        /// <summary>Counts beyond the remaining bytes are refused before any allocation.</summary>
+        [TestCase(26)] // entrant count
+        [TestCase(38)] // fixture count
+        [TestCase(68)] // standings count
+        public void DivisionCodecRejectsOversizeCounts(int countOffset)
+        {
+            byte[] bytes = CompetitionSaveCodec.Encode(new CompetitionSet(UnplayedTwoClubDivision()));
+            Assert.AreEqual(2, bytes[countOffset], "The offset must name a two-element count.");
+            for (int i = 0; i < sizeof(uint); i++)
+            {
+                bytes[countOffset + i] = 0xFF;
+            }
+
+            var error = Assert.Throws<InvalidDataException>(() => CompetitionSaveCodec.Decode(bytes));
+            StringAssert.Contains("4294967295", error.Message);
+        }
+
+        /// <summary>Goal totals no set of scores could produce are refused, mirrored for both clubs.</summary>
+        [TestCase(1, 0, 0, 0, 1, false)] // won, but lost 0-1
+        [TestCase(1, 0, 0, 1, 1, false)] // won, but level on goals
+        [TestCase(0, 1, 0, 1, 0, false)] // drew, but won 1-0
+        [TestCase(0, 0, 1, 1, 1, false)] // lost, but level on goals
+        [TestCase(1, 0, 0, 1, 0, true)]
+        [TestCase(0, 1, 0, 2, 2, true)]
+        [TestCase(0, 0, 1, 1, 3, true)]
+        public void DivisionStandingsMustAgreeWithTheirGoals(
+            int won, int drawn, int lost, int goalsFor, int goalsAgainst, bool isPossible)
+        {
+            var row = new RoundRobinStandingRecord(5, 1, won, drawn, lost,
+                goalsFor, goalsAgainst, goalsFor - goalsAgainst, won * 3 + drawn);
+            var opponent = new RoundRobinStandingRecord(9, 1, lost, drawn, won,
+                goalsAgainst, goalsFor, goalsAgainst - goalsFor, lost * 3 + drawn);
+            var fixtures = new[]
+            {
+                new RoundRobinFixtureRecord(1, 0, 5, 9, true),
+                new RoundRobinFixtureRecord(1, 1, 9, 5, false)
+            };
+
+            TestDelegate build = () => new RoundRobinDivision(1, new[] { 5, 9 }, fixtures, new[] { row, opponent });
+            if (isPossible)
+            {
+                Assert.DoesNotThrow(build);
+            }
+            else
+            {
+                Assert.Throws<ArgumentException>(build);
+            }
+        }
+
+        /// <summary>A saved 0-1 loss relabelled as a win keeps every total balanced and is still refused.</summary>
+        [Test]
+        public void DivisionCodecRejectsASwappedResult()
+        {
             var division = new RoundRobinDivision(1, new[] { 5, 9 }, new[]
+            {
+                new RoundRobinFixtureRecord(1, 0, 5, 9, true),
+                new RoundRobinFixtureRecord(1, 1, 9, 5, false)
+            }, new[]
+            {
+                new RoundRobinStandingRecord(5, 1, 0, 0, 1, 0, 1, -1, 0),
+                new RoundRobinStandingRecord(9, 1, 1, 0, 0, 1, 0, 1, 3)
+            });
+            byte[] bytes = CompetitionSaveCodec.Encode(new CompetitionSet(division));
+            Assert.DoesNotThrow(() => CompetitionSaveCodec.Decode(bytes));
+            bytes[80] = 1;  // club 5 won
+            bytes[88] = 0;  // club 5 lost
+            bytes[116] = 0; // club 9 won
+            bytes[124] = 1; // club 9 lost
+
+            var error = Assert.Throws<InvalidDataException>(() => CompetitionSaveCodec.Decode(bytes));
+            StringAssert.Contains("Club 5 cannot have 1 wins", error.Message);
+        }
+
+        private static RoundRobinDivision UnplayedTwoClubDivision()
+        {
+            return new RoundRobinDivision(1, new[] { 5, 9 }, new[]
             {
                 new RoundRobinFixtureRecord(1, 0, 5, 9, false),
                 new RoundRobinFixtureRecord(1, 1, 9, 5, false)
@@ -120,12 +222,6 @@ namespace TacticalDirector.Competition.Tests
                 new RoundRobinStandingRecord(5, 0, 0, 0, 0, 0, 0, 0, 0),
                 new RoundRobinStandingRecord(9, 0, 0, 0, 0, 0, 0, 0, 0)
             });
-            byte[] bytes = CompetitionSaveCodec.Encode(new CompetitionSet(division));
-            Assert.AreEqual(2, bytes[4], "A second division uses its own block version.");
-            Assert.AreNotEqual(value, bytes[offset]);
-            bytes[offset] = value;
-
-            Assert.Throws<InvalidDataException>(() => CompetitionSaveCodec.Decode(bytes));
         }
 
         [Test]
@@ -187,4 +283,5 @@ namespace TacticalDirector.Competition.Tests
 // | 1.1 | 2026-12-22 | — | Allow the shared serializer assembly. |
 // | 1.2 | 2026-12-22 | — | Verify unified malformed-data exceptions and count diagnostics. |
 // | 1.3 | 2026-12-23 | — | Lock the T2 membership transform and malformed division records. |
+// | 1.4 | 2026-12-24 | — | Lock division framing guards and goal-total coherence (ERR-043-005). |
 #endregion
