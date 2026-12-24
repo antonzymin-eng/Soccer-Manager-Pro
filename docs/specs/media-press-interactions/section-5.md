@@ -1,10 +1,11 @@
 # Media & Press Interactions #35 — Section 5: Test Plan
 
 **Created:** July 27, 2026
-**Last Updated:** December 24, 2026 (v0.4 — ERR-030-061: oldest-first and transfer-drop tests)
+**Last Updated:** December 24, 2026 (v0.5 — ERR-030-061: saved queue order and conferences about a departed player)
+**Last Updated (prior):** December 24, 2026 (v0.4 — ERR-030-061: oldest-first and transfer-drop tests)
 **Last Updated (prior):** December 23, 2026 (v0.3 — ERR-035-001: media deltas go to their own #33 morale cause)
 **Last Updated (prior):** July 27, 2026 (v0.2 — PASS-1 fix pass)
-**Version:** 0.4
+**Version:** 0.5
 **Status:** APPROVED
 
 ---
@@ -83,6 +84,9 @@ by silently accepting a client bug.
 | T-ME-I-009 | **A zero delta writes no row** (FR-ME-033): a season of expiries whose no-comment option carries `0` leaves the pending-delta block **empty**, so *"is a delta pending for this player?"* stays answerable by presence. |
 | T-ME-I-010 | **Causes stay separate** (§4.4, ERR-035-001): with #35 and #46 each delivering a delta at its own bound for one player, #33 holds two strengths, each at its own cap, and neither changes the other. *(Replaces the post-sum clamp test.)* |
 | T-ME-I-011 | **Oldest first** (FR-ME-034, ERR-030-061): with rows A, B (another player) and C recorded in that order, calls for the first player return A, then C, then `false`, and B is untouched — also when a save and restore falls between A and C. |
+| T-ME-I-012 | **Saved queue order** (FR-ME-034, Appendix B): `+150` then `−30` recorded for one player **on the same day**, saved and restored before delivery, come back `+150` then `−30`; recorded the other way round, they come back the other way round. Another player's row is recorded between them. The same-day case is the point: `RecordedWorldDay` cannot restore the order. |
+| T-ME-I-013 | §3.8(r), **answered after a sale** (FR-ME-035): with an open conference about a player whose every option carries a non-zero delta, a sale then an answer returns `false` and records **no row**. An open conference about a team-mate still records its answer. Repeated for a retirement. |
+| T-ME-I-014 | §3.8(r), **expired after a sale** (FR-ME-035): the same setup left unanswered past its deadline, with a **non-zero** no-comment delta, records **no row**, also when a save and restore falls between the sale and the deadline. The team-mate's conference expires with its normal consequence. |
 
 ## 5.6 Localization compliance (#49)
 
@@ -100,12 +104,12 @@ by silently accepting a client bug.
 
 | ID | Test |
 |---|---|
-| T-ME-FAIL-001 | An out-of-range `deltaPermille`, a consequence list over `MEDIA_MAX_CONSEQUENCE_TARGETS`, or an option list over `MEDIA_MAX_OPTIONS` ⇒ **throws at the authoring boundary** (F4) — before it can reach a save. |
+| T-ME-FAIL-001 | An out-of-range `deltaPermille`, a consequence list over `MEDIA_MAX_CONSEQUENCE_TARGETS`, or an option list over `MEDIA_MAX_OPTIONS` or without `ONoComment` ⇒ **throws at the authoring boundary** (F4) — before it can reach a save. |
 | T-ME-FAIL-002 | A question intent in the option band, or an option intent in the question band ⇒ throws at the authoring boundary **and** at decode (F5). |
 | T-ME-FAIL-003 | Decode: wrong `MEDIA_SAVE_FORMAT_VERSION` ⇒ throws, with the version read **before** any field below it is interpreted (F8). |
 | T-ME-FAIL-004 | Decode: an out-of-bounds / near-`int.MaxValue` length prefix ⇒ throws via the overflow-safe bound compared against `total − offset`, never wraps (F8). |
 | T-ME-FAIL-005 | Decode: trailing bytes ⇒ throws (F8). |
-| T-ME-FAIL-006 | Decode: an undefined `MediaIntent` ordinal, or an out-of-range `DeltaPermille` ⇒ throws (F8). |
+| T-ME-FAIL-006 | Decode: an undefined `MediaIntent` ordinal, an option list without `ONoComment`, or an out-of-range `DeltaPermille` ⇒ throws (F8). |
 | T-ME-FAIL-007 | Decode: a **zero** `DeltaPermille` row ⇒ throws. FR-ME-033 makes such a row structurally impossible to produce, so encountering one means corruption — and accepting it silently would break the presence invariant T-ME-I-009 rests on. |
 | T-ME-FAIL-008 | `TryTakePendingDelta` for a player with nothing pending returns **`false`** and does **not** throw — #30 asks for every player at step 3, so absence is the common case (§2.3). |
 
@@ -142,4 +146,5 @@ exactly where the two-seam requirement (§4.4) would fail if only the queue seam
 | 0.2 | 2026-07-27 | — | PASS-1 fixes. **M:** added **T-ME-ID-002** — the KD-9 precondition trap asserted as its own test, so a suite written to the weaker *"no conference answered"* precondition **fails** rather than silently proving less; this document's own review cycle made that error three times, so a prose warning is demonstrably insufficient. **M:** added **T-ME-FAIL-007** (a decoded zero delta must throw) — FR-ME-033 makes the row impossible to produce, so accepting one on decode would silently break the presence invariant T-ME-I-009 rests on. **M:** added **T-ME-I-010** (the root's post-sum clamp) and **T-ME-I-008** (`HUMAN_SYSTEMS_SAVE_FORMAT_VERSION` untouched) — both consequences of the shared `ExternalDeltaPermille` field that were asserted in prose only. **L:** added T-ME-U-015 (check ordering), T-ME-LOC-007 (the gate is #35's, not the adapter's), T-ME-BOUND-006 (no `RegisterStream` at minimal, asserted over the compiled surface since the deep tier legitimately references #16), T-ME-DET-004 (the `+1` shift's collision property); T-ME-DET-003 explicitly scoped to a **relational** assertion, since pinning a `SelectionValue` output would be a fabricated hash; the away-mirror rationale attached to T-ME-U-002. |
 | 0.3 | 2026-12-23 | — | **ERR-035-001**: T-ME-ID-001, T-ME-I-008 and T-ME-I-010 follow #35's own #33 cause. |
 | 0.4 | 2026-12-24 | — | **ERR-030-061** (PR #601 review): T-ME-I-011 added; T-ME-I-004 tests the accepted transfer instead of the retired re-key. |
+| 0.5 | 2026-12-24 | — | **ERR-030-061** (PR #601 second review): T-ME-I-012 (same-day order across a save), T-ME-I-013 (answer after a sale) and T-ME-I-014 (expiry after a sale) added; T-ME-FAIL-001 and -006 cover a roster without `ONoComment`. |
 #endregion

@@ -1,9 +1,10 @@
 # News, Inbox & Man-Management #46 — Appendices
 
 **Created:** July 27, 2026
-**Last Updated:** December 23, 2026 (v0.3 — ERR-046-001: man-management deltas go to their own #33 morale cause)
+**Last Updated:** December 24, 2026 (v0.4 — ERR-030-061: the save keeps each player's queue order)
+**Last Updated (prior):** December 23, 2026 (v0.3 — ERR-046-001: man-management deltas go to their own #33 morale cause)
 **Last Updated (prior):** July 27, 2026 (v0.2 — PASS-1 fix pass)
-**Version:** 0.3
+**Version:** 0.4
 **Status:** APPROVED
 
 ---
@@ -77,9 +78,13 @@ outer codec sees a length-prefixed byte block and never parses it (FR-NW-035).
 | — | *(trailing-byte guard)* | — | The read MUST end exactly at the block end (F7). |
 
 Items are written in the **canonical total order** `(WorldDay, SourceTag, ItemId)`, read keys in
-ascending `(SourceTag, ItemId)`, and deltas in ascending `TargetPlayerId` — so the blob is a function of
-**state**, never of insertion or iteration order. This is also what makes the KD-9 identity claim
-checkable: an empty store is a version header plus **four zero counts** (row 2, 4, 7, 9).
+ascending `(SourceTag, ItemId)`, and deltas in ascending `TargetPlayerId`. **Rows for the same player keep their queue
+order, oldest first, and the decoder keeps the order it reads.** That order is state: delivery is oldest first
+(FR-NW-025), and #33's cap makes order change the result (#30 §3.3.3). The encoder MUST therefore use a stable sort.
+`Array.Sort` and `List<T>.Sort` are not stable, and `RecordedWorldDay` cannot break a same-day tie. At the default
+`INBOX_TALK_WINDOW_DAYS` a player rarely has two rows waiting, but that value is tunable and the layout must not rely on
+it. Nothing else depends on insertion or iteration order, which also makes the KD-9 identity claim checkable: an empty
+store is a version header plus **four zero counts** (row 2, 4, 7, 9).
 
 **Decode validates, it does not trust** (FR-NW-036): `SourceTag` and `ItemKind` must be defined (F1); the
 payload length must equal the arity Appendix C pins for that **pair** (F2) — which is what makes the
@@ -174,4 +179,5 @@ FR-LC-002 exists to prevent.
 | 0.1 | 2026-07-27 | — | Initial appendices (A.1 Fixed incl. the two distinct delta bounds, A.2 Derived, A.3 Cross, A.4 GT; B save layout with the four deliberately-absent items and the three differently-failing reorder hazards; C.1 the `SourceTag` roster + projector sites, C.2 the pinned payload schemas, C.3 the two-identity comparison). Status IN REVIEW. |
 | 0.2 | 2026-07-27 | — | PASS-1 fixes. **M:** the three `[GT]` budget ceilings declared in §6.3 were **absent from this catalogue**, which is meant to be the single catalogue and is what a reader greps for tag discipline (the #45 PASS-1 M-2 defect, now seen for the third time in this wave) — added to A.4. **M:** **C.2 added** — the payload schemas were referenced by §2/§3 but pinned nowhere, which is precisely what made the schema an unversioned convention (PASS-1 M-2); they now have a single authoritative table, with the arity-vs-meaning split stated. **L:** A.1 gained `EXTERNAL_DELTA_MIN`/`MAX` as **distinct from** the per-producer bound, since the root's post-sum clamp needs its own constant and conflating them is how the clamp gets dropped; A.2 added `PAYLOAD_MAX` and the `POSITION_COUNT` derivation rationale; B gained the decode-validates paragraph and the locale-caching *point of temptation*; C.3 added as a side-by-side, since the two-enum split is the design decision most likely to be "simplified". |
 | 0.3 | 2026-12-23 | — | **ERR-046-001**: `EXTERNAL_DELTA_MIN/MAX` retired with the shared field; the #33 row names `MoraleCause` / `RecordReason`. |
+| 0.4 | 2026-12-24 | — | **ERR-030-061** (PR #601 second review): Appendix B keeps rows for one player in queue order and requires a stable sort. |
 #endregion

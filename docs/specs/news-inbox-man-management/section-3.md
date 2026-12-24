@@ -1,10 +1,11 @@
 # News, Inbox & Man-Management #46 — Section 3: Algorithms
 
 **Created:** July 27, 2026
-**Last Updated:** December 24, 2026 (v0.3 — ERR-030-061: oldest-first delivery and `DropPendingDeltas`)
+**Last Updated:** December 24, 2026 (v0.4 — ERR-030-061: the hook is renamed `OnPlayerDeparted`)
+**Last Updated (prior):** December 24, 2026 (v0.3 — ERR-030-061: oldest-first delivery and `DropPendingDeltas`)
 **Last Updated (prior):** December 23, 2026 (v0.2 — ERR-046-001: man-management deltas go to their own #33 morale cause)
 **Last Updated (prior):** July 27, 2026 (v0.1 — initial section-file set)
-**Version:** 0.3
+**Version:** 0.4
 **Status:** APPROVED
 
 ---
@@ -149,11 +150,12 @@ TryTakePendingDelta(int playerId, out int deltaPermille) -> bool:
     RemoveAt(i)                                   # cleared ON DELIVERY -> exactly-once (FR-NW-025);
     return true                                   # keeps the other rows in insertion order
 
-DropPendingDeltas(int playerId):
+OnPlayerDeparted(int playerId):
     remove every row for playerId                 # none is legal; never throws (FR-NW-028)
 ```
 
-#30 calls `DropPendingDeltas` when a player retires and when a transfer is accepted (#30 §3.3.3, ERR-030-061).
+#30 calls `OnPlayerDeparted` when a player retires and when a transfer is accepted (#30 §3.3.3, ERR-030-061). #46 has
+nothing else to close: a talk records its delta at once, and `TryTalkToPlayer` refuses a player who has left (F5).
 
 and, at the **root** (#30 §3.3.3):
 
@@ -214,4 +216,5 @@ the deliberate asymmetry a "consistency" pass would unify in the wrong direction
 | 0.1 | 2026-07-27 | — | Initial §3 (FM-NW-01..05: append with id allocation and compaction, query with lazy retention and the write-nothing guarantee, the monotone read watermark, man-management with its refuse/throw split, the routed drain with the root's post-sum clamp; arithmetic convention; seventeen worked examples). The `Copy(payload)` snapshot at `Append` is stated explicitly — retaining the projector's live array is the `SpawnArc` / `TacticPreset.Players` / `MatchReplay` defect class this project has hit three times. Status IN REVIEW. |
 | 0.2 | 2026-12-23 | — | **ERR-046-001**: §3.5's root code records under #46's own cause; the sum, the clamp and `EXTERNAL_DELTA_MIN/MAX` are gone; worked example (o) follows. |
 | 0.3 | 2026-12-24 | — | **ERR-030-061** (PR #601 review): §3.5 returns the oldest row, drains until empty, and adds `DropPendingDeltas`, used at retirement and at an accepted transfer. |
+| 0.4 | 2026-12-24 | — | **ERR-030-061** (PR #601 second review): §3.5 renames `DropPendingDeltas` to `OnPlayerDeparted`, shared with #35, and records why #46 has nothing else to close. |
 #endregion

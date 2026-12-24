@@ -1,10 +1,11 @@
 # News, Inbox & Man-Management #46 — Section 2: Requirements, Data Structures, Failure Modes
 
 **Created:** July 27, 2026
-**Last Updated:** December 24, 2026 (v0.4 — ERR-030-061: whole-queue delivery and the transfer drop)
+**Last Updated:** December 24, 2026 (v0.5 — ERR-030-061: the save keeps each player's queue order)
+**Last Updated (prior):** December 24, 2026 (v0.4 — ERR-030-061: whole-queue delivery and the transfer drop)
 **Last Updated (prior):** December 23, 2026 (v0.3 — ERR-046-001: man-management deltas go to their own #33 morale cause)
 **Last Updated (prior):** July 27, 2026 (v0.2 — PASS-1 fix pass)
-**Version:** 0.4
+**Version:** 0.5
 **Status:** APPROVED
 
 ---
@@ -54,7 +55,7 @@
 | FR-NW-022 | A man-management outcome MUST be a deterministic function of **the chosen option alone** — never of the target's current morale (FR-NW-006). | MUST | KD-3 |
 | FR-NW-023 | `TryTalkToPlayer` MUST return **`false`** for a legal unavailable state (player departed, already talked this window) and MUST **fail loud** on genuinely malformed input (unknown intent, out-of-range option). | MUST | KD-3 |
 | FR-NW-024 | A consequence MUST be recorded as a `PendingDelta` bounded to `[INBOX_DELTA_MIN, INBOX_DELTA_MAX]`, and a **zero delta MUST NOT be recorded**. | MUST | KD-3 |
-| FR-NW-025 | Delivery MUST occur through `TryTakePendingDelta` at **#30's tick step 3**, and the entry MUST be **cleared on delivery** — applied **exactly once**. Each call returns the player's **oldest** pending delta, and the root MUST call until it returns `false` (ERR-030-061). | MUST | KD-3 |
+| FR-NW-025 | Delivery MUST occur through `TryTakePendingDelta` at **#30's tick step 3**, and the entry MUST be **cleared on delivery** — applied **exactly once**. Each call returns the player's **oldest** pending delta, and the root MUST call until it returns `false`. A save and restore MUST keep that order, including between deltas recorded on the same day (Appendix B, ERR-030-061). | MUST | KD-3 |
 | FR-NW-026 | The root MUST record each drained delta under **#46's own #33 morale cause** through `RecordReason`, never summed with another producer's (ERR-046-001). #46 MUST NOT name a #33 type. | MUST | KD-3 |
 | FR-NW-027 | #46 MUST own its **own** pending deltas; a shared cross-producer pending store MUST NOT be introduced. | MUST | KD-3 |
 | FR-NW-028 | An undelivered `PendingDelta` whose target **leaves the managed roster** MUST be **dropped** — for a retirement in lockstep with #33's FR-HS-027, and for a transfer when the bid is accepted (#30 §3.3.3, ERR-030-061). Never migrated (contrast FR-NW-016). | MUST | KD-3 |
@@ -171,4 +172,5 @@ producer's step rather than by when a human opened a screen.
 | 0.2 | 2026-07-27 | — | PASS-1 fixes. **M:** added **FR-NW-011 / F2** — the per-`(SourceTag, ItemKind)` payload schema was an *unversioned convention inside a versioned blob* (the supplement's own R-2), with nothing making it checkable; a length check at `Append` **and** decode is what turns it from a convention into an enforceable rule. **M:** added **FR-NW-020** promoting *"a query writes nothing"* from an implementation note to a **requirement**, since the entire KD-7 no-tick-slot argument rests on it. **M:** added **FR-NW-016** (items about departed players are **retained**) alongside FR-NW-028 (deltas are **dropped**), with an explicit cross-reference — the supplement stated the asymmetry in prose, and it is exactly the kind of pair a later "consistency" pass unifies in the wrong direction. **L:** `SourceTag`, `InboxCursors` and `InboxSlots` written out; F9's *"neither a throw nor a cleanup"* stated as its own note, since both wrong answers are natural. |
 | 0.3 | 2026-12-23 | — | **ERR-046-001**: FR-NW-026 requires #46's own #33 cause instead of the shared summed field. |
 | 0.4 | 2026-12-24 | — | **ERR-030-061** (PR #601 review): FR-NW-025 delivers every pending delta, oldest first; FR-NW-028 and F8 also drop at an accepted transfer. |
+| 0.5 | 2026-12-24 | — | **ERR-030-061** (PR #601 second review): FR-NW-025 keeps queue order across a save. |
 #endregion

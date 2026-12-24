@@ -1,10 +1,11 @@
 # Media & Press Interactions #35 — Section 1: Introduction, Scope, Dependencies, Key Decisions
 
 **Created:** July 27, 2026
-**Last Updated:** December 24, 2026 (v0.4 — ERR-030-061: undelivered deltas are dropped at a transfer)
+**Last Updated:** December 24, 2026 (v0.5 — ERR-030-061: a departure also closes open conferences)
+**Last Updated (prior):** December 24, 2026 (v0.4 — ERR-030-061: undelivered deltas are dropped at a transfer)
 **Last Updated (prior):** December 23, 2026 (v0.3 — ERR-035-001: media deltas go to their own #33 morale cause)
 **Last Updated (prior):** July 27, 2026 (v0.2 — PASS-1 fix pass)
-**Version:** 0.4
+**Version:** 0.5
 **Status:** APPROVED
 
 ---
@@ -321,7 +322,8 @@ APPEND-only blob forever, and one targeting a sold player would be delivered **a
 his `PlayerId` (ERR-031-005). The rule: an undelivered delta whose target leaves the managed roster is **dropped**,
 at the season boundary for a retirement and when the bid is accepted for a transfer (#30 §3.3.3) — never
 migrated. A press reaction to a departed player has no subject left, so dropping is semantically right as well as
-safe. #30 makes the call, so #35 does not reference #31.
+safe. #30 makes the call, so #35 does not reference #31. **The same call closes his unanswered conferences**, because
+an answer or an expiry after he left would otherwise record a new delta for him.
 
 ### KD-8 — Consequence scope: one code path at both tiers
 
@@ -392,4 +394,5 @@ quietly shift the options.
 | 0.2 | 2026-07-27 | — | PASS-1 fixes. **M:** **KD-10** promoted from a paragraph inside KD-1 to a key decision — the `MediaIntent` ordinal contract is a *save-correctness* property with no version gate behind it, and burying it under the text-seam decision is how it gets missed by a reviewer scanning the KD list. **L:** KD-3 now carries the `ExternalDeltaPermille` producer-agnostic naming inline (v0.7 recorded it only in the back-prop table, so §1 still read `MediaDeltaPermille`); KD-9's *"what the precondition is not"* note records that the document itself made that error three times, which is the honest reason it needs pinning. |
 | 0.3 | 2026-12-23 | — | **ERR-035-001** (#33 ERR-033-006 back-prop): KD-3 routes the delta to #35's own #33 cause instead of the shared `ExternalDeltaPermille`, and records that effects now last; KD-9 follows. |
 | 0.4 | 2026-12-24 | — | **ERR-030-061** (PR #601 review): KD-7 drops an undelivered delta at an accepted transfer as well as at retirement, and its reason no longer cites the retired re-key. |
+| 0.5 | 2026-12-24 | — | **ERR-030-061** (PR #601 second review): KD-7 closes a departed player's unanswered conferences as well as dropping his deltas. |
 #endregion

@@ -1,9 +1,10 @@
 # Media & Press Interactions #35 — Appendices
 
 **Created:** July 27, 2026
-**Last Updated:** December 23, 2026 (v0.3 — ERR-035-001: media deltas go to their own #33 morale cause)
+**Last Updated:** December 24, 2026 (v0.4 — ERR-030-061: the save keeps each player's queue order)
+**Last Updated (prior):** December 23, 2026 (v0.3 — ERR-035-001: media deltas go to their own #33 morale cause)
 **Last Updated (prior):** July 27, 2026 (v0.2 — PASS-1 fix pass)
-**Version:** 0.3
+**Version:** 0.4
 **Status:** APPROVED
 
 ---
@@ -81,12 +82,15 @@ outer codec sees a length-prefixed byte block and never parses it (FR-ME-037).
 | — | *(trailing-byte guard)* | — | The read MUST end exactly at the block end (F8). |
 
 Conferences are written in **ascending `ConferenceId` order** and deltas in **ascending
-`(TargetKind, TargetId)` order**, so the blob is a function of state — never of insertion or iteration
-order.
+`(TargetKind, TargetId)` order**. **Rows for the same target keep their queue order, oldest first, and the decoder
+keeps the order it reads.** That order is state: delivery is oldest first (FR-ME-034), and #33's cap makes order
+change the result (#30 §3.3.3). The encoder MUST therefore use a stable sort. `Array.Sort` and `List<T>.Sort` are not
+stable, and `RecordedWorldDay` cannot break the tie for two answers given on one day. The order in which *different*
+targets were recorded has no effect and is not kept.
 
 **Decode validates, it does not trust** (FR-ME-038): every `MediaIntent` ordinal must be defined, every
 question intent must be **below** `MEDIA_INTENT_OPTION_BAND_START` and every option intent **at or above**
-it (F5), `OptionCount` must be within `[1, MEDIA_MAX_OPTIONS]`, `DeltaPermille` must be in range **and
+it (F5), `OptionCount` must be within `[1, MEDIA_MAX_OPTIONS]` and the list must contain `ONoComment` (F4), `DeltaPermille` must be in range **and
 non-zero** (F8 / T-ME-FAIL-007 — a zero row is structurally impossible to produce, so encountering one is
 corruption), and `AnsweredOptionIndex` must be `MEDIA_UNANSWERED` or a valid index into that conference's
 own option list.
@@ -148,4 +152,5 @@ a sim spec, which is the thing FR-LC-002 exists to prevent.
 | 0.1 | 2026-07-27 | — | Initial appendices (A.1 Fixed incl. the three sentinel rationales, A.2 Derived, A.3 Cross, A.4 GT; B save layout with the four deliberately-absent items; C the roster + ordinal-band table). Status IN REVIEW. |
 | 0.2 | 2026-07-27 | — | PASS-1 fixes. **M:** the three `[GT]` budget ceilings declared in §6.3 were **absent from this catalogue**, which is meant to be the single catalogue and is what a reader greps for tag discipline (the #45 PASS-1 M-2 defect) — added to A.4 with their ceiling-not-measurement caveat. **L:** A.1 gained the reason `MEDIA_INTENT_OPTION_BAND_START` is `[FIXED]`-and-asserted rather than tunable, and why `MEDIA_DELTA_MIN`/`MAX` are `[FIXED]` (they are #33's field contract, not a balance knob); A.2 added, deriving both intent counts from the enum per the `POSITION_COUNT` precedent; B's decode-validates paragraph and the locale-caching *point of temptation* spelled out; C gained the why-one-enum-not-two rationale and the `ONoComment`-is-a-real-answer note. |
 | 0.3 | 2026-12-23 | — | **ERR-035-001**: the #33 row names `MoraleCause` / `RecordReason`. |
+| 0.4 | 2026-12-24 | — | **ERR-030-061** (PR #601 second review): Appendix B keeps rows for one target in queue order and requires a stable sort; decode also requires `ONoComment`. |
 #endregion
