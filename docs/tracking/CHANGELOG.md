@@ -12,7 +12,13 @@ break it, and do not edit historical entries.
 
 ---
 
-> **Last Updated:** December 24, 2026 (Spec #47 start-year draft) — Added
+> **Last Updated:** December 24, 2026 (Spec #47 start-year draft v0.2) — Records three owner
+> decisions: custom start years come from editor databases, the baseline year is set at release,
+> and the age drift is accepted for now. Adds a planning section on historical starts and what
+> period rules would need. Which starts ship (OD-4) and period rules (OD-5) stay open. The wording
+> is not approved and Spec #47 is not modified. Documentation only; the .NET gate was not run.
+
+> **Last Updated (prior):** December 24, 2026 (Spec #47 start-year draft) — Added
 > `spec-47-start-year-amendment-draft.md` v0.1, a PROPOSED amendment giving each career a start
 > year and a season label such as "2026/27". Authored careers would store the year in the #47
 > block; generated careers would use a fixed constant, so their saves would not change. Three owner

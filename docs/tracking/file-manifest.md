@@ -1,6 +1,9 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 24, 2026 (Spec #47 start-year draft) (v2.372) — **New:**
+**Last Updated:** December 24, 2026 (Spec #47 start-year draft v0.2) (v2.373) — No file added or removed.
+**Modified:** `docs/tracking/spec-47-start-year-amendment-draft.md` (v0.2), `docs/tracking/CHANGELOG.md` and this manifest.
+
+**Last Updated (prior):** December 24, 2026 (Spec #47 start-year draft) (v2.372) — **New:**
 `docs/tracking/spec-47-start-year-amendment-draft.md` v0.1 (PROPOSED Spec #47 amendment).
 **Modified:** `docs/tracking/CHANGELOG.md` and this manifest. No path removed; documentation only.
 
