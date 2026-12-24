@@ -12,7 +12,19 @@ break it, and do not edit historical entries.
 
 ---
 
-> **Last Updated:** December 24, 2026 (Spec #47 start-year draft v0.2) — Records three owner
+> **Last Updated:** December 24, 2026 (Spec #47 start year applied) — The owner approved the
+> start-year wording, and it is now in Spec #47 (ERR-047-001). Each career gets one start year, used
+> only for a season label such as "2026/27". Authored careers store it in the #47 block. Generated
+> careers use a constant whose final value is set at the release-readiness checkpoint (roadmap
+> D-14, v1.27), so their saves do not change. ERR-030-062 corrects #30 Appendix B: the
+> authored-database flag lands at #47 T2, not T1. New open issue `season-year-age-drift` records
+> that labels and player ages advance at different rates. Which historical starts ship, and whether
+> they get period rules, stays open. This is new owner-approved scope for a spec with no assembly,
+> not hardening under roadmap C6, and none of it has been compiled or tested. No snapshot schema,
+> save format, RNG stream, domain tag, draw site or draw order changed. Documentation only; the
+> .NET gate was not run.
+
+> **Last Updated (prior):** December 24, 2026 (Spec #47 start-year draft v0.2) — Records three owner
 > decisions: custom start years come from editor databases, the baseline year is set at release,
 > and the age drift is accepted for now. Adds a planning section on historical starts and what
 > period rules would need. Which starts ship (OD-4) and period rules (OD-5) stay open. The wording

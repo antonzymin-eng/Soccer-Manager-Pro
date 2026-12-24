@@ -2,8 +2,8 @@
 
 **Created:** December 24, 2026
 **Last Updated:** December 24, 2026
-**Version:** 0.2
-**Status:** PROPOSED. The owner decided OD-1 to OD-3 on December 24, 2026; the wording itself is not yet approved. Not normative, not implemented. Spec #47 stays unchanged until this text is approved and applied to the section files.
+**Version:** 0.3
+**Status:** APPLIED December 24, 2026 under ERR-047-001. The owner approved the §4 wording and the baseline-year rule. **The [Spec #47 section files](../specs/new-game-setup-db-editor/outline.md) are now authoritative** and win over §4 here. Nothing is implemented. This file stays as the decision record and as planning input for historical starts (§7; OD-4 and OD-5 are open).
 **Purpose:** give every career a start year, shown as a season label such as "2026/27", and reserve the save field before Spec #47's authored-database format is first written.
 
 ## 1. Problem
@@ -34,11 +34,11 @@
 | OD-4 | Which historical starts ship? | **OPEN** | The owner wants a few, at turning points from the 1980s on. Candidates are in §7.1. |
 | OD-5 | Do historical starts get period rules? | **OPEN** | Recommendation: ship them with current rules first, and treat period rules as a separate later spec (§7.2). |
 
-**Setting the baseline year (OD-2).** Proposed rule: use the start year of the season in progress on release day or, in the close season, of the season about to begin. A March 2028 release would use 2027; a July 2028 release would use 2028. Until release the constant holds a provisional 2026. Changing it relabels existing generated careers, which is acceptable only while saves are breakable (roadmap D-10). Fix it at the release-readiness checkpoint (D-14) and do not change it in later patches.
+**Setting the baseline year (OD-2).** Rule, approved by the owner December 24, 2026: use the start year of the season in progress on release day or, in the close season, of the season about to begin. A March 2028 release would use 2027; a July 2028 release would use 2028. Until release the constant holds a provisional 2026. Changing it relabels existing generated careers, which is acceptable only while saves are breakable (roadmap D-10). Fix it at the release-readiness checkpoint (D-14) and do not change it in later patches.
 
-## 4. Proposed text for Spec #47
+## 4. Text applied to Spec #47
 
-IDs below were unused in the #47 folder on December 24, 2026. Check them again when applying.
+Applied with the formula as #47 §3.7 and the tests as §5.11. Applying it also added XC-047-019, a note in §4.4 for the case where T2 keeps a reader for older saves, and small edits to existing #47 sentences the new rules would have contradicted.
 
 ### 4.1 Section 1: new key decision
 
@@ -131,7 +131,7 @@ T-ED-DET-005 is the enforcement of FR-ED-037. T-ED-I-016 uses a year that is not
 
 Shipped historical databases need T2, not T3: the data layer can be used without the editor screen (FR-ED-005). Players need T3 to make their own.
 
-The field MUST be in the codec before any build writes an authored block. #47 §7.1 puts that at T2, while #30 Appendix B says the flag lands at #47 T1. Resolve that mismatch when applying this text.
+The field MUST be in the codec before any build writes an authored block. #47 §7.1 puts that at T2, while #30 Appendix B says the flag lands at #47 T1. ERR-030-062 resolved that mismatch in favour of T2.
 
 ### 4.7 Appendix A: new constants
 
@@ -237,17 +237,17 @@ A rules profile changes match results, so it must be saved with the career and i
 
 These were read as search summaries only. Check primary sources before authoring content.
 
-## 8. Applying this draft
+## 8. Application record
 
-1. The owner approves the §4 wording. OD-4 and OD-5 do not block it.
-2. File the #47 error-log entry with an ID allocated at that time.
-3. Apply §4 to the #47 section files in one commit, with version-history rows, and update the outline's "start point" wording to match.
-4. Record the §6 limitation in `open-issues.md`, and add the baseline-year value to the roadmap's D-14 checkpoint list.
-5. Implementation follows the existing #47 schedule, which the roadmap defers past PM-3. This draft does not bring it forward.
+- ERR-047-001 applied §4 to the #47 section files; ERR-030-062 corrected #30 Appendix B.
+- `open-issues.md` tracks the §6 limitation as `season-year-age-drift`.
+- Roadmap D-14 now includes setting the baseline year.
+- Implementation follows the existing #47 schedule, which the roadmap defers past PM-3.
 
 ## Version history
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3 | December 24, 2026 | Wording and baseline-year rule approved and applied to Spec #47. |
 | 0.2 | December 24, 2026 | OD-1 to OD-3 decided. Baseline year is now set at release. Adds FR-ED-039, T-ED-I-018, OD-4, OD-5 and §7 on historical starts and period rules. |
 | 0.1 | December 24, 2026 | Initial proposal. |

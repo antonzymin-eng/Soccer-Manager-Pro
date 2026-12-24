@@ -1,8 +1,9 @@
 # New-Game Setup & Database Editor #47 — Section 1: Introduction, Scope, Dependencies, Key Decisions
 
 **Created:** July 27, 2026
-**Last Updated:** July 27, 2026 (v0.1 — initial section-file set)
-**Version:** 0.1
+**Last Updated:** December 24, 2026 (v0.2 — ERR-047-001: career start year)
+**Last Updated (prior):** July 27, 2026 (v0.1 — initial section-file set)
+**Version:** 0.2
 **Status:** APPROVED
 
 ---
@@ -26,6 +27,7 @@ editor matters. KD-1 is that consequence followed through, and it is the single 
 **In scope**
 
 - The **new-game setup flow**: world seed, club count, managed club.
+- The **career start year** and the season years derived from it (KD-8).
 - The **authoring surface** over #27's data format — including the **writer**, which does not exist today.
 - The **authored-database artifact**, its identity, and its persistence.
 - Authored **nationality pins**, as entries in the table #36 already ships.
@@ -238,6 +240,23 @@ conditionality is the claim a reviewer should check first — which is why it is
 a clause inside KD-1 — and §5.2 asserts it directly, including the negative half: a generated game writes
 **no** authored sub-blob at all, not an empty one.
 
+### KD-8 — The start year is a label, not a clock
+
+Each career has one start year, fixed at genesis. An authored career takes it from its database; a
+generated career takes `GENERATED_CAREER_START_YEAR`. Season years are derived from it and
+`SeasonNumber` (FM-ED-05), and are never stored. No simulation code reads it.
+
+**A historical start is an authored database with a start year**, played under the current rules. The
+start year does not select Laws of the Game, finances, competitions or attributes. Any future period rules
+need their own explicit setting and their own spec.
+
+**It is not a calendar.** A season cycle is not 365 days (315 by default for 20 clubs), while players age
+one year per 365 days. The label and player ages therefore drift apart. The owner accepted this for now on
+December 24, 2026; `open-issues.md` tracks it as `season-year-age-drift`.
+
+*Rejected:* store the year in #30's `SeasonState` for every career. That would let a player choose a year
+for a generated world, but changes every generated save, which KD-7 forbids.
+
 ## 1.6 Determinism posture
 
 - **Tooling**: no stream, no tag, no ordinal (KD-6). The world seed is an **input**; every draw from it
@@ -247,6 +266,7 @@ a clause inside KD-1 — and §5.2 asserts it directly, including the negative h
 - An **authored** game is deterministic **from its saved data**: the same authored database yields the
   same `League`, the same season, and **no dependence on generation order** — which is precisely what the
   rejected override design would have destroyed.
+- The start year enters no seed, draw, tick or simulation calculation (KD-8 / FR-ED-037).
 - The authored sub-blob round-trips byte-identically and is **canonically ordered**, so two equivalent
   databases cannot serialize differently.
 - **All state is locale-independent** (FR-LC-006): authored names are stored as authored, with no locale
@@ -256,4 +276,5 @@ a clause inside KD-1 — and §5.2 asserts it directly, including the negative h
 | Version | Date | Author | Notes |
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial §1 (scope, out-of-scope table, leaf DAG with the transitive-`season-save` argument, §1.4's verification findings — the regenerated-rosters consequence and the missing writer — KD-1..KD-6 from supplement v0.6 plus **KD-7** promoted to its own decision, determinism posture). KD-7 is separated because the *conditionality* of #47's save footprint is what a reviewer checks first, and §1.4(a)'s silent failure mode (an authored career loading with generated rosters) is stated where the decision is made rather than only in the risk list. Status IN REVIEW. |
+| 0.2 | 2026-12-24 | — | ERR-047-001: KD-8 (the start year is a label, not a clock), its scope row and its determinism line. |
 #endregion

@@ -1,8 +1,9 @@
 # New-Game Setup & Database Editor #47 — Section 4: Architecture
 
 **Created:** July 27, 2026
-**Last Updated:** July 27, 2026 (v0.1 — initial section-file set)
-**Version:** 0.1
+**Last Updated:** December 24, 2026 (v0.2 — ERR-047-001: career start year)
+**Last Updated (prior):** July 27, 2026 (v0.1 — initial section-file set)
+**Version:** 0.2
 **Status:** APPROVED
 
 ---
@@ -29,8 +30,8 @@ authored-source factory (ERR-030-018). This is the same inversion #46's projecto
 adapters use, and it is what keeps §5.5's structural assertion worth making.
 
 **CS0104 pre-check.** #47 introduces `NewGameConfig`, `AuthoredDatabase`, `AuthoredClub`,
-`SquadFileWriter`, `AuthoredDbCodec`, `EditorViewModelSource`. Each was checked against every name that
-could be in scope with it before authoring, because this project has hit CS0104 twice
+`SquadFileWriter`, `AuthoredDbCodec`, `SeasonYear`, `EditorViewModelSource`. Each was checked against
+every name that could be in scope with it before authoring, because this project has hit CS0104 twice
 (`TacticTranslation`, `PlayerAttributes`). `Squad`, `PlayerRecord` and `League` are **consumed, never
 re-declared** — and `AuthoredClub` is deliberately **not** named `Club`, which is `season-save`'s.
 
@@ -44,6 +45,7 @@ src/game-setup/
 ├── AuthoredDatabase.cs          # the artifact; stores #27's Squad outright (FR-ED-004)
 ├── SquadFileWriter.cs           # FM-ED-01 — the missing half; validated by round-trip
 ├── AuthoredDbCodec.cs           # the optional sub-blob, version gate first (FR-ED-011)
+├── SeasonYear.cs                # FM-ED-05 — season years from a start year (KD-8)
 ├── EditorViewModelSource.cs     # IViewModelSource<T> projections for #38 (KD-4)
 └── tests/
 ```
@@ -113,6 +115,18 @@ and `StrengthDelta == 0` (§3.3). Placing those guards in `season-save` rather t
 assembly that owns `League`'s invariants keeps sole responsibility for constructing one, so a second
 caller cannot bypass them.
 
+**The start year follows the same branch** (KD-8):
+
+- **New game:** the root takes it from the authored database, or from `GENERATED_CAREER_START_YEAR`.
+- **Resume:** the same choice, keyed on the save's `hasAuthoredDb` flag. This belongs with the resume-path
+  fix recorded in §7.5.
+- **Label:** #38 shows it in place of "Season N" and routes it through #49. The world day display stays.
+- **Save-slot list:** the slot sidecar is read without opening the save, so it needs the start year too.
+  Write it for every career at T2 and bump `CAREER_SLOT_META_FORMAT_VERSION` in the same commit. T2's
+  `SEASON_SAVE_FORMAT_VERSION` bump already makes older slots Incompatible. If T2 instead keeps a reader
+  for older saves, as #43 did for v8, their sidecars need the same treatment. A current-layout sidecar
+  without the key is invalid.
+
 ## 4.5 Save composition (KD-1(ii))
 
 #47's sub-blob is composed into #30's `SeasonSaveCodec` alongside #40's, #45's, #44's and the rest, as a
@@ -163,4 +177,5 @@ are visible at once.
 | Version | Date | Author | Notes |
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial §4 (leaf assembly with the transitive-`season-save` argument spelled out — an editor would otherwise boot the match engine to author a text file — the CS0104 pre-check incl. the deliberate `AuthoredClub`-not-`Club` naming, file layout with three deliberate absences, the #38 hosting split, the root's two construction paths, the conditional sub-blob and the rejected hash-reference design, neighbour contracts). The standing review item is scoped to the **root's two-path construction** as well as to #47, since that is the only place both `League` origins are visible together. Status IN REVIEW. |
+| 0.2 | 2026-12-24 | — | ERR-047-001: §4.4 start-year source on new game, resume, label and slot list; `SeasonYear.cs` in the file layout. |
 #endregion

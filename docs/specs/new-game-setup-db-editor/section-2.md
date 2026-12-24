@@ -1,8 +1,9 @@
 # New-Game Setup & Database Editor #47 — Section 2: Requirements, Data Structures, Failure Modes
 
 **Created:** July 27, 2026
-**Last Updated:** July 27, 2026 (v0.2 — PASS-1 fix pass)
-**Version:** 0.2
+**Last Updated:** December 24, 2026 (v0.3 — ERR-047-001: career start year)
+**Last Updated (prior):** July 27, 2026 (v0.2 — PASS-1 fix pass)
+**Version:** 0.3
 **Status:** APPROVED
 
 ---
@@ -76,6 +77,23 @@
 | FR-ED-031 | Authored proper nouns MUST travel through #49's seam as **`NamedSlotSet` slot values** — routed, never translated, and never allocated a `LocalizationKey`. FR-LC-001 is satisfied **by routing**. | MUST | KD-6 |
 | FR-ED-032 | An authored database MUST be treated as an **input artifact**, not a live save. Migrating **saves** across versions is #50's; migrating an authored **file** across #47's own format versions is #47's, at the deep tier. | MUST | §8.4 |
 
+**Career start year**
+
+| FR | Requirement | Level | KD |
+|---|---|---|---|
+| FR-ED-033 | `AuthoredDatabase` MUST carry a `StartYear`. It MUST be supplied explicitly; no value means "unset". | MUST | KD-8 |
+| FR-ED-034 | `StartYear` MUST lie in `[START_YEAR_MIN, START_YEAR_MAX]`. The `AuthoredDatabase` constructor MUST enforce this, so authoring and decode share one gate. | MUST | KD-8 |
+| FR-ED-035 | A generated career MUST use `GENERATED_CAREER_START_YEAR` and MUST NOT write a start year to its save frame. | MUST | KD-7, KD-8 |
+| FR-ED-036 | The start year MUST NOT change during a career. On resume, an authored career MUST read it from the authored block and never fall back to the generated constant. | MUST | KD-8 |
+| FR-ED-037 | No simulation, generation or season code may read the start year. It MUST NOT enter a seed, draw, tick, age or finance calculation. | MUST | KD-8 |
+| FR-ED-038 | Every displayed season year MUST come from FM-ED-05. | MUST | KD-8 |
+| FR-ED-039 | A database shipped with the game MUST use the same format, gates and load path as a player-authored one. There MUST be no separate historical-start path. | MUST | KD-1, KD-8 |
+
+**FR-ED-017 is unchanged by FR-ED-034.** `SquadFileLoader.Parse` remains the sole authority for everything
+#27's format carries. `StartYear` is not in that format, so FR-ED-034 is its first gate, not a second one.
+The key MUST NOT be added to #27's squad grammar. FR-ED-022 is also unchanged: the setup flow does not
+collect a start year.
+
 ## 2.2 Data structures
 
 ```csharp
@@ -95,6 +113,7 @@ public readonly struct NewGameConfig
 // diverge silently the moment #27 adds a field (FR-ED-004).
 public sealed class AuthoredDatabase
 {
+    public readonly int StartYear;          // calendar year in which season 0 starts (FR-ED-033/034)
     public AuthoredClub[] Clubs;            // ascending ClubId, no duplicates (FR-ED-014)
     public Squad[]        Squads;           // #27's type; ascending PlayerId within each
     public (int PlayerId, int NationId)[] NationPins;   // #36's table; authored entries (FR-ED-025)
@@ -131,6 +150,7 @@ public readonly struct AuthoredClub
 | **F6** | Bad `AUTHORED_DB_SAVE_FORMAT_VERSION`, an out-of-bounds length prefix, or trailing bytes on restore. | **Fail loud** — version gate read **first**; the bound compared against `total − offset`, never `offset + need`, which can wrap negative on a crafted near-`int.MaxValue` prefix. |
 | **F7** | An authored save whose sub-blob is **absent**. | **Fail loud.** A save flagged authored with no rosters is unrecoverable — and the alternative is worse than an error: silently falling back to generation produces the exact **silent wrong world** §1.4(a) describes, where the career loads and looks merely *wrong*. |
 | **F8** | A **generated** save carrying an authored sub-blob, or an authored save carrying a `HasAuthoredDb = false` marker. | **Fail loud** on decode — the two must agree, and a mismatch means one half of the write path ran and the other did not. |
+| **F9** | `StartYear` out of range, at authoring or decode. | **Fail loud** (FR-ED-034). Never clamp, and never substitute the generated constant. |
 
 **Deliberately not a failure mode: an authored database whose clubs differ in strength only through their
 attributes.** That is the **normal** case (FR-ED-009). A reviewer looking for the seeded ramp will not find
@@ -141,4 +161,5 @@ one, and its absence is the design rather than a missing step.
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial §2 (FR-ED-001..032, data structures, F1..F6) from supplement v0.6. Status IN REVIEW. |
 | 0.2 | 2026-07-27 | — | PASS-1 fixes. **M:** added **F7** — nothing said what happens when an authored save's sub-blob is **missing**, and the natural fallback (regenerate) is precisely the **silent wrong world** §1.4(a) identifies as this spec's worst failure; it must fail loud. **M:** added **F8** — the `HasAuthoredDb` marker and the sub-blob's presence are two facts that must agree, and a mismatch means half the write path ran; without the gate a generated save could carry a stale authored blob and load the wrong rosters. **M:** added **FR-ED-010** making the **no-partial-authoring** rule a requirement rather than a risk-list note, since "author a few clubs, generate the rest" is the obvious feature request and it re-opens the generator coupling FR-ED-007 rejects. **L:** added FR-ED-020/021 (the writer emits nothing `Parse` rejects; the editor binds to types not syntax — the property that makes the parser swap free), FR-ED-026 (the pin-precedence rule #36 left open, as a requirement rather than prose), and the *"attribute-only differentiation is not a failure"* note; `NewGameConfig`, `AuthoredDatabase` and `AuthoredClub` written out. |
+| 0.3 | 2026-12-24 | — | ERR-047-001: FR-ED-033..039, `AuthoredDatabase.StartYear` and F9. |
 #endregion

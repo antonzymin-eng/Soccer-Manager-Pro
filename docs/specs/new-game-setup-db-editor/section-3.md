@@ -1,15 +1,17 @@
 # New-Game Setup & Database Editor #47 — Section 3: Algorithms
 
 **Created:** July 27, 2026
-**Last Updated:** July 27, 2026 (v0.1 — initial section-file set)
-**Version:** 0.1
+**Last Updated:** December 24, 2026 (v0.2 — ERR-047-001: career start year)
+**Last Updated (prior):** July 27, 2026 (v0.1 — initial section-file set)
+**Version:** 0.2
 **Status:** APPROVED
 
 ---
 
 #47 has fewer algorithms than any spec in the wave, and that is the design working: the validation is
 #27's, the generation is `LeagueBootstrap`'s, the construction is `season-save`'s, and the layout is
-#38's. What remains is a **writer**, a **handoff**, a **construction path**, and a **precedence rule**.
+#38's. What remains is a **writer**, a **handoff**, a **construction path**, a **precedence rule** and the
+**season-year formula** (§3.7).
 
 **Nothing below makes a stochastic draw** (FR-ED-029). The `worldSeed` is an input #47 collects and hands
 on; every draw made from it belongs to #27/#30.
@@ -155,8 +157,8 @@ by the density of what is being authored.
 
 ## 3.5 Arithmetic and encoding conventions (pinned)
 
-#47 performs **no arithmetic** beyond index bookkeeping — no scaling, no division, no rounding, and no
-float anywhere. There is consequently no rounding convention to pin, and none may be introduced: any
+Apart from FM-ED-05's integer addition and its label's modulo 100 (§3.7), #47 performs **no arithmetic**
+beyond index bookkeeping — no scaling, no division, no rounding, and no float anywhere. There is consequently no rounding convention to pin, and none may be introduced: any
 future computation over authored values would belong to the consumer that interprets them, not to the
 editor that records them.
 
@@ -184,8 +186,35 @@ round-trip is the only statement of what that means (FR-ED-018/020).
 Examples (c), (i) and (j) are the three a plausible implementation gets wrong: guessing the index formula,
 falling back to generation, and applying the ramp uniformly to both origins.
 
+## 3.7 Season years (FM-ED-05)
+
+```
+SeasonStartYear(startYear, seasonNumber) = checked(startYear + seasonNumber)
+SeasonEndYear(startYear, seasonNumber)   = checked(startYear + seasonNumber + 1)
+```
+
+| Term | Unit | Valid range |
+|---|---|---|
+| `startYear` | calendar year | `[START_YEAR_MIN, START_YEAR_MAX]` = `[1000, 8999]` |
+| `seasonNumber` | completed seasons, 0-based (#30 `SeasonState.SeasonNumber`) | `>= 0`; a negative value throws |
+| result | calendar year | `>= 1000`; `int` overflow throws |
+
+The default label is the four-digit start year, a slash, then the end year modulo 100 as two digits.
+
+| Start year | `seasonNumber` | Label |
+|---|---|---|
+| 2026 | 0 | 2026/27 |
+| 2026 | 5 | 2031/32 |
+| 1999 | 0 | 1999/00 |
+| 1992 | 8 | 2000/01 |
+| 999 or 9000 | any | rejected (F9) |
+
+The formula takes two integers, so it adds no assembly reference. Single-year labels ("2026") for leagues
+played within one calendar year are not specified.
+
 #region VersionHistory
 | Version | Date | Author | Notes |
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial §3 (FM-ED-01..04: the writer and its round-trip contract, the setup handoff with its two root branches, the authored-`League` factory contract, the pin-precedence rule; the §3.5 no-arithmetic note; thirteen worked examples). The `LocalIndexOf` hazard is called out explicitly — the loader's identity default is club-scoped, and guessing it is the defect the round-trip caught at #27 T0. §3.4 states the sparse-overlay-vs-whole-database distinction, which is why the same spec uses two different shapes for pins and rosters. Status IN REVIEW. |
+| 0.2 | 2026-12-24 | — | ERR-047-001: §3.7 FM-ED-05 season years; the §3.5 no-arithmetic statement names it as the one exception. |
 #endregion

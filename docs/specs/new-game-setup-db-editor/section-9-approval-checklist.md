@@ -1,9 +1,10 @@
 # New-Game Setup & Database Editor #47 — Section 9: Approval Checklist
 
 **Created:** July 27, 2026
-**Last Updated:** July 27, 2026 (v0.3 — APPROVED: R-01..R-05 sign-off granted; back-props filed atomically)
+**Last Updated:** December 24, 2026 (v0.4 — ERR-047-001: career start year)
+**Last Updated (prior):** July 27, 2026 (v0.3 — APPROVED: R-01..R-05 sign-off granted; back-props filed atomically)
 **Last Updated (prior):** July 27, 2026 (v0.2 — G1 CLOSED; PASS-1 + AR-2 recorded)
-**Version:** 0.3
+**Version:** 0.4
 **Status:** APPROVED
 
 ---
@@ -179,10 +180,25 @@ because `League`'s constructor is `internal` and the save frame is #30's. Second
 save-format footprint is **conditional**: a generated career pays zero bytes and stays byte-identical,
 golden vector included.
 
+### 9.4.2 Post-approval amendment record
+
+**ERR-047-001 (December 24, 2026): career start year.** The owner, Anton Zymin, approved the wording and the
+baseline-year rule on December 24, 2026. Adds KD-8, FR-ED-033..039, F9, FM-ED-05, XC-047-019, three
+`[FIXED]` constants, Appendix B row 8 and nine tests. The §9.1 ranges above record the July 27 approval and
+are not rewritten. Status stays APPROVED.
+
+This is new product scope the owner approved, not hardening against a review finding, so roadmap C6 does not
+hold it for T0. No `src/` assembly exists, so nothing here has been compiled or tested. Check it against the
+code at each phase in §7.1.
+
+The source is
+[`spec-47-start-year-amendment-draft.md`](../../tracking/spec-47-start-year-amendment-draft.md) v0.2.
+
 #region VersionHistory
 | Version | Date | Author | Notes |
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial §9 (completeness, tag discipline, the §9.3 source-verified claims table, four gates plus the explicit note that #47 carries **no** prerequisite gate and **no** `[GT]` balance pass — unusual in this wave — R-01..R-05). Status IN REVIEW. |
 | 0.2 | 2026-07-27 | — | G1 CLOSED: §9.4.1 records the section-file PASS-1 (0H+4M+7L, all resolved — clustered on the **load** side of KD-1, where the silent-wrong-world failure lives) and the AR-2 convergence sweep (0H+0M+3L). §9.1 completeness updated for KD-7 and FR-ED-010/020/021/026; §9.2 gained the no-`[GT]`-validation-constant line; §9.3 gained the `season-save`-references-`MatchEngine` row, both `SquadFileLoader` defect rows, the #49 `NamedSlotSet` row, the `ERR-030-017`/`-018`-are-free check and the `FR-ED` prefix check. G2–G4 remain open. |
 | 0.3 | 2026-07-27 | — | **`IN REVIEW → APPROVED`.** Lead-developer R-01..R-05 sign-off granted. Back-props **ERR-030-017**, **ERR-030-018** filed and RESOLVED atomically with the flip (`spec-error-log.md` v1.47). Gates G2–G5 closed; §9.6 decision updated. All 11 section files flip to `Status: APPROVED`. |
+| 0.4 | 2026-12-24 | — | ERR-047-001: §9.4.2 records the owner-approved start-year amendment. Status unchanged. |
 #endregion

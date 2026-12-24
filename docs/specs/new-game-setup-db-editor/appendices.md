@@ -1,8 +1,9 @@
 # New-Game Setup & Database Editor #47 — Appendices
 
 **Created:** July 27, 2026
-**Last Updated:** July 27, 2026 (v0.2 — PASS-1 fix pass)
-**Version:** 0.2
+**Last Updated:** December 24, 2026 (v0.3 — ERR-047-001: career start year)
+**Last Updated (prior):** July 27, 2026 (v0.2 — PASS-1 fix pass)
+**Version:** 0.3
 **Status:** APPROVED
 
 ---
@@ -19,6 +20,9 @@ reservation** (KD-6) — **no `[CROSS-PENDING]` constants either**, so neither r
 |---|---|---|---|
 | `AUTHORED_DB_SAVE_FORMAT_VERSION` | `1` | `[FIXED]` | The authored sub-blob's own version gate (KD-1(ii)). Independent of `SEASON_SAVE_FORMAT_VERSION`. **The only version #47 owns** — and it governs a block that exists only for authored games. |
 | `AUTHORED_CLUB_STRENGTH_DELTA` | `0` | `[FIXED]` | The `StrengthDelta` every authored club takes (FR-ED-009). **`[FIXED]`, emphatically not `[GT]`:** it is not a balance dial but the statement that **no ramp is applied**. Making it tunable would re-open exactly the silent re-tuning the rule exists to prevent, and `season-save`'s factory guards it (§3.3). |
+| `GENERATED_CAREER_START_YEAR` | `2026` (provisional) | `[FIXED]` | Calendar year in which a generated career starts (KD-8). The final value is set at the release-readiness checkpoint (roadmap D-14): the start year of the season in progress on release day or, in the close season, of the season about to begin. It then stays fixed in later patches. Not a tuning value, because changing it relabels existing generated careers. |
+| `START_YEAR_MIN` | `1000` | `[FIXED]` | Calendar year. Smallest four-digit year (FR-ED-034). |
+| `START_YEAR_MAX` | `8999` | `[FIXED]` | Calendar year. Keeps labels at four digits for 1,000 seasons. The range rejects malformed values such as 0, 26 or 20026 and makes no claim about football history. |
 
 ### A.2 Derived
 
@@ -50,7 +54,8 @@ reservation** (KD-6) — **no `[CROSS-PENDING]` constants either**, so neither r
 **#47 declares no `[GT]` constant that governs behaviour, and the absence is deliberate.** Every bound it
 might be tempted to declare — attribute ranges, the age window, club-count limits — belongs to
 `SquadFileLoader` or `LeagueBootstrap`, and a #47-side copy would be **the second authority KD-2 forbids**
-(FR-ED-017/023). The three rows above are performance ceilings, which govern nothing the player can
+(FR-ED-017/023). The start-year range (A.1) is not such a copy: neither consumer knows a start year, so #47
+owns that bound, and it is `[FIXED]`. The three rows above are performance ceilings, which govern nothing the player can
 observe.
 
 **There is consequently no `[GT]` balance pass for #47** (§9.4). In a wave where every sibling carries
@@ -73,7 +78,11 @@ empty one** (FR-ED-012), which is what preserves byte-identity with pre-#47 rath
 | 5 | per squad × `SquadCount` | — | `ClubId` (`i32`); `PlayerCount` (`i32`); then each `PlayerRecord` in **ascending `PlayerId`** — identity, name, age, position, and #27's full attribute set. |
 | 6 | `NationPinCount` | `i32` | Length prefix, same bound treatment. |
 | 7 | per pin × count | — | `PlayerId` (`i32`); `NationId` (`i32`). Ascending `PlayerId`, no duplicates. |
+| 8 | `StartYear` | `i32` | Calendar year; range-checked on decode (F9). Last so that existing row citations stay valid. |
 | — | *(trailing-byte guard)* | — | The read MUST end exactly at the block end (F6). |
+
+**Row 8 was added before any build wrote this block** (ERR-047-001), so the version stays at 1. If a build
+has written the block without it, adding it needs a version bump.
 
 **Everything is canonically ordered** (FR-ED-014), so the blob is a function of **state** rather than of
 the order the author happened to add things. Without it, two equivalent databases serialize differently
@@ -121,6 +130,7 @@ cases elsewhere in this wave, because the record is serialized field-by-field ra
 | **Golden vector** | **unchanged** (T-ED-ID-003) | unchanged — generation is not touched |
 | **`ISquadProvider` shape** | — | **identical** (FR-ED-008): nothing downstream branches on origin |
 | **Determinism basis** | the seed | **the saved data**, with no dependence on generation order |
+| **Start year (KD-8)** | `GENERATED_CAREER_START_YEAR`, not saved | `StartYear` in the saved artifact |
 | **Grows with career length?** | n/a | **no** — written once at genesis and fixed thereafter |
 
 **The right-hand column is entirely opt-in.** Everything #47 costs — the block, the version, the ~100 KB —
@@ -142,4 +152,5 @@ Stage-0+1 parser swap, which #47's type-binding is designed to survive.
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial appendices (A.1 Fixed with the `[FIXED]`-not-`[GT]` argument for the zero strength delta, A.2 Derived, A.3 Cross, A.4 GT budget ceilings only; B the conditional sub-blob with its two load-side fail-loud rules and three deliberately-absent items; C the authored-vs-generated comparison). Status IN REVIEW. |
 | 0.2 | 2026-07-27 | — | PASS-1 fixes. **M:** the three `[GT]` budget ceilings declared in §6.3 were **absent from this catalogue**, which is meant to be the single catalogue and is what a reader greps for tag discipline (the #45 PASS-1 M-2 defect, now seen for the sixth time in this wave) — added to A.4. **L:** A.1 gained the reason `AUTHORED_CLUB_STRENGTH_DELTA` is `[FIXED]` rather than `[GT]` (it is not a dial but the statement that no ramp applies); A.2 added, deriving the club-count and squad-size ceilings from their owners rather than duplicating them; A.4 gained the explicit note that **#47 declares no behavioural `[GT]` at all**, and that this is why it carries no balance pass; B gained the decode-validates paragraph, the two load-side rules, the `StrengthDelta` *point of temptation*, and the note that a #27 attribute addition **does** require a version bump here (unlike the enum-append cases elsewhere in the wave); C added as a side-by-side, since the two origins' differences are exactly what a reviewer will check. |
+| 0.3 | 2026-12-24 | — | ERR-047-001: three `[FIXED]` start-year constants, Appendix B row 8 and the Appendix C comparison row. |
 #endregion

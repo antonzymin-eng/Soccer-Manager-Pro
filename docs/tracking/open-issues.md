@@ -1,6 +1,8 @@
 # Open Issues
 
-**Last Updated:** December 24, 2026 (PR #600 review) — New entry `league-decoder-standings-coherence`: #30's league decoder accepts standings that contradict their goals. 49 active / 92 archived.
+**Last Updated:** December 24, 2026 (Spec #47 start year) — New entry `season-year-age-drift`: season-year labels and player ages will advance at different rates. 50 active / 92 archived.
+
+**Last Updated (prior):** December 24, 2026 (PR #600 review) — New entry `league-decoder-standings-coherence`: #30's league decoder accepts standings that contradict their goals. 49 active / 92 archived.
 
 **Last Updated (prior):** December 21, 2026 (PRs #585, #587 and #597 combined) — `w13-defender-marking` gains its merge commits (#585) and `collision-movement-handoff-contract` now tracks only ERR-003-014, controlled-carrier fall resistance (#587). No entry opened or archived. 48 active / 92 archived.
 
@@ -179,6 +181,10 @@ The [tight goalward contact issue](open-issues-resolved.md#w13-tight-goalward-co
 <a id="league-decoder-standings-coherence"></a>
 
 - **The league save decoder accepts standings that contradict their goals or points — OPEN, low priority.** *Opened December 24, 2026 (PR #600 review).* `SeasonStateCodec.Decode` rebuilds each row through `LeagueTableRow.Create`, which checks only non-negative counts and won + drawn + lost = played. A row with one win and a 0–1 goal record is accepted. #43's additional-division snapshot had the same gap, closed under ERR-043-005. Normal play cannot produce such a row, and client career slots already refuse a save whose bytes no longer match the recorded digest, so this affects only edited or non-client saves. **Next step:** apply the #43 Appendix B goal-total rule in `LeagueTableRow.Create`. Decide separately whether to check points, because the points values are configurable.
+
+<a id="season-year-age-drift"></a>
+
+- **Season-year labels and player ages advance at different rates — OPEN, accepted by the owner for now.** *Opened December 24, 2026 (ERR-047-001).* A season cycle is `(rounds - 1) × DaysBetweenRounds + SeasonBreakDays`, with defaults of 7 and 56 days, while players age one year per 365 days. Over 10 seasons players age 8.6 years in the default 20-club league (315-day cycle), 4.8 years with 10 clubs (175 days) and 13.2 years with 32 clubs (483 days). These figures are calculated from the constants, not measured in a career. The drift exists today, but nothing shows a year yet; the #47 label (KD-8) will make it visible. A fix means aligning the season cycle to 365 days in #30, which also changes #28 development per season. Calendar dates should not be added before that.
 
 <a id="w13-loose-ball-knockdowns"></a>
 

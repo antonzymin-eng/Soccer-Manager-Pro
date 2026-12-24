@@ -1,7 +1,8 @@
 # Season & Competition Loop Specification #30 — Appendices
 
 **Created:** July 22, 2026
-**Last Updated:** December 22, 2026 (v1.14 — Record the competition constants, required save and restore seam, and the T1 guard exemption (ERR-030-060).)
+**Last Updated:** December 24, 2026 (v1.15 — ERR-030-062: Appendix B names #47 T2, not T1, for the authored-database flag.)
+**Last Updated (prior):** December 22, 2026 (v1.14 — Record the competition constants, required save and restore seam, and the T1 guard exemption (ERR-030-060).)
 **Last Updated (prior):** December 22, 2026 (v1.13 — Align the version catalogue and the planned #50 cutoff with the v8 reader.)
 **Last Updated (prior):** December 22, 2026 (v1.12 — Record the v9 competition frame and v8 read compatibility.)
 **Last Updated (prior):** November 20, 2026 (v1.11 — #44 T3 adds the quick-sim card discriminators and probability defaults.)
@@ -23,7 +24,7 @@
 **Last Updated (prior):** August 7, 2026 (v0.5 — the #29/#41 balance pass D2 (ERR-041-010(b)): Appendix B's outer-frame description gains the three mandatory career sub-blobs — the #29 training and #41 medical blocks (frame v2→3, landed at their T1 and previously unrecorded here) and the new #30 appearance block (frame v3→4), between the season block and the optional match block)
 **Last Updated (prior):** July 27, 2026 (v0.4 — back-props ERR-030-017 (#47 conditional authored sub-blob) + ERR-030-019 (#50 `SaveOriginStamp` in the outer frame) landed atomically with the ten-spec approval wave; Appendix B's outer-frame description amended)
 **Last Updated (prior):** July 25, 2026 (v0.3 — ERR-030-010 Appendix C venue correction, found at #30 T0)
-**Version:** 1.14
+**Version:** 1.15
 **Status:** APPROVED
 **Source:** `docs/tracking/season-competition-loop-design.md` v0.2
 
@@ -150,7 +151,7 @@ exactly what `ProgressionEngine.SeedFrom` consumes at new-game — it is simply 
 *existing* career gets its rosters back. See #28 §3.5 for the progression block's own byte layout
 (magic-led `PROG`, mirroring this appendix's B.1 discipline for the appearance block); it is not
 duplicated here, the same split as the training/medical blocks, each pinned in its own spec. *(Note
-the `SaveOriginStamp` / `hasAuthoredDb` elements above remain future amendments landing at #50/#47 T1;
+the `SaveOriginStamp` / `hasAuthoredDb` elements above remain future amendments landing at #50 T1 and #47 T2;
 the frame in code today is
 `version → matchPresent → world → season → training → medical → appearance → progression →
 discipline → finance → transfers → competition → [match]`.)*
@@ -448,4 +449,5 @@ is a **total order** — no two rows ever compare equal (FR-SN-007).
 | 1.12 | 2026-12-22 | — | Record the v9 competition frame and v8 read compatibility. |
 | 1.13 | 2026-12-22 | — | Record the #43 T1 bump in the version catalogue and distinguish current v8 read support from the planned #50 cutoff. |
 | 1.14 | 2026-12-22 | — | Record the competition constants, required save and restore seam, and the T1 guard exemption (ERR-030-060). |
+| 1.15 | 2026-12-24 | — | ERR-030-062: Appendix B said the `hasAuthoredDb` flag lands at #47 T1; #47 §7.1 composes it at T2. Corrected to T2. |
 #endregion

@@ -1,15 +1,16 @@
 # New-Game Setup & Database Editor #47 — Outline
 
 **Created:** July 27, 2026
-**Last Updated:** July 27, 2026 (v0.2 — PASS-1 fix pass)
-**Version:** 0.2
+**Last Updated:** December 24, 2026 (v0.3 — ERR-047-001: career start year)
+**Last Updated (prior):** July 27, 2026 (v0.2 — PASS-1 fix pass)
+**Version:** 0.3
 **Status:** APPROVED
 
 ---
 
 ## Purpose
 
-Spec #47 owns the **new-game setup flow** (start point, league/club selection, world seed) and the
+Spec #47 owns the **new-game setup flow** (career start year, league/club selection, world seed) and the
 **authoring surface** over #27's data format — plus the **authored-database artifact** and its identity.
 
 It is deliberately **not** the owner of the roster/attribute model (#27), generation from a seed
@@ -28,14 +29,14 @@ AR-3 0H+2M+1L → AR-4 0H+1M+1L → AR-5 0H+0M+2L, CONVERGENCE).
 
 | § | Content |
 |---|---|
-| 1 | Scope, out-of-scope table, dependencies + DAG, KD-1..KD-7, determinism posture, the two verification findings |
-| 2 | FR-ED-001..032, data structures, failure modes F1..F8 |
-| 3 | FM-ED-01..04 — the writer and its round-trip contract, the setup handoff, authored-`League` construction, the pin-precedence rule; worked examples |
+| 1 | Scope, out-of-scope table, dependencies + DAG, KD-1..KD-8, determinism posture, the two verification findings |
+| 2 | FR-ED-001..039, data structures, failure modes F1..F9 |
+| 3 | FM-ED-01..05 — the writer and its round-trip contract, the setup handoff, authored-`League` construction, the pin-precedence rule, season years; worked examples |
 | 4 | Assembly, file layout, the #38 hosting split, the root's two construction paths, save composition, reference contracts |
 | 5 | Test plan — the round-trip lock, the generated-identity lock, save/restore, structural, fail-loud |
 | 6 | Performance — authoring is human-cadence; the save-size consequence is the real cost |
 | 7 | T0–T3 plan, deep-tier extensions, the not-planned list, risks R-1..R-6 |
-| 8 | Cross-references XC-047-001..018, back-prop table |
+| 8 | Cross-references XC-047-001..019, back-prop table |
 | 9 | Approval checklist + gates |
 | A | Constant catalogue, save layout, the authored-vs-generated comparison table |
 
@@ -53,6 +54,8 @@ AR-3 0H+2M+1L → AR-4 0H+1M+1L → AR-5 0H+0M+2L, CONVERGENCE).
   as **slot values**, satisfying FR-LC-001 by routing rather than by translating.
 - **KD-7** — Behaviour-neutral identity: #47's entire save-format footprint is **conditional on the user
   having authored something**.
+- **KD-8** — The **start year is a label, not a clock**: authored careers store it, generated careers use a
+  constant, and no simulation code reads it.
 
 ## Back-props (land atomically at APPROVED)
 
@@ -70,4 +73,5 @@ re-key pin).
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial outline from supplement v0.6. Status IN REVIEW. |
 | 0.2 | 2026-07-27 | — | PASS-1 fixes: **KD-7** promoted from a paragraph inside KD-1 to a key decision of its own — the *conditionality* of #47's save footprint is the claim a reviewer checks first, and it should not be reachable only through the authored-database decision; section map cited `XC-047-001..012`, §8 defines **001..018**. |
+| 0.3 | 2026-12-24 | — | ERR-047-001: "start point" is now the career start year; KD-8 added and ranges updated. |
 #endregion

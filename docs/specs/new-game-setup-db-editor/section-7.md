@@ -1,8 +1,9 @@
 # New-Game Setup & Database Editor #47 — Section 7: Future Extensions & T-Phase Plan
 
 **Created:** July 27, 2026
-**Last Updated:** November 2, 2026 (v0.3 — §7.6 records ERR-031-005 consequences under roadmap C6; prior: October 30, 2026 (v0.2 — §7.5 records implementation-time findings under roadmap C6; prior: July 27, 2026 (v0.1 — initial section-file set)))
-**Version:** 0.3
+**Last Updated:** December 24, 2026 (v0.4 — ERR-047-001: career start year)
+**Last Updated (prior):** November 2, 2026 (v0.3 — §7.6 records ERR-031-005 consequences under roadmap C6; prior: October 30, 2026 (v0.2 — §7.5 records implementation-time findings under roadmap C6; prior: July 27, 2026 (v0.1 — initial section-file set)))
+**Version:** 0.4
 **Status:** APPROVED
 
 ---
@@ -15,6 +16,21 @@
 | **T1** | The setup flow wired to the root's **generated** branch. `AuthoredDatabase` and its codec exist and are tested, but nothing composes the sub-blob. | **Live and byte-identical.** A generated game started through the flow equals one started in code (T-ED-ID-001) |
 | **T2** | **The phase that changes the save.** Compose the **optional** authored sub-blob (ERR-030-017, bumping `SEASON_SAVE_FORMAT_VERSION`); land `season-save`'s authored-source factory (ERR-030-018); wire the root's authored branch. | **Live.** A generated game is still byte-identical; an **authored** game now persists its rosters |
 | **T3** | The editor **screen** as a #38-hosted mode; authored nationality pins; custom-competition genesis config (gated on #43, which is APPROVED). | **Named activation** — the authoring UX |
+
+**Start-year work by phase (KD-8):**
+
+| Phase | Work |
+|---|---|
+| T0 | Constants, FM-ED-05 and its unit tests |
+| T1 | `StartYear` in `AuthoredDatabase` and its codec; label for generated careers |
+| T2 | Authored label, resume and slot list, with the authored block composed into the save |
+| T3 | Start-year field in the editor screen, pre-filled with the generated constant |
+
+The field MUST be in the codec before any build writes an authored block. Shipped historical databases need
+T2, not T3, because the data layer works without the editor screen (FR-ED-005). Players need T3 to make
+their own.
+
+The T1 label changes displayed text only. Saves and simulation results stay identical.
 
 **T1 is genuinely behaviour-neutral, and T2 is genuinely not — but only on one branch.** That asymmetry
 is #47's whole shape (KD-7): the outer `SEASON_SAVE_FORMAT_VERSION` bumps at T2 for **every** save (a
@@ -158,4 +174,5 @@ spec has none, so its affected text is listed here and rewritten at the landing 
 | 0.1 | 2026-07-27 | — | Initial §7 (T0–T3 with T1's genuine neutrality and T2's one-branch asymmetry stated precisely — the frame bumps for every save while the sub-blob appears only for authored ones — the predicted silent T2 failure named, deep-tier extensions incl. the artifact-vs-save migration split, the not-planned list, risks R-1..R-7 with the `season-save` reference flagged as *the* structural assertion and the ~100 KB blob recorded as R-7). Status IN REVIEW. |
 | 0.2 | 2026-10-30 | — | §7.5: C6 findings recorded from the wide check against implemented code (resume path regenerates the league, roster overlap with #28 `PROG`, save-block integration). No normative text changed. |
 | 0.3 | 2026-11-02 | — | §7.6: C6 findings recorded after ERR-031-005 (ERR-031-005: FR-ED-026 precedence). No normative text changed. |
+| 0.4 | 2026-12-24 | — | ERR-047-001: §7.1 start-year work by phase. The T1 generated-career label changes display text only, so T1 stays neutral for saves and simulation. |
 #endregion

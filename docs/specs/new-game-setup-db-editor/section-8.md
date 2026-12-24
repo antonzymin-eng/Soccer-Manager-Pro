@@ -1,8 +1,9 @@
 # New-Game Setup & Database Editor #47 — Section 8: Cross-References & Back-Propagations
 
 **Created:** July 27, 2026
-**Last Updated:** July 27, 2026 (v0.1 — initial section-file set)
-**Version:** 0.1
+**Last Updated:** December 24, 2026 (v0.2 — ERR-047-001: career start year)
+**Last Updated (prior):** July 27, 2026 (v0.1 — initial section-file set)
+**Version:** 0.2
 **Status:** APPROVED
 
 ---
@@ -29,6 +30,7 @@
 | XC-047-016 | #43 FR-CP-004 | *"`CompetitionId` MUST be config-assigned at genesis (deterministic; instance 0 = 0; never reused)"* — so custom competitions are authored **config**, not a runtime API (FR-ED-024). |
 | XC-047-017 | #49 FR-LC-001 / `NamedSlotSet` | FR-LC-001 governs *"**all** user-facing text"* and a club name is user-facing. **No exemption is claimed**: proper nouns travel as **slot values** exactly as #22 passes `SubjectName` / `OpponentName`, so the name is **routed without being translated** (FR-ED-031). |
 | XC-047-018 | `MatchSaveManager`'s self-sufficiency precedent | The match file carries the boot seed rather than referencing it. The decisive argument against the rejected hash-plus-external-file design (§4.5). |
+| XC-047-019 | #30 `SeasonState.SeasonNumber` | The 0-based season counter FM-ED-05 adds to the start year. Passed as a value; #47 still does not reference #30. |
 
 ## 8.2 At approval — land **atomically** with the status flip
 
@@ -74,6 +76,8 @@ leaf over #27 alone.
   ordinal, and the `worldSeed` is an **input** rather than a draw (FR-ED-029/030). Worth naming because
   most specs in this wave file *something* against #16, and #47's total absence there is a deliberate
   classification rather than an oversight.
+- **#30 — nothing to change for the start year (KD-8).** It sits inside the authored block, which is opaque
+  to the frame, and `SeasonNumber` is only read.
 - **#50 — nothing to change.** An authored database is an **input artifact**, not a live save. Migrating
   *saves* stays #50's; migrating an authored **file** across #47's own format versions is #47's, at the
   deep tier (FR-ED-032). Recording the split here means #50 inherits a stated boundary rather than
@@ -96,4 +100,5 @@ FR-ED-021 exists to prevent — the round-trip is the specification.
 | Version | Date | Author | Notes |
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial §8 (XC-047-001..018, the two approval-time back-props with the single fact they share stated once, the deferred set, the not-a-back-prop list — which names #16's *total* absence as a deliberate classification, since most specs in this wave file something there — and the no-external-citation rationale extended to record that the grammar itself is not a citation surface: the round-trip is the specification). Status IN REVIEW. |
+| 0.2 | 2026-12-24 | — | ERR-047-001: XC-047-019, and the §8.4 note that the start year files nothing against #30. |
 #endregion

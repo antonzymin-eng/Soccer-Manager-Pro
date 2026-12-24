@@ -1,8 +1,9 @@
 # New-Game Setup & Database Editor #47 — Section 5: Test Plan
 
 **Created:** July 27, 2026
-**Last Updated:** July 27, 2026 (v0.1 — initial section-file set)
-**Version:** 0.1
+**Last Updated:** December 24, 2026 (v0.2 — ERR-047-001: career start year)
+**Last Updated (prior):** July 27, 2026 (v0.1 — initial section-file set)
+**Version:** 0.2
 **Status:** APPROVED
 
 ---
@@ -10,7 +11,7 @@
 Test-ID prefixes follow #19 §3.1.4: `T-ED-U-*` unit, `T-ED-I-*` integration, `T-ED-DET-*` determinism,
 `T-ED-ID-*` identity, `T-ED-FAIL-*` fail-loud, `T-ED-BOUND-*` structural.
 
-Every value asserted below is **hand-derivable from §3.6** or is a relational property.
+Every value asserted below is **hand-derivable from §3.6 and §3.7** or is a relational property.
 
 ## 5.1 The round-trip lock (KD-2)
 
@@ -123,8 +124,26 @@ This is the composition-level proof that KD-1's two halves, KD-2's authority, KD
 conditionality hold **together** — and the generated half is deliberately in the same scenario, because
 #47's central claim is a statement about **both** branches at once.
 
+## 5.11 Career start year (KD-8)
+
+| ID | Test |
+|---|---|
+| T-ED-U-012 | FM-ED-05 reproduces every accepted row in the §3.7 example table. |
+| T-ED-U-013 | FM-ED-05 throws on a negative `seasonNumber` and on overflow. |
+| T-ED-U-014 | `StartYear` accepts 1000 and 8999 and rejects 999 and 9000. |
+| T-ED-I-016 | An authored career starting in 1992 is saved, its source file deleted, then resumed. It still shows 1992/93, and 1993/94 after one season roll. |
+| T-ED-I-017 | The slot list shows the same label as the resumed career, for one authored and one generated career. |
+| T-ED-I-018 | Every database shipped with the game loads through the player-authored path and starts a career (FR-ED-039). |
+| T-ED-ID-005 | A generated career's save frame is byte-identical with and without the start-year feature. |
+| T-ED-DET-005 | Two databases differing only in `StartYear` produce identical leagues, results and tables over a full season and a season roll. Their saves differ only in the authored block. |
+| T-ED-FAIL-010 | Decoding an out-of-range `StartYear` throws (F9). |
+
+T-ED-DET-005 enforces FR-ED-037. T-ED-I-016 uses a year that is not the generated constant, so a fallback to
+the constant cannot pass.
+
 #region VersionHistory
 | Version | Date | Author | Notes |
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial §5. §5.1 and §5.2 lead with the two locks the spec turns on — the writer round-trip (which covers the encode/decode asymmetry class and caught #27 T0's club-scoping defect) and the generated-identity lock (asserted on the *frame*, since "empty block" and "no block" are different bytes). T-ED-I-002/003 make FR-ED-019's "affordance, not authority" mechanically true in both directions; T-ED-U-006/007 assert the *origin* of a refusal, because a #47-side pre-check passes a naive "it throws" test while creating the second authority KD-3 forbids. Status IN REVIEW. |
+| 0.2 | 2026-12-24 | — | ERR-047-001: §5.11 adds nine start-year tests. |
 #endregion
