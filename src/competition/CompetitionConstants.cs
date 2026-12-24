@@ -1,6 +1,7 @@
 // File:     src/competition/CompetitionConstants.cs
 // Created:  2026-12-22
-// Modified: 2026-12-23 (#43 T2 round-robin foundation)
+// Modified: 2026-12-24 (#43 T2 review, ERR-043-004)
+// Prior-Modified: 2026-12-23 (#43 T2 round-robin foundation)
 // Prior-Modified: 2026-12-22 (#43 T1)
 // Prior-Modified: 2026-12-22
 // Author:   —
@@ -23,6 +24,10 @@ namespace TacticalDirector.Competition
 
         /// <summary>[FIXED] Competition save version for a league and one additional division.</summary>
         public const uint COMPETITION_DIVISION_SAVE_FORMAT_VERSION = 2;
+
+        /// <summary>[FIXED] Separates additional-division schedule seeds from every other key derived
+        /// from the world seed (#43 §3.1, ERR-043-004). ASCII <c>COMPSEED</c>.</summary>
+        public const ulong COMPETITION_INSTANCE_SEED_DOMAIN = 0x434F4D5053454544UL;
     }
 }
 
@@ -31,4 +36,5 @@ namespace TacticalDirector.Competition
 // | 1.0     | 2026-12-22 | —      | Adds the league binding id.   |
 // | 1.1 | 2026-12-22 | — | Add the competition block magic and independent version. |
 // | 1.2 | 2026-12-23 | — | Version the extended round-robin layout independently. |
+// | 1.3 | 2026-12-24 | — | Add the instance seed domain (ERR-043-004). |
 #endregion
