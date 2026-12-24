@@ -1,8 +1,9 @@
 # Media & Press Interactions #35 — Appendices
 
 **Created:** July 27, 2026
-**Last Updated:** July 27, 2026 (v0.2 — PASS-1 fix pass)
-**Version:** 0.2
+**Last Updated:** December 23, 2026 (v0.3 — ERR-035-001: media deltas go to their own #33 morale cause)
+**Last Updated (prior):** July 27, 2026 (v0.2 — PASS-1 fix pass)
+**Version:** 0.3
 **Status:** APPROVED
 
 ---
@@ -42,7 +43,7 @@ behaviour*, never their magnitude, and §5 asserts nothing else.
 | Constant / type | Authority | Notes |
 |---|---|---|
 | `TextTemplateId`, `LocalizedTextRequest`, `ILocalizer`, `ProducerTag` | #49 `localization-accessibility` §2.2 | Used **only inside `MediaTextBoundary`**, which is not a #35 assembly (FR-LC-012 makes referencing it from `src/media/` a build error). |
-| `HumanSystemsDayInput`, `ExternalDeltaPermille` | #33 §2.2 (via ERR-033-003) | #30 assembles it; #35 hands over a bare `int` and never names the type. |
+| `MoraleCause`, `RecordReason` | #33 §2.2, §3.1 (via ERR-035-001) | #30 calls it; #35 hands over a bare `int` and never names the type. |
 | `_RESERVED_0x27_`, `SubsystemOrdinals.Media` (89) | #16 §3.4 | `[CROSS-PENDING]` until the **deep-tier** promotion (§8.3). Already present and already correct — **no back-prop at approval**. |
 | `MatchResult` | #30 §3.4 | **Not consumed.** Listed to record that #30 derives `MediaTriggerInput` from it and #35 never names a #30 type (FR-ME-006). |
 
@@ -146,4 +147,5 @@ a sim spec, which is the thing FR-LC-002 exists to prevent.
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial appendices (A.1 Fixed incl. the three sentinel rationales, A.2 Derived, A.3 Cross, A.4 GT; B save layout with the four deliberately-absent items; C the roster + ordinal-band table). Status IN REVIEW. |
 | 0.2 | 2026-07-27 | — | PASS-1 fixes. **M:** the three `[GT]` budget ceilings declared in §6.3 were **absent from this catalogue**, which is meant to be the single catalogue and is what a reader greps for tag discipline (the #45 PASS-1 M-2 defect) — added to A.4 with their ceiling-not-measurement caveat. **L:** A.1 gained the reason `MEDIA_INTENT_OPTION_BAND_START` is `[FIXED]`-and-asserted rather than tunable, and why `MEDIA_DELTA_MIN`/`MAX` are `[FIXED]` (they are #33's field contract, not a balance knob); A.2 added, deriving both intent counts from the enum per the `POSITION_COUNT` precedent; B's decode-validates paragraph and the locale-caching *point of temptation* spelled out; C gained the why-one-enum-not-two rationale and the `ONoComment`-is-a-real-answer note. |
+| 0.3 | 2026-12-23 | — | **ERR-035-001**: the #33 row names `MoraleCause` / `RecordReason`. |
 #endregion

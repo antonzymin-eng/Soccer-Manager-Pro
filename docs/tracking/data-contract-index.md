@@ -53,6 +53,8 @@ file inventory. This file adds only the entity → (spec §, assembly) hop those
 | Player position | #27 §2.2.2 | `player-database` | `PlayerPosition` |
 | Squad (roster container) | #27 §2.2.4 | `player-database` | `Squad` (sealed, immutable) |
 | Player-database constants | #27 §2.2.5 | `player-database` | `PlayerDatabaseConstants` |
+| Per-player personality and morale | #33 §2.2 | `human-systems` | `HumanSystemsState`, `PersonalityProfile`, `MoraleState`, `MoraleCause`, `MoraleReason` |
+| Club relationships and derived squad dynamics | #33 §3.2 | `human-systems` | `PairwiseRelationshipStore`, `CliqueDeriver`, `HumanSystemsView` |
 | Per-layer attribute projections | `player-attribute-projection-design.md` | consuming assembly, one each | `DtAgentAttributes`, `GoalkeeperAgentAttributes`, `HeadingAgentAttributes`, `PassAgentAttributes`, `PerceptionAgentAttributes`, `ShotAgentAttributes`, `AgentMovement.PlayerAttributes` |
 | Roster resolution at the match boundary | `match-engine-design.md` | `match-engine` | `ISquadProvider` |
 | **Career roster authority** (evolving attributes) | #28 KD-4 | `player-progression` | `ProgressionEngine` — the sole writer |
@@ -210,7 +212,6 @@ about whether an implementation exists. This table is a navigational snapshot; v
 | Spec | Folder | Entities it will own |
 |---|---|---|
 | #32 | `scouting-player-knowledge/` | scout reports, knowledge/uncertainty over `PlayerRecord` |
-| #33 | `personalities-morale-dynamics/` | personality, morale, the pairwise social graph |
 | #34 | `staff-backroom/` | staff records, roles, staff contracts |
 | #35 | `media-press-interactions/` | press events, interview state |
 | #36 | `national-teams-international/` | national squads, call-ups |
@@ -267,6 +268,8 @@ career-roster projection, `season-save`). They are three different layers of the
 
 | Version | Date | Change |
 |---------|------|--------|
+| v1.13 | December 23, 2026 | §1 points to the #33 morale-reason contracts (`MoraleCause`, `MoraleReason`). |
+| v1.12 | December 23, 2026 | Points to the #33 T0 player and squad contracts in §1 and removes #33 from §8. Authored as v1.7 on `codex/human-systems-t0`; renumbered at the merge with main, then from v1.10 at the merge with PR #600. |
 | v1.11 | December 22, 2026 | Map the v8 read layout, competition save block and owning constants. |
 | v1.10 | December 22, 2026 | Add the #43 T0 registry pointer and move #43 out of the no-assembly table. |
 | v1.9 | November 16, 2026 | Merge main `3871c9ac` into W13: main's #434 v1.7 and W13's v1.7/v1.8 rows are all kept (W13's v1.7 marked branch-local W13). No row content changed. |

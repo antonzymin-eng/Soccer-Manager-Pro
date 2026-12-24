@@ -1,8 +1,9 @@
 # Board & Ownership Dynamics #45 — Section 8: Cross-References & Back-Propagations
 
 **Created:** July 25, 2026
-**Last Updated:** July 25, 2026 (v0.2 — ERR-045-001 scope widened)
-**Version:** 0.2
+**Last Updated:** December 23, 2026 (v0.3 — ERR-045-003: the board value becomes a standing #33 morale cause)
+**Last Updated (prior):** July 25, 2026 (v0.2 — ERR-045-001 scope widened)
+**Version:** 0.3
 **Status:** APPROVED
 
 ---
@@ -22,7 +23,7 @@
 | XC-045-009 | #33 §3.1 | `DriftPermille` shape borrowed; #45 declares its own and pins equivalence by test (KD-1, T-BD-U-010). **No assembly reference.** |
 | XC-045-010 | #33 FR-HS-008 | The unadvanced sentinel is `uint.MaxValue`, **not** `0` — day `0` is a legal world day. |
 | XC-045-011 | #33 FR-HS-024 | #33 already lists #45 among its deferred read-only morale consumers. #45's read lands at T3 as a **routed value** (FR-BD-016). |
-| XC-045-012 | #33 §2.2 `HumanSystemsDayInput` | `BoardObjectiveDeltaPermille` exists today **with no producer**; #45 becomes it at T3, under the KD-7 one-day-stale contract. |
+| XC-045-012 | #33 §2.2 `HumanSystemsDayInput` | The day's standing values. #45's value becomes a **standing** #33 cause that #33 allocates at #45 T3 (ERR-045-003), under the KD-7 one-day-stale contract. |
 | XC-045-013 | #16 §3.4 | `_RESERVED_0x2D_` / `SubsystemOrdinals.BoardOwnership = 95` — **reserved, not promoted** (ERR-045-001). |
 | XC-045-014 | #42 §7.4 R-1 | The shared `MaxRngStreams = 64` bound. #45's single-stream + keyed-ordinal model (FR-BD-022) **does not contribute to it at any tier** — a deliberate contrast, recorded so it is not "simplified" into a per-club model later. |
 | XC-045-015 | #27 | `ClubId` only; #27's assembly stays schema-untouched. |
@@ -61,8 +62,9 @@ retroactively and atomically — rather than leaving a known rule violation outs
   identity, its fail-loud default, the `#45 → #40` direction, and the no-second-path rule. #45 fits the
   existing contract; a spec that arrives to find its downstream seam already written should not invent
   a change to prove it landed.
-- **#33 — nothing to change.** FR-HS-024 already lists #45 as a deferred consumer, and
-  `BoardObjectiveDeltaPermille` already exists. Both are #45-side wiring at T3.
+- **#33 — nothing changed at #45's approval.** FR-HS-024 already lists #45 as a deferred consumer. *Superseded
+  December 23, 2026 (ERR-045-003):* the `BoardObjectiveDeltaPermille` field cited here is gone, so #45 T3 needs a
+  small #33 change: one new standing cause.
 - **#27 — nothing to change.** `ClubId` is consumed read-only.
 
 ## 8.3 References
@@ -77,4 +79,5 @@ authorities.
 |---|---|---|---|
 | 0.1 | 2026-07-25 | — | Initial §8 (XC-045-001..016, the three approval-time back-props with ERR-030-009 marked ◑ spec-text-first, the deferred set, the explicit not-a-back-prop list for #40/#33/#27, and the no-external-citation rationale). Status IN REVIEW. |
 | 0.2 | 2026-07-25 | — | ERR-045-001 widened from `_RESERVED_0x2D_` alone to **three** placeholder rows (`0x2B` #42 / `0x2C` #43 / `0x2D` #45). Pre-approval verification against `deterministic-sim/section-3.md` found the catalogue ends at `0x2A`: #42's approval deferred *promoting* `0x2B` (correct, FR-LW-031) but omitted the A-04 **placeholder** (not correct — #29/#40 have one while unpromoted). Filing only `0x2D` would have left two unmarked gaps and re-committed the exact defect #16 v1.0.13 fixed. |
+| 0.3 | 2026-12-23 | — | **ERR-045-003**: XC-045-012 and the #33 back-prop note follow the removal of `BoardObjectiveDeltaPermille`. |
 #endregion

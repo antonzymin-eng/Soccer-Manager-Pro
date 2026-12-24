@@ -1,8 +1,9 @@
 # Media & Press Interactions #35 — Section 3: Algorithms
 
 **Created:** July 27, 2026
-**Last Updated:** July 27, 2026 (v0.2 — PASS-1 fix pass)
-**Version:** 0.2
+**Last Updated:** December 24, 2026 (v0.3 — ERR-030-061: oldest-first delivery and `DropPendingDeltas`)
+**Last Updated (prior):** July 27, 2026 (v0.2 — PASS-1 fix pass)
+**Version:** 0.3
 **Status:** APPROVED
 
 ---
@@ -145,12 +146,18 @@ RecordConsequence(in PressConference c, int optionIndex):
         Append(new PendingDelta { e.TargetKind, e.TargetId, e.DeltaPermille, RecordedWorldDay = today })
 
 TryTakePendingDelta(int playerId, out int deltaPermille) -> bool:
-    if not TryFindPending(TargetKind.Player, playerId, out i):
+    if not TryFindPending(TargetKind.Player, playerId, out i):   # i = the OLDEST matching row
         deltaPermille := 0; return false          # NOT an error — #30 asks for EVERY player
     deltaPermille := pending[i].DeltaPermille
-    RemoveAt(i)                                   # cleared ON DELIVERY -> exactly-once (FR-ME-034)
-    return true
+    RemoveAt(i)                                   # cleared ON DELIVERY -> exactly-once (FR-ME-034);
+    return true                                   # keeps the other rows in insertion order
+
+DropPendingDeltas(int playerId):
+    remove every row with (TargetKind.Player, playerId)          # none is legal; never throws (FR-ME-035)
 ```
+
+**One call returns one row, so #30 calls until it returns `false`** (#30 §3.3.3, ERR-030-061). Two answers about the
+same player leave two rows, and both belong to the next step 3.
 
 **Zero deltas are dropped at the point of recording, not filtered at delivery.** The difference matters:
 without it, every expired conference in a 38-round season leaves an inert row in an **APPEND-only** blob,
@@ -167,12 +174,11 @@ than for auditability, which is not what it is for.
 taken between the answer and the next step 3 carries the pending row; the restored run drains it once. A
 second step 3 on the same day — #33's own F6 no-op case — finds nothing and cannot re-apply it.
 
-**The drop-on-departure rule** (FR-ME-035 / F9) runs at the same season boundary #33 drops a player's
-entries: any `PendingDelta` whose `TargetId` is no longer on the managed roster is **removed**, never
-migrated. Without it an undelivered delta for a retiring player is immortal in an APPEND-only blob
-(nothing iterates him at step 3), and one for a transferred player could be delivered to **whoever now
-holds that re-keyed id** — #31's KD-7 re-key makes that a real, silent mis-delivery rather than a
-hypothetical.
+**The drop-on-departure rule** (FR-ME-035 / F9) runs in two places: at the season boundary where #33
+drops a retiring player's entries, and when a transfer is accepted (#30 §3.3.3). Both call `DropPendingDeltas`,
+so the rows are **removed**, never migrated. Without it an undelivered delta for a retiring player is immortal in
+an APPEND-only blob (nothing iterates him at step 3), and one for a sold player is delivered **at his new club**:
+he keeps his `PlayerId` (ERR-031-005), and slot 3 steps every player.
 
 ## 3.5 `SelectionValue` — the FR-LC-004 `ulong` without a draw (FM-ME-05)
 
@@ -278,4 +284,5 @@ throwing on a legal race, one by silently accepting a client bug. Example (m) is
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial §3 (FM-ME-01..06: queue, answer, expiry, consequence + drain, the keyed selection value, the deferred deep draw; arithmetic convention; worked examples) from supplement v0.7. Status IN REVIEW. |
 | 0.2 | 2026-07-27 | — | PASS-1 fixes. **M:** §3.2's **check ordering** pinned — the already-resolved test must precede the option-range test, because a client holding a stale render may pass an index valid for the previous state, and that is the same race F3 classifies as legal (v0.1 left the order unstated, and the natural validate-args-first ordering would have thrown). **M:** §3.5's **`subjectId + 1` shift** added — `MEDIA_NO_SUBJECT = -1` mixed as `0xFFFFFFFF` would make the subject-less case the most extreme input to the mix and collide with a maximal `subjectId`. **M:** §3.3 now argues **why #35 needs the F6 day-gap guard when #53 does not** — a gap here would expire conferences on the wrong day and stamp consequences with a `RecordedWorldDay` that never happened, so the guard is load-bearing here and ceremony there; copying either spec's posture into the other would be wrong. **L:** the managed-club gate moved to step 1 with its 190-calls-per-round rationale; the absolute-deadline reasoning cross-referenced to the same dated-latch argument #53 and #42 use; away-mirror worked examples (b)/(c) added — the #8 ERR-008-002 *"every example used the home team"* defect class; §3.7 arithmetic convention added. |
+| 0.3 | 2026-12-24 | — | **ERR-030-061** (PR #601 review): §3.4 returns the oldest row, states that #30 calls until empty, and adds `DropPendingDeltas`, used at retirement and at an accepted transfer. |
 #endregion

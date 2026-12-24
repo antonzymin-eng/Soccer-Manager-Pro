@@ -1,7 +1,9 @@
 # Season & Competition Loop Specification #30 — Section 5: Test Plan
 
 **Created:** July 22, 2026
-**Last Updated:** November 18, 2026 (v0.7 — Add executable shutdown cancellation and serialized replay coverage.)
+**Last Updated:** December 24, 2026 (v0.9 — ERR-030-061: queue-order and transfer-drop tests)
+**Last Updated (prior):** December 23, 2026 (v0.8 — ERR-030-061: morale feed tests, due with #33 T2)
+**Last Updated (prior):** November 18, 2026 (v0.7 — Add executable shutdown cancellation and serialized replay coverage.)
 **Last Updated (prior):** August 16, 2026, round 5 (v0.6 — L-t1: T-SN-DET-005's "names all five within-tier-search
 locks" was wrong — the suite has always had TEN cases, all scoped to the tier-2 choice. New
 **T-SN-DET-006** names the five it missed (`BenchDepthExtremis` ×2, `ForcedStartExtremis`,
@@ -10,7 +12,7 @@ traceability — no code or suite change)
 **Last Updated (prior):** August 16, 2026 (v0.5 — round-4 reviewed-findings pass over the `ERR-030-046` landing: new **T-SN-DET-005** names the ERR-030-046 within-tier search suite, `AvailabilityCompositionExtremisTests` — the id had been missing since that suite's own creation, the F8 §5-id precedent recurring)
 **Last Updated (prior):** August 8, 2026 (v0.4 — balance-pass AR pass 13 L5: T-SN-DET-004 names the depleted-squad locks; the ERR-030-029 back-prop reaches #30's own test plan)
 **Last Updated (prior):** July 25, 2026 (v0.3 — ERR-030-010: T-SN-FIX-001 re-anchored + new T-SN-FIX-008)
-**Version:** 0.7
+**Version:** 0.9
 **Status:** APPROVED
 **Source:** `docs/tracking/season-competition-loop-design.md` v0.2
 
@@ -96,6 +98,19 @@ required at the design stage; T2 has since wired the loop, so this is now simply
 | T-SN-DET-007 | `ManagedRoundCancellation_DiscardsTheActiveEngineAfterCompletedTicks` applies a quick-sim fixture, then cancels while the managed engine is live. The active match clears and the round cursor stays put. | Unit |
 | T-SN-DET-008 | `sim_CancelledManagedRoundReplaysExactlyFromThePreRoundSave` verifies the pre-round save bytes survive and compares ordered results, season snapshot and full serialized save with an uninterrupted managed round. | Simulation |
 
+### Morale feed (§3.3.3 / #33 FR-HS-031, FR-HS-033) — due with #33 T2
+
+| ID | Test |
+|---|---|
+| T-SN-HS-001 | Each played fixture records one `RecentResults` delta for every rostered player of both clubs, on the engine path and the quick-sim path, with discipline wired and unwired. |
+| T-SN-HS-002 | Save and reload on a fixture day before and after the round, and a cancelled then replayed round, give the same strengths as an uninterrupted run. |
+| T-SN-HS-003 | Expectation at gaps −1.5, just inside, 0, just inside and +1.5, for each venue. Away is always the mirror of home. |
+| T-SN-HS-004 | An accepted buy and an accepted sale each apply `OnClubChanged` once; a refused bid changes no morale state. From the first producer's landing: a delta waiting for a player when he is sold is never delivered, a team-mate's is, and a refused bid leaves both waiting. |
+| T-SN-HS-005 | A missing #33 record or a repeated player id refuses the round before that fixture writes its table row, appearance, played mark or morale. |
+| T-SN-HS-006 | A delta that becomes pending between the fixture day's two slot passes acts on the next day, exactly once. |
+| T-SN-HS-007 | With #33 unwired, a season is byte-identical to one before #33 T2. |
+| T-SN-HS-008 | From the first producer's landing: two deltas waiting for one player are both recorded in the same pass, oldest first, before the day step. The deltas are chosen so that the cap gives a different strength in the other order. |
+
 ## 5.8 FR traceability
 
 Every FR-SN-001..034 + 013a/013b maps to at least one test above (fixture: 001–007; table: TAB-001..005; calendar
@@ -114,4 +129,6 @@ not by an execution test — nothing ticks there yet.
 | 0.5 | 2026-08-16 | — | **Round-4 reviewed-findings pass over the `ERR-030-046` landing (Low)**: no test-plan id traced `AvailabilityCompositionExtremisTests` at all, the ERR-030-029/T-SN-DET-004 gap recurring one ERR later. New **T-SN-DET-005** names all five within-tier-search locks — `WeakPositionExtremis`, `MinimalStallExtremis`, `CapFallbackExtremis`, and the round-4 additions `InCapBoundaryExtremis` + `TiedForcedStartExtremis`. **ANNOTATED 2026-08-16, round 5 (L-t1) — the "all five" claim is WRONG:** the suite has always had TEN cases, all scoped to the tier-2 choice, and this row named only five of them — `BenchDepthExtremis` ×2, `ForcedStartExtremis`, and `MultiReinstatementExtremis` ×2 were left untraced. Named at the new **T-SN-DET-006** (v0.6). |
 | 0.6 | 2026-08-16, round 5 | — | **L-t1**: new **T-SN-DET-006** names the five `AvailabilityCompositionExtremisTests` cases v0.5's T-SN-DET-005 missed — `BenchDepthExtremis_ReinstatesACandidateTheSelectorBenches_NotTheEarliestOnTheRoster`, `BenchDepthExtremis_TheReinstatedSuspendedPlayer_StillServesHisBan`, `ForcedStartExtremis_TheOnlyGoalkeeper_IsReinstatedIntoTheXi_AndHisBanStalls`, `MultiReinstatementExtremis_PressesTheWeakestBannedPlayersBack_AndTerminatesDeterministically`, `MultiReinstatementExtremis_KeepsEveryBannedPlayerOutOfTheXi_WhenACompletingChoiceExists`. T-SN-DET-005's "all five" claim annotated in place, not rewritten. No code or suite change — both rows are pure traceability. |
 | 0.7 | 2026-11-18 | — | Add executable shutdown cancellation and serialized replay coverage. |
+| 0.8 | 2026-12-23 | — | **ERR-030-061**: T-SN-HS-001..007 added for §3.3.3, due with #33 T2. |
+| 0.9 | 2026-12-24 | — | **ERR-030-061** (PR #601 review): T-SN-HS-008 added; T-SN-HS-004 covers undelivered deltas and T-SN-HS-005 a repeated id. |
 #endregion
