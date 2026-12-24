@@ -8,8 +8,8 @@ does not restate them. Appendix D is the single source of truth for banned/requi
 API symbol lists; §3.3 and §3.4 cite it by category name only.
 
 **Created:** May 7, 2026
-**Modified:** December 18, 2026
-**Version:** 1.22
+**Modified:** December 24, 2026
+**Version:** 1.24
 **Status:** AMENDMENT DRAFT (A3.1a; approved v1.8 baseline remains in force)
 **Specification Number:** 20 of 20 (Stage 0 — Physics Foundation)
 **Authoring spec:** `outline-detailed.md` v1.3, §SECTION 3
@@ -647,9 +647,9 @@ order:
 | 2 **Configuration** | `tactical-instructions` (#21) | May be referenced by Mechanics, AI, Data, Composition, Management, Presentation and Client — everything above; references only `project-constants`. Today's consumers are Mechanics (all four), AI's `decision-tree` (`perception-system` does not reference it), Composition's `match-engine`, and Client's `match-client-core`, `match-client-web`, `ui-framework`, `client-app` and `match-client-unity` (P5b setup/choice binding) — no Data or Management or Presentation assembly references it. A separate tier below Mechanics states that one-way relationship outright rather than burying it in an intra-tier edge; seating it *inside* Mechanics would be legal (`decision-tree` → Mechanics is downward and already exists) but would make the four Mechanics assemblies' dependence on it invisible to the order. **No Physics assembly references it**, so seating it above Physics keeps the physics tier parameter-only. |
 | 3 **Mechanics** | `positioning-ai`, `pressing-ai`, `defensive-ai`, `attacking-ai` | Off-ball and on-ball behaviour over the physics primitives. |
 | 4 **AI** | `decision-tree`, `perception-system` | Choice and what a player can know. |
-| 5 **Data** | `player-database` (#27) | May be referenced by Composition, Management, Presentation and Client — everything above; references only `deterministic-sim`. Today's consumers are Composition's `match-engine`, seven of the eight Management assemblies (`player-progression`, `training-system`, `injuries-medical`, `discipline`, `season-save`, `club-finances`, `transfers` — not `living-world`) and Client's `match-client-core` and `client-app` (P5b admitted fixture) — and by **no gameplay-tier assembly**. Seating it above AI preserves that: the gameplay tiers keep operating on struct parameters, not squad rows. |
+| 5 **Data** | `player-database` (#27) | May be referenced by Composition, Management, Presentation and Client — everything above; references only `deterministic-sim`. Today's consumers are Composition's `match-engine`, eight of the ten Management assemblies (`player-progression`, `training-system`, `injuries-medical`, `discipline`, `season-save`, `club-finances`, `transfers`, `human-systems` — not `living-world` or `competition`) and Client's `match-client-core` and `client-app` (P5b admitted fixture) — and by **no gameplay-tier assembly**. Seating it above AI preserves that: the gameplay tiers keep operating on struct parameters, not squad rows. |
 | 6 **Composition** | `match-engine` | References all four gameplay tiers plus Data; the only assembly that does. Not a numbered spec — governed by `docs/tracking/match-engine-design.md`. |
-| 7 **Management** | `living-world` (#22), `player-progression` (#28), `training-system` (#29), `injuries-medical` (#41), `discipline` (#44), `season-save` (#30), `club-finances` (#40), `transfers` (#31) | Long-horizon state above a single match. |
+| 7 **Management** | `living-world` (#22), `player-progression` (#28), `training-system` (#29), `injuries-medical` (#41), `discipline` (#44), `season-save` (#30), `club-finances` (#40), `transfers` (#31), `competition` (#43), `human-systems` (#33) | Long-horizon state above a single match. |
 | 8 **Presentation** | `match-viewer`, `match-analytics` (#37) | Derived from a played match. This tier is what keeps the root `CLAUDE.md` rule that **no sim assembly may reference `match-analytics`** true. |
 | 9 **Client** | `match-client-core`, `ui-framework` (#38), `client-app`, `match-client-unity`, `match-client-web`, `localization` (#49), `ui-toolkit` (#38), `ui-toolkit-gallery` | Screens, shells and hosts, including client-facing localization infrastructure. The gallery is an Editor-only host for the UI Toolkit components. |
 | — **Infrastructure** | `performance-optimization` (#18), `testing-strategy` (#19) | Out of band: not members of the order, and no tier may reference them at runtime. |
@@ -1382,6 +1382,8 @@ Simulation #16), the per-tag region ordering defined in §3.2.3 and §4.2 applie
 | 1.20 | November 2, 2026 | Codex | **PR #527 / `ERR-020-008` verification amendment.** Distinguishes the C# 9.0 working ceiling from uncollected host compiler arguments. Unity compilation governs feature compatibility. Preserves the positional-record/init prerequisite without banning plain record classes, and introduces no separate top-level-statements ban. Keeps the MatchClientUnity Linux exclusion and mandatory review. A3.1a remains pending A3.4. | — |
 | 1.21 | December 4, 2026 | — | **`ERR-020-008` D5 closure (PR #572).** The pinned host's compiler argument is recorded (`-langversion:9.0` in all 127 compiler response files of a clean Unity 6000.4.9f1 compile; evidence `host-d5-langversion-cd0d41d1-20261204`) and signed off by Anton Zymin as Platform Certification owner on December 4, 2026 (PR #572). §3.1.3's D5 paragraph now records the closure in place of the open trigger. Ceiling unchanged. |
 | 1.22 | December 18, 2026 | Codex | Seat the UI Toolkit components and Editor-only gallery in tier 9. Authored as v1.21 on November 30, 2026 on `codex/ui-toolkit-t1`; renumbered when the branch was merged with main, whose v1.21 (`ERR-020-008` D5 closure) landed first. | — |
+| 1.23 | December 22, 2026 | — | Seat Competition Structure #43 in tier 7. Discipline references its shared league id. | — |
+| 1.24 | December 23, 2026 | — | Seats Human Systems #33 in Management and records its read of the Data tier. Authored as v1.21 on `codex/human-systems-t0`; renumbered when the branch was merged with main, whose v1.21 and v1.22 landed first, and again when PR #600 (v1.23) was merged in. | — |
 
 ---
 

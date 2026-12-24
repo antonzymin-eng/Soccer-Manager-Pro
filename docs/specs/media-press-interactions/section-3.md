@@ -1,8 +1,10 @@
 # Media & Press Interactions #35 — Section 3: Algorithms
 
 **Created:** July 27, 2026
-**Last Updated:** July 27, 2026 (v0.2 — PASS-1 fix pass)
-**Version:** 0.2
+**Last Updated:** December 24, 2026 (v0.4 — ERR-030-061: `OnPlayerDeparted` also closes open conferences)
+**Last Updated (prior):** December 24, 2026 (v0.3 — ERR-030-061: oldest-first delivery and `DropPendingDeltas`)
+**Last Updated (prior):** July 27, 2026 (v0.2 — PASS-1 fix pass)
+**Version:** 0.4
 **Status:** APPROVED
 
 ---
@@ -39,6 +41,7 @@ TryQueueConference(in MediaTriggerInput input, uint worldDay) -> bool:
     options := OptionRosterFor(question)         # from the authoring catalogue; all in the option band
     RequireOptionBand(options)                   # F5
     RequireCount(options, 1, MEDIA_MAX_OPTIONS)  # F4
+    RequireContains(options, MediaIntent.ONoComment)   # F4 — expiry and OnPlayerDeparted both need it
 
     # 4. Enqueue. Deadline is absolute, not a countdown — the KD-3/#53 dated-latch reasoning.
     Append(new PressConference {
@@ -145,12 +148,20 @@ RecordConsequence(in PressConference c, int optionIndex):
         Append(new PendingDelta { e.TargetKind, e.TargetId, e.DeltaPermille, RecordedWorldDay = today })
 
 TryTakePendingDelta(int playerId, out int deltaPermille) -> bool:
-    if not TryFindPending(TargetKind.Player, playerId, out i):
+    if not TryFindPending(TargetKind.Player, playerId, out i):   # i = the OLDEST matching row
         deltaPermille := 0; return false          # NOT an error — #30 asks for EVERY player
     deltaPermille := pending[i].DeltaPermille
-    RemoveAt(i)                                   # cleared ON DELIVERY -> exactly-once (FR-ME-034)
-    return true
+    RemoveAt(i)                                   # cleared ON DELIVERY -> exactly-once (FR-ME-034);
+    return true                                   # keeps the other rows in insertion order
+
+OnPlayerDeparted(int playerId):                                  # FR-ME-035; nothing to do is legal; never throws
+    remove every row with (TargetKind.Player, playerId)
+    foreach c in Pending() where c.SubjectPlayerId == playerId:
+        c.AnsweredOptionIndex := IndexOfNoCommentOption(c)       # closed WITHOUT RecordConsequence
 ```
+
+**One call returns one row, so #30 calls until it returns `false`** (#30 §3.3.3, ERR-030-061). Two answers about the
+same player leave two rows, and both belong to the next step 3.
 
 **Zero deltas are dropped at the point of recording, not filtered at delivery.** The difference matters:
 without it, every expired conference in a 38-round season leaves an inert row in an **APPEND-only** blob,
@@ -167,12 +178,20 @@ than for auditability, which is not what it is for.
 taken between the answer and the next step 3 carries the pending row; the restored run drains it once. A
 second step 3 on the same day — #33's own F6 no-op case — finds nothing and cannot re-apply it.
 
-**The drop-on-departure rule** (FR-ME-035 / F9) runs at the same season boundary #33 drops a player's
-entries: any `PendingDelta` whose `TargetId` is no longer on the managed roster is **removed**, never
-migrated. Without it an undelivered delta for a retiring player is immortal in an APPEND-only blob
-(nothing iterates him at step 3), and one for a transferred player could be delivered to **whoever now
-holds that re-keyed id** — #31's KD-7 re-key makes that a real, silent mis-delivery rather than a
-hypothetical.
+**The drop-on-departure rule** (FR-ME-035 / F9) runs in two places: at the season boundary where #33
+drops a retiring player's entries, and when a transfer is accepted (#30 §3.3.3). Both call `OnPlayerDeparted`,
+so the rows are **removed**, never migrated. Without it an undelivered delta for a retiring player is immortal in
+an APPEND-only blob (nothing iterates him at step 3), and one for a sold player is delivered **at his new club**:
+he keeps his `PlayerId` (ERR-031-005), and slot 3 steps every player.
+
+**Removing the rows is not enough on its own.** A conference about him that is still open can be answered, or can
+expire, **after** he has left, and `RecordConsequence` would then add a new row for the same `PlayerId`.
+`OnPlayerDeparted` therefore closes those conferences on the no-comment option and records nothing.
+- They are closed, not deleted. A late click finds a resolved conference and returns `false` (F3). A deleted one
+  would be an unknown id, and that throws (F2).
+- `Pending()` no longer returns them, so the expiry sweep skips them, and the record stays readable for #46.
+- At the minimal tier the subject is the only player a conference can affect (FR-ME-031). The tier that adds other
+  player targets must extend this rule to them (§7.2).
 
 ## 3.5 `SelectionValue` — the FR-LC-004 `ulong` without a draw (FM-ME-05)
 
@@ -268,6 +287,7 @@ At `MEDIA_MAX_PENDING_CONFERENCES = 8`, `MEDIA_ANSWER_WINDOW_DAYS = 3`, `MEDIA_U
 | (o) | (n) but a save is taken on day 103 after the answer | the row is in the blob (KD-7) | restored run delivers `−120` on day 104 — **exactly once**, not zero or twice |
 | (p) | (n) but player 7 retires at the season boundary before delivery | drop-on-departure (F9) | the row is **removed**; the blob does not grow |
 | (q) | `SelectionValue(QPostWin, 100, MEDIA_NO_SUBJECT, 0)` | `subjectId + 1 = 0` | a defined `ulong`; the subject-less case is the mix's *neutral* input, not its most extreme (§3.5) |
+| (r) | A conference about player 7 is queued on day 100 (deadline 103), its no-comment delta is `−50`, and he is sold on day 101 | `OnPlayerDeparted(7)` closes it | an answer on day 102 returns **`false`** (F3); `AdvanceMediaDay(103)` skips it; **no row exists** for player 7 |
 
 Examples (g)/(h)/(i) are the three that a single uniform error policy would get wrong — two of them by
 throwing on a legal race, one by silently accepting a client bug. Example (m) is the one that differs from
@@ -278,4 +298,6 @@ throwing on a legal race, one by silently accepting a client bug. Example (m) is
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial §3 (FM-ME-01..06: queue, answer, expiry, consequence + drain, the keyed selection value, the deferred deep draw; arithmetic convention; worked examples) from supplement v0.7. Status IN REVIEW. |
 | 0.2 | 2026-07-27 | — | PASS-1 fixes. **M:** §3.2's **check ordering** pinned — the already-resolved test must precede the option-range test, because a client holding a stale render may pass an index valid for the previous state, and that is the same race F3 classifies as legal (v0.1 left the order unstated, and the natural validate-args-first ordering would have thrown). **M:** §3.5's **`subjectId + 1` shift** added — `MEDIA_NO_SUBJECT = -1` mixed as `0xFFFFFFFF` would make the subject-less case the most extreme input to the mix and collide with a maximal `subjectId`. **M:** §3.3 now argues **why #35 needs the F6 day-gap guard when #53 does not** — a gap here would expire conferences on the wrong day and stamp consequences with a `RecordedWorldDay` that never happened, so the guard is load-bearing here and ceremony there; copying either spec's posture into the other would be wrong. **L:** the managed-club gate moved to step 1 with its 190-calls-per-round rationale; the absolute-deadline reasoning cross-referenced to the same dated-latch argument #53 and #42 use; away-mirror worked examples (b)/(c) added — the #8 ERR-008-002 *"every example used the home team"* defect class; §3.7 arithmetic convention added. |
+| 0.3 | 2026-12-24 | — | **ERR-030-061** (PR #601 review): §3.4 returns the oldest row, states that #30 calls until empty, and adds `DropPendingDeltas`, used at retirement and at an accepted transfer. |
+| 0.4 | 2026-12-24 | — | **ERR-030-061** (PR #601 second review): §3.4 replaces `DropPendingDeltas` with `OnPlayerDeparted`, which also closes a departed player's unanswered conferences with no consequence; §3.1 requires `ONoComment`; example (r) added. |
 #endregion

@@ -1,8 +1,11 @@
 # Media & Press Interactions #35 — Section 7: Future Extensions & T-Phase Plan
 
 **Created:** July 27, 2026
-**Last Updated:** November 2, 2026 (v0.3 — §7.6 records ERR-031-005 consequences under roadmap C6; prior: October 30, 2026 (v0.2 — §7.5 records implementation-time findings under roadmap C6; prior: July 27, 2026 (v0.1 — initial section-file set)))
-**Version:** 0.3
+**Last Updated:** December 24, 2026 (v0.6 — ERR-030-061: a departure also closes open conferences)
+**Last Updated (prior):** December 24, 2026 (v0.5 — ERR-030-061: the transfer-drop finding is decided)
+**Last Updated (prior):** December 23, 2026 (v0.4 — ERR-035-001: media deltas go to their own #33 morale cause)
+**Last Updated (prior):** November 2, 2026 (v0.3 — §7.6 records ERR-031-005 consequences under roadmap C6; prior: October 30, 2026 (v0.2 — §7.5 records implementation-time findings under roadmap C6; prior: July 27, 2026 (v0.1 — initial section-file set)))
+**Version:** 0.6
 **Status:** APPROVED
 
 ---
@@ -35,7 +38,8 @@ be recorded and never delivered, with every #35-local test green (§4.4).
   consumer. **When it lands it arrives as routed committed values, not an assembly reference** (§4.1), so
   the structural assertions in §5.8 stay unconditional.
 - **Multi-target consequence spread** — subject, squad, board — as **entries on the existing list**
-  (KD-8), never new code paths. This is where a subject-less conference acquires a consequence.
+  (KD-8), never new code paths. This is where a subject-less conference acquires a consequence. It MUST also extend
+  `OnPlayerDeparted` (§3.4) to every player a conference can affect, because today that is only its subject.
 - **The #45 board-facing signal** — a routed value into `BoardDayInput`, which already carries a
   deep-tier `MoraleSignalPermille` neutral at minimal: the same shape, so #45 needs no new mechanism.
 - **Player-initiated media** (a manager *choosing* to make a statement, rather than answering) — a second
@@ -84,11 +88,11 @@ be recorded and never delivered, with every #35-local test green (§4.4).
 - **R-6 — deep-tier consequence-spread creep.** Bounded by `MEDIA_MAX_CONSEQUENCE_TARGETS`, enforced at
   the authoring boundary rather than by review — because review is exactly what fails when a catalogue
   grows one row at a time.
-- **R-7 — the shared `ExternalDeltaPermille` field has a cost #35 imported knowingly.** A per-producer
-  field would have made over-contribution impossible; a shared field makes the root's post-sum clamp
-  load-bearing (§4.4). The trade was made because producer #3 would otherwise need a third field on an
-  approved struct, but the clamp is now a correctness dependency outside #35, and T-ME-I-010 is what
-  keeps it honest.
+- **R-7 — closed by ERR-035-001.** The shared `ExternalDeltaPermille` field needed a clamp outside #35. Each producer
+  now has its own #33 cause and cap.
+- **R-8 — media effects last (ERR-035-001).** A delta fades over days or weeks. Catalogue values written for the old
+  one-day effect would be too strong. At T2, set the cause's cap and fade in #33 first, then the authored values,
+  and measure a season before accepting them.
 
 ## 7.5 Findings recorded against implemented code (roadmap C6, October 30, 2026)
 
@@ -125,13 +129,14 @@ spec has none, so its affected text is listed here and rewritten at the landing 
   ERR-031-005 an id is never reassigned (stable across transfers; `NextPlayerId` is monotonic), so that hazard
   is gone and dropping on departure is a semantic choice, which the text already also argues. Separately,
   #33's drop boundary (FR-HS-027) covers regen and retirement only, so a delta targeting a player **sold**
-  from the managed roster reaches no #33 boundary. T2 needs its own drop at the transfer commit site, or an
-  explicit decision to deliver it. Correct the KD-7 rationale at T2.
+  from the managed roster reaches no #33 boundary. **Decided by ERR-030-061 (December 24, 2026):** the delta is
+  dropped when the bid is accepted (FR-ME-035, #30 §3.3.3), and the KD-7 rationale is corrected. The same call
+  closes his unanswered conferences, so a later answer or expiry records nothing. T2 builds both with the drain.
 
 - **#28's season boundary is live and staged (ERR-028-025, October 19, 2026).** #30 §3.5 now prepares
   #28's boundary plan at step (d), commits it after (e), and then drops each retiree's per-player state by
   iterating `boundary.RetiredPlayerIds` (the #44 FR-DC-013 line); anything that can fail is staged before the
-  commits, as (d′) and (d″) are. Hook the pending-delta drop for a retiring target the same way at T2, so a roll that
+  commits, as (d′) and (d″) are. Hook `OnPlayerDeparted` for a retiring player the same way at T2, so a roll that
   fails before the commits leaves this spec's state untouched and a re-run does not drop twice.
 
 #region VersionHistory
@@ -140,4 +145,7 @@ spec has none, so its affected text is listed here and rewritten at the landing 
 | 0.1 | 2026-07-27 | — | Initial §7 (T0–T3 with T2's neutrality identified as a **catalogue** rather than a code property — the one place #35 differs from its siblings — deep-tier extensions, the not-planned list incl. the absent-not-false citation field, risks R-1..R-7 with the shared-field cost recorded as R-7). Status IN REVIEW. |
 | 0.2 | 2026-10-30 | — | §7.5: C6 findings recorded from the wide check against implemented code (save-block integration). No normative text changed. |
 | 0.3 | 2026-11-02 | — | §7.6: C6 findings recorded after ERR-031-005 (ERR-031-005: pending-delta drop rationale; #28 staged season boundary). No normative text changed. |
+| 0.4 | 2026-12-23 | — | **ERR-035-001**: R-7 closed; R-8 records that media effects now last. |
+| 0.5 | 2026-12-24 | — | **ERR-030-061** (PR #601 review): §7.6 records that an accepted transfer drops undelivered deltas; T2 builds it. |
+| 0.6 | 2026-12-24 | — | **ERR-030-061** (PR #601 second review): §7.2 and §7.6 follow `OnPlayerDeparted`. |
 #endregion

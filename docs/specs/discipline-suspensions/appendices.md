@@ -1,7 +1,8 @@
 # Discipline & Suspensions #44 — Appendices
 
 **Created:** July 24, 2026
-**Last Updated:** August 16, 2026, later still (v0.11 — reviewed-findings pass, finding L-A: Appendix C's
+**Last Updated:** December 22, 2026 (v0.12 — #43 T0 binds the league key to its owning constant).
+**Last Updated (prior):** August 16, 2026, later still (v0.11 — reviewed-findings pass, finding L-A: Appendix C's
 seed paragraph never stated `onPitchAgentIdCount` even though the worked substitution two paragraphs
 below is legal only under exactly `SQUAD_SIZE = 22` — now stated explicitly in the paragraph itself,
 with the direction it enforces. No id/tick/tally changes.)
@@ -55,7 +56,7 @@ the magic-before-version row + the MUST rule and Appendix A the `DISCIPLINE_SAVE
 Appendix C re-worked onto real engine ids after its "slot 19" worked example was verified
 unimplementable, with the hedge deleted)
 **Last Updated (prior):** July 24, 2026 (v0.2 — cross-set AR pass 3; prior v0.1 initial)
-**Version:** 0.11
+**Version:** 0.12
 **Status:** APPROVED
 
 ---
@@ -71,7 +72,7 @@ unimplementable, with the hedge deleted)
 | `AccumBanMatches` | `[GT]` | 1 (illustrative) | ban length for an accumulation threshold crossing. |
 | `SecondYellowBanMatches` | `[GT]` | 1 (illustrative) | ban length for a kind-2 dismissal. |
 | `StraightRedBanMatches` | `[GT]` | 2 (illustrative) | ban length for a kind-1 dismissal. |
-| `LeagueCompetitionKey` | `[CROSS]` | 0 | the minimal-tier `CompetitionId` partition key (FR-DC-012) — a **verbatim copy** of APPROVED Competition Structure #43's `LEAGUE_COMPETITION_ID` (`docs/specs/competition-structure/appendices.md`, value 0, FR-CP-004), consumed read-only and never set independently here (`ERR-044-012` — the identical `CardKindYellow`/`Red`/`SecondYellow` argument two rows below, applied to this constant). PascalCase per `src/CLAUDE.md` §3.2.3's `[CROSS]` naming rule, the `CardKindYellow` precedent (L17) applied to this constant too. The literal `0` stays a literal rather than a compiler-checked mirror: #43 has no `src/` assembly yet to bind a `CompetitionStructureConstants` reference to. |
+| `LeagueCompetitionKey` | `[CROSS]` | 0 | The minimal-tier `CompetitionId` partition key (FR-DC-012). A compiler-checked mirror of [Competition #43’s `CompetitionConstants.LEAGUE_COMPETITION_ID`](../competition-structure/appendices.md#appendix-a--constant-catalogue) (FR-CP-004, ERR-044-012). |
 | `CardIssuedEvent` 0x06 / `SubstitutionEvent` 0x08 | `[CROSS]` | #17/engine | the fold's inputs (payloads verified — XC-044-001); kinds `{0,1,2}` with the single-event kind-2 contract. |
 | `CardKindYellow` | `[CROSS]` | 0 | `CardIssuedEvent.CardKind`'s own domain ordinal (#17 Appendix A row 0x06 — "0=Yellow, 1=Red, 2=SecondYellow"); #44 consumes it read-only and never sets it independently (L17 — was `[FIXED]` `CARD_KIND_YELLOW`, the ALL_CAPS/`[FIXED]` mistagging root `CLAUDE.md`'s tag table rules out for a value defined in another spec). |
 | `CardKindRed` | `[CROSS]` | 1 | as `CardKindYellow` — #17 Appendix A row 0x06 domain ordinal 1. Carries NO yellow (FR-DC-006). |
@@ -190,4 +191,5 @@ All integer; two runs identical; #27 squads byte-untouched.
 | 0.9 | 2026-08-16 | — | **`ERR-044-014`** (adversarial review, H1): Appendix C's worked example updated for the amended `OnClubFixturePlayed(clubId, clubPlayerIds, fieldedPlayerIds)` signature, and its parenthetical rewritten — both ids are served because they are ON club 7's roster, which §3.3 now reads directly, rather than because `183 / 25 = 191 / 25 = 7`. The arithmetic is left visible as the packing that makes the example's ids coherent (v0.2's own fix), not as the membership rule. |
 | 0.10 | 2026-08-16, later | — | **Final fixer pass, three findings.** **`ERR-044-016`** (M6): a kind-0 `CardIssuedEvent` for slot 7 inserted between the substitution (tick 9 000) and the kind-2 card, now at tick 12 000, with a new tick 10 500; the engine precondition `_yellowCards[slot] >= 1` stated explicitly, and the resulting tallies recomputed — player 191 ends at `Yellows = 2, BanMatchesRemaining = 1` rather than `1, 1`, and after `OnClubFixturePlayed` serves both bans to 0, only 183's row is dropped (his reaches `(0, 0)`); 191's survives at `(2, 0)`, carrying his yellows toward the next accumulation ban. **M7**: Appendix A's `YELLOW_ACCUMULATION_THRESHOLD`/`ACCUM_BAN_MATCHES`/`SECOND_YELLOW_BAN_MATCHES`/`STRAIGHT_RED_BAN_MATCHES` rows renamed PascalCase. **L6**: the `CardLedgerFold.cs:66` citation in this file's own v0.8-chain header and version-history row replaced with the member name `NO_PLAYER`. See `spec-error-log.md` `ERR-044-016`, `ERR-044-017`. |
 | 0.11 | 2026-08-16, later still | — | **Reviewed-findings pass, finding L-A.** Appendix C's seed paragraph never stated `onPitchAgentIdCount`, though the tick 9 000 substitution two paragraphs below is legal only under exactly 22 (`Outgoing = 7` on-pitch, `Incoming = 22` bench) — the load-bearing value the example silently assumed. Now stated explicitly (`onPitchAgentIdCount = SQUAD_SIZE = 22`, §2.2, `ERR-044-022`) in the seed paragraph itself, with the direction it enforces named. No id/tick/tally in the example changes. |
+| 0.12 | 2026-12-22 | — | #43 T0 replaces the literal league partition key with a reference to the owning constant. |
 #endregion

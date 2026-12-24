@@ -1,6 +1,7 @@
 // File:     src/season-save/tests/SeasonFinanceLoadCoherenceTests.cs
 // Created:  2026-09-10
-// Modified: 2026-10-18 (#31 T1 — call sites carry the transfers block)
+// Modified: 2026-12-22 (#43 T1)
+// Prior-Modified: 2026-10-18 (#31 T1 — call sites carry the transfers block)
 //           Prior: 2026-09-10
 // Author:   —
 // Spec:     Club Finances & Economy #40 FR-FN-020/021/025; Season & Competition Loop #30 Appendix B.1;
@@ -14,6 +15,7 @@ using System.IO;
 using NUnit.Framework;
 
 using TacticalDirector.ClubFinances;
+using TacticalDirector.Competition;
 using TacticalDirector.Discipline;
 using TacticalDirector.InjuriesMedical;
 using TacticalDirector.LivingWorld;
@@ -89,6 +91,7 @@ namespace TacticalDirector.SeasonSave
                 in progression,
                 in discipline,
                 in finance, new TransfersBlock(TransfersSaveCodec.Encode(null)),
+                new CompetitionBlock(CompetitionSaveCodec.Encode(new CompetitionSet())),
                 matchBlobOrNull: null);
 
             string path = Path.Combine(_tempDir, "mispaired.season");
@@ -104,4 +107,5 @@ namespace TacticalDirector.SeasonSave
 // | Version | Date       | Author | Notes                                                        |
 // | 1.0     | 2026-09-10 | —      | ERR-030-050: raw-frame Load-side ClubId coherence lock.      |
 // | 1.1 | 2026-10-18 | — | #31 T1 (ERR-030-054): frame Encode call site passes an unwired TransfersBlock. |
+// | 1.2 | 2026-12-22 | — | Include the competition block in the frame. |
 #endregion

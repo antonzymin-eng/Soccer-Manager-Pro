@@ -1,6 +1,7 @@
 // File:     src/season-save/tests/SeasonRollTests.cs
 // Created:  2026-07-27
-// Modified: 2026-10-18 (#31 T1 — call sites carry the transfers block)
+// Modified: 2026-12-22 (#43 T1 review, ERR-030-060)
+// Prior-Modified: 2026-10-18 (#31 T1 — call sites carry the transfers block)
 //           Prior: 2026-10-09 (ERR-030-053 — complete final fixture day before settlement)
 // Prior-Modified: 2026-09-11 (#40 T2b — roll fixtures use League.CreateLoop, persist live finance
 //           entries, and restore them rather than carrying the retired pre-T2 empty sentinel — v1.9)
@@ -26,6 +27,7 @@ using System.IO;
 
 using NUnit.Framework;
 
+using TacticalDirector.Competition;
 using TacticalDirector.ClubFinances;
 using TacticalDirector.Discipline;
 using TacticalDirector.InjuriesMedical;
@@ -358,7 +360,8 @@ namespace TacticalDirector.SeasonSave.Tests
                 SeasonSaveManager.Save(world, interrupted.State, null,
                     path, Array.Empty<ClubTrainingStates>(), Array.Empty<ClubInjuryStates>(),
                     Array.Empty<ClubAppearanceStates>(), ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false,
-                    interrupted.FinanceEntriesForSave(), transfersOrNull: null);
+                    interrupted.FinanceEntriesForSave(), transfersOrNull: null,
+                    competitions: new CompetitionSet());
                 SeasonSaveContents contents = SeasonSaveManager.Load(path, league);
                 var resumed = new SeasonLoop(
                     contents.World, contents.Season, RoundResolutionMode.QuickSimAll,
@@ -397,7 +400,8 @@ namespace TacticalDirector.SeasonSave.Tests
                 SeasonSaveManager.Save(world, loop.State, null,
                     path, Array.Empty<ClubTrainingStates>(), Array.Empty<ClubInjuryStates>(),
                     Array.Empty<ClubAppearanceStates>(), ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false,
-                    loop.FinanceEntriesForSave(), transfersOrNull: null);
+                    loop.FinanceEntriesForSave(), transfersOrNull: null,
+                    competitions: new CompetitionSet());
                 SeasonSaveContents contents = SeasonSaveManager.Load(path, league);
 
                 Assert.IsTrue(loop.State.FieldsEqual(contents.Season),
@@ -635,4 +639,5 @@ namespace TacticalDirector.SeasonSave.Tests
 // | 1.9     | 2026-09-11 | —      | #40 T2b: production bootstrap plus live finance save/restore.     |
 // | 1.10 | 2026-10-09 | — | ERR-030-053: boundary fixtures complete their final day; break duration is unchanged. |
 // | 1.11 | 2026-10-18 | — | #31 T1 (ERR-030-054): long-form Save call sites pass transfersOrNull: null. |
+// | 1.12 | 2026-12-22 | — | Pass the explicit competition registry at the save/restore seam. |
 #endregion

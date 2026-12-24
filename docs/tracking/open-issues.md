@@ -1,6 +1,20 @@
 # Open Issues
 
-**Last Updated:** December 21, 2026 (PRs #585, #587 and #597 combined) — `w13-defender-marking` gains its merge commits (#585) and `collision-movement-handoff-contract` now tracks only ERR-003-014, controlled-carrier fall resistance (#587). No entry opened or archived. 48 active / 92 archived.
+**Last Updated:** December 24, 2026 (PR #601 second review) — `human-systems-morale-dynamics` names `OnPlayerDeparted` and the saved queue order (ERR-030-061). No entry opened or archived. 50 active / 92 archived.
+
+**Last Updated (prior):** December 24, 2026 — `human-systems-morale-dynamics` names the producer calls due with #35 T2 and #46 T3 (ERR-030-061, renumbered from the id PR #600 uses). No entry opened or archived here; with the entry PR #600 opened below, 50 active / 92 archived.
+
+**Last Updated (prior):** December 23, 2026 (T0b) — `human-systems-morale-dynamics` is rescoped to the remaining #33 T1/T2 work, because T0b replaced the morale formula (ERR-033-006 and ERR-033-007 resolved). No entry opened or archived. 49 active / 92 archived.
+
+**Last Updated (prior):** December 23, 2026 (latest) — `human-systems-morale-dynamics`: the owner approved the morale-reasons design and the specs are amended; the entry now tracks the #33 T0b code rework. No entry opened or archived. 49 active / 92 archived.
+
+**Last Updated (prior):** December 23, 2026 (later) — `human-systems-morale-dynamics` links the draft proposal `morale-reasons-design.md` and records the benching-penalty scope. No entry opened or archived. 49 active / 92 archived.
+
+**Last Updated (prior):** December 23, 2026 — New entry `human-systems-morale-dynamics`: #33 T0 morale resets between fixtures at the default values (ERR-033-006, owner decision). 49 active / 92 archived.
+
+**Last Updated (prior):** December 24, 2026 (PR #600 review) — New entry `league-decoder-standings-coherence`: #30's league decoder accepts standings that contradict their goals. 49 active / 92 archived.
+
+**Last Updated (prior):** December 21, 2026 (PRs #585, #587 and #597 combined) — `w13-defender-marking` gains its merge commits (#585) and `collision-movement-handoff-contract` now tracks only ERR-003-014, controlled-carrier fall resistance (#587). No entry opened or archived. 48 active / 92 archived.
 
 **Last Updated (prior):** December 17, 2026 (Collision #3 audit) — ERR-003-014 tracks controlled-carrier fall resistance. The handoff and sampling errata are documented under ERR-003-012 and ERR-003-013. 48 active / 90 archived.
 
@@ -174,6 +188,10 @@ The [tight goalward contact issue](open-issues-resolved.md#w13-tight-goalward-co
 
 - **Collision #3 controlled carriers use unadjusted fall resistance — OPEN (ERR-003-014).** *Recorded December 16, 2026.* FR-05 requires reduced effective Strength for the controlled carrier. The mirrored opposing-team probes measured `P(fall) = 0.732889` at 1,366.444 N both with and without controlled possession. MatchEngine has the carrier identity at collision time but supplies no possession input to Collision. Specify the effective-Strength reduction and the possession input before changing the evaluator. Then verify mirrored carrier and control cases in the unsaturated fall band and use the existing fall-rate evidence to measure the change. The documentation corrections to the knockdown handoff and draw order are recorded under ERR-003-012 and ERR-003-013. [Audit evidence](evidence/collision-grounded-review-20261216/README.md#3-specification-staleness-and-missing-carrier-resistance)
 
+<a id="league-decoder-standings-coherence"></a>
+
+- **The league save decoder accepts standings that contradict their goals or points — OPEN, low priority.** *Opened December 24, 2026 (PR #600 review).* `SeasonStateCodec.Decode` rebuilds each row through `LeagueTableRow.Create`, which checks only non-negative counts and won + drawn + lost = played. A row with one win and a 0–1 goal record is accepted. #43's additional-division snapshot had the same gap, closed under ERR-043-005. Normal play cannot produce such a row, and client career slots already refuse a save whose bytes no longer match the recorded digest, so this affects only edited or non-client saves. **Next step:** apply the #43 Appendix B goal-total rule in `LeagueTableRow.Create`. Decide separately whether to check points, because the points values are configurable.
+
 <a id="w13-loose-ball-knockdowns"></a>
 
 - **Marking on raises collision knockdowns by about half — OPEN, owner decision.** *Opened November 21, 2026 (W13 flip measurement).* Six historical seeds, #434 case C0 (both F442), full matches, `MarkingFlipMeasurementTests` knockdown columns, non-certifying Linux; marking off vs on, per-match means:
@@ -283,6 +301,10 @@ The [tight goalward contact issue](open-issues-resolved.md#w13-tight-goalward-co
 - **#28 regens ignore club strength, so the league's strength ramp erodes over about one squad turnover (~18 seasons) — ERR-028-026, OPEN, owner decision.** *Opened October 20, 2026 (AR round 1 over the #28 boundary landing).* A regen draws from the bootstrap's senior distribution with no club-strength delta and no youth discount. A retiree at the strongest club (+3 on every attribute) and one at the weakest (−3) are both replaced by a +0 player, and a 16-year-old arrives as good as an average senior. The rate is estimated from the constants and is unmeasured. Options: pass a per-club quality offset into `PrepareSeasonBoundary` plus an age-scaled youth discount, or accept the erosion until #47's authored data lands. Nothing is tuned meanwhile (KD-W1).
 
   **UPDATE November 4, 2026 — MEASURED (owner request; [evidence](evidence/career-drift-20261104/README.md)).** The new env-gated instrument `career-drift` (`CareerDriftDiagnosticTests`, `TD_CAREER_DRIFT=1`) plays the production career composition on quick-sim for five seeds × 40 seasons. The top-5 vs bottom-5 genesis clubs' rating gap falls 4.78 → 3.77 by season 5 (79% left), 2.70 by season 10 (56%), 0.81 by season 20 (17%) and is gone (noise floor) by about season 23–24, when the genesis players have all left; strength order holds through season 10 (Spearman 0.95). So the estimate was the right order and the full-erosion horizon is longer, ~23 seasons. Within a 3–5-season PM-3 the loss is 13–21%. **New finding:** the youth discount is missing at genesis too, not only for regens: `LeagueBootstrap` gives 16–18-year-olds the same mean CA as 24–29-year-olds (5298 vs 5287). Still OPEN; the fix shape is for D-13 (the advisors' split: a structural per-club offset reusing league-bootstrap KD-5, never a quality parameter on `GenerateRegen` (#42 KD-1); the youth-discount magnitude is a `[GT]` for a balance pass).
+
+<a id="human-systems-morale-dynamics"></a>
+
+- **Human Systems #33 morale is not connected to the season — OPEN, due at #33 T1 and T2.** *Opened December 23, 2026 (review of the #33 T0 landing); rescoped the same day when T0b replaced the morale formula and closed ERR-033-006 / ERR-033-007.* `src/human-systems/` now keeps one remembered strength per cause ([`morale-reasons-design.md`](morale-reasons-design.md)), but nothing calls it. **Remaining:** T1 adds the save block (#33 §4.5). T2 connects results, injuries and transfers (#30 §3.3.3, ERR-030-061) and must repeat the season measurement as T-HS-REA-012. **Also due at T2:** `PairwiseRelationshipStore` fixes its roster at construction, so a transfer or youth arrival has no membership operation (#33 §7.5). **Due with #35 T2 and #46 T3:** each producer's slot-3 drain, which must empty its queue, and its `OnPlayerDeparted` call at an accepted transfer and at retirement, landed together (#30 §3.3.3). Each save must keep a player's queue order. **No evidence yet** for the settling-in and long-injury values (−60‰ each); do not tune them until T2 (KD-W1).
 
 <a id="transfer-counterparty-ledger"></a>
 

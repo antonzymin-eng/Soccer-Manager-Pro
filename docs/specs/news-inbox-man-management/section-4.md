@@ -1,8 +1,11 @@
 # News, Inbox & Man-Management #46 — Section 4: Architecture
 
 **Created:** July 27, 2026
-**Last Updated:** July 27, 2026 (v0.1 — initial section-file set)
-**Version:** 0.1
+**Last Updated:** December 24, 2026 (v0.4 — ERR-030-061: the hook is renamed `OnPlayerDeparted`)
+**Last Updated (prior):** December 24, 2026 (v0.3 — ERR-030-061: whole-queue drain and the transfer drop)
+**Last Updated (prior):** December 23, 2026 (v0.2 — ERR-046-001: man-management deltas go to their own #33 morale cause)
+**Last Updated (prior):** July 27, 2026 (v0.1 — initial section-file set)
+**Version:** 0.4
 **Status:** APPROVED
 
 ---
@@ -150,22 +153,19 @@ consumer of the enum.
 #46 has **no** tick slot of its own, but it is drained at one that already exists:
 
 ```
-# inside #30's RunWorldTickInFixedOrder(), step 3, per player — root-side code (ERR-030-024)
-ext := 0
-foreach producer in ExternalDeltaProducers:                   # {#35, #46, ...}
-    if producer.TryTakePendingDelta(playerId, out var d):  ext += d
-ext := Clamp(ext, EXTERNAL_DELTA_MIN, EXTERNAL_DELTA_MAX)     # clamp AFTER summing
-humanSystems.AdvanceHumanSystemsDay(state, new HumanSystemsDayInput(…, externalDelta: ext), worldDay);
+# inside #30's RunWorldTickInFixedOrder(), step 3, per player — root-side code (#30 §3.3.3)
+while inbox.TryTakePendingDelta(playerId, out var d):                   # until empty (ERR-030-061)
+    humanSystems.RecordReason(playerId, MoraleCause.ManagerTalk, d)     # cause allocated by #33 at T3
 ```
 
-**The loop is the generalization ERR-030-024 files.** #35's seam drains one producer; with #46 it must
-drain every producer, sum, and clamp. Filing it as a generalization rather than as a second seam is what
-keeps `HumanSystemsDayInput` at **one** external field (KD-3) — the alternative grows the struct by a
-field per producer, each addition a back-prop against an approved spec.
+**#30 also calls `inbox.OnPlayerDeparted(playerId)`** when a player retires and when a transfer is accepted (FR-NW-028,
+#30 §3.3.3). It must land with the drain, or a sold player takes an undelivered effect to his new club.
 
-**#33 sees no difference.** It receives one committed integer either way, all morale mutation stays inside
-`AdvanceHumanSystemsDay`, and FR-HS-002's single-writer property is untouched. That is the whole argument
-for routing rather than writing.
+**Each producer keeps its own cause (ERR-046-001).** ERR-030-024 generalized the drain to a loop over producers that
+summed and clamped. The loop stays, but nothing is summed: #35's delta goes to its cause and #46's to its own.
+
+**Only #33's day step changes morale.** `RecordReason` changes a remembered strength, so FR-HS-002's single-writer
+property is untouched. That is the whole argument for routing rather than writing.
 
 ## 4.6 Save composition (KD-6)
 
@@ -173,9 +173,9 @@ for routing rather than writing.
 as a length-prefixed **opaque** block: the outer codec never parses it, so `INBOX_SAVE_FORMAT_VERSION` and
 `SEASON_SAVE_FORMAT_VERSION` move independently (FR-NW-035). Layout in Appendix B.
 
-**#46 changes no existing spec's serialized representation.** `HumanSystemsDayInput` is a **transient
-input struct**, not serialized state, so ERR-033-003 carries **no** `HUMAN_SYSTEMS_SAVE_FORMAT_VERSION`
-bump. #46's landing is purely additive to the save layer.
+**#46 changes no existing spec's serialized layout.** #33 already stores a list of `(cause, strength)` pairs, so a
+new cause carries **no** `HUMAN_SYSTEMS_SAVE_FORMAT_VERSION` bump, but a build without the cause rejects a save that
+holds it (#33 §4.5). #46's landing is otherwise purely additive to the save layer.
 
 **Migration posture at T2: none — pre-T2 saves are rejected fail-loud.** The living-world slice-2
 precedent; cross-version migration is **#50's** subject, and recording the position here means #50
@@ -186,7 +186,7 @@ inherits it rather than discovering it.
 | Neighbour | Contract |
 |---|---|
 | **#30** | Hosts two things #46 needs and owns neither: the **match projector site** (after `EmitMatchOutcome`) and the **step-3 drain**. #46 references #30 never, and cites **no step number of its own** (KD-7). |
-| **#33** | Receives #46's delta as a committed integer, **summed with every other producer's and clamped by the root**. **#46 never writes and never reads morale** (FR-NW-005/006 — FR-HS-025 bars the two-way coupling). No reference either way. |
+| **#33** | Receives #46's delta as a committed integer that the root records under **#46's own morale cause** (ERR-046-001). **#46 never writes and never reads morale** (FR-NW-005/006 — FR-HS-025 bars the two-way coupling). No reference either way. |
 | **#35** | **#46 shows, #35 owns** (KD-5). #46's projector reads #35's read-only conference query — the surface #35's own KD-6 exposes for exactly this. #46 defines no press intent and renders no press text. Neither references the other; the two specs agree from opposite sides. |
 | **#44 / #45 / #31** | Root projectors read their committed day-state at their own pinned steps. No reference in either direction. |
 | **#37** | **Not an inbox source.** It holds no state and is a live-match reader, so it cannot be called after the fact (§1.4(c)). If post-match stats become an item, the **root** must capture #37's view models at emission time — an extension, not a #46 change. |
@@ -204,4 +204,7 @@ code holding both sides, and a projector that mutated its producer while reading
 | Version | Date | Author | Notes |
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial §4 (leaf-at-every-tier assembly + DAG with the FR-LW-031 consequence spelled out, the CS0104 pre-check with both deliberate non-collisions, file layout with the three deliberate absences, the root projectors and their per-producer sites, the `InboxTextBoundary` adapter and the two-enum split, the #30 drain generalization, save composition, neighbour contracts). The standing review item is scoped to the **projectors** rather than to #46 — #46 references nothing, so the only place a foreign write could hide is root-side code holding both sides. Status IN REVIEW. |
+| 0.2 | 2026-12-23 | — | **ERR-046-001**: §4.5 records under #46's own #33 cause; §4.6 and §4.7 follow. |
+| 0.3 | 2026-12-24 | — | **ERR-030-061** (PR #601 review): §4.5 drains until empty and names the `DropPendingDeltas` call. |
+| 0.4 | 2026-12-24 | — | **ERR-030-061** (PR #601 second review): §4.5 names `OnPlayerDeparted`, which replaces `DropPendingDeltas`. |
 #endregion

@@ -14,7 +14,31 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 17, 2026 (Collision #3 regression) — **v2.286 (first recorded as v2.282).** `MatchEngineCollisionTraceTests.cs` v1.2 adds a mirrored pending-whistle test for first delivery, unsaturated normalized force and continued dwell after Resolve skips the collision pass (ERR-003-012). Test only.
+> **Last Updated:** December 24, 2026 — **v2.292 — Human Systems #33, PR #601 review.** `HumanSystemsState` v1.2: `RecordClubResult` throws `ArgumentException` for a repeated player id before changing any player (#33 F8). `MoraleReasonTests` v1.1 adds two cases, adjacent and separated, which both failed against v1.1 of the class. No save block, schema, RNG stream, domain tag or draw site.
+
+> **Last Updated (prior):** December 23, 2026 (later) — **v2.291 — Human Systems #33 T0b, morale reasons (ERR-033-006, ERR-033-007).** New `MoraleCause`, `MoraleReason`, `MoraleReasonRules`, `ResultExpectation` and `AssemblyInfo`, all v1.0. `HumanSystemsState`, `HumanSystemsDay`, `HumanSystemsDayInput`, `HumanSystemsConstants` and `MatchDayResult` move to v1.1: morale follows remembered strengths instead of the day's inputs, and the win delta, benching penalty, damping and minutes bound are gone. `MoraleReasonTests` v1.0 is new; `HumanSystemsT0Tests` v1.2 drops the old formula tests. No other assembly references it. No save block, schema, RNG stream, domain tag or draw site.
+
+> **Last Updated (prior):** December 23, 2026 — **v2.290 — Human Systems #33 T0.** New `src/human-systems/` assembly (`TacticalDirector.HumanSystems`, Management tier): `MoraleState`, `PersonalityProfile`, `HumanSystemsState`, `HumanSystemsDay`, `HumanSystemsDayInput`, `MatchDayResult`, `PairwiseRelationship`, `PairwiseRelationshipStore`, `CliqueDeriver`, `HumanSystemsView`, `MentoringPlan` and `HumanSystemsConstants`, all v1.0. `HumanSystemsT0Tests` v1.1 adds the damped-target lock (T-HS-MOR-001), both bounds of the routed deltas and the player ID guards. No other assembly references it. No save block, schema, RNG stream, domain tag or draw site.
+
+> **Last Updated (prior):** December 24, 2026 (PR #600 review) — **v2.289.** `RoundRobinDivision.cs` v1.1
+> refuses impossible goal totals and unmirrored legs. `SeasonCompetitionRoundRobin.cs` v1.1 adds
+> the public `DeriveInstanceSeed` and checks stored points against the `SeasonLoopConstants` rule.
+> `CompetitionConstants.cs` v1.3 adds `COMPETITION_INSTANCE_SEED_DOMAIN`. `CompetitionSetTests.cs`
+> v1.4 and `SeasonCompetitionRoundRobinTests.cs` v1.1 cover truncation, oversized counts, trailing
+> bytes, goal totals, leg order, seeds, points and whole-season round trips. Full Linux PR gate PASSED (non-certifying):
+> 5,051 passed, 0 failed, 236 skipped over 38 suites (Competition 32, SeasonSave 588, ClientApp 319,
+> MatchEngine 1,154). Repository tooling: 385 tests run, 2 skipped, 0 failed.
+
+> **Last Updated (prior):** December 23, 2026 (Competition Structure #43 T2) — **v2.288.**
+> Added the immutable division records, standalone COMP v2 layout and SeasonCompetitionRoundRobin
+> integration seam. Tested result application after restore and the staged membership swap
+> using #30 final standings. SeasonSaveManager and SeasonLoop reject a two-division registry
+> in live career paths while those paths are league-only. Targeted Linux gate passed 512 tests with one opt-in diagnostic skipped. Assembly tiers,
+> metadata and document consistency passed. The pinned Unity Editor compile is pending.
+
+> **Last Updated (prior):** December 22, 2026 (Competition Structure #43 T0/T1) — **v2.287.** Added the Competition assembly, league id, immutable registry, COMP codec and tests, plus the SeasonSave frame wrapper. `SeasonSaveManager.Save` and `SeasonLoop.Restore` now require the registry. `CareerSession` forwards the loaded instance, and client slots support the approved v8 exception. Regression coverage exercises malformed blocks, required arguments, restore identity, v8 upgrade and the 40-checkpoint pre-#43 comparison. The Linux PR gate passed 5,018 tests with 236 skipped and zero failures (MatchEngine 1,154, SeasonSave 575, ClientApp 319, Competition 12). Tooling passed 383 tests with two skipped. The pinned Unity 6000.4.9f1 compile is pending.
+
+> **Last Updated (prior):** December 17, 2026 (Collision #3 regression) — **v2.286 (first recorded as v2.282).** `MatchEngineCollisionTraceTests.cs` v1.2 adds a mirrored pending-whistle test for first delivery, unsaturated normalized force and continued dwell after Resolve skips the collision pass (ERR-003-012). Test only.
 
 > **Last Updated (prior):** December 17, 2026 (Collision #3 audit) — **v2.285 (first recorded as v2.281).** `CollisionSystem.cs` v1.15 documents the Stage 0 MatchEngine stumble scratch output under ERR-003-012. XML comment only.
 
@@ -3064,6 +3088,12 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.292 | 2026-12-24 | — | Human Systems #33: `RecordClubResult` refuses a repeated player id (PR #601 review). |
+| 2.291 | 2026-12-23 | — | Human Systems #33 T0b: morale reasons replace the T0 morale formula (ERR-033-006, ERR-033-007). |
+| 2.290 | 2026-12-23 | — | Human Systems #33 T0: new `src/human-systems/` assembly at v1.0 and `HumanSystemsT0Tests` v1.1. |
+| 2.289 | 2026-12-24 | — | #43 T2 review: division coherence checks, named instance seed and decoder tests (ERR-043-004/005/006). |
+| 2.288 | 2026-12-23 | — | #43 T2 round-robin records, standalone COMP v2 codec, fixture and table conversion, and staged promotion/relegation. |
+| 2.287 | 2026-12-22 | — | Competition #43 T0/T1 and review. The COMP v1 codec reports malformed data consistently. SeasonSaveManager v1.37 and SeasonLoop v1.55 require the competition registry. CareerSession v1.12 carries it from the loaded save. |
 | 2.286 | 2026-12-17 | — | ERR-003-012: MatchEngineCollisionTraceTests v1.2 covers one-time knockdown delivery across a pending keeper whistle for both teams. |
 | 2.285 | 2026-12-17 | — | ERR-003-012: describe the Stage 0 stumble scratch output in the CollisionSystem v1.15 XML comment. |
 | 2.284 | 2026-12-21 | — | UI Toolkit D3 fix (PR #593): `UiKeyboardScope` v1.3 defers focus-outline removal after blur; `UiComponentTests` v1.5. |

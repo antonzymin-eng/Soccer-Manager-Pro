@@ -1,8 +1,9 @@
 # Personalities, Morale & Squad Dynamics #33 — Section 6: Performance
 
 **Created:** July 23, 2026
-**Last Updated:** July 23, 2026 (v0.1 — initial authoring)
-**Version:** 0.1
+**Last Updated:** December 23, 2026 (v0.2 — morale reasons, ERR-033-006/-007)
+**Last Updated (prior):** July 23, 2026 (v0.1 — initial authoring)
+**Version:** 0.2
 **Status:** APPROVED
 
 ---
@@ -17,7 +18,7 @@ club-scoped pairwise set. There is **no** per-frame or per-match-tick cost; the 
 
 ## 6.2 Cost shape
 
-- **Per-player daily:** O(1) integer arithmetic. No allocation in the daily step (structs passed `ref`/`in`).
+- **Per-player daily:** O(causes) integer arithmetic, with three causes at first. No allocation in the daily step (structs passed `ref`/`in`).
 - **Per-club pairwise:** the store is **club-scoped** at the minimal tier — O(squad²) pairs bounded by
   `CLUB_SQUAD_SIZE²` (≤ 25² = 625 per club), touched once per day; a deterministic pass, no draw. Cross-club
   relationships (the O(global²) case) are a **recorded deep-tier extension**, deliberately not built (§7), so
@@ -30,7 +31,7 @@ club-scoped pairwise set. There is **no** per-frame or per-match-tick cost; the 
 
 ## 6.3 Save cost
 
-The `HUMAN_SYSTEMS_SAVE_FORMAT_VERSION` sub-blob is per-player fixed-width state + the per-club pairwise set —
+The `HUMAN_SYSTEMS_SAVE_FORMAT_VERSION` sub-blob is per-player fixed-width state, a short list of non-zero morale reasons (§4.5) + the per-club pairwise set —
 serialized once per save alongside the other season sub-blobs (no RNG cursor, KD-7). No per-tick serialization.
 
 ## 6.4 Determinism / perf gate
@@ -44,4 +45,5 @@ carry its own perf note.
 | Version | Date | Author | Notes |
 |---|---|---|---|
 | 0.1 | 2026-07-23 | — | Initial §6 (world-tick cadence, per-club-bounded cost, save cost). Status IN REVIEW. |
+| 0.2 | 2026-12-23 | — | **ERR-033-006**: daily and save cost include the morale reasons. |
 #endregion
