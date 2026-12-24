@@ -14,7 +14,14 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 24, 2026 (PR #600 review) — **v2.289.** `RoundRobinDivision.cs` v1.1
+> **Last Updated:** December 24, 2026 (PR #600 second review) — **v2.290.** `RoundRobinDivision.cs`
+> v1.2 compares both rows of a fixture that is each club's only match. `CompetitionSetTests.cs` v1.5
+> covers it. `SeasonCompetitionRoundRobin.cs` v1.2 corrects the points-check comment only.
+> The four suites that use the Competition assembly passed on the
+> Linux shim (non-certifying): 1,094 passed, 0 failed, 8 skipped (Competition 36, SeasonSave 588,
+> ClientApp 319, Discipline 151). The full local gate was not rerun; it last passed on the `441950a6` source.
+
+> **Last Updated (prior):** December 24, 2026 (PR #600 review) — **v2.289.** `RoundRobinDivision.cs` v1.1
 > refuses impossible goal totals and unmirrored legs. `SeasonCompetitionRoundRobin.cs` v1.1 adds
 > the public `DeriveInstanceSeed` and checks stored points against the `SeasonLoopConstants` rule.
 > `CompetitionConstants.cs` v1.3 adds `COMPETITION_INSTANCE_SEED_DOMAIN`. `CompetitionSetTests.cs`
@@ -3082,6 +3089,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.290 | 2026-12-24 | — | #43 T2 second review: clubs must agree on a shared only match (ERR-043-005). |
 | 2.289 | 2026-12-24 | — | #43 T2 review: division coherence checks, named instance seed and decoder tests (ERR-043-004/005/006). |
 | 2.288 | 2026-12-23 | — | #43 T2 round-robin records, standalone COMP v2 codec, fixture and table conversion, and staged promotion/relegation. |
 | 2.287 | 2026-12-22 | — | Competition #43 T0/T1 and review. The COMP v1 codec reports malformed data consistently. SeasonSaveManager v1.37 and SeasonLoop v1.55 require the competition registry. CareerSession v1.12 carries it from the loaded save. |

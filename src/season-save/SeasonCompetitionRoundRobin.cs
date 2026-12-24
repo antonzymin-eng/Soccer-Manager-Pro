@@ -135,7 +135,8 @@ namespace TacticalDirector.SeasonSave
         }
 
         // #30 owns the points rule, so stored points are checked here rather than in the #43 codec.
-        // Changing the points values partway through a season is refused, not mixed into one table.
+        // If the active values would change any club's total for results already played, continuation is
+        // refused. A change that leaves every stored total correct, such as to an unused value, is accepted.
         private static LeagueTable WorkingTable(RoundRobinDivision division)
         {
             var rows = new LeagueTableRow[division.Standings.Count];
@@ -186,4 +187,5 @@ namespace TacticalDirector.SeasonSave
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-12-23 | —      | Initial T2 implementation. |
 // | 1.1     | 2026-12-24 | —      | Name and domain-separate the instance seed; check stored points (ERR-043-004/005). |
+// | 1.2     | 2026-12-24 | —      | Correct the points-check comment; no behaviour change. |
 #endregion
