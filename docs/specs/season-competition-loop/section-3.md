@@ -1,7 +1,9 @@
 # Season & Competition Loop Specification #30 — Section 3: Algorithms
 
 **Created:** July 22, 2026
-**Last Updated:** November 20, 2026 (v2.28 — #44 T3 defines quick-sim cards, their commit point, and scoreline compatibility.)
+**Last Updated:** December 24, 2026 (v2.30 — ERR-030-061: slot 3 empties each morale queue; a transfer drops undelivered deltas)
+**Last Updated (prior):** December 23, 2026 (v2.29 — ERR-030-061: how #30 feeds #33 morale reasons)
+**Last Updated (prior):** November 20, 2026 (v2.28 — #44 T3 defines quick-sim cards, their commit point, and scoreline compatibility.)
 **Last Updated (prior):** November 18, 2026 (v2.27 — Describe shutdown checkpoints and discard of a cancelled round.)
 **Last Updated (prior):** October 20, 2026 (v2.26 — ERR-030-057: §3.5 (d″) pseudocode guards a null #28 boundary and derives #31's window from the next calendar's opening fixture day; the (c′) note records that the window's close does not follow roll timing)
 **Last Updated (prior):** October 20, 2026 (v2.25 — ERR-030-056: §3.5 gains step (d″), #31's staged boundary, and names `SubmitTransferBid` as ERR-030-005's mid-season roster commit)
@@ -237,7 +239,7 @@ suspensions have joined, citing ERR-044-002/ERR-044-003 and the code sites; only
 **Last Updated (prior):** July 25, 2026 (v0.9 — ERR-030-010 §3.7 venue correction, found at #30 T0; prior v0.8 back-prop ERR-030-009 #44 availability-filter null seam in §3.4; prior v0.7 ERR-030-007, v0.6 ERR-030-006, v0.5 ERR-030-004, v0.4 ERR-030-003, v0.3 ERR-030-002, v0.2 PASS-1)
 **Last Updated (prior):** July 25, 2026 (v0.8 — back-props ERR-030-008 board tick-order seam + ERR-030-009 JobSecurity derived band; prior v0.7 ERR-030-007 academy, v0.6 ERR-030-006 staff, v0.5 ERR-030-004, v0.4 ERR-030-003, v0.3 ERR-030-002, v0.2 PASS-1)
 **Last Updated (prior):** July 27, 2026 (v1.0 — **ERR-030-015**: §3.5's boundary roll gains step (c′), the calendar rebuild it omitted, without which a rolled season is permanently unplayable; found at #30 T3. Also consolidates the TWO stale `Version` fields this header carried — the drift class `spec-error-log.md` v1.43 records. Prior v0.9 ERR-030-010 §3.7 venue correction; v0.8 back-props ERR-030-008/009; v0.7 ERR-030-007, v0.6 ERR-030-006, v0.5 ERR-030-004, v0.4 ERR-030-003, v0.3 ERR-030-002, v0.2 PASS-1)
-**Version:** 2.28
+**Version:** 2.30
 **Status:** APPROVED
 **Source:** `docs/tracking/season-competition-loop-design.md` v0.2
 
@@ -352,7 +354,9 @@ RunWorldTickInFixedOrder():                 # the KD-2 choke point — pinned or
     #                           ProgressionEngine.AdvanceDay here, before slot 2 — see §3.3.2)
     # 2. training      (#29)  — LIVE (T2, August 6, 2026: SeasonLoop.RunCareerDaySteps drives
     #                           PlayerCareerStates.AdvanceTrainingDay here — see §3.3.2)
-    # 3. human-systems (#33)  — NULL SEAM today
+    # 3. human-systems (#33)  — NULL SEAM today (ERR-030-061 — live at #33 T2: drain the morale-delta
+    #                           producers, build each player's standing values, then
+    #                           AdvanceHumanSystemsDay — see §3.3.3)
     # 4. injuries      (#41)  — LIVE (T2, August 6, 2026: AdvanceMedicalDay, armed at the balance
     #                           pass — see §3.3.2. ERR-030-002 — after #28/#29 so the injury-risk
     #                           assembly reads the day's updated fatigue/condition; before the world-day tick)
@@ -473,6 +477,64 @@ slots 0–11 run at the top of `AdvanceAndPlayNextRound`, before selection and r
 - **The re-run is a no-op.** Both live steps are idempotent per day via their own cursors (F6), so
   the next advance re-entering the same world day advances nothing twice. `AdvanceAndPlayNextRound`
   runs the slots only after every one of its guards, so a refused call advances no cursor.
+
+### 3.3.3 How #30 feeds morale (ERR-030-061, December 23, 2026; live at #33 T2)
+
+#33 remembers why a player is happy or unhappy (#33 KD-9). #30 supplies the facts, as values. With #33 unwired,
+nothing below runs. Everything except the producer calls MUST be
+connected in one landing, #33 T2, because a missing part fails silently. Each producer's own landing (#35 T2, #46 T3)
+MUST connect its slot-3 drain and its transfer drop together.
+
+**1. Each day, at slot 3.**
+
+```
+for each producer in MoraleDeltaProducers, in one fixed order:      # {#35, #46}, each from its own landing
+    for each player p in ascending PlayerId:
+        while producer.TryTakePendingDelta(p, out d):                # oldest first, until none is left
+            humanSystems.RecordReason(p, producer.Cause, d)
+for each player p in ascending PlayerId:
+    standing[LongInjury] := LongInjuryStandingPermille(recoveryRemaining(p))     # #33 §3.1.1 over the #41 value
+    humanSystems.AdvanceHumanSystemsDay(p, new HumanSystemsDayInput(standing), worldDay)
+```
+
+- **ERR-030-024's sum and clamp are retired.** Each producer has its own #33 cause with its own cap, so there is
+  no shared field to overflow and the player can see which cause applied.
+- **Each pass empties the queue.** One call returns one delta, and a player can have several waiting, for example
+  after two press answers. Taking only one would deliver the next a day late, after a fade, and change morale.
+  Oldest first is part of the contract because the cap makes order matter: from 0 with a cap of 100, `+150` then
+  `−30` gives 70, and `−30` then `+150` gives 100.
+- **The drain also runs on the fixture day's second pass** (§3.3.2), where the day step is a no-op. An answer
+  given after the first pass is therefore recorded that day and acts on the next, not lost.
+- Slot 3 runs before slot 4, so the injury value is the one #41 committed on the **previous** day. With #41
+  unwired it is 0.
+
+**2. After each fixture (§3.4).** #30 classifies the fixture for each club and calls #33 `RecordClubResult` with
+that club's unfiltered roster ids. Slot 3 has already run on a fixture day, so the result first acts the next day.
+
+```
+gap := homeElevenMean + ResultExpectationHomeAdvantage − awayElevenMean      # rating points, float
+home := gap ≥  ResultExpectationGap ? Favourite : gap ≤ −ResultExpectationGap ? Underdog : Even
+away := the mirror of home (Favourite ↔ Underdog)
+```
+
+`homeElevenMean` and `awayElevenMean` are `SquadRating.StartingElevenMean` (range 1 to 20) of the **available**
+squads the fixture was resolved with, on both resolution paths. Expectation MUST NOT read the scoreline, the
+simulation's random draw or morale. **Worked example:** home 12.0, away 11.0, gap `12.0 + 0.5 − 11.0 = 1.5`, so the
+home club is the favourite and the away club the underdog. With the venues swapped, `11.0 + 0.5 − 12.0 = −0.5`, so
+both are even.
+
+**3. After a completed transfer.** When `SubmitTransferBid` (§3.5) returns `Accepted`, for a buy and for a sale:
+
+```
+for each producer in MoraleDeltaProducers:  producer.DropPendingDeltas(playerId)     # #35 FR-ME-035, #46 FR-NW-028
+humanSystems.OnClubChanged(playerId)                                                 # once (#33 FR-HS-033)
+```
+
+- **The drop is needed because the player keeps his id.** Without it, slot 3 would record an undelivered old-club
+  effect the next day, after `OnClubChanged` had cleared his reasons.
+- `OnClubChanged` MUST be checked as callable before the roster commit, so it cannot fail after it.
+  `DropPendingDeltas` does nothing for a player with nothing waiting, and never fails.
+- A refused bid drops and records nothing.
 
 ## 3.4 Playing a round (FR-SN-012..013b / KD-9)
 
@@ -828,6 +890,13 @@ AdvanceAndPlayNextRound(squads: ISquadProvider):
         # appearance record is written BEFORE the pinned apply/emit/mark sequence — it is the only
         # fallible call placed BEFORE `f.Played := true` in this block (M6, ERR-030-037 — see below).
         # Both clubs are validated before either is written (pair-atomic, AR pass 3).
+        if human systems are wired:             # §3.3.3 / ERR-030-061 — live at #33 T2. Everything that can
+                                                # refuse runs HERE, before this fixture's first write, so
+                                                # the recording after `f.Played := true` cannot fail. When
+                                                # wired, both resolution paths also output the two eleven
+                                                # means, and the roster ids are non-null even without #44.
+            homeExpectation, awayExpectation := ClassifyExpectation(homeElevenMean, awayElevenMean)
+            RequireMoraleRecords(homeRosterIds, awayRosterIds)      # refuses a missing record or a repeated id
         RecordFixtureAppearances(f.HomeClubId, homeXi, f.AwayClubId, awayXi, worldDay)
         Table.ApplyResult(result)              # (1) table  — FR-SN-013 order, every fixture
         EmitMatchOutcome(result)               # (2) event  — producer only (KD-3), one per fixture
@@ -837,6 +906,11 @@ AdvanceAndPlayNextRound(squads: ISquadProvider):
         #      projector. Sharing one hook would make #46's most basic item type depend on #35 being
         #      approved; two null seams cost nothing and coalesce into one hook if both land.
         f.Played := true
+        if human systems are wired:             # §3.3.3 — once per club per PLAYED fixture. After the mark,
+                                                # so a retry cannot record it twice; before the discipline
+                                                # commit, whose throw would otherwise lose it (M17)
+            RecordClubResult(homeRosterIds, resultFor(home), homeExpectation)
+            RecordClubResult(awayRosterIds, resultFor(away), awayExpectation)
         # #44 T2 (FR-DC-011): one ban-serving decrement per club per PLAYED fixture the banned player
         # did NOT appear in, on BOTH resolution paths — deliberately NOT gated on a career being wired
         # (a ban is served by the club playing WITHOUT him; ERR-044-003 stage 1). Placed AFTER
@@ -1253,4 +1327,6 @@ formula inputs and tuning remain T3b2; this back-prop grants no amount-productio
 | 2.26 | 2026-10-20 | — | **ERR-030-057** (#31 T2 AR round 2): §3.5 (d″) pseudocode read `boundary.RetiredPlayerIds` unconditionally although `boundary` is null without #28 — now `boundary ? … : []` for the retirees, the arrivals and the FR-DC-013 drop, matching `SeasonLoop.RollToNextSeason`; (d″) derives the window as `SummerWindowFor(clock, Calendar.DayOfRound(0))` against the already-rolled calendar (ERR-031-011, was `SummerWindowFrom(clock)`); the (d″) paragraph and the (c′) correction note record that the window's close no longer follows roll timing — only its open day (the season-begin day) and #28's regen construction day do. |
 | 2.27 | 2026-11-18 | — | Describe shutdown checkpoints and discard of a cancelled round. |
 | 2.28 | 2026-11-20 | — | #44 T3 defines quick-sim cards, their commit point, and scoreline compatibility. |
+| 2.29 | 2026-12-23 | — | **ERR-030-061** (#33 ERR-033-006 back-prop, owner-approved): new §3.3.3 defines the slot-3 drain and standing values, the expectation category and the change-of-club call. §3.4 records each played fixture once per club, with all checks before the first write. ERR-030-024's sum and clamp are retired. Live at #33 T2; no code today. |
+| 2.30 | 2026-12-24 | — | **ERR-030-061** (PR #601 review): §3.3.3 drains every waiting delta, oldest first, and an accepted transfer drops the player's undelivered deltas before `OnClubChanged`. The §3.4 pre-check also refuses a repeated player id. The id was `ERR-030-060` until PR #600 was found to use it. No code today. |
 #endregion

@@ -1,8 +1,11 @@
 # Personalities, Morale & Squad Dynamics #33 — Section 8: References & Cross-References
 
 **Created:** July 23, 2026
-**Last Updated:** July 23, 2026 (v0.1 — initial authoring)
-**Version:** 0.1
+**Last Updated:** December 24, 2026 (v0.4 — ERR-030-061: renumbered id only)
+**Last Updated (prior):** December 23, 2026 (v0.3 — morale reasons, ERR-033-006/-007)
+**Last Updated (prior):** December 23, 2026 (v0.2 — ERR-033-005)
+**Last Updated (prior):** July 23, 2026 (v0.1 — initial authoring)
+**Version:** 0.4
 **Status:** APPROVED
 
 ---
@@ -17,7 +20,12 @@
 | XC-033-004 | #22 Living World — FR-LW-004 `PlayerEdge` read-only mirror, `WorldLoop` phase-2 read, FR-LW-032 activation gate, `T-LW-U-035` | **#33 is the producer** of the vol-2 §2.1 edge this consumes (this spec fills XC-022-002) |
 | XC-033-005 | #28 Player Progression — season-boundary regen/retirement roster churn | roster-lifecycle lockstep (FR-HS-027) |
 | XC-033-006 | #34 Staff (future) — non-identity mentoring pairing producer | deferred routing seam (KD-5) |
-| XC-033-007 | #46 News/Inbox (future) — man-management morale write | the sole write-INTO-#33 consumer (deferred, KD-3) |
+| XC-033-007 | #46 News/Inbox (future) — man-management delta | produces a bounded delta that the root records under #46's own morale cause; #46 never writes #33 state (ERR-033-004, ERR-033-006; deferred, KD-3) |
+| XC-033-008 | #35 Media & Press (future) — answer consequence | produces a bounded delta that the root records under #35's own morale cause (ERR-033-006; deferred) |
+| XC-033-009 | #45 Board & Ownership (future) — board value | a standing morale cause at #45 T3 (ERR-045-003; deferred) |
+| XC-033-010 | #30 Season loop §3.3.3 — results, expectation, transfers | the root records results and club changes at #33 T2 (ERR-030-061) |
+| XC-033-011 | #41 Injuries & Medical — `InjuryState.RecoveryRemaining` | the value behind the long-injury standing cause, routed by the root as an `int` (read, T2) |
+| XC-033-012 | #31 Transfers FR-TX-023 — stable `PlayerId` across a transfer | morale follows the player; FR-HS-033 is the one exception (ERR-031-018) |
 
 **Producer side of XC-022-002:** #22 §8's `XC-022-002` (`vol-2 §2.1 social graph | edge model + clique
 threshold (FR-LW-004)`) names the vol-2 model this spec realizes. #33 is that producer; the `PlayerEdge`
@@ -44,4 +52,7 @@ the #21 G2 precedent). Deep-tier empirical fitting (if pursued) records its cita
 | Version | Date | Author | Notes |
 |---|---|---|---|
 | 0.1 | 2026-07-23 | — | Initial §8 (XC-033-* cross-references, XC-022-002 producer side, determinism-namespace note, Master Vol 2 basis). Status IN REVIEW. |
+| 0.2 | 2026-12-23 | — | ERR-033-005: XC-033-007 names the routed delta instead of a direct morale write. |
+| 0.3 | 2026-12-23 | — | **ERR-033-006**: XC-033-007 names #46's own cause; XC-033-008..012 added. |
+| 0.4 | 2026-12-24 | — | The morale-feed back-prop is renumbered to **ERR-030-061**, because PR #600 already used its first id. No other change. |
 #endregion

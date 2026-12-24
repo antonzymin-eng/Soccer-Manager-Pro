@@ -1,7 +1,7 @@
 // File:     src/client-app/tests/ClientChangeRequestsTests.cs
 // Created:  2026-10-08
-// Modified: 2026-10-15 (Match Flow §6 client locks)
-// Modified (prior): 2026-10-08
+// Modified: 2026-12-23 (not-applied causes)
+// Modified (prior): 2026-10-15 (Match Flow §6 client locks)
 // Author:   —
 // Spec:     S0 journey §14.5 / I-Q06–10, Code Standards #20
 // Purpose:  Adversarial suffix/payload/cursor, multi-order and send/refusal/end outcome coverage.
@@ -103,7 +103,7 @@ namespace TacticalDirector.ClientApp.Tests
 
         private static LiveMatchFrame Frame(
             ulong tick, int bench, bool sentOff = false, PendingSubstitution[] pending = null,
-            int secondBench = -1)
+            int secondBench = -1, bool matchEnded = false)
         {
             var cues = new LiveAgentCue[MatchEngineConstants.SQUAD_SIZE];
             cues[1] = new LiveAgentCue(0, sentOff, bench, false, MatchEngineConstants.NO_PLAYER_ID);
@@ -112,7 +112,7 @@ namespace TacticalDirector.ClientApp.Tests
                 tick, default(Vector3), MatchEngineConstants.NO_POSSESSION,
                 new Vector2[MatchEngineConstants.SQUAD_SIZE], cues,
                 new int[MatchEngineConstants.TEAM_COUNT], default(Scoreline),
-                false, MatchPeriod.FirstHalf, RestartBanner.None, pending);
+                matchEnded, matchEnded ? MatchPeriod.FullTime : MatchPeriod.FirstHalf, RestartBanner.None, pending);
         }
 
         private static ClientChangeRecord SubmitSubstitution(ClientChangeRequests requests, Dispatcher dispatcher,
@@ -192,6 +192,8 @@ namespace TacticalDirector.ClientApp.Tests
             requests.Reconcile(new[] { a, b }, Empty, true);
             Assert.AreEqual(ClientChangeStatus.NotApplied, first.Status);
             Assert.AreEqual(ClientChangeStatus.NotApplied, second.Status);
+            Assert.AreEqual(ClientChangeEndReason.MatchEnded, first.EndReason);
+            Assert.AreEqual(ClientChangeEndReason.MatchEnded, second.EndReason);
         }
 
         [Test]
@@ -203,6 +205,7 @@ namespace TacticalDirector.ClientApp.Tests
             LiveMatchFrame dismissed = Frame(11, -1, sentOff: true);
             requests.ObserveFrame(in dismissed);
             Assert.AreEqual(ClientChangeStatus.NotApplied, row.Status);
+            Assert.AreEqual(ClientChangeEndReason.OutgoingSentOff, row.EndReason);
             Assert.IsFalse(requests.IsSubstitutionPending);
         }
 
@@ -221,6 +224,48 @@ namespace TacticalDirector.ClientApp.Tests
             LiveMatchFrame cancelled = Frame(12, -1, pending: new PendingSubstitution[0]);
             requests.ObserveFrame(in cancelled);
             Assert.AreEqual(ClientChangeStatus.NotApplied, row.Status);
+            Assert.AreEqual(ClientChangeEndReason.Unattributed, row.EndReason, "no cause was observed, so none is claimed");
+        }
+
+        [TestCase(false, ClientChangeEndReason.MatchEnded)]
+        [TestCase(true, ClientChangeEndReason.OutgoingSentOff)]
+        public void FullTimeFrameNamesTheMatchEndUnlessTheOutgoingPlayerWasSentOff(bool sentOff, ClientChangeEndReason expected)
+        {
+            // A fast match can present full time as the first frame after the dismissal, so both facts
+            // can be visible at once. The engine empties its queue at full time in either case.
+            var requests = new ClientChangeRequests(TeamTactic.Balanced);
+            ClientChangeRecord row = SubmitSubstitution(requests, new Dispatcher());
+            var evidence = new[] { new TickStampedCommand(10, row.Command) };
+            requests.Reconcile(evidence, Empty, false);
+            LiveMatchFrame ended = Frame(11, -1, sentOff, new PendingSubstitution[0], matchEnded: true);
+            requests.ObserveFrame(in ended);
+            requests.Reconcile(evidence, Empty, true);
+            Assert.AreEqual(ClientChangeStatus.NotApplied, row.Status);
+            Assert.AreEqual(expected, row.EndReason, "the end barrier must not rewrite a cause already observed");
+        }
+
+        [Test]
+        public void SubstitutionNeverHandledBeforeTheEndBarrierNamesTheMatchEnd()
+        {
+            var requests = new ClientChangeRequests(TeamTactic.Balanced);
+            ClientChangeRecord row = SubmitSubstitution(requests, new Dispatcher());
+            requests.Reconcile(Empty, Empty, true);
+            Assert.AreEqual(ClientChangeStatus.NotApplied, row.Status);
+            Assert.AreEqual(ClientChangeEndReason.MatchEnded, row.EndReason);
+        }
+
+        [Test]
+        public void SubstitutionMadeAtTheLastStoppageStaysAppliedAtFullTime()
+        {
+            var requests = new ClientChangeRequests(TeamTactic.Balanced);
+            ClientChangeRecord row = SubmitSubstitution(requests, new Dispatcher());
+            var evidence = new[] { new TickStampedCommand(10, row.Command) };
+            requests.Reconcile(evidence, Empty, false);
+            LiveMatchFrame ended = Frame(11, 0, pending: new PendingSubstitution[0], matchEnded: true);
+            requests.ObserveFrame(in ended);
+            requests.Reconcile(evidence, Empty, true);
+            Assert.AreEqual(ClientChangeStatus.Applied, row.Status);
+            Assert.AreEqual(ClientChangeEndReason.Unattributed, row.EndReason);
         }
 
         [Test]
@@ -238,4 +283,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-10-08 | —      | Adversarial new-evidence and persistent outcome cases. |
 // | 1.1     | 2026-10-15 | —      | Match Flow §6 (PR #505): pending until the incoming bench cue; two accepted orders share one stoppage; full time settles both; dismissal cancels without claiming Applied; queue disappearance is cancellation evidence without a new event. |
+// | 1.2     | 2026-12-23 | —      | substitution-outcome-copy: NotApplied causes, including a dismissal first seen on the full-time frame, and a last-stoppage execution that must stay Applied. |
 #endregion

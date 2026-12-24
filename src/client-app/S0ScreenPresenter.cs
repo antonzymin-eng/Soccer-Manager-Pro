@@ -1,7 +1,7 @@
 // File:     src/client-app/S0ScreenPresenter.cs
 // Created:  2026-10-08
-// Modified: 2026-10-29 (reopened substitution re-derives bench availability)
-// Modified (prior): 2026-10-21
+// Modified: 2026-12-23 (accepted and not-applied substitution copy)
+// Modified (prior): 2026-10-29 (reopened substitution re-derives bench availability)
 // Author:   —
 // Spec:     S0 journey §§14.3–14.8, binding contracts §§2–4, Code Standards #20
 // Purpose:  Consumed four-screen presentation, staging, enablement, copy, statistics and disclosure state.
@@ -773,7 +773,7 @@ namespace TacticalDirector.ClientApp
                 switch (row.Status)
                 {
                     case ClientChangeStatus.Pending:
-                        suffix = IsPaused && !IsFullTime ? "pending_paused" : "pending";
+                        suffix = PendingSuffix(row.EngineAccepted, IsPaused && !IsFullTime);
                         break;
                     case ClientChangeStatus.Applied:
                         suffix = "applied";
@@ -782,7 +782,7 @@ namespace TacticalDirector.ClientApp
                         suffix = row.Command.Kind == ManagerCommandKind.Substitute ? RefusedSuffix(row.RefusalReason) : "refused";
                         break;
                     case ClientChangeStatus.NotApplied:
-                        suffix = "not_applied";
+                        suffix = row.Command.Kind == ManagerCommandKind.Substitute ? NotAppliedSuffix(row.EndReason) : "not_applied";
                         break;
                     case ClientChangeStatus.SendFailure:
                         suffix = "send_failure";
@@ -930,6 +930,27 @@ namespace TacticalDirector.ClientApp
             return false;
         }
 
+        // Only a substitution is accepted before it happens; a mentality change applies when it is handled.
+        private static string PendingSuffix(bool accepted, bool paused)
+        {
+            if (accepted)
+                return paused ? "accepted_paused" : "accepted";
+            return paused ? "pending_paused" : "pending";
+        }
+
+        private static string NotAppliedSuffix(ClientChangeEndReason reason)
+        {
+            switch (reason)
+            {
+                case ClientChangeEndReason.MatchEnded:
+                    return "not_applied_ended";
+                case ClientChangeEndReason.OutgoingSentOff:
+                    return "not_applied_sent_off";
+                default:
+                    return "not_applied"; // no observed cause
+            }
+        }
+
         private static string RefusedSuffix(SubstitutionRequestStatus reason)
         {
             switch (reason)
@@ -994,4 +1015,5 @@ namespace TacticalDirector.ClientApp
 // | 1.3     | 2026-10-15 | —      | PR #505 review (Medium): choice lists also rebuild when the set of players reserved by pending engine or client requests changes (bitmask), including on a request-state change without a new frame. An accepted request changes no roster cue, so a second dialog could offer the same outgoing or bench player. |
 // | 1.4     | 2026-10-21 | —      | Gate J J-01: bench choices the engine's goalkeeper role check would refuse for the selected outgoing player stay listed but unavailable, with a reason (the keeper fallback after a sent-off keeper is admitted once); entry needs a role-legal pair. J-02: a Refused substitution row names the engine's typed reason. J-04: FeedbackStatus and PitchMarkerIsHome feed glyph/colour reinforcement only. |
 // | 1.5     | 2026-10-29 | —      | PR #518 review (P2): OpenSubstitution re-derives bench availability after clearing the draft, so a cancelled goalkeeper pick no longer leaves bench choices greyed out with its reason on reopen. |
+// | 1.6     | 2026-12-23 | —      | substitution-outcome-copy: an accepted substitution reads as waiting for a stoppage, not as merely pending, and a NotApplied one names full time or the sent-off player. |
 #endregion

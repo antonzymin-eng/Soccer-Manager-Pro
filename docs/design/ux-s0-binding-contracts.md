@@ -1,8 +1,8 @@
 # System XI — S0 Binding Contracts
 
 **Created:** October 3, 2026\
-**Last Updated:** November 23, 2026\
-**Version:** 0.11\
+**Last Updated:** December 23, 2026\
+**Version:** 0.12\
 **Status:** REVIEWED IMPLEMENTATION CONTRACT — TO BUILD; Gate I PASS (journey §14.11). W13.2 setup amendment owner-approved November 23, 2026.\
 **Purpose:** complete the S0-I-001/002/003 implementation inputs for the owner-approved directions.\
 **Journey authority:** [S0 packet §14](ux-s0-pm1-journey.md#14-gate-i--p5b-implementation-handoff)\
@@ -310,6 +310,8 @@ typed components and final role output without rewriting old request identities.
 | `feedback.mentality_send_failure` | Send failure — Mentality: {0} — request could not be sent; current Mentality unchanged. |
 | `feedback.substitution_pending` | Pending — {0} {1} (shirt {2}) → {3} {4} (shirt {5}, bench slot {6}); waiting to be applied. |
 | `feedback.substitution_pending_paused` | Pending — {0} {1} (shirt {2}) → {3} {4} (shirt {5}, bench slot {6}); waiting; resume to continue. |
+| `feedback.substitution_accepted` | Accepted — {0} {1} (shirt {2}) → {3} {4} (shirt {5}, bench slot {6}); waiting for the next eligible stoppage. |
+| `feedback.substitution_accepted_paused` | Accepted — {0} {1} (shirt {2}) → {3} {4} (shirt {5}, bench slot {6}); waiting for the next eligible stoppage; resume to continue. |
 | `feedback.substitution_applied` | Applied — {0} {1} (shirt {2}) → {3} {4} (shirt {5}, bench slot {6}) at minute {7}. |
 | `feedback.substitution_refused` | Refused — {0} {1} (shirt {2}) → {3} {4} (shirt {5}, bench slot {6}); substitution count unchanged. |
 | `feedback.substitution_refused_cap` | Refused — {0} {1} (shirt {2}) → {3} {4} (shirt {5}, bench slot {6}); all substitutions are used; substitution count unchanged. |
@@ -319,6 +321,8 @@ typed components and final role output without rewriting old request identities.
 | `feedback.substitution_refused_unavailable` | Refused — {0} {1} (shirt {2}) → {3} {4} (shirt {5}, bench slot {6}); one of these players is no longer available; substitution count unchanged. |
 | `feedback.substitution_refused_windows` | Refused — {0} {1} (shirt {2}) → {3} {4} (shirt {5}, bench slot {6}); no substitution windows are left; substitution count unchanged. |
 | `feedback.substitution_not_applied` | Not applied — {0} {1} (shirt {2}) → {3} {4} (shirt {5}, bench slot {6}); the request was cancelled or the match ended before it could apply. |
+| `feedback.substitution_not_applied_ended` | Not applied — {0} {1} (shirt {2}) → {3} {4} (shirt {5}, bench slot {6}); the match ended before it could apply. |
+| `feedback.substitution_not_applied_sent_off` | Not applied — {0} {1} (shirt {2}) → {3} {4} (shirt {5}, bench slot {6}); the outgoing player was sent off. |
 | `feedback.substitution_send_failure` | Send failure — {0} {1} (shirt {2}) → {3} {4} (shirt {5}, bench slot {6}); request could not be sent; substitution count unchanged. |
 
 **Gate J copy approval:** Anton Zymin replied “approve all” on October 28, 2026 at
@@ -329,9 +333,15 @@ here and as shipped in `src/client-app/S0ScreenContent.cs` at PR #518 head `e4a0
 rewordings offered with the request were not adopted. This approves wording only; the J-04 visual
 acceptance and the rest of Gate J remain due.
 
+**Substitution outcome copy (v0.12, December 23, 2026) — wording NOT YET APPROVED.** Four roles are added:
+`feedback.substitution_accepted`, `_accepted_paused`, `_not_applied_ended` and `_not_applied_sent_off`. A request reads
+Pending until the engine accepts it, then Accepted until a stoppage. Accepted keeps the Pending badge, because nothing has
+changed on the pitch. The generic `feedback.substitution_not_applied` row stays for a request that left the engine queue with no
+observed cause. The owner asked for the fix on December 23, 2026; the final wording still needs their approval.
+
 Base-copy example: “Pending — Ben Calder (shirt 2) → Miles West (shirt 13, bench slot 2);
 waiting to be applied.” This is a planned formatting fixture, not an executed outcome.
-I-Q16 must cover all six substitution outcome roles, a translation pattern that reorders
+I-Q16 must cover every substitution outcome role, a translation pattern that reorders
 each player's first/last names and shirt independently, and the Applied minute. Build
 fixtures require indices 0–6 (0–7 for Applied), allow repetition, and reject a missing
 name/number index, an extra index or a numeric specifier on a name. Name strings
@@ -415,3 +425,4 @@ and the remaining client/host acceptance obligations still apply. No merge is au
 | 0.9 | October 28, 2026 | Owner decision of October 28 (record `p5b-real-client-acceptance.md` §10): a control that opens content in place keeps one title with a ▸/▾ state glyph. The Match View statistics toggle shows `heading.statistics` instead of `action.statistics_open` / `action.statistics_close`, and the earlier-feedback and comparison toggles gain the glyph. Binding only: no key, signature, copy text or content hash changed; `action.statistics_open` stays registered but is no longer shown. |
 | 0.10 | October 28, 2026 | Owner decisions of October 28 (record `p5b-real-client-acceptance.md` §11), copy approved by Anton Zymin in the same reply: `action.partial` becomes the report disclosure title “Partial statistics — incomplete” (was “Show partial statistics — incomplete”), shown with the ▸/▾ glyph in both states, so `action.statistics_close` is no longer shown; new `action.close` → Close for the pop-up Close control. A pop-up also closes on a click outside its frame. Register 150 → 151 roles; the catalogue content hash changes accordingly. No argument signature changed. |
 | 0.11 | November 23, 2026 | Explicit owner approval for the Home marking-scheme selector and its four base-copy roles. Register 151 → 155 roles. |
+| 0.12 | December 23, 2026 | Owner-requested substitution message fix: four `feedback.substitution_*` roles separate accepted from pending and name why a request was not applied, each with the existing `SSISSII` signature. Register 155 → 159 roles; the content hash changes. Wording pending owner approval. |
