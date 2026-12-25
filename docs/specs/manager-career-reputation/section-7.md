@@ -122,8 +122,8 @@ unchanged.
 ## 7.6 Owner decision recorded: rival managers (December 25, 2026)
 
 Recorded, not applied. The owner decided that rival managers are people who move between clubs and take their
-playing style with them (roadmap D-18; S-15 and F-9 in the
-[fast match simulation design](../../tracking/fast-match-sim-design.md)). The normative text above is
+playing style with them, in one shared system with all other staff (roadmap D-18 and D-19; section 6 of the
+[career world design](../../tracking/career-world-design.md)). The normative text above is
 unchanged until an amendment is approved. That amendment MUST settle, before #54's T0:
 
 - FR-MC-020, FR-MC-021, KD-3, §3.5 and §7.3's *"Rival manager entities at any tier #54 owns"*, which forbid
@@ -131,6 +131,8 @@ unchanged until an amendment is approved. That amendment MUST settle, before #54
 - FR-MC-023 and §7.2, which expect #22's `BackgroundTierSim` to produce rival managers. The proposal is that
   #54 decides and #22 records.
 - The tenure record, which describes one manager and must hold one for each club and for those out of work.
+- Where the person is stored. The proposal is a register owned by #34, with #54 holding a manager's jobs and
+  record.
 - FR-MC-007 and #26's `ManagerProfile`: #54 holds which manager has which style without redefining it.
 - #45, which judges only the managed club today.
 
