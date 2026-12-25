@@ -1,6 +1,6 @@
 # Fast match simulation and player match statistics
 
-**Created:** December 25, 2026 · **Version:** 0.12\
+**Created:** December 25, 2026 · **Version:** 0.13\
 **Status:** DIRECTION APPROVED. The owner approved S-1 to S-4 as recommended on December 25, 2026, and set
 S-5 to S-15 the same day. The constants and the spec amendments (phase P0) are not approved yet, and nothing here is implemented.\
 **Purpose:** Sets out how career matches should be simulated so that they are quick, score realistically and
@@ -209,9 +209,9 @@ The record has three layers:
 **Credited minutes** are defined here once. Stoppage time is not credited: a full match is 90, and extra time adds up to 30. A substitute is credited with the
 part of that time he was on for. Every per-90 figure and the career formulas use credited minutes.
 
-**Intensity** is a player's distance and sprints per credited minute against a fixed table for each position, from 800 to 1,200 per mille, and 1,000 when he has no
-credited minutes. It is not recorded when he has minutes and no recorded distance. P2 sets the table and W2 of the
-[career world design](career-world-design.md) tunes it.
+**Intensity** is a player's distance and sprints per minute actually on the pitch, stoppage time included, against a fixed table for each position, from 800 to
+1,200 per mille, and 1,000 when he was never on the pitch. It is not recorded when he was on the pitch and has no recorded distance. P2 sets the table and W2 of
+the [career world design](career-world-design.md) tunes it.
 
 Lines and metrics are worked out from the first layer, so they cannot disagree with it. The movement totals are copied to the lines as they are,
 because the positions behind them are not saved.
@@ -242,7 +242,7 @@ carries its id.
 A figure over several matches or rows is combined like this:
 
 - A rating or any other average (intensity, team width and depth, the height of defensive actions) is stored as a sum and a count, never as the average.
-  A rating counts the rated matches (one with no credited minutes has no rating), and intensity counts the matches with credited minutes.
+  A rating counts the rated matches (one with no credited minutes has no rating), and intensity counts the matches in which he was on the pitch.
 - A maximum, such as top speed, combines by the maximum.
 - Every other column is summed. Rates (percentages, per 90, per shot, PPDA) are worked out from the combined counts.
 - If any match it should count did not record a figure, the combined figure is not recorded.
@@ -369,6 +369,8 @@ league has no relegation, so the table says which positions matter there. #43 re
 - **A round is one world day and one command, as today (FR-SN-009 and 012).** Kick-off times (F-6) set the order inside that day. In the final rounds all matches
   kick off together, as in real leagues.
 - Matches that overlap are played side by side in five-minute steps.
+- Steps run on clock time. Kick-off times are multiples of five minutes, the half-time interval takes three steps, and stoppage time runs into the following
+  steps. P0 confirms this.
 - At the start of each step #30 takes every score and works out each club's two values (F-2a), before any manager decides. The order in which the
   computer plays the matches therefore cannot matter.
 - **The round is committed once,** after its last match: results, records, season totals, minutes and cards together. A cancelled round is discarded and
@@ -403,7 +405,7 @@ DC-03 and DC-Q4; the owner can reopen it. S-1 covers matches never opened intera
 manager's style from People in place of D-11's three-archetype variety (from S-12).
 
 **Interactive and delegated career matches (D-11) need P6's record, stakes and manager-style work first.** The engine must supply every figure that a career
-rule reads: score, cards, minutes, distance, sprints and whether a player played in goal. P6's scoring comparison need not block D-11.
+rule reads: score and goal times, cards, minutes, distance, sprints and whether a player played in goal. P6's scoring comparison need not block D-11.
 
 S-7 asks the fast sim to give very
 similar results and data. That cannot be tested yet, and it needs four separate pieces of work:
@@ -434,7 +436,7 @@ Every fixture has a kick-off time in minutes from midnight, saved with the fixtu
 
 The rest of the daily timetable is in the [career world design](career-world-design.md), section 3. Transfer deadline day comes in two steps. With PM-3 the
 window closes at a set hour and the day still passes in one step. The hour-by-hour day, with its own command (FR-SN-032), waits until clubs other than the
-manager's can bid and buy (#31 T3) and the other club's money is settled.
+manager's can bid and buy (#31 T3 and its section 7.2 deferrals) and the other club's money is settled.
 
 ### F-7. Analyst reports (S-13)
 
@@ -599,6 +601,8 @@ this season's totals and last season's figures, is in the save. A missing block 
 
 - **Every block is written once and never changed.** A season becomes lighter by dropping its second blocks. At a season change the save's totals move into a new
   season block, and a retired player's career line goes with them.
+- **Old block versions stay readable after D-10.** Under D-10 a format change may still drop old saves and blocks. From the release that replaces D-10, every block
+  version ever shipped stays readable and its reader is kept, because blocks are never rewritten.
 - **Old matches and tables never show a bare id.** A player is listed in a season if a match header or a season-total row of that season names him. The season
   block is written before retiring players leave, and past seasons take names from it; the current season takes them from the save. If the block is missing,
   its names show as unavailable.
@@ -619,7 +623,7 @@ this season's totals and last season's figures, is in the save. A missing block 
   aside for a damaged slot, adds the running career's, and `season-save` deletes the other blocks. The list keeps one form in every later sidecar layout, and a
   save from before P1 has no blocks. **Nothing is deleted while any save's list cannot be read, or a save slot has a recovery backup or temporary file.** A load
   already refuses a save that does not match its sidecar, so no loadable slot can need a block outside these lists.
-- **A missing or damaged block must not stop the career loading.** Its matches or its season say that the details are unavailable.
+- **A block that is missing, damaged or from a newer version must not stop the career loading.** Its matches or its season say that the details are unavailable.
 - **A save and its blocks travel as one unit.** An export to another PC embeds them in one file, and so does an authored career (#47) that is shared.
   Cloud sync (#39) sends the save with all its blocks or sends nothing. Approved rules of both need amending for this (section 8).
 
@@ -639,7 +643,7 @@ this season's totals and last season's figures, is in the save. A missing block 
 | --- | --- | --- |
 | P0 | Amend the specifications in the table below, write the People and the Fast match sim and match record specifications, define every metric in section 6, and source the real-football reference figures | Text approved |
 | P1 | Match record with everything in F-1, definitions of the counted and measured figures, season totals, matchday and season blocks, the ten-season window and the retirement rule, with the existing quick-sim supplying only goals and cards and the rest marked not recorded | Save, resume, season-change and retirement tests pass, including a career longer than the window, missing blocks, and a crash during block writing or between the blocks and the save |
-| P2 | Fast sim beside the current one, switched off: movement, located events, styles, reactions, stakes, kick-off times and overlapping matches, and People with one manager for every club (F-8), with #36's nation id and catalogue landed first | Section 9 checks pass for every **E** and **P** statistic, for styles and for reactions |
+| P2 | Fast sim beside the current one, switched off: movement, located events, styles, reactions, stakes, kick-off times and overlapping matches, and People with one manager for every club (F-8), with #36's nation id and catalogue landed first | Section 9 checks pass for every **E** and **P** statistic, for styles (xG taken from the F-2 shot formula), for reactions and for managers |
 | P3 | The models: xG, xA, expected threat, action value, goals prevented, ratings | Section 9 checks pass for every **M** statistic |
 | P4 | Switch careers to it; past scores and basic player statistics appear in the client | Owner plays five matchdays |
 | P5 | Player comparison, team analysis, shot maps, heatmaps, pass networks and analyst reports (F-7) in the client | Owner can compare two players, read an old report and prepare for an opponent |
@@ -690,7 +694,7 @@ movement, decisions, shots and coefficients. #37 keeps the metric definitions, #
 | #17 Events | Appendix A | Rows for the new engine events | P6 |
 | #47 New game | FR-ED-013 | A save's own blocks count as part of the save; a shared one embeds them | First code |
 | #39 Release | FR-PK-033, 034, 036 | Cloud sync treats a save and its blocks as one unit; storage limits to be checked | First code |
-| #50 Migration | FR-MG-001, FR-MG-008 | A block's version is not part of a save's class; a block that cannot be read counts as missing | First code |
+| #50 Migration | FR-MG-001, FR-MG-008 | A block's version is not part of a save's class. From the release that replaces D-10, every shipped block version stays readable and its reader is kept; only a damaged or newer-version block counts as missing | First code |
 | #32 Scouting, #40 Finances | New requirement in #32; FR-FN-013 | The agency and its fee; #40 names only #31 and #34 as callers | With the transfer and scouting work |
 
 The amendment to #16 for unwatched engine matches (F-5) is needed only if S-1 changes, or when delegated matches are built (D-11). Those matches also need
@@ -747,6 +751,7 @@ not used for tuning.
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.13 | December 25, 2026 | After adversarial review AR-5: old block versions stay readable once D-10 is replaced, intensity counts time on the pitch, steps run on clock time, P2's exit names its xG source and the manager check, and F-5 and F-6 are made exact. |
 | 0.12 | December 25, 2026 | After adversarial review AR-4: three stakes states, column combining rules, names in season blocks, a like-for-like live-score check and D-11's need for P6 are stated. Deadline-day staging, preset formations, one amendment row and speed figures are corrected. |
 | 0.11 | December 25, 2026 | After adversarial review AR-3: #30 alone turns the live table into two values, squad fit is rescaled, a new specification owns F-1 and F-2, and row keys, the career line, the freshness floor and block writing are settled. |
 | 0.10 | December 25, 2026 | After adversarial review AR-2: delegated matches stay in the engine, the nation catalogue comes first, and squad fit, minutes, block clean-up and the P4 injury total are made exact. Run commands and speed figures corrected. |

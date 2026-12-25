@@ -1,6 +1,6 @@
 # Career world: daily time, training load, people and rivalries
 
-**Created:** December 25, 2026 · **Version:** 0.5\
+**Created:** December 25, 2026 · **Version:** 0.6\
 **Status:** DIRECTION APPROVED by the owner on December 25, 2026. Every number is provisional, no specification has been amended, and
 nothing here is implemented.\
 **Purpose:** Sets out how a career day, tiredness and injuries, managers and staff, and rivalries should work together.\
@@ -156,10 +156,11 @@ minutes at 1,000 and has a recovery session the next morning, so recovery is 338
   The full engine takes the same number, but its effect there has not been measured.
 - **Condition sets how fast freshness runs out:** `1,000 + (7,000 − condition) / 3` per mille of normal, 1,000 to 1,800. It never changes the starting level.
   *Example:* at 5,717, after three weeks out, it is 1,427. A match that costs 26% of freshness then costs 37%.
+  Above 7,000, condition has no effect in a match or on injury; it is a reserve against time out.
 - **Growth** (from W3) is multiplied by `1,000 − tiredness / 10` per mille, 500 to 1,000. Growth runs before training in the daily order, so it uses the
   tiredness of the day before, which the root passes in. *Example:* 1,252 gives 875.
 - **Injury risk** for the day, in millionths, 0 to 16,000 (today's limit):
-  `3,000 + 7 × match tiredness + #29's score + age − toughness`, where #29's score is
+  `3,000 + 7 × match tiredness + #29's score + age − toughness`, plus the term for too little match play (below), where #29's score is
   `3 × training tiredness + (7,000 − condition, never below 0) − 40 × toughness`, never below 0. Age and the last toughness term stay as in #41 today.
   *Example:* the player above, the morning after his match: `3,000 + 13,482 + 273 + 0 − 343 = 16,412`, limited to 16,000. Six days later it is 4,703.
 
@@ -168,6 +169,16 @@ The match term replaces #41's 5,600 for each recent day with an appearance, so *
 **Substitutes come first.** From the fast sim's phase P4, before W2, a substitute counts as having played, and today's formula then gives him a starter's full 5,600 a day.
 P4 therefore also rescales #41's appearance weight, so that the season's injury total stays within 10% of today's. Injuries and bans are measured again there. W2 counts
 credited minutes instead: 20 minutes at 1,000 is a load of 600, against 2,700 for a full match.
+
+**The injury and aging design.** The [injury and aging supplement](injury-aging-research-alignment-design.md), signed off by the owner on August 17, 2026, changes
+the same risk score. Nothing in it is overturned here. W2 fits with it like this:
+
+- **Short turnarounds (its R-3):** match tiredness already counts them, so W2 replaces the separate counter, and ERR-041-015 is not filed as written.
+- **Too much and too little match play (R-2):** both raise risk. Match tiredness replaces the "too much" side. The "too little" side stays: W2 adds a small term
+  for a player short of recent match minutes, and sets its size and what it reads when the rates are fitted again. The figures in this section leave the term out.
+- **Recurrence, season-ending injuries and lasting effects (R-4, R-5, R-6)** stand unchanged. If any of them lands after W2, W2's injury total is measured again.
+- **Age (R-1):** the formula keeps #41's age term as it is today. The part of R-1 not yet built would reshape that term, not add a second one, and the total is
+  measured again if it lands after W2.
 
 ### When each value moves
 
@@ -221,8 +232,8 @@ Each row changes only what it names:
 
 - **Resting a starter** before a third match is worth it when his replacement is less than about 7% weaker. For a starter at 15, that is a replacement at 14 or better.
 - **A recovery session the day after a full match is always worth it,** so the planner puts it in, except in the summer break. Any other extra session is a trade: it
-  raises condition, but also the cost at the next kick-off and the injury risk. With 40-minute sessions at 150 in every free half-day, the two-match week's cost
-  goes from 6.9% to 7.3%.
+  raises condition, but also the cost at the next kick-off and the injury risk. Above 7,000 the added condition is only a reserve, so there the trade depends on
+  growth (W3). With 40-minute sessions at 150 in every free half-day, the two-match week's cost goes from 6.9% to 7.3%.
 - **9.0% is the most a player can lose at kick-off.** Older players and those with low Stamina reach it in a third match, so more work no longer shows for them.
 - **With one match a week, a light week does as well as the planner's in the match:** the player starts fresher, but his freshness runs out 1.33 times as fast. The planner's
   week should win on growth. That could not be simulated, because training improves nothing yet.
@@ -353,7 +364,7 @@ where the table names them; an event between two clubs then counts for their two
 | Clubs, managers | A title, promotion or relegation decided between them (below) | 20 or 30 | Both: 30 for the one that lost out |
 | Clubs, nations, managers | Knockout defeat; more in a final | 10 or 25 | The loser |
 | Clubs, nations, managers | A match with a red card | 3 | Both |
-| Clubs, nations, managers | Without a red card: a winner in the 88th minute or later, or defeat by four goals | 3 | The loser |
+| Clubs, nations, managers | Without a red card: a winner in the 88th minute or later, or defeat by four goals or more | 3 | The loser |
 | Clubs | A contentious transfer: one of the seller's five best players, or any move between rivals | 5; 10 for rivals | The seller |
 | Managers | One replaces the other at a club | 10 | The one replaced |
 | Managers | A former assistant first becomes an opponent | 5 | Both |
@@ -386,7 +397,7 @@ every two years and the fifth when they meet every four. Final defeats reach it 
 A league of 20 clubs with one manager each, five traditional pairs (floors 35 to 60) and 185 other pairs, run 1,000 times. **Every rate here is an assumption, not a
 measurement:**
 
-- Each pair plays twice a season. A match has a red card 18 times in 100; if not, a late winner (8 in 100) or a four-goal defeat (5 in 100) counts.
+- Each pair plays twice a season. A match has a red card 18 times in 100; if not, a late winner (8 in 100) or a defeat by four goals or more (5 in 100) counts.
 - Each season, with an even chance each, a title is decided between two of the four strongest clubs and a relegation between two of the five weakest: one pair for
   each line, and their two managers. Promotion is not simulated.
 - A cup of 16 clubs (needs #43). 30 moves inside the league, 15 in 100 of them taking one of the seller's five best players.
@@ -428,7 +439,8 @@ some history are saved.
 
 ## 9. What has to change
 
-These are proposals. Each specification is amended before its step starts. Changes that the [companion design](fast-match-sim-design.md) needs for itself are in its own table.
+These are proposals. A specification that already has code is amended before its step starts. One without code is amended in its own first landing
+(roadmap C6), as in the companion. Changes that the [companion design](fast-match-sim-design.md) needs for itself are in its own table.
 
 | Specification | Requirements | Change | Step |
 | --- | --- | --- | --- |
@@ -444,15 +456,15 @@ These are proposals. Each specification is amended before its step starts. Chang
 | #50 Migration | FR-MG-001, FR-MG-008, FR-MG-011 | The new blocks are versioned; town and region join the regenerated data the stamp covers | W1, W2 |
 | #47 New game | Section 2.2 (`AuthoredClub`), FR-ED-011, FR-ED-015 | An authored database carries towns, regions, managers and rivalries | #47's first code |
 | Rivalries | New specification | Existing rivalries as data in W1, new ones and effects in W6 | W1, W6 |
-| #30 Season | League calendar constants (`DaysBetweenRounds`) | Some league rounds in midweek, in the same landing as the new injury formula. FR-SN-009 stands, because its round-to-day list already allows uneven gaps | W2, first part |
+| League bootstrap design (calendar constants); #30 `SeasonCalendar` | `DaysBetweenRounds`, `SeasonCalendar.Linear` | Some league rounds in midweek, in the same landing as the new injury formula. FR-SN-009 stands, because its round-to-day list already allows uneven gaps. W2 states whether the season keeps its length in days; if it shortens, #28's per-season ageing (FR-PG-005) is measured again | W2, first part |
 | #30 Season | FR-SN-021, Appendix B | Match load, credited minutes and their day are saved. FR-SN-024 stands and gets the test in section 11 | W2 |
 | #29 Training | FR-TR-002, FR-TR-018, FR-TR-019 | Match tiredness is a new saved field, so the save version rises | W2 |
 | #29 Training | FR-TR-011, FR-TR-012, section 3.3 | A match may add to match tiredness, never to the training counter; the starting level uses both parts and the new curve | W2 |
 | #29 Training | FR-TR-010, section 3.1, Appendix A | The planner's day table sets the load, and the focus sets no load or condition. Condition also comes from matches, falls every day, and gains nothing while unavailable; the new recovery rule | W2 |
 | #29 Training | FR-TR-017, section 3.4 | The risk score reads training tiredness and condition below 7,000 | W2 |
-| #41 Injuries | FR-MD-010, section 3.4 | The match load is match tiredness, not days with an appearance (which P4 has by then widened to substitutes). FR-MD-009 stands: #41 still reads no training state | W2 |
+| #41 Injuries | FR-MD-010, section 3.4 | The match load is match tiredness, not days with an appearance (which P4 has by then widened to substitutes), and a small term stays for a player short of recent match minutes (section 5). FR-MD-009 stands: #41 still reads no training state | W2 |
 | #41 Injuries | FR-MD-011, KD-3 | The match load comes from the record's movement totals, which are not events in the ledger these allow | W2 |
-| #41 Injuries | FR-MD-027 | The rates are measured again, after the same check at P4, and again on the midweek calendar | W2 |
+| #41 Injuries | FR-MD-027 | The rates are measured again, after the same check at P4, and again on the midweek calendar. W2's fit sets the term for too little match play, and the total is measured again if R-1's remaining part or R-4 to R-6 of the injury and aging supplement lands later | W2 |
 | #29 Training | FR-TR-003, FR-TR-013 to 015, FR-TR-023 | The week can be edited and is saved; the focus sets what is gained. The daily rules stand | W3 |
 | #29 Training | FR-TR-006, FR-TR-007 | Growth takes the previous day's tiredness as an input, and deep training is switched on | W3 |
 | #28 Progression | FR-PG-008 | No change to the rule; its growth curve must be built and must use the training input | W3 |
@@ -501,11 +513,12 @@ W2 before W3 matters: until matches cost something, there is nothing for a train
 
 1. **Repeatability:** the same career gives the same result, whatever the order of clubs and after any save and resume. One test saves just after a round, resumes and
    advances, and compares every value with an uninterrupted run.
-2. **Injuries:** on the planner's days with rounds seven days apart, as today, the season total stays within 10% of today's (about 780), whatever P4 measured.
-   W2's exit check measures it again with the midweek rounds, against a range that W2 sets before calibration. Players with above-average tiredness are hurt
+2. **Injuries:** on the planner's days with rounds seven days apart, as today, the season total, with the term for too little match play, stays within 10% of
+   today's (about 780), whatever P4 measured. W2's exit check measures it again with the midweek rounds, against a range that W2 sets before calibration. It is
+   measured once more if R-1's remaining part or R-4, R-5 or R-6 of the injury and aging supplement lands after W2. Players with above-average tiredness are hurt
    more often than the rest, by a margin W2 sets, and no match is counted twice.
 3. **Tiredness:** the tables in section 5 are reproduced exactly from the session loads given there, and section 4's table and rules give the planner's weeks from a
-   list of match days. On the planner's days, with any number of minutes from 0 to 90 in every
+   list of match days. Their risk figures are those without the term for too little match play. On the planner's days, with any number of minutes from 0 to 90 in every
    match, one or two matches a week, condition after 40 weeks is never more than 100 below the unused player's, and one minute more never moves it by more than
    100. There, one match a week also costs an average starter at most 2%, a third match in seven days 5 to 8%, and a goalkeeper at most 1%. A club with two
    matches a week that never rests anyone does worse than the same club that does, by a margin set in W2.
@@ -535,3 +548,4 @@ W2 before W3 matters: until matches cost something, there is nothing for a train
 | 0.3 | December 25, 2026 | After adversarial review AR-2: midweek rounds joined to W2, one stored employer, the nation catalogue brought forward, and the injury anchor, credited minutes, recovery bonus and title-pair rule made exact. |
 | 0.4 | December 25, 2026 | After adversarial review AR-3: the planner's day table ships in W2 with its rules stated, rules use the career line in the summer window, and the physio bonus, hiring requirements and manager events are made exact. |
 | 0.5 | December 25, 2026 | After adversarial review AR-4: recovery after a match comes in from 45 to 90 minutes so substitutes keep their fitness, W4 splits into W4a and W4b, and D-11's matches and W5 name their prerequisites. |
+| 0.6 | December 25, 2026 | After adversarial review AR-5: section 5 says how W2 fits the signed injury and aging supplement, and the season length, amendment timing, condition above 7,000 and four-goal defeat wording are made exact. |
