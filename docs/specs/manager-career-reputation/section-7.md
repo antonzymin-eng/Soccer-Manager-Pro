@@ -1,8 +1,8 @@
 # Manager Career, Reputation & Job Market #54 — Section 7: Future Extensions & T-Phase Plan
 
 **Created:** July 27, 2026
-**Last Updated:** December 25, 2026 (v0.4 — §7.6 stores the person in a new People specification; prior: December 25, 2026 (v0.3 — §7.6 records the owner decision on rival managers; prior: October 30, 2026 (v0.2 — §7.5 records implementation-time findings under roadmap C6; prior: July 27, 2026 (v0.1 — initial section-file set))))
-**Version:** 0.4
+**Last Updated:** December 25, 2026 (v0.5 — §7.6 adds which store names a person's employer; prior: December 25, 2026 (v0.4 — §7.6 stores the person in a new People specification; prior: December 25, 2026 (v0.3 — §7.6 records the owner decision on rival managers; prior: October 30, 2026 (v0.2 — §7.5 records implementation-time findings under roadmap C6; prior: July 27, 2026 (v0.1 — initial section-file set)))))
+**Version:** 0.5
 **Status:** APPROVED
 
 ---
@@ -137,6 +137,8 @@ unchanged until an amendment is approved. That amendment MUST settle, before #54
   staff member's skills; both point to the person id. People first holds one manager for each club and arrives
   with the [fast match sim](../../tracking/fast-match-sim-design.md)'s phase P2. That step needs no change here,
   because nobody moves and #54 stores nothing.
+- Which store says who employs a person. The proposal: People's employer is the only stored employer, and #34 keeps none of its own (FR-ST-008). #54 and
+  #34 decide a change, and the root writes it to People in the same commit as the tenure and #30's `ManagedClubId`. A load that finds them disagreeing fails.
 - FR-MC-007 and #26's `ManagerProfile`: People holds each manager's style values and #26 what they mean; #54
   redefines neither.
 - #45, which judges only the managed club today.
@@ -149,4 +151,5 @@ unchanged until an amendment is approved. That amendment MUST settle, before #54
 | 0.2 | 2026-10-30 | — | §7.5: C6 findings recorded from the wide check against implemented code (0x2E tag, unemployed tenure evaluation, save-block integration). No normative text changed. |
 | 0.3 | 2026-12-25 | — | §7.6: owner decision on rival managers recorded, with the text an amendment must settle. No normative text changed. |
 | 0.4 | 2026-12-25 | — | §7.6: the person is stored in a new People specification, not in a register owned by #34; R-4, T-MC-BOUND-006, FR-MC-024 and the draw tag added to the list. No normative text changed. |
+| 0.5 | 2026-12-25 | — | §7.6: the list now includes which store names a person's employer. No normative text changed. |
 #endregion

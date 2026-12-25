@@ -1,6 +1,6 @@
 # Career world: daily time, training load, people and rivalries
 
-**Created:** December 25, 2026 · **Version:** 0.2\
+**Created:** December 25, 2026 · **Version:** 0.3\
 **Status:** DIRECTION APPROVED by the owner on December 25, 2026. Every number is provisional, no specification has been amended, and
 nothing here is implemented.\
 **Purpose:** Sets out how a career day, tiredness and injuries, managers and staff, and rivalries should work together.\
@@ -97,23 +97,23 @@ be planned from the start, but they need that before they are worth choosing.
 tiredness. They stay apart so that a match and a session can carry different injury risk and neither is counted twice.
 
 **Today's calendar has one round every seven days, so tiredness does almost nothing.** It starts to matter only when some league rounds fall in midweek (#30).
-That must happen before step W2. Cups (#43) can add more later.
+Those midweek rounds are the first part of step W2 and ship in the same landing as the new injury formula. Cups (#43) can add more later.
 
 ### The daily step
 
 All values are whole numbers. Products use 64 bits, every division drops the fraction, and results are kept inside the ranges shown. All numbers are provisional.
 
 - **Session load** `= 3 × minutes × intensity / 1,000`, 0 to 270 for one session. *Example:* 75 minutes at 800 is 180.
-- **Match load** `= 30 × minutes × intensity × position / 1,000,000`, 0 to 4,320. Intensity is 800 to 1,200 per mille, from distance and sprints compared
-  with the usual figure for the position. Position is 1,000, or 350 for a goalkeeper.
+- **Match load** `= 30 × minutes × intensity × position / 1,000,000`, 0 to 4,320. `minutes` is **credited minutes** and `intensity` is 800 to 1,200 per mille,
+  both as defined in F-1 of the [companion design](fast-match-sim-design.md). Position is 1,000, or 350 for a goalkeeper.
   *Examples:* 90 minutes at 1,000 is 2,700, a 20-minute substitute at 1,100 is 660, and a goalkeeper's 90 minutes is 945.
-- **Recovery,** per mille a day, `= 300 + 4 × (Stamina − 10) − 3 × (age − 26)`, plus 30 on a day with a recovery session, kept between 200 and 400.
-  Physios can add up to 20 once #34 exists. *Example:* Stamina 12 at age 26 gives 308.
+- **Recovery,** per mille a day, `= 300 + 4 × (Stamina − 10) − 3 × (age − 26)`, plus 30 on the day after he played, if that day has a
+  recovery session of at least 30 minutes, kept between 200 and 400. Physios can add up to 20 once #34 exists. *Example:* Stamina 12 at age 26 gives 308.
 - **Match tiredness** `= (yesterday's value + yesterday's match load) × (1,000 − recovery) / 1,000`.
 - **Training tiredness** `= yesterday's value × (1,000 − recovery) / 1,000 + today's session loads`.
 - **Condition** `= yesterday's value − yesterday's value × 15 / 1,000 + gain`, where
   `gain = work × (900 + 10 × average of Work Rate and Stamina) × (10,000 − condition) / 4,000,000` and
-  `work = today's session loads + 5 × minutes played yesterday`. The fitter a player is, the less he gains.
+  `work = today's session loads + 5 × credited minutes played yesterday`. The fitter a player is, the less he gains.
 
 *Example:* a player with Stamina, Work Rate and toughness 12, aged 26, starts a match with match tiredness 210, training tiredness 352 and condition 7,557. He plays 90
 minutes at 1,000 and has a recovery session the next morning, so recovery is 338. Match tiredness is `2,910 × 662 / 1,000 = 1,926`, and training tiredness is
@@ -137,11 +137,12 @@ minutes at 1,000 and has a recovery session the next morning, so recovery is 338
 The match term replaces #41's 5,600 for each recent day with an appearance, so **no match is counted twice.** The root passes match tiredness to #41 as its match load.
 
 **Substitutes come first.** From the fast sim's phase P4, before W2, a substitute counts as having played, and today's formula then gives him a starter's full 5,600 a day.
-Injuries and bans are measured again there. W2 starts from those figures and counts minutes instead: 20 minutes at 1,000 is a load of 600, against 2,700 for a full match.
+P4 therefore also rescales #41's appearance weight, so that the season's injury total stays within 10% of today's. Injuries and bans are measured again there. W2 counts
+credited minutes instead: 20 minutes at 1,000 is a load of 600, against 2,700 for a full match.
 
 ### When each value moves
 
-1. The day's step runs before the round. The round then writes each player's match load, his minutes and the day, once, in the same commit as the result.
+1. The day's step runs before the round. The round then writes each player's match load, his credited minutes and the day, once, in the same commit as the result.
    #30 keeps and saves them beside the appearance record.
 2. The next day's training step uses them, only if their day is the day before. Running a day twice changes nothing, as today.
 3. A save made after the round and resumed must give the same next day as playing on. This needs its own test.
@@ -179,6 +180,8 @@ Each row changes only what it names:
 | Goalkeeper | −0.3% | −0.5% | −0.6% |
 
 - **Resting a starter** before a third match is worth it when his replacement is less than about 7% weaker. For a starter at 15, that is a replacement at 14 or better.
+- **A recovery session the day after a match is always worth it,** so the planner puts it in. Any other extra session is a trade: it raises condition, but also
+  the cost at the next kick-off and the injury risk. With 40-minute sessions at 150 in every free half-day, the two-match week's cost goes from 6.9% to 7.3%.
 - **9.0% is the most a player can lose at kick-off.** Older players and those with low Stamina reach it in a third match, so more work no longer shows for them.
 - **With one match a week, a light week does as well as the planner's in the match:** the player starts fresher, but his freshness runs out 1.33 times as fast. The planner's
   week should win on growth. That could not be simulated, because training improves nothing yet.
@@ -192,7 +195,9 @@ and 13% for a player aged 34, who is at the limit four days in seven. So part of
 limit to 20,000 would cut these to 0.4% and 4%. The first version keeps 16,000, #29's limit, because the present rates were measured with it.
 
 **The season total stays close to today's.** Over 38 one-match weeks this gives 2.42 expected injuries for a starter (today's formula gives 2.46) and 1.00 for an unused
-player (0.97), before time lost to injury. A two-match week carries about 44% more risk than a one-match week, so the total must be measured again on the real calendar.
+player (0.97), before time lost to injury. For 20 squads of 23 average players, with 0 to 5 substitutes coming on at 65 minutes, the same formulas give 753 to 744
+injuries, 3 to 4% below today's 775 worked the same way (783 measured). A two-match week carries about 44% more risk than a one-match week, so W2's exit check
+measures the total again with the midweek rounds.
 
 ### Effects at a glance
 
@@ -227,13 +232,16 @@ nationality, skills, personality, contract and career history. A manager also ha
 - **No rule and no manager's list ever reads a match block.** They read only the save, so a missing block cannot change a career. Blocks feed screens.
 
 **Who owns what (proposal):** a small new specification and assembly, **People**, owns the register. It holds a person id, name, age, nationality, role, employer and
-playing-style values. The style values are whole numbers from 0 to 1,000. It has no skills, hiring or effects, so it is not the early slice of #34 that D-11 rules out. Everything
-else points to the person id:
+playing-style values. The style values are whole numbers from 0 to 1,000. Nationality is stored as the ordinal of #36's nation catalogue. People has no skills, hiring or
+effects, so it is not the early slice of #34 that D-11 rules out. Everything else points to the person id:
 
 - **#34** adds skills, wages and hiring, and its `StaffId` becomes the person id.
 - **#54** adds a manager's jobs, record and reputation.
 - **#26** keeps the meaning of a playing style, and **#32** keeps the shortlist.
 - **#22** records what happened and decides nothing.
+
+**People's employer is the only stored employer of a person,** and #34 keeps none of its own. #34 and #54 decide a change. The root writes it to People in the same
+commit as #54's tenure and #30's `ManagedClubId`, which also name a club, and a load that finds them disagreeing fails.
 
 **Size:** 30 leagues of 20 clubs with eight people each, and a thousand out of work, are about 5,800 people. At an estimated 200 bytes each that is a little over 1 MB.
 
@@ -295,7 +303,7 @@ for their two managers.
 
 | Between | Event | Points | Who gains |
 | --- | --- | ---: | --- |
-| Clubs, managers | A title, promotion or relegation decided between them: they finish within 3 points | 20 or 30 | Both: 30 for the one that lost out |
+| Clubs, managers | A title, promotion or relegation decided between them (below) | 20 or 30 | Both: 30 for the one that lost out |
 | Clubs, nations, managers | Knockout defeat; more in a final | 10 or 25 | The loser |
 | Clubs, nations, managers | A match with a red card | 3 | Both |
 | Clubs, nations, managers | Without a red card: a winner in the 88th minute or later, or defeat by four goals | 3 | The loser |
@@ -303,6 +311,10 @@ for their two managers.
 | Managers | One replaces the other at a club | 10 | The one replaced |
 | Managers | A former assistant first becomes an opponent | 5 | Both |
 | Managers | Public criticism in the media (#35) | 8 | The one criticised |
+
+**Decided between them** means one pair for each of the three lines: the last club to finish on the right side of the line and the first on the wrong side, if they
+are within 3 points. For the title that is the champion and the runner-up. The manager pair is the two in charge of those clubs when the season ends. Today's single
+league has only the title line.
 
 "Rivals" in the transfer row means the seller's side is at 30 or more. An ordinary transfer adds nothing.
 
@@ -328,7 +340,8 @@ A league of 20 clubs with one manager each, five traditional pairs (floors 35 to
 measurement:**
 
 - Each pair plays twice a season. A match has a red card 18 times in 100; if not, a late winner (8 in 100) or a four-goal defeat (5 in 100) counts.
-- Each season, with an even chance each, a title is decided between two of the four strongest clubs and a relegation between two of the five weakest.
+- Each season, with an even chance each, a title is decided between two of the four strongest clubs and a relegation between two of the five weakest: one pair for
+  each line, and their two managers. Promotion is not simulated.
 - A cup of 16 clubs (needs #43). 30 moves inside the league, 15 in 100 of them taking one of the seller's five best players.
 - Six managers are sacked, six criticise another, and two former assistants meet their old manager.
 
@@ -340,9 +353,9 @@ measurement:**
 | Traditional pairs below their floor | None | None in any run |
 | Manager pairs where a side reaches 30 | None set | 12 (8 to 16), counting every manager of the ten seasons |
 
-The rates matter. Without the cup, which is today's game, 95% of pairs end below 10, 8 reach 30 and 6% of leagues see a fierce new pair. With twice the match
-events only 41% end below 10, which misses the target, 17 reach 30 and 20% of leagues see a fierce pair. With half, the figures are 88%, 10 and 8%. Doubling the
-moves changes little (76%, 12 and 16%). Among 32 nations with a 16-nation knockout every two seasons, one run in three has a new pair at 30 after ten seasons.
+The rates matter. Without the cup, which today's game lacks (as it lacks relegation, still counted here), 95% of pairs end below 10, 8 reach 30 and 6% of
+leagues see a fierce new pair. With twice the match events only 41% end below 10, which misses the target, 17 reach 30 and 20% of leagues see a fierce pair.
+With half, the figures are 88%, 10 and 8%. Doubling the moves changes little (76%, 12 and 16%). Among 32 nations with a 16-nation knockout every two seasons, one run in three has a new pair at 30 after ten seasons.
 
 **A manager's rivalries follow him** to the next club, and never become the club's.
 
@@ -371,38 +384,42 @@ These are proposals. Each specification is amended before its step starts. Chang
 | Specification | Requirements | Change | Step |
 | --- | --- | --- | --- |
 | People | New specification | The register in section 6, first with one manager for each club | W1 |
-| #20 Code standards | Section 3.5.2 (used by FR-CS-046) | Tier rows for People and rivalries | W1, W6 |
+| #20 Code standards | Section 3.5.2 (used by FR-CS-046) | Tier rows for People and rivalries | W1 |
 | #30 Season | FR-SN-012, FR-SN-028 | Kick-off times order the round and are saved with the fixtures (companion table) | W1 |
+| #30 Season | FR-SN-013b | `ManagedClubId` and People's employer for the player are written together, and a load checks that they agree | W1 |
 | #26 Presets | FR-TP-008, FR-TP-012, FR-TP-020 | A person holds the style, and decisions may use the rivalry number (companion table) | W1; rivalry W6 |
 | League bootstrap design | KD-3 | Town and region for each club, assigned by id and not saved | W1 |
 | #30 Season | FR-SN-021, Appendix B | Rivalries and their causes are saved from the start of a career | W1 |
-| #36 National teams | FR-NT-009 | No rule changes. Nationality and nation rivalries use its nation ids, so that catalogue is needed first | W1 |
+| #36 National teams | FR-NT-009, section 7.1 (T0) | The nation id and append-only catalogue land first, on their own; the rest of T0 comes later. People stores the ordinal as an integer | W1 |
 | #49 Localisation | FR-LC-002, FR-LC-006 | No rule changes. Rivalry causes are saved as identities and values, not sentences | W1 |
 | #50 Migration | FR-MG-001, FR-MG-008, FR-MG-011 | The new blocks are versioned; town and region join the regenerated data the stamp covers | W1, W2 |
 | #47 New game | Section 2.2 (`AuthoredClub`), FR-ED-011, FR-ED-015 | An authored database carries towns, regions, managers and rivalries | #47's first code |
 | Rivalries | New specification | Existing rivalries as data in W1, new ones and effects in W6 | W1, W6 |
-| #30 Season | League calendar constants (`DaysBetweenRounds`) | Some league rounds in midweek. FR-SN-009 stands, because its round-to-day list already allows uneven gaps | Before W2 |
-| #30 Season | FR-SN-021, Appendix B | Match load, minutes and their day are saved. FR-SN-024 stands and gets the test in section 11 | W2 |
+| #30 Season | League calendar constants (`DaysBetweenRounds`) | Some league rounds in midweek, in the same landing as the new injury formula. FR-SN-009 stands, because its round-to-day list already allows uneven gaps | W2, first part |
+| #30 Season | FR-SN-021, Appendix B | Match load, credited minutes and their day are saved. FR-SN-024 stands and gets the test in section 11 | W2 |
 | #29 Training | FR-TR-002, FR-TR-018, FR-TR-019 | Match tiredness is a new saved field, so the save version rises | W2 |
 | #29 Training | FR-TR-011, FR-TR-012, section 3.3 | A match may add to match tiredness, never to the training counter; the starting level uses both parts and the new curve | W2 |
 | #29 Training | FR-TR-010, section 3.1 | Condition also comes from matches, falls every day, and gains nothing from sessions while unavailable; the new recovery rule | W2 |
 | #29 Training | FR-TR-017, section 3.4 | The risk score reads training tiredness and condition below 7,000 | W2 |
 | #41 Injuries | FR-MD-010, section 3.4 | The match load is match tiredness, not days with an appearance (which P4 has by then widened to substitutes). FR-MD-009 stands: #41 still reads no training state | W2 |
-| #41 Injuries | FR-MD-027 | The rates are measured again, after the same check at P4 | W2 |
+| #41 Injuries | FR-MD-011, KD-3 | The match load comes from the record's movement totals, which are not events in the ledger these allow | W2 |
+| #41 Injuries | FR-MD-027 | The rates are measured again, after the same check at P4, and again on the midweek calendar | W2 |
 | #29 Training | FR-TR-003, FR-TR-013 to 015, FR-TR-023 | A weekly plan sets the load and is saved; the focus sets what is gained. The daily rules stand | W3 |
 | #29 Training | FR-TR-006, FR-TR-007 | Growth takes the previous day's tiredness as an input, and deep training is switched on | W3 |
 | #28 Progression | FR-PG-008 | No change to the rule; its growth curve must be built and must use the training input | W3 |
 | #30 Season | FR-SN-032 | A public command for deadline day | W4 |
 | #30 Season | FR-SN-021, Appendix B | The plain shortlist block | W4 |
 | #31 Transfers | FR-TX-019, FR-TX-020, FR-TX-025 | The window closes at an hour, and bids are checked against it | W4 |
-| #34 Staff | FR-ST-003, FR-ST-007, FR-ST-008, FR-ST-011, FR-ST-013, FR-ST-017, FR-ST-019 | More roles, `StaffId` becomes the person id, every club, movement between jobs, ageing, and candidates from the register | W5 |
+| #34 Staff | FR-ST-003, FR-ST-007, FR-ST-008, FR-ST-011, FR-ST-013, FR-ST-017, FR-ST-019 | More roles, `StaffId` becomes the person id, the employer moves to People, every club, movement between jobs, ageing, and candidates from the register | W5 |
 | #54 Manager career | FR-MC-020, FR-MC-021, FR-MC-023, KD-3 | Rival managers (its section 7.6 lists what to settle) | W5 |
+| #30 Season | FR-SN-029, FR-SN-031 | The season change gains a step that passes retiring players to People | W5 |
 | #40 Finances | FR-FN-013, FR-FN-016 | Staff wages at every club, and compensation when a club takes another's person | W5 |
 | #28 Progression | FR-PG-013, FR-PG-014 | At the season change a retiring player is passed to People, which may take him | W5 |
 | #45 Board | FR-BD-002 | It holds a state for each club, and must now judge every club | W5 |
 | #32 Scouting | FR-SC-006, 010, 018, 019, 020, 022, 026 | Shortlist, dated reports, a queue, and knowledge that moves with a scout. Notes on a retired player are still deleted | W5 |
 | #22 Living world | Section 3.5, FR-LW-024 | Its background tier records rival managers' moves. It already decides nothing | W5 |
 | #41 Injuries | FR-MD-010, FR-MD-013 | Hard tackles and early returns, already planned there as its later phase | After W2 |
+| #30 Season | FR-SN-029, FR-SN-031 | The season change gains a step that fades and removes rivalries | W6 |
 | #43 Competitions | FR-CP-019, FR-CP-020 | No rule changes. Cups add midweek days, and knockout results feed rivalries | W6 |
 | #31 Transfers | FR-TX-001, FR-TX-003 | Rivalry in price and willingness | W6 |
 | #33 Morale, #45 Board | FR-HS-010, FR-BD-007 | Rivalry strength as an input to their targets | W6 |
@@ -414,16 +431,16 @@ This is a proposal, and it fits around the fast sim's phases (P0 to P6).
 
 | Step | Content | Comes with |
 | --- | --- | --- |
-| W1 | Kick-off times; People, with a named manager and style for every club; towns, regions and existing rivalries as data, with no effect until W6 | P2 |
-| W2 | Match load, recovery, condition, injured players, and injuries set again | After P4 (real minutes for every club, injuries and bans measured again) and after some league rounds move to midweek |
+| W1 | Kick-off times; #36's nation id and catalogue; People, with a named manager and style for every club; towns, regions and existing rivalries as data, with no effect until W6 | P2 |
+| W2 | First some midweek league rounds; in the same landing, match load, recovery, condition, injured players, and injuries set again | After P4 (real minutes for every club, injuries and bans measured again) |
 | W3 | Training week, automatic planning, and the Training screen | After W2, with #29's and #28's third phases |
 | W4 | Deadline day and the plain shortlist | PM-3 transfers |
 | W5 | The rest of the register: staff, hiring, sackings, moves, retired players, shortlist updates | #34, #54 and #32 |
 | W6 | New rivalries and their effects | Transfers and matches first; media and news when #35 and #46 exist |
 
-**What W1 needs from the fast sim:** from P0, the People specification and the kick-off time and manager style amendments; from P2, People with one manager for
-each club, and kick-off times. Towns, regions, the rivalries specification and its data are W1's own work: section 9 lists them, P0 does not approve them, and
-they ship with P2.
+**What W1 needs from the fast sim:** from P0, the People specification and the kick-off time and manager style amendments; from P2, #36's nation id and catalogue,
+then People with one manager for each club, and kick-off times. Towns, regions, the rivalries specification and its data are W1's own work: section 9 lists
+them, P0 does not approve them, and they ship with P2.
 
 W2 before W3 matters: until matches cost something, there is nothing for a training plan to balance.
 
@@ -431,8 +448,9 @@ W2 before W3 matters: until matches cost something, there is nothing for a train
 
 1. **Repeatability:** the same career gives the same result, whatever the order of clubs and after any save and resume. One test saves just after a round, resumes and
    advances, and compares every value with an uninterrupted run.
-2. **Injuries:** on today's calendar the season total stays within 10% of the one measured at P4 (about 780 today, before substitutes count).
-   W2 sets the range for the calendar with midweek rounds. Players with above-average tiredness are hurt more often than the rest, by a margin W2 sets, and no match is counted twice.
+2. **Injuries:** with rounds seven days apart, as today, the season total stays within 10% of today's (about 780), whatever P4 measured.
+   W2's exit check measures it again with the midweek rounds, against a range that W2 sets before calibration. Players with above-average tiredness are hurt
+   more often than the rest, by a margin W2 sets, and no match is counted twice.
 3. **Tiredness:** the tables in section 5 are reproduced exactly from the session loads given there. One match a week costs an average starter at most 2%, a third match in
    seven days 5 to 8%, and a goalkeeper at most 1%. A club with two matches a week that never rests anyone does worse than the same club that does, by a margin set in W2.
 4. **Training:** no one fixed plan is best on both the one-match and the two-match calendar, and automatic planning is close enough to a good manual plan that
@@ -458,3 +476,4 @@ W2 before W3 matters: until matches cost something, there is nothing for a train
 | --- | --- | --- |
 | 0.1 | December 25, 2026 | First version, from the owner's decisions C-1 to C-6. Sections 3, 6 and 7 build on F-6, F-9 and F-8 of the companion design. |
 | 0.2 | December 25, 2026 | After adversarial review AR-1: tiredness, condition, injury risk and rivalry points rebuilt and simulated, rounds stay one day and one commit, a new People specification owns the register, and section 9 lists every amendment. |
+| 0.3 | December 25, 2026 | After adversarial review AR-2: midweek rounds joined to W2, one stored employer, the nation catalogue brought forward, and the injury anchor, credited minutes, recovery bonus and title-pair rule made exact. |
