@@ -1,6 +1,8 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 21, 2026 (PRs #585, #587 and #597 combined) (v2.368) — **Three PRs squashed onto main `2bda4cc0`.** No file added or removed. The per-PR rows are v2.364–v2.365 (#585), v2.366 (#587) and v2.367 (#597) below. **Modified by the combination itself:** `docs/tracking/CHANGELOG.md`, `docs/tracking/open-issues.md` (header entry) and this manifest.
+**Last Updated:** December 25, 2026 (fast match simulation direction) (v2.369) — **Owner decisions D-18 and D-19, documentation and mockups only.** **Added:** `docs/tracking/fast-match-sim-design.md`, `docs/tracking/career-world-design.md`, `docs/tracking/fast-match-sim-prototype.cs.txt`, `docs/tracking/fast-match-sim-prototype-2.cs.txt`, `docs/tracking/pm2-owner-play-notes.md`, `docs/design/ui-mockups/New Career.html`, `Career Home.html` and `Fixtures.html` in the same folder, and `career-data.js`, `career.css`, `career.js` and `options.js` in its `assets/`. **Modified:** `docs/tracking/path-to-playable-roadmap.md` (v1.25), `docs/design/ui-mockups/README.md` (v1.3), `docs/design/ui-mockups/Main Menu.html`, `docs/specs/manager-career-reputation/section-7.md` (v0.5), `docs/tracking/CHANGELOG.md`, `docs/tracking/open-issues.md`, `.claude/skills/adversarial-review/SKILL.md` (design-supplement count 67 → 69) and this manifest.
+
+**Last Updated (prior):** December 21, 2026 (PRs #585, #587 and #597 combined) (v2.368) — **Three PRs squashed onto main `2bda4cc0`.** No file added or removed. The per-PR rows are v2.364–v2.365 (#585), v2.366 (#587) and v2.367 (#597) below. **Modified by the combination itself:** `docs/tracking/CHANGELOG.md`, `docs/tracking/open-issues.md` (header entry) and this manifest.
 
 **Last Updated (prior):** December 21, 2026 (PM-2 item 1 closed) (v2.367; first recorded as v2.363) — **PM-2 checklist item 1 recorded as done, documentation only.** No file added or removed. **Modified:** `docs/tracking/path-to-playable-roadmap.md` (v1.24: checklist item 1 done after PR #595, career-lane item 4 and C3 row updated, `HARNESS OK` at `ed642d33`), `docs/tracking/pm2-acceptance-host-runbook.md` (v0.13: status and scope table), `docs/tracking/CHANGELOG.md`.
 
@@ -4535,6 +4537,11 @@ account: `docs/tracking/spec-error-log.md` v2.39.
 | `docs/tracking/branch-cleanup-disposition.md` | v0.8 audited branch dispositions (December 18 owner-authorized deletion of `ui-toolkit-t1`, executed and verified; December 10 audit of 33 remote branches: seven deletion candidates; October 30 A3.4 author reconciliation; independent review still open), provenance archive messages and gates, plus the executed record: owner authorization, verified annotated archive tags, eight lease-protected deletions and post-delete remote checks; deferred-work reviewer assignments open |
 | `docs/tracking/PROGRESS.md` | Stage progress, milestones, and current status notes |
 | `docs/tracking/spec-error-log.md` | Cross-spec error tracking (`ERR-*`) |
+| `docs/tracking/fast-match-sim-design.md` | Fast match simulation and player match statistics, design supplement v0.13. Direction approved (D-18); constants and spec amendments pending; nothing implemented. |
+| `docs/tracking/career-world-design.md` | Daily time, training load, people and rivalries, design supplement v0.6. Direction approved (D-19); numbers and spec amendments pending; nothing implemented. |
+| `docs/tracking/fast-match-sim-prototype.cs.txt` | Source of the first throwaway prototype in that design (possessions, no movement). Evidence only; not compiled. |
+| `docs/tracking/fast-match-sim-prototype-2.cs.txt` | Source of the second throwaway prototype in that design (moving players, styles, live results). Evidence only; not compiled. |
+| `docs/tracking/pm2-owner-play-notes.md` | Owner findings from PM-2 checklist item 4 (v0.4). No verdict recorded. |
 | `docs/tracking/ui-toolkit-presentation-design.md` | UI Toolkit presentation track v0.16. Records D-16, T0a and T0b, T1 implementation and host status, the PM-2 career-lane release under rule 4, and the proposed T2–T5 plan. |
 | `docs/agent-guides/ui-toolkit-t1-host.md` | T1 provisional theme, measured contrast, and two-session pinned-host gallery procedure. |
 | `docs/tracking/tackle-duel-design.md` | Tackle duel design note v0.8 (DRAFT, November 16, 2026, revised November 19; D1 approved and A′ merged in PR #549; design supplement, not an approved spec). Scales #440 back to a geometry-derived BallLoose knock plus a one-frame carrier fence (A′); proposes a slim Duel v2 for #14 §3.6.5 (side of approach, heavy touch as exposure, timing via closing speed; same eligibility, one target, one draw) (B′); defers a carried-ball/touch model (C′). Proposed `[GT]` constants with worked examples; owner decisions D1–D6. Only A′ is implemented. |
@@ -4641,12 +4648,12 @@ snapshot/digest; where a reference and an APPROVED spec disagree, the spec wins.
 
 | File / folder | Purpose |
 |---------------|---------|
-| `docs/design/ui-mockups/README.md` | Index + scope contract for the UI mockups (v1.2, Sep 6, 2026) |
+| `docs/design/ui-mockups/README.md` | Index + scope contract for the UI mockups (v1.3, Dec 25, 2026) |
 | `docs/design/ui-mockups/System XI - Design System.html` | Design-system page: color, type, spacing, components, data-viz, match-day HUD; the July 25 comparison is retained, with `touchline` chosen and `stadium` rejected per the companion README |
 | `docs/design/ui-mockups/Desktop Guardrails.html` | Desktop layout/resolution guardrails (1920×1080 reference stage) |
 | `docs/design/ui-mockups/Command Palette.html` | Global command-palette / navigation pattern |
-| `docs/design/ui-mockups/*.html` (11 screens) | Screen mockups — Squad, Tactics, Training, Scouting, Transfers, Club, Club Finances, Club Staff, Club Board Room, Club History, World |
-| `docs/design/ui-mockups/assets/` | Shared mockup assets — 8 `.css` (incl. `tokens.css`), 3 `.js`, 4 `.jsx` tweak panels |
+| `docs/design/ui-mockups/*.html` (15 screens) | Screen mockups — Main Menu, New Career, Career Home, Fixtures, Squad, Tactics, Training, Scouting, Transfers, Club, Club Finances, Club Staff, Club Board Room, Club History, World |
+| `docs/design/ui-mockups/assets/` | Shared mockup assets — 9 `.css` (incl. `tokens.css`), 6 `.js` (incl. the generated `career-data.js`), 4 `.jsx` tweak panels |
 | `docs/design/ui-mockups/screenshots/squad-check.png` | Reference capture of the squad screen |
 
 Landed July 25, 2026 as the visual reference for UI / Client Framework **#38** (framework slice,
