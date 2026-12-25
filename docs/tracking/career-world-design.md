@@ -1,6 +1,6 @@
 # Career world: daily time, training load, people and rivalries
 
-**Created:** December 25, 2026 · **Version:** 0.4\
+**Created:** December 25, 2026 · **Version:** 0.5\
 **Status:** DIRECTION APPROVED by the owner on December 25, 2026. Every number is provisional, no specification has been amended, and
 nothing here is implemented.\
 **Purpose:** Sets out how a career day, tiredness and injuries, managers and staff, and rivalries should work together.\
@@ -46,20 +46,27 @@ C-1 settles S-11 in the companion design. C-4 widens S-15, and C-5 is S-14.
   inside that day, and the round is committed once, after its last match. In the final rounds all matches move together with the live table.
 - **Nothing can be saved during a matchday,** the rule D-11 already sets for interactive matches. The game is saved before or after the round.
 - **A round does not spread over several days** in the first version, although the prototype's did. That would be a later amendment to #30.
-- **Deadline day:** the window closes at a set hour, for example 23:00. The day moves an hour at a time, or to the next bid, reply or medical that needs
-  an answer. Clubs become more willing to deal as time runs out, and a deal not finished by the hour fails.
-- **Deadline day is a command of its own,** run after that day's normal steps and outside the fixed daily order. For now it cannot be saved between hours.
-  How clubs behave, and whether that rule can be relaxed, belong to its own design.
-- The player can always skip to the end of the day. The outcome uses the same rules.
+- **Deadline day arrives in two steps.**
+  - **W4a, with PM-3:** the window gets a set closing hour, 23:00 to start with. The day still passes in one step, so every bid made on the last day counts
+    as made in time.
+  - **W4b, later:** the day moves an hour at a time, or to the next bid or reply that needs an answer. Clubs become more willing to deal as time runs out, and
+    a deal not finished by the hour fails.
+- **W4b waits for two things.** Clubs other than the manager's must be able to bid and buy, and the money on the other side of a deal must be settled. Today
+  only the manager bids and is answered at once (#31 FR-TX-003, 024 and 025), and the other club's money never moves (FR-TX-005). #31 section 7.1 (T3) lists
+  rival bidding and talks over several days, and section 7.2 defers bidding by AI clubs. The money is an open owner decision (`transfer-counterparty-ledger` in
+  [open issues](open-issues.md#transfer-counterparty-ledger)).
+- **The W4b day is a command of its own,** run after that day's normal steps and outside the fixed daily order. For now it cannot be saved between hours. How
+  clubs behave, and whether that rule can be relaxed, belong to its own design. The player can always skip to the end of the day, under the same rules.
 
 This belongs to #30, which owns the calendar. Its rules on the round's day, advancing days, saving and the daily order stay as they are (FR-SN-009, 010, 024
-and 034). Only deadline day adds a command (FR-SN-032). #31's `IsWindowOpen` would take a time as well as a day.
+and 034). Only W4b adds a command (FR-SN-032), and with it #31's `IsWindowOpen` takes a time as well as a day.
 
 ## 4. The training week (C-2)
 
 - **A week is a grid** of seven days with a morning and an afternoon. Each place holds one session, a match or rest.
 - **A session has** a type (the six in #29: Balanced, Rest, Fitness, Technical, Physical, Tactical, plus recovery and set pieces), a length of up to 90 minutes,
-  an intensity from 0 to 1,000 per mille, and the players taking part: everyone, a position group, those who played, or those who did not.
+  an intensity from 0 to 1,000 per mille, and the players taking part: everyone, a position group, those who played, or those who did not. A man gets
+  `n / 45` of the sessions for those who played and the rest of those for the ones who did not, with `n` as under the table below.
 - **A player's own focus stays** and sets what he gains most from. The week sets how much work he does.
 - **The day is still calculated once.** The game adds up the day's sessions and applies them in one step, so #29's guard against running a day twice still works,
   and nothing is settled by the week (FR-TR-014).
@@ -68,7 +75,7 @@ and 034). Only deadline day adds a command (FR-SN-032). #31's `IsWindowOpen` wou
 - **The week is filled in automatically,** and from W3 the player changes it only if he wants to. A manager's style then colours it.
 
 **The planner comes first (W2).** It is a fixed table of days, the same for every club. #29 owns it and picks each player's row. The root passes it the
-club's match days and kick-off times from #30's calendar, whether the player had credited minutes the day before, and the unavailable flag (section 5). In W2
+club's match days and kick-off times from #30's calendar, the player's credited minutes of the day before, and the unavailable flag (section 5). In W2
 nothing in the week can be edited, and the player's focus is still saved but changes no load, condition or tiredness. The planner's days, with the load each
 adds (section 5):
 
@@ -78,7 +85,7 @@ adds (section 5):
 | Day before a match | Light work and set pieces, 45 minutes at 300 | Rest | 40 |
 | Matchday, kick-off from 13:00 | Short warm-up session, 20 minutes at 300 | Match | 18 |
 | Matchday, kick-off before 13:00 | Match | Rest | 0 |
-| Day after a match, for those who played | Recovery, 40 minutes at 150 | Rest | 18 |
+| Day after a match, after 90 minutes | Recovery, 40 minutes at 150 | Rest | 18 |
 | Second day after a match, if the next is at least five days after that day | Rest | Rest | 0 |
 | Summer rest day | Rest | Rest | 0 |
 
@@ -87,11 +94,16 @@ A player gets the first of these that applies:
 1. Unavailable: no session and no recovery bonus, on any day.
 2. Matchday: the matchday row, whether or not he is picked.
 3. The first 21 days of the close season, the days between a season's last match and the next season's first: a summer rest day.
-4. The day after a match, if he had credited minutes in it: recovery. A player who did not play goes on down this list.
+4. The day after a match, if he had more than 45 credited minutes in it: the recovery row, in part or in full (below). Anyone else goes on down this list.
 5. The day before a match.
 6. The second day after a match, under the condition in the table.
 7. The rest of the close season (pre-season): from its 22nd day, five days go on to row 8 and two are summer rest days, repeating.
 8. A normal day.
+
+**Row 4 comes in gradually.** Let `n` be credited minutes − 45, kept between 0 and 45, and `other` the load he would get from the rows below. His load is
+`other + (18 − other) × n / 45`, and his recovery bonus (section 5) is `30 × n / 45` per mille. Every division drops the fraction. *Example:* 65 minutes, then a
+normal day: the load is `270 − 252 × 20 / 45 = 158` and the bonus 13. A sharp switch at any one number of minutes would make the man just over it much less fit
+than the man just under it.
 
 **What must exist first:** the editable week waits for #29's and #28's third phases, because training improves nothing until they are built. The planner's
 table does not wait.
@@ -123,8 +135,9 @@ All values are whole numbers. Products use 64 bits, every division drops the fra
 - **Match load** `= 30 × minutes × intensity × position / 1,000,000`, 0 to 4,320. `minutes` is **credited minutes** and `intensity` is 800 to 1,200 per mille,
   both as defined in F-1 of the [companion design](fast-match-sim-design.md). Position is 1,000, or 350 for a goalkeeper.
   *Examples:* 90 minutes at 1,000 is 2,700, a 20-minute substitute at 1,100 is 660, and a goalkeeper's 90 minutes is 945.
-- **Recovery,** per mille a day, `= 300 + 4 × (Stamina − 10) − 3 × (age − 26)`, plus 30 on the day after he played, if that day has a
-  recovery session of at least 30 minutes, kept between 200 and 400. From W5 a head physio can add up to 20. *Example:* Stamina 12 at age 26 gives 308.
+- **Recovery,** per mille a day, `= 300 + 4 × (Stamina − 10) − 3 × (age − 26)`, plus `30 × n / 45` on the day after a match if that day has a recovery session
+  of at least 30 minutes (`n` as in section 4, so 30 after 90 minutes and nothing after 45 or less), kept between 200 and 400. From W5 a head physio can add up
+  to 20. *Example:* Stamina 12 at age 26 gives 308, and 338 the day after a full match.
 - **Match tiredness** `= (yesterday's value + yesterday's match load) × (1,000 − recovery) / 1,000`.
 - **Training tiredness** `= yesterday's value × (1,000 − recovery) / 1,000 + today's session loads`.
 - **Condition** `= yesterday's value − yesterday's value × 15 / 1,000 + gain`, where
@@ -164,7 +177,7 @@ credited minutes instead: 20 minutes at 1,000 is a load of 600, against 2,700 fo
 3. A save made after the round and resumed must give the same next day as playing on. This needs its own test.
 4. **Injured players:** the root passes an "unavailable" flag, taken from the injuries saved the day before. #29 then gives no sessions, and tiredness and condition fall.
    Training runs before injuries, so there is a delay of one day: a player hurt today has already trained, and a player passed fit today trains from tomorrow.
-5. International minutes can arrive the same way (FR-NT-028).
+5. International minutes can arrive the same way (FR-NT-028), at an intensity of 1,000 unless movement totals come with them.
 
 ### Simulated results
 
@@ -184,6 +197,16 @@ week's total after the daily limit.
 | Two matches, full training | 270, 270, 270, 18, 270, 270, 18 | 1,700 | −9.0% | −7.0% | 8,415 | 99,507 |
 | No match, planner's week | 270, 0, 270, 270, 270, 40, 18 | 384 | −0.2% | −0.2% | 7,295 | 26,294 |
 
+**Substitutes.** The same player on the planner's days, with the same minutes in every match, again after 40 weeks. His condition never falls below the unused
+player's, and one minute more never moves it by more than 26. Risk and tiredness rise with the minutes.
+
+| Minutes in every match | 0 | 1 | 20 | 45 | 60 | 90 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| One a week: condition | 7,295 | 7,300 | 7,436 | 7,593 | 7,580 | 7,557 |
+| One a week: risk a week | 26,294 | 26,693 | 35,625 | 47,469 | 53,212 | 63,707 |
+| Two a week: condition | 6,838 | 6,860 | 7,245 | 7,624 | 7,600 | 7,548 |
+| Two a week: risk a week | 24,628 | 25,373 | 43,030 | 66,592 | 77,947 | 92,032 |
+
 **Three matches in seven days** (Saturday, Tuesday, Friday), after 20 planner's weeks, with loads 18, 40, 18, 18, 40, 18 from Sunday to Friday.
 Each row changes only what it names:
 
@@ -197,7 +220,7 @@ Each row changes only what it names:
 | Goalkeeper | −0.3% | −0.5% | −0.6% |
 
 - **Resting a starter** before a third match is worth it when his replacement is less than about 7% weaker. For a starter at 15, that is a replacement at 14 or better.
-- **A recovery session the day after a match is always worth it,** so the planner puts it in, except in the summer break. Any other extra session is a trade: it
+- **A recovery session the day after a full match is always worth it,** so the planner puts it in, except in the summer break. Any other extra session is a trade: it
   raises condition, but also the cost at the next kick-off and the injury risk. With 40-minute sessions at 150 in every free half-day, the two-match week's cost
   goes from 6.9% to 7.3%.
 - **9.0% is the most a player can lose at kick-off.** Older players and those with low Stamina reach it in a third match, so more work no longer shows for them.
@@ -213,8 +236,8 @@ and 13% for a player aged 34, who is at the limit four days in seven. So part of
 limit to 20,000 would cut these to 0.4% and 4%. The first version keeps 16,000, #29's limit, because the present rates were measured with it.
 
 **The season total stays close to today's.** Over 38 one-match weeks this gives 2.42 expected injuries for a starter (today's formula gives 2.46) and 1.00 for an unused
-player (0.97), before time lost to injury. For 20 squads of 23 average players, with 0 to 5 substitutes coming on at 65 minutes, the same formulas give 753 to 744
-injuries, 3 to 4% below today's 775 worked the same way (783 measured). A two-match week carries about 44% more risk than a one-match week, so W2's exit check
+player (0.97), before time lost to injury. For 20 squads of 23 average players, with 0 to 5 substitutes coming on at 65 minutes, the same formulas give 753 to 765
+injuries, 1 to 3% below today's 775 worked the same way (783 measured). A two-match week carries about 44% more risk than a one-match week, so W2's exit check
 measures the total again with the midweek rounds.
 
 ### Effects at a glance
@@ -228,7 +251,9 @@ measures the total again with the midweek rounds.
 | Heavy training week | More growth and condition, more tiredness and risk |
 | Busy fixtures | Managers rest players. The staff suggest who, and rival managers decide by their style and by how much the match matters |
 
-The fast sim supplies minutes, distance and sprints for every player, so this works for every club and not only the player's own.
+The match record supplies minutes, distance and sprints for every player of every club. Interactive and delegated career matches (D-11) run in the full engine,
+so they need the fast sim's P6 work on the record, stakes and manager style first: the engine must supply every figure that a career rule reads (score and goal
+times, cards, minutes, distance, sprints, who played in goal).
 
 ## 6. People (C-4)
 
@@ -246,7 +271,8 @@ nationality, skills, personality, contract and career history. A manager also ha
   squad. The player competes for the same jobs.
 - **Style moves with the manager.** *Example:* a Gegenpress manager joins a slow squad. With low flexibility he presses anyway and struggles; with high
   flexibility he waits until he has the players.
-- **A rival's shortlist** guides which players his club tries to buy. AI clubs know every player's real ability today (FR-SC-025), so it needs no scouting.
+- **A rival's shortlist** guides which players his club tries to buy, once clubs other than the manager's can bid (section 3). AI clubs know every player's real
+  ability today (FR-SC-025), so it needs no scouting.
 - **No rule and no manager's list ever reads a match block.** They read only the save, so a missing block cannot change a career. In the summer window,
   when this season has few matches or none, they use each active player's career line, which holds last season's minutes, goals, assists and average rating.
   A screen may also read blocks.
@@ -376,7 +402,8 @@ measurement:**
 
 The rates matter. Without the cup, which today's game lacks (as it lacks relegation, still counted here), 95% of pairs end below 10, 8 reach 30 and 6% of
 leagues see a fierce new pair. With twice the match events only 41% end below 10, which misses the target, 17 reach 30 and 20% of leagues see a fierce pair.
-With half, the figures are 88%, 10 and 8%. Doubling the moves changes little (76%, 12 and 16%). Among 32 nations with a 16-nation knockout every two seasons, one run in three has a new pair at 30 after ten seasons.
+With half, the figures are 88%, 10 and 8%. Doubling the moves changes little (76%, 12 and 16%). Among 32 nations with a 16-nation knockout every two seasons,
+where stronger nations are more likely to qualify (drawn with weights 32 down to 1), one run in three has a new pair at 30 after ten seasons.
 
 **A manager's rivalries follow him** to the next club, and never become the club's.
 
@@ -429,9 +456,11 @@ These are proposals. Each specification is amended before its step starts. Chang
 | #29 Training | FR-TR-003, FR-TR-013 to 015, FR-TR-023 | The week can be edited and is saved; the focus sets what is gained. The daily rules stand | W3 |
 | #29 Training | FR-TR-006, FR-TR-007 | Growth takes the previous day's tiredness as an input, and deep training is switched on | W3 |
 | #28 Progression | FR-PG-008 | No change to the rule; its growth curve must be built and must use the training input | W3 |
-| #30 Season | FR-SN-032 | A public command for deadline day | W4 |
-| #30 Season | FR-SN-021, Appendix B | The plain shortlist block | W4 |
-| #31 Transfers | FR-TX-019, FR-TX-020, FR-TX-025 | The window closes at an hour, and bids are checked against it | W4 |
+| #30 Season | FR-SN-032 | A public command for the hourly deadline day | W4b |
+| #30 Season | FR-SN-021, Appendix B | The plain shortlist block | W4a |
+| #31 Transfers | FR-TX-019 | The window has a closing hour | W4a |
+| #31 Transfers | FR-TX-020, section 3.5 | A bid is checked against the hour | W4b |
+| #31 Transfers | FR-TX-003, FR-TX-005, FR-TX-024, FR-TX-025, sections 7.1 (T3) and 7.2 | Clubs other than the manager's bid and buy, and replies take time; the money on the other side of a deal is settled first | Before W4b and before rivals buy (W5) |
 | #34 Staff | FR-ST-003, FR-ST-007, FR-ST-008, FR-ST-011, FR-ST-013, FR-ST-017 to 019, FR-ST-024 | More roles, `StaffId` becomes the person id, the employer moves to People, every club, movement between jobs, ageing, candidates from the register. Other clubs hire without a manager command, and willingness, reputation and style count beside the wage | W5 |
 | #34 Staff, #29 Training | FR-ST-002, FR-ST-003, FR-TR-016 | The head physio also gives #29 a recovery bonus, 0 to 20 per mille and 0 for the neutral physio: a new staff input, of a type #29 defines | W5 |
 | #54 Manager career | FR-MC-020, FR-MC-021, FR-MC-023, KD-3 | Rival managers (its section 7.6 lists what to settle) | W5 |
@@ -457,9 +486,10 @@ This is a proposal, and it fits around the fast sim's phases (P0 to P6).
 | W1 | Kick-off times; #36's nation id and catalogue; People, with a named manager and style for every club; towns, regions and existing rivalries as data, with no effect until W6 | P2 |
 | W2 | First some midweek league rounds; in the same landing, the planner's day table, match load, recovery, condition, injured players, and injuries set again | After P4 (real minutes for every club, injuries and bans measured again) |
 | W3 | The editable week, the Training screen and growth | After W2, with #29's and #28's third phases |
-| W4 | Deadline day and the plain shortlist | PM-3 transfers |
-| W5 | The rest of the register: staff, hiring, sackings, moves, retired players, shortlist updates | #34, #54 and #32 |
-| W6 | New rivalries and their effects | Transfers and matches first; media and news when #35 and #46 exist |
+| W4a | A set closing hour for the window, and the plain shortlist | PM-3 transfers, after W1 |
+| W4b | The hour-by-hour deadline day | After the #31 work and the money decision in section 9; not scheduled |
+| W5 | The rest of the register: staff, hiring, sackings, moves, retired players, shortlist updates | #45, #34, #54 and #32; rivals' buying also needs the #31 work in section 9 |
+| W6 | New rivalries and their effects | Transfers and matches first; #33, #45, #35 and #46 for their effects, as each is built |
 
 **What W1 needs from the fast sim:** from P0, the People specification and the kick-off time and manager style amendments; from P2, #36's nation id and catalogue,
 then People with one manager for each club, and kick-off times. Towns, regions, the rivalries specification and its data are W1's own work: section 9 lists
@@ -475,8 +505,10 @@ W2 before W3 matters: until matches cost something, there is nothing for a train
    W2's exit check measures it again with the midweek rounds, against a range that W2 sets before calibration. Players with above-average tiredness are hurt
    more often than the rest, by a margin W2 sets, and no match is counted twice.
 3. **Tiredness:** the tables in section 5 are reproduced exactly from the session loads given there, and section 4's table and rules give the planner's weeks from a
-   list of match days. On the planner's days, one match a week costs an average starter at most 2%, a third match in
-   seven days 5 to 8%, and a goalkeeper at most 1%. A club with two matches a week that never rests anyone does worse than the same club that does, by a margin set in W2.
+   list of match days. On the planner's days, with any number of minutes from 0 to 90 in every
+   match, one or two matches a week, condition after 40 weeks is never more than 100 below the unused player's, and one minute more never moves it by more than
+   100. There, one match a week also costs an average starter at most 2%, a third match in seven days 5 to 8%, and a goalkeeper at most 1%. A club with two
+   matches a week that never rests anyone does worse than the same club that does, by a margin set in W2.
 4. **Training:** no one fixed plan is best on both the one-match and the two-match calendar, and automatic planning is close enough to a good manual plan that
    ignoring the screen is fair. W3 sets both limits, in points a season.
 5. **Jobs:** over at least ten seasons, sackings a season fall inside a sourced real-football range, no club is without a manager for longer than a set number of
@@ -502,3 +534,4 @@ W2 before W3 matters: until matches cost something, there is nothing for a train
 | 0.2 | December 25, 2026 | After adversarial review AR-1: tiredness, condition, injury risk and rivalry points rebuilt and simulated, rounds stay one day and one commit, a new People specification owns the register, and section 9 lists every amendment. |
 | 0.3 | December 25, 2026 | After adversarial review AR-2: midweek rounds joined to W2, one stored employer, the nation catalogue brought forward, and the injury anchor, credited minutes, recovery bonus and title-pair rule made exact. |
 | 0.4 | December 25, 2026 | After adversarial review AR-3: the planner's day table ships in W2 with its rules stated, rules use the career line in the summer window, and the physio bonus, hiring requirements and manager events are made exact. |
+| 0.5 | December 25, 2026 | After adversarial review AR-4: recovery after a match comes in from 45 to 90 minutes so substitutes keep their fitness, W4 splits into W4a and W4b, and D-11's matches and W5 name their prerequisites. |

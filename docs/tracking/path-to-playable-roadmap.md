@@ -775,8 +775,9 @@ delegation stay deferred until staff ships (D-11).
 
 0. **Fast match simulation and player statistics (D-18).** Built before PM-3's transfer screens, in the phases of the
    [design](fast-match-sim-design.md). Its specification amendments need approval first. From the [career world design](career-world-design.md) (D-19), step W1
-   ships with its phase P2 and W4 comes with PM-3's transfers. W2 (after P4; its first part is some midweek rounds, in the same landing as the new injury
-  formula), W3 (after W2), W5 and W6 are not scheduled.
+   ships with its phase P2, and W4a (a set closing hour for the window and the plain shortlist) comes with PM-3's transfers. W4b, the hourly deadline day,
+   waits until clubs other than the manager's can bid and buy (#31 T3 and its §7.2 deferrals) and the other club's money is settled. W2 (after P4; its first
+   part is some midweek rounds, in the same landing as the new injury formula), W3 (after W2), W4b, W5 and W6 are not scheduled.
 1. **PM-3 (owner-played).** Decide D-13 first. Then build multi-season careers on the landed
    retirement/regeneration, transfer and finance foundations, including D-13's selected content and
    integrity choices, and accept several consecutive seasons through the real client with save/resume.
@@ -786,7 +787,8 @@ delegation stay deferred until staff ships (D-11).
    - management layer: #45 board, #42 youth, #46 news/inbox, #35 media (approved; no assemblies);
    - #34 staff in its existing later tranche, then the deferred D-P7-6 interactive/delegation slice
      after unparking the draft, then its re-review, owning amendments, technical approval and
-     implementation evidence;
+     implementation evidence. It also needs the fast sim's P6 work on the match record, stakes and manager style first, wherever engine realism below falls;
+     P6's scoring comparison need not block it;
    - engine realism: perception P2–P4, governed calibration passes under KD-W1, then the single
      governed recapture/refit and lock, resolving D-09 (under D-18 the quick-sim is replaced rather than refitted: the engine and the fast sim are each tuned
      to real figures and compared in the fast sim's phase P6);
