@@ -12,7 +12,18 @@ break it, and do not edit historical entries.
 
 ---
 
-> **Last Updated:** December 24, 2026 (PR #600 second review) — Two follow-ups to ERR-043-005 and a
+> **Last Updated:** December 25, 2026 (Football Manager gap analysis) — New
+> `docs/tracking/football-manager-gap-analysis.md` compares System XI's approved design and code with
+> the Football Manager series. Eight area reports (243 items, kept in
+> `docs/tracking/fm-gap-analysis-20261225/`) are merged into 132 gaps, 21 shared missing pieces and
+> 9 proposed exclusions. It maps the gaps onto owner decisions D-18 and D-19 and PRs #601 to #603:
+> 17 are fully covered in direction, 31 partly, and 84 not addressed, 11 of them critical. It also
+> lists faults that no project log appears to record; none is filed as an ERR or open issue yet.
+> It authorizes no work and changes no spec, roadmap order, source, schema, RNG stream, domain tag or
+> draw order. Findings come from reading code and specs: no test, build or match was run, and the
+> dotnet gate was not run because no code changed.
+
+> **Last Updated (prior):** December 24, 2026 (PR #600 second review) — Two follow-ups to ERR-043-005 and a
 > version label. A #43 division snapshot now refuses two clubs that disagree about a match that is
 > the only one either has played. At `441950a6`, a four-club division where both clubs in one
 > fixture claimed the win survived a save round trip. The three contradictory test cases failed

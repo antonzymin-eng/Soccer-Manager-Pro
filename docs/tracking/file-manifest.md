@@ -1,6 +1,11 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 24, 2026 (PR #600 second review) (v2.372) — No file added or removed.
+**Last Updated:** December 25, 2026 (Football Manager gap analysis) (v2.389) — Documentation only.
+**New:** `docs/tracking/football-manager-gap-analysis.md` and the eight area reports and README in
+`docs/tracking/fm-gap-analysis-20261225/`. **Modified:** `docs/tracking/CHANGELOG.md` and this manifest.
+Versions v2.373 to v2.388 are used by open PRs #601 and #602.
+
+**Last Updated (prior):** December 24, 2026 (PR #600 second review) (v2.372) — No file added or removed.
 **Modified:** the #43 division snapshot, its composition seam and tests, #43 §5 and Appendices, the
 error log (v3.37) and the roadmap version label (v1.26). Maintained error-log pointers advance to v3.37.
 
@@ -4585,6 +4590,8 @@ account: `docs/tracking/spec-error-log.md` v2.39.
 | `docs/tracking/architecture-governance/schemas/proof-artifact.schema.json` | Canonical reusable four-class proof artifact schema with execution truth, closure, freshness, and conditional perturbation records. |
 | `docs/tracking/architecture-governance/schemas/review-ledger.schema.json` | Canonical durable review-run/finding/status-history schema. |
 | `docs/tracking/architecture-governance/schemas/temporary-activation-baseline.schema.json` | Canonical finite activation-baseline schema; strict state is sealed and mechanically empty. |
+| `docs/tracking/football-manager-gap-analysis.md` | **ANALYSIS** (Dec 25, 2026) — consolidated comparison of System XI with the Football Manager series: gap register, shared causes, ownership conflicts and open questions. Authorizes no work. |
+| `docs/tracking/fm-gap-analysis-20261225/` (9 files) | README and the eight area reports behind the gap analysis, with citations. The consolidated document wins where they differ. |
 | `docs/tracking/football-judgment-proxy-review.md` | **FINDINGS LOG + REMEDIATION DOCTRINE** (Aug 4, 2026) — the football-judgment proxy review: all 53 APPROVED specs read for the ERR-008-019 defect shape (a continuous football judgment collapsed into bare geometry, a hard threshold, or a small raw-attribute set); 34 findings across **19** specs (2 since fixed: `ERR-008-020`, `ERR-008-019`), **34** specs clean — spec counts corrected Aug 21, 2026 from 24/29 and the fixed count from 1; see the review's §5 note. §6 (added same day, owner-converged) is the remediation doctrine every fix must cite: P1 continuous-never-cliff, P2 skill-as-discrimination-fidelity, P3 the attribute ownership ledger (Vision = on-ball recognition; no new attribute), P4 intent-as-first-class-object (pass-to-space, run signaling, routine targets), P5 chain calibration pivoted on today's baseline (KD-W1); finding classes (formula-patch / mechanism / governance), the §3.1.3.3 pass-lane template fix (chosen, not yet implemented), and the pairwise-familiarity gap ; **§6.3.1 (Aug 22, 2026)** adds the LANDING ORDER for the workable 24 — six batches derived from wiring state (W2 built but disabled, `TackleContactRadiusM` = 0), design-supplement serialization, and calibration batching, explicitly not from guessed football impact |
 | `docs/tracking/advanced-positional-behaviors-design.md` | Design supplement (v0.5, Dec 10, 2026 — PROMOTED; Status header corrected) — dismarking, scripted build-up structures, positional rotations; promoted to specs #23–#25 (`dismarking-ai/`, `build-up-structures/`, `positional-rotations/`, all APPROVED Jul 10, 2026); superseded by the specs on deviation |
 | `docs/tracking/game-model-ai-manager-design.md` | Design supplement (v0.6, Dec 10, 2026 — PROMOTED; Status header corrected) — tactical preset library + AI-manager selection/adaptation; promoted to spec #26 (`tactical-presets/`, APPROVED Jul 10, 2026); superseded by the spec on deviation |
