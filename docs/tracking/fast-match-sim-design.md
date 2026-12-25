@@ -1,8 +1,8 @@
 # Fast match simulation and player match statistics
 
-**Created:** December 25, 2026 · **Version:** 0.5\
+**Created:** December 25, 2026 · **Version:** 0.6\
 **Status:** DIRECTION APPROVED. The owner approved S-1 to S-4 as recommended on December 25, 2026, and set
-S-5 to S-9 the same day. S-10 and S-11 are open. The constants and the spec amendments (phase P0) are not approved yet, and nothing here is implemented.\
+S-5 to S-10 and S-12 to S-14 the same day. S-11 and S-15 are open. The constants and the spec amendments (phase P0) are not approved yet, and nothing here is implemented.\
 **Purpose:** Sets out how career matches should be simulated so that they are quick, score realistically and
 produce player statistics good enough for team analysis and scouting.\
 **Source:** Owner play findings 10 and 11 in [pm2-owner-play-notes.md](pm2-owner-play-notes.md), and the owner's
@@ -11,8 +11,8 @@ analytics requirement of December 25, 2026.\
 
 ## 1. Owner decisions
 
-S-1 to S-4 were approved as recommended on December 25, 2026. S-5 to S-9 are the owner's own
-requirements from the same day. S-10 and S-11 are proposals waiting for the owner.
+S-1 to S-4 were approved as recommended on December 25, 2026. S-5 to S-10 and S-12 to S-14 are the owner's own
+requirements from the same day; how each is met is a proposal. S-11 and S-15 are waiting for the owner.
 
 | ID | Question | Decision | What it changes |
 | --- | --- | --- | --- |
@@ -21,12 +21,16 @@ requirements from the same day. S-10 and S-11 are proposals waiting for the owne
 | S-3 | How much match history should a save keep? | Every player's line for every match this season, then season totals only | Approved at an estimate of 0.3 MB a season. S-5 raises that, and S-6 replaces it for the current season. |
 | S-4 | When should this be built? | Straight after PM-2, before PM-3's transfer screens | Transfers need statistics to judge players by. The order of the work after PM-3 (D-15) is still open. |
 | S-5 | What must the fast sim produce? | **All the advanced analytics used in the real world for player and team analysis and comparison** | The sim records located events, not only totals (F-1, F-2). Section 6 lists the coverage. |
-| S-6 | What does S-5 keep in the save? | **Every event of every match for the current season** | About 16 MB by the end of a season before compression (section 7). The first version of this decision dropped the events at the season change; the owner reopened that part as S-10. |
+| S-6 | What does S-5 keep in the save? | **Every event of every match for the current season** | About 6.5 MB a league by the end of a season, compressed (section 7). S-10 sets how long it is kept. |
 | S-7 | How close must the fast sim be to the full engine? | **Very close, in both results and data**, whatever form the design takes | Both sims share one record, one set of manager decisions and one set of targets, and are compared directly (F-5, section 9). |
 | S-8 | Should teams react during a match? | **Yes.** Formation and behaviour change with the score, with what is at stake in the league, and with results elsewhere | Matches that overlap are played side by side (F-3). Managers decide from the live table (F-2a). |
 | S-9 | Which clubs keep full data? | **Every club** | The managed club gets no special treatment. |
-| S-10 | What happens to a season's events when the next one starts? | **Open.** Proposal: move them to an archive file, so any past match can still be opened | Section 7. |
+| S-10 | How long is match data kept? | **Between five and ten seasons**, so that 20 to 30 active leagues stay practical. After that, season totals and an analyst report remain. When a player retires, only his season totals remain | Section 7 proposes ten seasons: the newest five in full, the older five in a lighter form. |
 | S-11 | Does time pass within a day? | **Open.** Proposal: yes, on days that need it | F-6: kick-off times now, transfer deadline day with PM-3. |
+| S-12 | Does the manager shape how a team plays? | **Yes.** Each manager's style and preferences affect the team during a match | F-2a. |
+| S-13 | How can a footballer's past form be looked up? | An **analytics agency**, reached through scouting, supplies his past data and analyst reports on his best and worst points, including reports from past seasons | F-7. |
+| S-14 | What does a manager keep when changing clubs? | **A personal shortlist**, which the new club's scouts can be asked to update | F-8. |
+| S-15 | Are rival managers people who move between clubs? | **Open.** Proposal: yes | #54 rules out rival managers for now (FR-MC-020 and 021). Until that changes, a style belongs to the club, and S-14 covers only the player's own manager. |
 
 S-2 and S-7 fit together only once the full engine scores realistically. It averages about 10 goals a match today, so
 **the fast sim must not copy it.** Both are tuned to real football, and the engine's fault is fixed before they are compared.
@@ -95,6 +99,20 @@ The same 433 matches, all level after 70 minutes, were continued four times with
 Desperate teams win more often and take more risk, and safe teams ease off. **"A draw is enough" changed almost nothing**,
 which is a gap to fix.
 
+### Managers
+
+The game's three existing manager characters were compared from the same positions. Each match was identical for an hour; then only the home
+manager's character changed.
+
+| Home team after 60 minutes | Aggressive: xG for, goals against | Pragmatic | Balanced |
+| --- | ---: | ---: | ---: |
+| One goal down (312 matches) | 0.53, 0.48 | 0.40, 0.47 | 0.46, 0.49 |
+| One goal up (356 matches) | 0.56, 0.49 | 0.45, 0.39 | 0.48, 0.42 |
+
+An aggressive manager creates more when behind, and avoided defeat in 29% of those matches against 21% for a pragmatic one. When ahead he concedes
+more, but the lead was held in 75 to 77% of matches with all three. The existing characters differ only in aggression, caution and
+patience, so S-12 needs more than they offer (F-2a).
+
 ### Analytics
 
 Correlations are the average within one season, for players with 900 minutes or more. **Half to half** compares odd rounds with
@@ -116,6 +134,8 @@ Team styles repeat well from half to half: possession 0.95, PPDA 0.86, field til
 
 - **21 to 27 ms a match** on one core, so about a quarter of a second for a round. A full season took 3.9 seconds on six cores.
 - **14.1 MB of events a season**, or 9.0 MB with each match compressed separately. Opening one stored match took 0.2 ms.
+- **5.9 MB with a tighter layout,** measured later on one season of 380 matches: positions to 10 cm, times and positions stored as changes, each
+  match still compressed separately. The old layout gave 9.6 MB for the same matches.
 - A season gave an identical fingerprint on one core and on six. The final day, played in reverse order, was also identical.
 
 ### Known faults
@@ -188,7 +208,7 @@ Statistics are therefore causes of the score, not decoration added afterwards.
   `0.12 × exp(0.042) = 0.125`.
 
 **Not in the first version:** the owner's own tactics (careers have no tactics screen yet, so the owner's club is run by the same
-manager rules as the others), injuries during a match, and extra time.
+manager rules as the others; the owner should be able to pick its style when starting a career), injuries during a match, and extra time.
 
 ### F-2a. How teams behave
 
@@ -201,7 +221,13 @@ the same data and the same code, not a second version:
 
 **What is new,** for both sims:
 
-- **Style.** Each club gets a preset, a formation and a manager from its squad and its strength, so clubs play differently.
+- **The manager's style (S-12).** Aggression, caution and patience exist today. Each manager also gets a preferred preset, preferred formations,
+  an attitude to substitutions (early or late, attacking or safe) and **flexibility**, from 0 to 1: how far he adapts to the players he has.
+- **The plan before a match.** Every preset is scored by `fit = flexibility × squad + (1 − flexibility) × preference`, all from 0 to 1, and the highest
+  is chosen. *Example:* the squad suits Counter Attack (0.8) more than Possession (0.4), and the manager prefers Possession (1.0) to Counter Attack
+  (0.3). At flexibility 0.3, Possession wins by 0.82 to 0.45. At 0.8, Counter Attack wins by 0.70 to 0.52.
+- **The plan during a match.** The same style sets how soon he reacts, how far he goes and which formation he turns to. Two managers in the same
+  situation should not always do the same thing.
 - **Formation change.** Late in a match, a team that needs a goal brings on a forward and changes shape. One protecting a result adds a midfielder.
 - **Stakes.** Each decision asks what this result would do to the club's league position: win, draw or lose, given every other
   score at that moment. That gives a goal difference to aim for and a level of urgency from 0 to 1. Urgency rises over the last
@@ -213,8 +239,8 @@ the same data and the same code, not a second version:
 so its aim is +1, urgency is full and it pushes players forward. If 17th falls behind, a draw brings the clubs level on points and
 goal difference decides. If 17th takes the lead, a win is no longer enough, but the club keeps attacking in case 17th is pegged back.
 
-FR-TP-008 in #26 allows the ladder rule to see only the team's own score, time, preset and manager. **Stakes, live scores and
-formation changes therefore need an amendment to #26.** The list of what matters (title, European places, promotion,
+FR-TP-008 in #26 allows the ladder rule to see only the team's own score, time, preset and manager. **Stakes, live scores, formation
+changes and the wider manager style therefore need an amendment to #26,** which owns `ManagerProfile`. The list of what matters (title, European places, promotion,
 relegation) comes from the competition's own rules (#43), not from this sim.
 
 ### F-3. Matches that overlap, and repeatability
@@ -276,6 +302,35 @@ window is a first and last day (#31 section 3.5). Kick-off times appear only in 
 
 It belongs to #30, which owns the calendar. #31's `IsWindowOpen` would then take a time as well as a day. **Kick-off times are needed
 by the fast sim (P2). Deadline day would come with PM-3's transfers** and needs its own design for how clubs behave.
+
+### F-7. Analyst reports (S-13)
+
+- **At the end of every season, each player with enough minutes gets a report:** his best and worst figures against players in the same position, the change
+  from the season before, his best and worst matches, and how much playing time it rests on.
+- **It is written once and never changed.** It says what an analyst could see at the time, so an old report can turn out to be wrong about a player.
+  It must be written before that season's events are removed.
+- **It uses only public match statistics.** Hidden attributes never reach it, so it adds to a scout's view and does not replace it.
+- It stores numbers and references, and the screen turns them into sentences. #32 already requires this for scout reports (FR-SC-026).
+- **The agency** is a service in the scouting screens. A manager asks about a player and receives his past data and reports. Proposal:
+  season totals are free for everyone, a report costs a fee, and reports on the club's own players are free. The fee belongs to #40.
+- Reports are removed when the player retires (S-10).
+
+### F-8. The manager's shortlist (S-14)
+
+- **The list belongs to the manager, not the club.** It holds the players, the manager's notes and order, and the last scout report on each with its date.
+- **After a change of club,** the manager keeps the reports as they were. The old club's scouts stop working for him.
+- **One request sends the whole list to the new club's scouts.** They work through it in his order, at the speed their quality allows, and each finished
+  player gets a new date. Anyone already at the new club is known fully and leaves the list. Without a club the list stays but cannot be updated.
+- Retired players leave the list.
+
+**Three things stand in the way,** all in approved specs that have no code yet:
+
+1. #32 stores no shortlist (FR-SC-026).
+2. #32's knowledge never goes out of date: a range always follows the player's current ability (FR-SC-010). **There would be nothing to
+   update.** Dated reports that stay as written are listed there as a later extension, and this needs them.
+3. #32 allows one scouting job at a time, so a list needs a queue. Its rule for changing club also has to run (#32 section 7.2).
+
+A plain list with public statistics can come with PM-3's transfer screens. Updating it needs scouting (#32), staff (#34) and job changes (#54).
 
 ## 6. Analytics coverage
 
@@ -349,46 +404,58 @@ speed bands above follow [SkillCorner's](https://skillcorner.com/articles/skillc
 
 ## 7. Saves
 
-One season of 380 matches, for every club (S-9):
+One season of 380 matches in one league, for every club (S-9), with the tighter layout from section 3:
 
-| Kept | Size | Compressed |
-| --- | ---: | ---: |
-| Every event: 2,330 a match at 16 bytes, measured | 14.1 MB | 9.0 MB |
-| Positions of all 22 players at every shot, measured | 0.5 MB | 0.4 MB |
-| Player lines (about 11,400 at 120 bytes), touch maps, results; estimated | 1.7 MB | not measured |
-| **Total by the end of a season** | **about 16 MB** | **about 11 MB** |
+| Kept | Compressed |
+| --- | ---: |
+| Every event, measured | 5.9 MB |
+| Positions of all 22 players at every shot, measured | 0.4 MB |
+| Player lines: about 60 figures for each player in each match, measured | 0.2 MB |
+| **Full season** | **about 6.5 MB** |
+| **Lighter season:** player lines, goals, shots, cards, substitutions, fouls and corners | **about 0.55 MB** |
 
 The owner's save is 0.12 MB today. Football Manager saves shared online are around 100 to 165 MB, and long careers are
 reported at 500 MB to more than 1 GB. These are players' figures; no official average was found.
 
-### When a season ends (proposal, S-10)
+### How long data is kept (S-10)
 
-In the real world any past match can be looked up, and analysts compare several seasons. The proposal copies that:
+The owner's range is five to ten seasons with 20 to 30 leagues. Sizes assume leagues of 20 clubs, and count the current season as one:
 
-1. **The save file** holds the current season in full, plus totals for every past season and every player. It stays small and quick to save.
-2. **One archive file for each finished season** holds all its events. It is written once when the season ends, never changed, and read
-   only when someone opens an old match, compares seasons or asks for a new statistic from old data.
-3. Career totals, records and season tables use the totals, so ordinary screens never wait for an archive.
+| Choice | 20 leagues | 30 leagues |
+| --- | ---: | ---: |
+| Five seasons in full | 650 MB | 975 MB |
+| **Newest five in full, the five before in the lighter form (recommended)** | **705 MB** | **1.06 GB** |
+| Ten seasons in full | 1.3 GB | 1.95 GB |
 
-| Choice | 20 seasons | What is lost |
-| --- | ---: | --- |
-| **Archive every season (recommended)** | about 220 MB, on top of a save of about 15 MB | Nothing |
-| Keep full events for the last three seasons | about 35 MB | Old matches keep results and totals only |
-| Keep totals only | about 5 MB | No past match can be opened, and new statistics cannot be worked out for old seasons |
+The recommended choice reaches ten seasons for about 8% more than five. In seasons six to ten a player's figures for every match, the goals and the shot
+maps can still be opened. Pass maps, heatmaps and new kinds of analysis cannot. A setting can change both numbers.
 
-- **Two saves of one career can share an archive.** Its name includes a fingerprint of its content, so saves that split before a
-  season ended get separate files. An archive is deleted only when no save uses it.
-- **A missing or damaged archive must not stop the career loading.** That season shows its totals and says the matches are unavailable.
-- Files moved to another PC must include the archives, so the game needs an export that collects them.
-- A setting could later limit how many seasons are kept. It is not needed at this size.
+**After ten seasons** the season totals and the analyst reports (F-7) remain. They add an estimated 5 to 8 MB a season for 20 to 30 leagues, before compression.
+
+**When a player retires,** his match lines, reports and scouting notes are removed at the season change, and his season totals stay. His actions stay inside the
+matches until those are removed by age, for two reasons:
+
+- **They belong to other players too.** A pass has a receiver and a tackle has an opponent, and team figures are sums of all of them. In a test that removed
+  a quarter of the players, none of the 380 matches was left intact.
+- **They save less than it seems.** With retirement at about 36, roughly a quarter of the data in a ten-season window belongs to retired players, and about a tenth in
+  a five-season window. Removing their actions would save up to that share, and damage every match to do it. **The window does most of the work.**
+
+### How it is stored
+
+- **Finished matches are written once, in a block for each matchday.** A save lists the blocks it needs. An autosave then writes only the new block and the
+  small changing part. Otherwise, late in a season with 30 leagues, every autosave would rewrite almost 200 MB.
+- **Saves of the same career share blocks.** A block's name includes a fingerprint of its content, so saves that split get separate blocks. A block is
+  deleted only when no save uses it.
+- **A missing or damaged block must not stop the career loading.** Those matches show their results and say the details are unavailable.
+- Files moved to another PC must include the blocks, so the game needs an export that collects them.
+- Season totals are kept in the save itself, so ordinary screens never wait for a block.
 
 ### Other limits
 
 - Positions between shots are used to work out statistics and are not saved. Twice a second, they would add roughly 180 to 360 MB a season.
-- **Size grows with the number of leagues.** Ten leagues would need about 110 MB a season, or more than 2 GB after 20. S-9 was decided with one
-  league; look at it again when more are added (#43).
-- Every autosave writes the whole file, so saving time must be measured in the Unity player. Matches already played do not
-  change, so they are compressed only once, which took about 1.3 ms each.
+- **Time grows with the number of leagues too.** Thirty leagues are 300 matches on a full matchday: about 7 seconds on one core or 3 on six at the
+  prototype's speed. Unity's speed is unmeasured. The game has one league today, and more depend on #43.
+- Saving time must be measured in the Unity player. A match is compressed only once, which took about 1.3 ms with the old layout.
 - The season save format version rises. Existing careers would stop loading, which D-10 allows for now. **The owner's
   current test career would be lost.**
 
@@ -396,13 +463,16 @@ In the real world any past match can be looked up, and analysts compare several 
 
 | Phase | Content | Done when |
 | --- | --- | --- |
-| P0 | Owner decisions S-10 and S-11; amend #30 (FR-SN-013a, 013b, section 3.4.1, kick-off times, T-SN-CAL-003c), #26 (FR-TP-008: stakes, live scores, formation changes) and #37 (its two permitted inputs, its no-saving rule FR-AN-020, and a definition for every metric in section 6); source the real-football reference figures | Text approved |
-| P1 | Match record, season totals, saving and season archives, with the existing quick-sim supplying only goals and cards | Save, resume and season-change tests pass |
+| P0 | Owner decisions S-11 and S-15; amend #30 (FR-SN-013a, 013b, section 3.4.1, kick-off times, T-SN-CAL-003c), #26 (FR-TP-008 and `ManagerProfile`: stakes, live scores, formation changes, manager style) and #37 (its two permitted inputs, its no-saving rule FR-AN-020, and a definition for every metric in section 6); source the real-football reference figures | Text approved |
+| P1 | Match record, season totals, saving, matchday blocks, the ten-season window and the retirement rule, with the existing quick-sim supplying only goals and cards | Save, resume, season-change and retirement tests pass, including a career longer than the window |
 | P2 | Fast sim beside the current one, switched off: movement, located events, styles, reactions, kick-off times and overlapping matches | Section 9 checks pass for every **E** and **P** statistic, for styles and for reactions |
 | P3 | The models: xG, xA, expected threat, action value, goals prevented, ratings | Section 9 checks pass for every **M** statistic |
 | P4 | Switch careers to it; past scores and basic player statistics appear in the client | Owner plays five matchdays |
-| P5 | Player comparison, team analysis, shot maps, heatmaps and pass networks in the client | Owner can compare two players and prepare for an opponent |
+| P5 | Player comparison, team analysis, shot maps, heatmaps, pass networks and analyst reports (F-7) in the client | Owner can compare two players, read an old report and prepare for an opponent |
 | P6 | Full engine: find the scoring cause, add events, fill the same record, use the same stakes and live scores | Both sims pass the same checks **and the direct comparison in F-5** |
+
+**The agency's fee and the shortlist (F-8) are not in these phases.** They belong to the transfer and scouting work, and need amendments to #32, #40 and #54.
+Season-end reports must start no later than the first season that can leave the window.
 
 P1 to P5 do not depend on P6, but **S-7 is not met until P6 is done.** Finding the scoring cause can start at any time. PM-3's transfer screens need P1 to P4 and the player comparison from P5.
 
@@ -426,7 +496,9 @@ The bands are set in P0, before calibration, and measured on leagues not used fo
    right while a style is broken (section 3).
 9. **Reactions:** level matches continued with different stakes must differ in the expected direction, for home and away teams. With
    stakes switched off, late results must stay close to real figures, because too strong a reaction creates too many draws.
-10. **Closeness (S-7):** the comparison in F-5, once the full engine scores realistically.
+10. **Managers (S-12):** from the same position, managers with different styles must act and score differently, and one manager must stay
+    recognisable with different squads.
+11. **Closeness (S-7):** the comparison in F-5, once the full engine scores realistically.
 
 ## 10. Risks
 
@@ -443,6 +515,7 @@ The bands are set in P0, before calibration, and measured on leagues not used fo
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.6 | December 25, 2026 | S-10 decided by the owner: a window of five to ten seasons, then totals and analyst reports, with a player's detail removed at retirement. Section 7 rewritten with a tighter layout and sizes for 20 to 30 leagues; season archives replaced by matchday blocks. Added S-12 to S-14 (manager style, analyst reports, shortlist), F-7 and F-8, a manager test, and S-15 (rival managers) as an open question. |
 | 0.5 | December 25, 2026 | Second prototype: players move twice a second, clubs have styles, and managers react to score, stakes and live results. Added S-7 to S-9, and S-10 (season archives) and S-11 (time within a day) as open proposals. F-2a and F-6 are new; sections 3, 7 and 9 rewritten. |
 | 0.4 | December 25, 2026 | S-6 decided: every event of the current season is kept, then tabulated. All 22 players now move before each action. Save estimate and limits rewritten. |
 | 0.3 | December 25, 2026 | Added S-5 (full real-world analytics) and proposed S-6. New section 6 (coverage), located events, larger save estimate and extra phases. |

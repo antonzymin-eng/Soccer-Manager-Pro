@@ -1,8 +1,8 @@
 // System XI: source of the SECOND throwaway prototype for docs/tracking/fast-match-sim-design.md (section 3).
 // Created: December 25, 2026. Purpose: evidence only. Not compiled, not production code, not a specification.
 // Players move twice a second; every action is a 16-byte located event; managers react to score, stakes and live results.
-// It was three files (Sim.cs, M.cs, R.cs) in one .NET 8 console project referencing season-save, joined here in that order.
-// Modes: cal, style, react, season, signal, final. Constants are provisional and were set by hand.
+// It was four files (Sim.cs, M.cs, R.cs, X.cs) in one .NET 8 console project referencing season-save, joined here in that order.
+// Modes: cal, style, react, season, signal, final, store, mgr. Constants are provisional and were set by hand.
 
 // ===== Sim.cs =====
 using System; using System.Collections.Generic; using System.Linq; using System.Runtime.InteropServices;
@@ -183,7 +183,7 @@ static partial class P{
   Console.WriteLine($"  passes {z.pa/n:F0} comp {100*z.pc/z.pa:F1}% prog {F(z.prog)} linebr {F(z.lb)} cross {F(z.cr)} carries {F(z.carry)} | tackles {F(z.tkA)} won {F(z.tk)} takeon {100*z.toW/z.to:F0}% int {F(z.inte)} rec {F(z.rec)} clr {F(z.cl)} blk {F(z.bl)} press {F(z.pr)} | fouls {F(z.fo)} Y {z.y/n:F2} R {z.r/n:F2} corners {F(z.co)} offs {F(z.off)} runs {F(z.run)}");
   Console.WriteLine($"  in play {F(z.inplay)} min | team km {z.dist/n/2000:F1} hsr {z.hsr/n/2000:F2} sprint {z.spr/n/2000:F2} km, sprints/team {z.sprN/n/2:F0} | events {F(z.ev)} | preset switches {F(z.sw)} form {F(z.fsw)} | {ms:F2} ms/match");}
  static void Main(string[] av){string mode=av.Length>0?av[0]:"cal";int leagues=av.Length>1?int.Parse(av[1]):1;for(int i=2;i+1<av.Length;i+=2){if(av[i]=="SEED"){Seed=ulong.Parse(av[i+1]);continue;}if(av[i]=="REACT"){Match.React=av[i+1]=="1";continue;}float v=float.Parse(av[i+1]);typeof(Match).GetField(av[i]).SetValue(null,v);}
-  if(mode=="cal")Cal(leagues);else if(mode=="style")Style(leagues);else if(mode=="react")ReactTest(leagues);else if(mode=="season")Season(leagues);else if(mode=="signal")Signal(leagues);else if(mode=="final")Final(leagues);}
+  if(mode=="cal")Cal(leagues);else if(mode=="style")Style(leagues);else if(mode=="react")ReactTest(leagues);else if(mode=="season")Season(leagues);else if(mode=="signal")Signal(leagues);else if(mode=="final")Final(leagues);else if(mode=="store")Store();else if(mode=="mgr")Mgr(leagues);}
  // The same squad on both sides, one plan against Balanced, managers never react: what a plan is worth on its own.
  static void Style(int n){Match.React=false;var lg=LeagueBootstrap.Generate(Rng.Mix(1000UL));var c=Clubs(lg);foreach(int pr in new[]{0,1,2,3,4}){var f=new double[n];var a=new double[n];var pts=new double[n];var po=new double[n];Parallel.For(0,n,new ParallelOptions{MaxDegreeOfParallelism=Dop},i=>{var k=c[i%20];int hm=i/20&1;var A=Build(k,0);var B=Build(k,0);A.preset=A.start=(byte)pr;B.preset=B.start=2;var m=hm==0?new Match(A,B,Key(5,i,pr)):new Match(B,A,Key(5,i,pr));while(!m.done)m.Step();foreach(var e in m.E)if(e.T==Ev.Shot){if(m.all[e.P].side==hm)f[i]+=e.Val/1000.0;else a[i]+=e.Val/1000.0;}po[i]=m.possT[hm]/(m.possT[0]+m.possT[1]);int g=m.T[hm].goals-m.T[1-hm].goals;pts[i]=g>0?3:g==0?1:0;});Console.WriteLine($"{TacticPresetLibrary.Presets[pr].Name,-14} xG {f.Average():F2} against {a.Average():F2} points {pts.Average():F2} possession {100*po.Average():F0}%");}}
  // The same matches, all level after 70 minutes, continued under different news about what the home club needs.
@@ -263,4 +263,40 @@ static partial class P{
   foreach(var k in res)Console.WriteLine($"{k.Value.Average(),6:F2}  {k.Key}");}
  static double Poss(TS a)=>a.poss/(a.poss+a.posso);static double Ppda(TS a)=>a.opPass/a.defAct;
  static double ExpP(double len,double x1,bool pressed,double dx)=>1/(1+Math.Exp(-(3.1-.045*len-(x1>70?.55:0)-(pressed?.55:0)-.012*dx)));
+}
+
+// ===== X.cs =====
+using System;using System.Collections.Generic;using System.Diagnostics;using System.IO;using System.IO.Compression;using System.Linq;using System.Threading.Tasks;
+using TacticalDirector.SeasonSave;using TacticalDirector.MatchEngine;
+static partial class P{
+ // Compact form: columns; half-metre positions; start stored as change from the last end; time as change.
+ static byte[] Compact(Match m,double res,Func<Event,bool> keep){var L=Enumerable.Range(0,11).Select(_=>new List<byte>()).ToArray();int pt=0,px=0,py=0;byte pp=0;
+  void V(List<byte> l,int v){uint u=(uint)((v<<1)^(v>>31));while(u>127){l.Add((byte)(u|128));u>>=7;}l.Add((byte)u);}
+  foreach(var e in m.E){if(!keep(e))continue;int Q(int c)=>(int)Math.Round(c/(res*100));int a=Q(e.X0),b=Q(e.Y0),c=Q(e.X1),d=Q(e.Y1);
+   L[0].Add((byte)e.T);L[1].Add(e.P);L[2].Add(e.O);L[3].Add((byte)e.F);V(L[4],e.Time-pt);V(L[5],a-px);V(L[6],b-py);V(L[7],c-a);V(L[8],d-b);V(L[9],e.Val);pt=e.Time;px=c;py=d;}
+  var o=new List<byte>();foreach(var l in L){o.AddRange(BitConverter.GetBytes(l.Count));o.AddRange(l);}return o.ToArray();}
+ // One line per player per match: 40 counts made from the events.
+ static byte[] PLines(Match m){var ids=m.all.Where(p=>p.on||p.outTick>=0||p.inTick>0).ToList();var o=new Dictionary<int,int[]>();for(int i=0;i<m.all.Count();i++)o[i]=new int[60];
+  foreach(var e in m.E){var r=o[e.P];r[(int)e.T]++;if((e.F&Fl.Ok)!=0)r[25+(int)e.T%25]++;if((e.F&Fl.Goal)!=0)r[50]++;if((e.F&Fl.OnTarget)!=0)r[51]++;if(e.T==Ev.Shot)r[52]+=e.Val;if((e.F&Fl.Pressed)!=0)r[53]++;if(e.T==Ev.Pass&&Prog(m,e))r[54]++;if(e.T==Ev.Pass)r[55]+=e.Val;}
+  int k=0;foreach(var p in m.all){o[k][56]=(int)(p.dist/10);o[k][57]=(int)(p.hsr/10);o[k][58]=p.sprints;o[k][59]=p.inTick/120;k++;}
+  var used=o.Where(z=>z.Value.Take(56).Any(v=>v>0)).ToList();var b=new List<byte>();for(int j=0;j<60;j++)foreach(var u in used){int v=u.Value[j];b.Add((byte)v);if(j is 52 or 55 or 56 or 57)b.Add((byte)(v>>8));}return b.ToArray();}
+ static void Store(){var lg=LeagueBootstrap.Generate(Rng.Mix(1000UL));var c=Clubs(lg);var fx=Fixtures(lg).SelectMany(r=>r).ToArray();var ms=new Match[fx.Length];
+  Parallel.For(0,fx.Length,new ParallelOptions{MaxDegreeOfParallelism=Dop},i=>ms[i]=Play(c[fx[i].h],c[fx[i].a],Key(lg.SeasonSeed,fx[i].h,fx[i].a)));
+  double Mb(Func<Match,byte[]> f,bool br)=>ms.AsParallel().WithDegreeOfParallelism(Dop).Sum(m=>(long)Zip(f(m),br).Length)/1e6;double Raw(Func<Match,byte[]> f)=>ms.Sum(m=>(long)f(m).Length)/1e6;
+  bool all(Event e)=>true;bool noP(Event e)=>e.T!=Ev.Run&&e.T!=Ev.Pressure;bool key(Event e)=>e.T is Ev.Shot or Ev.Save or Ev.Card or Ev.Penalty or Ev.Sub or Ev.Tactic or Ev.Foul or Ev.Corner||(e.F&Fl.Goal)!=0;
+  Console.WriteLine($"matches {ms.Length} events {ms.Sum(m=>m.E.Count)}; {string.Join(" ",ms.SelectMany(m=>m.E).GroupBy(e=>e.T).OrderByDescending(g=>g.Count()).Take(8).Select(g=>g.Key+":"+g.Count()/380))}");
+  Console.WriteLine($"16-byte rows deflate {Mb(Pack,false):F2}");
+  foreach(var res in new[]{.1,.5,1.0})Console.WriteLine($"compact {res} m raw {Raw(m=>Compact(m,res,all)):F2} deflate {Mb(m=>Compact(m,res,all),false):F2} brotli {Mb(m=>Compact(m,res,all),true):F2}");
+  Console.WriteLine($"key events only .1 m brotli {Mb(m=>Compact(m,.1,key),true):F2}");
+  Console.WriteLine($"player lines raw {Raw(PLines):F2} deflate {Mb(PLines,false):F2} brotli {Mb(PLines,true):F2}");
+  // season file: matches joined ten at a time
+  double Grp(int g)=>Enumerable.Range(0,380/g).AsParallel().Sum(i=>(long)Zip(Enumerable.Range(0,g).SelectMany(j=>PLines(ms[i*g+j])).ToArray(),true).Length)/1e6;Console.WriteLine($"lines by ten {Grp(10):F2}");
+  // remove a random quarter of players' own events
+  foreach(var share in new[]{.1,.25}){int cut=(int)(share*100);var gone=ms.ToDictionary(m=>m,m=>m.all.Select(p=>Rng.Mix((ulong)p.id)%100<(ulong)cut).ToArray());Console.WriteLine($"without own events of {cut}% of players: brotli {Mb(m=>Compact(m,.5,e=>!gone[m][e.P]),true):F2}; matches untouched {ms.Count(m=>!gone[m].Any(x=>x))}");}
+ }
+ // Same squads, same first hour. At 60 minutes the home manager's character is set; the visitors keep theirs.
+ static void Mgr(int n){var lg=LeagueBootstrap.Generate(Rng.Mix(3000UL));var c=Clubs(lg);string[] nm={"Aggressive","Pragmatic","Balanced"};foreach(int want in new[]{-1,0,1}){var v=new double[3,n,6];var used=new bool[n];
+  Parallel.For(0,n,new ParallelOptions{MaxDegreeOfParallelism=Dop},i=>{int h=i%20,a=(h+1+i/20%19)%20;for(int q=0;q<3;q++){var m=New(c[h],c[a],Key(91,i,0));int g0=0,g1=0;bool bad=false;while(!m.done){m.Step();if(m.tick==7200){g0=m.T[0].goals;g1=m.T[1].goals;if(g0-g1!=want){bad=true;break;}m.T[0].prof=ManagerProfile.FromArchetype((byte)q);m.T[0].hold=0;}if(m.tick%600==0)m.Decide();}
+    if(bad)return;used[i]=true;int f=m.T[0].goals,z=m.T[1].goals;v[q,i,0]=f-g0;v[q,i,1]=z-g1;v[q,i,2]=f>z?1:0;v[q,i,3]=f==z?1:0;v[q,i,4]=f<z?1:0;foreach(var e in m.E)if(e.T==Ev.Shot&&e.Time>36000)v[q,i,5]+=m.all[e.P].side==0?e.Val/1000.0:0;}});
+  int k=used.Count(x=>x);for(int q=0;q<3;q++){double A(int j)=>Enumerable.Range(0,n).Where(i=>used[i]).Average(i=>v[q,i,j]);Console.WriteLine($"home {want:+0;-0;0} at 60', {nm[q],-10} n {k}: scored {A(0):F2} conceded {A(1):F2} xG {A(5):F2} W/D/L {100*A(2):F0}/{100*A(3):F0}/{100*A(4):F0}");}}}
 }

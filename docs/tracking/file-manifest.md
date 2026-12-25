@@ -4537,7 +4537,7 @@ account: `docs/tracking/spec-error-log.md` v2.39.
 | `docs/tracking/branch-cleanup-disposition.md` | v0.8 audited branch dispositions (December 18 owner-authorized deletion of `ui-toolkit-t1`, executed and verified; December 10 audit of 33 remote branches: seven deletion candidates; October 30 A3.4 author reconciliation; independent review still open), provenance archive messages and gates, plus the executed record: owner authorization, verified annotated archive tags, eight lease-protected deletions and post-delete remote checks; deferred-work reviewer assignments open |
 | `docs/tracking/PROGRESS.md` | Stage progress, milestones, and current status notes |
 | `docs/tracking/spec-error-log.md` | Cross-spec error tracking (`ERR-*`) |
-| `docs/tracking/fast-match-sim-design.md` | Fast match simulation and player match statistics, design supplement v0.5. Direction approved (D-18); season archives, time within a day, constants and spec amendments pending; nothing implemented. |
+| `docs/tracking/fast-match-sim-design.md` | Fast match simulation and player match statistics, design supplement v0.6. Direction approved (D-18); rival managers, time within a day, constants and spec amendments pending; nothing implemented. |
 | `docs/tracking/fast-match-sim-prototype.cs.txt` | Source of the first throwaway prototype in that design (possessions, no movement). Evidence only; not compiled. |
 | `docs/tracking/fast-match-sim-prototype-2.cs.txt` | Source of the second throwaway prototype in that design (moving players, styles, live results). Evidence only; not compiled. |
 | `docs/tracking/pm2-owner-play-notes.md` | Owner findings from PM-2 checklist item 4 (v0.4). No verdict recorded. |
