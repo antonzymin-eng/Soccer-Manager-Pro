@@ -1,8 +1,8 @@
 # Fast match simulation and player match statistics
 
-**Created:** December 25, 2026 · **Version:** 0.3\
-**Status:** DIRECTION APPROVED. The owner approved S-1 to S-4 as recommended on December 25, 2026, and set requirement
-S-5 the same day. S-6, the constants and the spec amendments (phase P0) are not approved yet, and nothing here is implemented.\
+**Created:** December 25, 2026 · **Version:** 0.4\
+**Status:** DIRECTION APPROVED. The owner approved S-1 to S-4 as recommended on December 25, 2026, and set
+S-5 and S-6 the same day. The constants and the spec amendments (phase P0) are not approved yet, and nothing here is implemented.\
 **Purpose:** Sets out how career matches should be simulated so that they are quick, score realistically and
 produce player statistics good enough for team analysis and scouting.\
 **Source:** Owner play findings 10 and 11 in [pm2-owner-play-notes.md](pm2-owner-play-notes.md), and the owner's
@@ -11,17 +11,17 @@ analytics requirement of December 25, 2026.\
 
 ## 1. Owner decisions
 
-S-1 to S-4 were approved as recommended on December 25, 2026. S-5 is the owner's own requirement from the same day.
-S-6 follows from it and is **proposed**, to be decided with P0.
+S-1 to S-4 were approved as recommended on December 25, 2026. S-5 and S-6 are the owner's own
+requirements from the same day.
 
 | ID | Question | Decision | What it changes |
 | --- | --- | --- | --- |
 | S-1 | Should every match nobody watches use the fast sim, **including the owner's own**? | Yes | Amends FR-SN-013b, which sends the managed club's match through the full engine. Interactive career matches are deferred until staff ships (D-11), so until then **no career match would use the full engine**. |
 | S-2 | What should both sims be tuned to? | Real football figures, separately for each sim | Replaces the current rule (KD-8 in [league-bootstrap-design.md](league-bootstrap-design.md)) that fits the quick-sim to the full engine. D-17 stops being a blocker for career scores. |
-| S-3 | How much match history should a save keep? | Every player's line for every match this season, then season totals only | Approved at an estimate of 0.3 MB a season. S-5 raises that; see S-6. |
+| S-3 | How much match history should a save keep? | Every player's line for every match this season, then season totals only | Approved at an estimate of 0.3 MB a season. S-5 raises that, and S-6 replaces it for the current season. |
 | S-4 | When should this be built? | Straight after PM-2, before PM-3's transfer screens | Transfers need statistics to judge players by. The order of the work after PM-3 (D-15) is still open. |
 | S-5 | What must the fast sim produce? | **All the advanced analytics used in the real world for player and team analysis and comparison** | The sim records located events, not only totals (F-1, F-2). Section 6 lists the coverage. |
-| S-6 | *Proposed:* what does S-5 keep in the save? | Player lines, every shot and season touch maps for all clubs. Full event lists for the owner's matches and each club's last five | About 4.5 MB by the end of a season instead of 0.3 MB (section 7). |
+| S-6 | What does S-5 keep in the save? | **Every event of every match for the current season.** When the next season starts, it is tabulated and carried over as history, and the raw events are dropped | About 15 to 21 MB by the end of a season, then roughly 0.2 MB for each past season (section 7). |
 
 ## 2. The problem
 
@@ -37,7 +37,7 @@ S-6 follows from it and is **proposed**, to be decided with P0.
 A throwaway prototype ([source](fast-match-sim-prototype.cs.txt)) played 3,800 matches: ten full seasons on ten leagues
 from the game's own `LeagueBootstrap`, with the lineups `SquadRating` selects. It ran on .NET 8 on the owner's PC.
 The constants were set by hand in two passes. **It shows the approach can work; it does not calibrate it.**
-It covers basic statistics only. The located events and advanced metrics required by S-5 have not been prototyped.
+It covers basic statistics only. Player movement, located events and advanced metrics required by S-5 have not been prototyped.
 
 | Per match, both teams | Prototype | Reference |
 | --- | ---: | --- |
@@ -101,9 +101,9 @@ It replaces the score formula in `RoundResolutionModel` for fast matches. For ea
 2. Rate each team's control, pressing, threat and defending from its players, weighted by position.
 3. Play about 175 possessions, open play and set pieces. Each is a chain of passes, carries, take-ons, crosses, duels and
    pressures that ends in a shot, a lost ball, a stoppage or a foul.
-4. Give each action a position. Players have an average place for the formation, the phase of play and where the ball is;
-   the action happens near it. The defending team's places decide who presses, which lines a pass breaks and how many
-   opponents it takes out.
+4. Move all 22 players before every action, which is every second or two of play. Each heads for the place that the
+   formation, the phase of play and the ball ask for, and can go no further than their speed and the time elapsed allow.
+   Those positions decide who can receive, who presses, which lines a pass breaks and how many opponents it takes out.
 5. Choose the players involved by position and attributes, and write the event.
 6. Every five minutes, reduce condition by Stamina and Work Rate, consider substitutions, and re-rate the teams.
 7. The score is the count of goals scored in those shots, plus own goals.
@@ -156,8 +156,8 @@ It remains for the standalone match and for interactive career matches when they
 
 ## 6. Analytics coverage
 
-**Source** says how a figure is made: **E** counted from events, **M** calculated by a model over events, **P** produced by a
-physical model that is not based on simulated movement. **Main drivers** are the attributes that must show through in the
+**Source** says how a figure is made: **E** counted from events, **M** calculated by a model over events, **P** estimated by a
+physical model on top of the simulated movement. **Main drivers** are the attributes that must show through in the
 figure. Without a driver a statistic would be noise, so each one needs at least one.
 
 ### 6.1 Players
@@ -216,11 +216,12 @@ speed bands above follow [SkillCorner's](https://skillcorner.com/articles/skillc
 
 ### 6.5 Limits
 
-- **No frame-by-frame tracking.** Real clubs also buy the position of all 22 players many times a second. The fast sim does not
-  move players, so pitch control and other measures built on continuous movement are **not recorded** for its matches. The
-  full engine does move players, so they could be added for watched matches later.
-- **Physical figures are modelled**, from minutes, position, attributes, condition and possession. They are good for
-  comparing players but do not come from simulated running. The screens should say so.
+- **Movement is in steps, not continuous.** Most published statistics, such as expected goals, progressive passes and PPDA,
+  come from event data: a list of actions with their positions. The fast sim produces that list directly. Clubs also buy
+  tracking data, which records every player many times a second. The fast sim places the players once per action instead, so
+  runs, spacing and control of space are known at each action but not between them.
+- **Physical figures are partly modelled.** Movement between actions gives a base distance. Running that starts and ends
+  between two actions is missed, so a model adds it from position, condition, Work Rate and Stamina. The screens should say so.
 - **Model values need fitting to this game.** xG, xA, expected threat and action value use fixed tables, fitted once on
   generated leagues and then locked. They must use only what an analyst could see, never the shooter's hidden attributes.
 - **Some attributes may show in no statistic,** such as Concentration, Teamwork and Balance. P0 must give each a driver or accept that only scouting reveals it.
@@ -229,17 +230,22 @@ speed bands above follow [SkillCorner's](https://skillcorner.com/articles/skillc
 
 Estimates for one season of 380 matches, before compression:
 
-| Kept | Size |
+| Kept during the season | Size |
 | --- | ---: |
+| Every event: 380 matches × 2,000 to 3,000 events × 16 bytes | 12 to 18 MB |
 | Player lines: about 11,400, at about 120 bytes | 1.4 MB |
-| Every shot: about 25 a match, at 20 bytes | 0.2 MB |
-| Season touch map per player: 460 × 96 cells × 2 bytes | 0.1 MB |
-| Full event lists: at most 88 matches (the owner's 38 and each club's last five) × about 2,000 events × 16 bytes | 2.8 MB |
-| **Total by the end of a season** | **about 4.5 MB** |
+| Positions of all 22 players at every shot: about 25 shots a match, 4 bytes a player | 0.8 MB |
+| Shot details, at 20 bytes, and season touch maps | 0.3 MB |
+| **Total by the end of a season** | **about 15 to 21 MB** |
 
-- The owner's save is 0.12 MB today. Keeping every event of every match would take about 12 MB, which is why S-6 proposes a limit.
-- When a season ends, player lines, shots and events are dropped. Season totals and touch maps stay, at roughly 0.2 MB a season.
-- Maps and networks for a whole season exist only for the owner's club. Other clubs have their last five matches, plus full-season shots, touch maps and totals.
+- The owner's save is 0.12 MB today. Football Manager saves shared online are around 100 to 165 MB, and long careers are
+  reported at 500 MB to more than 1 GB. These are players' figures; no official average was found.
+- **At the start of the next season** the data is tabulated: season totals for every player and team, touch maps, and results
+  with scorers. That is roughly 0.2 MB a season, so about 4 MB after 20 seasons. The raw events are then dropped.
+- Positions between shots are used to work out statistics and are not saved. Keeping them would add about 70 to 100 MB a season.
+- **Size grows with the number of leagues.** Ten leagues at full detail would need roughly 150 to 210 MB. When more leagues are
+  added (#43), decide again which ones keep every event.
+- Every autosave writes the whole file, so saving time must be measured in the Unity player.
 - The season save format version rises. Existing careers would stop loading, which D-10 allows for now. **The owner's
   current test career would be lost.**
 
@@ -247,7 +253,7 @@ Estimates for one season of 380 matches, before compression:
 
 | Phase | Content | Done when |
 | --- | --- | --- |
-| P0 | Owner decisions (done December 25); decide S-6; amend #30 (FR-SN-013a, 013b, section 3.4.1) and #37 (its two permitted inputs, its no-saving rule FR-AN-020, and a definition for every metric in section 6); source the real-football reference figures | Text approved |
+| P0 | Owner decisions (done December 25); amend #30 (FR-SN-013a, 013b, section 3.4.1) and #37 (its two permitted inputs, its no-saving rule FR-AN-020, and a definition for every metric in section 6); source the real-football reference figures | Text approved |
 | P1 | Match record, season totals and saving, with the existing quick-sim supplying only goals and cards | Save and resume tests pass |
 | P2 | Possession sim with located events beside the current one, switched off | Section 9 checks pass for every **E** statistic |
 | P3 | The models: xG, xA, expected threat, action value, goals prevented, physical output, ratings | Section 9 checks pass for every **M** and **P** statistic |
@@ -271,7 +277,7 @@ The bands are set in P0, before calibration, and measured on leagues not used fo
    target equal saves plus goals plus shots cleared off the line. Every line and team figure can be rebuilt from the events.
 5. **Repeatability:** any match order, and save then resume, give identical records.
 6. **Speed:** 10 ms a match or less in the Unity player on the owner's PC, so a round takes about a tenth of a second. The
-   prototype's 0.48 ms does not include located events, so this must be measured again.
+   prototype's 0.48 ms does not include player movement or located events, so this must be measured again.
 7. **Coverage:** an automatic check fails if any statistic in section 6 is missing or always zero.
 
 ## 10. Risks
@@ -287,6 +293,7 @@ The bands are set in P0, before calibration, and measured on leagues not used fo
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.4 | December 25, 2026 | S-6 decided: every event of the current season is kept, then tabulated. All 22 players now move before each action. Save estimate and limits rewritten. |
 | 0.3 | December 25, 2026 | Added S-5 (full real-world analytics) and proposed S-6. New section 6 (coverage), located events, larger save estimate and extra phases. |
 | 0.2 | December 25, 2026 | Recorded the owner's approval of S-1 to S-4. |
 | 0.1 | December 25, 2026 | First draft, with prototype results. |
