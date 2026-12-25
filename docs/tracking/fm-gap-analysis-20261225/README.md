@@ -2,7 +2,7 @@
 
 > **Created:** December 25, 2026
 > **Purpose:** The eight area reports that [`football-manager-gap-analysis.md`](../football-manager-gap-analysis.md) was built from. Use them for file and line citations, FM sources and detail on one gap.
-> **Status:** Working analysis, kept as written. The consolidated document wins wherever they differ.
+> **Status:** Working analysis, kept as written except for the corrections listed below. The consolidated document wins wherever they differ.
 
 | File | Area | Items |
 |---|---|---|
@@ -30,6 +30,16 @@
 | `WLD.md` | Found no record of the 315-day season against a 365-day year | ERR-028-018 already records it as an open owner decision |
 | `MKT.md` | Data scouting is blocked by missing match events | Shots, passes, headers and saves are published; tackles and pass completion are missing |
 
+**Corrected in the reports on December 25, 2026, after a Codex review**
+
+| Report | Said | Now says |
+|---|---|---|
+| `ENG.md` ENG-08 | Lofted passes and crosses complete 1% | That is the final-third sample; whole-match counts added |
+| `ENG.md` ENG-16 | 7.0 fouls across 6 matches | 7.0 a match, 42 in total |
+| `DEV.md` DEV-01 | Potential has no effect | Potential caps growth but does not affect its speed |
+| `MKT.md` | One scout needs 56 days for one player | First update after 14 days, exact values after 56 |
+| `PPL.md` PPL-20 | The inbox in PM-3 is the owner's choice | A PM-3 candidate; the roadmap defers it past PM-3 |
+
 The three-season takeover figure in `MKT.md` comes from a rough model outside the game. It is not evidence of how the game plays.
 
 ## Version history
@@ -37,3 +47,4 @@ The three-season takeover figure in `MKT.md` comes from a rough model outside th
 | Version | Date | Notes |
 |---|---|---|
 | 1.0 | 2026-12-25 | Initial set. |
+| 1.1 | 2026-12-25 | Five corrections after a Codex review. |

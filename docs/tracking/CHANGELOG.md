@@ -15,9 +15,12 @@ break it, and do not edit historical entries.
 > **Last Updated:** December 25, 2026 (Football Manager gap analysis) — New
 > `docs/tracking/football-manager-gap-analysis.md` compares System XI's approved design and code with
 > the Football Manager series. Eight area reports (243 items, kept in
-> `docs/tracking/fm-gap-analysis-20261225/`) are merged into 132 gaps, 21 shared missing pieces and
-> 9 proposed exclusions. It maps the gaps onto owner decisions D-18 and D-19 and PRs #601 to #603:
-> 17 are fully covered in direction, 31 partly, and 84 not addressed, 11 of them critical. It also
+> `docs/tracking/fm-gap-analysis-20261225/`) and the owner's 14 PM-2 play findings are merged into 133 gaps, 21
+> shared missing pieces and 9 proposed exclusions. Recent work (owner decisions D-18 and D-19, PRs
+> #601 to #603 and the PM-3 scope) fully covers 18 in direction and partly covers 39. The other 76
+> (9 critical) are outside that recent work; 23 of those have no owner, and the rest have an approved
+> spec, existing code, a known defect or a recorded decision. Version 1.1 corrects nine points after
+> a Codex review and follows PR #603 at `96349d5e`. It also
 > lists faults that no project log appears to record; none is filed as an ERR or open issue yet.
 > It authorizes no work and changes no spec, roadmap order, source, schema, RNG stream, domain tag or
 > draw order. Findings come from reading code and specs: no test, build or match was run, and the
