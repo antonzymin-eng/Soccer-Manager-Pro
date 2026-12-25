@@ -1,8 +1,8 @@
 # Fast match simulation and player match statistics
 
-**Created:** December 25, 2026 · **Version:** 0.4\
+**Created:** December 25, 2026 · **Version:** 0.5\
 **Status:** DIRECTION APPROVED. The owner approved S-1 to S-4 as recommended on December 25, 2026, and set
-S-5 and S-6 the same day. The constants and the spec amendments (phase P0) are not approved yet, and nothing here is implemented.\
+S-5 to S-9 the same day. S-10 and S-11 are open. The constants and the spec amendments (phase P0) are not approved yet, and nothing here is implemented.\
 **Purpose:** Sets out how career matches should be simulated so that they are quick, score realistically and
 produce player statistics good enough for team analysis and scouting.\
 **Source:** Owner play findings 10 and 11 in [pm2-owner-play-notes.md](pm2-owner-play-notes.md), and the owner's
@@ -11,8 +11,8 @@ analytics requirement of December 25, 2026.\
 
 ## 1. Owner decisions
 
-S-1 to S-4 were approved as recommended on December 25, 2026. S-5 and S-6 are the owner's own
-requirements from the same day.
+S-1 to S-4 were approved as recommended on December 25, 2026. S-5 to S-9 are the owner's own
+requirements from the same day. S-10 and S-11 are proposals waiting for the owner.
 
 | ID | Question | Decision | What it changes |
 | --- | --- | --- | --- |
@@ -21,7 +21,15 @@ requirements from the same day.
 | S-3 | How much match history should a save keep? | Every player's line for every match this season, then season totals only | Approved at an estimate of 0.3 MB a season. S-5 raises that, and S-6 replaces it for the current season. |
 | S-4 | When should this be built? | Straight after PM-2, before PM-3's transfer screens | Transfers need statistics to judge players by. The order of the work after PM-3 (D-15) is still open. |
 | S-5 | What must the fast sim produce? | **All the advanced analytics used in the real world for player and team analysis and comparison** | The sim records located events, not only totals (F-1, F-2). Section 6 lists the coverage. |
-| S-6 | What does S-5 keep in the save? | **Every event of every match for the current season.** When the next season starts, it is tabulated and carried over as history, and the raw events are dropped | About 15 to 21 MB by the end of a season, then roughly 0.2 MB for each past season (section 7). |
+| S-6 | What does S-5 keep in the save? | **Every event of every match for the current season** | About 16 MB by the end of a season before compression (section 7). The first version of this decision dropped the events at the season change; the owner reopened that part as S-10. |
+| S-7 | How close must the fast sim be to the full engine? | **Very close, in both results and data**, whatever form the design takes | Both sims share one record, one set of manager decisions and one set of targets, and are compared directly (F-5, section 9). |
+| S-8 | Should teams react during a match? | **Yes.** Formation and behaviour change with the score, with what is at stake in the league, and with results elsewhere | Matches that overlap are played side by side (F-3). Managers decide from the live table (F-2a). |
+| S-9 | Which clubs keep full data? | **Every club** | The managed club gets no special treatment. |
+| S-10 | What happens to a season's events when the next one starts? | **Open.** Proposal: move them to an archive file, so any past match can still be opened | Section 7. |
+| S-11 | Does time pass within a day? | **Open.** Proposal: yes, on days that need it | F-6: kick-off times now, transfer deadline day with PM-3. |
+
+S-2 and S-7 fit together only once the full engine scores realistically. It averages about 10 goals a match today, so
+**the fast sim must not copy it.** Both are tuned to real football, and the engine's fault is fixed before they are compared.
 
 ## 2. The problem
 
@@ -34,38 +42,89 @@ requirements from the same day.
 
 ## 3. What was tested
 
-A throwaway prototype ([source](fast-match-sim-prototype.cs.txt)) played 3,800 matches: ten full seasons on ten leagues
-from the game's own `LeagueBootstrap`, with the lineups `SquadRating` selects. It ran on .NET 8 on the owner's PC.
-The constants were set by hand in two passes. **It shows the approach can work; it does not calibrate it.**
-It covers basic statistics only. Player movement, located events and advanced metrics required by S-5 have not been prototyped.
+Two throwaway prototypes ran on .NET 8 on the owner's PC, with leagues from the game's own `LeagueBootstrap`.
+**They show that the approach can work; they do not calibrate it.**
 
-| Per match, both teams | Prototype | Reference |
+- **First** ([source](fast-match-sim-prototype.cs.txt)): possessions without movement. It gave 0.48 ms a match, 2.73 goals, and
+  scores close to today's quick-sim across mismatches. The owner judged its design too thin, and the second replaces it.
+- **Second** ([source](fast-match-sim-prototype-2.cs.txt)): the design in section 5. Twenty-two players move twice a second for the
+  whole match, every action has a position, and managers react. Its constants were set by hand in about a dozen passes.
+
+The table below comes from 2,280 matches on six leagues that were not used for tuning. The analytics and the league-reaction figures
+also come from unused leagues. The style, speed and size figures come from a league that was used for tuning.
+
+| Per match, both teams | Second prototype | Reference |
 | --- | ---: | --- |
-| Time | 0.48 ms | 10 ms budget (roadmap C1) |
-| Goals | 2.73 | about 2.7 |
-| Home / draw / away | 42 / 21 / 37% | to be sourced |
-| Shots / on target | 22.5 / 7.8 | to be sourced |
-| Expected goals | 2.61 | should track goals |
-| Passes / completion | 749 / 83% | to be sourced |
-| Tackles won / interceptions | 27 / 24 | to be sourced |
-| Fouls / yellows / reds | 22.2 / 3.4 / 0.44 | about 22 / 3.5 / 0.25 |
+| Goals, home and away | 1.46 and 1.25 | about 2.7 in total |
+| Home / draw / away | 42 / 26 / 32% | to be sourced |
+| Shots / on target / xG | 27.8 / 9.2 / 2.64 | to be sourced |
+| Passes / completion | 910 / 84% | to be sourced |
+| Progressive passes | 145 | to be sourced |
+| Tackles won / interceptions | 22 / 22 | to be sourced |
+| Fouls / yellows / reds | 20.3 / 2.6 / 0.17 | about 22 / 3.5 / 0.25 |
+| Distance run by each team's outfield players | 102 km | to be sourced |
+| Events recorded | 2,330 | 2,000 to 3,000 estimated |
 
-- **It agrees with today's quick-sim across mismatches.** With the home side 3 rating points stronger, the prototype gives
-  2.41–0.58 and the quick-sim 2.63–0.58. At equal strength they give 1.15–1.04 and 1.37–1.11.
-- **Totals add up.** Player goals equalled the score in every match. Three home clubs' matches (57) were replayed and matched.
-- **Attributes show through, imperfectly.** The table gives the average correlation within one season for players with
-  900 minutes or more. That is the useful property for scouting: statistics are evidence, not a readout of the attribute.
+### Playing styles
 
-| Attribute and statistic | Correlation |
-| --- | ---: |
-| Passing and pass completion, outfield | 0.79 |
-| Reflexes and share of shots saved, goalkeepers | 0.58 |
-| Finishing and goals per 90, forwards | 0.54 |
-| Tackling and tackle success, defenders | 0.51 |
-| Finishing and goals above expected, per shot, forwards | 0.36 |
+Each club was given one of the game's five existing tactic presets, chosen from its squad. To find what a style is worth on
+its own, the same squad played on both sides, with one style against Balanced, 200 times each.
 
-Known faults to fix in the real version: too many red cards, too few draws and too small a home advantage for a real
-league, goalkeepers taking shots, and nearly every goal having an assist. Unity will be slower than .NET 8; that is unmeasured.
+| Preset | xG for and against | Points a match | Possession |
+| --- | ---: | ---: | ---: |
+| Park the Bus | 0.94 and 0.77 | 1.45 | 52% |
+| Counter Attack | 1.31 and 1.01 | 1.64 | 47% |
+| Balanced | 1.31 and 1.31 | 1.34 | 50% |
+| Possession | 1.20 and 1.40 | 1.14 | 54% |
+| Gegenpress | 1.78 and 1.27 | 1.58 | 48% |
+
+Points carry a margin of about ±0.2. This test found a fault that league averages had hidden: at one stage the league showed
+2.7 goals and sensible results, while Park the Bus created 0.07 xG a match and Gegenpress almost 3. It is now a required check.
+
+### Reacting to the league
+
+The same 433 matches, all level after 70 minutes, were continued four times with different news about what the home club needed.
+
+| Home club's situation | Won / drew / lost | Goals for and against after 70 minutes |
+| --- | ---: | ---: |
+| Nothing at stake | 24 / 57 / 19% | 0.35 and 0.28 |
+| A draw is enough | 24 / 57 / 18% | 0.37 and 0.27 |
+| Must win to stay up | 32 / 45 / 22% | 0.58 and 0.42 |
+| Already safe whatever happens | 18 / 67 / 16% | 0.24 and 0.22 |
+
+Desperate teams win more often and take more risk, and safe teams ease off. **"A draw is enough" changed almost nothing**,
+which is a gap to fix.
+
+### Analytics
+
+Correlations are the average within one season, for players with 900 minutes or more. **Half to half** compares odd rounds with
+even rounds. It shows whether a figure says something lasting.
+
+| Statistic | With its main attribute | Half to half |
+| --- | ---: | ---: |
+| Pass completion above expected, and Passing | 0.69 | 0.83 |
+| Tackle success, and Tackling (defenders) | 0.58 | 0.27 |
+| Pressures per 90, and Work Rate (midfielders) | 0.59 | 0.93 |
+| Take-on success, and Dribbling (midfielders) | 0.50 | 0.26 |
+| Goals per 90, and Finishing (forwards) | 0.37 | 0.93 |
+| Goals minus xG per shot, and Finishing (forwards) | 0.28 | 0.02 |
+| Interceptions per 90, and Anticipation (defenders) | 0.03 | 0.55 |
+
+Team styles repeat well from half to half: possession 0.95, PPDA 0.86, field tilt 0.91.
+
+### Speed, size and repeatability
+
+- **21 to 27 ms a match** on one core, so about a quarter of a second for a round. A full season took 3.9 seconds on six cores.
+- **14.1 MB of events a season**, or 9.0 MB with each match compressed separately. Opening one stored match took 0.2 ms.
+- A season gave an identical fingerprint on one core and on six. The final day, played in reverse order, was also identical.
+
+### Known faults
+
+- Interceptions ignore Anticipation, and goals above xG do not repeat.
+- Possession differs too little between styles, and the Possession preset earns the fewest points.
+- Line-ups never rotate, which makes the half-to-half figures look better than they will be.
+- There are no own goals and no injuries during a match.
+- Unity's speed is unmeasured. The full engine was not compared, because its scoring is not usable yet.
 
 ## 4. Options considered
 
@@ -73,7 +132,8 @@ league, goalkeepers taking shots, and nearly every goal having an assist. Unity 
 | --- | --- | --- | --- |
 | A. Speed up the full engine and use it for everything | About 39 s a match in the last Linux profile, or about 15 s without the replay records | None until shot, pass and tackle events exist | Rejected for background matches |
 | B. Keep today's score draw and share invented statistics among players | Instant | Statistics follow the score; they never explain it | Rejected: weak evidence for scouting |
-| **C. Simulate each possession** | About 0.5 ms in the prototype | Score and statistics come from the same events | **Recommended** |
+| C. Simulate possessions without movement | 0.5 ms | Totals only; positions would be guesses | Rejected: too thin for S-5 |
+| **D. Move every player twice a second, with outcomes from tuned probabilities** | 21 to 27 ms | Score, positions and statistics come from the same events | **Recommended** |
 
 ## 5. Design
 
@@ -93,43 +153,83 @@ The record sits in a small new assembly below both sims. It cannot live in `matc
 reference that (FR-AN-015). Metric definitions belong to #37, so a statistic means the same whichever sim played the match.
 A statistic that a sim cannot supply is marked **not recorded**, never shown as zero.
 
-### F-2. Possession-level fast sim
+### F-2. The fast sim
 
-It replaces the score formula in `RoundResolutionModel` for fast matches. For each match:
+It replaces the score formula in `RoundResolutionModel` for fast matches. The full engine simulates the ball's flight, body
+movement and contact 60 times a second. The fast sim keeps the players, the positions and the decisions, but takes the result
+of each action from a tuned probability. That is where the time is saved.
 
-1. Take the available eleven and bench after injuries and suspensions, as today.
-2. Rate each team's control, pressing, threat and defending from its players, weighted by position.
-3. Play about 175 possessions, open play and set pieces. Each is a chain of passes, carries, take-ons, crosses, duels and
-   pressures that ends in a shot, a lost ball, a stoppage or a foul.
-4. Move all 22 players before every action, which is every second or two of play. Each heads for the place that the
-   formation, the phase of play and the ball ask for, and can go no further than their speed and the time elapsed allow.
-   Those positions decide who can receive, who presses, which lines a pass breaks and how many opponents it takes out.
-5. Choose the players involved by position and attributes, and write the event.
-6. Every five minutes, reduce condition by Stamina and Work Rate, consider substitutions, and re-rate the teams.
-7. The score is the count of goals scored in those shots, plus own goals.
+1. Take the available eleven and bench after injuries and suspensions, as today, and place them in the club's formation.
+2. **Move all 22 players twice a second for the whole match**, whether or not anything happens to the ball. Each heads for the place
+   that formation, phase of play, ball, line height and marking ask for. Pace, Acceleration and condition limit how far they get.
+   Attackers make runs behind the defence, held back by the offside line.
+3. The player on the ball looks at who is really free. Each option is weighed by the chance of completing it (distance, defenders
+   in the way, pressure, skill) and by what it gains, coloured by the team's style.
+4. Work out the result from the positions and attributes, and write the event. Tackles, crosses, corners, free kicks,
+   penalties, throw-ins and offsides all have their own rules.
+5. Every five minutes, managers decide (F-2a). Substitutions follow tiredness and the plan.
+6. The score is the count of goals scored in those shots, plus own goals.
 
 Statistics are therefore causes of the score, not decoration added afterwards.
 
 **Two core formulas.** The coefficients are prototype values, provisional `[GT]`, and not approved. Attributes are on the
-1–20 scale; results are probabilities from 0 to 1.
+1–20 scale; results are probabilities from 0 to 1. Condition scales each attribute between 0.82 and 1; the examples use fresh players.
 
 - **Pass completed:** `P = 1 / (1 + exp(-x))`, where
-  `x = 1.62 + 0.07 × (0.6 × Passing + 0.4 × Decisions − 11) + 0.07 × (control − opposing press) + zone`.
-  `zone` is +0.45 in the team's own third, 0 in midfield and −0.62 in the final third. *Example:* Passing 14, Decisions 12,
-  equal teams, midfield: `x = 1.62 + 0.07 × 2.2 = 1.774`, so `P = 0.855`.
-- **Goal from a shot:** `P = min(0.92, xG × exp(0.045 × (S − 11) − 0.035 × (K − 14)))`. For a close-range shot,
-  `S = 0.7 × Finishing + 0.3 × Composure`. For the keeper, `K = 0.5 × Reflexes + 0.25 × Handling + 0.25 × One-vs-One`.
-  `xG` runs from 0.01 to 0.75. *Example:* xG 0.12, S 14.1 and K 15 give `0.12 × exp(0.1045) = 0.133`.
+  `x = 2.35 + 0.08 × (0.55 × Passing + 0.2 × Technique + 0.25 × Vision − 11) + 0.26 × min(space, 6) − 0.052 × length − lane − pressure`.
+  `space` is metres from the receiver to the nearest opponent, and `length` is 3.5 to 58 m. `lane` is
+  `0.78 × max(0, 2.2 − metres from the nearest defender to the pass line)`, or 0.30 for passes over 32 m, and `pressure` applies when an opponent is within 3 m
+  of the passer. Smaller terms for home side, through balls and the receiver's touch are in the source. *Example:* skill 13, space
+  4 m, length 20 m, clear lane and no pressure give `x = 2.35 + 0.16 + 1.04 − 1.04 = 2.51`, so `P = 0.925`.
+- **Goal from a shot:** `P = min(0.93, xG × exp(0.042 × (S − 11.5) − 0.042 × (K − 13.5)))`. For a shot from inside 18 m,
+  `S = 0.7 × Finishing + 0.3 × Composure`. For the keeper,
+  `K = 0.45 × Reflexes + 0.2 × Handling + 0.15 × One-vs-One + 0.2 × Positioning`. `xG` runs from 0.008 to 0.85 and depends on
+  distance, angle, header or foot, pressure and defenders in the way. *Example:* xG 0.12, S 14.5 and K 15.5 give
+  `0.12 × exp(0.042) = 0.125`.
 
-**Not in the first version:** tactics (careers have no tactics screen yet), formations other than the current default,
-injuries during a match, and extra time. The team ratings are where tactics would later act.
+**Not in the first version:** the owner's own tactics (careers have no tactics screen yet, so the owner's club is run by the same
+manager rules as the others), injuries during a match, and extra time.
 
-### F-3. Repeatability
+### F-2a. How teams behave
 
-- Each match has its own SplitMix64 sequence, started from the existing fixture key. Matches in a round can therefore be
-  played in any order with the same result (T-SN-CAL-003c).
-- No `System.Random` and no clock. Saved numbers are whole numbers; xG is stored in thousandths.
+**The two sims must share these decisions (S-7).** The game already has most of them for the full engine, so the fast sim uses
+the same data and the same code, not a second version:
+
+- the five tactic presets, seven mentalities, and pressing, line, width, tempo and passing settings of #25 and #26;
+- the three formations: 4-4-2, 4-3-3 and 4-2-3-1;
+- the manager personalities and the rule in `ManagerAdaptation` that moves a team up or down the preset ladder by score and time.
+
+**What is new,** for both sims:
+
+- **Style.** Each club gets a preset, a formation and a manager from its squad and its strength, so clubs play differently.
+- **Formation change.** Late in a match, a team that needs a goal brings on a forward and changes shape. One protecting a result adds a midfielder.
+- **Stakes.** Each decision asks what this result would do to the club's league position: win, draw or lose, given every other
+  score at that moment. That gives a goal difference to aim for and a level of urgency from 0 to 1. Urgency rises over the last
+  few rounds and as the match runs out. A club that nothing can change eases off.
+- **Results elsewhere.** The scores used are live. If a rival falls behind and a draw becomes enough, the team stops chasing. If
+  the rival equalises, it has to go again.
+
+*Example:* on the last day a club is 18th, one point behind 17th, and drawing. While 17th is also drawing, a win would save the club,
+so its aim is +1, urgency is full and it pushes players forward. If 17th falls behind, a draw brings the clubs level on points and
+goal difference decides. If 17th takes the lead, a win is no longer enough, but the club keeps attacking in case 17th is pegged back.
+
+FR-TP-008 in #26 allows the ladder rule to see only the team's own score, time, preset and manager. **Stakes, live scores and
+formation changes therefore need an amendment to #26.** The list of what matters (title, European places, promotion,
+relegation) comes from the competition's own rules (#43), not from this sim.
+
+### F-3. Matches that overlap, and repeatability
+
+- **Every fixture has a kick-off day and time (F-6).** Most rounds are spread out. In the final rounds all kick off together, as in real leagues.
+- Matches that overlap are played side by side in five-minute steps. A manager knows the results already finished and the live
+  scores of matches in progress, but not matches still to come.
+- All scores are published at the start of a step, before any manager decides. The order in which the computer plays the
+  matches therefore cannot matter, and they can use several processor cores.
+- Each match has its own SplitMix64 sequence, started from the existing fixture key. No `System.Random` and no clock.
+- T-SN-CAL-003c says a match depends only on its own key. It must now read: its key, the table before the round and the
+  scores at each step.
 - Playing on from a save must give the same results as never having saved.
+- Stored events are the truth and are never recalculated. .NET and Unity can round decimals differently, so equality is
+  promised within one build, and must be tested in the Unity player.
 
 ### F-4. Who uses the records
 
@@ -143,7 +243,8 @@ injuries during a match, and extra time. The team ratings are where tactics woul
 
 ### F-5. The full engine
 
-It remains for the standalone match and for interactive career matches when they arrive. It needs three separate pieces of work:
+It remains for the standalone match and for interactive career matches when they arrive. S-7 asks the fast sim to give very
+similar results and data. That cannot be tested yet, and it needs four separate pieces of work:
 
 1. **Find why scoring rose.** Balanced matches averaged 2.70 goals at `95ffc31` (August) and 10.28 at `45d32d1`
    (November). Replaying fixed seeds at commits between the two can narrow down when it changed. This is measurement, so
@@ -153,11 +254,33 @@ It remains for the standalone match and for interactive career matches when they
    passes, tackles and saves.
 3. **Speed.** About 24 of 39 seconds in the last Linux profile went on per-tick saving and hashing. Skipping that for
    unwatched matches needs an amendment to #16. Under S-1 this stops being urgent.
+4. **Compare the two.** Play the same fixtures, with the same squads and tactics, through both sims. Compare averages and spreads of
+   every statistic in section 6, and what each style and each reaction is worth. Single matches will differ; the pattern over
+   many must not. A difference outside the agreed limit is a fault in one of them.
+
+**When the player can watch a match,** it joins the live scores like any other. The rest of the round is played in step with it.
+
+### F-6. Time within a day (proposal, S-11)
+
+**The game has no clock within a day today.** Its smallest step is one world day, a whole round shares one day, and the transfer
+window is a first and last day (#31 section 3.5). Kick-off times appear only in mockups. No plan covers a deadline day.
+
+- **The day stays the basic step.** Training, recovery, contracts and the rest keep running once a day, as now.
+- **A day can hold a timetable:** a list of moments, each with a time in minutes from midnight and a fixed order for ties.
+  Kick-offs, full times and the closing of a window are moments. The time is game time, saved with the career, never the PC's clock.
+- **Ordinary days still pass in one step.** The clock appears only on days with something to follow. *Matchday:* results arrive in
+  kick-off order, and on the last day all scores move together with the live table. *Deadline day:* the window closes at a set
+  hour, for example 23:00. The day moves an hour at a time, or to the next bid, reply or medical that needs an answer. Clubs
+  become more willing to deal as time runs out, and a deal not finished by the hour fails.
+- The player can always choose to skip to the end of the day. The outcome uses the same rules.
+
+It belongs to #30, which owns the calendar. #31's `IsWindowOpen` would then take a time as well as a day. **Kick-off times are needed
+by the fast sim (P2). Deadline day would come with PM-3's transfers** and needs its own design for how clubs behave.
 
 ## 6. Analytics coverage
 
-**Source** says how a figure is made: **E** counted from events, **M** calculated by a model over events, **P** estimated by a
-physical model on top of the simulated movement. **Main drivers** are the attributes that must show through in the
+**Source** says how a figure is made: **E** counted from events, **M** calculated by a model over events, **P** measured
+from the simulated movement. **Main drivers** are the attributes that must show through in the
 figure. Without a driver a statistic would be noise, so each one needs at least one.
 
 ### 6.1 Players
@@ -216,36 +339,56 @@ speed bands above follow [SkillCorner's](https://skillcorner.com/articles/skillc
 
 ### 6.5 Limits
 
-- **Movement is in steps, not continuous.** Most published statistics, such as expected goals, progressive passes and PPDA,
-  come from event data: a list of actions with their positions. The fast sim produces that list directly. Clubs also buy
-  tracking data, which records every player many times a second. The fast sim places the players once per action instead, so
-  runs, spacing and control of space are known at each action but not between them.
-- **Physical figures are partly modelled.** Movement between actions gives a base distance. Running that starts and ends
-  between two actions is missed, so a model adds it from position, condition, Work Rate and Stamina. The screens should say so.
+- **Movement is twice a second, not continuous.** Clubs buy tracking data that records every player 10 to 25 times a second. Two
+  positions a second are enough for distance, sprints, runs, spacing and shape. They are not enough for body shape or footwork.
+- **Physical figures come from that movement,** so no separate model is needed. Acceleration counts are the exception: half-second
+  steps smooth them, so they are estimated and the screens should say so.
 - **Model values need fitting to this game.** xG, xA, expected threat and action value use fixed tables, fitted once on
   generated leagues and then locked. They must use only what an analyst could see, never the shooter's hidden attributes.
 - **Some attributes may show in no statistic,** such as Concentration, Teamwork and Balance. P0 must give each a driver or accept that only scouting reveals it.
 
 ## 7. Saves
 
-Estimates for one season of 380 matches, before compression:
+One season of 380 matches, for every club (S-9):
 
-| Kept during the season | Size |
-| --- | ---: |
-| Every event: 380 matches × 2,000 to 3,000 events × 16 bytes | 12 to 18 MB |
-| Player lines: about 11,400, at about 120 bytes | 1.4 MB |
-| Positions of all 22 players at every shot: about 25 shots a match, 4 bytes a player | 0.8 MB |
-| Shot details, at 20 bytes, and season touch maps | 0.3 MB |
-| **Total by the end of a season** | **about 15 to 21 MB** |
+| Kept | Size | Compressed |
+| --- | ---: | ---: |
+| Every event: 2,330 a match at 16 bytes, measured | 14.1 MB | 9.0 MB |
+| Positions of all 22 players at every shot, measured | 0.5 MB | 0.4 MB |
+| Player lines (about 11,400 at 120 bytes), touch maps, results; estimated | 1.7 MB | not measured |
+| **Total by the end of a season** | **about 16 MB** | **about 11 MB** |
 
-- The owner's save is 0.12 MB today. Football Manager saves shared online are around 100 to 165 MB, and long careers are
-  reported at 500 MB to more than 1 GB. These are players' figures; no official average was found.
-- **At the start of the next season** the data is tabulated: season totals for every player and team, touch maps, and results
-  with scorers. That is roughly 0.2 MB a season, so about 4 MB after 20 seasons. The raw events are then dropped.
-- Positions between shots are used to work out statistics and are not saved. Keeping them would add about 70 to 100 MB a season.
-- **Size grows with the number of leagues.** Ten leagues at full detail would need roughly 150 to 210 MB. When more leagues are
-  added (#43), decide again which ones keep every event.
-- Every autosave writes the whole file, so saving time must be measured in the Unity player.
+The owner's save is 0.12 MB today. Football Manager saves shared online are around 100 to 165 MB, and long careers are
+reported at 500 MB to more than 1 GB. These are players' figures; no official average was found.
+
+### When a season ends (proposal, S-10)
+
+In the real world any past match can be looked up, and analysts compare several seasons. The proposal copies that:
+
+1. **The save file** holds the current season in full, plus totals for every past season and every player. It stays small and quick to save.
+2. **One archive file for each finished season** holds all its events. It is written once when the season ends, never changed, and read
+   only when someone opens an old match, compares seasons or asks for a new statistic from old data.
+3. Career totals, records and season tables use the totals, so ordinary screens never wait for an archive.
+
+| Choice | 20 seasons | What is lost |
+| --- | ---: | --- |
+| **Archive every season (recommended)** | about 220 MB, on top of a save of about 15 MB | Nothing |
+| Keep full events for the last three seasons | about 35 MB | Old matches keep results and totals only |
+| Keep totals only | about 5 MB | No past match can be opened, and new statistics cannot be worked out for old seasons |
+
+- **Two saves of one career can share an archive.** Its name includes a fingerprint of its content, so saves that split before a
+  season ended get separate files. An archive is deleted only when no save uses it.
+- **A missing or damaged archive must not stop the career loading.** That season shows its totals and says the matches are unavailable.
+- Files moved to another PC must include the archives, so the game needs an export that collects them.
+- A setting could later limit how many seasons are kept. It is not needed at this size.
+
+### Other limits
+
+- Positions between shots are used to work out statistics and are not saved. Twice a second, they would add roughly 180 to 360 MB a season.
+- **Size grows with the number of leagues.** Ten leagues would need about 110 MB a season, or more than 2 GB after 20. S-9 was decided with one
+  league; look at it again when more are added (#43).
+- Every autosave writes the whole file, so saving time must be measured in the Unity player. Matches already played do not
+  change, so they are compressed only once, which took about 1.3 ms each.
 - The season save format version rises. Existing careers would stop loading, which D-10 allows for now. **The owner's
   current test career would be lost.**
 
@@ -253,15 +396,15 @@ Estimates for one season of 380 matches, before compression:
 
 | Phase | Content | Done when |
 | --- | --- | --- |
-| P0 | Owner decisions (done December 25); amend #30 (FR-SN-013a, 013b, section 3.4.1) and #37 (its two permitted inputs, its no-saving rule FR-AN-020, and a definition for every metric in section 6); source the real-football reference figures | Text approved |
-| P1 | Match record, season totals and saving, with the existing quick-sim supplying only goals and cards | Save and resume tests pass |
-| P2 | Possession sim with located events beside the current one, switched off | Section 9 checks pass for every **E** statistic |
-| P3 | The models: xG, xA, expected threat, action value, goals prevented, physical output, ratings | Section 9 checks pass for every **M** and **P** statistic |
+| P0 | Owner decisions S-10 and S-11; amend #30 (FR-SN-013a, 013b, section 3.4.1, kick-off times, T-SN-CAL-003c), #26 (FR-TP-008: stakes, live scores, formation changes) and #37 (its two permitted inputs, its no-saving rule FR-AN-020, and a definition for every metric in section 6); source the real-football reference figures | Text approved |
+| P1 | Match record, season totals, saving and season archives, with the existing quick-sim supplying only goals and cards | Save, resume and season-change tests pass |
+| P2 | Fast sim beside the current one, switched off: movement, located events, styles, reactions, kick-off times and overlapping matches | Section 9 checks pass for every **E** and **P** statistic, for styles and for reactions |
+| P3 | The models: xG, xA, expected threat, action value, goals prevented, ratings | Section 9 checks pass for every **M** statistic |
 | P4 | Switch careers to it; past scores and basic player statistics appear in the client | Owner plays five matchdays |
 | P5 | Player comparison, team analysis, shot maps, heatmaps and pass networks in the client | Owner can compare two players and prepare for an opponent |
-| P6 | Full engine: find the scoring cause, add events, fill the same record | Both sims pass the same checks |
+| P6 | Full engine: find the scoring cause, add events, fill the same record, use the same stakes and live scores | Both sims pass the same checks **and the direct comparison in F-5** |
 
-P1 to P5 do not depend on P6. PM-3's transfer screens need P1 to P4 and the player comparison from P5.
+P1 to P5 do not depend on P6, but **S-7 is not met until P6 is done.** Finding the scoring cause can start at any time. PM-3's transfer screens need P1 to P4 and the player comparison from P5.
 
 ## 9. Checks before it is switched on
 
@@ -275,16 +418,23 @@ The bands are set in P0, before calibration, and measured on leagues not used fo
    would make the statistics useless.
 4. **Consistency:** player lines sum to the score, minutes are right after substitutions and red cards, and shots on
    target equal saves plus goals plus shots cleared off the line. Every line and team figure can be rebuilt from the events.
-5. **Repeatability:** any match order, and save then resume, give identical records.
-6. **Speed:** 10 ms a match or less in the Unity player on the owner's PC, so a round takes about a tenth of a second. The
-   prototype's 0.48 ms does not include player movement or located events, so this must be measured again.
+5. **Repeatability:** any match order, any number of cores, and save then resume, give identical records.
+6. **Speed:** the target needs changing. The prototype takes 21 to 27 ms a match on .NET 8, over the 10 ms budget in roadmap C1. Proposal:
+   50 ms a match in the Unity player on the owner's PC, which is half a second a round on one core. A round takes at least 3 minutes today.
 7. **Coverage:** an automatic check fails if any statistic in section 6 is missing or always zero.
+8. **Styles:** with the same squad on both sides, every preset falls inside a set range for xG, points and possession. League averages can look
+   right while a style is broken (section 3).
+9. **Reactions:** level matches continued with different stakes must differ in the expected direction, for home and away teams. With
+   stakes switched off, late results must stay close to real figures, because too strong a reaction creates too many draws.
+10. **Closeness (S-7):** the comparison in F-5, once the full engine scores realistically.
 
 ## 10. Risks
 
-- **Two sims can drift apart.** They share one record and one set of checks, but a team could still do better in one than the
-  other. This matters once a player can choose to watch or skip a match.
-- **Players may feel their choices do not matter** until tactics feed the fast sim. Careers have no tactics today, so nothing is lost now.
+- **Two sims can drift apart.** They share one record, one set of manager decisions and one set of checks, but a club could still do better in one
+  than the other. This matters once a player can choose to watch or skip a match. Every later change to the engine needs the comparison run again.
+- **S-7 depends on the engine's scoring fault,** whose cause is unknown.
+- **Players may feel their choices do not matter** until their own tactics feed the fast sim. It is built to take them; the career tactics screen is what is missing.
+- **Late drama can be overdone.** If every last day has teams throwing players forward, it stops feeling special. The strength of reactions is a tuning value.
 - **More numbers to tune.** Calibration must use a fixed set of targets, not taste.
 - **S-5 makes this a much larger job than the first draft.** The phases let basic statistics reach careers before every screen is built.
 - **Too much on screen.** Hundreds of figures can hide the useful ones. Screens should lead with a few per position and keep the rest one step away.
@@ -293,6 +443,7 @@ The bands are set in P0, before calibration, and measured on leagues not used fo
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.5 | December 25, 2026 | Second prototype: players move twice a second, clubs have styles, and managers react to score, stakes and live results. Added S-7 to S-9, and S-10 (season archives) and S-11 (time within a day) as open proposals. F-2a and F-6 are new; sections 3, 7 and 9 rewritten. |
 | 0.4 | December 25, 2026 | S-6 decided: every event of the current season is kept, then tabulated. All 22 players now move before each action. Save estimate and limits rewritten. |
 | 0.3 | December 25, 2026 | Added S-5 (full real-world analytics) and proposed S-6. New section 6 (coverage), located events, larger save estimate and extra phases. |
 | 0.2 | December 25, 2026 | Recorded the owner's approval of S-1 to S-4. |

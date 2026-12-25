@@ -1,0 +1,266 @@
+// System XI: source of the SECOND throwaway prototype for docs/tracking/fast-match-sim-design.md (section 3).
+// Created: December 25, 2026. Purpose: evidence only. Not compiled, not production code, not a specification.
+// Players move twice a second; every action is a 16-byte located event; managers react to score, stakes and live results.
+// It was three files (Sim.cs, M.cs, R.cs) in one .NET 8 console project referencing season-save, joined here in that order.
+// Modes: cal, style, react, season, signal, final. Constants are provisional and were set by hand.
+
+// ===== Sim.cs =====
+using System; using System.Collections.Generic; using System.Linq; using System.Runtime.InteropServices;
+using TacticalDirector.PlayerDatabase; using TacticalDirector.MatchEngine; using TacticalDirector.TacticalInstructions;
+using A=TacticalDirector.PlayerDatabase.AttrIdx; using static System.MathF;
+
+public enum Ev:byte{Pass,Cross,Carry,TakeOn,Tackle,Interception,Recovery,Pressure,Shot,Save,Block,Foul,Card,Clearance,Aerial,Offside,Corner,Throw,GoalKick,FreeKick,Penalty,Sub,Tactic,Run,Kickoff}
+[Flags] public enum Fl:byte{Ok=1,Pressed=2,Head=4,SetPiece=8,Goal=16,OnTarget=32,Through=64,Big=128}
+// One action. 16 bytes: time in tenths of a second, positions in centimetres, Val = xG in thousandths or opponents bypassed.
+[StructLayout(LayoutKind.Sequential,Pack=1)] public struct Event{public Ev T;public byte P,O;public Fl F;public ushort Time,X0,Y0,X1,Y1,Val;}
+
+public sealed class Rng{ulong s;public Rng(ulong k){s=k;}
+ public static ulong Mix(ulong v){unchecked{ulong z=v+0x9E3779B97F4A7C15UL;z=(z^(z>>30))*0xBF58476D1CE4E5B9UL;z=(z^(z>>27))*0x94D049BB133111EBUL;return z^(z>>31);}}
+ public float F(){unchecked{s+=0x9E3779B97F4A7C15UL;ulong z=s;z=(z^(z>>30))*0xBF58476D1CE4E5B9UL;z=(z^(z>>27))*0x94D049BB133111EBUL;z^=z>>31;return (z>>40)/16777216f;}}}
+
+public sealed class Pl{public int id,pos,side,ix,slot;public float[] at;public float cond=1,x,y,vx,vy,tx,ty,top;public int yel,run,mark=-1,inTick,outTick=-1;public bool on,fast,sprinting;
+ public float dist,hsr,spr,peak;public int sprints,sprintT;public float S(int a)=>at[a]*(.82f+.18f*cond);}
+
+public sealed class Side{public Pl[] on=new Pl[11];public List<Pl> bench=new();public int n=11,form,subs,hold,goals;public byte preset,start;public ManagerProfile prof;public float push;
+ // Dials read from the game's own #26 preset.
+ public float risk,line,press,engage,width,direct,tempo;public bool counter,counterPress;
+ // A switch made during a match takes only part effect (Match.ADAPT): the dials sit between the starting and the current preset.
+ static float R0(byte q)=>TacticalInstructionsConstants.MentalityRiskMult[(int)TacticPresetLibrary.Presets[q].Team.Mentality]-1f;
+ static float L0(byte q)=>(TacticPresetLibrary.Presets[q].Team.DefensiveLine-.5f)*30f*Match.LINEK+TacticalInstructionsConstants.MentalityLineBias[(int)TacticPresetLibrary.Presets[q].Team.Mentality]*20f;
+ static float P0(byte q)=>(int)TacticPresetLibrary.Presets[q].Team.Pressing-1;static float E0(byte q)=>(int)TacticPresetLibrary.Presets[q].Team.LineOfEngagement-2;
+ public void Apply(float home){var t=TacticPresetLibrary.Presets[preset].Team;float k=preset==start?1f:Match.ADAPT;float Mx(Func<byte,float> f)=>f(start)+(f(preset)-f(start))*k;
+  risk=Mx(R0)*Match.RISKK+push*.05f*Match.PUSHK+home;line=Mx(L0)+push*2.5f*Match.PUSHK;press=Mx(P0)*Match.PRK+push*.35f;engage=Mx(E0)*Match.PRK+push*.4f;
+  width=1f+((int)t.Width-2)*.08f;direct=(int)t.Passing-1;tempo=((int)t.Tempo-2)*k;counter=t.TransitionWon==TransitionPlan.CounterAttack;counterPress=t.TransitionLost==TransitionPlan.CounterPress;}}
+
+public sealed class Match{
+ public const float L=105,W=68,DT=.5f;public static float SPB=1.2f,SAFE=0f,PRK=.7f,RC=.35f,LC=0f,LD=.35f,CTR=1.6f,ADAPT=1f,TRAIL=1f,PROT=1f,EXPO=0f,RISKK=.9f,LINEK=1f,COMP=1f,CSH=.25f,WRK=.45f,PUSHK=1f,THR=.25f,SPD=.95f,HB=.07f,CH=.35f,LONG=.60f,OFFS=.70f,OUT=18f,LEAD=15f,HOLD=1.3f,BOXV=1.1f,FWD=.034f,SHOTK=1.25f,PASSB=0f,CROSS=.40f,XGA=.35f,TKL=.34f,FOULK=.36f,HOMEADV=.03f;public static bool React=true,StakeOn=true;static readonly ITacticPresetCatalogue Cat=new InCodeTacticPresetCatalogue();
+ // depth, width per slot; index = TacticFormation (4-4-2, 4-3-3, 4-2-3-1)
+ static readonly float[][] SX={new[]{0,.24f,.18f,.18f,.24f,.47f,.41f,.41f,.47f,.67f,.67f},new[]{0,.24f,.18f,.18f,.24f,.36f,.46f,.46f,.66f,.71f,.66f},new[]{0,.24f,.18f,.18f,.24f,.35f,.35f,.58f,.56f,.58f,.71f}};
+ static readonly float[][] SY={new[]{.5f,.10f,.37f,.63f,.90f,.10f,.38f,.62f,.90f,.38f,.62f},new[]{.5f,.10f,.37f,.63f,.90f,.5f,.28f,.72f,.12f,.5f,.88f},new[]{.5f,.10f,.37f,.63f,.90f,.38f,.62f,.12f,.5f,.88f,.5f}};
+ public static readonly int[][] Need={new[]{1,4,4,2},new[]{1,4,3,3},new[]{1,4,5,1}};
+ public readonly Side[] T=new Side[2];public readonly List<Event> E=new(3200);public readonly List<Pl> all=new();public readonly List<byte[]> frames=new();
+ readonly Rng r;public int tick;public bool done;public int[] presses=new int[2];public float[] possT=new float[2];public float inPlay;
+ int side;Pl car;float held,wait,bx=52.5f,by=34,cx0,cy0;int flight;Pl to;float fx,fy;int fres;Pl fdef;Pl lastPass;int chain;int lost=-99;int restart=-1;float half2=0;
+ public const int END=2*97*60;
+ public Match(Side h,Side a,ulong key){r=new Rng(key);T[0]=h;T[1]=a;for(int s=0;s<2;s++){for(int i=0;i<11;i++){var p=T[s].on[i];Enter(p,s,i);}foreach(var p in T[s].bench)p.side=s;T[s].Apply(s==0?HOMEADV:0);}
+  for(int s=0;s<2;s++)foreach(var p in T[s].on){Target(p,true);p.x=p.tx;p.y=p.ty;}Kick(0);}
+ void Enter(Pl p,int s,int slot){p.side=s;p.slot=slot;p.on=true;p.ix=all.Count;p.inTick=tick;p.top=6.9f+.125f*p.at[A.Pace];all.Add(p);}
+ float Own(int s,float x)=>s==0?x:L-x; static float Lg(float x)=>1f/(1f+Exp(-x));
+ static float D(Pl p,float x,float y){float a=p.x-x,b=p.y-y;return Sqrt(a*a+b*b);}
+ void Log(Ev t,Pl p,Pl o,Fl f,float x0,float y0,float x1,float y1,int v=0){ushort C(float z,float m)=>(ushort)(Math.Clamp(z,0,m)*100);E.Add(new Event{T=t,P=(byte)p.ix,O=o==null?(byte)255:(byte)o.ix,F=f,Time=(ushort)(tick*5),X0=C(x0,L),Y0=C(y0,W),X1=C(x1,L),Y1=C(y1,W),Val=(ushort)Math.Clamp(v,0,65535)});}
+ Pl Near(int s,float x,float y,Pl not=null,bool gk=false){Pl b=null;float bd=1e9f;foreach(var p in T[s].on){if(p==null||p==not||(!gk&&p.slot==0))continue;float d=(p.x-x)*(p.x-x)+(p.y-y)*(p.y-y);if(d<bd){bd=d;b=p;}}return b;}
+ void Kick(int s){restart=5;wait=1;side=s;bx=52.5f;by=34;car=null;to=null;flight=0;}
+ void Dead(int kind,int s,float x,float y,float secs){car=null;to=null;flight=0;restart=kind;side=s;bx=Math.Clamp(x,0,L);by=Math.Clamp(y,0,W);wait=secs;lastPass=null;}
+ void Give(Pl p,bool newChain){if(p.side!=side||newChain){if(p.side!=side)lost=tick;side=p.side;chain=0;lastPass=null;}car=p;to=null;flight=0;bx=p.x;by=p.y;cx0=bx;cy0=by;var t=T[side];held=HOLD*(.9f+1.5f*r.F())*(1f-.13f*t.tempo)+(t.counter&&tick-lost<12?-.4f:0);}
+ // ---- movement ----
+ void Target(Pl p,bool inPoss){var t=T[p.side];float ob=Own(p.side,bx);if(p.slot==0){float gx=Math.Clamp(3f+ob*.16f+t.line*.15f,3f,20f);p.tx=Own(p.side,gx);p.ty=34+(by-34)*.18f*Math.Clamp(1.4f-ob/60f,.2f,1);p.fast=false;return;}
+  float c=inPoss?20f+.60f*ob+t.risk*22f*RC+t.line*.25f*LC:14f+.62f*ob+t.line*LD;float cp=Math.Clamp(-t.line/9f,0f,1f)*COMP;float len=inPoss?56f:41f-7f*cp;float x=c+(SX[t.form][p.slot]-.43f)*len;float yy=34+(SY[t.form][p.slot]-.5f)*(inPoss?62f*t.width:43f-8f*cp)+(by-34)*(inPoss?.16f:.42f);
+  if(!inPoss){x=Math.Min(x,ob+22);x=Max(x,5.5f+(p.slot<5?0:6));}p.tx=Own(p.side,Math.Clamp(x,2,103));p.ty=Math.Clamp(yy,1.5f,66.5f);p.fast=false;}
+ float LineOf(int def){float a=0,b=0;foreach(var p in T[def].on){if(p==null)continue;float d=L-Own(def,p.x);if(d>a){b=a;a=d;}else if(d>b)b=d;}return Max(b,Max(52.5f,Own(1-def,bx)));}
+ void Move(){bool live=restart<0;int ds=1-side;float line=LineOf(ds);
+  for(int s=0;s<2;s++){var t=T[s];bool inP=s==side;foreach(var p in t.on){if(p==null)continue;Target(p,inP);if(p==car||p.slot==0)continue;
+    if(inP){if(p==to){p.tx=fx;p.ty=fy;p.fast=true;continue;}
+     float ox=Own(s,p.tx);if(p.run>0){p.run--;p.tx=Own(s,Math.Min(line+.2f,Own(s,p.x)+9));p.ty=p.y+(34-p.y)*.25f;p.fast=true;continue;}
+     if(ox>line-.6f)p.tx=Own(s,line-.6f);
+     if(live&&p.slot>4&&car!=null&&Own(s,bx)>38&&r.F()<.0085f*(p.slot>7?2f:.8f)*(.35f+.032f*(p.at[A.WorkRate]+p.at[A.Anticipation])*.5f+t.risk*.6f*RC+.25f*SPB*Math.Clamp(T[ds].line/9f,-1f,1.2f))){p.run=5+(int)(r.F()*5);Log(Ev.Run,p,null,0,p.x,p.y,p.x,p.y);}}
+    else if(live&&p.mark>=0){var o=T[side].on[p.mark];if(o!=null){float w=(p.slot<5?.62f:.42f)*(.55f+.03f*(p.S(A.Marking)+p.S(A.Positioning))*.5f)*Math.Clamp(1.35f-Own(s,bx)/90f,.35f,1f);float gx=Own(s,Math.Max(3,Own(s,o.x)-1.6f));p.tx+=(gx-p.tx)*w;p.ty+=(o.y+(34-o.y)*.06f-p.ty)*w;if(o.run>0&&Own(s,o.x)<45)p.fast=true;}}}}
+  if(live&&car!=null){var t=T[ds];float eng=Own(side,bx);float thr=30f-t.engage*13f-t.press*6f;bool cp=t.counterPress&&tick-lost<10;
+   if(eng>thr||cp){int k=1+(t.press>.45f||cp?1:0)+(Own(ds,bx)<28?1:0);for(int i=0;i<k;i++){Pl b=null;float bd=1e9f;foreach(var p in t.on){if(p==null||p.slot==0||(p.fast&&p.tx==bx))continue;float d=D(p,bx,by)-(p.at[A.WorkRate]-11)*WRK;if(d<bd){bd=d;b=p;}}if(b!=null&&bd<26){b.tx=bx;b.ty=by;b.fast=true;}}}}
+  float drainScale=1f;foreach(var t in T)foreach(var p in t.on){if(p==null)continue;float dx=p.tx-p.x,dy=p.ty-p.y,d=Sqrt(dx*dx+dy*dy);float top=p.top*(.86f+.14f*p.cond);float cap=!live?2.6f:p.fast||d>13?top:(d>5?6.2f:3.6f)*(.80f+.012f*(p.at[A.WorkRate]+p.at[A.Stamina]*.8f));if(p==car)cap=4.3f+.09f*p.at[A.Dribbling];float sp=d<.4f?0:Math.Min(cap,d*(p.fast?1.1f:.50f+.005f*(p.at[A.WorkRate]+p.at[A.Stamina])));
+    float k=.42f+.018f*p.at[A.Acceleration];float ux=d>.01f?dx/d*sp:0,uy=d>.01f?dy/d*sp:0;p.vx+=(ux-p.vx)*k;p.vy+=(uy-p.vy)*k;p.x=Math.Clamp(p.x+p.vx*DT,0,L);p.y=Math.Clamp(p.y+p.vy*DT,0,W);
+    float v=Sqrt(p.vx*p.vx+p.vy*p.vy),m=v*DT;p.dist+=m;if(v>p.peak)p.peak=v;if(v>5.556f){if(v>6.944f){p.spr+=m;p.sprintT++;if(p.sprintT==3)p.sprints++;p.sprinting=true;}else{p.hsr+=m;p.sprintT=0;}}else p.sprintT=0;
+    p.cond=Max(.35f,p.cond-m*(v>5.5f?5.2e-5f:2.5e-5f)*(1.45f-.045f*p.at[A.Stamina])*drainScale);}}
+ void Marks(){var d=T[1-side];var a=T[side];Span<bool> used=stackalloc bool[11];foreach(var p in d.on){if(p==null||p.slot==0)continue;p.mark=-1;float bd=p.slot<5?15f:12f;for(int i=1;i<11;i++){var o=a.on[i];if(o==null||used[i]||o==car)continue;float q=D(o,p.tx,p.ty)-Own(side,o.x)*.05f;if(q<bd){bd=q;p.mark=i;}}if(p.mark>=0)used[p.mark]=true;}}
+ // ---- the ball ----
+ public static float XgAt(float dx,float dy,bool head){float d=Sqrt(dx*dx+dy*dy);float ang=MathF.Atan2(7.32f*dx,dx*dx+dy*dy-13.4f);if(ang<0)ang+=PI;return Lg(-1.20f+XGA+1.60f*ang-.115f*d-(head?1.05f:0));}
+ float Pressed(Pl p,out Pl n){n=Near(1-p.side,p.x,p.y);return n==null?99:D(n,p.x,p.y);}
+ public void Step(){if(done)return;tick++;if(tick%4==0&&restart<0)Marks();
+  if(restart>=0){wait-=DT;Move();if(wait<=0)Restart();}
+  else{inPlay+=DT;possT[side]+=DT;Move();if(flight>0){if(--flight==0)Arrive();else{bx+=(fx-bx)/(flight+1);by+=(fy-by)/(flight+1);}}else if(car!=null)Carry();}
+  if(tick==END/2)Kick(1);if(tick%600==0)Bench();if(tick>=END){done=true;foreach(var t in T)foreach(var p in t.on)if(p!=null)p.outTick=tick;}}
+ void Carry(){var p=car;var t=T[p.side];float ox=Own(p.side,p.x);float pr=Pressed(p,out var n);
+  // move into space
+  float ax=Math.Min(ox+9,99);p.tx=Own(p.side,p.slot==0?ox:ax);p.ty=p.y+(ox>78?(34-p.y)*.30f:0);if(pr<4&&n!=null&&Own(p.side,n.x)>ox-1)p.ty=Math.Clamp(p.y+(p.y>n.y?3.2f:-3.2f),1,67);bx=p.x;by=p.y;held-=DT;
+  if(n!=null&&pr<2.2f&&p.slot!=0){if(n.fast&&(tick&3)==0){Log(Ev.Pressure,n,p,0,n.x,n.y,p.x,p.y);presses[n.side]++;}
+   if(r.F()<.155f*TKL*(.7f+.03f*n.at[A.Aggression])*(1f+.18f*T[n.side].press)){Duel(p,n);return;}}
+  if(held>0&&!(pr<1.6f&&r.F()<.35f))return;Decide(p,n,pr);}
+ void Duel(Pl p,Pl d){float w=Lg(.30f+.055f*(d.S(A.Tackling)*.7f+d.S(A.Anticipation)*.3f+d.S(A.Strength)*.2f-p.S(A.Dribbling)*.7f-p.S(A.Agility)*.3f-p.S(A.Balance)*.2f));float u=r.F();float foul=FOULK*(.62f+.034f*d.at[A.Aggression]);
+  if(u<foul){Foul(d,p);return;}
+  if(r.F()<w){Log(Ev.TakeOn,p,d,0,p.x,p.y,p.x,p.y);Log(Ev.Tackle,d,p,Fl.Ok,d.x,d.y,p.x,p.y);if(r.F()<.24f){Out(r.F()<.6f?p.side:d.side,p.x,p.y);return;}Give(d,true);}
+  else{Log(Ev.TakeOn,p,d,Fl.Ok,p.x,p.y,p.x,p.y);Log(Ev.Tackle,d,p,0,d.x,d.y,p.x,p.y);d.vx=d.vy=0;d.x-=(p.side==0?1:-1)*1.6f;p.x+=(p.side==0?1:-1)*1.6f;held=Max(held,.8f);}}
+ void Foul(Pl d,Pl p){float ox=Own(p.side,p.x);bool box=ox>88.5f&&Abs(p.y-34)<20.2f;if(box&&r.F()<.60f){Give(p,false);return;}Log(Ev.Foul,d,p,0,d.x,d.y,p.x,p.y);
+  float c=r.F();float yp=.135f*(.6f+.04f*d.at[A.Aggression]);if(c<.0032f||(c<yp*.55f&&d.yel==1)){Log(Ev.Card,d,null,Fl.Big,d.x,d.y,d.x,d.y);d.outTick=tick;d.on=false;var t=T[d.side];t.on[d.slot]=null;t.n--;}else if(c<yp&&d.yel==0){d.yel=1;Log(Ev.Card,d,null,0,d.x,d.y,d.x,d.y);}
+  if(box){Dead(4,p.side,Own(p.side,94),34,45);}else Dead(3,p.side,p.x,p.y,ox>70?26:11);}
+ void Out(int s,float x,float y){Dead(0,s,x,y<34?0:W,OUT);}
+ void Decide(Pl p,Pl n,float pr){var t=T[p.side];var o=T[1-p.side];float ox=Own(p.side,p.x),dg=L-ox,dy=p.y-34,d=Sqrt(dg*dg+dy*dy);
+  if(MathF.Abs(p.x-cx0)+MathF.Abs(p.y-cy0)>5)Log(Ev.Carry,p,null,pr<2.5f?Fl.Pressed:0,cx0,cy0,p.x,p.y);
+  float xg=p.slot==0||d>31?0:XgAt(dg,dy,false);
+  if(xg>0&&r.F()<Math.Min(.92f,SHOTK*xg*3f*(d>18?LONG+.04f*(p.at[A.LongShots]-11):1f)+(d<13?.22f:0))){Shoot(p,xg,pr,false,false,lastPass);return;}
+  bool wide=ox>74&&Abs(dy)>14;if(wide&&r.F()<CROSS+.10f*t.direct){Cross(p,false);return;}
+  Pl best=null;float bs=-1e9f,bp=0;float temp=.42f-.012f*p.at[A.Decisions];float line=LineOf(1-p.side);float bxx=0,byy=0;int blen=0;bool bthr=false;
+  float skill=.080f*((p.S(A.Passing)*.55f+p.S(A.Technique)*.2f+p.S(A.Vision)*.25f)-11);float prs=pr<3?(3-pr)*.36f*(1.35f-.035f*p.at[A.Composure]):0;
+  foreach(var q in t.on){if(q==null||q==p)continue;float ex=q.x+q.vx*.8f,ey=q.y+q.vy*.8f;bool thr=q.run>0;if(q.slot!=0&&Own(p.side,q.x)>line+.3f&&Own(p.side,q.x)>ox&&r.F()<OFFS)continue;if(thr)ex+=(p.side==0?LEAD:-LEAD);ex=Math.Clamp(ex,5,100);ey=Math.Clamp(ey,1,67);float lx=ex-p.x,ly=ey-p.y,len=Sqrt(lx*lx+ly*ly);if(len<3.5f||len>58)continue;if(q.slot==0&&ox>60)continue;
+   float lane=9,op=9;foreach(var z in o.on){if(z==null)continue;float qx=z.x-p.x,qy=z.y-p.y;float u=(qx*lx+qy*ly)/(len*len);float od=D(z,ex,ey);if(od<op)op=od;if(u>.08f&&u<1f){float pd=Abs(qx*ly-qy*lx)/len;pd-=u*len*.018f;if(pd<lane)lane=pd;}}
+   float pc=Lg(2.35f+PASSB+skill+.26f*Math.Min(op,6)-.052f*len-Max(0,2.2f-lane)*(len>32?.30f:.78f)-prs-(thr?THR-SPB*Math.Clamp(o.line/9f,-1f,1.2f):0)+(p.side==0?HB:-HB)+.02f*(q.S(A.FirstTouchAbility)-11));
+   float prog=Own(p.side,ex)-ox;float ex2=Own(p.side,ex);float val=FWD*prog*(1+1.3f*RC*t.risk+.32f*t.direct+(t.counter&&tick-lost<14?CTR:0)+(tick-lost<14?EXPO*Math.Max(0,o.risk+o.line*.02f+o.push*.1f):0))+(ex2>82&&Abs(ey-34)<17?BOXV:0)+(ex2>70?.18f:0)-(t.direct<0?Max(0,len-18)*.018f:Max(0,len-26)*.012f)-(q.slot==0?.45f:0);
+   float s=MathF.Log(pc)*(1.75f-SAFE*RC*t.risk)+val+temp*-MathF.Log(-MathF.Log(r.F()*.9998f+.0001f));if(s>bs){bs=s;best=q;bp=pc;bxx=ex;byy=ey;blen=(int)len;bthr=thr;}}
+  if(best==null){Clear(p);return;}if(ox<24&&pr<2.4f&&bp<.62f&&r.F()<.5f){Clear(p);return;}
+  bool off=best.slot!=0&&Own(p.side,best.x)>line+.35f&&Own(p.side,best.x)>ox;if(off&&r.F()<.80f){Log(Ev.Pass,p,best,bthr?Fl.Through:0,p.x,p.y,bxx,byy);Log(Ev.Offside,best,p,0,best.x,best.y,best.x,best.y);Dead(3,1-p.side,best.x,best.y,14);return;}
+  int by2=0;foreach(var z in o.on)if(z!=null){float zx=Own(p.side,z.x);if(zx>ox+.5f&&zx<Own(p.side,bxx)-.5f)by2++;}
+  bool ok=r.F()<bp;Fl f=(ok?Fl.Ok:0)|(pr<2.5f?Fl.Pressed:0)|(bthr?Fl.Through:0);Log(Ev.Pass,p,best,f,p.x,p.y,bxx,byy,by2);chain++;Send(p,best,bxx,byy,blen/15f+.15f,ok);}
+ void Send(Pl p,Pl q,float x,float y,float secs,bool ok){lastPass=p;car=null;fx=x;fy=y;to=q;flight=Math.Max(1,(int)Round(secs/DT));fres=0;fdef=null;if(ok){fres=1;return;}
+  float u=r.F();if(u<.46f){float k=.45f+.5f*r.F();fdef=Near(1-p.side,p.x+(x-p.x)*k,p.y+(y-p.y)*k);fres=2;fx=p.x+(x-p.x)*k;fy=p.y+(y-p.y)*k;to=null;}else if(u<.78f){fres=3;to=null;}else fres=4;}
+ void Arrive(){bx=fx;by=fy;if(fres==1&&to!=null&&to.on){var q=to;q.x+=(fx-q.x)*.8f;q.y+=(fy-q.y)*.8f;q.run=0;if(r.F()<.004f*Max(0,17-q.at[A.FirstTouchAbility])){var z=Near(1-q.side,q.x,q.y);if(z!=null&&D(z,q.x,q.y)<4){Log(Ev.Recovery,z,q,0,z.x,z.y,z.x,z.y);z.x=q.x;z.y=q.y;Give(z,true);return;}}var lp=lastPass;Give(q,false);lastPass=lp;return;}
+  if(fres==2&&fdef!=null&&fdef.on){fdef.x+=(fx-fdef.x)*.7f;fdef.y+=(fy-fdef.y)*.7f;if(D(fdef,fx,fy)<4.5f){Log(r.F()<.33f?Ev.Interception:Ev.Recovery,fdef,lastPass,Fl.Ok,fdef.x,fdef.y,fx,fy);if(r.F()<.34f){if(Own(side,fx)>84&&r.F()<.55f)Dead(2,side,Own(side,L),fy<34?0:W,27);else Out(side,fx,fy);return;}Give(fdef,true);return;}}
+  if(fres==3){float ox=Own(side,fx);if(ox>93)Dead(1,1-side,Own(1-side,5.5f),34,19);else Out(1-side,fx,fy);return;}
+  var a=Near(side,fx,fy,lastPass);var b=Near(1-side,fx,fy,null,true);float da=a==null?99:D(a,fx,fy)+r.F()*3,db=b==null?99:D(b,fx,fy)+r.F()*3;var g=da<db-1.2f?a:b??a;g.x+=(fx-g.x)*.8f;g.y+=(fy-g.y)*.8f;Log(Ev.Recovery,g,null,Fl.Ok,g.x,g.y,g.x,g.y);Give(g,g.side!=side);}
+ void Clear(Pl p){float x=Own(p.side,Math.Min(100,Own(p.side,p.x)+28+r.F()*22)),y=Math.Clamp(p.y+(r.F()-.5f)*40,0,W);Log(Ev.Clearance,p,null,Fl.Ok,p.x,p.y,x,y);car=null;to=null;fx=x;fy=y;flight=4;lastPass=p;fres=r.F()<.3f?3:4;}
+ void Cross(Pl p,bool sp){var t=T[p.side];Pl b=null;float bs=-9;foreach(var q in t.on){if(q==null||q==p||q.slot==0)continue;float qx=Own(p.side,q.x);if(!sp&&qx<82)continue;float s=(sp?0:-Abs(q.y-34)*.05f)+.09f*(q.at[A.Heading]+q.at[A.Strength]*.4f)+(q.slot>8?.4f:0)+r.F()*2f;if(s>bs){bs=s;b=q;}}
+  float cx=Own(p.side,95f+r.F()*5),cy=34+(r.F()-.5f)*15;float del=Lg(-1.20f+.075f*(p.S(A.Crossing)-11)+(sp?SPD:0));if(b==null){Log(Ev.Cross,p,null,sp?Fl.SetPiece:0,p.x,p.y,cx,cy);car=null;fx=cx;fy=cy;flight=2;fres=4;to=null;lastPass=p;return;}
+  Pl z=Near(1-p.side,cx,cy);bool ok=r.F()<del;Log(Ev.Cross,p,b,(ok?Fl.Ok:0)|(sp?Fl.SetPiece:0),p.x,p.y,cx,cy);
+  if(!ok){float u=r.F();if(u<.24f){var g=T[1-p.side].on[0];if(g!=null){Log(Ev.Recovery,g,p,Fl.Head,g.x,g.y,g.x,g.y);g.x=cx;g.y=cy;Give(g,true);return;}}if(u<.46f){Dead(2,p.side,Own(p.side,L),p.y<34?0:W,27);return;}if(z!=null){z.x=cx;z.y=cy;Clear(z);side=z.side;return;}car=null;fx=cx;fy=cy;flight=1;fres=4;to=null;return;}
+  if(z!=null){float w=Lg(CH+.06f*(b.S(A.Heading)+b.S(A.Strength)*.4f-z.S(A.Heading)-z.S(A.Strength)*.4f));if(r.F()>w){Log(Ev.Aerial,z,b,Fl.Ok,cx,cy,cx,cy);z.x=cx;z.y=cy;Clear(z);side=z.side;return;}Log(Ev.Aerial,b,z,Fl.Ok,cx,cy,cx,cy);}
+  b.x=cx;b.y=cy;bx=cx;by=cy;Shoot(b,XgAt(L-Own(b.side,cx),cy-34,true),2f,true,sp,p);}
+ void Shoot(Pl p,float xg,float pr,bool head,bool sp,Pl ast){float ox=Own(p.side,p.x);var o=T[1-p.side];if(pr<2)xg*=.80f;if(!sp)xg*=1f-CSH*Math.Clamp(-o.line/9f,0f,1f);int bl=0;float dx=L-ox;foreach(var z in o.on){if(z==null||z.slot==0)continue;float zx=Own(p.side,z.x);if(zx>ox+.4f){float k=(zx-ox)/Max(dx,.1f);if(Abs(z.y-(p.y+(34-p.y)*k))<1.5f)bl++;}}
+  xg*=Pow(.86f,Math.Min(bl,3));xg=Math.Clamp(xg,.008f,.85f);var g=o.on[0];
+  var fr=new byte[44];for(int s=0;s<2;s++)for(int i=0;i<11;i++){var q=T[s].on[i];int k=(s*11+i)*2;fr[k]=q==null?(byte)255:(byte)(q.x*2);fr[k+1]=q==null?(byte)255:(byte)(q.y*3);}frames.Add(fr);
+  float sk=(head?p.S(A.Heading):dx>18?p.S(A.LongShots):p.S(A.Finishing))*.7f+p.S(A.Composure)*.3f;float gk=g==null?5:g.S(A.Reflexes)*.45f+g.S(A.Handling)*.2f+g.S(A.OneVsOne)*.15f+g.S(A.Positioning)*.2f;
+  float pg=Math.Min(.93f,xg*Exp(.042f*(sk-11.5f)-.042f*(gk-13.5f)));float pb=Math.Min(.42f,.13f+.13f*bl);float on=Math.Clamp(.24f+.85f*xg+.012f*(sk-11),.1f,.9f);
+  Fl f=(head?Fl.Head:0)|(sp?Fl.SetPiece:0)|(pr<2.5f?Fl.Pressed:0)|(xg>=.30f?Fl.Big:0);int v=(int)(xg*1000);float u=r.F();car=null;
+  if(u<pg){T[p.side].goals++;Log(Ev.Shot,p,ast,f|Fl.Goal|Fl.OnTarget,p.x,p.y,Own(p.side,L),34,v);Kick(1-p.side);wait=50;return;}
+  u=r.F();if(u<pb){Log(Ev.Shot,p,ast,f,p.x,p.y,p.x,p.y,v);var z=Near(1-p.side,p.x+(p.side==0?2:-2),p.y);if(z!=null)Log(Ev.Block,z,p,Fl.Ok,z.x,z.y,z.x,z.y);if(r.F()<.40f){Dead(2,p.side,Own(p.side,L),p.y<34?0:W,27);return;}fx=Own(p.side,Math.Min(100,ox+4));fy=p.y;flight=1;fres=4;to=null;lastPass=p;return;}
+  if(r.F()<on){Log(Ev.Shot,p,ast,f|Fl.OnTarget,p.x,p.y,Own(p.side,L),34,v);if(g!=null)Log(Ev.Save,g,p,Fl.Ok,g.x,g.y,g.x,g.y,v);u=r.F();if(u<.30f)Dead(2,p.side,Own(p.side,L),p.y<34?0:W,27);else if(u<.40f){fx=Own(p.side,96);fy=34+(r.F()-.5f)*14;flight=1;fres=4;to=null;lastPass=p;}else if(g!=null){Give(g,true);held=6;}else Dead(1,1-p.side,Own(1-p.side,5.5f),34,19);return;}
+  Log(Ev.Shot,p,ast,f,p.x,p.y,Own(p.side,L),Math.Clamp(34+(r.F()-.5f)*24,0,W),v);Dead(1,1-p.side,Own(1-p.side,5.5f),34,21);}
+ void Restart(){int k=restart;restart=-1;var t=T[side];Pl p;
+  if(k==1){p=t.on[0]??Near(side,bx,by);Log(Ev.GoalKick,p,null,Fl.SetPiece,bx,by,bx,by);p.x=bx;p.y=by;Give(p,true);held=.5f;return;}
+  if(k==2){p=null;foreach(var q in t.on)if(q!=null&&q.slot!=0&&(p==null||q.at[A.Crossing]>p.at[A.Crossing]))p=q;Log(Ev.Corner,p,null,Fl.SetPiece,bx,by,bx,by);p.x=bx;p.y=by;if(r.F()<.22f){Give(p,true);return;}lastPass=null;Cross(p,true);return;}
+  if(k==4){p=null;foreach(var q in t.on)if(q!=null&&q.slot!=0&&(p==null||q.at[A.Finishing]+q.at[A.Composure]>p.at[A.Finishing]+p.at[A.Composure]))p=q;Log(Ev.Penalty,p,null,Fl.SetPiece,bx,by,bx,by);p.x=bx;p.y=34;var g=T[1-side].on[0];float pg=Math.Clamp(.77f+.008f*(p.at[A.Finishing]-13)-.008f*((g?.at[A.Reflexes]??5)-13),.5f,.93f);bool goal=r.F()<pg;bool sv=!goal&&r.F()<.7f;frames.Add(new byte[44]);Log(Ev.Shot,p,null,Fl.SetPiece|Fl.Big|(goal?Fl.Goal|Fl.OnTarget:sv?Fl.OnTarget:0),p.x,p.y,Own(side,L),34,770);if(goal){t.goals++;Kick(1-side);wait=50;}else{if(sv&&g!=null)Log(Ev.Save,g,p,Fl.Ok,g.x,g.y,g.x,g.y,770);Dead(1,1-side,Own(1-side,5.5f),34,19);}return;}
+  p=Near(side,bx,by);float ox=Own(side,bx),d=Sqrt((L-ox)*(L-ox)+(by-34)*(by-34));p.x=bx;p.y=by;Log(k==5?Ev.Kickoff:k==0?Ev.Throw:Ev.FreeKick,p,null,Fl.SetPiece,bx,by,bx,by);
+  if(k==3&&d<29){Pl s=null;foreach(var q in t.on)if(q!=null&&q.slot!=0&&(s==null||q.at[A.LongShots]+q.at[A.Technique]>s.at[A.LongShots]+s.at[A.Technique]))s=q;if(r.F()<.45f&&Abs(by-34)<15){s.x=bx;s.y=by;Shoot(s,.055f,9,false,true,null);return;}Cross(p,true);return;}
+  if(k==3&&ox>72&&r.F()<.6f){Cross(p,true);return;}Give(p,true);held=.4f;}
+ // ---- the manager, every five minutes ----
+ // Set by the league before each decision: heat 0 = nothing at stake, 0..1 = how much; aim = goal difference needed; ease = safe whatever happens.
+ public float[] heat=new float[2];public int[] aim=new int[2];public bool[] ease=new bool[2];public int switches,formSwitches;
+ public void Decide(){if(!React)return;for(int s=0;s<2;s++){var t=T[s];int gd=t.goals-T[1-s].goals;int left=END-tick;byte old=t.preset;float mins=tick/120f;if(t.hold>0)t.hold--;
+   float h=StakeOn?heat[s]:0;bool ez=StakeOn&&ease[s];int use=gd;if(h>0){use=gd-aim[s];if(h>=.8f)use*=2;}else if(ez)use=Math.Max(gd,1);
+   if(use<0&&TRAIL<.5f||use>0&&PROT<.5f)use=0;float o=t.push;t.push=h>0?(gd<aim[s]?Math.Min(2f,h*(.4f+mins/50f)):-.5f*h):ez?-.8f:0;
+   if(t.hold==0){byte n=ManagerAdaptation.EvaluateLadder(t.prof,t.preset,use,left,END,Cat);if(n!=t.preset){t.preset=n;t.hold=2;switches++;}}
+   int want=t.form;if(mins>62){if(use<0)want=1;else if(use>0&&mins>74)want=2;}
+   if(want!=t.form&&t.subs<4){int from=t.form,g=want==1?3:2;/*position wanted*/int have=t.on.Count(p=>p!=null&&p.pos==g);if(have<Need[want][g]){Pl b=t.bench.Where(p=>p.pos==g).OrderByDescending(p=>p.at.Sum()).FirstOrDefault();int og=g==3?2:3;Pl f=t.on.Where(p=>p!=null&&p.pos==og).OrderBy(p=>p.cond).FirstOrDefault();if(b!=null&&f!=null){Swap(t,f,b);t.subs++;}}
+     t.form=want;Reslot(t);formSwitches++;Log(Ev.Tactic,t.on[0]??t.on.First(p=>p!=null),null,Fl.Big,0,0,0,0,t.preset*10+want);}
+   if(old!=t.preset||o!=t.push){t.Apply(s==0?HOMEADV:0);if(old!=t.preset)Log(Ev.Tactic,t.on[0]??t.on.First(p=>p!=null),null,0,0,0,0,0,t.preset*10+t.form);}}}
+ void Swap(Side t,Pl f,Pl b){f.on=false;f.outTick=tick;t.bench.Remove(b);Enter(b,f.side,f.slot);b.x=f.x;b.y=f.y;t.on[f.slot]=b;if(car==f)car=b;if(to==f)to=b;if(lastPass==f)lastPass=null;Log(Ev.Sub,b,f,0,0,0,0,0);}
+ public static void Reslot(Side t){var ps=t.on.Where(p=>p!=null).ToList();var gk=ps.FirstOrDefault(p=>p.pos==0);var o=ps.Where(p=>p!=gk).OrderBy(p=>p.pos).ThenBy(p=>p.id).ToList();t.on=new Pl[11];if(gk!=null){t.on[0]=gk;gk.slot=0;}int i=1;foreach(var p in o){t.on[i]=p;p.slot=i++;}}
+ void Bench(){if(tick<END*.58f)return;foreach(var t in T){if(t.subs>=5||r.F()>.55f)continue;Pl f=null;foreach(var p in t.on)if(p!=null&&p.slot!=0&&p.inTick==0&&(f==null||p.cond<f.cond))f=p;if(f==null)continue;var b=t.bench.Where(p=>p.pos==f.pos).OrderByDescending(p=>p.at.Sum()).FirstOrDefault();if(b==null)continue;Swap(t,f,b);t.subs++;}}
+}
+
+// ===== M.cs =====
+using System;using System.Collections.Generic;using System.Diagnostics;using System.IO;using System.IO.Compression;using System.Linq;using System.Threading;using System.Threading.Tasks;using System.Runtime.InteropServices;
+using TacticalDirector.SeasonSave;using TacticalDirector.PlayerDatabase;using TacticalDirector.MatchEngine;using TacticalDirector.TacticalInstructions;using A=TacticalDirector.PlayerDatabase.AttrIdx;
+// Club style: a fixed manager archetype and a preset that suits the squad compared with the league.
+sealed class Club{public int id;public Squad q;public float rating;public byte arch,preset;public int form;}
+static partial class P{
+ static readonly int Dop=int.Parse(Environment.GetEnvironmentVariable("DOP")??"6");
+ static Club[] Clubs(League lg){var c=Enumerable.Range(0,lg.ClubCount).Select(i=>new Club{id=i,q=lg.ResolveByClubId(i),rating=SquadRating.StartingElevenMean(lg.ResolveByClubId(i))}).ToArray();
+  float Tr(Club k,params int[] ix){var set=new HashSet<int>(SquadRating.StartingElevenPlayerIds(k.q));float s=0;for(int i=0;i<k.q.Count;i++){var p=k.q.GetPlayer(i);if(!set.Contains(p.PlayerId)||p.Position==0)continue;var a=p.Attributes.ToArray();foreach(var j in ix)s+=a[j];}return s/(10f*ix.Length);}
+  var ps=c.Select(k=>Tr(k,A.Passing,A.Technique,A.FirstTouchAbility)-k.rating).ToArray();var pr=c.Select(k=>Tr(k,A.WorkRate,A.Stamina,A.Aggression)-k.rating).ToArray();var co=c.Select(k=>Tr(k,A.Pace,A.Acceleration)-k.rating).ToArray();
+  double Z(float[] v,int i){double m=v.Average(),s=Math.Sqrt(v.Average(x=>(x-m)*(x-m)))+1e-6;return (v[i]-m)/s;}double rm=c.Average(k=>k.rating),rs=Math.Sqrt(c.Average(k=>(k.rating-rm)*(k.rating-rm)));
+  foreach(var k in c){var r=new Rng(Rng.Mix(lg.SeasonSeed^(ulong)(k.id*7919+13)));double str=(k.rating-rm)/rs;var sc=new[]{-.9-1.0*str,.15-.45*str+.6*Z(co,k.id),.55,.1+.5*str+.7*Z(ps,k.id),-.05+.4*str+.7*Z(pr,k.id)};for(int i=0;i<5;i++)sc[i]+=r.F()*.8;k.preset=(byte)Array.IndexOf(sc,sc.Max());k.arch=(byte)(r.F()*3);k.form=(int)(r.F()*3);}return c;}
+ static Side Build(Club k,int form){var ids=SquadRating.StartingElevenPlayerIds(k.q);var set=new HashSet<int>(ids);var all=new List<Pl>();for(int i=0;i<k.q.Count;i++){var p=k.q.GetPlayer(i);all.Add(new Pl{id=p.PlayerId,pos=(int)p.Position,at=p.Attributes.ToArray().Select(v=>(float)v).ToArray()});}
+  // best eleven for the formation: the game's eleven first, then the best others
+  var need=Match.Need[form];var xi=new List<Pl>();for(int g=0;g<4;g++)xi.AddRange(all.Where(p=>p.pos==g).OrderByDescending(p=>set.Contains(p.id)).ThenByDescending(p=>p.at.Sum()).ThenBy(p=>p.id).Take(need[g]));
+  foreach(var p in all.OrderByDescending(p=>p.at.Sum()))if(xi.Count<11&&!xi.Contains(p)&&p.pos!=0)xi.Add(p);var s=new Side{form=form,preset=k.preset,start=k.preset,prof=ManagerProfile.FromArchetype(k.arch)};xi=xi.OrderBy(p=>p.pos).ThenBy(p=>p.id).ToList();for(int i=0;i<11;i++){s.on[i]=xi[i];xi[i].slot=i;}s.bench=all.Except(xi).OrderByDescending(p=>p.at.Sum()).ThenBy(p=>p.id).Take(9).ToList();return s;}
+ public sealed class Agg{public double n,g,sh,sot,xg,pa,pc,cr,tk,tkA,inte,fo,y,r,co,off,pr,sv,head,sp,pen,prog,lb,ev,inplay,dist,hsr,spr,sprN,hw,dw,aw,hg,ag,o25,nil,sw,fsw,run,to,toW,cl,big,rec,carry,bl;}
+ static Match New(Club h,Club a,ulong key)=>new Match(Build(h,h.form),Build(a,a.form),key);
+ static ulong Key(ulong s,int h,int a)=>Rng.Mix(Rng.Mix(s^(ulong)(h+1))^(ulong)(a+77));
+ static Match Play(Club h,Club a,ulong key){var m=New(h,a,key);while(!m.done){m.Step();if(m.tick%600==0)m.Decide();}return m;}
+ static double Corr(IEnumerable<(double x,double y)> d){var l=d.ToList();double mx=l.Average(v=>v.x),my=l.Average(v=>v.y),a=0,b=0,c=0;foreach(var v in l){a+=(v.x-mx)*(v.y-my);b+=(v.x-mx)*(v.x-mx);c+=(v.y-my)*(v.y-my);}return a/Math.Sqrt(b*c+1e-12);}
+ static void Tally(Match m,Agg z){int h=m.T[0].goals,a=m.T[1].goals;z.n++;z.g+=h+a;z.hg+=h;z.ag+=a;if(h>a)z.hw++;else if(h<a)z.aw++;else z.dw++;if(h+a==0)z.nil++;if(h+a>2)z.o25++;z.ev+=m.E.Count;z.inplay+=m.inPlay/60;z.sw+=m.switches;z.fsw+=m.formSwitches;
+  foreach(var p in m.all)if(p.pos!=0){z.dist+=p.dist;z.hsr+=p.hsr;z.spr+=p.spr;z.sprN+=p.sprints;}
+  foreach(var e in m.E){bool ok=(e.F&Fl.Ok)!=0;switch(e.T){case Ev.Shot:z.sh++;z.xg+=e.Val/1000.0;if((e.F&Fl.OnTarget)!=0)z.sot++;if((e.F&Fl.Head)!=0)z.head++;if((e.F&Fl.SetPiece)!=0)z.sp++;if((e.F&Fl.Big)!=0)z.big++;break;case Ev.Pass:z.pa++;if(ok){z.pc++;if(Prog(m,e))z.prog++;if(e.Val>=4)z.lb++;}break;case Ev.Cross:z.cr++;break;case Ev.Tackle:z.tkA++;if(ok)z.tk++;break;case Ev.TakeOn:z.to++;if(ok)z.toW++;break;case Ev.Interception:z.inte++;break;case Ev.Foul:z.fo++;break;case Ev.Card:if((e.F&Fl.Big)!=0)z.r++;else z.y++;break;case Ev.Corner:z.co++;break;case Ev.Offside:z.off++;break;case Ev.Pressure:z.pr++;break;case Ev.Save:z.sv++;break;case Ev.Penalty:z.pen++;break;case Ev.Run:z.run++;break;case Ev.Clearance:z.cl++;break;case Ev.Recovery:z.rec++;break;case Ev.Carry:z.carry++;break;case Ev.Block:z.bl++;break;}}}
+ static bool Prog(Match m,Event e){int s=m.all[e.P].side;double x0=s==0?e.X0/100.0:105-e.X0/100.0,x1=s==0?e.X1/100.0:105-e.X1/100.0;if(x0<35&&x1<35)return false;double d0=Math.Sqrt((105-x0)*(105-x0)+Math.Pow(e.Y0/100.0-34,2)),d1=Math.Sqrt((105-x1)*(105-x1)+Math.Pow(e.Y1/100.0-34,2));return x0>=35&&d1<=.75*d0;}
+ static void Print(Agg z,double ms){double n=z.n;string F(double v)=>(v/n).ToString("F1");Console.WriteLine($"n {n} | goals {z.g/n:F2} ({z.hg/n:F2}-{z.ag/n:F2}) HDA {100*z.hw/n:F0}/{100*z.dw/n:F0}/{100*z.aw/n:F0} o2.5 {100*z.o25/n:F0}% 0-0 {100*z.nil/n:F0}% | shots {F(z.sh)} sot {F(z.sot)} xg {z.xg/n:F2} xg/sh {z.xg/z.sh:F3} head {F(z.head)} setp {F(z.sp)} big {F(z.big)} pen {z.pen/n:F2}");
+  Console.WriteLine($"  passes {z.pa/n:F0} comp {100*z.pc/z.pa:F1}% prog {F(z.prog)} linebr {F(z.lb)} cross {F(z.cr)} carries {F(z.carry)} | tackles {F(z.tkA)} won {F(z.tk)} takeon {100*z.toW/z.to:F0}% int {F(z.inte)} rec {F(z.rec)} clr {F(z.cl)} blk {F(z.bl)} press {F(z.pr)} | fouls {F(z.fo)} Y {z.y/n:F2} R {z.r/n:F2} corners {F(z.co)} offs {F(z.off)} runs {F(z.run)}");
+  Console.WriteLine($"  in play {F(z.inplay)} min | team km {z.dist/n/2000:F1} hsr {z.hsr/n/2000:F2} sprint {z.spr/n/2000:F2} km, sprints/team {z.sprN/n/2:F0} | events {F(z.ev)} | preset switches {F(z.sw)} form {F(z.fsw)} | {ms:F2} ms/match");}
+ static void Main(string[] av){string mode=av.Length>0?av[0]:"cal";int leagues=av.Length>1?int.Parse(av[1]):1;for(int i=2;i+1<av.Length;i+=2){if(av[i]=="SEED"){Seed=ulong.Parse(av[i+1]);continue;}if(av[i]=="REACT"){Match.React=av[i+1]=="1";continue;}float v=float.Parse(av[i+1]);typeof(Match).GetField(av[i]).SetValue(null,v);}
+  if(mode=="cal")Cal(leagues);else if(mode=="style")Style(leagues);else if(mode=="react")ReactTest(leagues);else if(mode=="season")Season(leagues);else if(mode=="signal")Signal(leagues);else if(mode=="final")Final(leagues);}
+ // The same squad on both sides, one plan against Balanced, managers never react: what a plan is worth on its own.
+ static void Style(int n){Match.React=false;var lg=LeagueBootstrap.Generate(Rng.Mix(1000UL));var c=Clubs(lg);foreach(int pr in new[]{0,1,2,3,4}){var f=new double[n];var a=new double[n];var pts=new double[n];var po=new double[n];Parallel.For(0,n,new ParallelOptions{MaxDegreeOfParallelism=Dop},i=>{var k=c[i%20];int hm=i/20&1;var A=Build(k,0);var B=Build(k,0);A.preset=A.start=(byte)pr;B.preset=B.start=2;var m=hm==0?new Match(A,B,Key(5,i,pr)):new Match(B,A,Key(5,i,pr));while(!m.done)m.Step();foreach(var e in m.E)if(e.T==Ev.Shot){if(m.all[e.P].side==hm)f[i]+=e.Val/1000.0;else a[i]+=e.Val/1000.0;}po[i]=m.possT[hm]/(m.possT[0]+m.possT[1]);int g=m.T[hm].goals-m.T[1-hm].goals;pts[i]=g>0?3:g==0?1:0;});Console.WriteLine($"{TacticPresetLibrary.Presets[pr].Name,-14} xG {f.Average():F2} against {a.Average():F2} points {pts.Average():F2} possession {100*po.Average():F0}%");}}
+ // The same matches, all level after 70 minutes, continued under different news about what the home club needs.
+ static void ReactTest(int n){var lg=LeagueBootstrap.Generate(Rng.Mix(3000UL));var c=Clubs(lg);string[] nm={"nothing at stake","a draw is enough","must win to stay up","already safe"};double[,] v=new double[4,n];double[,] w=new double[4,n];double[,] sf=new double[4,n];double[,] sa=new double[4,n];var used=new bool[n];
+  Parallel.For(0,n,new ParallelOptions{MaxDegreeOfParallelism=Dop},i=>{int h=i%20,a=(h+1+i/20%19)%20;for(int q=0;q<4;q++){var m=New(c[h],c[a],Key(77,i,0));while(!m.done){m.Step();if(m.tick==8400&&m.T[0].goals!=m.T[1].goals)return;if(m.tick>=8400&&q>0){m.heat[0]=q==3?0:.9f;m.aim[0]=q==2?1:0;m.ease[0]=q==3;}if(m.tick%600==0)m.Decide();}used[i]=true;foreach(var e in m.E)if(e.Time>=42000&&e.T==Ev.Shot){bool mine=m.all[e.P].side==0;bool g=(e.F&Fl.Goal)!=0;if(mine){sf[q,i]++;if(g)v[q,i]++;}else{sa[q,i]++;if(g)w[q,i]++;}}}});
+  int k=used.Count(x=>x);for(int q=0;q<4;q++){double A(double[,] z)=>Enumerable.Range(0,n).Where(i=>used[i]).Average(i=>z[q,i]);Console.WriteLine($"{nm[q],-20} n {k} goals {A(v):F2} conceded {A(w):F2} shots {A(sf):F2} faced {A(sa):F2} | won {100.0*Enumerable.Range(0,n).Count(i=>used[i]&&v[q,i]>w[q,i])/k:F0}% drew {100.0*Enumerable.Range(0,n).Count(i=>used[i]&&v[q,i]==w[q,i])/k:F0}% lost {100.0*Enumerable.Range(0,n).Count(i=>used[i]&&v[q,i]<w[q,i])/k:F0}%");}}
+ public static ulong Seed=1000;static void Cal(int L){var z=new Agg();double ms=0;for(int w=0;w<L;w++){var lg=LeagueBootstrap.Generate(Rng.Mix(Seed+(ulong)w));var c=Clubs(lg);int N=c.Length;var jobs=(from h in Enumerable.Range(0,N) from a in Enumerable.Range(0,N) where h!=a select(h,a)).ToArray();var res=new Match[jobs.Length];
+   Play(c[0],c[1],1);var one=Stopwatch.StartNew();for(int i=0;i<20;i++)Play(c[i%N],c[(i+3)%N],(ulong)i);ms+=one.Elapsed.TotalMilliseconds/20;Parallel.For(0,jobs.Length,new ParallelOptions{MaxDegreeOfParallelism=Dop},i=>{res[i]=Play(c[jobs[i].h],c[jobs[i].a],Key(lg.SeasonSeed,jobs[i].h,jobs[i].a));});foreach(var m in res)Tally(m,z);
+   if(w==0)Console.WriteLine("styles "+string.Join(" ",c.GroupBy(k=>TacticPresetLibrary.Presets[k.preset].Name).Select(g=>g.Key+":"+g.Count())));}Print(z,ms/L);}
+}
+
+// ===== R.cs =====
+using System;using System.Collections.Generic;using System.Diagnostics;using System.IO;using System.IO.Compression;using System.Linq;using System.Threading.Tasks;using System.Runtime.InteropServices;
+using TacticalDirector.SeasonSave;using TacticalDirector.PlayerDatabase;using TacticalDirector.MatchEngine;using TacticalDirector.TacticalInstructions;using A=TacticalDirector.PlayerDatabase.AttrIdx;
+sealed class Tab{public int[] pts,gd,gf,pl;public Tab(int n){pts=new int[n];gd=new int[n];gf=new int[n];pl=new int[n];}public Tab Copy(){var t=new Tab(pts.Length);pts.CopyTo(t.pts,0);gd.CopyTo(t.gd,0);gf.CopyTo(t.gf,0);pl.CopyTo(t.pl,0);return t;}
+ public void Add(int h,int a,int x,int y){pl[h]++;pl[a]++;gf[h]+=x;gf[a]+=y;gd[h]+=x-y;gd[a]+=y-x;if(x>y)pts[h]+=3;else if(x<y)pts[a]+=3;else{pts[h]++;pts[a]++;}}
+ public int Pos(int c){int p=1;for(int i=0;i<pts.Length;i++)if(i!=c&&(pts[i]>pts[c]||pts[i]==pts[c]&&(gd[i]>gd[c]||gd[i]==gd[c]&&(gf[i]>gf[c]||gf[i]==gf[c]&&i<c))))p++;return p;}}
+static partial class P{
+ public static bool Live=true,Stakes=true;static readonly int[] Lines={1,17}; // title; survival with three relegated (illustrative)
+ // One matchday. kick = kick-off in five-minute slots. Every slot, all scores are published first, then every manager decides, so the order of matches cannot matter.
+ static Match[] Round(Club[] c,(int h,int a)[] fx,int[] kick,Tab before,int left,ulong seed,bool parallel=true,bool reverse=false,Action<Match,int,Tab> watch=null){
+  var ms=fx.Select(f=>New(c[f.h],c[f.a],Key(seed,f.h,f.a))).ToArray();int slot=0;while(ms.Any(m=>!m.done)){
+   var live=before.Copy();for(int i=0;i<fx.Length;i++)if(kick[i]<=slot&&(Live||ms[i].done))live.Add(fx[i].h,fx[i].a,ms[i].T[0].goals,ms[i].T[1].goals);
+   for(int i=0;i<fx.Length;i++){if(kick[i]>slot||ms[i].done)continue;var m=ms[i];if(Stakes)for(int s=0;s<2;s++)Stake(m,s,s==0?fx[i].h:fx[i].a,s==0?fx[i].a:fx[i].h,Live?live:null,before,left);if(m.tick>0)m.Decide();watch?.Invoke(m,i,live);}
+   void Run(int i){if(reverse)i=ms.Length-1-i;if(kick[i]<=slot)for(int k=0;k<600&&!ms[i].done;k++)ms[i].Step();}
+   if(parallel)Parallel.For(0,ms.Length,new ParallelOptions{MaxDegreeOfParallelism=Dop},Run);else for(int i=0;i<ms.Length;i++)Run(i);slot++;}
+  return ms;}
+ // What does this club need, given the table and the scores it could know about?
+ static void Stake(Match m,int s,int me,int opp,Tab live,Tab before,int left){m.heat[s]=0;m.ease[s]=false;if(left>4)return;var baseT=(live??before).Copy();int g=m.T[s].goals,q=m.T[1-s].goals;if(live!=null){Undo(baseT,me,opp,g,q);}
+  int At(int margin){var t=baseT.Copy();int x=Math.Max(margin,0)+1,y=x-margin;t.Add(me,opp,x,y);return t.Pos(me);}int w=At(Math.Max(1,g-q)),d=At(0),l=At(Math.Min(-1,g-q));float late=1f-left/5f;
+  bool safe=true;foreach(var th in Lines){int lead=baseT.pts[me];var others=baseT.pts.Where((_,i)=>i!=me).OrderByDescending(v=>v).ToArray();int cut=others[Math.Min(th-1,others.Length-1)],below=others[Math.Min(th,others.Length-1)];if(cut-lead>3*(left+1))continue;if(others[th-1]+3*(left+1)<lead)continue;
+   bool W=w<=th,D=d<=th,Lo=l<=th;if(!W&&cut-lead>3*left+3)continue;if(Lo&&left==0)continue;if(Math.Abs(cut-lead)>3+2*left&&!(W&&!Lo))continue;safe=false;
+   m.heat[s]=late*(W||left>0?1f:.75f);m.aim[s]=D&&!Lo?0:Lo?0:1;if(m.aim[s]==1||!Lo)break;}
+  if(m.heat[s]==0&&left==0&&safe&&l<=17&&w<=17&&(before.Pos(me)>12||before.Pos(me)<=2))m.ease[s]=true;}
+ static void Undo(Tab t,int h,int a,int x,int y){t.pl[h]--;t.pl[a]--;t.gf[h]-=x;t.gf[a]-=y;t.gd[h]-=x-y;t.gd[a]-=y-x;if(x>y)t.pts[h]-=3;else if(x<y)t.pts[a]-=3;else{t.pts[h]--;t.pts[a]--;}}
+ static List<(int h,int a)[]> Fixtures(League lg){var st=lg.CreateSeason(0);return st.Fixtures.GroupBy(f=>f.RoundIndex).OrderBy(g=>g.Key).Select(g=>g.Select(f=>(f.HomeClubId,f.AwayClubId)).ToArray()).ToList();}
+ static readonly int[] Spread={0,30,30,30,30,30,60,306,306,336}; // Sat 12:30, 15:00 x5, 17:30; Sun 14:00 x2, 16:30
+ static byte[] Pack(Match m)=>MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(m.E)).ToArray();
+ static byte[] Zip(byte[] b,bool br){using var o=new MemoryStream();using(Stream z=br?new BrotliStream(o,CompressionLevel.Optimal,true):new DeflateStream(o,CompressionLevel.Optimal,true))z.Write(b);return o.ToArray();}
+ static void Season(int n){var z=new Agg();var lg=LeagueBootstrap.Generate(Rng.Mix(1000UL));var c=Clubs(lg);var fx=Fixtures(lg);var t=new Tab(20);var sw=Stopwatch.StartNew();var all=new List<Match>();double worst=0;
+  for(int r=0;r<38;r++){var q=Stopwatch.StartNew();var ms=Round(c,fx[r],r==37?new int[10]:Spread,t,37-r,lg.SeasonSeed);worst=Math.Max(worst,q.Elapsed.TotalMilliseconds);for(int i=0;i<10;i++){t.Add(fx[r][i].h,fx[r][i].a,ms[i].T[0].goals,ms[i].T[1].goals);Tally(ms[i],z);}all.AddRange(ms);}
+  Console.WriteLine("fingerprint "+Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(all.SelectMany(Pack).ToArray()))[..16]);Console.WriteLine($"season {sw.Elapsed.TotalSeconds:F1}s, slowest round {worst:F0} ms on 6 cores");Print(z,0);
+  // order independence: replay the final day in reverse order, one at a time
+  var b4=new Tab(20);for(int i=0;i<370;i++)b4.Add(fx[i/10][i%10].h,fx[i/10][i%10].a,all[i].T[0].goals,all[i].T[1].goals);var again=Round(c,fx[37],new int[10],b4,0,lg.SeasonSeed,false,true);Console.WriteLine("final day identical in reverse order, one core: "+Enumerable.Range(0,10).All(i=>Pack(again[i]).AsSpan().SequenceEqual(Pack(all[370+i]))));
+  var raw=all.Select(Pack).ToList();var big=raw.SelectMany(x=>x).ToArray();var tq=Stopwatch.StartNew();var br=raw.Sum(x=>(long)Zip(x,false).Length);double tms=tq.Elapsed.TotalMilliseconds;var fr=all.SelectMany(m=>m.frames).SelectMany(x=>x).ToArray();
+  // column order compresses better than row order
+  byte[] Col(byte[] x){int k=x.Length/16;var y=new byte[x.Length];for(int i=0;i<k;i++)for(int j=0;j<16;j++)y[j*k+i]=x[i*16+j];return y;}var col=raw.Sum(x=>(long)Zip(Col(x),false).Length);
+  Console.WriteLine($"events {big.Length/16} raw {big.Length/1e6:F2} MB, deflate per match {br/1e6:F2} MB, by column {col/1e6:F2} MB ({tms/380:F2} ms a match); shot positions {fr.Length/1e6:F2} MB raw, {Zip(fr,false).Length/1e6:F2} MB deflated");
+  Console.WriteLine($"whole season in one block by column: deflate {Zip(Col(big),false).Length/1e6:F2} MB, brotli {Zip(Col(big),true).Length/1e6:F2} MB");var one=Zip(Col(raw[5]),false);var uq=Stopwatch.StartNew();for(int i=0;i<100;i++){using var d=new DeflateStream(new MemoryStream(one),CompressionMode.Decompress);d.CopyTo(Stream.Null);}Console.WriteLine($"open one old match: {uq.Elapsed.TotalMilliseconds/100:F2} ms, {one.Length/1024.0:F1} KB");
+  var order=Enumerable.Range(0,20).OrderBy(t.Pos).ToArray();Console.WriteLine("table "+string.Join(" ",order.Select(i=>$"{t.pts[i]}")) +$" | rating-points r {Corr(c.Select(k=>((double)k.rating,(double)t.pts[k.id]))):F2}");}
+ // Final day played many times from one table: with stakes and live scores, with stakes only, and with neither.
+ static void Final(int reps){var row=new Dictionary<string,double[]>();foreach(var w in new[]{0,1,2,3}){var lg=LeagueBootstrap.Generate(Rng.Mix(1000UL+(ulong)w));var c=Clubs(lg);var fx=Fixtures(lg);var t=new Tab(20);for(int r=0;r<37;r++){var jobs=fx[r];var res=new Match[10];Parallel.For(0,10,new ParallelOptions{MaxDegreeOfParallelism=Dop},i=>res[i]=Play(c[jobs[i].h],c[jobs[i].a],Key(lg.SeasonSeed,jobs[i].h,jobs[i].a)));for(int i=0;i<10;i++)t.Add(jobs[i].h,jobs[i].a,res[i].T[0].goals,res[i].T[1].goals);}
+   foreach(var md in new[]{"none","table","live"}){Stakes=true;Live=md=="live";Match.StakeOn=md!="none";for(int k=0;k<reps;k++){var log=new List<(Match m,int s,int kind,int g0,int g1,int e0)>();
+     var ms=Round(c,fx[37],new int[10],t,0,Rng.Mix(lg.SeasonSeed+(ulong)k*977),true,false,(m,i,l)=>{if(m.tick!=60*2*70)return;for(int s=0;s<2;s++){int gd=m.T[s].goals-m.T[1-s].goals;int kind=m.heat[s]>0?(gd<m.aim[s]?1:2):m.ease[s]?3:0;log.Add((m,s,kind,m.T[s].goals,m.T[1-s].goals,m.E.Count));}});
+     foreach(var g in log){string key=md+" "+new[]{"nothing at stake","needs a goal","has what it needs","safe, easing off"}[g.kind];if(!row.TryGetValue(key,out var v))row[key]=v=new double[8];v[0]++;v[1]+=g.m.T[g.s].goals-g.g0;v[2]+=g.m.T[1-g.s].goals-g.g1;for(int i=g.e0;i<g.m.E.Count;i++){var e=g.m.E[i];bool mine=g.m.all[e.P].side==g.s;if(e.T==Ev.Shot){if(mine)v[3]++;else v[4]++;}if(e.T==Ev.Pressure&&mine)v[5]++;}v[6]+=g.m.T[g.s].preset;}}}}
+  foreach(var k in row.OrderBy(k=>k.Key.Split(' ',2)[1]).ThenBy(k=>k.Key)){var v=k.Value;Console.WriteLine($"{k.Key,-26} n {v[0],5} last 27 min: goals {v[1]/v[0]:F2} conceded {v[2]/v[0]:F2} shots {v[3]/v[0]:F2} faced {v[4]/v[0]:F2} pressures {v[5]/v[0]:F1} attacking level at full time {v[6]/v[0]:F2}");}}
+ sealed class TS{public double pass,ok,opPass,defAct,f3,f3o,longP,poss,posso,sh,xg,xga,press,defX,defN,pt,seq10,cross,prog;public int preset;}
+ sealed class PS{public int pos;public float[] at;public double min,g,sh,xg,pa,pc,xp,tk,tkA,inte,to,toW,prog,press,run,dist,spr,peak,sv,psx,ga,sotf,kp,xa,box,cr,crOk,lb,aer;}
+ static void Signal(int L){var res=new Dictionary<string,List<double>>();void Add(string k,double v){if(!res.ContainsKey(k))res[k]=new();res[k].Add(v);}var styles=new Dictionary<int,List<TS>>();var trail=new double[2,3,4];
+  for(int w=0;w<L;w++){var lg=LeagueBootstrap.Generate(Rng.Mix((Seed==1000?2000UL:Seed)+(ulong)w));var c=Clubs(lg);var fx=Fixtures(lg);var jobs=fx.SelectMany((r,i)=>r.Select(f=>(f.h,f.a,i))).ToArray();var ms=new Match[jobs.Length];Parallel.For(0,jobs.Length,new ParallelOptions{MaxDegreeOfParallelism=Dop},i=>ms[i]=Play(c[jobs[i].h],c[jobs[i].a],Key(lg.SeasonSeed,jobs[i].h,jobs[i].a)));
+   var ts=new TS[2,20];for(int h=0;h<2;h++)for(int i=0;i<20;i++)ts[h,i]=new TS{preset=c[i].preset};var ps=new Dictionary<int,PS>[]{new(),new(),new()};
+   for(int j=0;j<ms.Length;j++){var m=ms[j];int half=jobs[j].i&1;var tt=new[]{ts[half,jobs[j].h],ts[half,jobs[j].a]};int cs=-1,cn=0;var sc=new int[2];
+    foreach(var p in m.all)foreach(int h in new[]{half,2}){if(!ps[h].TryGetValue(p.id,out var q))ps[h][p.id]=q=new PS{pos=p.pos,at=p.at};q.min+=((p.outTick<0?m.tick:p.outTick)-p.inTick)/120.0;q.dist+=p.dist;q.spr+=p.spr;q.peak=Math.Max(q.peak,p.peak);}
+    foreach(var e in m.E){var p=m.all[e.P];int s=p.side;var a=tt[s];var b=tt[1-s];double x=s==0?e.X0/100.0:105-e.X0/100.0,x1=s==0?e.X1/100.0:105-e.X1/100.0;bool ok=(e.F&Fl.Ok)!=0;
+     if(e.T==Ev.Shot){int band=e.Time/600;if(band>=65){int st=Math.Sign(sc[s]-sc[1-s])+1;trail[0,st,0]++;trail[0,st,1]+=e.Val/1000.0;}if((e.F&Fl.Goal)!=0)sc[s]++;a.sh++;a.xg+=e.Val/1000.0;b.xga+=e.Val/1000.0;}
+     if(e.T==Ev.Pass){if(s!=cs){cs=s;cn=0;}if(ok){cn++;if(cn==10)a.seq10++;}else cn=0;a.pass++;if(ok)a.ok++;if(x<70)b.opPass++;if(x1>70&&ok){a.f3++;b.f3o++;}double dx=x1-x,dy=(e.Y1-e.Y0)/100.0;if(dx*dx+dy*dy>32*32)a.longP++;if(ok&&Prog(m,e))a.prog++;}
+     if(e.T==Ev.Cross)a.cross++;if(e.T==Ev.Pressure)a.press++;if((e.T==Ev.Tackle||e.T==Ev.Interception||e.T==Ev.Foul||e.T==Ev.Block)){if(x>35)a.defAct++;a.defX+=x;a.defN++;}
+     foreach(int h in new[]{half,2}){var q=ps[h][p.id];switch(e.T){case Ev.Shot:q.sh++;q.xg+=e.Val/1000.0;if((e.F&Fl.Goal)!=0)q.g++;if(x>88&&Math.Abs(e.Y0/100.0-34)<20)q.box++;if(e.O!=255){var o=ps[h][m.all[e.O].id];o.kp++;o.xa+=e.Val/1000.0;}break;case Ev.Pass:q.pa++;if(ok)q.pc++;{double dx=x1-x,dy=(e.Y1-e.Y0)/100.0,len=Math.Sqrt(dx*dx+dy*dy);q.xp+=ExpP(len,x1,(e.F&Fl.Pressed)!=0,dx);}if(ok&&Prog(m,e))q.prog++;if(ok&&e.Val>=4)q.lb++;break;case Ev.Cross:q.cr++;if(ok)q.crOk++;break;case Ev.Tackle:q.tkA++;if(ok)q.tk++;break;case Ev.TakeOn:q.to++;if(ok)q.toW++;break;case Ev.Interception:q.inte++;break;case Ev.Pressure:q.press++;break;case Ev.Run:q.run++;break;case Ev.Save:q.sv++;break;case Ev.Aerial:q.aer++;break;}}
+    }for(int s=0;s<2;s++){tt[s].poss+=m.possT[s];tt[s].posso+=m.possT[1-s];}}
+   for(int i=0;i<20;i++){if(!styles.TryGetValue(c[i].preset,out var l))styles[c[i].preset]=l=new();l.Add(ts[0,i]);l.Add(ts[1,i]);}
+   void T(string k,Func<TS,double> f)=>Add("team "+k,Corr(Enumerable.Range(0,20).Select(i=>(f(ts[0,i]),f(ts[1,i])))));
+   T("possession",Poss);T("PPDA",Ppda);T("field tilt",a=>a.f3/(a.f3+a.f3o));T("long-pass share",a=>a.longP/a.pass);T("ten-pass sequences",a=>a.seq10);T("xG for",a=>a.xg);T("xG against",a=>a.xga);T("defensive height",a=>a.defX/a.defN);
+   void Q(string k,int pos,int at,Func<PS,double> f){bool In(PS s)=>pos<0?s.pos!=0:s.pos==pos;var full=ps[2].Values.Where(s=>In(s)&&s.min>900).ToList();var ids=ps[0].Where(s=>In(s.Value)&&s.Value.min>700&&ps[1].TryGetValue(s.Key,out var o)&&o.min>700).Select(s=>s.Key).ToList();Add("player "+k+" | attribute",Corr(full.Select(s=>((double)s.at[at],f(s)))));Add("player "+k+" | halves",Corr(ids.Select(i=>(f(ps[0][i]),f(ps[1][i])))));}
+   Q("pass completion above expected / Passing",-1,A.Passing,s=>(s.pc-s.xp)/s.pa);Q("take-on success / Dribbling (MF)",2,A.Dribbling,s=>s.toW/(s.to+1));Q("tackle success / Tackling (DF)",1,A.Tackling,s=>s.tk/(s.tkA+1));Q("goals per 90 / Finishing (FW)",3,A.Finishing,s=>s.g*90/s.min);Q("goals minus xG per shot / Finishing (FW)",3,A.Finishing,s=>(s.g-s.xg)/(s.sh+1));Q("xG per 90 / Anticipation (FW)",3,A.Anticipation,s=>s.xg*90/s.min);Q("runs per 90 / Work Rate (FW)",3,A.WorkRate,s=>s.run*90/s.min);Q("cross accuracy / Crossing (MF)",2,A.Crossing,s=>s.crOk/(s.cr+3));Q("top speed / Pace",-1,A.Pace,s=>s.peak);Q("sprint distance per 90 / Pace",-1,A.Pace,s=>s.spr*90/s.min);Q("distance per 90 / Stamina (MF)",2,A.Stamina,s=>s.dist*90/s.min);Q("pressures per 90 / Work Rate (MF)",2,A.WorkRate,s=>s.press*90/s.min);Q("interceptions per 90 / Anticipation (DF)",1,A.Anticipation,s=>s.inte*90/s.min);}
+  foreach(var g in styles.OrderBy(g=>g.Key)){var l=g.Value;double V(Func<TS,double> f)=>l.Average(f);Console.WriteLine($"{TacticPresetLibrary.Presets[g.Key].Name,-14} clubs {l.Count/2,3} poss {100*V(Poss):F1}% PPDA {V(Ppda):F1} tilt {100*V(a=>a.f3/(a.f3+a.f3o)):F0}% long {100*V(a=>a.longP/a.pass):F1}% 10+ seq/match {V(a=>a.seq10)/19:F1} def height {V(a=>a.defX/a.defN):F1} m xG {V(a=>a.xg)/19:F2}-{V(a=>a.xga)/19:F2}");}
+  Console.WriteLine($"after 65 min, shots taken while behind / level / ahead: {trail[0,0,0]:F0} / {trail[0,1,0]:F0} / {trail[0,2,0]:F0}");
+  foreach(var k in res)Console.WriteLine($"{k.Value.Average(),6:F2}  {k.Key}");}
+ static double Poss(TS a)=>a.poss/(a.poss+a.posso);static double Ppda(TS a)=>a.opPass/a.defAct;
+ static double ExpP(double len,double x1,bool pressed,double dx)=>1/(1+Math.Exp(-(3.1-.045*len-(x1>70?.55:0)-(pressed?.55:0)-.012*dx)));
+}
