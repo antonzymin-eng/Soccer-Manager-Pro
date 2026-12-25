@@ -1,8 +1,8 @@
 # Fast match simulation and player match statistics
 
-**Created:** December 25, 2026 · **Version:** 0.6\
+**Created:** December 25, 2026 · **Version:** 0.7\
 **Status:** DIRECTION APPROVED. The owner approved S-1 to S-4 as recommended on December 25, 2026, and set
-S-5 to S-10 and S-12 to S-14 the same day. S-11 and S-15 are open. The constants and the spec amendments (phase P0) are not approved yet, and nothing here is implemented.\
+S-5 to S-10 and S-12 to S-15 the same day. S-11 is open. The constants and the spec amendments (phase P0) are not approved yet, and nothing here is implemented.\
 **Purpose:** Sets out how career matches should be simulated so that they are quick, score realistically and
 produce player statistics good enough for team analysis and scouting.\
 **Source:** Owner play findings 10 and 11 in [pm2-owner-play-notes.md](pm2-owner-play-notes.md), and the owner's
@@ -12,7 +12,7 @@ analytics requirement of December 25, 2026.\
 ## 1. Owner decisions
 
 S-1 to S-4 were approved as recommended on December 25, 2026. S-5 to S-10 and S-12 to S-14 are the owner's own
-requirements from the same day; how each is met is a proposal. S-11 and S-15 are waiting for the owner.
+requirements from the same day, and S-15 was approved then too; how each is met is a proposal. S-11 is waiting for the owner.
 
 | ID | Question | Decision | What it changes |
 | --- | --- | --- | --- |
@@ -30,7 +30,7 @@ requirements from the same day; how each is met is a proposal. S-11 and S-15 are
 | S-12 | Does the manager shape how a team plays? | **Yes.** Each manager's style and preferences affect the team during a match | F-2a. |
 | S-13 | How can a footballer's past form be looked up? | An **analytics agency**, reached through scouting, supplies his past data and analyst reports on his best and worst points, including reports from past seasons | F-7. |
 | S-14 | What does a manager keep when changing clubs? | **A personal shortlist**, which the new club's scouts can be asked to update | F-8. |
-| S-15 | Are rival managers people who move between clubs? | **Open.** Proposal: yes | #54 rules out rival managers for now (FR-MC-020 and 021). Until that changes, a style belongs to the club, and S-14 covers only the player's own manager. |
+| S-15 | Are rival managers people who move between clubs? | **Yes** | F-9. A style belongs to the manager and leaves with him, and S-14 covers every manager. #54 rules this out today (FR-MC-020 and 021), so it needs an amendment. |
 
 S-2 and S-7 fit together only once the full engine scores realistically. It averages about 10 goals a match today, so
 **the fast sim must not copy it.** Both are tuned to real football, and the engine's fault is fixed before they are compared.
@@ -332,6 +332,31 @@ by the fast sim (P2). Deadline day would come with PM-3's transfers** and needs 
 
 A plain list with public statistics can come with PM-3's transfer screens. Updating it needs scouting (#32), staff (#34) and job changes (#54).
 
+### F-9. Rival managers (S-15)
+
+- **Every club has a named manager,** and some managers are out of work. Each has an age, a style (F-2a), a career record and a shortlist. Reputation is
+  worked out from the record and never stored, as #54 already requires (FR-MC-013).
+- **They are judged by the same rule as the player.** A board loses patience with a rival for the same reasons. Rivals can also resign, be hired away by a
+  bigger club, or retire, and new managers replace those who retire.
+- **A vacancy exists because someone left.** The club chooses among managers who are free or can be tempted, by reputation and by how well their style suits
+  the squad. The player competes with them for the same jobs.
+- **The style moves with the manager.** The old club starts playing like its next manager, with a squad built for the last one. *Example:* a Gegenpress
+  manager joins a slow squad. With low flexibility he presses anyway and struggles; with high flexibility he waits until he has the players.
+- **A rival's shortlist** guides which players his club tries to buy, so he may return for players he knows. AI clubs know every player's real
+  ability today (FR-SC-025), so a rival's list needs no scouting.
+
+**Two steps:**
+
+1. **With the fast sim (P2):** every club gets a named manager who owns the style, and nobody changes jobs. Saving the style with the manager from the start
+   avoids moving it later.
+2. **With #54's job market:** sackings, moves, retirement and new managers. Rival shortlists come with transfers between AI clubs.
+
+**What has to change:** #54 owns these people, their careers and the decision to end a job, and FR-MC-020 and 021 are replaced. #54 expected #22 to
+supply rival managers later; #22 would record what happened instead of deciding it. #45 judges only the player's club today and must cover every club.
+The meaning of a style stays with #26, and #54 holds which manager has which one.
+
+**Main risk:** too many or too few sackings. The yearly number per league needs a sourced real-football range and a check over several seasons.
+
 ## 6. Analytics coverage
 
 **Source** says how a figure is made: **E** counted from events, **M** calculated by a model over events, **P** measured
@@ -463,15 +488,16 @@ matches until those are removed by age, for two reasons:
 
 | Phase | Content | Done when |
 | --- | --- | --- |
-| P0 | Owner decisions S-11 and S-15; amend #30 (FR-SN-013a, 013b, section 3.4.1, kick-off times, T-SN-CAL-003c), #26 (FR-TP-008 and `ManagerProfile`: stakes, live scores, formation changes, manager style) and #37 (its two permitted inputs, its no-saving rule FR-AN-020, and a definition for every metric in section 6); source the real-football reference figures | Text approved |
+| P0 | Owner decision S-11; amend #30 (FR-SN-013a, 013b, section 3.4.1, kick-off times, T-SN-CAL-003c), #26 (FR-TP-008 and `ManagerProfile`: stakes, live scores, formation changes, manager style), #54 (FR-MC-020 and 021: one named manager for each club) and #37 (its two permitted inputs, its no-saving rule FR-AN-020, and a definition for every metric in section 6); source the real-football reference figures | Text approved |
 | P1 | Match record, season totals, saving, matchday blocks, the ten-season window and the retirement rule, with the existing quick-sim supplying only goals and cards | Save, resume, season-change and retirement tests pass, including a career longer than the window |
-| P2 | Fast sim beside the current one, switched off: movement, located events, styles, reactions, kick-off times and overlapping matches | Section 9 checks pass for every **E** and **P** statistic, for styles and for reactions |
+| P2 | Fast sim beside the current one, switched off: movement, located events, styles, reactions, kick-off times and overlapping matches, and a named manager for every club (F-9, step 1) | Section 9 checks pass for every **E** and **P** statistic, for styles and for reactions |
 | P3 | The models: xG, xA, expected threat, action value, goals prevented, ratings | Section 9 checks pass for every **M** statistic |
 | P4 | Switch careers to it; past scores and basic player statistics appear in the client | Owner plays five matchdays |
 | P5 | Player comparison, team analysis, shot maps, heatmaps, pass networks and analyst reports (F-7) in the client | Owner can compare two players, read an old report and prepare for an opponent |
 | P6 | Full engine: find the scoring cause, add events, fill the same record, use the same stakes and live scores | Both sims pass the same checks **and the direct comparison in F-5** |
 
-**The agency's fee and the shortlist (F-8) are not in these phases.** They belong to the transfer and scouting work, and need amendments to #32, #40 and #54.
+**The agency's fee, the shortlist (F-8) and managers changing jobs (F-9, step 2) are not in these phases.** They belong to the transfer, scouting and career
+work, and need amendments to #32, #40, #45 and #54.
 Season-end reports must start no later than the first season that can leave the window.
 
 P1 to P5 do not depend on P6, but **S-7 is not met until P6 is done.** Finding the scoring cause can start at any time. PM-3's transfer screens need P1 to P4 and the player comparison from P5.
@@ -515,6 +541,7 @@ The bands are set in P0, before calibration, and measured on leagues not used fo
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.7 | December 25, 2026 | S-15 decided by the owner: rival managers are people who move between clubs. Added F-9, and a named manager for every club in P2. |
 | 0.6 | December 25, 2026 | S-10 decided by the owner: a window of five to ten seasons, then totals and analyst reports, with a player's detail removed at retirement. Section 7 rewritten with a tighter layout and sizes for 20 to 30 leagues; season archives replaced by matchday blocks. Added S-12 to S-14 (manager style, analyst reports, shortlist), F-7 and F-8, a manager test, and S-15 (rival managers) as an open question. |
 | 0.5 | December 25, 2026 | Second prototype: players move twice a second, clubs have styles, and managers react to score, stakes and live results. Added S-7 to S-9, and S-10 (season archives) and S-11 (time within a day) as open proposals. F-2a and F-6 are new; sections 3, 7 and 9 rewritten. |
 | 0.4 | December 25, 2026 | S-6 decided: every event of the current season is kept, then tabulated. All 22 players now move before each action. Save estimate and limits rewritten. |

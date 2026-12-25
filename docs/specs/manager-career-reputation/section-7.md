@@ -1,8 +1,8 @@
 # Manager Career, Reputation & Job Market #54 — Section 7: Future Extensions & T-Phase Plan
 
 **Created:** July 27, 2026
-**Last Updated:** October 30, 2026 (v0.2 — §7.5 records implementation-time findings under roadmap C6; prior: July 27, 2026 (v0.1 — initial section-file set))
-**Version:** 0.2
+**Last Updated:** December 25, 2026 (v0.3 — §7.6 records the owner decision on rival managers; prior: October 30, 2026 (v0.2 — §7.5 records implementation-time findings under roadmap C6; prior: July 27, 2026 (v0.1 — initial section-file set)))
+**Version:** 0.3
 **Status:** APPROVED
 
 ---
@@ -119,9 +119,25 @@ unchanged.
   (d) Composition in `client-app`'s `CareerSession` (`StartNew` / `Resume`, landed October 18, 2026) as well as
   in `SeasonLoop` — a second composition root this plan predates.
 
+## 7.6 Owner decision recorded: rival managers (December 25, 2026)
+
+Recorded, not applied. The owner decided that rival managers are people who move between clubs and take their
+playing style with them (roadmap D-18; S-15 and F-9 in the
+[fast match simulation design](../../tracking/fast-match-sim-design.md)). The normative text above is
+unchanged until an amendment is approved. That amendment MUST settle, before #54's T0:
+
+- FR-MC-020, FR-MC-021, KD-3, §3.5 and §7.3's *"Rival manager entities at any tier #54 owns"*, which forbid
+  this.
+- FR-MC-023 and §7.2, which expect #22's `BackgroundTierSim` to produce rival managers. The proposal is that
+  #54 decides and #22 records.
+- The tenure record, which describes one manager and must hold one for each club and for those out of work.
+- FR-MC-007 and #26's `ManagerProfile`: #54 holds which manager has which style without redefining it.
+- #45, which judges only the managed club today.
+
 #region VersionHistory
 | Version | Date | Author | Notes |
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial §7 (T0–T3 with T2 identified as the phase that carries **two** #30-side format bumps and the recommendation to combine them with `ERR-030-009`'s; the honest statement of what T2 delivers — *"survives a sacking"*, not *"continues after one"*; deep-tier extensions incl. the #36 national-team tenure and the #22 reputation-persistence read; the not-planned list; risks R-1..R-6, with R-6 scoping the foreign-write risk to the command-layer join since #54's own graph proves the rest). Status IN REVIEW. |
 | 0.2 | 2026-10-30 | — | §7.5: C6 findings recorded from the wide check against implemented code (0x2E tag, unemployed tenure evaluation, save-block integration). No normative text changed. |
+| 0.3 | 2026-12-25 | — | §7.6: owner decision on rival managers recorded, with the text an amendment must settle. No normative text changed. |
 #endregion
