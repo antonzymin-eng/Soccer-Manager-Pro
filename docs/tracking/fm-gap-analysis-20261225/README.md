@@ -34,10 +34,10 @@
 
 | Report | Said | Now says |
 |---|---|---|
-| `ENG.md` ENG-08 | Lofted passes and crosses complete 1% | That is the final-third sample; whole-match counts added |
+| `ENG.md` ENG-08 | Lofted passes and crosses complete 1% | That is the final-third sample; row title qualified, whole-match counts added with their source |
 | `ENG.md` ENG-16 | 7.0 fouls across 6 matches | 7.0 a match, 42 in total |
 | `DEV.md` DEV-01 | Potential has no effect | Potential caps growth but does not affect its speed |
-| `MKT.md` | One scout needs 56 days for one player | First update after 14 days, exact values after 56 |
+| `MKT.md` | One scout needs 56 days for one player, so #32 cannot support recruitment | First update after 14 days, exact values after 56. The concern is how few reports one scout delivers in the window |
 | `PPL.md` PPL-20 | The inbox in PM-3 is the owner's choice | A PM-3 candidate; the roadmap defers it past PM-3 |
 
 The three-season takeover figure in `MKT.md` comes from a rough model outside the game. It is not evidence of how the game plays.
@@ -48,3 +48,4 @@ The three-season takeover figure in `MKT.md` comes from a rough model outside th
 |---|---|---|
 | 1.0 | 2026-12-25 | Initial set. |
 | 1.1 | 2026-12-25 | Five corrections after a Codex review. |
+| 1.2 | 2026-12-25 | Second review: ENG-08 title and sources, and the scouting conclusion in `MKT.md`. |

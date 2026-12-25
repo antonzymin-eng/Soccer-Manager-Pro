@@ -25,7 +25,7 @@ The eight area reports found 243 items. After merging overlaps, grouping related
 2. **9 of the 26 critical gaps are outside the recent work,** for different reasons:
    - **No owner:** playing-time promises (G099).
    - **Approved but not built:** the inbox (G098), which the roadmap puts after PM-3.
-   - **Held back by an owner decision:** picking the team (G023), and watching or managing a career match (G022, waiting on D-11).
+   - **Held back by an owner decision:** picking the team (G023), and watching or managing a career match (G022, waiting on D-11 and on part of P6, the full-engine phase in PR #603).
    - **Ruled out by approved specs for now:** spendable sale income (G082).
    - **Known defects or unfinished engine work:** nobody attacks the box (G003), high balls cannot be controlled (G005), mass knockdowns (G006), and replacement players (G064, an open choice under D-13).
 3. **Most gaps share a cause.** 103 of the 133 gaps depend on one or more of 21 missing shared pieces (section 4). Closed one at a time, the same thing gets built several times. This is where the duplicate effort is.
@@ -77,7 +77,7 @@ The eight area reports found 243 items. After merging overlaps, grouping related
 
 **Points to check in the new designs.** These come from comparing them with the area reports.
 
-1. **Engine faults will matter less to careers for a while.** Once careers switch to the fast simulation (D-18, phase P4), no career match uses the full engine until interactive matches arrive (D-11). In between, engine gaps in sections 7.1 and 7.3 affect only the standalone match. They return to careers when matches can be watched.
+1. **Engine faults will matter less to careers for a while.** Once careers switch to the fast simulation (D-18, phase P4), no career match uses the full engine until interactive matches arrive (D-11). In between, engine gaps in sections 7.1 and 7.3 affect only the standalone match. They return to careers when matches can be watched. Part of P6 must come before that: its match record, stakes and manager-style work is a prerequisite for interactive and coach-delegated career matches. Its scoring comparison is not. So the lower urgency applies to engine realism faults, not to that work.
 2. **The engine already publishes shots.** The fast-simulation design and the PM-2 play notes say it does not. It publishes shots, passes, headers and saves, and PR #602 counted shots from those events. The full-engine phase (P6) is still large. D-18's shared record also needs tackles, completed passes, shot outcomes, the context of each pass, typed runs, where each shot was aimed, and the positions of all 22 players at each shot.
 3. **There is a gap between switching and matching.** Careers switch to the fast simulation in phase P4. The design says the owner's requirement that both simulations give very close results (S-7) is not met until P6.
 4. **P6 names the scoring fault, not the other engine faults.** Its list covers the cause of high scoring, events, speed and the comparison. Its checks would also expose missing penalties, few completed crosses, almost no headers and few fouls, but no step lists fixing them.
@@ -134,7 +134,7 @@ Listed roughly by how much duplicate work each could cause, highest first. The o
 | Who sets the board's target? | #45 may not. #30 supplies only a default. |
 | Who connects matches to Living World? | #30 says it happens when #33 lands. #33's phases do not mention it. |
 | Who owns team talks and shouts? | #21 defers them, #46 covers one player at a time between matches, #33 sends nothing to matches, and #35 is press only. |
-| What unlocks playing career matches? | Decision D-11 waits for staff (#34). Approved #34 has no assistant or matchday role, so landing it as written unlocks nothing. Staff are needed only to delegate a match to a named coach. |
+| What unlocks playing career matches? | Decision D-11 waits for staff (#34). Approved #34 has no assistant or matchday role, so landing it as written unlocks nothing. Staff are needed only to delegate a match to a named coach. PR #603 adds a second condition for both interactive and delegated matches: P6's match record, stakes and manager-style work in the full engine. P6's scoring comparison can follow separately. |
 
 ## 6. Approved designs that would not work as written
 
@@ -382,6 +382,7 @@ These are dependencies between gaps, not a proposed order.
 - **More formations:** they multiply a scoring distortion whose cause is unknown.
 - **Sackings:** they need targets that differ by club first, then a job market, then AI managers.
 - **A second division:** it needs the club universe, and a fix for replacement players, or the two divisions drift to the same strength.
+- **Playing or delegating a career match:** both need P6's match record, stakes and manager-style work first, because the engine must supply every figure a career rule reads (score and goal times, cards, minutes, distance, sprints, who played in goal). Neither needs P6's scoring comparison. D-11's wait for staff is a separate condition.
 - **Highlights:** they cannot run faster than the engine. PR #602 records that speeds above 10 times are unmeasured.
 - **Playable-season test:** the planned participant test asks people to find settings and accessibility. No settings screen exists (G126).
 - **Scheduling:** the roadmap's depth phase lists #42 (academy), #35 (media) and #46 (inbox). Parts of them rely on #28's growth phase, which now sits in an unscheduled step (W3), and on #33 (morale), which the list leaves out.
@@ -409,7 +410,7 @@ Not needed to understand the gaps, but closing plans will depend on the answers.
 1. How fast should players improve? No target exists, PR #603 leaves it open, and training, academy, staff and facilities all depend on it.
 2. Who owns AI clubs' squad planning, buying and selling?
 3. Should one new spec own set pieces and match rules for the full engine? PR #603 proposes one for the fast simulation only.
-4. Can playing career matches be separated from staff, which would reopen D-11?
+4. Can playing career matches be separated from staff, which would reopen D-11? P6's record, stakes and manager-style work would still have to come first.
 5. Should the manager pick the team, which would reopen the automatic-selection decision?
 6. Should sale income be spendable?
 7. When should a career grow from one league towards the 20 to 30 the saves are sized for?
@@ -423,6 +424,7 @@ Not needed to understand the gaps, but closing plans will depend on the answers.
 - **PRs #599 to #603 are open.** Their designs were read, not tested, and they may change before merging.
 - **FM claims are weaker than the code claims.** FM's own site could not be opened, so sourced claims come from search summaries, and others are general knowledge. Each area report marks which is which and lists its links. Some FM27 details come from pre-release articles.
 - **The keeper figures in G001 and G002 predate later engine changes.** A fix aimed only at keepers rushing at shots has not been measured.
+- **The two cross and lofted-pass figures in G005 are separate measurements.** The whole-match counts are from the [six-match foul census](evidence/collision-grounded-review-20261216/foul-per-seed.tsv): 49 of 1,092 crosses and 59 of 2,145 lofted passes. The 1% is from the [final-third sample](evidence/collision-grounded-review-20261216/final-third-extract.txt). They use mostly different matches. Both count a pass as completed when its intended receiver is the first to control it.
 - **The transfer report's takeover result is not in this document's findings.** It came from a rough model outside the game.
 
 ## 13. Version history
@@ -431,3 +433,4 @@ Not needed to understand the gaps, but closing plans will depend on the answers.
 |---|---|---|
 | 1.0 | 2026-12-25 | Initial consolidated analysis from eight area reports: 243 items plus owner play notes merged into 132 gaps, 21 shared pieces and 9 proposed exclusions. |
 | 1.1 | 2026-12-25 | Corrected after a Codex review and re-checked against PR #603 at `96349d5e` (section 8). Adds G133, for 133 gaps, traces all 14 owner play findings, and renames "Under way" to "Recent work". |
+| 1.2 | 2026-12-25 | After a second Codex review: states which part of P6 must come before interactive and delegated career matches (sections 3, 5, 9 and 11), and links the source of the whole-match cross and lofted-pass counts. |

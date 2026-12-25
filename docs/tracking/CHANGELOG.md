@@ -20,7 +20,8 @@ break it, and do not edit historical entries.
 > #601 to #603 and the PM-3 scope) fully covers 18 in direction and partly covers 39. The other 76
 > (9 critical) are outside that recent work; 23 of those have no owner, and the rest have an approved
 > spec, existing code, a known defect or a recorded decision. Version 1.1 corrects nine points after
-> a Codex review and follows PR #603 at `96349d5e`. It also
+> a Codex review and follows PR #603 at `96349d5e`; version 1.2 adds which part of P6 must precede
+> interactive and delegated career matches. It also
 > lists faults that no project log appears to record; none is filed as an ERR or open issue yet.
 > It authorizes no work and changes no spec, roadmap order, source, schema, RNG stream, domain tag or
 > draw order. Findings come from reading code and specs: no test, build or match was run, and the

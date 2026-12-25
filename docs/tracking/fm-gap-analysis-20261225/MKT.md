@@ -100,7 +100,7 @@ There is a sound, atomic one-player transaction engine, but no market around it:
 
 FM also ships transfer-AI exploits [S6], so "no exploits" is not the bar; "not trivially winnable by season 3" is.
 
-**Other new gaps:** MKT-08, 16, 34 and the four-season contract cliff (MKT-06). Also, with #32's illustrative values (4 bands × 14 days), one average scout gives a first update after 14 days and exact values after **56 days for one player**, longer than the 45-day first window, so #32 as drafted cannot support recruitment. Finally, #42 will **add** players to a fixed league population (460 players, 500 places) with no release route; its "refuse when full" rule (`docs/specs/youth-academy-intake/section-2.md:60`) would soon trigger constantly.
+**Other new gaps:** MKT-08, 16, 34 and the four-season contract cliff (MKT-06). Also, with #32's illustrative values (4 bands × 14 days), one average scout gives a first update after 14 days and exact values after **56 days for one player**, longer than the 45-day first window, so one scout, on one assignment at a time, can deliver about three first updates in that window. Partial reports are usable; the concern is how few there are. Finally, #42 will **add** players to a fixed league population (460 players, 500 places) with no release route; its "refuse when full" rule (`docs/specs/youth-academy-intake/section-2.md:60`) would soon trigger constantly.
 
 ## 6. Boundaries, order and rule changes
 
