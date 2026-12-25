@@ -1,6 +1,8 @@
 # Path to Playable — Implementation Roadmap
 
-**Last Updated:** December 21, 2026 (later) — v1.24: Checklist item 1 is **done**: the owner merged the Squad and Availability screens in PR #595 (`ed642d33`). Items 2 and 3 are next and have no remaining blocker; the acceptance head is the owner's choice. At `ed642d33`, `bash tools/pm2-acceptance/check-driver.sh` gave `HARNESS OK` (exit 0) on Windows Git Bash with .NET SDK 8.0.425, against the rebuilt ClientApp assemblies. It is not a Unity compile, so driver v2.6 is still uncompiled by Unity.
+**Last Updated:** December 25, 2026 — v1.25: Owner decision D-18. After PM-2 and before PM-3's transfer screens, a fast possession sim replaces the quick-sim for every unwatched career match and produces full player and team analytics ([design](fast-match-sim-design.md)). The owner played the PM-2 build to matchday 5 ([notes](pm2-owner-play-notes.md)); checklist item 4 stays open without a verdict.
+
+**Last Updated (prior):** December 21, 2026 (later) — v1.24: Checklist item 1 is **done**: the owner merged the Squad and Availability screens in PR #595 (`ed642d33`). Items 2 and 3 are next and have no remaining blocker; the acceptance head is the owner's choice. At `ed642d33`, `bash tools/pm2-acceptance/check-driver.sh` gave `HARNESS OK` (exit 0) on Windows Git Bash with .NET SDK 8.0.425, against the rebuilt ClientApp assemblies. It is not a Unity compile, so driver v2.6 is still uncompiled by Unity.
 
 **Last Updated (prior):** December 21, 2026 — v1.23: The pinned-host compile and keyboard checks for the PM-2 Squad and Availability screens pass at `1b7c8810` ([receipt](evidence/host-pm2-1b7c8810-20261221/README.md)). Checklist item 1 closes when the owner merges the candidate.
 
@@ -569,6 +571,7 @@ the owning document and link it here before the blocked landing/capture/closeout
 | D-15 | Anton: order of the depth-phase tranches after PM-3 | **Pending; decide at PM-2** (November 3, 2026) | This roadmap §5.1a |
 | D-16 | Anton: client UI rendering technology and visual quality bar | **DECIDED November 20, 2026:** the client moves to **UI Toolkit** (UXML/USS) for menus and management screens; **UGUI stays** for the match pitch and effects-heavy match-day pieces; the two coexist in one scene. Reason: the owner judged the current UGUI screens well below modern-game quality, and UI Toolkit suits a table- and form-heavy management game and the HTML/CSS mock-ups. The owner approved the renderer amendments separately in T0b. The visual target remains open in the design supplement. **Timing (Q1) decided the same day: start now, alongside PM-2;** PM-2 season screens not yet built are built in UI Toolkit once T1's components exist. **Fallback rules (Q5) confirmed the same day:** Q2 never blocks T1; a T0a no-go, or no go/no-go after two host sessions, releases those screens to UGUI. **Q6 (same day):** T1 gets the same two-host-session limit, and a released lane stays in UGUI through PM-2 acceptance | [UI Toolkit presentation design](ui-toolkit-presentation-design.md); [#38 §7.2](../specs/ui-client-framework/section-7.md#72-the-unity-rendering-binding-unity-host-gated) and [master plan Amendment 02](../planning/master-plan-amendment-02-ui-rendering.md) record the owner-approved T0b amendments |
 | D-17 | Anton: PM-2 quick-sim treatment after the failed KD-8 mean-bar check | **DECIDED November 24, 2026 (Anton Zymin):** the quick-sim keeps its current constants (1.2325 / 0.2162 / 0.4996, ~2.7 goals/match at balanced strength). There is no refit and no `LambdaMax` change, and the goal-rate cause is not hunted before PM-2. Reason: the engine still lacks finished defensive systems (marking calibration, goalkeeper recovery, claiming and others), so any fit to it would be invalidated by the next of those landings, and fitting it now would copy a temporary ~10 goals/match into every league table. The engine/quick-sim scale mismatch is a **known PM-2 limitation**, stated at PM-2 acceptance beside D-09's shape gap: the managed club's engine-played matches score far more than the rest of the league until those systems are finished. This replaces step 11's condition that the mean bar passes on the PM-2 engine. The governed recapture and refit stay in the depth phase (D-08). Measurement stays open under KD-W1, and a defect found in the meantime is fixed as a defect. | [Open issue](open-issues.md#pm2-quick-sim-scale-mismatch); [check artifact](round-resolution-corpus-pm2-check.md) |
+| D-18 | Anton: how career matches nobody watches are simulated | **DECIDED December 25, 2026 (Anton Zymin):** (1) every unwatched match uses a new fast possession sim, **including the owner's own**, so no career match uses the full engine until interactive career matches arrive (D-11); (2) both sims are tuned to real football figures separately, which replaces KD-8's fit to the engine for the new sim; (3) saves keep every player's match statistics for the current season, then season totals; (4) it is built after PM-2 and before PM-3's transfer screens; (5) it must produce the advanced analytics used in the real world for player and team analysis and comparison. **Not yet decided:** how much match data a save keeps (design S-6), the constants and the #30 and #37 amendments. PM-2 is unchanged: FR-SN-013b, D-09 and D-17 stand until those amendments are approved. | [Fast match simulation design](fast-match-sim-design.md) |
 
 Deferred substitutions now have their execution contract (match-flow §6, approved October 13, 2026),
 implemented by PR #505: duplicate requests, dismissal and full-time cancellation, incoming eligibility
@@ -739,7 +742,8 @@ for that revision ([§1 PM-2 status](#pm-2--playable-season)). Items 2–5 are s
    session-layer probe.
 3. **Unity quit-and-resume** on the acceptance build: save mid-season through the client, quit, resume,
    and match an uninterrupted run. The Linux probe does not cover the Unity save/load flow.
-4. **Owner play.**
+4. **Owner play.** Played to matchday 5 on the `f87c1915` build, December 24–25, 2026; 14 findings and no pass or
+   fail verdict yet ([notes](pm2-owner-play-notes.md)).
 5. **S1 participant round:** two independent participants ([UX detailed plan](../design/ux-detailed-plan.md)
    Gate G).
 
@@ -763,8 +767,10 @@ product decision.
 (D-17), and ERR-030-034's distribution-shape gap (D-09). Interactive career matches and coach
 delegation stay deferred until staff ships (D-11).
 
-**After PM-2 (revised November 3, 2026).**
+**After PM-2 (revised December 25, 2026).**
 
+0. **Fast match simulation and player statistics (D-18).** Built before PM-3's transfer screens, in the phases of the
+   [design](fast-match-sim-design.md). Its specification amendments need approval first.
 1. **PM-3 (owner-played).** Decide D-13 first. Then build multi-season careers on the landed
    retirement/regeneration, transfer and finance foundations, including D-13's selected content and
    integrity choices, and accept several consecutive seasons through the real client with save/resume.
@@ -1141,6 +1147,7 @@ which is now the critical path to **PM-1** and to any calibrated table:
 
 | Version | Date | Change |
 |---------|------|--------|
+| v1.25 | December 25, 2026 | Owner decision D-18 (fast match simulation with full analytics, before PM-3's transfer screens). Checklist item 4 records the owner's play session; no item marked done. |
 | v1.24 | December 21, 2026 | Checklist item 1 done: Squad and Availability merged in PR #595 (`ed642d33`). Career-lane item 4 and the C3 row are updated to match. `check-driver.sh` reports `HARNESS OK` at `ed642d33`; Unity has still not compiled the driver. Items 2 and 3 are next. No decision, scope or order changed. |
 | v1.23 | December 21, 2026 | Checklist item 1: record the passing pinned-host checks for the Squad and Availability candidate at `1b7c8810`; the item closes on merge. |
 | v1.22 | December 21, 2026 | Record the Squad and Availability UGUI candidate and keep item 1 open for pinned-host verification. |
