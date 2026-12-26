@@ -1,0 +1,19 @@
+Compile excerpts, main f87c1915, each from an empty Library. Repeated log lines are counted.
+Command: Unity.exe -batchmode -nographics -quit -projectPath <worktree> -logFile <log-dir>/compile-<part>.log
+Built in Library/ScriptAssemblies: 78 TacticalDirector.*.dll, 38 of them *.Tests.dll.
+
+## compile-rest.log
+  1x Built from '6000.4/staging' branch; Version is '6000.4.9f1 (f7258d6eebbe) revision 16197005'; Using compiler version '194234433'; Build Type 'Release'
+  2x Assets\Scripts\ball-physics\tests\BallIntegrationTests.cs(330,19): warning CS0219: The variable 'radius' is assigned but its value is never used
+  2x Assets\Scripts\match-client-unity\ClientShellBehaviour.cs(173,34): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+  2x Assets\Scripts\match-client-unity\ClientShellBehaviour.cs(181,17): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+  1x *** Tundra build success (58.36 seconds), 1174 items updated, 1227 evaluated
+  1x Exiting without the bug reporter. Application will terminate with return code 0
+
+## compile-matchengine.log
+  1x Built from '6000.4/staging' branch; Version is '6000.4.9f1 (f7258d6eebbe) revision 16197005'; Using compiler version '194234433'; Build Type 'Release'
+  2x Assets\Scripts\ball-physics\tests\BallIntegrationTests.cs(330,19): warning CS0219: The variable 'radius' is assigned but its value is never used
+  2x Assets\Scripts\match-client-unity\ClientShellBehaviour.cs(173,34): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+  2x Assets\Scripts\match-client-unity\ClientShellBehaviour.cs(181,17): warning CS0618: 'Object.GetInstanceID()' is obsolete: 'GetInstanceID is deprecated. Use GetEntityId instead. This will be removed in a future version.'
+  1x *** Tundra build success (49.03 seconds), 1174 items updated, 1227 evaluated
+  1x Exiting without the bug reporter. Application will terminate with return code 0

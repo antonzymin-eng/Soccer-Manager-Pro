@@ -2,6 +2,8 @@
 
 **Last Updated:** December 24, 2026 — v1.26: C6's backlog count reflects #43's assembly. Its one review finding stays deferred, now to #43 T3.
 
+**Last Updated (prior):** December 22, 2026 — v1.25: Checklist items 2 and 3 are **done at `f87c1915`**: the pinned-host acceptance season and the two-process quit-and-resume both returned `PASS` ([receipt](evidence/host-pm2-accept-f87c1915-20261222/README.md)). PM-2 is **not yet accepted**: owner play (item 4) and S1's participant round (item 5) are open.
+
 **Last Updated (prior):** December 21, 2026 (later) — v1.24: Checklist item 1 is **done**: the owner merged the Squad and Availability screens in PR #595 (`ed642d33`). Items 2 and 3 are next and have no remaining blocker; the acceptance head is the owner's choice. At `ed642d33`, `bash tools/pm2-acceptance/check-driver.sh` gave `HARNESS OK` (exit 0) on Windows Git Bash with .NET SDK 8.0.425, against the rebuilt ClientApp assemblies. It is not a Unity compile, so driver v2.6 is still uncompiled by Unity.
 
 **Last Updated (prior):** December 21, 2026 — v1.23: The pinned-host compile and keyboard checks for the PM-2 Squad and Availability screens pass at `1b7c8810` ([receipt](evidence/host-pm2-1b7c8810-20261221/README.md)). Checklist item 1 closes when the owner merges the candidate.
@@ -206,7 +208,7 @@ until staff ships; the standalone PM-1 interactive journey remains separate.
 - Save mid-season → quit → resume is byte-identical to the uninterrupted run (the #30 T1 contract).
 - League table tie-breaks, board objectives, and suspensions are live.
 
-**Status (v1.19, December 12, 2026): evidence recorded; PM-2 is not accepted.**
+**Status (v1.25, December 22, 2026): host acceptance run passed; PM-2 is not accepted until owner play and S1.**
 - **Season through the Unity client, at `239fdead` only.** On the pinned host, a built Win64 player at
   PM-2 branch head `239fdead` (which contains main at `78445940`) ran one 38-matchday season. A scratch
   driver clicked the real UGUI Career Home buttons in the production `ManagedThroughEngine` mode. The
@@ -219,7 +221,13 @@ until staff ships; the standalone PM-1 interactive journey remains separate.
   fresh process in `ManagedThroughEngine`, and matched an uninterrupted run byte for byte after
   round 6. A negative control fails as intended. The probe is non-certifying and runs outside CI. It does
   not exercise Unity save/load or quit ([evidence](evidence/pm2-checks-20261210/README.md)).
-- **Open:** the PM-2 join checklist in §5.1a.
+- **Acceptance run at `f87c1915` (v1.25, December 22, 2026).** On the pinned host, a built Win64 player completed
+  a 38-matchday season with the on-screen table matching the save and FR-SN-007 after every matchday, all
+  three tie-break keys shown, 67 bans, no suspended player fielded, and the roll into Season 2. Quit-and-resume
+  through two player processes gave a byte-identical save. The whole EditMode suite had 0 failures
+  ([receipt](evidence/host-pm2-accept-f87c1915-20261222/README.md)). This supersedes the
+  two bullets above for final-head acceptance, for that head only.
+- **Open:** owner play and S1's participant round (§5.1a checklist items 4 and 5).
 
 ### PM-3 — **Playable Career**
 > Roll into a second season with squads that changed: players aged and progressed, some retired,
@@ -720,7 +728,8 @@ That is a planning estimate, not a host receipt; measure actual source/config/ru
 round including 267 day steps ([receipt](evidence/host-pm2-239fdead-20261210/README.md)). Plan season
 acceptance from this single measured run and keep the 1.5–2× allowance. The managed club's matches
 averaged about 11 total goals (108 scored and 315 conceded in 38; the D-17 limitation), and later engine changes such as PR #580 can move the time.
-A final-head run must measure again.
+A final-head run must measure again. **Measured December 22, 2026 (v1.25):** the acceptance season at `f87c1915`
+took **84 minutes**, about 2.2 minutes per round ([receipt](evidence/host-pm2-accept-f87c1915-20261222/README.md)).
 
 **PM-2 join.** Both active lanes complete; a 38-round season through the Unity client with Career
 Home engine-backed round resolution, result/table feedback, objectives and league-wide discipline;
@@ -730,23 +739,29 @@ scale mismatch stated as a known limitation (D-17, which replaced the mean-bar c
 participant round. Interactive career matches/delegation do not block it; no external alpha (D-14).
 
 **PM-2 acceptance checklist (v1.19, December 12, 2026).** The December 10 run at `239fdead` is evidence
-for that revision ([§1 PM-2 status](#pm-2--playable-season)). Items 2–5 are still open:
+for that revision ([§1 PM-2 status](#pm-2--playable-season)). Items 1–3 are done; items 4 and 5 are open:
 1. ✅ **Remaining season screens — done December 21, 2026.** The owner merged the Squad and Availability
    UGUI screens in PR #595 (`ed642d33`). Their pinned-host compile and keyboard checks at 100% and 200% text
    scale passed at `1b7c8810` ([receipt](evidence/host-pm2-1b7c8810-20261221/README.md)). That run covered
    `ClientApp.Tests` and `SeasonSave.Tests` only. The whole EditMode suite runs in the item 2 booking
    (runbook §4.2).
-2. **Final-head pinned-host acceptance:** repeat the Career Home season on the acceptance head. The
+2. ✅ **Final-head pinned-host acceptance — done December 22, 2026, at `f87c1915`.** Driver result `PASS`, exit code 0:
+   38 of 38 on-screen tables match the save and FR-SN-007, with 202 points ties settled by goal difference (174),
+   goals for (19) and ClubId (9). The whole EditMode suite ran first: 5,265 cases, 0 failed
+   ([receipt](evidence/host-pm2-accept-f87c1915-20261222/README.md)). The driver needed the built-in
+   `com.unity.modules.screencapture` module, added in the throwaway worktree only. *Original item:* repeat the Career Home season on the acceptance head. The
    checklist for that run adds **visible tie-break ordering**: the league table on screen orders tied
    clubs by FR-SN-007. The December 10 run checked tie-breaks only below the UI, in the Linux
    session-layer probe.
-3. **Unity quit-and-resume** on the acceptance build: save mid-season through the client, quit, resume,
+3. ✅ **Unity quit-and-resume — done December 22, 2026, at `f87c1915`,** with the same player: saved after matchday 5,
+   resumed in a new process, and byte-identical to the uninterrupted career after matchday 8
+   ([receipt](evidence/host-pm2-accept-f87c1915-20261222/README.md)). *Original item:* on the acceptance build, save mid-season through the client, quit, resume,
    and match an uninterrupted run. The Linux probe does not cover the Unity save/load flow.
 4. **Owner play.**
 5. **S1 participant round:** two independent participants ([UX detailed plan](../design/ux-detailed-plan.md)
    Gate G).
 
-**Prepared for items 2 and 3 (v1.20, December 12, 2026), not run:** the
+**How items 2 and 3 were checked (prepared v1.20, December 12, 2026; run December 22, 2026):** the
 [PM-2 acceptance host runbook](pm2-acceptance-host-runbook.md) covers both in one booking (about five to six hours
 with the 1.5–2× allowance). Driver v2.6 reads every standings page from UGUI after every matchday, in displayed
 order and only while each cell renders in the scroll viewport, and checks each page heading and the rows against the autosave and FR-SN-007. It also runs quit-and-resume as two player processes: the client draws a
@@ -1147,6 +1162,7 @@ which is now the critical path to **PM-1** and to any calibrated table:
 | Version | Date | Change |
 |---------|------|--------|
 | v1.26 | December 24, 2026 | C6 backlog: #43 has an assembly; its one finding stays deferred to T3. No order or decision changed. |
+| v1.25 | December 22, 2026 | Checklist items 2 and 3 done at `f87c1915` after the pinned-host acceptance run; §1 PM-2 status and the measured season time updated. Items 4 and 5 stay open. No decision, scope or order changed. |
 | v1.24 | December 21, 2026 | Checklist item 1 done: Squad and Availability merged in PR #595 (`ed642d33`). Career-lane item 4 and the C3 row are updated to match. `check-driver.sh` reports `HARNESS OK` at `ed642d33`; Unity has still not compiled the driver. Items 2 and 3 are next. No decision, scope or order changed. |
 | v1.23 | December 21, 2026 | Checklist item 1: record the passing pinned-host checks for the Squad and Availability candidate at `1b7c8810`; the item closes on merge. |
 | v1.22 | December 21, 2026 | Record the Squad and Availability UGUI candidate and keep item 1 open for pinned-host verification. |

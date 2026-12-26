@@ -1,19 +1,25 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 24, 2026 (PR #600 second review) (v2.372) — No file added or removed.
+**Last Updated:** December 26, 2026 (PR #600 merged with main) (v2.374) — No file added or removed by the merge itself.
+**Modified:** `docs/tracking/CHANGELOG.md` and this manifest. This branch's rows below move up by one, because PR #599
+already uses v2.369.
+
+**Last Updated (prior):** December 24, 2026 (PR #600 second review) (v2.373) — No file added or removed.
 **Modified:** the #43 division snapshot, its composition seam and tests, #43 §5 and Appendices, the
 error log (v3.37) and the roadmap version label (v1.26). Maintained error-log pointers advance to v3.37.
 
-**Last Updated (prior):** December 24, 2026 (PR #600 review) (v2.371) — No file added or removed.
+**Last Updated (prior):** December 24, 2026 (PR #600 review) (v2.372) — No file added or removed.
 **Modified:** the #43 T2 division, constants, composition seam and their two test files, #43
 §§2/3/5/7 and Appendices, and the error log (v3.36), open issues, roadmap (v1.26, first recorded as v1.25), proxy review,
 data-contract index (v1.12) and design supplement (v0.6). Maintained error-log pointers advance to v3.36.
 
-**Last Updated (prior):** December 23, 2026 (Competition Structure #43 T2) (v2.370) — Added the
+**Last Updated (prior):** December 23, 2026 (Competition Structure #43 T2) (v2.371) — Added the
 competition-owned round-robin records and promotion/relegation transform, the season
 composition seam and its regression tests. Each new script has a Unity sidecar.
 
-**Last Updated (prior):** December 22, 2026 (Competition Structure #43 T0/T1) (v2.369) — Added the Competition production and test assemblies, the COMP frame wrapper and Unity metadata. Updated SeasonSave and ClientApp for the required registry, v9 writes and approved v8 compatibility.
+**Last Updated (prior):** December 22, 2026 (Competition Structure #43 T0/T1) (v2.370) — Added the Competition production and test assemblies, the COMP frame wrapper and Unity metadata. Updated SeasonSave and ClientApp for the required registry, v9 writes and approved v8 compatibility.
+
+**Last Updated (prior):** December 22, 2026 (PM-2 acceptance run) (v2.369) — **PM-2 acceptance receipt at `f87c1915`.** **New evidence directory** `docs/tracking/evidence/host-pm2-accept-f87c1915-20261222/`: README, `SHA256SUMS`, `source-identity.txt`, `check-driver.txt`, `compile.txt`, `editmode-summary.txt`, two EditMode XMLs (`.xz`), `player-build.txt`, `player-build.sha256.txt`, `season-1/`, `resume-a-1/` and `resume-b-1/` (each a driver log and result), `save-hashes.txt`, `raw-hashes.txt`, the driver as `career-acceptance-probe.cs.txt` and two run scripts. **Modified:** `docs/tracking/path-to-playable-roadmap.md` (v1.25), `docs/tracking/pm2-acceptance-host-runbook.md` (v0.14), `docs/tracking/CHANGELOG.md`, `tools/dotnet-ci/check_evidence_manifests.py` (one registration), `tools/tests/test_evidence_manifests.py` (87 to 88 directories).
 
 **Last Updated (prior):** December 21, 2026 (PRs #585, #587 and #597 combined) (v2.368) — **Three PRs squashed onto main `2bda4cc0`.** No file added or removed. The per-PR rows are v2.364–v2.365 (#585), v2.366 (#587) and v2.367 (#597) below. **Modified by the combination itself:** `docs/tracking/CHANGELOG.md`, `docs/tracking/open-issues.md` (header entry) and this manifest.
 
