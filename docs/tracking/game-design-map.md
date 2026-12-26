@@ -1,6 +1,6 @@
 # Game design map
 
-**Created:** December 26, 2026 · **Version:** 1.3\
+**Created:** December 26, 2026 · **Version:** 1.4\
 **Status:** ORDER AGREED. The owner settled the decisions in section 6 on December 26, 2026 (roadmap D-20 and D-21). It changes no specification, and each design still needs its own approval before code.\
 **Purpose:** Shows what has to be designed to close the gaps with Football Manager (FM), who owns each piece, what depends on what, and what belongs in PM-3.\
 **Based on:** the [gap analysis](football-manager-gap-analysis.md) (133 gaps, 21 shared pieces), the [youth and growth design](youth-growth-facilities-design.md),
@@ -95,7 +95,7 @@ Every gap is given one area and one next step. The appendix lists all 133.
 | # | Design | Covers | Size | Why then |
 | --- | --- | --- | --- | --- |
 | 1 | **Rating and positions** ([draft](position-rating-design.md), direction set) | S-06; which positions exist, how suited a player is to each, one rating | Short | Selection, simulation, prices, growth and AI clubs all wait for it |
-| 2 | **Your tactics and team** | S-01; saving a tactic, picking the eleven and bench, how both reach a match | Short | Must be in place before careers switch |
+| 2 | **Your tactics and team** ([draft](tactics-and-team-design.md), for owner review) | S-01; saving a tactic, picking the eleven and bench, how both reach a match | Short | Must be in place before careers switch |
 | 3 | **Clubs and transfers** | S-02, S-09, S-12, S-21; club decisions, contracts, wages and income, a simple board budget rule, board-forced sales, players who ask to leave, foreign clubs, released players, asking prices, consent | Medium | Youth in PM-3 depends on it |
 | 4 | **Moving time forward** | S-16; what happened today, what stops the calendar, room for the inbox later | Short | Ships with the new calendar |
 | 5 | Set pieces and match rules | S-14, S-15 | Large | With the full-engine work |
@@ -230,7 +230,7 @@ Checked on December 26, 2026. **Design work can go on now. Building PM-3 should 
 | --- | --- | --- |
 | The gaps are known | Mostly | 133 listed and five more found. The owner's read of the list is the last check |
 | The order and owners are agreed | Yes | — |
-| PM-3 has its designs | No | Rating and positions has its direction. Your tactics and team, clubs and transfers, and moving time forward are not written |
+| PM-3 has its designs | No | Rating and positions has its direction. Your tactics and team is a draft with three open questions. Clubs and transfers, and moving time forward, are not written |
 | The designs fit together | No | Nobody has read them as one set since these decisions. The last review of the fast simulation and career world designs still found two medium problems. They were fixed but not reviewed again |
 | Part 1's specifications are changed and approved | No | None has been changed |
 | Finished work is on `main` | No | Six open pull requests, #599 to #604. In a trial merge in turn, five hit conflicts, all in tracking and guide documents and none in code |
@@ -250,7 +250,9 @@ career matches in the fast simulation, once that has passed the same test.
 
 Steps 1 to 3 can overlap.
 
-### Proposed quality bar for every PM-3 step
+### Quality bar for every PM-3 step
+
+The owner agreed to this on December 26, 2026.
 
 - All automatic tests pass, and no serious fault from the step is left open.
 - An independent review finds only minor points.
@@ -410,6 +412,7 @@ The [gap analysis](football-manager-gap-analysis.md#7-gap-register) has the full
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 1.4 | December 26, 2026 | Design 2 has a draft. The owner agreed the quality bar. |
 | 1.3 | December 26, 2026 | Eight more owner decisions (M-6 to M-13). Foreign clubs join part 2, and nothing is cut for time. New section 8: ready to build, order from here, quality bar. |
 | 1.2 | December 26, 2026 | Design 1 has its direction. Design 6 also covers the manager's relationship with players, man management and playing out of position. |
 | 1.1 | December 26, 2026 | Records the owner's five answers. Wages and income (G087) move into part 2, because the board now judges by the club's money. |

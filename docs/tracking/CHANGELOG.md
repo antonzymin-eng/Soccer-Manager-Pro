@@ -12,7 +12,13 @@ break it, and do not edit historical entries.
 
 ---
 
-> **Last Updated:** December 26, 2026 (ready to build?) — Eight more owner decisions are recorded as D-21 in roadmap
+> **Last Updated:** December 26, 2026 (tactics and team draft) — New DRAFT `docs/tracking/tactics-and-team-design.md`:
+> the manager picks the eleven and bench, keeps up to three plans, sets answers for losing and winning, and sees only
+> settings that work. Every match starts from one record owned by #30. Three owner questions are open (T-1 to T-3).
+> The owner agreed the quality bar in `docs/tracking/game-design-map.md`. Design supplements: 70. Documentation only:
+> no build or test was run.
+
+> **Last Updated (prior):** December 26, 2026 (ready to build?) — Eight more owner decisions are recorded as D-21 in roadmap
 > v1.28 and as M-6 to M-13 in `docs/tracking/game-design-map.md`. The map has a new readiness check: design work can
 > go on, but PM-3 should not be built before the open pull requests are merged, PM-2 is accepted, the remaining
 > designs are written and read together, and the part 1 specifications are approved. It also proposes a quality bar.
