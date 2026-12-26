@@ -13,13 +13,14 @@ break it, and do not edit historical entries.
 ---
 
 > **Last Updated:** December 26, 2026 (youth, growth and facilities design) — New DRAFT
-> `docs/tracking/youth-growth-facilities-design.md` records the owner's twelve answers on youth, growth and
+> `docs/tracking/youth-growth-facilities-design.md` records the owner's fifteen decisions on youth, growth and
 > facilities and proposes how they fit together: a Ukrainian league calendar, a yearly intake and a youth
 > group at every club, growth towards a fixed potential, one capped rule for everything that changes growth
 > speed, a yearly minutes limit for young players, slow-moving academy standing, and facilities that wear out.
 > Eight steps (Y1 to Y8); Y1 to Y4 are proposed for PM-3. A Python model and its output are in
-> `docs/tracking/evidence/youth-growth-model-20261226/`; it is not a measurement of the game. Awaiting owner
-> approval: no specification, code or roadmap change, and three questions are open. League facts come from
+> `docs/tracking/evidence/youth-growth-model-20261226/`; it is not a measurement of the game. Version 0.2
+> settles its three open questions (youth groups in PM-3, a peacetime setting, invented clubs in real towns).
+> Awaiting owner approval as a whole: no specification, code or roadmap change. League facts come from
 > search summaries because the Ukrainian sites could not be opened. No build or test was run.
 
 > **Last Updated (prior):** December 25, 2026 (Football Manager gap analysis) — New

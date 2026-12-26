@@ -1,7 +1,7 @@
 # Youth, growth and facilities
 
-**Created:** December 26, 2026 · **Version:** 0.1\
-**Status:** DRAFT for owner approval. No specification has been amended and nothing here is implemented. Every number is provisional.\
+**Created:** December 26, 2026 · **Version:** 0.2\
+**Status:** DRAFT. The owner has settled all three questions it raised (Y-13 to Y-15) but has not yet approved the design as a whole. No specification has been amended and nothing here is implemented. Every number is provisional.\
 **Purpose:** Sets out where new players come from, how they improve, and how academies and facilities are built and kept up.\
 **Fits with:** `career-world-design.md` (the career world, steps W1 to W6) and `fast-match-sim-design.md` (the fast simulation, phases P0 to P6), both in open
 PR #603 and not yet on `main`.\
@@ -25,6 +25,9 @@ Given on December 26, 2026.
 | Y-10 | All facilities wear out and need investment. The manager asks the board, which decides from the club's money. Other clubs follow the same rules. | 8 |
 | Y-11 | A nation's youth strength comes from about 50 to 60 years of national-team Elo ratings. Details come later. | 9 |
 | Y-12 | PM-3 takes growth, lower starting ability, club-based youth quality and calendar dates. The rest comes later. | 10 |
+| Y-13 | Every club has a youth group in PM-3. This adds to Y-12. | 4 |
+| Y-14 | The game is set in peacetime Ukraine. Clubs play in their own towns on a normal calendar, and the war is not shown or mentioned. | 3 |
+| Y-15 | The league has 16 invented clubs in real Ukrainian towns. | 3 |
 
 The growth pace is option B: a typical 17-year-old gains about 2 rating points by 24. It was proposed on December 25, and the owner has not objected. **Rating** here
 means the plain average of a player's 31 attributes, each from 1 to 20.
@@ -61,7 +64,7 @@ A trial calendar for 2026/27 fits: 16 rounds from August 1 to December 5, 14 fro
 **These facts come from search summaries.** The Ukrainian sites cannot be opened from this environment, so the regulations themselves must be read before the numbers
 are used.
 
-**Clubs** stay invented, as the [art plan](../planning/art-pipeline-foundation.md) requires until rights are secured, but sit in real Ukrainian towns and regions. Player names come from a Ukrainian list.
+**Clubs** are invented (Y-15), as the [art plan](../planning/art-pipeline-foundation.md) requires until rights are secured, and sit in real Ukrainian towns and regions. The setting is peacetime (Y-14). Player names come from a Ukrainian list.
 
 ## 4. Where new players come from (Y-2, Y-3, Y-9)
 
@@ -100,7 +103,7 @@ A [rough model](evidence/youth-growth-model-20261226/README.md) ran 30 seasons e
 - **For comparison,** players under 21 who could play for that country's youth team got
   [1.9% of league minutes in Italy to 7.8% in France in 2025](https://football-observatory.com/IMG/sites/b5wp/2025/wp522/en/). The measures differ, so this is only a rough check.
 - **No club ran out of players,** and no group passed 24.
-- **The youth group is new to the PM-3 list in Y-12.** Without it, each retiring player is replaced by someone aged 16 or 17, and teenage starters at top clubs become five times as common.
+- **The youth group is part of PM-3 (Y-13).** Without it, each retiring player is replaced by someone aged 16 or 17, and teenage starters at top clubs become five times as common.
 
 **Academies stand in for transfers at first.** Other clubs cannot buy players yet, so only youth quality can keep strong clubs strong. Once they can, the shift is halved and
 measured again. Halved with no transfers, the gap falls from 4.8 to 2.7.
@@ -297,14 +300,9 @@ A specification that has code is amended before its step starts. One without cod
 - **Too much to manage.** Promotion, youth training and upkeep all need a good automatic choice.
 - **Recalibration.** Fewer matches and a longer season touch injuries, money and the quick simulation at once.
 
-## 13. Questions for the owner
-
-1. **Is a youth group at every club in PM-3 acceptable?** It was not on the agreed list. *Suggestion: yes. Without it, top clubs start teenagers five times as often.*
-2. **Which Ukraine?** *Suggestion: peacetime, with every club at home in its own town and a normal calendar. The war would not be shown or mentioned.*
-3. **Is 16 invented clubs in real Ukrainian towns right?** *Suggestion: yes. Real club names and badges need rights.*
-
 ## Version history
 
 | Version | Date | Change |
 | --- | --- | --- |
 | 0.1 | December 26, 2026 | First draft, from the owner's answers on youth, growth and facilities. |
+| 0.2 | December 26, 2026 | Records the owner's answers to the three open questions as Y-13 to Y-15 and removes the questions section. |
