@@ -1,17 +1,21 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 26, 2026 (man management) (v2.394) — Documentation only. No file added.
+**Last Updated:** December 26, 2026 (ready to build?) (v2.395) — Documentation only. No file added.
+**Modified:** `docs/tracking/game-design-map.md` (v1.3), `docs/tracking/path-to-playable-roadmap.md` (v1.28),
+`docs/tracking/CHANGELOG.md` and this manifest.
+
+**Last Updated (prior):** December 26, 2026 (man management) (v2.394) — Documentation only. No file added.
 **Modified:** `docs/tracking/position-rating-design.md` (v0.3), `docs/tracking/CHANGELOG.md` and this manifest.
 
 **Last Updated (prior):** December 26, 2026 (rating draft, owner answers) (v2.393) — Documentation only. No file added.
 **Modified:** `docs/tracking/position-rating-design.md`, its model in
-`docs/tracking/evidence/position-rating-model-20261226/`, `docs/tracking/game-design-map.md` (v1.2),
+`docs/tracking/evidence/position-rating-model-20261226/`, `docs/tracking/game-design-map.md`,
 `docs/tracking/CHANGELOG.md` and this manifest.
 
 **Last Updated (prior):** December 26, 2026 (PM-3 order and the rating draft) (v2.392) — Documentation only.
 **New:** `docs/tracking/position-rating-design.md` and `docs/tracking/evidence/position-rating-model-20261226/`
-(`README.md`, `rating_model.py`, `output.txt`, `SHA256SUMS`). **Modified:** `docs/tracking/game-design-map.md` (v1.1),
-`docs/tracking/youth-growth-facilities-design.md` (v0.4), `docs/tracking/path-to-playable-roadmap.md` (v1.27),
+(`README.md`, `rating_model.py`, `output.txt`, `SHA256SUMS`). **Modified:** `docs/tracking/game-design-map.md`,
+`docs/tracking/youth-growth-facilities-design.md` (v0.4), `docs/tracking/path-to-playable-roadmap.md`,
 `docs/tracking/open-issues.md`, `docs/tracking/CHANGELOG.md`, the design-supplement count in
 `.claude/skills/adversarial-review/SKILL.md`, and this manifest.
 

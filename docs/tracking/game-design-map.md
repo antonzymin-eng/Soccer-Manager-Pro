@@ -1,7 +1,7 @@
 # Game design map
 
-**Created:** December 26, 2026 · **Version:** 1.2\
-**Status:** ORDER AGREED. The owner settled the five decisions in section 6 on December 26, 2026 (roadmap D-20). It changes no specification, and each design still needs its own approval before code.\
+**Created:** December 26, 2026 · **Version:** 1.3\
+**Status:** ORDER AGREED. The owner settled the decisions in section 6 on December 26, 2026 (roadmap D-20 and D-21). It changes no specification, and each design still needs its own approval before code.\
 **Purpose:** Shows what has to be designed to close the gaps with Football Manager (FM), who owns each piece, what depends on what, and what belongs in PM-3.\
 **Based on:** the [gap analysis](football-manager-gap-analysis.md) (133 gaps, 21 shared pieces), the [youth and growth design](youth-growth-facilities-design.md),
 and the designs in open PRs #601, #602 and #603. PR #603, read at `96349d5e`, holds decisions D-18 and D-19, `fast-match-sim-design.md` and `career-world-design.md`.
@@ -9,11 +9,12 @@ None of the three is merged.
 
 ## 1. In short
 
-- **About half of PM-3 already has a design:** 21 of the 45 gaps it would touch. Four short or medium designs would cover nearly all the rest: player rating and positions, your tactics and team, clubs and transfers, and moving time forward.
+- **Under half of PM-3 already has a design:** 21 of the 51 gaps it would touch. Four short or medium designs would cover nearly all the rest: player rating and positions, your tactics and team, clubs and transfers, and moving time forward.
 - **The existing designs clash in ten places** (section 2). The most serious: once careers switch to the fast simulation, your only say in your own matches would be a playing style picked when the career starts.
-- **PM-3 is large.** It would give 45 of the 133 gaps at least a first version. It is split in two, each part ending with you playing it.
-- **Of the 26 critical gaps, 13 would wait** until after PM-3, or until there is room. Seven of those are in the full match engine, which careers stop using for a while.
-- **The five decisions needed now are made** (section 6). The rest can wait.
+- **PM-3 is large.** It would give 51 of the 133 gaps at least a first version. It is split in two, each part ending with you playing it.
+- **Of the 26 critical gaps, 12 would wait** until after PM-3. Seven of those are in the full match engine, which careers stop using for a while.
+- **The owner wants quality and depth, not an early date.** So nothing in PM-3 is cut to save time, and I propose repairing the full engine alongside it.
+- **Ready to design, not yet ready to build.** Section 8 lists what is missing.
 
 ## 2. Where the existing designs clash
 
@@ -95,7 +96,7 @@ Every gap is given one area and one next step. The appendix lists all 133.
 | --- | --- | --- | --- | --- |
 | 1 | **Rating and positions** ([draft](position-rating-design.md), direction set) | S-06; which positions exist, how suited a player is to each, one rating | Short | Selection, simulation, prices, growth and AI clubs all wait for it |
 | 2 | **Your tactics and team** | S-01; saving a tactic, picking the eleven and bench, how both reach a match | Short | Must be in place before careers switch |
-| 3 | **Clubs and transfers** | S-02, S-09, S-12, S-21; club decisions, contracts, wages and income, a simple board budget rule, released players, asking prices, consent | Medium | Youth in PM-3 depends on it |
+| 3 | **Clubs and transfers** | S-02, S-09, S-12, S-21; club decisions, contracts, wages and income, a simple board budget rule, board-forced sales, players who ask to leave, foreign clubs, released players, asking prices, consent | Medium | Youth in PM-3 depends on it |
 | 4 | **Moving time forward** | S-16; what happened today, what stops the calendar, room for the inbox later | Short | Ships with the new calendar |
 | 5 | Set pieces and match rules | S-14, S-15 | Large | With the full-engine work |
 | 6 | Morale in matches, promises and talks | S-08, S-17; also players' relationship with their manager, man management, and playing out of position | Medium | After PM-3 |
@@ -132,15 +133,14 @@ PM-2 still needs your play-through and the participant round. Nothing here chang
 | 7 | Contracts for every club, both sides of the money, wages paid and income on, a board that sets the budget from the club's finances, places for youth and free agents, club standing | L | Design 3 |
 | 8 | Growth and youth intake (Y2, Y3), with clubs promoting, renewing and releasing, and a simple training focus | L | Steps 1 and 7 |
 | 9 | Prices with youth potential (Y4), asking prices, players who can refuse, and AI clubs buying and bidding | L | Step 8 |
-| 10 | A 30-season check of club strength, squad sizes, ages and money | S | Step 9 |
-| 11 | Player profile, player comparison (part of P5), Transfers, Finance and training focus screens, built in UI Toolkit (D-16) | L | Steps 7 to 9 |
+| 10 | Foreign clubs as simple buyers and sellers, before foreign leagues exist | M | Step 9 |
+| 11 | A 30-season check of club strength, squad sizes, ages and money | S | Step 10 |
+| 12 | Player profile, player comparison (part of P5), Transfers, Finance and training focus screens, built in UI Toolkit (D-16) | L | Steps 7 to 10 |
+| 13 | A small inbox with transfer news, board targets that fit the club, your manager's name, a settings screen, and tidier career pages | M | Step 12 |
 
 **You then play into a second season** in which players have grown, youngsters have arrived and the market has moved.
 
-**If there is room:** a small inbox with transfer news, board targets that fit the club, your manager's name, a settings screen, and tidier career pages.
-
-**If it is too much,** cut AI clubs bidding for your players first, then AI clubs buying. Do not cut contracts for every club, or AI clubs refusing and replacing
-players. Without those, the transfer screen can be exploited.
+**Nothing here is cut to save time** (M-13). If a step proves too large, it is split, not dropped.
 
 ### After PM-3
 
@@ -155,8 +155,8 @@ This order is a suggestion for D-15, which you decide at PM-2.
 | 4 | Playing your matches | Watching and managing career matches, highlights. Needs the full-engine work |
 | 5 | A bigger world | Cups, a second division, nations |
 
-**Playing your own matches is the hardest call here.** FM is built around it, and it would come late, because the full engine must first give believable scores. If it matters more to you than blocks 1 to 3,
-the engine work should start as soon as PM-2 is accepted.
+**Proposed for D-15: start the full-engine repairs as soon as PM-2 is accepted, alongside PM-3.** Playing your own matches needs them, the two simulations are meant to agree, and faults there take
+the longest to find. PM-3 should not wait for them, because its careers use the fast simulation.
 
 ## 6. Decisions
 
@@ -171,6 +171,22 @@ The owner answered these on December 26, 2026.
 | M-3 | Should you be able to spend money from sales? | **The club's board decides, depending on the club's finances** | A fixed share is out. A club's money barely matters today: wages are never paid and most income is off (G087). Both move into part 2, with a simple board rule |
 | M-4 | Should contracts really run out in PM-3? | **Yes:** renew, or he leaves free | It affects every club, so AI clubs must renew too |
 | M-5 | Should PM-3 be split into the two parts in section 5? | **Yes.** The owner left it to what suits the architecture | Part 2 is built on part 1: the rating, the dates, real minutes and a named manager for every club. Part 1 needs nothing from part 2. Saves may still break until release readiness (D-10), so the split adds no save conversions |
+
+**A second set, the same day** (roadmap D-21):
+
+| # | Topic | Decision |
+| --- | --- | --- |
+| M-6 | Length of a season | About 5 to 8 hours of play, with a way to skip ahead faster. This assumes you do not manage each match live |
+| M-7 | What always stops the calendar | Your matches, an injury or ban in your chosen eleven, a bid or contract that needs an answer, youth intake day, and the last days of the transfer window |
+| M-8 | A player you picked becomes unavailable | The game stops, suggests a replacement and lets you decide |
+| M-9 | The board selling a player against your wishes | It depends on the club and its board, your own standing in the game, and whether the offer is well above the player's value. If the club is in financial trouble, the board may take any financial decision itself |
+| M-10 | An unhappy player | He can ask to leave, and refusing costs morale. He cannot walk out of his contract |
+| M-11 | Foreign clubs before foreign leagues | Yes, in a simple form |
+| M-12 | Being sacked | The career goes on, and you look for another job |
+| M-13 | Priority | High quality, few bugs and plenty of depth. When it can be played matters little |
+
+M-9 leaves two things for design 3: how far above his value an offer must be for each kind of board, and which decisions the board can take over in trouble. A manager's standing is planned
+in PR #603's register of people, but not for its first version, so design 3 must bring a simple form of it forward.
 
 ### Can wait
 
@@ -206,7 +222,43 @@ They are not in the 133 or in the counts above. FM's own site could not be opene
 1. **You read the short names in the appendix** and note what you would miss from FM. This is the most useful one.
 2. **After part 1, compare one season side by side with FM,** screen by screen.
 
-## 8. Limits
+## 8. Ready to build?
+
+Checked on December 26, 2026. **Design work can go on now. Building PM-3 should wait until the first seven rows say yes.**
+
+| Check | Ready? | What is missing |
+| --- | --- | --- |
+| The gaps are known | Mostly | 133 listed and five more found. The owner's read of the list is the last check |
+| The order and owners are agreed | Yes | — |
+| PM-3 has its designs | No | Rating and positions has its direction. Your tactics and team, clubs and transfers, and moving time forward are not written |
+| The designs fit together | No | Nobody has read them as one set since these decisions. The last review of the fast simulation and career world designs still found two medium problems. They were fixed but not reviewed again |
+| Part 1's specifications are changed and approved | No | None has been changed |
+| Finished work is on `main` | No | Six open pull requests, #599 to #604. In a trial merge in turn, five hit conflicts, all in tracking and guide documents and none in code |
+| PM-2 is accepted | No | The owner's verdict and the participant round. The owner's play so far gave 14 findings |
+| The full engine can be trusted | No | About 10 goals a match, and changing formation or Duty swings scores too much. This blocks live matches, not PM-3 |
+
+The owner's rule from November 10, 2026 still stands: no formation or Duty controls for players until marking is fixed and checked. Design 2 must either meet it in the full engine or limit those controls to
+career matches in the fast simulation, once that has passed the same test.
+
+### Order from here
+
+1. Merge the open pull requests, one at a time, fixing the tracking documents each time.
+2. Finish PM-2 and sort its findings.
+3. Write designs 2 to 4, then read all the PM-3 designs together once and fix what clashes.
+4. Change the specifications for part 1 only, and approve them.
+5. Build part 1 one step at a time, with full-engine repairs beside it.
+
+Steps 1 to 3 can overlap.
+
+### Proposed quality bar for every PM-3 step
+
+- All automatic tests pass, and no serious fault from the step is left open.
+- An independent review finds only minor points.
+- A long automatic career, 30 seasons once growth exists, runs without errors. It gives the same result after saving and loading.
+- Football numbers such as goals, ages, prices and club strength stay in ranges written down beforehand.
+- The owner plays it before the next part starts.
+
+## 9. Limits
 
 - Nothing was run or measured for this map. It rests on the gap analysis and the designs listed at the top.
 - Areas, next steps, sizes and timing are judgements. A gap marked for PM-3 gets a first version, not everything FM does.
@@ -310,14 +362,14 @@ The [gap analysis](football-manager-gap-analysis.md#7-gap-register) has the full
 | G088 | Prices follow the wrong things | Clubs | Design | PM-3 part 2 |
 | G089 | Players accept any move and wage | Clubs | Design | PM-3 part 2 |
 | G090 | No club reputation; equal money | Clubs | Design | PM-3 part 2 |
-| G091 | No transfer news | People | Design | If room |
+| G091 | No transfer news | People | Design | PM-3 part 2 |
 | G092 | Fees posted to one club only | Clubs | Design | PM-3 part 2 |
 | G093 | No fog; scouting too slow | Clubs | Design | Depth |
 | G094 | No winter window | Clubs | Design | Depth |
 | G095 | No agents, clauses or fair play | Clubs | Design | Later |
 | G096 | No morale | People | Has a design | Depth |
 | G097 | Morale design would feel inert | People | Has a design | Depth |
-| G098 | No inbox or news | People | Design | If room |
+| G098 | No inbox or news | People | Design | PM-3 part 2 |
 | G099 | No playing-time promises or requests | People | Design | Depth |
 | G100 | Morale never reaches a match | Players | Design | Depth |
 | G101 | No conversations | People | Design | Depth |
@@ -329,11 +381,11 @@ The [gap analysis](football-manager-gap-analysis.md#7-gap-register) has the full
 | G107 | No supporters | World | Design | Later |
 | G108 | One league only | World | Design | Depth |
 | G109 | No cups | World | Design | Depth |
-| G110 | Same board target for every club | World | Design | If room |
+| G110 | Same board target for every club | World | Design | PM-3 part 2 |
 | G111 | Failing the board has no consequence | World | Build | Depth |
 | G112 | No job market or rival managers | World | Has a design | Depth |
 | G113 | No real dates; season is not a year | World | Has a design | PM-3 part 1 |
-| G114 | New career asks only for a club | World | Design | If room |
+| G114 | New career asks only for a club | World | Design | PM-3 part 2 |
 | G115 | No club vision, ultimatums or takeovers | World | Design | Later |
 | G116 | No nationality or call-ups | World | Has a design | Depth |
 | G117 | No continental or international play | World | Build | Later |
@@ -345,9 +397,9 @@ The [gap analysis](football-manager-gap-analysis.md#7-gap-register) has the full
 | G123 | One click per day | People | Design | PM-3 part 1 |
 | G124 | No rule for what stops the calendar | People | Design | PM-3 part 1 |
 | G125 | No page links, search or sorting | Screens | Design | PM-3 part 2 |
-| G126 | No settings screen | Screens | Build | If room |
+| G126 | No settings screen | Screens | Build | PM-3 part 2 |
 | G127 | A new career overwrites the autosave | Screens | Fix | PM-3 part 1 |
-| G128 | Career screens are long single pages | Screens | Build | If room |
+| G128 | Career screens are long single pages | Screens | Build | PM-3 part 2 |
 | G129 | No sound | Screens | Build | Depth |
 | G130 | No tutorial or explanations | Screens | Design | Later |
 | G131 | Saves can break between builds | Screens | Build | Later |
@@ -358,6 +410,7 @@ The [gap analysis](football-manager-gap-analysis.md#7-gap-register) has the full
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 1.3 | December 26, 2026 | Eight more owner decisions (M-6 to M-13). Foreign clubs join part 2, and nothing is cut for time. New section 8: ready to build, order from here, quality bar. |
 | 1.2 | December 26, 2026 | Design 1 has its direction. Design 6 also covers the manager's relationship with players, man management and playing out of position. |
 | 1.1 | December 26, 2026 | Records the owner's five answers. Wages and income (G087) move into part 2, because the board now judges by the club's money. |
 | 1.0 | December 26, 2026 | First version. |

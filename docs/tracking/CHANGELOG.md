@@ -12,7 +12,13 @@ break it, and do not edit historical entries.
 
 ---
 
-> **Last Updated:** December 26, 2026 (man management) — `docs/tracking/position-rating-design.md` v0.3 records the
+> **Last Updated:** December 26, 2026 (ready to build?) — Eight more owner decisions are recorded as D-21 in roadmap
+> v1.28 and as M-6 to M-13 in `docs/tracking/game-design-map.md`. The map has a new readiness check: design work can
+> go on, but PM-3 should not be built before the open pull requests are merged, PM-2 is accepted, the remaining
+> designs are written and read together, and the part 1 specifications are approved. It also proposes a quality bar.
+> The six gaps marked "if room" move into PM-3 part 2. Documentation only: no build or test was run.
+
+> **Last Updated (prior):** December 26, 2026 (man management) — `docs/tracking/position-rating-design.md` v0.3 records the
 > owner's decision that every manager and staff member has man management as an attribute. Documentation only.
 
 > **Last Updated (prior):** December 26, 2026 (rating draft, owner answers) — `docs/tracking/position-rating-design.md`
