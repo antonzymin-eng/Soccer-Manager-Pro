@@ -1,0 +1,41 @@
+# Source identity: pinned-host PM-2 acceptance run at main f87c1915
+# Created December 22, 2026. Purpose: commit, trees, worktrees, times and exit codes of every process in this run.
+
+commit: f87c19158dade6a481538c5cb69b0233c5813079 ("Merge pull request #598 from antonzymin-eng/claude/funny-gauss-a39xfj")
+origin/main at the end of the run (fetched 2026-12-23T05:01Z): the same commit
+tree (root): 5a084dc4d05d7ad15bd935e2899174499827a5fd
+tree src: ac1be9459e08672582e07399da48f498073d2ff4
+tree Packages: d71ce2b8dcdf897a4088717b7847023315f9423b
+tree ProjectSettings: 5dec802e2a7397b9e02b933200a8db0860bc5eea
+tree Assets: 59605cb658b051be53d5d7dc1b224ebe3965caa1
+
+worktrees: two new detached git worktrees at that commit, <worktree> "acc" and "chk", both with the trees above
+  sparse: everything except docs/tracking/evidence/ (wider than runbook 4.1 asks)
+  Git LFS content for src/, Assets/, Packages/ and ProjectSettings/ pulled before the first Unity launch
+  Assets/Scripts: directory junction to that worktree's own src/ (untracked)
+  Library before each compile: absent. git status --short before compile and after EditMode: 0 lines in both
+  "chk" ran check-driver.sh first and was cleaned (git clean -xdf) before Unity opened it
+
+driver check: bash tools/pm2-acceptance/check-driver.sh, 2026-12-23T02:47:50Z to 02:48:25Z, exit 0, HARNESS OK (check-driver.txt)
+
+# Compile and EditMode. Unity's exit code 2 on both EditMode runs means "not every test passed": each had
+# inconclusive cases and 0 failures. It is not a test failure.
+[rest] compile 2026-12-23T02:49:16Z 2026-12-23T02:51:14Z exit=0 errorCS=0 tundra-success=1
+[rest] editmode 2026-12-23T02:51:14Z 2026-12-23T03:15:23Z exit=2 errorCS=0 porcelain=0
+[matchengine] compile 2026-12-23T02:49:16Z 2026-12-23T02:51:11Z exit=0 errorCS=0 tundra-success=1
+[matchengine] editmode 2026-12-23T02:51:11Z 2026-12-23T03:25:57Z exit=2 errorCS=0 porcelain=0
+
+# Player builds, in worktree "acc" after its EditMode run (player-build.txt)
+[build] player build 2026-12-23T03:26:11Z 2026-12-23T03:26:19Z exit=1 errorCS=3 finished=0
+[build] player build 2 (screencapture module) 2026-12-23T03:26:48Z 2026-12-23T03:27:53Z exit=0 errorCS=0 finished=1
+
+# Player runs: driver v2.6, with graphics, one at a time. exit= is the player's exit code (0 = PASS).
+[player] careers absent before the season: nothing of the owner's to move
+[player] season-1 2026-12-23T03:35:47Z 2026-12-23T04:59:53Z exit=0 result=PASS badlines=0
+[player] resume-a-1 2026-12-23T05:00:11Z 2026-12-23T05:18:45Z exit=0 result=PASS badlines=0
+[player] resume-b-1 2026-12-23T05:18:46Z 2026-12-23T05:25:24Z exit=0 result=PASS badlines=0
+[player] careers matched careers-after-resume-b-1 and was deleted 2026-12-23T05:25:38Z
+
+unity: 6000.4.9f1 (f7258d6eebbe), revision 16197005
+host: owner's Windows 11 Home 10.0.26300 (x64) machine (i5-9300H), Mono scripting backend
+owner's open Editor: not used. It stayed open on the owner's own checkout.

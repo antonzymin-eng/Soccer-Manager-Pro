@@ -1,0 +1,4 @@
+PASS
+SUMMARY matchdays=38 daySteps=267 minutes=84.0 banEvents=67 distinctBannedPlayers=61 distinctClubsWithABan=20 banMatchesServed=119 servedNotFielded=119 fieldedWhileSuspended=0 peakSuspended=7 standingsReadbacks=38 readbacksWithFailures=0 truncatedCells=0 pointsTies=202 byGD=174 byGF=19 byClubId=9 failures=0
+TIEBREAK-EVIDENCE complete
+ROLL savedSeason 0->1 ok=True

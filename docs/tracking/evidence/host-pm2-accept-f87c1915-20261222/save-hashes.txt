@@ -1,0 +1,30 @@
+Player save folders at each step, SHA-256 and size. <persistentDataPath>/careers did not exist before the season.
+
+careers-after-season-1: after the season (Season 2, round 0); then deleted
+  6a96bff0a7bba5b5e844ebc310e0292e0a353518d0041ca8b958d9272c76cde8      408  autosave.slot
+  8651a4e7f66189442ccdb716fc413aa3406a5fc05e368bf41bf319c70d3e80a7   116843  autosave.tdsave
+
+careers-after-resume-a-1: after process 1 quit; left in place for process 2
+  1960761bb7afac33937efa9949c4b1c139e9bacf15285e0a63c6118efaca2e05      406  autosave.slot
+  70add6aa8ce023f51761c2c8661d72352c9bc91c1889e6e3dda617b0defb25a6   118115  autosave.tdsave
+  49b1828c8529b967f0e2b24a58e5b65d49c9e199ed6bf713d75ca3d61142021f      405  manual-1.slot
+  59140312c6b159badc14079b71dbc7ce46e7e2d0a48f874f0b866d4f111dd64e   117779  manual-1.tdsave
+  a7dac0bdf90752572136a3cb40f0fc22077966b8ea25d895203368911af2c11c      406  manual-2.slot
+  70add6aa8ce023f51761c2c8661d72352c9bc91c1889e6e3dda617b0defb25a6   118115  manual-2.tdsave
+
+careers-after-resume-b-1: after process 2 quit; then deleted
+  9439acfb4c4047298af3ca970ca4528c9bbcf43b901fc483ed4a021b88865328      406  autosave.slot
+  70add6aa8ce023f51761c2c8661d72352c9bc91c1889e6e3dda617b0defb25a6   118115  autosave.tdsave
+  49b1828c8529b967f0e2b24a58e5b65d49c9e199ed6bf713d75ca3d61142021f      405  manual-1.slot
+  59140312c6b159badc14079b71dbc7ce46e7e2d0a48f874f0b866d4f111dd64e   117779  manual-1.tdsave
+  a7dac0bdf90752572136a3cb40f0fc22077966b8ea25d895203368911af2c11c      406  manual-2.slot
+  70add6aa8ce023f51761c2c8661d72352c9bc91c1889e6e3dda617b0defb25a6   118115  manual-2.tdsave
+  04017ec63b3fd92ae3957f2c10d4a7f068857ebd3c3d2102e114230e4a715565      406  manual-3.slot
+  70add6aa8ce023f51761c2c8661d72352c9bc91c1889e6e3dda617b0defb25a6   118115  manual-3.tdsave
+
+resume-a-1: process 1's own copies, the baseline process 2 compared against
+  59140312c6b159badc14079b71dbc7ce46e7e2d0a48f874f0b866d4f111dd64e   117779  resume-a-manual-1.tdsave
+  70add6aa8ce023f51761c2c8661d72352c9bc91c1889e6e3dda617b0defb25a6   118115  resume-a-manual-2.tdsave
+
+resume-b-1: process 2's own copies, if any
+  70add6aa8ce023f51761c2c8661d72352c9bc91c1889e6e3dda617b0defb25a6   118115  resume-b-manual-3.tdsave
