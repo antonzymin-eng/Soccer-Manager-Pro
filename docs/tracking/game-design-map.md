@@ -1,6 +1,6 @@
 # Game design map
 
-**Created:** December 26, 2026 · **Version:** 1.1\
+**Created:** December 26, 2026 · **Version:** 1.2\
 **Status:** ORDER AGREED. The owner settled the five decisions in section 6 on December 26, 2026 (roadmap D-20). It changes no specification, and each design still needs its own approval before code.\
 **Purpose:** Shows what has to be designed to close the gaps with Football Manager (FM), who owns each piece, what depends on what, and what belongs in PM-3.\
 **Based on:** the [gap analysis](football-manager-gap-analysis.md) (133 gaps, 21 shared pieces), the [youth and growth design](youth-growth-facilities-design.md),
@@ -93,12 +93,12 @@ Every gap is given one area and one next step. The appendix lists all 133.
 
 | # | Design | Covers | Size | Why then |
 | --- | --- | --- | --- | --- |
-| 1 | **Rating and positions** ([draft](position-rating-design.md), waiting for your review) | S-06; which positions exist, how suited a player is to each, one rating | Short | Selection, simulation, prices, growth and AI clubs all wait for it |
+| 1 | **Rating and positions** ([draft](position-rating-design.md), direction set) | S-06; which positions exist, how suited a player is to each, one rating | Short | Selection, simulation, prices, growth and AI clubs all wait for it |
 | 2 | **Your tactics and team** | S-01; saving a tactic, picking the eleven and bench, how both reach a match | Short | Must be in place before careers switch |
 | 3 | **Clubs and transfers** | S-02, S-09, S-12, S-21; club decisions, contracts, wages and income, a simple board budget rule, released players, asking prices, consent | Medium | Youth in PM-3 depends on it |
 | 4 | **Moving time forward** | S-16; what happened today, what stops the calendar, room for the inbox later | Short | Ships with the new calendar |
 | 5 | Set pieces and match rules | S-14, S-15 | Large | With the full-engine work |
-| 6 | Morale in matches, promises and talks | S-08, S-17 | Medium | After PM-3 |
+| 6 | Morale in matches, promises and talks | S-08, S-17; also players' relationship with their manager, man management, and playing out of position | Medium | After PM-3 |
 | 7 | Board, jobs, staff and facilities | S-11, with W5 and Y6 to Y7 | Medium | After clubs have money |
 | 8 | Cups, divisions and nations | S-20 | Medium | Last |
 
@@ -358,5 +358,6 @@ The [gap analysis](football-manager-gap-analysis.md#7-gap-register) has the full
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 1.2 | December 26, 2026 | Design 1 has its direction. Design 6 also covers the manager's relationship with players, man management and playing out of position. |
 | 1.1 | December 26, 2026 | Records the owner's five answers. Wages and income (G087) move into part 2, because the board now judges by the club's money. |
 | 1.0 | December 26, 2026 | First version. |

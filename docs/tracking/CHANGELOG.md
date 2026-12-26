@@ -12,8 +12,15 @@ break it, and do not edit historical entries.
 
 ---
 
-> **Last Updated:** December 26, 2026 (PM-3 order and the rating draft) — The owner answered the five questions in
-> `docs/tracking/game-design-map.md`, now v1.1. Roadmap v1.27 records them as D-20: PM-3 in two parts, the manager
+> **Last Updated:** December 26, 2026 (rating draft, owner answers) — `docs/tracking/position-rating-design.md` v0.2
+> records four owner decisions: almost every player has some familiarity with other positions, ability is shown as
+> stars, playing out of position lowers all mental attributes, and it can hurt morale depending on the manager.
+> Familiarity is now stored for each player, and the morale rule is planned for design 6 of the map (v1.2), because
+> no specification owns a player's relationship with his manager or a man-management skill. The Python model was
+> changed and run again. No specification or code changed. Documentation only: no build or test was run.
+
+> **Last Updated (prior):** December 26, 2026 (PM-3 order and the rating draft) — The owner answered the five questions in
+> `docs/tracking/game-design-map.md`. Roadmap v1.27 records them as D-20: PM-3 in two parts, the manager
 > picks the eleven, AI clubs share one set of rules that each club runs separately, each board sets its budget from
 > the club's finances, and contracts expire. Because club money now matters, wages and income (gap G087) move into
 > part 2. `open-issues.md` notes the direction for `regen-club-strength` and `transfer-counterparty-ledger`; both

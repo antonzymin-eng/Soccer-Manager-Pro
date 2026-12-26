@@ -40,8 +40,23 @@ for e in _S.replace('\n', '|').split('|'):
     for x, y in ((a, b), (MIR.get(a, a), MIR.get(b, b))): S[x, y] = S[y, x] = v
 for p in P[1:]: S['GK', p] = S[p, 'GK'] = 0
 assert len(S) == 144
-KNOW = [IX[a] for a in 'Decisions Anticipation Positioning Marking Concentration Teamwork'.split()]
-LOSS = 500        # per mille lost from the six reading attributes at suitability 0
+KNOW = [IX[a] for a in 'Decisions Vision Composure Anticipation WorkRate Aggression Positioning Concentration Teamwork'.split()]
+LOSS = 500        # per mille lost from the nine mental attributes at familiarity 0
+KNOWS = 750       # per mille: from here on he "knows" the position
+EXTRA = (5, 45, 35, 15)   # percent of outfield players who start with 0, 1, 2 or 3 personally learned positions
+
+
+def base(main): return {p: S[main, p] for p in P}
+
+
+def familiarity(rng, main):
+    f = base(main)
+    if main == 'GK': return f
+    n = rng.choices(range(4), EXTRA)[0]; near = [p for p in P[1:] if 400 <= f[p] < 900]
+    for _ in range(n):
+        if not near: break
+        p = rng.choices(near, [f[x] for x in near])[0]; near.remove(p); f[p] = max(f[p], rng.randint(KNOWS, 950))
+    return f
 
 
 def effective(a, s, loss=None):
@@ -49,9 +64,9 @@ def effective(a, s, loss=None):
     return [v * f // 10 if i in KNOW else v * 100 for i, v in enumerate(a)]   # hundredths of a point
 
 
-def rating(a, main, pos, loss=None):
+def rating(a, fam, pos, loss=None):
     """Hundredths of a point on the 1 to 20 scale, whole numbers only."""
-    w = W[ROW[pos]]; e = effective(a, S[main, pos], loss)
+    w = W[ROW[pos]]; e = effective(a, fam[pos], loss)
     return sum(x * y for x, y in zip(w, e)) // sum(w)
 
 
@@ -66,7 +81,7 @@ def profile(pos):
 def level(pos):
     """Rounds the profile, then moves single attributes by one until the position rates TARGET as closely as whole numbers allow."""
     x = [round(v) for v in profile(pos)]
-    miss = lambda y: abs(rating(y, pos, pos) - TARGET * 100)
+    miss = lambda y: abs(rating(y, base(pos), pos) - TARGET * 100)
     while True:
         best = min(((miss(x[:i] + [x[i] + d] + x[i+1:]), W[ROW[pos]][i], i, d) for i in range(31) for d in (-1, 1) if W[ROW[pos]][i]))
         if best[0] >= miss(x): return x
@@ -79,6 +94,8 @@ PROF = {p: level(p) for p in P}
 def use_all_attributes():
     global W, PROF
     W = FULL; PROF = {p: level(p) for p in P}
+
+
 TEMPLATE = dict(GK=3, LB=2, RB=2, CB=4, DM=1, CM=3, LM=1, RM=1, AM=1, LW=1, RW=1, ST=3)
 F = {'4-4-2': 'GK LB CB CB RB LM CM CM RM ST ST'.split(), '4-3-3': 'GK LB CB CB RB DM CM CM LW ST RW'.split(),
      '4-2-3-1': 'GK LB CB CB RB DM DM LW AM RW ST'.split()}
@@ -91,14 +108,14 @@ def squad(rng, delta=0):
     for p, n in TEMPLATE.items():
         for _ in range(n):
             q = rng.randint(-1, 1)
-            sq.append((p, [max(1, min(20, PROF[p][i] + q + delta + rng.randint(-3, 3))) for i in range(31)]))
+            sq.append((p, [max(1, min(20, PROF[p][i] + q + delta + rng.randint(-3, 3))) for i in range(31)], familiarity(rng, p)))
     return sq
 
 
 def best_eleven(sq, form):
     """Best total rating: exact assignment (Hungarian method) of players to the eleven places."""
     n, m = 11, len(sq); INF = 10**9
-    c = [[-(rating(a, mp, pos) if (mp == 'GK') == (pos == 'GK') else -10**6) for mp, a in sq] for pos in F[form]]
+    c = [[-(rating(a, fam, pos) if (mp == 'GK') == (pos == 'GK') else -10**6) for mp, a, fam in sq] for pos in F[form]]
     u, v, p, way = [0]*(n+1), [0]*(m+1), [0]*(m+1), [0]*(m+1)
     for i in range(1, n+1):
         p[0] = i; j0 = 0; mn = [INF]*(m+1); used = [False]*(m+1)
@@ -125,7 +142,7 @@ def greedy(sq, form):
     r = []
     for pos in F[form]:
         r.append(max((k for k in range(len(sq)) if k not in r and (sq[k][0] == 'GK') == (pos == 'GK')),
-                     key=lambda k: (rating(sq[k][1], sq[k][0], pos), -k)))
+                     key=lambda k: (rating(sq[k][1], sq[k][2], pos), -k)))
     return r
 
 
@@ -136,7 +153,11 @@ def old_eleven(sq, form, order=None):
     return r
 
 
-def eleven_rating(sq, e, form): return sum(rating(sq[k][1], sq[k][0], pos) for k, pos in zip(e, F[form])) / 1100
+def eleven_rating(sq, e, form): return sum(rating(sq[k][1], sq[k][2], pos) for k, pos in zip(e, F[form])) / 1100
+
+
+def stars(r, middle):
+    return max(.5, min(5, int((3 + (r - middle) / 1.5) * 2 + .5) / 2))
 
 
 def main():
@@ -144,12 +165,12 @@ def main():
     print('1. Average player, by main position (rows), rated at each position (columns)')
     print('main  ' + ' '.join('%5s' % p for p in P))
     pool = {p: [x[1] for _ in range(400) for x in squad(rng) if x[0] == p][:400] for p in P}
-    for m in P: print('%-5s ' % m + ' '.join('%5.1f' % (st.mean(rating(a, m, p) for a in pool[m]) / 100) for p in P))
+    for m in P: print('%-5s ' % m + ' '.join('%5.1f' % (st.mean(rating(a, base(m), p) for a in pool[m]) / 100) for p in P))
     alls = [(m, a) for m in P[1:] for a in pool[m]]
-    print('average profile at its own position: %.2f to %.2f' % tuple(f(rating(PROF[p], p, p) / 100 for p in P) for f in (min, max)))
-    print('\n2. Outfield players who rate higher at some other position than their own: %.1f%% (%.1f%% if suitability is ignored)' % tuple(
-        100 * st.mean(max(rating(a, m, p, l) for p in P[1:]) > rating(a, m, m) for m, a in alls) for l in (500, 0)))
-    sp = [st.pstdev([rating(a, m, m) / 100 for a in pool[m]]) for m in P]
+    print('average profile at its own position: %.2f to %.2f' % tuple(f(rating(PROF[p], base(p), p) / 100 for p in P) for f in (min, max)))
+    print('\n2. Before personal positions: outfield players who rate higher at some other position than their own: %.1f%% (%.1f%% if familiarity is ignored)' % tuple(
+        100 * st.mean(max(rating(a, base(m), p, l) for p in P[1:]) > rating(a, base(m), m) for m, a in alls) for l in (500, 0)))
+    sp = [st.pstdev([rating(a, base(m), m) / 100 for a in pool[m]]) for m in P]
     print('   spread of ratings inside a position, one standard deviation: %.2f to %.2f points' % (min(sp), max(sp)))
 
     print('\n3. Team selection, 600 squads: average rating of the eleven in its places')
@@ -164,6 +185,14 @@ def main():
               'players changed %.1f | played away from main position %.1f' % (f, st.mean(opt), st.mean(gr), 100 * st.mean(a - b > .001 for a, b in zip(opt, gr)),
               st.mean(old), st.mean(stk), st.mean(diff), st.mean(out)))
 
+    ps = [(x, s) for s in sqs for x in s if x[0] != 'GK']
+    kn = [sum(x[2][p] >= KNOWS for p in P) - 1 for x, _ in ps]
+    print('\n   Outfield players who know (75%% or more) no other position: %.0f%%, one: %.0f%%, two: %.0f%%, three or more: %.0f%%' % tuple(100 * st.mean(k == i if i < 3 else k > 2 for k in kn) for i in range(4)))
+    print('   Outfield players who rate higher somewhere than in their main position: %.0f%%' % (100 * st.mean(max(rating(x[1], x[2], p) for p in P[1:]) > rating(x[1], x[2], x[0]) for x, _ in ps)))
+    for f in F:
+        v = [s[k][2][pos] for s in sqs[::4] for k, pos in zip(best_eleven(s, f), F[f])]
+        print('   %-8s automatic picks: starters at 90%% familiarity or more %.0f%%, below 70%% %.1f%%, below 50%% %.1f%%' % (f, 100 * st.mean(x >= 900 for x in v), 100 * st.mean(x < 700 for x in v), 100 * st.mean(x < 500 for x in v)))
+
     print('\n4. A group is missing (4-4-2, average clubs): rating of the eleven')
     av = [squad(rng) for _ in range(150)]
     full = st.mean(eleven_rating(s, best_eleven(s, '4-4-2'), '4-4-2') for s in av); print('  full squad %.2f' % full)
@@ -176,7 +205,7 @@ def main():
     for l in (0, 250, 500, 750):
         LOSS = l
         print('  loss %3d: CB at DM %.1f, at LB %.1f, at ST %.1f | places filled away from main position in 4-3-3: %.1f of 11' % (
-            l, *[st.mean(rating(a, 'CB', p) for a in pool['CB']) / 100 for p in ('DM', 'LB', 'ST')],
+            l, *[st.mean(rating(a, base('CB'), p) for a in pool['CB']) / 100 for p in ('DM', 'LB', 'ST')],
             st.mean(sum(s[k][0] != pos for k, pos in zip(best_eleven(s, '4-3-3'), F['4-3-3'])) for s in av)))
     LOSS = 500
 
@@ -191,7 +220,27 @@ def main():
     print('\n7. Worked example: all attributes 10, but Tackling, Positioning, Strength and Heading 15; main position centre back')
     for q in ('CB', 'LB', 'DM', 'ST'):
         w = W[ROW[q]]; e = effective(ex, S['CB', q])
-        print('  %-3s %.2f = %d / %d; Decisions, Anticipation, Positioning count as %s' % (q, rating(ex, 'CB', q) / 100, sum(x * y for x, y in zip(w, e)), sum(w), [e[i] / 100 for i in KNOW[:3]]))
+        print('  %-3s %.2f = %d / %d; mental attributes at 10 count as %.2f, Positioning as %.2f' % (q, rating(ex, base('CB'), q) / 100, sum(x * y for x, y in zip(w, e)), sum(w), e[IX['Decisions']] / 100, e[IX['Positioning']] / 100))
+
+
+    print('\n8. Stars: 3 stars = average of the best eleven, one star = 1.5 rating points, rounded to halves')
+    own, other, gap = [], [], []
+    for s in av:
+        e = best_eleven(s, '4-4-2'); m = eleven_rating(s, e, '4-4-2')
+        for k, x in enumerate(s): (own if k in e else other).append(stars(rating(x[1], x[2], x[0]) / 100, m))
+    for n, v in (('first eleven', own), ('others in the squad', other)):
+        print('  %-20s ' % n + ' '.join('%.1f:%2.0f%%' % (h / 2, 100 * st.mean(x == h / 2 for x in v)) for h in range(1, 11)))
+    print('  a typical starter of a club 3 points stronger: %.1f stars, 3 points weaker: %.1f' % (stars(14.6, 11.6), stars(8.6, 11.6)))
+
+    print('\n9. Morale, per mille, played out of position in a match every 7 days (fades 5% a day, cap 200)')
+    for name, fam in (('CB at ST', 150), ('CB at LB', 600), ('LB at LW', 500), ('CM at DM', 850)):
+        for who, rel, skill in (('good', 900, 900), ('neutral', 500, 500), ('poor', 100, 100)):
+            hit = -(max(0, 700 - fam) * (2000 - rel - skill) // 10000)
+            x = 0; low = []
+            for _ in range(10):
+                x = max(-200, x + hit); low.append(x)
+                for _ in range(7): x = -(-x * 950 // 1000)
+            print('  %-9s %-8s one match %4d, after 5 in a row %4d, after 10 %4d' % (name, who, low[0], low[4], low[9]))
 
 
 main()

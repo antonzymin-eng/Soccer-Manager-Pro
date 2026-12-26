@@ -1,6 +1,11 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 26, 2026 (PM-3 order and the rating draft) (v2.392) — Documentation only.
+**Last Updated:** December 26, 2026 (rating draft, owner answers) (v2.393) — Documentation only. No file added.
+**Modified:** `docs/tracking/position-rating-design.md` (v0.2), its model in
+`docs/tracking/evidence/position-rating-model-20261226/`, `docs/tracking/game-design-map.md` (v1.2),
+`docs/tracking/CHANGELOG.md` and this manifest.
+
+**Last Updated (prior):** December 26, 2026 (PM-3 order and the rating draft) (v2.392) — Documentation only.
 **New:** `docs/tracking/position-rating-design.md` and `docs/tracking/evidence/position-rating-model-20261226/`
 (`README.md`, `rating_model.py`, `output.txt`, `SHA256SUMS`). **Modified:** `docs/tracking/game-design-map.md` (v1.1),
 `docs/tracking/youth-growth-facilities-design.md` (v0.4), `docs/tracking/path-to-playable-roadmap.md` (v1.27),
@@ -4609,7 +4614,7 @@ account: `docs/tracking/spec-error-log.md` v2.39.
 | `docs/tracking/architecture-governance/schemas/temporary-activation-baseline.schema.json` | Canonical finite activation-baseline schema; strict state is sealed and mechanically empty. |
 | `docs/tracking/football-manager-gap-analysis.md` | **ANALYSIS** (Dec 25, 2026) — consolidated comparison of System XI with the Football Manager series: gap register, shared causes, ownership conflicts and open questions. Authorizes no work. |
 | `docs/tracking/fm-gap-analysis-20261225/` (9 files) | README and the eight area reports behind the gap analysis, with citations. The consolidated document wins where they differ. |
-| `docs/tracking/position-rating-design.md` | **PROPOSAL** (Dec 26, 2026) — twelve positions, one rating per position, suitability and team selection. Awaits owner review. |
+| `docs/tracking/position-rating-design.md` | **DIRECTION SET** (Dec 26, 2026) — twelve positions, one rating per position, familiarity, team selection, star display and the morale effect of playing out of position. |
 | `docs/tracking/evidence/position-rating-model-20261226/` (4 files) | Rough Python model behind the rating draft, with its output. Not a measurement of the game. |
 | `docs/tracking/game-design-map.md` | **ORDER AGREED** (Dec 26, 2026; D-20) — one owner for each shared piece, clashes between existing designs, the designs still to write, the two-part PM-3 and the owner's decisions. Each design still needs approval. |
 | `docs/tracking/youth-growth-facilities-design.md` | **DIRECTION APPROVED** (Dec 26, 2026) — owner decisions and design for youth intake, player growth, academies and facilities. Y1 in PM-3 part 1, Y2 to Y4 in part 2. |
