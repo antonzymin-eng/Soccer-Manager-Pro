@@ -12,7 +12,75 @@ break it, and do not edit historical entries.
 
 ---
 
-> **Last Updated:** December 24, 2026 (PR #600 second review) — Two follow-ups to ERR-043-005 and a
+> **Last Updated:** December 26, 2026 (tactics and team draft) — New DRAFT `docs/tracking/tactics-and-team-design.md`:
+> the manager picks the eleven and bench, keeps up to three plans, sets answers for losing and winning, and sees only
+> settings that work. Every match starts from one record owned by #30. Three owner questions are open (T-1 to T-3).
+> The owner agreed the quality bar in `docs/tracking/game-design-map.md`. Design supplements: 70. Documentation only:
+> no build or test was run.
+
+> **Last Updated (prior):** December 26, 2026 (ready to build?) — Eight more owner decisions are recorded as D-21 in roadmap
+> v1.28 and as M-6 to M-13 in `docs/tracking/game-design-map.md`. The map has a new readiness check: design work can
+> go on, but PM-3 should not be built before the open pull requests are merged, PM-2 is accepted, the remaining
+> designs are written and read together, and the part 1 specifications are approved. It also proposes a quality bar.
+> The six gaps marked "if room" move into PM-3 part 2. Documentation only: no build or test was run.
+
+> **Last Updated (prior):** December 26, 2026 (man management) — `docs/tracking/position-rating-design.md` v0.3 records the
+> owner's decision that every manager and staff member has man management as an attribute. Documentation only.
+
+> **Last Updated (prior):** December 26, 2026 (rating draft, owner answers) — `docs/tracking/position-rating-design.md`
+> records four owner decisions: almost every player has some familiarity with other positions, ability is shown as
+> stars, playing out of position lowers all mental attributes, and it can hurt morale depending on the manager.
+> Familiarity is now stored for each player, and the morale rule is planned for design 6 of the map (v1.2), because
+> no specification owns a player's relationship with his manager or a man-management skill. The Python model was
+> changed and run again. No specification or code changed. Documentation only: no build or test was run.
+
+> **Last Updated (prior):** December 26, 2026 (PM-3 order and the rating draft) — The owner answered the five questions in
+> `docs/tracking/game-design-map.md`. Roadmap v1.27 records them as D-20: PM-3 in two parts, the manager
+> picks the eleven, AI clubs share one set of rules that each club runs separately, each board sets its budget from
+> the club's finances, and contracts expire. Because club money now matters, wages and income (gap G087) move into
+> part 2. `open-issues.md` notes the direction for `regen-club-strength` and `transfer-counterparty-ledger`; both
+> stay open. The youth design v0.4 has its timing. New PROPOSAL `docs/tracking/position-rating-design.md`: twelve
+> positions, one rating per position, suitability, and selection for the formation being played, with a rough Python
+> model in `docs/tracking/evidence/position-rating-model-20261226/`. The design-supplement count is 69. No
+> specification or code changed. Documentation only: no build or test was run.
+
+> **Last Updated (prior):** December 26, 2026 (game design map) — New PROPOSAL `docs/tracking/game-design-map.md`,
+> written because the owner asked to step back and plan the whole game before building the first youth
+> steps. It gives each of the 21 shared pieces from the gap analysis one proposed owner, assigns all 133 gaps
+> an area, a next step and a time, lists ten clashes between the existing designs, and proposes four designs to
+> write next, a two-part PM-3 and five owner decisions. Five features missing from the gap list are named.
+> `docs/tracking/youth-growth-facilities-design.md` v0.3 records that the owner approved its direction with Y1
+> to Y4 in PM-3, and that this timing is on hold until the map is reviewed; its trial calendar now follows the
+> published 2026/27 dates, checked in `docs/tracking/evidence/ukraine-season-calendar-20261226/`. No
+> specification, roadmap, code or decision-register change. Documentation only: no build or test was run.
+
+> **Last Updated (prior):** December 26, 2026 (youth, growth and facilities design) — New DRAFT
+> `docs/tracking/youth-growth-facilities-design.md` records the owner's fifteen decisions on youth, growth and
+> facilities and proposes how they fit together: a Ukrainian league calendar, a yearly intake and a youth
+> group at every club, growth towards a fixed potential, one capped rule for everything that changes growth
+> speed, a yearly minutes limit for young players, slow-moving academy standing, and facilities that wear out.
+> Eight steps (Y1 to Y8); Y1 to Y4 are proposed for PM-3. A Python model and its output are in
+> `docs/tracking/evidence/youth-growth-model-20261226/`; it is not a measurement of the game. Version 0.2
+> settles its three open questions (youth groups in PM-3, a peacetime setting, invented clubs in real towns).
+> Awaiting owner approval as a whole: no specification, code or roadmap change. League facts come from
+> search summaries because the Ukrainian sites could not be opened. No build or test was run.
+
+> **Last Updated (prior):** December 25, 2026 (Football Manager gap analysis) — New
+> `docs/tracking/football-manager-gap-analysis.md` compares System XI's approved design and code with
+> the Football Manager series. Eight area reports (243 items, kept in
+> `docs/tracking/fm-gap-analysis-20261225/`) and the owner's 14 PM-2 play findings are merged into 133 gaps, 21
+> shared missing pieces and 9 proposed exclusions. Recent work (owner decisions D-18 and D-19, PRs
+> #601 to #603 and the PM-3 scope) fully covers 18 in direction and partly covers 39. The other 76
+> (9 critical) are outside that recent work; 23 of those have no owner, and the rest have an approved
+> spec, existing code, a known defect or a recorded decision. Version 1.1 corrects nine points after
+> a Codex review and follows PR #603 at `96349d5e`; version 1.2 adds which part of P6 must precede
+> interactive and delegated career matches. It also
+> lists faults that no project log appears to record; none is filed as an ERR or open issue yet.
+> It authorizes no work and changes no spec, roadmap order, source, schema, RNG stream, domain tag or
+> draw order. Findings come from reading code and specs: no test, build or match was run, and the
+> dotnet gate was not run because no code changed.
+
+> **Last Updated (prior):** December 24, 2026 (PR #600 second review) — Two follow-ups to ERR-043-005 and a
 > version label. A #43 division snapshot now refuses two clubs that disagree about a match that is
 > the only one either has played. At `441950a6`, a four-club division where both clubs in one
 > fixture claimed the win survived a save round trip. The three contradictory test cases failed
