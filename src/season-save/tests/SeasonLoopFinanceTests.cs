@@ -1,7 +1,8 @@
 // ============================================================================
 // File:     src/season-save/tests/SeasonLoopFinanceTests.cs
 // Created:  2026-09-11
-// Modified: 2026-11-04 (ERR-040-004 genesis ceilings)
+// Modified: 2026-12-22 (#43 T1 review, ERR-030-060)
+// Prior-Modified: 2026-11-04 (ERR-040-004 genesis ceilings)
 // Author:   —
 // Spec:     Club Finances & Economy #40 §3.2/§3.4/§4.1-§4.3/§7.1 T2b,
 //           T-FN-LIFE-001, T-FN-ORD-001/003, T-FN-DET-002; Season Loop #30 §3.5;
@@ -19,6 +20,7 @@ using System.Reflection.Emit;
 
 using NUnit.Framework;
 
+using TacticalDirector.Competition;
 using TacticalDirector.ClubFinances;
 using TacticalDirector.Discipline;
 using TacticalDirector.LivingWorld;
@@ -88,6 +90,7 @@ namespace TacticalDirector.SeasonSave.Tests
             SeasonLoop restored = SeasonLoop.Restore(
                 world,
                 SeasonStateCodec.Encode(season),
+                new CompetitionSet(),
                 RoundResolutionMode.QuickSimAll,
                 financesOrNull: System.Array.Empty<ClubFinanceEntry>());
 
@@ -618,4 +621,5 @@ namespace TacticalDirector.SeasonSave.Tests
 // | 1.6 | 2026-10-09 | — | ERR-030-053: lock pending-day refusal and already-completed day settlement. |
 // | 1.7 | 2026-10-13 | — | Preserve T3b1 identity locks using zero-revenue pre-season inputs under the config-owned gate. |
 // | 1.8 | 2026-11-04 | — | ERR-040-004: bootstrap and between-boundary ceilings are the genesis base values, not zero. |
+// | 1.9 | 2026-12-22 | — | Pass the explicit competition registry at the save/restore seam. |
 #endregion

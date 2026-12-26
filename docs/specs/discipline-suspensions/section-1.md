@@ -1,7 +1,8 @@
 # Discipline & Suspensions #44 — Section 1: Introduction
 
 **Created:** July 24, 2026
-**Last Updated:** November 20, 2026 (v0.6 — #44 T3 extends discipline coverage to quick-sim fixtures.)
+**Last Updated:** December 22, 2026 (v0.7 — Record the authoritative league partition constant from #43 T0.)
+**Last Updated (prior):** November 20, 2026 (v0.6 — #44 T3 extends discipline coverage to quick-sim fixtures.)
 **Last Updated (prior):** August 15, 2026, yet later still again (v0.5 — reviewed-findings pass: **`ERR-044-007`**
 (M2) corrected KD-4's `FilterAvailable(in Squad) → Squad)` signature — the method has never taken `in
 Squad` alone; it is `FilterAvailable(Squad squad, DisciplineState state, int competitionId)`, verified
@@ -25,7 +26,7 @@ made explicit)
 decrements per played club fixture the player did NOT appear in, not per played fixture full stop;
 matters only in the extremis tier, #30 §2.3 F9's depleted-squad back-fill)
 **Last Updated (prior):** July 24, 2026 (v0.1 — initial)
-**Version:** 0.6
+**Version:** 0.7
 **Status:** APPROVED
 
 ---
@@ -79,15 +80,13 @@ the #30 model (Season & Competition Loop §3.4.1). Both use #44's existing commi
 
 **Upstream (needs):** the engine's Tier A card/substitution events via the #37-class tap (#17's
 event model), #27 (`PlayerId`/`Squad`, read-only), #30 (the flow #44 hooks, via the composition
-root). **Downstream (deferred consumers):** #38 (screens), #43 (partitions), #46 (news
+root), and #43 (the league partition constant). **Downstream (deferred consumers):** #38 (screens), #46 (news
 aggregation of bans).
 
 Reference DAG: `compositionRoot → {#30, #44}`, `#44 → {#17 (event types), #27 (read-only), #16
 (`CanonicalSerializer`'s byte helpers only — `DisciplineSaveCodec`'s single `using` in the assembly —
-never #16's RNG service), project-constants (shared `[GT]` config, read-only)}` — the full four-entry
-`discipline.asmdef` reference set (`EventSystem`, `PlayerDatabase`, `DeterministicSim`,
-`ProjectConstants`), matching §4.1.
-**Acyclic.** #44 does **not** reference #30, #43, #38, #16's RNG service, or engine internals.
+never #16's RNG service), project-constants (shared `[GT]` config), #43 (league id)}`, matching §4.1.
+**Acyclic.** #44 does **not** reference #30, #38, #16's RNG service, or engine internals.
 **No RNG stream, no domain tag, no ordinal** (the #37/#49 positive property — no #16 row needed).
 
 ## 1.4 Key decisions
@@ -131,7 +130,7 @@ never #16's RNG service), project-constants (shared `[GT]` config, read-only)}` 
   +1; kind 2 ⇒ yellows +1 **and** a dismissal ban; kind 1 ⇒ a dismissal ban (no yellow).
   Double-counting is structurally impossible; no de-dup table exists.
 - **KD-6 (partition key + hygiene — bans FOLLOW the player).** The tally keys `(PlayerId,
-  CompetitionId)`, `CompetitionId = 0` at minimal (an `int` — no #43 reference). On a #31
+  CompetitionId)`, `CompetitionId = LEAGUE_COMPETITION_ID` at minimal (the integer constant owned by #43). On a #31
   transfer re-key the tally + unserved bans **migrate** old→new `PlayerId` (a ban follows the
   player — the deliberate contrast with #32's drop-on-transfer knowledge rule, recorded so the
   two hygiene rules are never conflated); retirement drops the entry. Delivery: the FR-TX-022
@@ -158,4 +157,5 @@ throughout; no float.
 | 0.4 | 2026-08-15 | — | **`ERR-044-008`**, reviewed-findings pass: §1.2's `#37` bullet corrected — "one tap feeds both when built" is the identical refuted claim fixed at §4.3/§7.3/§8.1, found here on a full-file sweep for other instances; restated to name #44's own `IDisciplineTickLedgerTap`. See `spec-error-log.md` `ERR-044-008`. |
 | 0.5 | 2026-08-15 | — | **Reviewed-findings pass.** **`ERR-044-007`:** KD-4's `FilterAvailable(in Squad) → Squad)` signature corrected to the landed three-parameter form (`Squad squad, DisciplineState state, int competitionId`) — verified against `src/discipline/Availability.cs`; the old form misstated the method as a predicate over `Squad` alone rather than over the tally. **`ERR-044-006`:** KD-4's "byte-identity-locked (the #32 T-SC-VIEW-001 class)" clause removed — §9 G6 withdrew the identical parenthetical the same day, tracing it to `T-DC-VIEW-001`, a test deleted as tautological at C1/C2 AR round 1 and never replaced (§5.4); replaced with G6's construction argument. See `spec-error-log.md` `ERR-044-006`, `ERR-044-007`. |
 | 0.6 | 2026-11-20 | — | #44 T3 extends discipline coverage to quick-sim fixtures. |
+| 0.7 | 2026-12-22 | — | Record the authoritative league partition constant from #43 T0. |
 #endregion

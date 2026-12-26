@@ -209,9 +209,10 @@ it frames:
 - `LivingWorldConstants.WORLD_STORE_FORMAT_VERSION` — the world composite framing.
 - `SeasonSaveConstants.SEASON_SAVE_FORMAT_VERSION` — **the season file framing (this note).**
 
-On load, a `SEASON_SAVE_FORMAT_VERSION` mismatch throws (fail-loud) — **no cross-version migration at
-Stage 0**, the same posture as every sibling version gate. The four inner versions ride inside their
-respective sub-blobs and are re-checked by `WorldStore.Restore` / the match decode path.
+An unsupported `SEASON_SAVE_FORMAT_VERSION` throws on load. The original v1 codec read only v1.
+The [current frame contract](../specs/season-competition-loop/appendices.md) accepts v8 league saves
+with an implicit competition binding and writes v9. The inner versions ride inside their respective
+sub-blobs and are checked by their owning decoders.
 
 ### KD-5 — Reuse the match save through a public blob API, don't reach into internals
 

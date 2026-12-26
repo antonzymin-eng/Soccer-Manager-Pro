@@ -1,6 +1,7 @@
 // File:     src/season-save/SeasonSaveBlobs.cs
 // Created:  2026-07-22
-// Modified: 2026-10-20 (L2 doc drift — class summary FR list names #31 FR-TX-012)
+// Modified: 2026-12-22 (#43 T1)
+// Prior-Modified: 2026-10-20 (L2 doc drift — class summary FR list names #31 FR-TX-012)
 //           Prior: 2026-10-18 (#31 T1 — gains TransfersBlob)
 //           Prior: 2026-09-10 (#40 T1b, ERR-030-049 — gains FinanceBlob)
 //           Prior: 2026-08-13 (#44 T1, roadmap C1 — gains DisciplineBlob)
@@ -20,14 +21,15 @@
 namespace TacticalDirector.SeasonSave
 {
     /// <summary>
-    /// The ten byte sub-blobs a season save carries (unified-season-save-design.md KD-2 + #30
+    /// The opaque sub-blobs a season save carries (unified-season-save-design.md KD-2 + #30
     /// FR-SN-019 + #29 FR-TR-018 + #41 FR-MD-017 + #28 FR-PG-017 + #44 Appendix B + #40 FR-FN-020 + #31 FR-TX-012): the living-world composite
     /// (<see cref="WorldBlob"/>), the season state (<see cref="SeasonBlob"/>), the #29 training block
     /// (<see cref="TrainingBlob"/>), the #41 medical block (<see cref="MedicalBlob"/>), the #30
     /// appearance block (<see cref="AppearanceBlob"/>), the #28 career-state block
     /// (<see cref="ProgressionBlob"/>), the #44 discipline block (<see cref="DisciplineBlob"/>) and the
     /// #40 finance block (<see cref="FinanceBlob"/>) and the #31 transfers block (<see cref="TransfersBlob"/>)
-    /// — all nine always present — and the match save (<see cref="MatchBlob"/>, <c>null</c> when the season had no
+    /// plus the #43 competition block (<see cref="CompetitionBlob"/>, present in v9)
+    /// and the match save (<see cref="MatchBlob"/>, <c>null</c> when the season had no
     /// in-progress match — KD-3). Produced by <see cref="SeasonSaveCodec.Decode"/>;
     /// <see cref="SeasonSaveManager"/> reconstructs the actual <c>WorldStore</c> /
     /// <see cref="SeasonState"/> / training + medical state / <c>MatchEngine</c> from them. Kept opaque
@@ -79,6 +81,9 @@ namespace TacticalDirector.SeasonSave
         /// #31 subsystem wired carries a well-formed zero-club block (#31 FR-TX-012).</summary>
         public readonly byte[] TransfersBlob;
 
+        /// <summary>The opaque #43 block, or null for the legacy v8 frame.</summary>
+        public readonly byte[] CompetitionBlob;
+
         /// <summary>The match save blob (<c>MatchSaveManager.Encode</c>), or <c>null</c> if the season
         /// had no in-progress match (KD-3).</summary>
         public readonly byte[] MatchBlob;
@@ -94,6 +99,7 @@ namespace TacticalDirector.SeasonSave
             byte[] disciplineBlob,
             byte[] financeBlob,
             byte[] transfersBlob,
+            byte[] competitionBlob,
             byte[] matchBlob)
         {
             WorldBlob = worldBlob;
@@ -105,6 +111,7 @@ namespace TacticalDirector.SeasonSave
             DisciplineBlob = disciplineBlob;
             FinanceBlob = financeBlob;
             TransfersBlob = transfersBlob;
+            CompetitionBlob = competitionBlob;
             MatchBlob = matchBlob;
         }
     }
@@ -126,4 +133,5 @@ namespace TacticalDirector.SeasonSave
 // |         |            |        | the ninth sub-blob.                                               |
 // | 1.7     | 2026-10-18 | —      | #31 T1: gains TransfersBlob (always present) — the tenth sub-blob. |
 // | 1.8     | 2026-10-20 | —      | L2 doc drift (comments only): the class summary's FR list now cites #31 FR-TX-012. |
+// | 1.9 | 2026-12-22 | — | Compose the competition registry in the season save. |
 #endregion

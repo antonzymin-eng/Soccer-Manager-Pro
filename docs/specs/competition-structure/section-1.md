@@ -1,8 +1,9 @@
 # Competition Structure #43 — Section 1: Introduction
 
 **Created:** July 24, 2026
-**Last Updated:** July 24, 2026 (v0.1 — initial)
-**Version:** 0.1
+**Last Updated:** December 22, 2026 (v0.2 — Align the dependency map with §4.1 (ERR-043-002).)
+**Last Updated (prior):** July 24, 2026 (v0.1 — initial)
+**Version:** 0.2
 **Status:** APPROVED
 
 ---
@@ -53,16 +54,16 @@ never changes (KD-8, one code path).
 
 ## 1.3 Dependencies
 
-**Upstream (needs):** #30 (the instance-ready machinery + the (a') point, via the composition
-root), #27 (the club universe, read-only ids), #16 (determinism namespace; the `competition.draws`
-keyed stream at the deep tier).
+**Upstream data and services:** The season composition root calls #30's round-robin machinery
+and supplies club identities when later tiers need them. #43 T1 uses #16's canonical serializer.
+Keyed competition draws remain a deep-tier consumer of #16.
 
 **Downstream (consumers, deferred — no interface built, FR-LW-031):** #44 (per-competition
 suspension scoping via `CompetitionId`), #36 (tournament overlay), #40 (per-competition prize
 money, deep), #38 (competition/bracket screens).
 
-Reference DAG: `compositionRoot → {#30, #43}`, `#43 → {#27, #16}` (minimal subset `{#27}`).
-**Acyclic.** #43 does **not** reference #30, #40, #44, #36, #38, or #22.
+**T1 reference DAG (ERR-043-002).** SeasonSave → Competition, Discipline → Competition for the
+league id, and Competition → DeterministicSim for the codec. See §4.1 for the composition boundary.
 
 ## 1.4 Key decisions
 
@@ -127,4 +128,5 @@ deterministic transform (no draw). One world clock; the minimal tier is draw-fre
 | Version | Date | Author | Notes |
 |---|---|---|---|
 | 0.1 | 2026-07-24 | — | Initial §1 (scope, out-of-scope seams, dependencies, KD-1..KD-8, determinism posture), promoted from design supplement v0.3. Status IN REVIEW. |
+| 0.2 | 2026-12-22 | — | Align the dependency map with §4.1 (ERR-043-002). |
 #endregion

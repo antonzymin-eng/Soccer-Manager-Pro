@@ -1,6 +1,7 @@
 // File:     src/season-save/tests/SeasonFinancePersistenceTests.cs
 // Created:  2026-09-10
-// Modified: 2026-10-18 (#31 T1 — call sites carry the transfers block)
+// Modified: 2026-12-22 (#43 T1 review, ERR-030-060)
+// Prior-Modified: 2026-10-18 (#31 T1 — call sites carry the transfers block)
 //           Prior: 2026-10-09
 // Author:   —
 // Spec:     Club Finances & Economy #40 FR-FN-020/021/025; Season & Competition Loop #30 Appendix B.1;
@@ -15,6 +16,7 @@ using System.IO;
 
 using NUnit.Framework;
 
+using TacticalDirector.Competition;
 using TacticalDirector.ClubFinances;
 using TacticalDirector.Discipline;
 using TacticalDirector.InjuriesMedical;
@@ -96,7 +98,8 @@ namespace TacticalDirector.SeasonSave
                 ProgressionEngine.Empty,
                 new DisciplineState(),
                 disciplineWired: false,
-                finances, transfersOrNull: null);
+                finances, transfersOrNull: null,
+                competitions: new CompetitionSet());
         }
 
         private static void AssertSameFinances(ClubFinanceEntry[] expected, ClubFinanceEntry[] actual)
@@ -157,6 +160,7 @@ namespace TacticalDirector.SeasonSave
             SeasonLoop resumed = SeasonLoop.Restore(
                 loaded.World,
                 SeasonStateCodec.Encode(loaded.Season),
+                loaded.Competitions,
                 RoundResolutionMode.QuickSimAll,
                 financesOrNull: loaded.Finances);
 
@@ -252,6 +256,7 @@ namespace TacticalDirector.SeasonSave
             SeasonSaveManager.Save(loop, null, path);
             SeasonSaveContents contents = SeasonSaveManager.Load(path);
             return SeasonLoop.Restore(contents.World, SeasonStateCodec.Encode(contents.Season),
+                contents.Competitions,
                 RoundResolutionMode.QuickSimAll, financesOrNull: contents.Finances);
         }
 
@@ -295,6 +300,7 @@ namespace TacticalDirector.SeasonSave
                 () => SeasonLoop.Restore(
                     world,
                     SeasonStateCodec.Encode(season),
+                    new CompetitionSet(),
                     RoundResolutionMode.QuickSimAll,
                     financesOrNull: missing));
 
@@ -312,4 +318,5 @@ namespace TacticalDirector.SeasonSave
 // | 1.3     | 2026-10-08 | —      | PR #491 review: label whole-save zero-revenue continuation precisely. |
 // | 1.4 | 2026-10-09 | — | ERR-030-053: final-day guard and whole-save continuation survive restore. |
 // | 1.5 | 2026-10-18 | — | #31 T1 (ERR-030-054): long-form Save call site passes transfersOrNull: null. |
+// | 1.6 | 2026-12-22 | — | Pass the explicit competition registry at the save/restore seam. |
 #endregion
