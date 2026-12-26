@@ -1,5 +1,6 @@
 // File:     src/discipline/DisciplineConstants.cs
-// Modified: 2026-11-20 (#44 T3 review: distinguish the threshold from measured card rates.)
+// Modified: 2026-12-22 (#43 T0: bind the league key to its owning catalogue.)
+// Prior:    2026-11-20 (#44 T3 review: distinguish the threshold from measured card rates.)
 // Created:  2026-08-13
 // Modified: 2026-08-15, later still (reviewed findings pass, L2/L4 — v1.5: L2 — CardKindRed's and
 //           CardKindSecondYellow's doc comments still said "Single-consumer mirror … as CardKindYellow",
@@ -38,6 +39,7 @@
 // Purpose:  Every numeric constant for #44 accumulation, ban lengths, the partition key and the save
 //           block's identity. No magic literals in DisciplineRules or DisciplineSaveCodec.
 
+using TacticalDirector.Competition;
 using TacticalDirector.EventSystem;
 using static TacticalDirector.ProjectConstants.GameplayConfigHolder;
 
@@ -102,22 +104,10 @@ namespace TacticalDirector.Discipline
         #region Cross
 
         /// <summary>
-        /// [CROSS] The minimal-tier <c>CompetitionId</c> partition key (FR-DC-012) — a verbatim copy of
-        /// APPROVED Competition Structure #43's <c>LEAGUE_COMPETITION_ID</c> (Appendix A, value 0,
-        /// FR-CP-004: "instance 0 — the #30 league binding"). #44 consumes this value read-only and
-        /// never sets it independently — the same argument that re-tags <see cref="CardKindYellow"/>
-        /// three rows up, per the root <c>CLAUDE.md</c> tag table (a value defined in another APPROVED
-        /// spec and consumed read-only is <c>[CROSS]</c>, never <c>[FIXED]</c>).
-        /// <para>
-        /// <b>The literal <c>0</c> stays a literal.</b> #43 has no <c>src/</c> assembly, so there is no
-        /// <c>CompetitionStructureConstants</c> symbol to bind this mirror to — unlike
-        /// <see cref="CardKindYellow"/>'s real <c>EventSystemConstants</c> reference, this is a
-        /// same-value coincidence recorded as a citation, not a compiler-checked mirror, until #43
-        /// lands an assembly. Per-competition tallies are a T3 partition activation over the
-        /// <c>(PlayerId, CompetitionId)</c> key, not a rewrite.
-        /// </para>
+        /// [CROSS] The minimal-tier partition key (FR-DC-012), owned by Competition Structure #43
+        /// Appendix A (FR-CP-004).
         /// </summary>
-        public const int LeagueCompetitionKey = 0;
+        public const int LeagueCompetitionKey = CompetitionConstants.LEAGUE_COMPETITION_ID;
 
         /// <summary>
         /// [CROSS] Card kind: a first (or non-promoting) caution — <c>CardIssuedEvent.CardKind</c>'s own
@@ -294,4 +284,5 @@ namespace TacticalDirector.Discipline
 // |         |            |        | row is unchanged (docs/ is not this pass's tree) and is reported. |
 // | 1.6     | 2026-09-16 | —      | W2 is active; the cited foul/card calibration remains pre-tackle and must be re-measured before any separate retuning pass. |
 // | 1.7 | 2026-11-20 | — | #44 T3 review: describe the provisional quick-sim exposure at the accumulation threshold. |
+// | 1.8 | 2026-12-22 | — | Mirror #43's league id through its authoritative constant. |
 #endregion

@@ -1,7 +1,8 @@
 # Football-Judgment Proxy Review
 
 > **Created:** August 4, 2026
-> **Updated:** September 14, 2026 — **#31 T0 discharges both C6-deferred transfer findings in PR #407.** The one-unit accept/reject cliff is replaced by a deterministic synchronous `CounterOffered` band, and Stage 2 now carries always-on #27 coarse-position scarcity so disabling/defering #33/#28/#34 refinements does not revert to a context-blind valuation. Both are code + approved-spec back-props + regression locks; no RNG is introduced. Counts move **34 recorded / 5 fixed / 29 open → 34 / 7 / 27**. The assembly-less subset moves **6 specs / 8 findings → 5 / 6** (#34, #36, #43, #46, #54), leaving the workable queue unchanged at **21**.
+> **Updated:** December 24, 2026 — #43 now has a `src/` assembly (T0–T2). Its FR-CP-026 finding governs the T3 knockout tie-break, which is not built, so it stays open and deferred to T3. Counts are unchanged: 27 open, 6 deferred by rule, 21 workable.
+> **Updated (prior):** September 14, 2026 — **#31 T0 discharges both C6-deferred transfer findings in PR #407.** The one-unit accept/reject cliff is replaced by a deterministic synchronous `CounterOffered` band, and Stage 2 now carries always-on #27 coarse-position scarcity so disabling/defering #33/#28/#34 refinements does not revert to a context-blind valuation. Both are code + approved-spec back-props + regression locks; no RNG is introduced. Counts move **34 recorded / 5 fixed / 29 open → 34 / 7 / 27**. The assembly-less subset moves **6 specs / 8 findings → 5 / 6** (#34, #36, #43, #46, #54), leaving the workable queue unchanged at **21**.
 > **Updated (prior):** August 24, 2026 (round-2 M/L pass, L6) — **adding the chain entry that commit `9fca357`
 > (round-1's #28 Medium/Low close-out) landed without.** That commit made two edits to this file with no
 > governing `Updated:` line of its own — FR-CS-056/057 applied to a tracking document, whose only
@@ -662,9 +663,10 @@ creation — that separation is the acceptance test that the stages are genuinel
   lookup — overturning it is an owner decision about the spec's stated design intent, not a patch.
 - **Management-layer findings** (#31, #34, #54, #43, #36, #27, #28): the three-stage frame does not
   map literally (there is no "execution" of a sacking), but P1, P3, and P5 apply unchanged.
-- **Assembly-less class — deferred BY RULE, not by priority** *(added August 21, 2026; current count updated September 14).* Five of the
-  specs itemized in §2/§3 still have no `src/` assembly — **#34, #36, #43, #46, #54** — and they carry
-  **6 of the 27 open findings** (#34 ×1, #36 ×1, #43 ×1, #46 ×1, #54 ×2). #31's two findings discharged at T0. Those remaining fixes do
+- **Assembly-less class — deferred BY RULE, not by priority** *(added August 21, 2026; current count updated December 24).* Four of the
+  specs itemized in §2/§3 still have no `src/` assembly — **#34, #36, #46, #54** — and they carry
+  **5 of the 27 open findings** (#34 ×1, #36 ×1, #46 ×1, #54 ×2). #43 has an assembly, but its one finding
+  governs the unbuilt T3 knockout tie-break and is deferred to that landing under the same rule. #31's two findings discharged at T0. Those remaining fixes do
   **not** land ahead of their spec's T0 code. The formula-patch process immediately above requires
   spec + code in the same commit, and this project's standard for a landed fix is a test that fails
   when the fix is reverted; with no assembly, neither half can be executed, so what would ship is

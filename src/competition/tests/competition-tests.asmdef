@@ -1,0 +1,23 @@
+{
+    "name": "TacticalDirector.Competition.Tests",
+    "rootNamespace": "TacticalDirector.Competition.Tests",
+    "references": [
+        "TacticalDirector.Competition",
+        "TacticalDirector.Discipline",
+        "UnityEngine.TestRunner",
+        "UnityEditor.TestRunner"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

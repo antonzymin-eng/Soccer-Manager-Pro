@@ -1,6 +1,8 @@
 # Path to Playable — Implementation Roadmap
 
-**Last Updated:** December 22, 2026 — v1.25: Checklist items 2 and 3 are **done at `f87c1915`**: the pinned-host acceptance season and the two-process quit-and-resume both returned `PASS` ([receipt](evidence/host-pm2-accept-f87c1915-20261222/README.md)). PM-2 is **not yet accepted**: owner play (item 4) and S1's participant round (item 5) are open.
+**Last Updated:** December 24, 2026 — v1.26: C6's backlog count reflects #43's assembly. Its one review finding stays deferred, now to #43 T3.
+
+**Last Updated (prior):** December 22, 2026 — v1.25: Checklist items 2 and 3 are **done at `f87c1915`**: the pinned-host acceptance season and the two-process quit-and-resume both returned `PASS` ([receipt](evidence/host-pm2-accept-f87c1915-20261222/README.md)). PM-2 is **not yet accepted**: owner play (item 4) and S1's participant round (item 5) are open.
 
 **Last Updated (prior):** December 21, 2026 (later) — v1.24: Checklist item 1 is **done**: the owner merged the Squad and Availability screens in PR #595 (`ed642d33`). Items 2 and 3 are next and have no remaining blocker; the acceptance head is the owner's choice. At `ed642d33`, `bash tools/pm2-acceptance/check-driver.sh` gave `HARNESS OK` (exit 0) on Windows Git Bash with .NET SDK 8.0.425, against the rebuilt ClientApp assemblies. It is not a Unity compile, so driver v2.6 is still uncompiled by Unity.
 
@@ -395,9 +397,10 @@ them past PM-3 on purpose, and §10 is explicit that finishing the specification
 roadmap's job. The implementation order is unchanged — it stays this document's. C6 governs only
 where hardening work *attaches*: **inside the landing, never ahead of it.**
 
-**Standing consequence for the live backlog.** Five specs carrying itemized findings in the
-football-judgment proxy review still have no `src/` assembly — **#34, #36, #43, #46, #54**. They hold
-**six** of the review's **27 open findings**. #31 leaves this class with its PR #407 T0 landing and
+**Standing consequence for the live backlog.** Four specs carrying itemized findings in the
+football-judgment proxy review still have no `src/` assembly — **#34, #36, #46, #54**. They hold
+**five** of the review's **27 open findings**. #43 now has an assembly (T0–T2), but its one finding is
+about the T3 knockout tie-break, which has no code yet, so it stays deferred until T3. #31 leaves this class with its PR #407 T0 landing and
 discharges both deferred findings in code + spec + tests. The other **21** findings remain the workable
 queue today.
 
@@ -948,6 +951,8 @@ save it.
 | **D5** ◑ | **#31 minimal — T0 IMPLEMENTED by PR #407.** New `src/transfers/` production/test assemblies provide integer valuation, always-on #27 positional scarcity, deterministic Accepted/CounterOffered/Rejected negotiation, contract/window/spend state and atomic manager `SubmitBid`. The two C6-deferred football-judgment findings are discharged. **T2 LANDED October 20, 2026** (career-season-save lane; AR rounds 2-3 the same day: the window closes 38 days after the next opening fixture, independent of when the client rolls (ERR-031-011); the minimal tier leaves the AI counterparty's #40 ledger untouched, an open owner decision; ERR-031-012/013): the production roster port re-homes under stable ids; `SubmitTransferBid` stages against the club's exact #40 value; genesis seeding; the staged roll step (d″); ERR-031-006..010, ERR-030-055/056. A new career cannot BUY until its first settlement, because #40's genesis transfer budget is 0 (see open-issues). **T1 LANDED October 18, 2026** (career-season-save lane): magic-led `XFER` `TransfersSaveCodec` (ERR-031-003) composed into the season frame v8 (ERR-030-054); the loop carries a cloned `TransfersState` through its constructor and `Restore`; coherence at composition/Save/Load; fifth destination guard. **T2 owner blockers resolved October 19, 2026**: bootstrapped squads now hold 23 (ERR-031-004) and PlayerIds are stable across transfers with `NextPlayerId` the single allocator (ERR-031-005) (see the [archived entry](open-issues-resolved.md#transfers-t2-capacity)). **REMAINDER:** T3 personality/CA/staff/wage/multi-day/rival-bid depth. No RNG stream/domain promotion at T0. | #31 §7 |
 | **D6** ✅ | **#50 decision** — see C4. **DECIDED October 18, 2026 (owner, D-10): saves are breakable through PM-3.** A `SEASON_SAVE_FORMAT_VERSION` bump rejects older saves; the client lists them as Incompatible and never loads them; #50 stays parked in Wave 8. **Extended November 3, 2026 (D-10):** until the release-readiness checkpoint (D-14). | §6; §5-P7 D-P7-5 |
 
+**Owner-approved #43 T1 exception to D-10.** The v9 reader accepts v8 league saves with matching nested versions. It restores the implicit league binding and writes v9 on the next save. D-10 remains the rule for other format changes. See [client compatibility](interactive-unity-client-design.md).
+
 ---
 
 ## 6. Governance gaps — the *minimum* that closes them
@@ -1156,6 +1161,7 @@ which is now the critical path to **PM-1** and to any calibrated table:
 
 | Version | Date | Change |
 |---------|------|--------|
+| v1.26 | December 24, 2026 | C6 backlog: #43 has an assembly; its one finding stays deferred to T3. No order or decision changed. |
 | v1.25 | December 22, 2026 | Checklist items 2 and 3 done at `f87c1915` after the pinned-host acceptance run; §1 PM-2 status and the measured season time updated. Items 4 and 5 stay open. No decision, scope or order changed. |
 | v1.24 | December 21, 2026 | Checklist item 1 done: Squad and Availability merged in PR #595 (`ed642d33`). Career-lane item 4 and the C3 row are updated to match. `check-driver.sh` reports `HARNESS OK` at `ed642d33`; Unity has still not compiled the driver. Items 2 and 3 are next. No decision, scope or order changed. |
 | v1.23 | December 21, 2026 | Checklist item 1: record the passing pinned-host checks for the Squad and Availability candidate at `1b7c8810`; the item closes on merge. |

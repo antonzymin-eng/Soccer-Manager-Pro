@@ -1,7 +1,8 @@
 # Season & Competition Loop Specification #30 — Section 4: Architecture
 
 **Created:** July 22, 2026
-**Last Updated:** November 5, 2026 (v1.7 — ERR-030-059 / DOC-L4: complete optional transfer ownership, restore/persistence and mutation API inventory.)
+**Last Updated:** December 22, 2026 (v1.8 — Record the v9 competition block and season-save composition (ERR-030-060).)
+**Last Updated (prior):** November 5, 2026 (v1.7 — ERR-030-059 / DOC-L4: complete optional transfer ownership, restore/persistence and mutation API inventory.)
 **Last Updated (prior):** November 5, 2026 (v1.6 — ERR-030-059: list live owner transfer diagnosis and headroom observer wrappers.)
 **Last Updated (prior):** October 18, 2026 (v1.5 — ERR-030-054: the §4 file-map frame-version line carried to 8 for #31 T1)
 **Last Updated (prior):** October 9, 2026 (v1.4 — ERR-030-053: document the final-day precondition without a new save cursor)
@@ -25,7 +26,7 @@ this section's own recorded omission class after the v0.4 and v0.6 rows below. N
 **Last Updated (prior):** August 8, 2026, later same day (v0.5 — AR pass 14 L4: §4.2's leftover 1 → 2 delta line corrected to 1 → 4; the tests list marked illustrative)
 **Last Updated (prior):** August 8, 2026 (v0.4 — balance-pass AR pass 13 M3: §4 was three landings stale — §4.4's third signature copy deleted in favour of Appendix B, §4.3 gains the career pair + AdvanceDays, §4.2 the eight T1/T2/D2 files)
 **Last Updated (prior):** July 26, 2026 (v0.3 — ERR-030-012 §4.5 keyed-not-cursor correction + ERR-030-013 §4.6 producer-record location, both found at #30 T2 implementation; prior v0.2 section-file PASS-1 reconciliation, §9.3)
-**Version:** 1.7
+**Version:** 1.8
 **Status:** APPROVED
 **Source:** `docs/tracking/season-competition-loop-design.md` v0.2
 
@@ -61,9 +62,10 @@ reference the season-save tests already carry.
 ```
 src/season-save/
 ├── season-save.asmdef            ← existing; gains PlayerDatabase ref (already in the tests asmdef); + ClubFinances at #40 T1b (ERR-030-049), an intra-Tier-7 edge
-├── SeasonSaveConstants.cs        ← existing; SEASON_SAVE_FORMAT_VERSION 1 → 8 across #30 T1 / #29-#41 T1 / D2 / #28 T1 / #44 T1 / #40 T1b / #31 T1 (ERR-030-032 — this line read "1 → 4", one landing stale; ERR-030-035 carries it to 6, ERR-030-049 to 7, ERR-030-054 to 8); + SEASON_STATE_FORMAT_VERSION
+├── SeasonSaveConstants.cs        ← existing; SEASON_SAVE_FORMAT_VERSION 1 → 9 across #30 T1 / #29-#41 T1 / D2 / #28 T1 / #44 T1 / #40 T1b / #31 T1 / #43 T1 (ERR-030-060) (ERR-030-032 — this line read "1 → 4", one landing stale; ERR-030-035 carries it to 6, ERR-030-049 to 7, ERR-030-054 to 8); + SEASON_STATE_FORMAT_VERSION
 ├── SeasonSaveCodec.cs            ← existing; Encode/Decode gain the season block (§4.4)
-├── SeasonSaveContents.cs         ← existing; gains the reconstructed SeasonState
+├── CompetitionBlock.cs          ← opaque COMP wrapper for the #43 T1 encoding (ERR-030-060)
+├── SeasonSaveContents.cs         ← reconstructed season and competition registry
 ├── SeasonSaveManager.cs          ← existing; Save/Load gain the season parameter (§4.4)
 ├── SeasonState.cs                ← NEW: the serialized season surface (§2.2)
 ├── Fixture.cs                    ← NEW
@@ -272,4 +274,5 @@ fully-qualify `MatchEngine` and any `player-database` type that shares a bare na
 | 1.5 | 2026-10-18 | — | **ERR-030-054** (#31 T1): `SeasonSaveConstants.cs` file-map line carries `SEASON_SAVE_FORMAT_VERSION` 1 → 8 (the mandatory `XFER` transfers sub-blob). |
 | 1.6 | 2026-11-05 | — | ERR-030-059: list live owner transfer diagnosis and headroom observer wrappers. |
 | 1.7 | 2026-11-05 | — | ERR-030-059 / DOC-L4: complete optional transfer ownership, restore/persistence and mutation API inventory. |
+| 1.8 | 2026-12-22 | — | Record the v9 competition block and season-save composition (ERR-030-060). |
 #endregion

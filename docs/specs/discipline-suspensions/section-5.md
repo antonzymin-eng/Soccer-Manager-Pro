@@ -1,7 +1,8 @@
 # Discipline & Suspensions #44 — Section 5: Test Plan
 
 **Created:** July 24, 2026
-**Last Updated:** November 20, 2026 (v0.10 — Record quick-sim card verification at the season-loop entry point.)
+**Last Updated:** December 22, 2026 (v0.11 — Update the FR-DC-022 construction check for the #43 constant reference.)
+**Last Updated (prior):** November 20, 2026 (v0.10 — Record quick-sim card verification at the season-loop entry point.)
 **Last Updated (prior):** August 16, 2026, following the M18 pass (v0.9 — reviewed-findings pass, three
 findings. **M-1:** T-DC-FOLD-003 gains the fifth seed/substitution-boundary test citation the M18 pass
 left out (`Constructor_OnPitchAgentIdCountOutOfRange_Throws`), matching `section-2.md` v0.16's
@@ -58,7 +59,7 @@ return, ERR-044-005), **T-DC-SAV-003** (F2's negative-`PlayerId` refusal at both
 §5.6 updated to reflect the corrected table; §9's G14 re-checked against it and left unchanged — see
 that section's own version history for the verification note.)
 **Last Updated (prior):** July 24, 2026 (v0.3 — cross-set AR pass 3; prior v0.2 PASS-1, v0.1 initial)
-**Version:** 0.10
+**Version:** 0.11
 **Status:** APPROVED
 
 ---
@@ -376,7 +377,7 @@ one such case, **FR-DC-020**, tracked as a §9.2 follow-up.
 | FR-DC-019 | **Construction** | No RNG stream, domain tag or `SubsystemOrdinals` entry to assert against — zero `DOMAIN_TAG`/`SubsystemOrdinal`/`SplitMix`/RNG-service occurrences in `src/discipline/**`; `discipline.asmdef` references `EventSystem`, `PlayerDatabase`, `DeterministicSim` (for `CanonicalSerializer` only), `ProjectConstants`. See §5.5's withdrawal note and G3. |
 | FR-DC-020 | **Construction (audit) — GAP** | No `float`/`double`/`decimal` declared in `src/discipline/**`; integer-only save layout. **No test enforces this and one would have a real failure mode** — recorded as a §9.2 follow-up, not claimed as coverage. |
 | FR-DC-021 | Test + Construction | T-DC-DET-001 for the state half; the filtered-squad half follows from it by the purity of `IsAvailable`/`MarkSuspended`/`FilterAvailable` over integer fields. |
-| FR-DC-022 | Construction | `discipline.asmdef` declares no #38 (`ui-framework`), #43 or #46 reference and the assembly defines no interface facing them; the only interface it owns is `IDisciplineTickLedgerTap`, whose producer and consumer both exist (FR-CS-048/049). |
+| FR-DC-022 | Construction | `discipline.asmdef` references #43 for the league constant. It declares no #38 (`ui-framework`) or #46 reference, and the assembly defines no interface facing these three assemblies; the only interface it owns is `IDisciplineTickLedgerTap`, whose producer and consumer both exist (FR-CS-048/049). |
 
 **Failure modes.** §2.3's rows beyond F1..F4 are covered too: **F6** by T-DC-FOLD-004, **F2** by
 T-DC-SAV-003, and **F5** by the T-DC-BAN-004 withdrawal record (ERR-044-003 — a fail-loud #44 no
@@ -403,4 +404,5 @@ hygiene-hook wiring remain at their minimal boundaries.
 | 0.8 | 2026-08-16, latest of all | — | **Reviewed-findings pass, finding M18.** Four refusals landed and unit-tested in `CardLedgerFoldTests.cs` had no §5.2 citation: **T-DC-FOLD-003** extended with the seed/substitution boundary refusals (`ERR-044-021`/`ERR-044-022`) — `Constructor_SeedMapsOnePlayerToTwoAgentIds_ThrowsAndNamesBothIdsAndThePlayer`, `Substitution_OutgoingEqualsIncoming_Throws`, `Substitution_WithAnOccupiedOnPitchIncoming_ThrowsInsteadOfDestroyingTheOutgoingsMapping`, `Substitution_WithABenchOutgoing_Throws`; new **T-DC-FOLD-005 (F7, `ERR-044-020`)** — `ObserveTick_SkippedTick_ThrowsAndNamesBothTicks`, `ObserveTick_AfterPartialTickFailure_LatchesAndRefusesEvenAConsecutiveTick`. §5.6's **FR-DC-002** row corrected `Construction` → `Test + Construction`, naming T-DC-FOLD-005 as what now carries the row's "lossless" clause. `section-2.md` v0.15 in the same commit adds the matching §2.3 F1/F7 rows. |
 | 0.9 | 2026-08-16, following the M18 pass | — | **Reviewed-findings pass, three findings.** **M-1:** T-DC-FOLD-003 gains the fifth seed/substitution-boundary citation the M18 pass's "four" miscount left out — `Constructor_OnPitchAgentIdCountOutOfRange_Throws` (`ERR-044-022`'s `onPitchAgentIdCount` range guard), landed by a parallel fixer the same day; `section-2.md` v0.16 corrects the matching count in place. **M-2(b):** closes the one still-open item of `ERR-044-014`'s "RECORDED, NOT FIXED" list — T-DC-BAN-003 gains the three roster-membership tests (`OnClubFixturePlayed_ServesByRosterMembership_NotByThePackedIdDerivation`, `..._OverAPackedRoster_ServesExactlyWhatTheRetiredDerivationServed`, `..._NullClubPlayerIds_Throws`), which existed and were green at the `ERR-044-014` landing but had never been cited here; §5.6's FR-DC-011 row updated to name them. **L-B:** T-DC-INT-001's FR-DC-020 sub-row re-derives its `grep -nE "\b(float\|double\|decimal)\b" src/discipline/*.cs` count — five lines at the August 15, 2026 measurement, ten today, all ten still prose — and drops reliance on the exact number for the property the row actually asserts. See `spec-error-log.md`'s `ERR-044-014` row for the M-2(b) closure note. |
 | 0.10 | 2026-11-20 | — | Record quick-sim card verification at the season-loop entry point. |
+| 0.11 | 2026-12-22 | — | Update the FR-DC-022 construction check for the #43 constant reference. |
 #endregion
