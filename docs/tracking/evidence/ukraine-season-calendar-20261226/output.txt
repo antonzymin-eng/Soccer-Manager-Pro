@@ -1,0 +1,10 @@
+dates: 200 years agree with the calendar in both directions, weekdays included
+2026/27 round 1: (2026, 8, 1), reported (2026, 8, 1), difference 0 day(s)
+2026/27 round 16: (2026, 12, 12), reported (2026, 12, 12), difference 0 day(s)
+2026/27 round 17: (2027, 2, 27), reported (2027, 2, 27), difference 0 day(s)
+2026/27 round 27: (2027, 5, 15), reported (2027, 5, 15), difference 0 day(s)
+2026/27 round 30: (2027, 6, 5), reported (2027, 6, 4), difference 1 day(s)
+all 2026/27 rounds: 2026-08-01, 2026-08-08, 2026-08-15, 2026-08-22, 2026-08-29, 2026-09-05, 2026-09-12, 2026-09-19, 2026-10-10, 2026-10-17, 2026-10-24, 2026-10-31, 2026-11-07, 2026-11-21, 2026-11-28, 2026-12-12, 2027-02-27, 2027-03-06, 2027-03-13, 2027-03-20, 2027-04-03, 2027-04-10, 2027-04-17, 2027-04-24, 2027-05-01, 2027-05-08, 2027-05-15, 2027-05-22, 2027-05-29, 2027-06-05
+over 200 seasons: summer days [56, 63] | start to start [364, 371] | starts (8, 1) to (8, 7) | ends (6, 4) to (6, 11)
+days from round 16 to round 17: 77
+seasons still running on June 30: 0
