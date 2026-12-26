@@ -1,0 +1,30 @@
+# Source identity - pinned-host Unity run of feat/competition-structure-t0-t1 at 300b69f9 (PR #600 head)
+# Created December 26, 2026. Two new detached worktrees at the same commit; the EditMode runs were split between them.
+
+commit: 300b69f98e10ed52813e3be8fa8651af86fcbad3 ("Merge main (PR #599) into the Competition Structure #43 branch")
+contains origin/main 49ca4fd7 (PR #599 merge): yes; it was still the head of origin/main during the runs
+tree (root): 8ad920462475d6c51a6b5079908cfc1173f7ade2
+tree src: 29b5b3f8e9c3b49bc37e34d26f8a8bfbe7c0bd24
+tree Packages: d71ce2b8dcdf897a4088717b7847023315f9423b
+tree ProjectSettings: 5dec802e2a7397b9e02b933200a8db0860bc5eea
+tree Assets: 59605cb658b051be53d5d7dc1b224ebe3965caa1
+src changes against origin/main: 58 files, all in src/competition (new, with its .meta), src/season-save,
+  src/client-app and src/discipline (with their tests); no change in Assets, Packages or ProjectSettings
+
+worktrees A and B: detached git worktrees, sparse: everything except docs/tracking/evidence/; Git LFS content pulled
+  for src/ and Assets/ before the compile (src/deterministic-sim/native/td_mxcsr.dll, 102,912 bytes)
+Assets/Scripts: directory junction -> <worktree>/src in each (created after checkout; deliberately untracked)
+Library before each compile: absent
+worktree modifications after the compiles and after every EditMode run: none (git status --porcelain: 0 lines)
+TD_* environment variables: none set, so every opt-in diagnostic was skipped
+
+run: A compile start 2026-12-26T21:26:22Z; end 2026-12-26T21:27:42Z exit=0
+run: A editmode TacticalDirector.ClientApp.Tests start 2026-12-26T21:28:39Z; end 2026-12-26T21:42:30Z exit=0
+run: B compile start 2026-12-26T21:28:39Z; end 2026-12-26T21:30:08Z exit=0
+run: B editmode TacticalDirector.Competition.Tests start 2026-12-26T21:30:08Z; end 2026-12-26T21:30:21Z exit=0
+run: B editmode TacticalDirector.Discipline.Tests start 2026-12-26T21:30:22Z; end 2026-12-26T21:30:36Z exit=0
+run: B editmode TacticalDirector.SeasonSave.Tests start 2026-12-26T21:30:36Z; end 2026-12-26T21:40:04Z exit=0
+Each EditMode run reported head=300b69f98e10ed52813e3be8fa8651af86fcbad3 at its start.
+
+unity: 6000.4.9f1 (f7258d6eebbe), revision 16197005
+host: owner's Windows 11 Home 10.0.26300 (x64) machine, Mono scripting backend; owner's Editor and checkout not used

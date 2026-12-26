@@ -12,7 +12,18 @@ break it, and do not edit historical entries.
 
 ---
 
-> **Last Updated:** December 26, 2026 (PR #600 merged with main) — Merged main `49ca4fd7` (PR #599) into the Competition
+> **Last Updated:** December 26, 2026 (PR #600 pinned-host receipt) — **The owed Unity compile and EditMode run pass
+> at `300b69f9`.** New evidence directory `docs/tracking/evidence/host-pr600-300b69f9-20261226/` (registered; 89
+> directories). Unity 6000.4.9f1 compile from an empty `Library`: 0 `error CS`, 80 assemblies, the six known warnings.
+> EditMode, four whole assemblies: Competition 36 passed; SeasonSave 588 passed / 4 skipped; ClientApp 318 passed / 4
+> skipped; Discipline 151 passed. No case failed or was inconclusive. Against the December 22 host run at `f87c1915`,
+> no existing case changed result or disappeared; the 52 added cases pass. **Not shown on Unity:** the #43
+> save-byte-neutrality test (T-CP-NEU-001) is compiled only outside Unity, so that claim rests on the Linux shim. The
+> other test assemblies and a player build were not run. This closes the "pinned Unity Editor compile is still pending"
+> notes in the entries below. No code, spec, schema, RNG or behaviour change, and no .NET gate run for this
+> documents-and-evidence entry.
+
+> **Last Updated (prior):** December 26, 2026 (PR #600 merged with main) — Merged main `49ca4fd7` (PR #599) into the Competition
 > Structure #43 branch. The conflicts were the header entries in this file, the file manifest and the roadmap; both
 > sides are kept, with this branch's entries above main's. This branch's manifest rows v2.369 to v2.372 are renumbered
 > v2.370 to v2.373, because main already uses v2.369. No source changed in the merge. The pinned Unity Editor compile

@@ -1,6 +1,13 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 26, 2026 (PR #600 merged with main) (v2.374) — No file added or removed by the merge itself.
+**Last Updated:** December 26, 2026 (PR #600 pinned-host receipt) (v2.375) — **New evidence directory**
+`docs/tracking/evidence/host-pr600-300b69f9-20261226/` (`README.md`, `SHA256SUMS`, `source-identity.txt`, `compile.txt`,
+`editmode-summary.txt`, `editmode-competition-results.xml.xz`, `editmode-seasonsave-results.xml.xz`,
+`editmode-clientapp-results.xml.xz`, `editmode-discipline-results.xml.xz`, `run-editmode.sh.txt`).
+**Modified:** `tools/dotnet-ci/check_evidence_manifests.py` (registration), `tools/tests/test_evidence_manifests.py`
+(89 directories), `docs/tracking/CHANGELOG.md` (header entry). No code changed.
+
+**Last Updated (prior):** December 26, 2026 (PR #600 merged with main) (v2.374) — No file added or removed by the merge itself.
 **Modified:** `docs/tracking/CHANGELOG.md` and this manifest. This branch's rows below move up by one, because PR #599
 already uses v2.369.
 
