@@ -1,7 +1,7 @@
 # Your tactics and team: design proposal
 
-**Created:** December 26, 2026 · **Version:** 0.1\
-**Status:** DRAFT for owner review. Three decisions are open (section 9). No specification or code changes yet.\
+**Created:** December 26, 2026 · **Version:** 0.2\
+**Status:** DIRECTION SET by the owner on December 26, 2026 (section 9). The numbers are proposals. No specification or code changes yet.\
 **Purpose:** Lets you pick your team and set your tactics in a career, and makes every match start from them.\
 **Based on:** design 2 of the [game design map](game-design-map.md); gaps G020, G021, G023, G024 and G036 in the [gap analysis](football-manager-gap-analysis.md#7-gap-register);
 the [rating and positions design](position-rating-design.md). The fast simulation (D-18) and People are in open PR #603, so details taken from them can still change.
@@ -140,13 +140,15 @@ landings, but not the fast simulation. Both pages are built in UI Toolkit (D-16)
 
 The limits are proposals. Over 2,000 matches chance alone moves the average goal difference by about 0.04, so 0.15 is a real difference.
 
-## 9. Decisions for the owner
+## 9. Owner decisions
 
-| ID | Question | My suggestion |
+Given on December 26, 2026.
+
+| ID | Question | Decision |
 | --- | --- | --- |
-| T-1 | Your rule from November 10, 2026 blocks formation controls until marking in the full engine is fixed. Careers will use the fast simulation. May you choose a formation in careers once **that** simulation passes the balance test? | Yes. The block stays for matches in the full engine. There, 4-2-3-1 still nearly doubles a team's goals |
-| T-2 | Up to three plans, with a switch when you are losing or winning? | Yes. It is your only influence during a match until you can manage it live |
-| T-3 | Should instructions and roles for single players wait for the step after this one? | Yes. They should arrive only when they do something |
+| T-1 | Your rule from November 10, 2026 blocks formation controls until marking in the full engine is fixed. Careers will use the fast simulation. May you choose a formation in careers once **that** simulation passes the balance test? | **Yes.** The block stays for matches in the full engine. There, 4-2-3-1 still nearly doubles a team's goals |
+| T-2 | Up to three plans, with a switch when you are losing or winning? | **Yes.** It is your only influence during a match until you can manage it live |
+| T-3 | Should instructions and roles for single players wait for the step after this one? | **Yes.** They should arrive only when they do something |
 
 ## 10. Critique
 
@@ -161,4 +163,5 @@ The limits are proposals. Over 2,000 matches chance alone moves the average goal
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 0.2 | December 26, 2026 | The owner agreed T-1 to T-3 as suggested. |
 | 0.1 | December 26, 2026 | First draft, for owner review |

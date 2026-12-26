@@ -1,11 +1,16 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 26, 2026 (tactics and team draft) (v2.396) — Documentation only.
-**New:** `docs/tracking/tactics-and-team-design.md` (v0.1). **Modified:** `docs/tracking/game-design-map.md` (v1.4),
+**Last Updated:** December 26, 2026 (tactics and team direction) (v2.397) — Documentation only. No file added.
+**Modified:** `docs/tracking/tactics-and-team-design.md` (v0.2), `docs/tracking/game-design-map.md` (v1.5),
+`docs/tracking/path-to-playable-roadmap.md` (v1.29), `docs/tracking/open-issues.md`, `docs/tracking/CHANGELOG.md` and
+this manifest.
+
+**Last Updated (prior):** December 26, 2026 (tactics and team draft) (v2.396) — Documentation only.
+**New:** `docs/tracking/tactics-and-team-design.md`. **Modified:** `docs/tracking/game-design-map.md`,
 `docs/tracking/CHANGELOG.md`, `.claude/skills/adversarial-review/SKILL.md` (design count 70) and this manifest.
 
 **Last Updated (prior):** December 26, 2026 (ready to build?) (v2.395) — Documentation only. No file added.
-**Modified:** `docs/tracking/game-design-map.md`, `docs/tracking/path-to-playable-roadmap.md` (v1.28),
+**Modified:** `docs/tracking/game-design-map.md`, `docs/tracking/path-to-playable-roadmap.md`,
 `docs/tracking/CHANGELOG.md` and this manifest.
 
 **Last Updated (prior):** December 26, 2026 (man management) (v2.394) — Documentation only. No file added.
@@ -4625,7 +4630,7 @@ account: `docs/tracking/spec-error-log.md` v2.39.
 | `docs/tracking/architecture-governance/schemas/temporary-activation-baseline.schema.json` | Canonical finite activation-baseline schema; strict state is sealed and mechanically empty. |
 | `docs/tracking/football-manager-gap-analysis.md` | **ANALYSIS** (Dec 25, 2026) — consolidated comparison of System XI with the Football Manager series: gap register, shared causes, ownership conflicts and open questions. Authorizes no work. |
 | `docs/tracking/fm-gap-analysis-20261225/` (9 files) | README and the eight area reports behind the gap analysis, with citations. The consolidated document wins where they differ. |
-| `docs/tracking/tactics-and-team-design.md` | **DRAFT** (Dec 26, 2026) — design 2: picking the team, saved plans, answers for losing and winning, one starting record for every match |
+| `docs/tracking/tactics-and-team-design.md` | **DIRECTION SET** (Dec 26, 2026) — design 2: picking the team, saved plans, answers for losing and winning, one starting record for every match |
 | `docs/tracking/position-rating-design.md` | **DIRECTION SET** (Dec 26, 2026) — twelve positions, one rating per position, familiarity, team selection, star display and the morale effect of playing out of position. |
 | `docs/tracking/evidence/position-rating-model-20261226/` (4 files) | Rough Python model behind the rating draft, with its output. Not a measurement of the game. |
 | `docs/tracking/game-design-map.md` | **ORDER AGREED** (Dec 26, 2026; D-20) — one owner for each shared piece, clashes between existing designs, the designs still to write, the two-part PM-3 and the owner's decisions. Each design still needs approval. |

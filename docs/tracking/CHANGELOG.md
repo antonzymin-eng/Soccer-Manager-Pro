@@ -12,7 +12,12 @@ break it, and do not edit historical entries.
 
 ---
 
-> **Last Updated:** December 26, 2026 (tactics and team draft) — New DRAFT `docs/tracking/tactics-and-team-design.md`:
+> **Last Updated:** December 26, 2026 (tactics and team direction) — The owner agreed T-1 to T-3 of
+> `docs/tracking/tactics-and-team-design.md`, recorded as D-22 in the roadmap. Formations open in careers only after
+> the fast match sim passes its balance test; the full engine's block stays. The formation entry in
+> `docs/tracking/open-issues.md` notes the exception. Documentation only: no build or test was run.
+
+> **Last Updated (prior):** December 26, 2026 (tactics and team draft) — New DRAFT `docs/tracking/tactics-and-team-design.md`:
 > the manager picks the eleven and bench, keeps up to three plans, sets answers for losing and winning, and sees only
 > settings that work. Every match starts from one record owned by #30. Three owner questions are open (T-1 to T-3).
 > The owner agreed the quality bar in `docs/tracking/game-design-map.md`. Design supplements: 70. Documentation only:
