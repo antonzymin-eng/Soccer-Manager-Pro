@@ -12,7 +12,17 @@ break it, and do not edit historical entries.
 
 ---
 
-> **Last Updated:** December 26, 2026 (game design map) — New PROPOSAL `docs/tracking/game-design-map.md`,
+> **Last Updated:** December 26, 2026 (PM-3 order and the rating draft) — The owner answered the five questions in
+> `docs/tracking/game-design-map.md`, now v1.1. Roadmap v1.27 records them as D-20: PM-3 in two parts, the manager
+> picks the eleven, AI clubs share one set of rules that each club runs separately, each board sets its budget from
+> the club's finances, and contracts expire. Because club money now matters, wages and income (gap G087) move into
+> part 2. `open-issues.md` notes the direction for `regen-club-strength` and `transfer-counterparty-ledger`; both
+> stay open. The youth design v0.4 has its timing. New PROPOSAL `docs/tracking/position-rating-design.md`: twelve
+> positions, one rating per position, suitability, and selection for the formation being played, with a rough Python
+> model in `docs/tracking/evidence/position-rating-model-20261226/`. The design-supplement count is 69. No
+> specification or code changed. Documentation only: no build or test was run.
+
+> **Last Updated (prior):** December 26, 2026 (game design map) — New PROPOSAL `docs/tracking/game-design-map.md`,
 > written because the owner asked to step back and plan the whole game before building the first youth
 > steps. It gives each of the 21 shared pieces from the gap analysis one proposed owner, assigns all 133 gaps
 > an area, a next step and a time, lists ten clashes between the existing designs, and proposes four designs to

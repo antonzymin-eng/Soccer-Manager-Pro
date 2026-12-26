@@ -1,7 +1,7 @@
 # Youth, growth and facilities
 
-**Created:** December 26, 2026 · **Version:** 0.3\
-**Status:** DIRECTION APPROVED by the owner on December 26, 2026, with steps Y1 to Y4 in PM-3. The same day the owner put that timing on hold until the [game design map](game-design-map.md) has been reviewed. No specification has been amended and nothing here is implemented. Every number is provisional.\
+**Created:** December 26, 2026 · **Version:** 0.4\
+**Status:** DIRECTION APPROVED by the owner on December 26, 2026, with steps Y1 to Y4 in PM-3. The [game design map](game-design-map.md) sets the timing: Y1 in PM-3 part 1, Y2 to Y4 in part 2 (roadmap D-20). No specification has been amended and nothing here is implemented. Every number is provisional.\
 **Purpose:** Sets out where new players come from, how they improve, and how academies and facilities are built and kept up.\
 **Fits with:** `career-world-design.md` (the career world, steps W1 to W6) and `fast-match-sim-design.md` (the fast simulation, phases P0 to P6), both in open
 PR #603 and not yet on `main`.\
@@ -242,10 +242,10 @@ Until then every newcomer in the league is Ukrainian and the nation's effect is 
 
 | Step | Content | When |
 | --- | --- | --- |
-| Y1 | Calendar dates, the 16-club Ukrainian season with its winter break, towns and Ukrainian names | PM-3, first |
-| Y2 | Growth, spread points, decline, and lower ability for young players at the start of a career | PM-3, in the same release as Y3 |
-| Y3 | Intake day, a youth group at every club, promotion, leaving, and a fixed academy standing | PM-3, in the same release as Y2 |
-| Y4 | Prices that take a young player's room into account | PM-3, before the transfer screen opens |
+| Y1 | Calendar dates, the 16-club Ukrainian season with its winter break, towns and Ukrainian names | PM-3 part 1 |
+| Y2 | Growth, spread points, decline, and lower ability for young players at the start of a career | PM-3 part 2, in the same release as Y3 |
+| Y3 | Intake day, a youth group at every club, promotion, leaving, and a fixed academy standing | PM-3 part 2, in the same release as Y2 |
+| Y4 | Prices that take a young player's room into account | PM-3 part 2, before the transfer screen opens |
 | Y5 | Under-21 league, playing time, and the yearly minutes limit | After the fast sim records real minutes (P4) and W2 |
 | Y6 | Training focus on screen, coaching, personality and mentoring | With W3; coaching needs #34, the last two #33's later phases |
 | Y7 | Academy budgets, board requests, wear and upkeep | With #53, #45 and club income (#40) |
@@ -255,6 +255,8 @@ Until then every newcomer in the league is Ukrainian and the nation's effect is 
 - **Y4 matters because** today's price drops 20% under 23 and ignores potential, so buying teenagers would be free profit.
 - **This moves growth out of W3** in PR #603, which has it after W2. W3 keeps the training screen. If the owner agrees, that design needs a small edit.
 - **Save files break** at Y1 to Y3, which D-10 allows.
+- **The rating may change first.** If the [position rating draft](position-rating-design.md) is agreed, the model behind the figures here must be run again before Y2, and the spread of points
+  must cover attributes that have no weight in a player's position.
 
 ### What has to change
 
@@ -307,4 +309,5 @@ A specification that has code is amended before its step starts. One without cod
 | --- | --- | --- |
 | 0.1 | December 26, 2026 | First draft, from the owner's answers on youth, growth and facilities. |
 | 0.2 | December 26, 2026 | Records the owner's answers to the three open questions as Y-13 to Y-15 and removes the questions section. |
+| 0.4 | December 26, 2026 | Timing settled: Y1 in PM-3 part 1, Y2 to Y4 in part 2. Notes what a new rating would change. |
 | 0.3 | December 26, 2026 | Direction approved by the owner; the PM-3 timing is on hold until the game design map is reviewed. The trial calendar follows the published 2026/27 dates. |
