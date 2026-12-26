@@ -12,8 +12,8 @@ compares a trial 30-round, Saturday-only season with five reported 2026/27 dates
 **Result:** four of the five dates match. Round 30 falls on Saturday, June 5, 2027, one day after the
 reported June 4.
 
-**Correction still to make:** the design's trial calendar restarts on February 20 and ends on May 29.
-The reported calendar restarts on February 27 and ends on June 4.
+The first version of the design's trial calendar restarted on February 20 and ended on May 29. Version
+0.3 of the design follows this check instead.
 
 **Limits:**
 
@@ -27,3 +27,4 @@ The reported calendar restarts on February 27 and ends on June 4.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | December 26, 2026 | First version. |
+| 1.1 | December 26, 2026 | The design now follows this check. |

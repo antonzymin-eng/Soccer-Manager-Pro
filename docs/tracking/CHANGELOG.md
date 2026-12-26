@@ -12,7 +12,17 @@ break it, and do not edit historical entries.
 
 ---
 
-> **Last Updated:** December 26, 2026 (youth, growth and facilities design) — New DRAFT
+> **Last Updated:** December 26, 2026 (game design map) — New PROPOSAL `docs/tracking/game-design-map.md`,
+> written because the owner asked to step back and plan the whole game before building the first youth
+> steps. It gives each of the 21 shared pieces from the gap analysis one proposed owner, assigns all 133 gaps
+> an area, a next step and a time, lists ten clashes between the existing designs, and proposes four designs to
+> write next, a two-part PM-3 and five owner decisions. Five features missing from the gap list are named.
+> `docs/tracking/youth-growth-facilities-design.md` v0.3 records that the owner approved its direction with Y1
+> to Y4 in PM-3, and that this timing is on hold until the map is reviewed; its trial calendar now follows the
+> published 2026/27 dates, checked in `docs/tracking/evidence/ukraine-season-calendar-20261226/`. No
+> specification, roadmap, code or decision-register change. Documentation only: no build or test was run.
+
+> **Last Updated (prior):** December 26, 2026 (youth, growth and facilities design) — New DRAFT
 > `docs/tracking/youth-growth-facilities-design.md` records the owner's fifteen decisions on youth, growth and
 > facilities and proposes how they fit together: a Ukrainian league calendar, a yearly intake and a youth
 > group at every club, growth towards a fixed potential, one capped rule for everything that changes growth

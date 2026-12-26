@@ -1,7 +1,7 @@
 # Youth, growth and facilities
 
-**Created:** December 26, 2026 · **Version:** 0.2\
-**Status:** DRAFT. The owner has settled all three questions it raised (Y-13 to Y-15) but has not yet approved the design as a whole. No specification has been amended and nothing here is implemented. Every number is provisional.\
+**Created:** December 26, 2026 · **Version:** 0.3\
+**Status:** DIRECTION APPROVED by the owner on December 26, 2026, with steps Y1 to Y4 in PM-3. The same day the owner put that timing on hold until the [game design map](game-design-map.md) has been reviewed. No specification has been amended and nothing here is implemented. Every number is provisional.\
 **Purpose:** Sets out where new players come from, how they improve, and how academies and facilities are built and kept up.\
 **Fits with:** `career-world-design.md` (the career world, steps W1 to W6) and `fast-match-sim-design.md` (the fast simulation, phases P0 to P6), both in open
 PR #603 and not yet on `main`.\
@@ -54,12 +54,13 @@ birthday is the same date every year.
 | Item | Real league | Proposal |
 | --- | --- | --- |
 | Clubs and rounds | [16 clubs, everyone twice](https://football24.ua/news/v-upl-ofitsiyno-vyznachyly-vsikh-uchasnykiv-sezonu-202627-948608), so 30 rounds | Same |
-| Season (2025/26) | [First round around August 2, round 16 around December 13](https://unn.ua/en/news/upl-approved-the-calendar-for-the-202526-season-dates-and-first-matches-announced), [restart on February 20](https://uaf.ua/en/news/tag/1040), end in late May | August 1 to late May, with a break from mid-December to late February |
+| Season (2025/26) | [First round around August 2, round 16 around December 13](https://unn.ua/en/news/upl-approved-the-calendar-for-the-202526-season-dates-and-first-matches-announced), [restart on February 20](https://uaf.ua/en/news/tag/1040), end in late May | August 1 to early June, with a break from mid-December to late February |
 | Going down | [15th and 16th go down; 13th and 14th play off](https://tsn.ua/prosport/vyznachylysia-vsi-kluby-uchasnyky-upl-sezonu-202627-3102452.html) | Waits for a second division |
 | Foreign players | [Up to seven on the pitch, eight if one has an EU passport](https://suspilne.media/sport/1360582-v-upl-zminili-limit-na-legioneriv-so-vin-oznacae/) | Later, once players have nationalities |
 | Youth team | [Every club must have an under-21 team from 2026/27](https://www.rbc.ua/rus/entertainment/upl-stane-bilshe-komand-shcho-zminitsya-nastupnogo-1766393353.html) | Section 4 |
 
-A trial calendar for 2026/27 fits: 16 rounds from August 1 to December 5, 14 from February 20 to May 29, four free weekends and nine clear weeks in summer.
+A trial calendar for 2026/27 fits: 16 rounds from August 1 to December 12, 14 from February 27 to June 5, five free weekends and eight clear weeks in summer.
+It matches [the published dates found so far](evidence/ukraine-season-calendar-20261226/README.md) to within a day.
 
 **These facts come from search summaries.** The Ukrainian sites cannot be opened from this environment, so the regulations themselves must be read before the numbers
 are used.
@@ -306,3 +307,4 @@ A specification that has code is amended before its step starts. One without cod
 | --- | --- | --- |
 | 0.1 | December 26, 2026 | First draft, from the owner's answers on youth, growth and facilities. |
 | 0.2 | December 26, 2026 | Records the owner's answers to the three open questions as Y-13 to Y-15 and removes the questions section. |
+| 0.3 | December 26, 2026 | Direction approved by the owner; the PM-3 timing is on hold until the game design map is reviewed. The trial calendar follows the published 2026/27 dates. |

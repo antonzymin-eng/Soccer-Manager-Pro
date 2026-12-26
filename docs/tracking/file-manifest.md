@@ -1,6 +1,11 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 26, 2026 (youth, growth and facilities design) (v2.390) — Documentation only.
+**Last Updated:** December 26, 2026 (game design map) (v2.391) — Documentation only.
+**New:** `docs/tracking/game-design-map.md` and `docs/tracking/evidence/ukraine-season-calendar-20261226/`
+(`README.md`, `calendar_check.py`, `output.txt`). **Modified:** `docs/tracking/youth-growth-facilities-design.md`
+(v0.3), `docs/tracking/CHANGELOG.md` and this manifest.
+
+**Last Updated (prior):** December 26, 2026 (youth, growth and facilities design) (v2.390) — Documentation only.
 **New:** `docs/tracking/youth-growth-facilities-design.md` and `docs/tracking/evidence/youth-growth-model-20261226/`
 (`README.md`, `youth_model.py`, `output.txt`, `SHA256SUMS`). **Modified:** `docs/tracking/CHANGELOG.md`, the
 design-supplement count in `.claude/skills/adversarial-review/SKILL.md`, and this manifest.
@@ -4597,7 +4602,9 @@ account: `docs/tracking/spec-error-log.md` v2.39.
 | `docs/tracking/architecture-governance/schemas/temporary-activation-baseline.schema.json` | Canonical finite activation-baseline schema; strict state is sealed and mechanically empty. |
 | `docs/tracking/football-manager-gap-analysis.md` | **ANALYSIS** (Dec 25, 2026) — consolidated comparison of System XI with the Football Manager series: gap register, shared causes, ownership conflicts and open questions. Authorizes no work. |
 | `docs/tracking/fm-gap-analysis-20261225/` (9 files) | README and the eight area reports behind the gap analysis, with citations. The consolidated document wins where they differ. |
-| `docs/tracking/youth-growth-facilities-design.md` | **DRAFT** (Dec 26, 2026) — owner decisions and proposed design for youth intake, player growth, academies and facilities. Awaiting owner approval. |
+| `docs/tracking/game-design-map.md` | **PROPOSAL** (Dec 26, 2026) — one owner for each shared piece, clashes between existing designs, the designs still to write, a proposed two-part PM-3 and owner decisions. Authorizes no work. |
+| `docs/tracking/youth-growth-facilities-design.md` | **DIRECTION APPROVED** (Dec 26, 2026) — owner decisions and design for youth intake, player growth, academies and facilities. PM-3 timing on hold until the game design map is reviewed. |
+| `docs/tracking/evidence/ukraine-season-calendar-20261226/` (3 files) | Date conversion and trial season check behind the youth design. Not used by the game. |
 | `docs/tracking/evidence/youth-growth-model-20261226/` (4 files) | Rough Python model behind the youth design, with its output. Not a measurement of the game. |
 | `docs/tracking/football-judgment-proxy-review.md` | **FINDINGS LOG + REMEDIATION DOCTRINE** (Aug 4, 2026) — the football-judgment proxy review: all 53 APPROVED specs read for the ERR-008-019 defect shape (a continuous football judgment collapsed into bare geometry, a hard threshold, or a small raw-attribute set); 34 findings across **19** specs (2 since fixed: `ERR-008-020`, `ERR-008-019`), **34** specs clean — spec counts corrected Aug 21, 2026 from 24/29 and the fixed count from 1; see the review's §5 note. §6 (added same day, owner-converged) is the remediation doctrine every fix must cite: P1 continuous-never-cliff, P2 skill-as-discrimination-fidelity, P3 the attribute ownership ledger (Vision = on-ball recognition; no new attribute), P4 intent-as-first-class-object (pass-to-space, run signaling, routine targets), P5 chain calibration pivoted on today's baseline (KD-W1); finding classes (formula-patch / mechanism / governance), the §3.1.3.3 pass-lane template fix (chosen, not yet implemented), and the pairwise-familiarity gap ; **§6.3.1 (Aug 22, 2026)** adds the LANDING ORDER for the workable 24 — six batches derived from wiring state (W2 built but disabled, `TackleContactRadiusM` = 0), design-supplement serialization, and calibration batching, explicitly not from guessed football impact |
 | `docs/tracking/advanced-positional-behaviors-design.md` | Design supplement (v0.5, Dec 10, 2026 — PROMOTED; Status header corrected) — dismarking, scripted build-up structures, positional rotations; promoted to specs #23–#25 (`dismarking-ai/`, `build-up-structures/`, `positional-rotations/`, all APPROVED Jul 10, 2026); superseded by the specs on deviation |
