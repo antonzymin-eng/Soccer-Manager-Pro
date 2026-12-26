@@ -1,7 +1,10 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 26, 2026 (rating draft, owner answers) (v2.393) — Documentation only. No file added.
-**Modified:** `docs/tracking/position-rating-design.md` (v0.2), its model in
+**Last Updated:** December 26, 2026 (man management) (v2.394) — Documentation only. No file added.
+**Modified:** `docs/tracking/position-rating-design.md` (v0.3), `docs/tracking/CHANGELOG.md` and this manifest.
+
+**Last Updated (prior):** December 26, 2026 (rating draft, owner answers) (v2.393) — Documentation only. No file added.
+**Modified:** `docs/tracking/position-rating-design.md`, its model in
 `docs/tracking/evidence/position-rating-model-20261226/`, `docs/tracking/game-design-map.md` (v1.2),
 `docs/tracking/CHANGELOG.md` and this manifest.
 

@@ -1,6 +1,6 @@
 # Player rating and positions: design proposal
 
-**Created:** December 26, 2026 · **Version:** 0.2\
+**Created:** December 26, 2026 · **Version:** 0.3\
 **Status:** DIRECTION SET by the owner on December 26, 2026 (section 10). The numbers are proposals. No specification or code changes yet.\
 **Purpose:** Gives the game one answer to "how good is this player in this position?", used by team selection, growth, AI clubs, prices and screens.\
 **Based on:** design 1 of the [game design map](game-design-map.md); gaps G028, G065 and G066 in the [gap analysis](football-manager-gap-analysis.md#7-gap-register).
@@ -112,7 +112,7 @@ This rule picks AI teams, and yours until you change it. Your own choices belong
 
 `morale hit = (70 − familiarity) ÷ 10 × reaction`, in points out of 100, where `reaction = 2 − relationship − man management`
 
-Relationship and man management both run from 0 to 1, and 0.5 is neutral. So the reaction is 1 for a neutral manager, near 0 for a trusted one who handles people well, and near 2 for the opposite.
+Relationship and man management both run from 0 to 1, and 0.5 is neutral. Man management is the manager's attribute from 1 to 20, divided by 20, so 10 is neutral. So the reaction is 1 for a neutral manager, near 0 for a trusted one who handles people well, and near 2 for the opposite.
 
 | Morale lost, in points out of 100 | One match | Five weeks in a row |
 | --- | ---: | ---: |
@@ -133,10 +133,11 @@ In PR #601's draft, losing a match as favourites costs about the same. The hit f
 | Piece | Today | Proposed owner |
 | --- | --- | --- |
 | The player's relationship with his manager | Nobody owns it. #33 covers players with each other, and Living World (#22) covers the manager with people who are not players | #33, linked to the manager's person ID so it ends when either leaves |
-| Man management | #34 staff have Motivating and Discipline, but no such skill, and managers have no skills yet | #34 skills, held for managers as well as staff |
+| Man management | #34 staff have Motivating and Discipline, but no such attribute, and managers have no attributes yet | #34: one attribute from 1 to 20 for every manager and staff member, your own manager included |
 | Morale changing results | No approved design does this | Design 6 in the map |
 
 **Timing:** this lands with morale, after PM-3. Until then only the mental drop applies. Match records must store each player's position and his familiarity that day; PR #603's draft already stores the position.
+Morale comes before staff in the map's order after PM-3, so the attribute for managers must arrive with morale, not wait for the rest of #34.
 
 ## 7. What changes elsewhere
 
@@ -203,8 +204,9 @@ Given on December 26, 2026.
 | R-2 | Ability is shown as stars | 4 |
 | R-3 | Playing out of position affects all mental attributes | 4 |
 | R-4 | It also affects morale, above all after a drastic change, depending on the player's relationship with the manager and the manager's man management | 6 |
+| R-5 | Every manager and staff member has man management as one of his attributes | 6 |
 
-**Can wait for design 6:** where your own manager's man management comes from. I lean towards a starting background that you choose and experience that improves it.
+**Can wait for design 6:** the starting value for your own manager, and whether experience improves it. I lean towards a background you choose, then experience.
 
 ## Appendix: weights and starting familiarity
 
@@ -242,5 +244,6 @@ Starting familiarity in percent, before what he has learned himself. Between kee
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 0.3 | December 26, 2026 | Man management is an attribute of every manager and staff member. |
 | 0.2 | December 26, 2026 | Owner's answers: familiarity with other positions for almost everyone, all mental attributes drop, morale effect, stars. Model re-run. |
 | 0.1 | December 26, 2026 | First draft, for owner review |

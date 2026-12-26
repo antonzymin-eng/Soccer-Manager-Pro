@@ -12,7 +12,10 @@ break it, and do not edit historical entries.
 
 ---
 
-> **Last Updated:** December 26, 2026 (rating draft, owner answers) — `docs/tracking/position-rating-design.md` v0.2
+> **Last Updated:** December 26, 2026 (man management) — `docs/tracking/position-rating-design.md` v0.3 records the
+> owner's decision that every manager and staff member has man management as an attribute. Documentation only.
+
+> **Last Updated (prior):** December 26, 2026 (rating draft, owner answers) — `docs/tracking/position-rating-design.md`
 > records four owner decisions: almost every player has some familiarity with other positions, ability is shown as
 > stars, playing out of position lowers all mental attributes, and it can hurt morale depending on the manager.
 > Familiarity is now stored for each player, and the morale rule is planned for design 6 of the map (v1.2), because
