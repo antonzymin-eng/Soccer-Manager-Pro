@@ -1,7 +1,7 @@
 # Moving time forward: design proposal
 
-**Created:** December 27, 2026 · **Version:** 0.1\
-**Status:** DRAFT for owner review. One question is open (section 9). The numbers are proposals. No specification or code changes yet.\
+**Created:** December 27, 2026 · **Version:** 0.2\
+**Status:** DIRECTION SET by the owner on December 27, 2026 (section 9). The numbers are proposals. No specification or code changes yet.\
 **Purpose:** Replaces one click per day with "continue until something matters", tells you what happened, and sets one order for the end of a season.\
 **Based on:** design 4 of the [game design map](game-design-map.md); gaps G123, G124, G127 and the first part of G098 in the
 [gap analysis](football-manager-gap-analysis.md#7-gap-register); your decisions M-6 to M-8. It uses the calendar in the [youth design](youth-growth-facilities-design.md#3-the-ukrainian-season-y-1-y-2).
@@ -42,9 +42,9 @@ The career code can already run to the next match (`AdvanceToNextFixtureDay`), b
 | --- | --- |
 | Your match day | You choose when to play. Your team and plan are checked first |
 | A player you picked is injured or banned | **Needs an answer:** take the suggested replacement or choose one |
-| A bid for your player | **Needs an answer,** or put it off. It is asked again on its last day, and then no answer means no |
+| A bid for your player | **Needs an answer,** or put it off. It is asked again on its last day, and then no answer means no. On the last day of the window it needs an answer that day |
 | A contract | One page on July 1, January 1 and the day after your last match, listing everyone in his last season. You can put it off until June 30 |
-| A player or club answers your offer | Tells you |
+| A player or club answers your offer | Tells you, with the price or wage they want if it is no |
 | A player asks to leave | **Needs an answer** |
 | The board acts, or warns that the club is in trouble | Tells you |
 | Youth intake day | Tells you, and opens the list |
@@ -74,11 +74,12 @@ The injury figure comes from today's rate of about 780 a season for 20 clubs, or
 
 **"Skip to…"** offers the next match, a date, the opening of the window, or the end of the season. By default it still stops for everything in section 4.
 
-**A faster skip needs your permission,** because you said those things always stop the calendar (M-7). I suggest a choice in the skip window, off by default: **"let my assistant handle it"** (question N-1). The assistant:
+**A faster skip** is a choice in the skip window, off by default: **"let my assistant handle it"** (N-1). The assistant:
 
 - picks replacements and plays the matches with your main plan;
 - refuses every bid, except where the board decides;
 - makes no signings and renews nobody;
+- leaves requests to leave open until you are back, with no effect meanwhile;
 - always stops for the season review, so no contract runs out unseen.
 
 You then get one summary of what happened. The assistant uses the same rules as other clubs for the team, so the result is the same as if you had accepted every suggestion.
@@ -91,10 +92,10 @@ The other designs each change something in June. This is the only order, for eve
 
 | When | Step |
 | --- | --- |
-| The day after the last round | 1. Final table and place money. 2. Club standing moves, and the season enters each manager's record. 3. Retiring players announce it. 4. **Season review:** contracts, promotions and releases. The calendar stops |
+| The day after the last round | 1. Final table and place money. 2. Club standing moves, and the season enters each manager's record. 3. Retiring players announce it. 4. Season figures close, and analyst reports are written once they exist. 5. **Season review:** contracts, promotions and releases. The calendar stops |
 | Until June 30 | You can renew, promote and release. Other clubs do the same on their planning days |
-| June 30, at the end of the day | 5. Retired players leave. 6. Contracts that ran out end. 7. Youngsters who are 20 and not promoted leave. 8. Empty places are filled from the youth group, then from free agents, up to the smallest legal squad. 9. The owner covers any debt and the season's books close |
-| July 1 | 10. New fixtures. 11. Board target, transfer budget and wage limit. 12. New foreign players. 13. The window opens, and clubs start to plan |
+| June 30, at the end of the day | 6. The season's records are stored, while everyone is still listed. 7. Retired players leave. 8. Contracts that ran out end. 9. Youngsters who are 20 and not promoted leave. 10. Empty places are filled from the youth group, then from free agents, up to the smallest legal squad. 11. The owner covers any debt and the season's books close |
+| July 1 | 12. New fixtures. 13. Board target, transfer budget and wage limit. 14. New foreign players. 15. The window opens, and clubs start to plan |
 
 - **Retirements come before youth places are filled,** because the youth design fills the places they leave.
 - **Contracts end before that as well,** so a club never counts a player who has gone.
@@ -112,7 +113,7 @@ This is the first part of #46's inbox, without talks and morale. Press, stories 
 
 **Saves:**
 
-- **Each career has its own folder and name,** with three rolling autosaves and any number of saves of your own.
+- **Each career has its own folder and name,** with three rolling autosaves and any number of saves of your own. The match files of PR #603 live in the same folder, so cleaning up one career can never touch another. This must therefore be built before the match record.
 - **The game saves by itself** after each match day, on the first of each month, after July 1, and when you leave. You can also leave without saving.
 - **Overwriting or deleting always asks first.**
 - **Your earlier choice stands:** a transfer alone does not trigger a save.
@@ -142,11 +143,13 @@ This is the first part of #46's inbox, without talks and morale. Press, stories 
 | Season change | No club is under 18 players on July 1, and no player is in two places |
 | Saves | Two careers never touch each other's files |
 
-## 9. Question for the owner
+## 9. Owner decision
 
-| ID | Question | My suggestion |
+Given on December 27, 2026 (roadmap D-23).
+
+| ID | Question | Decision |
 | --- | --- | --- |
-| N-1 | When you skip ahead, may your assistant answer for you, if you switch it on? It picks replacements, refuses bids and still stops for the season review | **Yes, off by default.** Without it, even a fast season stops about 65 times |
+| N-1 | When you skip ahead, may your assistant answer for you, if you switch it on? | **Yes, off by default.** It picks replacements, refuses bids and still stops for the season review. This is an exception to M-7, for skipping only |
 
 ## 10. Critique
 
@@ -161,4 +164,5 @@ This is the first part of #46's inbox, without talks and morale. Press, stories 
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 0.2 | December 27, 2026 | The owner agreed N-1 as suggested. After reading all the designs together: season records and reports join the season order, match files live in the career folder, and the last day of the window needs same-day answers. |
 | 0.1 | December 27, 2026 | First draft, for owner review |

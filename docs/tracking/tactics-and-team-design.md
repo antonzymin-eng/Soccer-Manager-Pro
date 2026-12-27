@@ -1,6 +1,6 @@
 # Your tactics and team: design proposal
 
-**Created:** December 26, 2026 · **Version:** 0.2\
+**Created:** December 26, 2026 · **Version:** 0.3\
 **Status:** DIRECTION SET by the owner on December 26, 2026 (section 9). The numbers are proposals. No specification or code changes yet.\
 **Purpose:** Lets you pick your team and set your tactics in a career, and makes every match start from them.\
 **Based on:** design 2 of the [game design map](game-design-map.md); gaps G020, G021, G023, G024 and G036 in the [gap analysis](football-manager-gap-analysis.md#7-gap-register);
@@ -90,6 +90,8 @@ AI clubs save no plan, because the same inputs always give the same answer.
 
 **Your club gets no hidden help or handicap.** With everything left open and "let the team react", it plays exactly like an AI club with the same squad, manager style and main plan. The one difference is that you choose the main plan yourself.
 
+**Your own manager starts with a neutral style.** You are not asked for one when a career starts, as PR #603 first proposed. Your plans say how you play, and the style only fills the gaps, such as when "let the team react" acts.
+
 ## 6. One way to start a match
 
 Every match, in either simulation and for both sides, starts from one record: eleven players with their positions, the bench, the plan, the answers for losing and winning, and each player's tiredness and familiarity.
@@ -163,5 +165,6 @@ Given on December 26, 2026.
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 0.3 | December 27, 2026 | Your own manager starts with a neutral style. |
 | 0.2 | December 26, 2026 | The owner agreed T-1 to T-3 as suggested. |
 | 0.1 | December 26, 2026 | First draft, for owner review |

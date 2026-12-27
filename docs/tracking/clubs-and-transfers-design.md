@@ -1,7 +1,7 @@
 # Clubs and transfers: design proposal
 
-**Created:** December 27, 2026 · **Version:** 0.1\
-**Status:** DRAFT for owner review. Three questions are open (section 13). The numbers are proposals. No specification or code changes yet.\
+**Created:** December 27, 2026 · **Version:** 0.2\
+**Status:** DIRECTION SET by the owner on December 27, 2026 (section 13). The numbers are proposals. No specification or code changes yet.\
 **Purpose:** Makes every club run itself: contracts, wages, income, a board that sets the budget, and clubs that buy, sell and bid for your players.\
 **Based on:** design 3 of the [game design map](game-design-map.md); gaps G080 to G092 and G110, and part of G099, in the
 [gap analysis](football-manager-gap-analysis.md#7-gap-register); the [rating](position-rating-design.md) and [youth](youth-growth-facilities-design.md) designs.
@@ -64,6 +64,9 @@ All amounts are in euros.
 | Wage a week | 719 | 1,438 | 2,877 | 5,753 | 11,507 |
 
 *Example:* an 18-year-old rated 8 with potential 11 counts as 9.5, so he is worth 379,000 with three seasons left, not 165,000.
+
+**No price gives away an exact rating.** The rating design hides it behind stars, but anyone could work it back from an exact price. So every price uses somebody's judgement, which can be wrong by up to
+half a rating point (section 9): the selling club's for an asking price, your own staff's for the values you see, and the player's own for the wage he asks. Figures are shown to two digits, such as 1.1 million.
 
 **Asking price** is what his club wants, and depends on how much it needs him:
 
@@ -136,7 +139,11 @@ A club is in trouble when its bank is below zero, or is on course to be by June 
 2. set the transfer budget to zero and lower the wage limit;
 3. refuse new contracts and signings, and release spare players.
 
-It never signs a player, picks the team or goes below the smallest allowed squad. I suggest that it first tells you the amount and gives you 14 days to raise it your own way (question K-2).
+It never signs a player, picks the team or goes below the smallest allowed squad. It first tells you the amount and gives you 14 days to raise it your own way (K-2). The same 14 days pass at every club.
+
+**Selling needs an open window,** and the first version has only the summer one. So the board looks ahead to next June 30 on July 1 and every week while the window is open. The 14 days end at the latest three
+days before the window closes, so a sale can still be made. With the window closed, it can only stop spending and release players when that saves money.
+
 If the club still ends the season below zero, the owner covers the debt, and next season starts with no transfer budget. No club goes bankrupt.
 
 ## 7. Contracts
@@ -188,10 +195,12 @@ Each club looks only at its own squad, money, board and manager. In the window e
 **How a bid runs:**
 
 - **Day 1:** clubs decide from the same picture that morning, so nobody gains from going first.
-- **Day 2:** the selling club answers all bids for a player together. The highest wins if it meets the price, and the player then decides.
+- **Day 2:** the selling club answers all bids for a player together. The highest wins if it meets the price, and the player then decides. If none does, each bidder is told the price the club wants (K-1).
 - **Just before a deal is done, everything is checked again:** money, squad places, the window, and whether the player is still there. If a check fails, the deal is off and you are told why. The model broke without this rule.
 
 **Your bids follow the same path,** so the answer comes the next day and not at once.
+
+**On the last day of the window** everything is answered the same day, before it closes at 23:00. A bid for your player then needs your answer that day.
 
 **Bids for your players** stop the calendar (M-7). You can accept, refuse, name a price or mark him "not for sale", which stops bids below the board's line. A bid waits three days, and no answer means no.
 In the model a club received about 2.4 bids a season, and seven or more in one season out of ten.
@@ -243,6 +252,9 @@ A [rough model](evidence/transfer-market-model-20261227/README.md) ran 30 season
 **Order of work:** 1. standing, contracts and money at every club. 2. The board and club decisions without buying: renew, promote, release and free agents. 3. Prices and the player's say.
 4. Buying, bids for your players and foreign clubs together. 5. The 30-season check. 6. The screens.
 
+**What the save must keep.** No rule may read the stored matches of past seasons, because they can be missing (PR #603). So the save itself keeps each manager's expected and final place for five seasons,
+and for each player whether he was fit and whether he started in his club's last 15 matches.
+
 **Later:** a winter window and agreements before a contract ends, loans, clauses, agents, payment in parts, fair-play rules, scouting with uncertain ratings, and the hour-by-hour last day.
 
 ### How we will know it works
@@ -260,13 +272,15 @@ A [rough model](evidence/transfer-market-model-20261227/README.md) ran 30 season
 | No easy profit | Buying young players and selling them later earns no more than 20% a year on average, in a test that tries only that |
 | Bids for you | One to six a season for most clubs |
 
-## 13. Questions for the owner
+## 13. Owner decisions
 
-| ID | Question | My suggestion |
+Given on December 27, 2026 (roadmap D-23).
+
+| ID | Question | Decision |
 | --- | --- | --- |
-| K-1 | In November you chose no counter figure for PM-3. Now clubs will bid for your players and you can name a price. Should other clubs also tell you the price they want? | **Yes.** Otherwise you guess, while they do not have to |
-| K-2 | When the club is in trouble, should the board first give you 14 days to raise the money your own way? | **Yes.** It still decides if you do not manage it |
-| K-3 | Should you see the type of board before you take a job? | **Yes.** It decides much of what you can do there |
+| K-1 | Should other clubs tell you the price they want? | **Yes.** It replaces your answer from November, which was no counter figure for PM-3 |
+| K-2 | When the club is in trouble, does the board first give you 14 days to raise the money your own way? | **Yes.** The board decides if you do not manage it |
+| K-3 | Do you see the type of board before you take a job? | **Yes** |
 
 ## 14. Critique
 
@@ -275,7 +289,7 @@ A [rough model](evidence/transfer-market-model-20261227/README.md) ran 30 season
 - **The money is invented.** I found no reliable figures for income or wages in the Ukrainian league. Only the shares matter for balance, not the amounts.
 - **The market depends on foreign money.** If foreign clubs buy too much or too little, home trading grows or dries up. That number needs the most care.
 - **Trouble is rare for clubs run by the rules.** You will meet it mainly by your own mistakes, or after several bad seasons.
-- **Exact values help you.** Until scouting exists, you know every player's price. The clubs' own errors only partly make up for it.
+- **You still know a lot.** Until scouting exists you see a value for every player in the league, only slightly blurred. The errors in prices and wages are not in the model.
 - **One club winning about half of all titles may feel dull.** Some real leagues are like that, but you may want it closer.
 - **Window dates are not settled.** The real summer dates for Ukraine were not found. July 1 to August 31 is a placeholder.
 
@@ -283,4 +297,5 @@ A [rough model](evidence/transfer-market-model-20261227/README.md) ran 30 season
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 0.2 | December 27, 2026 | The owner agreed K-1 to K-3 as suggested. After reading all the designs together: blurred prices, trouble while the window is closed, same-day answers on the last day, and what the save must keep. |
 | 0.1 | December 27, 2026 | First draft, for owner review |

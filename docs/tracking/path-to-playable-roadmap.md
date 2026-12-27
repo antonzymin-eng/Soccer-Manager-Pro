@@ -1,6 +1,8 @@
 # Path to Playable — Implementation Roadmap
 
-**Last Updated:** December 26, 2026 — v1.29: D-22 records the owner's decisions on tactics and team in careers.
+**Last Updated:** December 27, 2026 — v1.30: D-23 records the owner's answers on clubs, transfers and skipping ahead.
+
+**Last Updated (prior):** December 26, 2026 — v1.29: D-22 records the owner's decisions on tactics and team in careers.
 
 **Last Updated (prior):** December 26, 2026 — v1.28: D-21 records eight more owner decisions. The game design map now says what must be ready before PM-3 is built.
 
@@ -582,6 +584,7 @@ the owning document and link it here before the blocked landing/capture/closeout
 | D-20 | Anton: PM-3 order, team choice, club decisions and club money (D-18 and D-19 are in open PR #603) | **DECIDED December 26, 2026:** (1) PM-3 is **split into two parts**, each ending with an owner play-through: rating, dates, match record, fast simulation, saved tactics and team choice first; contracts, money, youth, growth and AI club transfers second. (2) **The manager picks the eleven**, with automatic selection as a helper; this replaces DC-07 once its design is agreed. (3) AI clubs share **one set of decision rules, run separately by each club**, never jointly. (4) What a club may spend from sales is **its board's decision, depending on the club's finances**, so wages and income are switched on in part 2. (5) **Contracts really expire.** (6) The youth and growth direction is approved: Y1 in part 1, Y2 to Y4 in part 2. Each design still needs owner approval, and each specification its amendment, before code | [Game design map](game-design-map.md) sections 5 and 6; [youth design](youth-growth-facilities-design.md) v0.4 |
 | D-21 | Anton: career rules and priority | **DECIDED December 26, 2026:** quality, few bugs and depth come before an early date, so PM-3 is not cut to save time. A season takes about 5 to 8 hours. Set events always stop the calendar, and the manager approves replacements in his chosen eleven. A board may sell a player against the manager's wishes, depending on the club, the board, the manager's standing and an offer well above value; in financial trouble it may take any financial decision. An unhappy player can ask to leave but not walk out. Foreign clubs buy and sell in a simple form before foreign leagues exist. A sacked manager's career goes on. | [Game design map](game-design-map.md) section 6 (M-6 to M-13); readiness in section 8 |
 | D-22 | Anton: tactics and team in careers | **DECIDED December 26, 2026:** (1) the manager may choose a formation in careers once the fast match sim passes the balance test in the design; the November 10 block on formation and Duty controls stays for the full engine, and on Duty everywhere. (2) Up to three saved plans, with a switch when losing or winning. (3) Roles and instructions for single players wait for the step after. | [Tactics and team design](tactics-and-team-design.md) sections 4, 8 and 9 |
+| D-23 | Anton: clubs, transfers and skipping ahead | **DECIDED December 27, 2026:** (1) other clubs tell the manager the price they want, which replaces the November 5 choice of no counter figure for PM-3. (2) In financial trouble the board first gives the manager 14 days to raise the money. (3) The type of board is shown before a job is taken. (4) When skipping ahead, the assistant may answer for the manager if this is switched on; it is off by default and still stops for the season review. | [Clubs and transfers design](clubs-and-transfers-design.md) section 13; [moving time forward design](moving-time-forward-design.md) section 9 |
 
 Deferred substitutions now have their execution contract (match-flow §6, approved October 13, 2026),
 implemented by PR #505: duplicate requests, dismissal and full-time cancellation, incoming eligibility
@@ -1159,6 +1162,7 @@ which is now the critical path to **PM-1** and to any calibrated table:
 
 | Version | Date | Change |
 |---------|------|--------|
+| v1.30 | December 27, 2026 | D-23: asking prices shown, 14 days before the board acts, board type shown, optional assistant while skipping. |
 | v1.29 | December 26, 2026 | D-22: formations, saved plans and player instructions in careers. |
 | v1.28 | December 26, 2026 | D-21: career rules and the priority of quality over dates. |
 | v1.27 | December 26, 2026 | D-20: PM-3 in two parts, manager-picked eleven, per-club decisions, board-set budgets, expiring contracts, youth direction. D-13, the PM-3 section and the deferral list updated to match. v1.25 and decisions D-18 and D-19 belong to open PR #603. |

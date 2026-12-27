@@ -1,6 +1,12 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 27, 2026 (moving time forward draft) (v2.399) — Documentation only.
+**Last Updated:** December 27, 2026 (four owner answers, designs read together) (v2.400) — Documentation only. No file added.
+**Modified:** `docs/tracking/clubs-and-transfers-design.md` (v0.2), `docs/tracking/moving-time-forward-design.md` (v0.2),
+`docs/tracking/tactics-and-team-design.md` (v0.3), `docs/tracking/game-design-map.md` (v1.8),
+`docs/design/ux-s2-transfers-finances.md` (v0.5), `docs/tracking/path-to-playable-roadmap.md` (v1.30),
+`docs/tracking/CHANGELOG.md` and this manifest.
+
+**Last Updated (prior):** December 27, 2026 (moving time forward draft) (v2.399) — Documentation only.
 **New:** `docs/tracking/moving-time-forward-design.md`. **Modified:** `docs/tracking/game-design-map.md`,
 `docs/tracking/CHANGELOG.md`, `.claude/skills/adversarial-review/SKILL.md` (design count 72) and this manifest.
 
@@ -4640,8 +4646,8 @@ account: `docs/tracking/spec-error-log.md` v2.39.
 | `docs/tracking/architecture-governance/schemas/temporary-activation-baseline.schema.json` | Canonical finite activation-baseline schema; strict state is sealed and mechanically empty. |
 | `docs/tracking/football-manager-gap-analysis.md` | **ANALYSIS** (Dec 25, 2026) — consolidated comparison of System XI with the Football Manager series: gap register, shared causes, ownership conflicts and open questions. Authorizes no work. |
 | `docs/tracking/fm-gap-analysis-20261225/` (9 files) | README and the eight area reports behind the gap analysis, with citations. The consolidated document wins where they differ. |
-| `docs/tracking/moving-time-forward-design.md` | **DRAFT** (Dec 27, 2026) — design 4: Continue and Skip to, the day's list of events, what stops the calendar, one order for the end of a season, news page and separate saves. One owner question open. |
-| `docs/tracking/clubs-and-transfers-design.md` | **DRAFT** (Dec 27, 2026) — design 3: club and manager standing, prices, money, boards, contracts, player consent, club decisions and foreign clubs. Three owner questions open. |
+| `docs/tracking/moving-time-forward-design.md` | **DIRECTION SET** (Dec 27, 2026) — design 4: Continue and Skip to, the day's list of events, what stops the calendar, one order for the end of a season, news page and separate saves. |
+| `docs/tracking/clubs-and-transfers-design.md` | **DIRECTION SET** (Dec 27, 2026) — design 3: club and manager standing, prices, money, boards, contracts, player consent, club decisions and foreign clubs. |
 | `docs/tracking/evidence/transfer-market-model-20261227/` (4 files) | Rough Python model behind the clubs and transfers draft, with its output. Not a measurement of the game. |
 | `docs/tracking/tactics-and-team-design.md` | **DIRECTION SET** (Dec 26, 2026) — design 2: picking the team, saved plans, answers for losing and winning, one starting record for every match |
 | `docs/tracking/position-rating-design.md` | **DIRECTION SET** (Dec 26, 2026) — twelve positions, one rating per position, familiarity, team selection, star display and the morale effect of playing out of position. |

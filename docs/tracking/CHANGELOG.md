@@ -12,7 +12,13 @@ break it, and do not edit historical entries.
 
 ---
 
-> **Last Updated:** December 27, 2026 (moving time forward draft) — New DRAFT `docs/tracking/moving-time-forward-design.md`,
+> **Last Updated:** December 27, 2026 (four owner answers, designs read together) — The owner agreed K-1, K-2, K-3 and N-1 as
+> suggested, recorded as roadmap D-23. K-1 replaces the November 5 choice of no counter figure. All PM-3 designs were then read
+> as one set, which found nine more clashes. Seven are fixed in the designs of clubs and transfers, moving time forward, tactics
+> and team, and the build order. One must be changed in PR #603 and one waits for the youth model. Documentation only: no build
+> or test was run, and the transfer model was not run again for the blurred prices.
+
+> **Last Updated (prior):** December 27, 2026 (moving time forward draft) — New DRAFT `docs/tracking/moving-time-forward-design.md`,
 > design 4 of the game design map: Continue runs to the next thing that needs the manager, each day makes one list of
 > events, the end of a season has one fixed order, and each career has its own saves. One owner question is open (N-1).
 > All four designs PM-3 needs now exist as drafts or better; they have not yet been read together. Design supplements:
