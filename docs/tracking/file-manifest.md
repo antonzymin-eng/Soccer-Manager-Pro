@@ -1,6 +1,12 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 27, 2026 (PR #602 merged with main) (v2.395) — No file added or removed by the merge itself.
+**Last Updated:** December 27, 2026 (PR #602 pinned-host receipt) (v2.396) — **New evidence directory**
+`docs/tracking/evidence/host-pr602-1598497c-20261227/` (`README.md`, `SHA256SUMS`, `source-identity.txt`, `compile.txt`,
+`editmode-summary.txt`, `editmode-clientapp-results.xml.xz`, `run-editmode.sh.txt`). **Modified:**
+`tools/dotnet-ci/check_evidence_manifests.py` and `tools/tests/test_evidence_manifests.py` (91 registered directories),
+`docs/tracking/open-issues.md`, `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest.
+
+**Last Updated (prior):** December 27, 2026 (PR #602 merged with main) (v2.395) — No file added or removed by the merge itself.
 **Modified by the resolution:** `docs/agent-guides/project-reference.md`, `docs/tracking/open-issues.md`,
 `docs/tracking/path-to-playable-roadmap.md` (v1.27), `docs/tracking/CHANGELOG.md`, `docs/tracking/CHANGELOG-src.md` (v2.295) and this
 manifest. This branch's rows below, last recorded as v2.379 to v2.388, are v2.385 to v2.394, because main already uses up to v2.384.

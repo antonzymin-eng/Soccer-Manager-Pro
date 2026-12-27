@@ -1,0 +1,33 @@
+EditMode summary - PR #602 head 1598497c (created December 27, 2026)
+D-01a scope: the one assembly named for this check, run whole in its own Unity process.
+
+Run: -runTests -testPlatform EditMode -assemblyNames "TacticalDirector.ClientApp.Tests" (run-editmode.sh.txt)
+Unity exit code 0. Run once; nothing was rerun. TD_HIGHLIGHT_DIAGNOSTIC and every other TD_* variable were unset.
+Baseline: ../host-pr600-300b69f9-20261226/editmode-clientapp-results.xml.xz (December 26, 2026). src/client-app there is
+the same as in main de90eb0f, the main this head contains.
+The totals and lists below are generated from the NUnit XML in this directory.
+
+## TacticalDirector.ClientApp.Tests
+test-run: total="330" passed="325" failed="0" inconclusive="0" skipped="5" start-time="2026-12-27 03:29:23Z" end-time="2026-12-27 03:41:15Z" duration="711.5025874"
+Non-passing (failed/inconclusive): none
+Skipped (all opt-in diagnostics; the text is each test's own message):
+  - Tests.PilotPm2ResumeProbeTests.Pm2ResumeProbe_Run: Set TD_PM2_PROBE=straight|save|resume|season.
+  - Tests.S0HighlightDiagnosticTests.S0HighlightDiagnostic_ReportsLevelsAndSaveProvenance: Set TD_HIGHLIGHT_DIAGNOSTIC=all to run the match-highlights measurement.
+  - Tests.S0MovementDiagnosticTests.S0MovementDiagnostic_ReportsPlayerTravelAndSpread: Set TD_MOVEMENT_DIAGNOSTIC=1 to run the S0 player-movement measurement.
+  - Tests.S0SimThroughputDiagnosticTests.S0SimThroughput_Paced_ReportsDeliveredTicksPerSecondAtLadderRungs: Set TD_SIM_THROUGHPUT_DIAGNOSTIC=1 to run the Gate-J J-05 S0 sim-throughput benchmark.
+  - Tests.S0SimThroughputDiagnosticTests.S0SimThroughput_Unpaced_ReportsTicksPerSecondAndCostSplit: Set TD_SIM_THROUGHPUT_DIAGNOSTIC=1 to run the Gate-J J-05 S0 sim-throughput benchmark.
+Fixtures: 26
+Slowest: ['Tests.S0DemoFixtureComparisonTests.sim_ApprovedFixtureFullMatchIsRepeatableAndObserverNeutral 381.0 s', 'Tests.CareerEngineResumeTests.sim_ResumedEngineCareer_ContinuesExactlyAsTheUninterruptedOne 318.9 s', 'Tests.CareerScreensTests.CareerHome_UsesTheNewSeasonAfterRoundIndicesRestart 0.8 s']
+vs 300b69f9: 322 then, 330 now; added 8, removed 0, changed result 0
+  + Passed TacticalDirector.ClientApp.Tests.ClientChangeRequestsTests.FullTimeFrameNamesTheMatchEndUnlessTheOutgoingPlayerWasSentOff(False,MatchEnded)
+  + Passed TacticalDirector.ClientApp.Tests.ClientChangeRequestsTests.FullTimeFrameNamesTheMatchEndUnlessTheOutgoingPlayerWasSentOff(True,OutgoingSentOff)
+  + Passed TacticalDirector.ClientApp.Tests.ClientChangeRequestsTests.SubstitutionMadeAtTheLastStoppageStaysAppliedAtFullTime
+  + Passed TacticalDirector.ClientApp.Tests.ClientChangeRequestsTests.SubstitutionNeverHandledBeforeTheEndBarrierNamesTheMatchEnd
+  + Skipped TacticalDirector.ClientApp.Tests.S0HighlightDiagnosticTests.S0HighlightDiagnostic_ReportsLevelsAndSaveProvenance
+  + Passed TacticalDirector.ClientApp.Tests.S0ScreenPresentationTests.SubstitutionCancelledByADismissalNamesTheSentOffPlayerAndKeepsItAtFullTime
+  + Passed TacticalDirector.ClientApp.Tests.S0ScreenPresentationTests.SubstitutionReadsPendingThenAcceptedThenAppliedRunningAndPaused
+  + Passed TacticalDirector.ClientApp.Tests.S0ScreenPresentationTests.SubstitutionStillWaitingAtFullTimeSaysTheMatchEnded
+
+Comparison with the Linux shim (CI run 52046526310, same head): 326 passed / 0 failed / 5 skipped there, 325 / 0 / 5
+here. The one missing case is CareerSessionTests.SingletonLeague_PreservesVersion8SaveBytesThroughSeasonRollover, which
+is compiled only outside Unity (#if !UNITY_5_3_OR_NEWER) because its reference digests were captured on Linux.

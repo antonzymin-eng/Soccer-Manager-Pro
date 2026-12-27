@@ -12,7 +12,16 @@ break it, and do not edit historical entries.
 
 ---
 
-> **Last Updated:** December 27, 2026 (PR #602 merged with main) — Merged main `de90eb0f` (PRs #599, #600 and #601) into the match
+> **Last Updated:** December 27, 2026 (PR #602 pinned-host receipt) — **The owed Unity compile and EditMode run pass at
+> `1598497c`.** New evidence directory `docs/tracking/evidence/host-pr602-1598497c-20261227/` (registered; 91 directories). Unity 6000.4.9f1
+> compile from an empty `Library`: 0 `error CS`, 82 assemblies, the six known warnings, none in `src/client-app`.
+> EditMode, `TacticalDirector.ClientApp.Tests` whole, `TD_HIGHLIGHT_DIAGNOSTIC` unset: 325 passed / 0 failed / 5 skipped.
+> Against the December 26 host run at `300b69f9`, no existing case changed result; of eight new cases, seven pass and the
+> highlight diagnostic is skipped. **Not shown:** the messages in a running player, the highlight measurement on Unity,
+> speed above 10×, the other assemblies' tests and a player build. `substitution-outcome-copy` now waits only for owner
+> approval of the wording. 52 active / 92 archived. No code or spec changed.
+
+> **Last Updated (prior):** December 27, 2026 (PR #602 merged with main) — Merged main `de90eb0f` (PRs #599, #600 and #601) into the match
 > highlights branch. The conflicts were in seven tracking documents only; main's text is kept and this branch's entries sit above
 > it. Against main, this branch now changes only its own files. Its version numbers move up: roadmap v1.27, src change log v2.294
 > and v2.295, file manifest v2.385 to v2.394. No source changed in the merge. The pinned Unity Editor compile is still pending.
