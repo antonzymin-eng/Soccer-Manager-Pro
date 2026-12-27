@@ -1,0 +1,24 @@
+PR #601 head caabfc27 compile excerpt (created December 26, 2026)
+
+Built from '6000.4/staging' branch; Version is '6000.4.9f1 (f7258d6eebbe) revision 16197005'; Using compiler version '194234433'; Build Type 'Release'
+Batch mode: -batchmode -nographics -quit -projectPath <worktree>, Library absent before the run.
+One worktree, one compile. The whole log was searched for "error CS".
+
+compile start 2026-12-27T01:54:24Z; end 2026-12-27T01:55:39Z exit=0
+*** Tundra build success (27.71 seconds), 1206 items updated, 1259 evaluated
+TacticalDirector assemblies built: 82
+error CS: 0
+
+82 assemblies is one for each .asmdef under src/. Against main it adds TacticalDirector.HumanSystems and
+TacticalDirector.HumanSystems.Tests.
+
+Warnings (the six known ones, each reported twice in the log). None is in src/human-systems:
+      2 warning CS0219
+      4 warning CS0618
+  ball-physics/tests/BallIntegrationTests.cs(330,19): warning CS0219 (variable 'radius' assigned but never used)
+  match-client-unity/ClientShellBehaviour.cs(173,34): warning CS0618 ('Object.GetInstanceID()' is obsolete)
+  match-client-unity/ClientShellBehaviour.cs(181,17): warning CS0618 ('Object.GetInstanceID()' is obsolete)
+
+A batch-mode start compiles once, so the "Reloading assemblies after finishing script compilation" line that
+docs/agent-guides/coding-reference.md describes for the open Editor is not in this log. The later EditMode run
+recompiled nothing (0 items updated), loaded these assemblies, and its log also has 0 "error CS".

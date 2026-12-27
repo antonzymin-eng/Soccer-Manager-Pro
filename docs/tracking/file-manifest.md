@@ -1,6 +1,12 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 26, 2026 (PR #601 merged with main) (v2.383) — No file added or removed by the merge itself.
+**Last Updated:** December 26, 2026 (PR #601 pinned-host receipt) (v2.384) — **New evidence directory**
+`docs/tracking/evidence/host-pr601-caabfc27-20261226/` (`README.md`, `SHA256SUMS`, `source-identity.txt`, `compile.txt`,
+`editmode-summary.txt`, `editmode-humansystems-results.xml.xz`, `run-editmode.sh.txt`). **Modified:**
+`tools/dotnet-ci/check_evidence_manifests.py` and `tools/tests/test_evidence_manifests.py` (90 registered directories),
+`docs/tracking/CHANGELOG.md` and this manifest.
+
+**Last Updated (prior):** December 26, 2026 (PR #601 merged with main) (v2.383) — No file added or removed by the merge itself.
 **Modified by the resolution:** `docs/tracking/CHANGELOG.md`, `docs/tracking/CHANGELOG-src.md` (v2.293),
 `docs/tracking/spec-error-log.md` (v3.42) and this manifest. This branch's rows below, first recorded as v2.372–v2.378,
 are v2.376–v2.382, because main already uses up to v2.375.

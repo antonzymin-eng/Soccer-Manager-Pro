@@ -12,7 +12,15 @@ break it, and do not edit historical entries.
 
 ---
 
-> **Last Updated:** December 26, 2026 (PR #601 merged with main) — Merged main `1b722ea9` (PRs #599 and #600) into the
+> **Last Updated:** December 26, 2026 (PR #601 pinned-host receipt) — **The owed Unity compile and EditMode run pass
+> at `caabfc27`.** New evidence directory `docs/tracking/evidence/host-pr601-caabfc27-20261226/` (registered; 90
+> directories). Unity 6000.4.9f1 compile from an empty `Library`: 0 `error CS`, 82 assemblies, the six known warnings,
+> none in `src/human-systems`. EditMode, `TacticalDirector.HumanSystems.Tests` whole: 36 passed / 0 failed / 0 skipped,
+> the same as on Linux. **Not run:** the other assemblies' tests, performance and a player build. Entries below that call
+> the Unity compile pending are left as written, and so is #33 §9.4a, which still lists it as not done. No code, spec,
+> roadmap or open issue changed.
+
+> **Last Updated (prior):** December 26, 2026 (PR #601 merged with main) — Merged main `1b722ea9` (PRs #599 and #600) into the
 > Human Systems #33 branch. The merge brings in #600's last source commit, `a0275ee2`, which this branch did not have.
 > Only tracking documents conflicted. Both sides are kept, with this branch's entries above main's, and its numbers move
 > up because main's came first: file-manifest v2.372–v2.378 become v2.376–v2.382, `CHANGELOG-src.md` v2.290–v2.292 become
