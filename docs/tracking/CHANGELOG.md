@@ -12,7 +12,12 @@ break it, and do not edit historical entries.
 
 ---
 
-> **Last Updated:** December 27, 2026 (PR #602 pinned-host receipt) — **The owed Unity compile and EditMode run pass at
+> **Last Updated:** December 27, 2026 (substitution wording approved) — The owner approved the four substitution messages added in
+> binding contracts v0.12 (now v0.13). The copy is unchanged. **Correction:** the entry below says `substitution-outcome-copy` waits
+> only for that approval. Its closing conditions also include a look at the longer rows on the host at 100–200% text size, which has
+> not been done, so it stays active. 52 active / 92 archived. No code or spec changed; the .NET gate was not re-run.
+
+> **Last Updated (prior):** December 27, 2026 (PR #602 pinned-host receipt) — **The owed Unity compile and EditMode run pass at
 > `1598497c`.** New evidence directory `docs/tracking/evidence/host-pr602-1598497c-20261227/` (registered; 91 directories). Unity 6000.4.9f1
 > compile from an empty `Library`: 0 `error CS`, 82 assemblies, the six known warnings, none in `src/client-app`.
 > EditMode, `TacticalDirector.ClientApp.Tests` whole, `TD_HIGHLIGHT_DIAGNOSTIC` unset: 325 passed / 0 failed / 5 skipped.

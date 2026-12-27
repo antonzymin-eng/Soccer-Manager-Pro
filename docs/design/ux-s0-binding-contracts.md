@@ -1,8 +1,8 @@
 # System XI — S0 Binding Contracts
 
 **Created:** October 3, 2026\
-**Last Updated:** December 23, 2026\
-**Version:** 0.12\
+**Last Updated:** December 27, 2026\
+**Version:** 0.13\
 **Status:** REVIEWED IMPLEMENTATION CONTRACT — TO BUILD; Gate I PASS (journey §14.11). W13.2 setup amendment owner-approved November 23, 2026.\
 **Purpose:** complete the S0-I-001/002/003 implementation inputs for the owner-approved directions.\
 **Journey authority:** [S0 packet §14](ux-s0-pm1-journey.md#14-gate-i--p5b-implementation-handoff)\
@@ -333,11 +333,14 @@ here and as shipped in `src/client-app/S0ScreenContent.cs` at PR #518 head `e4a0
 rewordings offered with the request were not adopted. This approves wording only; the J-04 visual
 acceptance and the rest of Gate J remain due.
 
-**Substitution outcome copy (v0.12, December 23, 2026) — wording NOT YET APPROVED.** Four roles are added:
+**Substitution outcome copy (v0.12, December 23, 2026) — wording APPROVED December 27, 2026.** Four roles are added:
 `feedback.substitution_accepted`, `_accepted_paused`, `_not_applied_ended` and `_not_applied_sent_off`. A request reads
 Pending until the engine accepts it, then Accepted until a stoppage. Accepted keeps the Pending badge, because nothing has
 changed on the pitch. The generic `feedback.substitution_not_applied` row stays for a request that left the engine queue with no
-observed cause. The owner asked for the fix on December 23, 2026; the final wording still needs their approval.
+observed cause. The owner asked for the fix on December 23, 2026. Anton Zymin approved the wording on December 27, 2026 (UTC),
+replying “Yes” to “Do you approve this wording?”. The question quoted the new endings and described the paused one as also
+telling the player to resume. The base copy stays exactly as drafted above and as in `src/client-app/S0ScreenContent.cs` at
+PR #602 head `7b09a604`. This approves wording only; the messages have not been viewed in a running player.
 
 Base-copy example: “Pending — Ben Calder (shirt 2) → Miles West (shirt 13, bench slot 2);
 waiting to be applied.” This is a planned formatting fixture, not an executed outcome.
@@ -426,3 +429,4 @@ and the remaining client/host acceptance obligations still apply. No merge is au
 | 0.10 | October 28, 2026 | Owner decisions of October 28 (record `p5b-real-client-acceptance.md` §11), copy approved by Anton Zymin in the same reply: `action.partial` becomes the report disclosure title “Partial statistics — incomplete” (was “Show partial statistics — incomplete”), shown with the ▸/▾ glyph in both states, so `action.statistics_close` is no longer shown; new `action.close` → Close for the pop-up Close control. A pop-up also closes on a click outside its frame. Register 150 → 151 roles; the catalogue content hash changes accordingly. No argument signature changed. |
 | 0.11 | November 23, 2026 | Explicit owner approval for the Home marking-scheme selector and its four base-copy roles. Register 151 → 155 roles. |
 | 0.12 | December 23, 2026 | Owner-requested substitution message fix: four `feedback.substitution_*` roles separate accepted from pending and name why a request was not applied, each with the existing `SSISSII` signature. Register 155 → 159 roles; the content hash changes. Wording pending owner approval. |
+| 0.13 | December 27, 2026 | Owner approval of the four v0.12 substitution messages recorded. No key, copy, signature or binding changed; register stays at 159 roles. |

@@ -1,6 +1,10 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 27, 2026 (PR #602 pinned-host receipt) (v2.396) — **New evidence directory**
+**Last Updated:** December 27, 2026 (substitution wording approved) (v2.397) — No file added or removed. **Modified:**
+`docs/design/ux-s0-binding-contracts.md` v0.13, `docs/tracking/open-issues.md`, `docs/agent-guides/project-reference.md`,
+`docs/tracking/CHANGELOG.md` and this manifest.
+
+**Last Updated (prior):** December 27, 2026 (PR #602 pinned-host receipt) (v2.396) — **New evidence directory**
 `docs/tracking/evidence/host-pr602-1598497c-20261227/` (`README.md`, `SHA256SUMS`, `source-identity.txt`, `compile.txt`,
 `editmode-summary.txt`, `editmode-clientapp-results.xml.xz`, `run-editmode.sh.txt`). **Modified:**
 `tools/dotnet-ci/check_evidence_manifests.py` and `tools/tests/test_evidence_manifests.py` (91 registered directories),
@@ -4763,7 +4767,7 @@ spec — where one and a spec under `docs/specs/` disagree, the spec wins.
 | `docs/design/ux-validation-protocol.md` | Validation packet v0.38: current S1-T3/T5/T7 follow owner-deferred interactive career scope and Home resolution; execution pointer v1.36, all eight IDs and participant rules retained. Original S0 approvals/evidence and I-Q status unchanged |
 | `docs/design/ux-s1-gate-a-audit.md` | S1 Gate-A audit v0.4: October 18 baseline plus unadopted current-PM-2 Home-resolution delta; §7.4 product decisions recorded as resolved |
 | `docs/design/ux-s0-pm1-journey.md` | S0 journey v0.38: §14.5 separates accepted substitutions and not-applied causes; v0.37: Gate-J owner decisions J-01 (greyed goalkeeper pairs with a reason) and J-02 (engine-typed refusal named) in §§14.4–14.5; v0.36: owner-approved keyboard pitch inspection stop added to §9.3/§14 focus order (October 8); v0.35: #470 foundation merged; next consumed lifecycle/identity plan v0.2; reviewed H/I contracts and pins unchanged; all I-Q QA planned and Gate J open |
-| `docs/design/ux-s0-binding-contracts.md` | S0 binding contracts v0.12 adds four substitution outcome roles (159 roles, wording pending approval); v0.11 adds the approved Home marking selector and copy (v0.10: `action.close` and the new `action.partial` wording, owner decisions October 28, 151 roles; v0.9: disclosure-title binding note, owner decision October 28; v0.8: owner approved the v0.7 copy unchanged, October 28; v0.7: three goalkeeper-pair reasons and six typed refusal rows, 150 roles, copy pending owner approval; v0.6: deferred-substitution copy for Match Flow §6.2.6, PR #505). v0.5: pitch descriptions read-only with pointer/keyboard display (owner decision October 8); v0.4: reviewed authored fixture/current-frame identity/history, fixed scale/reflow, typed copy/provider/landing contracts; TO BUILD, Gate-I handoff PASS |
+| `docs/design/ux-s0-binding-contracts.md` | S0 binding contracts v0.13 records owner approval of the v0.12 wording; v0.12 adds four substitution outcome roles (159 roles); v0.11 adds the approved Home marking selector and copy (v0.10: `action.close` and the new `action.partial` wording, owner decisions October 28, 151 roles; v0.9: disclosure-title binding note, owner decision October 28; v0.8: owner approved the v0.7 copy unchanged, October 28; v0.7: three goalkeeper-pair reasons and six typed refusal rows, 150 roles, copy pending owner approval; v0.6: deferred-substitution copy for Match Flow §6.2.6, PR #505). v0.5: pitch descriptions read-only with pointer/keyboard display (owner decision October 8); v0.4: reviewed authored fixture/current-frame identity/history, fixed scale/reflow, typed copy/provider/landing contracts; TO BUILD, Gate-I handoff PASS |
 | `docs/design/s0-high-fidelity/README.md` | H v0.2 owner-approved image index/reproduction; actual approval and hashes in protocol §9.1.3 |
 | `docs/design/s0-high-fidelity/evidence/.gitattributes` | Direct storage for small documentation PNGs; global large-binary guard still applies |
 | `docs/design/s0-high-fidelity/evidence/v0.1/mentality-comparison.pdf` | H high-fidelity image owner-approved at 4a6220c; immutable hash in protocol §9.1.2 |
