@@ -12,7 +12,13 @@ break it, and do not edit historical entries.
 
 ---
 
-> **Last Updated:** December 26, 2026 (tactics and team direction) — The owner agreed T-1 to T-3 of
+> **Last Updated:** December 27, 2026 (clubs and transfers draft) — New DRAFT `docs/tracking/clubs-and-transfers-design.md`,
+> design 3 of the game design map: every club has contracts, income, wages, a board and its own decisions; players can
+> refuse or ask to leave; foreign clubs buy and sell. A rough 30-season model backs the numbers. It changes two earlier
+> plans: academies keep their full effect, and foreign clubs arrive together with buying. Three owner questions are open
+> (K-1 to K-3). Design supplements: 71. Documentation only: no build or test was run.
+
+> **Last Updated (prior):** December 26, 2026 (tactics and team direction) — The owner agreed T-1 to T-3 of
 > `docs/tracking/tactics-and-team-design.md`, recorded as D-22 in the roadmap. Formations open in careers only after
 > the fast match sim passes its balance test; the full engine's block stays. The formation entry in
 > `docs/tracking/open-issues.md` notes the exception. Documentation only: no build or test was run.

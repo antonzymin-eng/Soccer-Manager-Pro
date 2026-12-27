@@ -1,6 +1,6 @@
 # Youth, growth and facilities
 
-**Created:** December 26, 2026 · **Version:** 0.4\
+**Created:** December 26, 2026 · **Version:** 0.5\
 **Status:** DIRECTION APPROVED by the owner on December 26, 2026, with steps Y1 to Y4 in PM-3. The [game design map](game-design-map.md) sets the timing: Y1 in PM-3 part 1, Y2 to Y4 in part 2 (roadmap D-20). No specification has been amended and nothing here is implemented. Every number is provisional.\
 **Purpose:** Sets out where new players come from, how they improve, and how academies and facilities are built and kept up.\
 **Fits with:** `career-world-design.md` (the career world, steps W1 to W6) and `fast-match-sim-design.md` (the fast simulation, phases P0 to P6), both in open
@@ -106,8 +106,9 @@ A [rough model](evidence/youth-growth-model-20261226/README.md) ran 30 seasons e
 - **No club ran out of players,** and no group passed 24.
 - **The youth group is part of PM-3 (Y-13).** Without it, each retiring player is replaced by someone aged 16 or 17, and teenage starters at top clubs become five times as common.
 
-**Academies stand in for transfers at first.** Other clubs cannot buy players yet, so only youth quality can keep strong clubs strong. Once they can, the shift is halved and
-measured again. Halved with no transfers, the gap falls from 4.8 to 2.7.
+**Academies stand in for transfers at first.** Other clubs cannot buy players yet, so only youth quality can keep strong clubs strong. This design first planned to halve the shift
+once they can. The [draft on clubs and transfers](clubs-and-transfers-design.md) found that the full shift holds the gap better even then, so it stays, and is measured again when clubs buy.
+Halved with no transfers, the gap falls from 4.8 to 2.7.
 
 **Youth matches (later).** The youth team follows the nation's rules, stored as data: age limit, older players allowed, number of teams. For Ukraine that is the under-21 league, open to
 [players born in 2005 or later in 2026/27](https://football.ua/ukraine/584810-uaf-zatverdila-novijj-reglament-upl-na-sezon-202627.html), with up to six older players named and five on the pitch. The separate
@@ -310,4 +311,5 @@ A specification that has code is amended before its step starts. One without cod
 | 0.1 | December 26, 2026 | First draft, from the owner's answers on youth, growth and facilities. |
 | 0.2 | December 26, 2026 | Records the owner's answers to the three open questions as Y-13 to Y-15 and removes the questions section. |
 | 0.4 | December 26, 2026 | Timing settled: Y1 in PM-3 part 1, Y2 to Y4 in part 2. Notes what a new rating would change. |
+| 0.5 | December 27, 2026 | The effect of academies is no longer halved once clubs can buy, following the model for clubs and transfers. |
 | 0.3 | December 26, 2026 | Direction approved by the owner; the PM-3 timing is on hold until the game design map is reviewed. The trial calendar follows the published 2026/27 dates. |

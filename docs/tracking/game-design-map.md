@@ -1,6 +1,6 @@
 # Game design map
 
-**Created:** December 26, 2026 · **Version:** 1.5\
+**Created:** December 26, 2026 · **Version:** 1.6\
 **Status:** ORDER AGREED. The owner settled the decisions in section 6 on December 26, 2026 (roadmap D-20 and D-21). It changes no specification, and each design still needs its own approval before code.\
 **Purpose:** Shows what has to be designed to close the gaps with Football Manager (FM), who owns each piece, what depends on what, and what belongs in PM-3.\
 **Based on:** the [gap analysis](football-manager-gap-analysis.md) (133 gaps, 21 shared pieces), the [youth and growth design](youth-growth-facilities-design.md),
@@ -25,7 +25,7 @@ These problems show up mainly when the designs are read together.
 | 1 | **You would have almost no say in matches.** The fast simulation leaves your tactics out of its first version. You could pick a style when starting a career; after that, the rules that run AI clubs run yours. Your team is also picked for you. | Your saved tactics and your team choice go in before careers switch (phase P4). |
 | 2 | **The flat rating would be built on, then replaced.** The youth design needs a rating for the player's own position. The fast simulation picks teams "as today", with the average that counts goalkeeping for strikers. | Settle the rating first, then tune prices, growth and the new simulation once. The old quick simulation keeps its own rating until it is replaced. |
 | 3 | **Youth needs AI clubs to act.** Every club must promote and release players, and any club may sign a released one. Nobody owns AI club decisions, and only your club has contracts. | Promotion and release become the first rules of the shared club decision rules, not a separate piece of youth code. |
-| 4 | **Academy quality stands in for transfers.** The youth design halves its effect once AI clubs can buy. | If AI clubs buy in PM-3, use the halved effect from the start and measure once. If buying is cut, keep the full effect. |
+| 4 | **Academy quality stands in for transfers.** The youth design halves its effect once AI clubs can buy. | Keep the full effect. In the [model for design 3](evidence/transfer-market-model-20261227/README.md) the gap between clubs holds better with it, even with buying. Measure again in step 11. |
 | 5 | **Money in transfers has one side.** D-13 lets that stand through PM-3 because AI clubs do not act on money. If they buy, it no longer holds. | Post both sides before any AI club buys. |
 | 6 | **PM-3 must show "a training focus was set".** The youth design puts the focus screen later, with the weekly plan (W3). Until then a focus would not change growth. | A simple focus that steers growth comes into PM-3. The weekly plan stays later. |
 | 7 | **More days to click through.** A season would grow from 315 days to a full year, and one click still moves one day. The measured season already took 267 day clicks. A year with 30 match days has about 335. | "Continue to the next event" ships with the new calendar. |
@@ -96,7 +96,7 @@ Every gap is given one area and one next step. The appendix lists all 133.
 | --- | --- | --- | --- | --- |
 | 1 | **Rating and positions** ([draft](position-rating-design.md), direction set) | S-06; which positions exist, how suited a player is to each, one rating | Short | Selection, simulation, prices, growth and AI clubs all wait for it |
 | 2 | **Your tactics and team** ([draft](tactics-and-team-design.md), direction set) | S-01; saving a tactic, picking the eleven and bench, how both reach a match | Short | Must be in place before careers switch |
-| 3 | **Clubs and transfers** | S-02, S-09, S-12, S-21; club decisions, contracts, wages and income, a simple board budget rule, board-forced sales, players who ask to leave, foreign clubs, released players, asking prices, consent | Medium | Youth in PM-3 depends on it |
+| 3 | **Clubs and transfers** ([draft](clubs-and-transfers-design.md), three open questions) | S-02, S-09, S-12, S-21; club decisions, contracts, wages and income, a simple board budget rule, board-forced sales, players who ask to leave, foreign clubs, released players, asking prices, consent | Medium | Youth in PM-3 depends on it |
 | 4 | **Moving time forward** | S-16; what happened today, what stops the calendar, room for the inbox later | Short | Ships with the new calendar |
 | 5 | Set pieces and match rules | S-14, S-15 | Large | With the full-engine work |
 | 6 | Morale in matches, promises and talks | S-08, S-17; also players' relationship with their manager, man management, and playing out of position | Medium | After PM-3 |
@@ -133,7 +133,7 @@ PM-2 still needs your play-through and the participant round. Nothing here chang
 | 7 | Contracts for every club, both sides of the money, wages paid and income on, a board that sets the budget from the club's finances, places for youth and free agents, club standing | L | Design 3 |
 | 8 | Growth and youth intake (Y2, Y3), with clubs promoting, renewing and releasing, and a simple training focus | L | Steps 1 and 7 |
 | 9 | Prices with youth potential (Y4), asking prices, players who can refuse, and AI clubs buying and bidding | L | Step 8 |
-| 10 | Foreign clubs as simple buyers and sellers, before foreign leagues exist | M | Step 9 |
+| 10 | Foreign clubs as simple buyers and sellers, before foreign leagues exist. Released together with step 9, because home clubs hardly buy without their money | M | Step 9 |
 | 11 | A 30-season check of club strength, squad sizes, ages and money | S | Step 10 |
 | 12 | Player profile, player comparison (part of P5), Transfers, Finance and training focus screens, built in UI Toolkit (D-16) | L | Steps 7 to 10 |
 | 13 | A small inbox with transfer news, board targets that fit the club, your manager's name, a settings screen, and tidier career pages | M | Step 12 |
@@ -230,10 +230,10 @@ Checked on December 26, 2026. **Design work can go on now. Building PM-3 should 
 | --- | --- | --- |
 | The gaps are known | Mostly | 133 listed and five more found. The owner's read of the list is the last check |
 | The order and owners are agreed | Yes | — |
-| PM-3 has its designs | No | Rating and positions, and your tactics and team, have their direction. Clubs and transfers, and moving time forward, are not written |
+| PM-3 has its designs | No | Rating and positions, and your tactics and team, have their direction. Clubs and transfers has a draft. Moving time forward is not written |
 | The designs fit together | No | Nobody has read them as one set since these decisions. The last review of the fast simulation and career world designs still found two medium problems. They were fixed but not reviewed again |
 | Part 1's specifications are changed and approved | No | None has been changed |
-| Finished work is on `main` | No | #599 is merged. Five pull requests are open, #600 to #604. #600 has its conflicts resolved and still needs its Unity check. In a trial merge the others hit conflicts only in tracking and guide documents |
+| Finished work is on `main` | No | #599 and #600 are merged. Four pull requests are open, #601 to #604. #601 has its conflicts resolved and still needs its Unity check |
 | PM-2 is accepted | No | The owner's verdict and the participant round. The owner's play so far gave 14 findings |
 | The full engine can be trusted | No | About 10 goals a match, and changing formation or Duty swings scores too much. This blocks live matches, not PM-3 |
 
@@ -412,6 +412,7 @@ The [gap analysis](football-manager-gap-analysis.md#7-gap-register) has the full
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 1.6 | December 27, 2026 | Design 3 has a draft. Its model changes two points: academies keep their full effect, and foreign clubs arrive with buying. Pull request status updated. |
 | 1.5 | December 26, 2026 | The owner agreed the direction of design 2. Pull request status updated. |
 | 1.4 | December 26, 2026 | Design 2 has a draft. The owner agreed the quality bar. |
 | 1.3 | December 26, 2026 | Eight more owner decisions (M-6 to M-13). Foreign clubs join part 2, and nothing is cut for time. New section 8: ready to build, order from here, quality bar. |

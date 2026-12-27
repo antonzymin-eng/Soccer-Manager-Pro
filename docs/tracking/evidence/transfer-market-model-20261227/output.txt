@@ -1,0 +1,35 @@
+A proposed
+  best-eleven level s0,10,20,30: 10.34 10.19 10.23 10.24 | gap top4-bottom4 4.8 4.5 4.3 4.4 4.4 | order kept (corr) 0.95
+  champions in 30 seasons 4.2, most titles 14.8 | U21 s0 3.8% later 4.2% | smallest squad 18
+  per club a season: bought at home 1.32, from abroad 0.19, sold abroad 0.52, free 0.73, lapsed 1.12, renewed 7.14, bids received 2.4 (p90 7), short 0.000, foreigners in squad 1.6
+  money: wages/income med 73%; reserves/income, poorest 0.26 richest 2.21 at s30; in trouble 0.9% of club-seasons, sold by the board 0.00, bailed out 0.00%; board line crossed on a starter 0.18; fee med 1.79 p90 4.46 max 23; net from abroad 0.65; set aside 0.44; starters sold abroad 0.27
+  a bid on a starter above the board's line, share of club-seasons: careful 13%, balanced 9%, ambitious 0%, trading 36% | bids for starters a season 1.8
+  fee at home as a share of the buyer's yearly income: med 0.16 p90 0.48
+B no transfers at all
+  best-eleven level s0,10,20,30: 10.34 9.78 9.54 9.54 | gap top4-bottom4 4.8 4.8 4.8 4.8 5.0 | order kept (corr) 0.99
+  champions in 30 seasons 3.0, most titles 21.8 | U21 s0 3.8% later 4.3% | smallest squad 18
+  per club a season: bought at home 0.00, from abroad 0.00, sold abroad 0.00, free 0.00, lapsed 0.82, renewed 7.80, bids received 0.0 (p90 0), short 0.000, foreigners in squad 0.0
+  money: wages/income med 57%; reserves/income, poorest 1.37 richest 1.64 at s30; in trouble 2.8% of club-seasons, sold by the board 0.00, bailed out 0.10%; board line crossed on a starter 0.00; fee med 0.00 p90 0.00 max 0; net from abroad 0.00; set aside 0.38; starters sold abroad 0.00
+  a bid on a starter above the board's line, share of club-seasons: careful 0%, balanced 0%, ambitious 0%, trading 0% | bids for starters a season 0.0
+  fee at home as a share of the buyer's yearly income: med 0.00 p90 0.00
+C no foreign clubs
+  best-eleven level s0,10,20,30: 10.34 10.09 10.13 10.15 | gap top4-bottom4 4.8 4.6 4.4 4.4 4.4 | order kept (corr) 0.95
+  champions in 30 seasons 3.1, most titles 19.0 | U21 s0 3.8% later 3.6% | smallest squad 18
+  per club a season: bought at home 0.19, from abroad 0.00, sold abroad 0.00, free 0.59, lapsed 1.15, renewed 7.83, bids received 0.2 (p90 1), short 0.000, foreigners in squad 0.0
+  money: wages/income med 70%; reserves/income, poorest 0.07 richest 1.17 at s30; in trouble 3.2% of club-seasons, sold by the board 0.02, bailed out 0.00%; board line crossed on a starter 0.00; fee med 1.49 p90 3.01 max 7; net from abroad 0.02; set aside 0.00; starters sold abroad 0.00
+  a bid on a starter above the board's line, share of club-seasons: careful 0%, balanced 0%, ambitious 0%, trading 1% | bids for starters a season 0.1
+  fee at home as a share of the buyer's yearly income: med 0.13 p90 0.27
+D academy effect halved
+  best-eleven level s0,10,20,30: 10.34 10.12 10.11 10.16 | gap top4-bottom4 4.8 4.3 4.0 3.8 3.7 | order kept (corr) 0.96
+  champions in 30 seasons 5.0, most titles 15.4 | U21 s0 3.8% later 4.0% | smallest squad 18
+  per club a season: bought at home 1.65, from abroad 0.32, sold abroad 0.35, free 0.60, lapsed 1.34, renewed 6.79, bids received 2.7 (p90 8), short 0.000, foreigners in squad 3.0
+  money: wages/income med 71%; reserves/income, poorest -0.01 richest 1.70 at s30; in trouble 4.8% of club-seasons, sold by the board 0.04, bailed out 0.00%; board line crossed on a starter 0.16; fee med 1.21 p90 3.58 max 14; net from abroad -0.02; set aside 0.14; starters sold abroad 0.19
+  a bid on a starter above the board's line, share of club-seasons: careful 10%, balanced 6%, ambitious 0%, trading 36% | bids for starters a season 2.0
+  fee at home as a share of the buyer's yearly income: med 0.12 p90 0.39
+E flatter income (doubles every 150 points, not 120)
+  best-eleven level s0,10,20,30: 10.34 10.48 10.52 10.57 | gap top4-bottom4 4.8 4.0 3.8 3.8 3.7 | order kept (corr) 0.92
+  champions in 30 seasons 4.5, most titles 14.6 | U21 s0 3.8% later 4.5% | smallest squad 18
+  per club a season: bought at home 1.28, from abroad 0.19, sold abroad 0.54, free 0.83, lapsed 1.04, renewed 7.42, bids received 2.5 (p90 7), short 0.000, foreigners in squad 1.6
+  money: wages/income med 72%; reserves/income, poorest 0.29 richest 2.17 at s30; in trouble 0.3% of club-seasons, sold by the board 0.00, bailed out 0.00%; board line crossed on a starter 0.19; fee med 1.76 p90 4.47 max 20; net from abroad 0.73; set aside 0.45; starters sold abroad 0.29
+  a bid on a starter above the board's line, share of club-seasons: careful 14%, balanced 12%, ambitious 0%, trading 37% | bids for starters a season 1.8
+  fee at home as a share of the buyer's yearly income: med 0.19 p90 0.51

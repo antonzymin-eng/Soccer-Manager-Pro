@@ -1,6 +1,12 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 26, 2026 (tactics and team direction) (v2.397) — Documentation only. No file added.
+**Last Updated:** December 27, 2026 (clubs and transfers draft) (v2.398) — Documentation only.
+**New:** `docs/tracking/clubs-and-transfers-design.md` and `docs/tracking/evidence/transfer-market-model-20261227/`
+(`README.md`, `market_model.py`, `output.txt`, `SHA256SUMS`). **Modified:** `docs/tracking/game-design-map.md`,
+`docs/tracking/youth-growth-facilities-design.md`, `docs/tracking/CHANGELOG.md`, the design-supplement count in
+`.claude/skills/adversarial-review/SKILL.md`, and this manifest.
+
+**Last Updated (prior):** December 26, 2026 (tactics and team direction) (v2.397) — Documentation only. No file added.
 **Modified:** `docs/tracking/tactics-and-team-design.md` (v0.2), `docs/tracking/game-design-map.md` (v1.5),
 `docs/tracking/path-to-playable-roadmap.md` (v1.29), `docs/tracking/open-issues.md`, `docs/tracking/CHANGELOG.md` and
 this manifest.
@@ -4630,6 +4636,8 @@ account: `docs/tracking/spec-error-log.md` v2.39.
 | `docs/tracking/architecture-governance/schemas/temporary-activation-baseline.schema.json` | Canonical finite activation-baseline schema; strict state is sealed and mechanically empty. |
 | `docs/tracking/football-manager-gap-analysis.md` | **ANALYSIS** (Dec 25, 2026) — consolidated comparison of System XI with the Football Manager series: gap register, shared causes, ownership conflicts and open questions. Authorizes no work. |
 | `docs/tracking/fm-gap-analysis-20261225/` (9 files) | README and the eight area reports behind the gap analysis, with citations. The consolidated document wins where they differ. |
+| `docs/tracking/clubs-and-transfers-design.md` | **DRAFT** (Dec 27, 2026) — design 3: club and manager standing, prices, money, boards, contracts, player consent, club decisions and foreign clubs. Three owner questions open. |
+| `docs/tracking/evidence/transfer-market-model-20261227/` (4 files) | Rough Python model behind the clubs and transfers draft, with its output. Not a measurement of the game. |
 | `docs/tracking/tactics-and-team-design.md` | **DIRECTION SET** (Dec 26, 2026) — design 2: picking the team, saved plans, answers for losing and winning, one starting record for every match |
 | `docs/tracking/position-rating-design.md` | **DIRECTION SET** (Dec 26, 2026) — twelve positions, one rating per position, familiarity, team selection, star display and the morale effect of playing out of position. |
 | `docs/tracking/evidence/position-rating-model-20261226/` (4 files) | Rough Python model behind the rating draft, with its output. Not a measurement of the game. |
