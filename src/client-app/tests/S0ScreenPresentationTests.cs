@@ -587,6 +587,80 @@ namespace TacticalDirector.ClientApp.Tests
             StringAssert.Contains(request.Outgoing.FirstName, _view.Feedback[0]);
         }
 
+        private ClientChangeRecord SubmitFirstLegalSubstitution()
+        {
+            _view.OpenSubstitution();
+            _view.SelectOutgoing(_view.Outgoing[0].Index);
+            _view.SelectIncoming(_view.Incoming[0].Index);
+            ClientChangeRecord sub = _view.SubmitSubstitution();
+            Assert.IsNotNull(sub);
+            return sub;
+        }
+
+        [Test]
+        public void SubstitutionReadsPendingThenAcceptedThenAppliedRunningAndPaused()
+        {
+            Start();
+            Tick();
+            ClientChangeRecord sub = SubmitFirstLegalSubstitution();
+            _view.Refresh();
+            StringAssert.StartsWith("Pending — ", _view.Feedback[0], "not yet handled by the engine");
+            StringAssert.EndsWith("waiting to be applied.", _view.Feedback[0]);
+
+            Tick();
+            Assert.AreEqual(1, _shell.Session.TestOnly_Engine.PendingSubstitutionCount, "precondition: queued, not executed");
+            StringAssert.StartsWith("Accepted — ", _view.Feedback[0]);
+            StringAssert.EndsWith("waiting for the next eligible stoppage.", _view.Feedback[0]);
+            Assert.AreEqual(ClientChangeStatus.Pending, _view.FeedbackStatus[0], "accepted keeps the unresolved styling");
+
+            _view.TogglePause();
+            _view.Refresh();
+            StringAssert.StartsWith("Accepted — ", _view.Feedback[0]);
+            StringAssert.EndsWith("resume to continue.", _view.Feedback[0]);
+            _view.TogglePause();
+            _view.Refresh();
+            StringAssert.EndsWith("waiting for the next eligible stoppage.", _view.Feedback[0]);
+
+            _shell.Session.TestOnly_Engine.TestOnly_ApplyRestart(new Vector2(52.5f, 34f), 0);
+            Tick();
+            Assert.AreEqual(ClientChangeStatus.Applied, sub.Status);
+            StringAssert.StartsWith("Applied — ", _view.Feedback[0]);
+        }
+
+        [Test]
+        public void SubstitutionStillWaitingAtFullTimeSaysTheMatchEnded()
+        {
+            Start();
+            // Half-time is itself a stoppage: End() from the first half would cross it and make the change.
+            EventBus.BeginTick((uint)_shell.Session.CurrentTick);
+            EventBus.BeginPhase(PhaseId.Input);
+            _shell.Session.TestOnly_Engine.TestOnly_CheckMatchFlowTransitions(MatchEngineConstants.HALF_TIME_BOUNDARY_TICK);
+            Tick();
+            ClientChangeRecord sub = SubmitFirstLegalSubstitution();
+            Tick();
+            Assert.AreEqual(1, _shell.Session.TestOnly_Engine.PendingSubstitutionCount, "precondition: queued, not executed");
+            End();
+            Assert.AreEqual(ClientChangeStatus.NotApplied, sub.Status);
+            StringAssert.StartsWith("Not applied — ", _view.Feedback[0]);
+            StringAssert.EndsWith("; the match ended before it could apply.", _view.Feedback[0]);
+            StringAssert.Contains(sub.Outgoing.LastName, _view.Feedback[0]);
+        }
+
+        [Test]
+        public void SubstitutionCancelledByADismissalNamesTheSentOffPlayerAndKeepsItAtFullTime()
+        {
+            Start();
+            Tick();
+            ClientChangeRecord sub = SubmitFirstLegalSubstitution();
+            Tick();
+            _shell.Session.TestOnly_Engine.TestOnly_SetIsSentOff(sub.Command.OutSlotIndex, true);
+            Tick();
+            Assert.AreEqual(ClientChangeStatus.NotApplied, sub.Status);
+            StringAssert.EndsWith("; the outgoing player was sent off.", _view.Feedback[0]);
+            End();
+            StringAssert.EndsWith("; the outgoing player was sent off.", _view.Feedback[0]);
+        }
+
         [TestCase(0UL, 0)]
         [TestCase(3599UL, 0)]
         [TestCase(3600UL, 1)]
@@ -612,4 +686,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.6     | 2026-10-15 | —      | PR #505 review: after an accepted, unexecuted substitution, a second dialog offers neither the reserved outgoing player nor the reserved bench player, through the presenter. Failed before the fix. |
 // | 1.7     | 2026-10-21 | —      | Gate J J-01: goalkeeper-mismatched bench choices are listed but unavailable with a reason, and the keeper fallback after a sent-off keeper is offered and accepted. J-02: a real-drain refusal names its engine-typed reason. |
 // | 1.8     | 2026-10-29 | —      | PR #518 review (P2): after a goalkeeper outgoing pick is cancelled, the reopened dialog greys out no bench choice. Failed before the fix. |
+// | 1.9     | 2026-12-23 | —      | substitution-outcome-copy: a composed match shows pending, accepted (running and paused), applied, ended at full time and cancelled by a dismissal as different text. |
 #endregion

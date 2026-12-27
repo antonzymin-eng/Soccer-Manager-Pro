@@ -1,6 +1,41 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 26, 2026 (PR #601 pinned-host receipt) (v2.384) — **New evidence directory**
+**Last Updated:** December 27, 2026 (substitution wording approved) (v2.397) — No file added or removed. **Modified:**
+`docs/design/ux-s0-binding-contracts.md` v0.13, `docs/tracking/open-issues.md`, `docs/agent-guides/project-reference.md`,
+`docs/tracking/CHANGELOG.md` and this manifest.
+
+**Last Updated (prior):** December 27, 2026 (PR #602 pinned-host receipt) (v2.396) — **New evidence directory**
+`docs/tracking/evidence/host-pr602-1598497c-20261227/` (`README.md`, `SHA256SUMS`, `source-identity.txt`, `compile.txt`,
+`editmode-summary.txt`, `editmode-clientapp-results.xml.xz`, `run-editmode.sh.txt`). **Modified:**
+`tools/dotnet-ci/check_evidence_manifests.py` and `tools/tests/test_evidence_manifests.py` (91 registered directories),
+`docs/tracking/open-issues.md`, `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest.
+
+**Last Updated (prior):** December 27, 2026 (PR #602 merged with main) (v2.395) — No file added or removed by the merge itself.
+**Modified by the resolution:** `docs/agent-guides/project-reference.md`, `docs/tracking/open-issues.md`,
+`docs/tracking/path-to-playable-roadmap.md` (v1.27), `docs/tracking/CHANGELOG.md`, `docs/tracking/CHANGELOG-src.md` (v2.295) and this
+manifest. This branch's rows below, last recorded as v2.379 to v2.388, are v2.385 to v2.394, because main already uses up to v2.384.
+
+**Last Updated (prior):** December 24, 2026 (PRs #600 and #601 merged into #602) (v2.394) — No file added or removed by the merge. **Resolved:** `docs/agent-guides/project-reference.md`, `docs/tracking/open-issues.md`, `docs/tracking/path-to-playable-roadmap.md` (v1.26), both changelogs and this manifest.
+
+**Last Updated (prior):** December 24, 2026 (match highlights second review) (v2.393) — **New:** `src/client-app/tests/S0HighlightDiagnosticTests.cs` v1.0 (env-gated `TD_HIGHLIGHT_DIAGNOSTIC`) and its `.meta`. **Modified:** `src/client-app/tests/client-app-tests.asmdef` (references Pass, Shot, Heading and Goalkeeper Mechanics), `docs/design/ux-match-highlights.md` v0.8, open issues, project reference, both changelogs and this manifest.
+
+**Last Updated (prior):** December 23, 2026 (substitution messages fixed) (v2.392) — No file added or removed. **Modified:** `src/client-app/` `ClientChangeRecord.cs`, `ClientChangeRequests.cs`, `S0ScreenContent.cs`, `S0ScreenPresenter.cs` and four test files; `docs/design/` binding contracts v0.12, journey v0.38 and highlights v0.7; `match-flow-completion-design.md` v1.13, open issues, project reference, both changelogs and this manifest.
+
+**Last Updated (prior):** December 23, 2026 (substitution messages) (v2.391) — No file added or removed. **Modified:** `docs/tracking/open-issues.md`, `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest.
+
+**Last Updated (prior):** December 23, 2026 (match highlights substitution condition) (v2.390) — No file added or removed. **Modified:** `docs/design/ux-match-highlights.md` v0.6, `docs/tracking/open-issues.md`, `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest.
+
+**Last Updated (prior):** December 23, 2026 (match highlights lead reconfirmed) (v2.389) — No file added or removed. **Modified:** `docs/design/ux-match-highlights.md` v0.5, `docs/tracking/open-issues.md`, `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest.
+
+**Last Updated (prior):** December 23, 2026 (match highlights Codex review) (v2.388) — No file added or removed. **Modified:** `docs/design/ux-match-highlights.md` v0.4, `docs/tracking/open-issues.md`, `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest.
+
+**Last Updated (prior):** December 23, 2026 (match highlights advisor review) (v2.387) — No file added or removed. **Modified:** `docs/design/ux-match-highlights.md` v0.3, `docs/tracking/open-issues.md`, `docs/tracking/path-to-playable-roadmap.md` (now v1.27), `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest.
+
+**Last Updated (prior):** December 23, 2026 (match highlights direction accepted) (v2.386) — No file added or removed. **Modified:** `docs/design/ux-match-highlights.md` v0.2, `docs/design/ux-detailed-plan.md` (v1.42 wording), `docs/tracking/path-to-playable-roadmap.md` (now v1.27), `docs/tracking/open-issues.md`, `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest.
+
+**Last Updated (prior):** December 23, 2026 (match highlights design started) (v2.385) — **New:** `docs/design/ux-match-highlights.md` v0.1. **Modified:** `docs/design/ux-detailed-plan.md` v1.42, `docs/tracking/open-issues.md`, `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest. No `src/` change.
+
+**Last Updated (prior):** December 26, 2026 (PR #601 pinned-host receipt) (v2.384) — **New evidence directory**
 `docs/tracking/evidence/host-pr601-caabfc27-20261226/` (`README.md`, `SHA256SUMS`, `source-identity.txt`, `compile.txt`,
 `editmode-summary.txt`, `editmode-humansystems-results.xml.xz`, `run-editmode.sh.txt`). **Modified:**
 `tools/dotnet-ci/check_evidence_manifests.py` and `tools/tests/test_evidence_manifests.py` (90 registered directories),
@@ -4386,6 +4421,8 @@ navigates only through `ClientScreenFlow`'s five moves.
 | `tests/CareerSaveSlotsTests.cs.meta` | Stable Unity asset identity |
 | `tests/CareerScreensTests.cs` | Career Home, season dispatcher, New Career, Load Career incl. corrupt-newest fallback (9) |
 | `tests/CareerScreensTests.cs.meta` | Stable Unity asset identity |
+| `tests/S0HighlightDiagnosticTests.cs` | Env-gated match-highlights measurement (highlights and drawn time per level, save-rule check) through `MatchSession` |
+| `tests/S0HighlightDiagnosticTests.cs.meta` | Stable Unity asset identity |
 | `tests/S0MovementDiagnosticTests.cs` | Env-gated S0 player-movement measurement (distance, spread, standing time) through `MatchSession` frames |
 | `tests/S0MovementDiagnosticTests.cs.meta` | Stable Unity asset identity |
 
@@ -4722,14 +4759,15 @@ spec — where one and a spec under `docs/specs/` disagree, the spec wins.
 | `docs/tracking/p5b-lifecycle-validation.md` | v0.5 implementation/evidence record; pinned-host validation (compile, EditMode, certified full-match outcome, Play-mode lifecycle) passed October 7, 2026 |
 | `docs/tracking/p5b-lifecycle-identity-plan.md` | v0.2 source-audited consumed implementation plan at f276f700: lifecycle, authored/frame identity, analytics, renderer Attach/detach, explicit report acknowledgement, teardown and pre-merge evidence; implementation pending |
 | `docs/tracking/localization-l2-plan.md` | v0.8 L2 implementation/evidence record: Q1–Q4 selected, seven source/two test files, ERR-049-005/006 resolved together; merged via #487, pinned Unity compile + Localization EditMode 67/67 passed post-merge on main `93de60f6` (October 9, 2026) |
-| `docs/design/ux-detailed-plan.md` | Detailed UX execution plan v1.41: T0b renderer targets and S0 re-verification. Prior v1.40: Career Home standings paged for 200% keyboard reach. Prior v1.39: Career Home schedule keyboard run recorded and the fixture list paged for 200% reach. Prior v1.38: Career Home schedule keyboard and text-scale acceptance. November 5 S2 transfer/finance status refreshed (LIVE host-free / HOST-UNVERIFIED); prior v1.36: November 4 owner scope keeps all eight S1 tasks on Home readiness/round/result/save flow; interactive career play is deferred until staff. Prior v1.35: S0 Gate J passed and accepted by the owner October 30, 2026 (J-05 landed through PR #520). v1.34: S0 Gate-J fixes J-01/J-02/J-04 landed October 22, CONDITIONAL PASS. v1.33: S0 Gate-J technical review FAIL October 19 (J-01/J-02; owner items J-04/J-05). Earlier (v1.32): P5b screens merged to main (#489, `1c8366d`); next step is the pinned-host run against main; v1.31: complete P5b screen candidate; next pinned-host validation after the consumed lifecycle/identity implementation planned, L2-dependent screens and Gate J remain due |
+| `docs/design/ux-detailed-plan.md` | Detailed UX execution plan v1.42: draft match highlights design linked. Prior v1.41: T0b renderer targets and S0 re-verification. Prior v1.40: Career Home standings paged for 200% keyboard reach. Prior v1.39: Career Home schedule keyboard run recorded and the fixture list paged for 200% reach. Prior v1.38: Career Home schedule keyboard and text-scale acceptance. November 5 S2 transfer/finance status refreshed (LIVE host-free / HOST-UNVERIFIED); prior v1.36: November 4 owner scope keeps all eight S1 tasks on Home readiness/round/result/save flow; interactive career play is deferred until staff. Prior v1.35: S0 Gate J passed and accepted by the owner October 30, 2026 (J-05 landed through PR #520). v1.34: S0 Gate-J fixes J-01/J-02/J-04 landed October 22, CONDITIONAL PASS. v1.33: S0 Gate-J technical review FAIL October 19 (J-01/J-02; owner items J-04/J-05). Earlier (v1.32): P5b screens merged to main (#489, `1c8366d`); next step is the pinned-host run against main; v1.31: complete P5b screen candidate; next pinned-host validation after the consumed lifecycle/identity implementation planned, L2-dependent screens and Gate J remain due |
+| `docs/design/ux-match-highlights.md` | Match highlights viewing mode v0.8: Gate A audit, four-match measurement, fixed-lead rule and transport steps, draft Gate B, Gate C sketch, owner decisions and reviews. Depth phase |
 | `docs/design/ux-baseline-evidence.md` | F1 output — baseline capability/evidence pack against the tree (v0.3, Sep 6, 2026) |
 | `docs/design/ux-experience-architecture.md` | F2 output — current vs. target experience architecture, held separate (v0.1, Sep 6, 2026) |
 | `docs/design/ux-shared-system.md` | F3 shared S0/S1 interaction system v0.5. Records T1 theme ownership and the pending shipping font and settings scope. The 1366/1920×1080/2560 cases are validation cases. |
 | `docs/design/ux-validation-protocol.md` | Validation packet v0.38: current S1-T3/T5/T7 follow owner-deferred interactive career scope and Home resolution; execution pointer v1.36, all eight IDs and participant rules retained. Original S0 approvals/evidence and I-Q status unchanged |
 | `docs/design/ux-s1-gate-a-audit.md` | S1 Gate-A audit v0.4: October 18 baseline plus unadopted current-PM-2 Home-resolution delta; §7.4 product decisions recorded as resolved |
-| `docs/design/ux-s0-pm1-journey.md` | S0 journey v0.37: Gate-J owner decisions J-01 (greyed goalkeeper pairs with a reason) and J-02 (engine-typed refusal named) in §§14.4–14.5; v0.36: owner-approved keyboard pitch inspection stop added to §9.3/§14 focus order (October 8); v0.35: #470 foundation merged; next consumed lifecycle/identity plan v0.2; reviewed H/I contracts and pins unchanged; all I-Q QA planned and Gate J open |
-| `docs/design/ux-s0-binding-contracts.md` | S0 binding contracts v0.11 adds the approved Home marking selector and copy (v0.10: `action.close` and the new `action.partial` wording, owner decisions October 28, 151 roles; v0.9: disclosure-title binding note, owner decision October 28; v0.8: owner approved the v0.7 copy unchanged, October 28; v0.7: three goalkeeper-pair reasons and six typed refusal rows, 150 roles, copy pending owner approval; v0.6: deferred-substitution copy for Match Flow §6.2.6, PR #505). v0.5: pitch descriptions read-only with pointer/keyboard display (owner decision October 8); v0.4: reviewed authored fixture/current-frame identity/history, fixed scale/reflow, typed copy/provider/landing contracts; TO BUILD, Gate-I handoff PASS |
+| `docs/design/ux-s0-pm1-journey.md` | S0 journey v0.38: §14.5 separates accepted substitutions and not-applied causes; v0.37: Gate-J owner decisions J-01 (greyed goalkeeper pairs with a reason) and J-02 (engine-typed refusal named) in §§14.4–14.5; v0.36: owner-approved keyboard pitch inspection stop added to §9.3/§14 focus order (October 8); v0.35: #470 foundation merged; next consumed lifecycle/identity plan v0.2; reviewed H/I contracts and pins unchanged; all I-Q QA planned and Gate J open |
+| `docs/design/ux-s0-binding-contracts.md` | S0 binding contracts v0.13 records owner approval of the v0.12 wording; v0.12 adds four substitution outcome roles (159 roles); v0.11 adds the approved Home marking selector and copy (v0.10: `action.close` and the new `action.partial` wording, owner decisions October 28, 151 roles; v0.9: disclosure-title binding note, owner decision October 28; v0.8: owner approved the v0.7 copy unchanged, October 28; v0.7: three goalkeeper-pair reasons and six typed refusal rows, 150 roles, copy pending owner approval; v0.6: deferred-substitution copy for Match Flow §6.2.6, PR #505). v0.5: pitch descriptions read-only with pointer/keyboard display (owner decision October 8); v0.4: reviewed authored fixture/current-frame identity/history, fixed scale/reflow, typed copy/provider/landing contracts; TO BUILD, Gate-I handoff PASS |
 | `docs/design/s0-high-fidelity/README.md` | H v0.2 owner-approved image index/reproduction; actual approval and hashes in protocol §9.1.3 |
 | `docs/design/s0-high-fidelity/evidence/.gitattributes` | Direct storage for small documentation PNGs; global large-binary guard still applies |
 | `docs/design/s0-high-fidelity/evidence/v0.1/mentality-comparison.pdf` | H high-fidelity image owner-approved at 4a6220c; immutable hash in protocol §9.1.2 |
@@ -5229,7 +5267,7 @@ Current after T1–T6 and AR-1 review fixes, November 5, 2026. Fresh full advers
 | `src/client-app/tests/CareerTransfersTests.cs` | v1.5 | T6 pins all three remaining-budget slots and the full uint close day. |
 | `src/client-app/tests/ClientCareerCoordinatorTests.cs` | v1.10 | M1: retain injected translated career formatter for the view binding; also includes four finance restore test cases. |
 | `src/client-app/tests/ClientScreenVisibilityTests.cs` | v1.4 | Modified in T1–T3; behavior and tests described in the task changelog. |
-| `src/client-app/tests/S0TextFormatterTests.cs` | v1.3 | Modified in T1–T3; behavior and tests described in the task changelog. |
+| `src/client-app/tests/S0TextFormatterTests.cs` | v1.4 | Register count 159. v1.3: Modified in T1–T3; behavior and tests described in the task changelog. |
 | `src/match-client-unity/ClientShellBehaviour.cs` | v1.8 | T6 blocks refresh/visibility after wiring rejection; pinned host unverified. |
 | `src/match-client-unity/S0ScreensBehaviour.Career.cs` | v1.3 | M1: bind existing coordinator ScreenText instead of a separate default-language formatter. |
 | `src/season-save/SeasonLoop.cs` | v1.47 | Modified in T1–T3; behavior and tests described in the task changelog. |

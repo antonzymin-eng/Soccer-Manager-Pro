@@ -1,6 +1,8 @@
 # Path to Playable — Implementation Roadmap
 
-**Last Updated:** December 24, 2026 — v1.26: C6's backlog count reflects #43's assembly. Its one review finding stays deferred, now to #43 T3.
+**Last Updated:** December 23, 2026 — v1.27: Owner decision: the match highlights viewing mode joins the depth phase's presentation tranche ([draft design](../design/ux-match-highlights.md)). PM-2 and PM-3 scope and the order of the depth phase (D-15) are unchanged.
+
+**Last Updated (prior):** December 24, 2026 — v1.26: C6's backlog count reflects #43's assembly. Its one review finding stays deferred, now to #43 T3.
 
 **Last Updated (prior):** December 22, 2026 — v1.25: Checklist items 2 and 3 are **done at `f87c1915`**: the pinned-host acceptance season and the two-process quit-and-resume both returned `PASS` ([receipt](evidence/host-pm2-accept-f87c1915-20261222/README.md)). PM-2 is **not yet accepted**: owner play (item 4) and S1's participant round (item 5) are open.
 
@@ -795,7 +797,9 @@ delegation stay deferred until staff ships (D-11).
      implementation evidence;
    - engine realism: perception P2–P4, governed calibration passes under KD-W1, then the single
      governed recapture/refit and lock, resolving D-09;
-   - presentation: #48 match presentation depth, #51 audio;
+   - presentation: #48 match presentation depth, #51 audio, and the match highlights viewing mode
+     ([draft design](../design/ux-match-highlights.md); needs a Unity speed measurement above 10×
+     before Gate C, and re-measured levels after the keeper-rush fix and goal-rate recapture);
    - performance: E5/FR-PO-052 rebaselining as systems add per-tick cost. The post-J-05 re-baseline
      ran December 4–5, 2026 on the pinned host (PR #576, merged December 7;
      [receipts](evidence/host-e5-1ba25e03-20261204/README.md),
@@ -1161,6 +1165,7 @@ which is now the critical path to **PM-1** and to any calibrated table:
 
 | Version | Date | Change |
 |---------|------|--------|
+| v1.27 | December 23, 2026 | Owner decision: add the match highlights viewing mode to the depth phase's presentation tranche. No change to PM-2, PM-3 or D-15. |
 | v1.26 | December 24, 2026 | C6 backlog: #43 has an assembly; its one finding stays deferred to T3. No order or decision changed. |
 | v1.25 | December 22, 2026 | Checklist items 2 and 3 done at `f87c1915` after the pinned-host acceptance run; §1 PM-2 status and the measured season time updated. Items 4 and 5 stay open. No decision, scope or order changed. |
 | v1.24 | December 21, 2026 | Checklist item 1 done: Squad and Availability merged in PR #595 (`ed642d33`). Career-lane item 4 and the C3 row are updated to match. `check-driver.sh` reports `HARNESS OK` at `ed642d33`; Unity has still not compiled the driver. Items 2 and 3 are next. No decision, scope or order changed. |

@@ -1,0 +1,29 @@
+# Source identity - pinned-host Unity run of claude/sharp-brown-t3sizw at 1598497c (PR #602 head)
+# Created December 27, 2026. One new detached worktree, used for the compile and then the EditMode run.
+
+commit: 1598497c1f012f81c5e7b955cba4e18c9e1c3190 ("Merge main (PRs #599, #600 and #601) into the match highlights branch")
+contains origin/main de90eb0f (PR #601 merged): yes; it was still the head of origin/main after the runs
+tree (root): 9cf5f9e42e09d52e8da4f21b0affedf77b386a99
+tree src: 4e6ff26a62be6df8a189e91230bd9bff3f9b7ba8
+tree Packages: d71ce2b8dcdf897a4088717b7847023315f9423b
+tree ProjectSettings: 5dec802e2a7397b9e02b933200a8db0860bc5eea
+tree Assets: 59605cb658b051be53d5d7dc1b224ebe3965caa1
+src changes against origin/main: 11 files, all in src/client-app: four source files, five test files (one new, with its
+  .meta) and client-app-tests.asmdef. Assets, Packages and ProjectSettings are the same as main's.
+main's src tree is 882a75f98f3d8928742b37b9959f866ec0033d15, the tree of the PR #601 host run at caabfc27
+  (../host-pr601-caabfc27-20261226/).
+
+worktree: detached git worktree, sparse: everything except docs/tracking/evidence/; Git LFS content pulled for src/
+  and Assets/ before the compile (src/deterministic-sim/native/td_mxcsr.dll, 102,912 bytes)
+Assets/Scripts: directory junction -> <worktree>/src (created after checkout; deliberately untracked)
+Library before the compile: absent
+worktree modifications after the compile and after the EditMode run: none (git status --porcelain: 0 lines)
+TD_* environment variables: none set, so TD_HIGHLIGHT_DIAGNOSTIC was unset
+
+run: compile start 2026-12-27T03:27:38Z; end 2026-12-27T03:28:48Z exit=0
+run: editmode TacticalDirector.ClientApp.Tests start 2026-12-27T03:29:09Z; end 2026-12-27T03:41:17Z exit=0
+The EditMode run reported head=1598497c1f012f81c5e7b955cba4e18c9e1c3190 at its start.
+Dates here are UTC. The host clock (UTC-8) read the evening of December 26, 2026.
+
+unity: 6000.4.9f1 (f7258d6eebbe), revision 16197005
+host: owner's Windows 11 Home 10.0.26300 (x64) machine, Mono scripting backend; owner's Editor and checkout not used

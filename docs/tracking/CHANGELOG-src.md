@@ -14,7 +14,18 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 24, 2026 — **v2.293 — Human Systems #33, PR #601 review.** `HumanSystemsState` v1.2: `RecordClubResult` throws `ArgumentException` for a repeated player id before changing any player (#33 F8). `MoraleReasonTests` v1.1 adds two cases, adjacent and separated, which both failed against v1.1 of the class. No save block, schema, RNG stream, domain tag or draw site.
+> **Last Updated:** December 24, 2026 (match highlights instrument) — **v2.295 (first recorded as v2.290).** New env-gated
+> `S0HighlightDiagnosticTests` v1.0 in ClientApp.Tests replaces the uncommitted program behind the match-highlights draft; the test
+> asmdef gains Pass, Shot, Heading and Goalkeeper Mechanics references. Skipped by default. No production code changed.
+> ClientApp suite: 326 passed, 5 skipped, 0 failed (Linux). The full PR gate was not re-run and the Unity compile is pending.
+
+> **Last Updated (prior):** December 23, 2026 (substitution messages) — **v2.294 (first recorded as v2.289).** `ClientChangeRecord` v1.3 adds `EndReason`
+> (Unattributed, MatchEnded, OutgoingSentOff); `ClientChangeRequests` v1.4 sets it from the proving frame or the end barrier,
+> sent-off first. `S0ScreenPresenter` v1.6 shows an accepted substitution as Accepted and names the cause of a not-applied
+> one through four new `S0ScreenContent` v1.7 roles (155 → 159, wording pending owner approval). Client only. The full Linux PR gate passed: 5,037 tests, 236 skipped, 0 failed (MatchEngine 1,154, ClientApp 326). Coverage was not collected, because the change scope exceeded its limit.
+> The pinned Unity compile is pending.
+
+> **Last Updated (prior):** December 24, 2026 — **v2.293 — Human Systems #33, PR #601 review.** `HumanSystemsState` v1.2: `RecordClubResult` throws `ArgumentException` for a repeated player id before changing any player (#33 F8). `MoraleReasonTests` v1.1 adds two cases, adjacent and separated, which both failed against v1.1 of the class. No save block, schema, RNG stream, domain tag or draw site.
 
 > **Last Updated (prior):** December 23, 2026 (later) — **v2.292 — Human Systems #33 T0b, morale reasons (ERR-033-006, ERR-033-007).** New `MoraleCause`, `MoraleReason`, `MoraleReasonRules`, `ResultExpectation` and `AssemblyInfo`, all v1.0. `HumanSystemsState`, `HumanSystemsDay`, `HumanSystemsDayInput`, `HumanSystemsConstants` and `MatchDayResult` move to v1.1: morale follows remembered strengths instead of the day's inputs, and the win delta, benching penalty, damping and minutes bound are gone. `MoraleReasonTests` v1.0 is new; `HumanSystemsT0Tests` v1.2 drops the old formula tests. No other assembly references it. No save block, schema, RNG stream, domain tag or draw site.
 
@@ -3095,6 +3106,8 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.295 | 2026-12-24 | — | Env-gated `S0HighlightDiagnosticTests` measures highlight levels and the save rule; ClientApp test asmdef references four mechanics assemblies. No production change. |
+| 2.294 | 2026-12-23 | — | Substitution feedback separates accepted from pending and names full time or the sent-off player (`EndReason`, four roles, 159 total). |
 | 2.293 | 2026-12-24 | — | Human Systems #33: `RecordClubResult` refuses a repeated player id (PR #601 review). |
 | 2.292 | 2026-12-23 | — | Human Systems #33 T0b: morale reasons replace the T0 morale formula (ERR-033-006, ERR-033-007). |
 | 2.291 | 2026-12-23 | — | Human Systems #33 T0: new `src/human-systems/` assembly at v1.0 and `HumanSystemsT0Tests` v1.1. |
