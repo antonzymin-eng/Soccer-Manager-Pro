@@ -1,0 +1,10 @@
+#!/bin/bash
+# usage: run-editmode.sh <worktree-windows-path> <assembly> <tag> <logdir-windows-path>
+U="/c/Program Files/Unity/Hub/Editor/6000.4.9f1/Editor/Unity.exe"
+P="$1"
+echo "$2 start $(date -u +%FT%TZ) head=$(git -C "$P" rev-parse HEAD)"
+"$U" -batchmode -nographics -projectPath "$P" -runTests -testPlatform EditMode -assemblyNames "$2" -testResults "$4/$3-results.xml" -logFile "$4/$3.log"
+rc=$?
+echo "$2 end $(date -u +%FT%TZ) exit=$rc"
+grep -aoE '<test-run [^>]*>' "$4/$3-results.xml" | head -1
+echo "worktree modifications: $(git -C "$P" status --porcelain | wc -l) lines"

@@ -1,9 +1,11 @@
 # Season & Competition Loop Specification #30 — Section 7: Future Extensions & T-phase Plan
 
 **Created:** July 22, 2026
-**Last Updated:** August 8, 2026 (v0.3 — the lint sweep: §7's preamble tensed to plan-since-executed)
+**Last Updated:** December 24, 2026 (v0.5 — ERR-030-061: renumbered id only)
+**Last Updated (prior):** December 23, 2026 (v0.4 — ERR-030-061: #33 row names the morale feed)
+**Last Updated (prior):** August 8, 2026 (v0.3 — the lint sweep: §7's preamble tensed to plan-since-executed)
 **Last Updated (prior):** July 22, 2026 (v0.2 — section-file PASS-1 reconciliation, §9.3)
-**Version:** 0.3
+**Version:** 0.5
 **Status:** APPROVED
 **Source:** `docs/tracking/season-competition-loop-design.md` v0.2
 
@@ -55,7 +57,7 @@ deferrals; §7.3 the generalization seams later specs attach to.
 |---|---|---|
 | #43 Competition Structure | the boundary-roll insertion point (a') + fixture/table types taking a competition set as *data* | promotion/relegation is a transform between finalize and regenerate; multiple competitions reuse `FixtureScheduler`/`LeagueTable` per competition |
 | #40 Finances | the KD-6 boundary roll (finalize → board → **finances** → regenerate) | budget from final league position; a new world-state block, not #30's |
-| #33 Human-systems | the FR-SN-016 match-outcome producer event | #22 phase-1 ingest activates when #33 lands (`FR-LW-032`) |
+| #33 Human-systems | the FR-SN-016 match-outcome producer event | #22 phase-1 ingest activates when #33 lands (`FR-LW-032`); #33 T2 also wires the §3.3.3 morale feed (ERR-030-061) |
 | #37 Analytics / #38 UI | `SeasonViewModel` (read-only, observer-neutral) | table + fixtures + calendar, value copies |
 | #44 Discipline | the match card ledger the loop already reads for `MatchResult` | a suspension-availability view the loop's selection consumes |
 
@@ -69,4 +71,6 @@ world tick live — avoids a re-pin across every Wave-2+ spec.
 | 0.1 | 2026-07-22 | — | Initial forward T-phase plan (T0..T3), deferrals, and the #43/#40/#33/#37/#44 generalization seams. |
 | 0.2 | 2026-07-22 | — | Section-file PASS-1 reconciliation (whole-round KD-9 command/API rename, living-world-KD disambiguation, KD/FR label fixes). See section-9 §9.3. |
 | 0.3 | 2026-08-08 | — | **Lint sweep**: the preamble still read "nothing is built yet" of a spec whose T-phases all landed (the pass-13-L4 class, in §7). |
+| 0.4 | 2026-12-23 | — | **ERR-030-061**: the #33 row names the §3.3.3 morale feed. |
+| 0.5 | 2026-12-24 | — | The morale-feed back-prop is renumbered to **ERR-030-061**, because PR #600 already used its first id. No other change. |
 #endregion
