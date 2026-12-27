@@ -1,11 +1,12 @@
 # Competition Structure #43 — Section 5: Test Plan
 
 **Created:** July 24, 2026
-**Last Updated:** December 24, 2026 (v0.6 — Test distinct seeds (ERR-043-004) and round-robin record coherence (ERR-043-005).)
+**Last Updated:** December 24, 2026 (v0.7 — Cover clubs that disagree about a shared only match (ERR-043-005).)
+**Last Updated (prior):** December 24, 2026 (v0.6 — Test distinct seeds (ERR-043-004) and round-robin record coherence (ERR-043-005).)
 **Last Updated (prior):** December 22, 2026 (v0.5 — Specify the T2 round-robin round-trip and assembly checks (ERR-043-002).)
 **Last Updated (prior):** December 22, 2026 (v0.4 — Document the Linux reference-capture procedure for T-CP-NEU-001.)
 **Last Updated (prior):** July 24, 2026 (v0.3 — cross-set AR pass 3; prior v0.2 PASS-1, v0.1 initial)
-**Version:** 0.6
+**Version:** 0.7
 **Status:** APPROVED
 
 ---
@@ -92,8 +93,8 @@
 - **T-CP-SAV-002 (F3/F4)** — bad version / out-of-bounds length (overflow-safe `total − offset`) /
   trailing bytes / non-ascending `CompetitionId`s or entrant `ClubId`s / duplicate entrants /
   incoherent brackets all throw at decode.
-- **T-CP-SAV-003 (F4, ERR-043-005)** — round-robin records with impossible goal totals, or a round
-  moved between legs, throw. Every state of a played season, for odd and even club counts, is
+- **T-CP-SAV-003 (F4, ERR-043-005)** — round-robin records with impossible goal totals, a round
+  moved between legs, or two clubs that disagree about their only match, throw. Every state of a played season, for odd and even club counts, is
   accepted and round-trips. Stored points that disagree with #30's points rule throw at composition.
 - **T-CP-SHAPE-001** — the serialized block contains **no** `RngCursor`/`actionOrdinal` field
   (schema-shape assertion, FR-CP-014).
@@ -121,4 +122,5 @@ boundary now (the singleton-collection equality) and fully at the deep T-phase.
 | 0.4 | 2026-12-22 | — | Document the Linux reference-capture procedure for T-CP-NEU-001. |
 | 0.5 | 2026-12-22 | — | Specify the T2 round-robin round-trip and assembly checks (ERR-043-002). |
 | 0.6 | 2026-12-24 | — | Test distinct seeds (ERR-043-004) and round-robin record coherence (ERR-043-005). |
+| 0.7 | 2026-12-24 | — | Cover clubs that disagree about a shared only match (ERR-043-005). |
 #endregion

@@ -1,13 +1,14 @@
 # Competition Structure #43 — Appendices
 
 **Created:** July 24, 2026
-**Last Updated:** December 24, 2026 (v0.7 — Pin round-robin record coherence (ERR-043-005), the seed domain (ERR-043-004) and the per-layout version value (ERR-043-006).)
+**Last Updated:** December 24, 2026 (v0.8 — Require agreement on a shared only match and state exactly when changed points values are refused (ERR-043-005).)
+**Last Updated (prior):** December 24, 2026 (v0.7 — Pin round-robin record coherence (ERR-043-005), the seed domain (ERR-043-004) and the per-layout version value (ERR-043-006).)
 **Last Updated (prior):** December 23, 2026 (v0.6 — Pin the standalone COMP v2 round-robin layout and the live v1 boundary.)
 **Last Updated (prior):** December 22, 2026 (v0.5 — Define the T2 fixture and standings payload ownership (ERR-043-002).)
 **Last Updated (prior):** December 22, 2026 (v0.4 — Record the COMP format-identifier back-propagation (ERR-043-003).)
 **Last Updated (prior):** December 22, 2026 (v0.3 — Pin the COMP block written by T1.)
 **Last Updated (prior):** July 24, 2026 (v0.2 — cross-set AR pass 3; prior v0.1 initial)
-**Version:** 0.7
+**Version:** 0.8
 **Status:** APPROVED
 
 ---
@@ -69,11 +70,17 @@ use COMP v1 while the season loop supports only instance 0 (ERR-043-002, ERR-030
   difference ≥ won. With no wins, goal difference ≤ −lost. All values are non-negative counts except
   goal difference. **Worked example:** one win with goals 0–1 fails, since 0 < 1. One win and one
   loss with goals 1–3 passes (1–0 and 0–3).
+- **Only matches.** When a completed fixture is the only match either club has played, their rows
+  must describe the same score: one club's wins and goals for equal the other's losses and goals
+  against. **Worked example:** clubs 5 and 9 have met once and played nobody else. If both rows show
+  a 1–0 win, the division is refused.
 
-These row checks cannot prove the whole table came from real scores, because scores are not saved.
+These checks cannot prove a longer season came from real scores, because scores are not saved.
 Points are not checked here. Their values are configurable and owned by #30, so the season composition
-root compares them with #30's rule before it updates or ranks a division. It refuses a division
-saved under different points values.
+root compares them with #30's rule before it updates or ranks a division. It refuses to continue when
+the active values would give any club a different total for the results already played. Other changes
+are accepted. **Worked example:** after one decisive match under 3/1/0, changing the win value to 2 is
+refused, while changing the draw value to 2 is accepted because nobody has drawn yet.
 
 ## Appendix C — Worked examples
 
@@ -102,4 +109,5 @@ standings ⇒ same swap, two runs identical.
 | 0.5 | 2026-12-22 | — | Define the T2 fixture and standings payload ownership (ERR-043-002). |
 | 0.6 | 2026-12-23 | — | Pin the standalone COMP v2 round-robin layout and the live v1 boundary. |
 | 0.7 | 2026-12-24 | — | Pin round-robin record coherence (ERR-043-005), the seed domain (ERR-043-004) and the per-layout version value (ERR-043-006). |
+| 0.8 | 2026-12-24 | — | Require agreement on a shared only match and state exactly when changed points values are refused (ERR-043-005). |
 #endregion

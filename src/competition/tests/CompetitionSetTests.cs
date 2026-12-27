@@ -211,6 +211,58 @@ namespace TacticalDirector.Competition.Tests
             StringAssert.Contains("Club 5 cannot have 1 wins", error.Message);
         }
 
+        /// <summary>
+        /// Two completed fixtures between four clubs with no other matches. Every row is possible alone and
+        /// the totals balance, so only a comparison within each fixture finds the contradiction.
+        /// </summary>
+        [TestCase(1, 0, 0, 1, 1, 0, 0, 1, true)]  // 5 beat 9 and 12 beat 20, both 1-0
+        [TestCase(1, 0, 1, 0, 0, 1, 0, 1, false)] // 5 and 9 both won 1-0; 12 and 20 both lost
+        [TestCase(0, 1, 0, 1, 1, 0, 1, 0, false)] // the same with the fixtures exchanged
+        [TestCase(1, 0, 0, 2, 2, 0, 0, 1, false)] // results agree but the scores do not
+        public void ClubsWithOneSharedMatchMustAgreeOnIt(
+            int goalsFor5, int goalsAgainst5, int goalsFor9, int goalsAgainst9,
+            int goalsFor12, int goalsAgainst12, int goalsFor20, int goalsAgainst20, bool isCoherent)
+        {
+            var fixtures = new[]
+            {
+                new RoundRobinFixtureRecord(1, 0, 5, 9, true),
+                new RoundRobinFixtureRecord(1, 0, 20, 12, true),
+                new RoundRobinFixtureRecord(1, 1, 5, 12, false),
+                new RoundRobinFixtureRecord(1, 1, 9, 20, false),
+                new RoundRobinFixtureRecord(1, 2, 5, 20, false),
+                new RoundRobinFixtureRecord(1, 2, 12, 9, false),
+                new RoundRobinFixtureRecord(1, 3, 9, 5, false),
+                new RoundRobinFixtureRecord(1, 3, 12, 20, false),
+                new RoundRobinFixtureRecord(1, 4, 12, 5, false),
+                new RoundRobinFixtureRecord(1, 4, 20, 9, false),
+                new RoundRobinFixtureRecord(1, 5, 20, 5, false),
+                new RoundRobinFixtureRecord(1, 5, 9, 12, false)
+            };
+            var standings = new[]
+            {
+                OneMatchRow(5, goalsFor5, goalsAgainst5), OneMatchRow(9, goalsFor9, goalsAgainst9),
+                OneMatchRow(12, goalsFor12, goalsAgainst12), OneMatchRow(20, goalsFor20, goalsAgainst20)
+            };
+
+            TestDelegate build = () => new RoundRobinDivision(1, new[] { 5, 9, 12, 20 }, fixtures, standings);
+            if (isCoherent)
+            {
+                Assert.DoesNotThrow(build);
+            }
+            else
+            {
+                StringAssert.Contains("disagree about their only match", Assert.Throws<ArgumentException>(build).Message);
+            }
+        }
+
+        private static RoundRobinStandingRecord OneMatchRow(int clubId, int goalsFor, int goalsAgainst)
+        {
+            int won = goalsFor > goalsAgainst ? 1 : 0;
+            int drawn = goalsFor == goalsAgainst ? 1 : 0;
+            return new RoundRobinStandingRecord(clubId, 1, won, drawn, 1 - won - drawn,
+                goalsFor, goalsAgainst, goalsFor - goalsAgainst, won * 3 + drawn);
+        }
+
         private static RoundRobinDivision UnplayedTwoClubDivision()
         {
             return new RoundRobinDivision(1, new[] { 5, 9 }, new[]
@@ -284,4 +336,5 @@ namespace TacticalDirector.Competition.Tests
 // | 1.2 | 2026-12-22 | — | Verify unified malformed-data exceptions and count diagnostics. |
 // | 1.3 | 2026-12-23 | — | Lock the T2 membership transform and malformed division records. |
 // | 1.4 | 2026-12-24 | — | Lock division framing guards and goal-total coherence (ERR-043-005). |
+// | 1.5 | 2026-12-24 | — | Lock agreement between clubs whose only match was against each other (ERR-043-005). |
 #endregion

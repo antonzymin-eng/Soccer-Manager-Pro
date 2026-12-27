@@ -1,0 +1,31 @@
+PR #600 head 300b69f9 compile excerpt (created December 26, 2026)
+
+Built from '6000.4/staging' branch; Version is '6000.4.9f1 (f7258d6eebbe) revision 16197005'; Using compiler version '194234433'; Build Type 'Release'
+Batch mode: -batchmode -nographics -quit -projectPath <worktree>, Library absent before each run.
+Two worktrees at the same commit, one compile each. Both whole logs were searched for "error CS".
+
+Worktree A (then used for ClientApp.Tests)
+compile start 2026-12-26T21:26:22Z; end 2026-12-26T21:27:42Z exit=0
+*** Tundra build success (32.07 seconds), 1190 items updated, 1243 evaluated
+TacticalDirector assemblies built: 80
+error CS: 0
+
+Worktree B (then used for Competition.Tests, Discipline.Tests and SeasonSave.Tests)
+compile start 2026-12-26T21:28:39Z; end 2026-12-26T21:30:08Z exit=0
+*** Tundra build success (33.35 seconds), 1190 items updated, 1243 evaluated
+TacticalDirector assemblies built: 80
+error CS: 0
+
+80 assemblies is one for each .asmdef under src/. Against main it adds TacticalDirector.Competition and
+TacticalDirector.Competition.Tests.
+
+Warnings, the same in both logs (the six known ones, each reported twice in the log):
+      2 warning CS0219
+      4 warning CS0618
+  ball-physics/tests/BallIntegrationTests.cs(330,19): warning CS0219 (variable 'radius' assigned but never used)
+  match-client-unity/ClientShellBehaviour.cs(173,34): warning CS0618 ('Object.GetInstanceID()' is obsolete)
+  match-client-unity/ClientShellBehaviour.cs(181,17): warning CS0618 ('Object.GetInstanceID()' is obsolete)
+
+A batch-mode start compiles once, so the "Reloading assemblies after finishing script compilation" line that
+docs/agent-guides/coding-reference.md describes for the open Editor is not in these logs. The later EditMode runs
+loaded the compiled assemblies, and their logs also have 0 "error CS".
