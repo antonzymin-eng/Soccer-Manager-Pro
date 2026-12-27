@@ -1,6 +1,6 @@
 # Game design map
 
-**Created:** December 26, 2026 · **Version:** 1.6\
+**Created:** December 26, 2026 · **Version:** 1.7\
 **Status:** ORDER AGREED. The owner settled the decisions in section 6 on December 26, 2026 (roadmap D-20 and D-21). It changes no specification, and each design still needs its own approval before code.\
 **Purpose:** Shows what has to be designed to close the gaps with Football Manager (FM), who owns each piece, what depends on what, and what belongs in PM-3.\
 **Based on:** the [gap analysis](football-manager-gap-analysis.md) (133 gaps, 21 shared pieces), the [youth and growth design](youth-growth-facilities-design.md),
@@ -97,7 +97,7 @@ Every gap is given one area and one next step. The appendix lists all 133.
 | 1 | **Rating and positions** ([draft](position-rating-design.md), direction set) | S-06; which positions exist, how suited a player is to each, one rating | Short | Selection, simulation, prices, growth and AI clubs all wait for it |
 | 2 | **Your tactics and team** ([draft](tactics-and-team-design.md), direction set) | S-01; saving a tactic, picking the eleven and bench, how both reach a match | Short | Must be in place before careers switch |
 | 3 | **Clubs and transfers** ([draft](clubs-and-transfers-design.md), three open questions) | S-02, S-09, S-12, S-21; club decisions, contracts, wages and income, a simple board budget rule, board-forced sales, players who ask to leave, foreign clubs, released players, asking prices, consent | Medium | Youth in PM-3 depends on it |
-| 4 | **Moving time forward** | S-16; what happened today, what stops the calendar, room for the inbox later | Short | Ships with the new calendar |
+| 4 | **Moving time forward** ([draft](moving-time-forward-design.md), one open question) | S-16; what happened today, what stops the calendar, room for the inbox later | Short | Ships with the new calendar |
 | 5 | Set pieces and match rules | S-14, S-15 | Large | With the full-engine work |
 | 6 | Morale in matches, promises and talks | S-08, S-17; also players' relationship with their manager, man management, and playing out of position | Medium | After PM-3 |
 | 7 | Board, jobs, staff and facilities | S-11, with W5 and Y6 to Y7 | Medium | After clubs have money |
@@ -211,7 +211,7 @@ in PR #603's register of people, but not for its first version, so design 3 must
 
 | Missing from the list | Fits in |
 | --- | --- |
-| Pre-season friendlies. The new calendar leaves about eight free weekends each summer | Design 4, or the load block |
+| Pre-season friendlies. The new calendar leaves about eight free weekends each summer | The load block. Friendlies need match tiredness first |
 | Choosing instructions for one player in a career. #21 has the data, but no career screen | Design 2 |
 | Attendance, ticket prices and season tickets as things you can see or change | Design 7 |
 | Shirt numbers | Player profile screen |
@@ -230,7 +230,7 @@ Checked on December 26, 2026. **Design work can go on now. Building PM-3 should 
 | --- | --- | --- |
 | The gaps are known | Mostly | 133 listed and five more found. The owner's read of the list is the last check |
 | The order and owners are agreed | Yes | — |
-| PM-3 has its designs | No | Rating and positions, and your tactics and team, have their direction. Clubs and transfers has a draft. Moving time forward is not written |
+| PM-3 has its designs | No | Rating and positions, and your tactics and team, have their direction. Clubs and transfers, and moving time forward, have drafts with open questions |
 | The designs fit together | No | Nobody has read them as one set since these decisions. The last review of the fast simulation and career world designs still found two medium problems. They were fixed but not reviewed again |
 | Part 1's specifications are changed and approved | No | None has been changed |
 | Finished work is on `main` | No | #599 and #600 are merged. Four pull requests are open, #601 to #604. #601 has its conflicts resolved and still needs its Unity check |
@@ -412,6 +412,7 @@ The [gap analysis](football-manager-gap-analysis.md#7-gap-register) has the full
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 1.7 | December 27, 2026 | Design 4 has a draft. Friendlies wait for match tiredness. |
 | 1.6 | December 27, 2026 | Design 3 has a draft. Its model changes two points: academies keep their full effect, and foreign clubs arrive with buying. Pull request status updated. |
 | 1.5 | December 26, 2026 | The owner agreed the direction of design 2. Pull request status updated. |
 | 1.4 | December 26, 2026 | Design 2 has a draft. The owner agreed the quality bar. |
