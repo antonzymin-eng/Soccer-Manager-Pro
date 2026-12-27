@@ -1,8 +1,9 @@
 # Board & Ownership Dynamics #45 — Section 7: Future Extensions & T-Phase Plan
 
 **Created:** July 25, 2026
-**Last Updated:** October 30, 2026 (v0.2 — §7.5 records implementation-time findings under roadmap C6; prior: July 25, 2026 (v0.1 — initial section-file set))
-**Version:** 0.2
+**Last Updated:** December 23, 2026 (v0.3 — ERR-045-003: the board value becomes a standing #33 morale cause)
+**Last Updated (prior):** October 30, 2026 (v0.2 — §7.5 records implementation-time findings under roadmap C6; prior: July 25, 2026 (v0.1 — initial section-file set))
+**Version:** 0.3
 **Status:** APPROVED
 
 ---
@@ -28,8 +29,9 @@ save-format work and the money-balance work fail independently rather than toget
   same `ComputeConfidenceTarget` assembly as additional committed inputs, never as new code paths.
 - **Takeovers** (§3.5) — the only stochastic surface; keyed draws, single stream.
 - **The #33 morale input** — `BD_MORALE_WEIGHT_PERMILLE` > 0, arriving as a routed value (FR-BD-016).
-- **#45 as producer of #33's board delta** — `HumanSystemsDayInput.BoardObjectiveDeltaPermille` exists
-  today with no producer; #45 is its natural one, under the KD-7 one-day-stale contract.
+- **#45 as producer of a #33 morale cause** — at #45's T3, #33 allocates a **standing** board-mood cause and #30
+  routes #45's value into it each day (#33 FR-HS-029/-030, ERR-045-003), under the KD-7 one-day-stale contract.
+  The value replaces the previous day's; it does not accumulate. No such cause exists today.
 - **AI-manager job security** — modelling all clubs rather than the managed one. The state shape already
   supports it (the store is keyed by `ClubId` and holds any subset); what is missing is an AI-manager
   model, which is not #45's to invent.
@@ -93,4 +95,5 @@ unchanged.
 |---|---|---|---|
 | 0.1 | 2026-07-25 | — | Initial §7 (T0–T3 with T2 as the first non-inert phase and its deliberate budget-neutrality, deep-tier extensions incl. #45 as producer of #33's existing board-delta field, the not-planned list with the objective-direction note, risks R-1..R-4). Status IN REVIEW. |
 | 0.2 | 2026-10-30 | — | §7.5: C6 findings recorded from the wide check against implemented code (tick-step citation, JobSecurity premise, save-block integration). No normative text changed. |
+| 0.3 | 2026-12-23 | — | **ERR-045-003**: §7.2 describes the board value as a standing #33 cause allocated at T3. |
 #endregion

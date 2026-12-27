@@ -1,6 +1,7 @@
 // File:     src/season-save/SeasonSaveContents.cs
 // Created:  2026-07-22
-// Modified: 2026-10-20 (L2 doc drift — the class summary now lists Transfers)
+// Modified: 2026-12-22 (#43 T1)
+// Prior-Modified: 2026-10-20 (L2 doc drift — the class summary now lists Transfers)
 //           Prior: 2026-10-18 (#31 T1 — gains the restored #31 transfers state, null when unwired)
 //           Prior: 2026-09-10 (#40 T1b, ERR-030-049 — gains the restored per-club finance entries)
 //           Prior: 2026-08-13 (#44 T1, roadmap C1 — gains the restored DisciplineState)
@@ -18,6 +19,7 @@
 //           no match). SeasonSaveManager.Load returns this.
 
 using TacticalDirector.ClubFinances;
+using TacticalDirector.Competition;
 using TacticalDirector.Discipline;
 using TacticalDirector.InjuriesMedical;
 using TacticalDirector.LivingWorld;
@@ -89,6 +91,9 @@ namespace TacticalDirector.SeasonSave
         /// </summary>
         public readonly TransfersState Transfers;
 
+        /// <summary>The restored competition registry, including the league binding.</summary>
+        public readonly CompetitionSet Competitions;
+
         /// <summary>The reconstructed in-progress match, or <c>null</c> if the season had no match.</summary>
         public readonly MatchEngine.MatchEngine Match;
 
@@ -103,6 +108,7 @@ namespace TacticalDirector.SeasonSave
             DisciplineState discipline,
             ClubFinanceEntry[] finances,
             TransfersState transfers,
+            CompetitionSet competitions,
             MatchEngine.MatchEngine match)
         {
             World = world;
@@ -114,6 +120,7 @@ namespace TacticalDirector.SeasonSave
             Discipline = discipline;
             Finances = finances;
             Transfers = transfers;
+            Competitions = competitions;
             Match = match;
         }
     }
@@ -141,4 +148,5 @@ namespace TacticalDirector.SeasonSave
 // |         |            |        | never a request to seed — FR-TX-028).                            |
 // | 1.9     | 2026-10-20 | —      | L2 doc drift (comments only): the class summary listed every      |
 // |         |            |        | member except Transfers.                                          |
+// | 1.10 | 2026-12-22 | — | Compose the competition registry in the season save. |
 #endregion

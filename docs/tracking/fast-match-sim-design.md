@@ -1,6 +1,6 @@
 # Fast match simulation and player match statistics
 
-**Created:** December 25, 2026 · **Version:** 0.13\
+**Created:** December 25, 2026 · **Version:** 0.14\
 **Status:** DIRECTION APPROVED. The owner approved S-1 to S-4 as recommended on December 25, 2026, and set
 S-5 to S-15 the same day. The constants and the spec amendments (phase P0) are not approved yet, and nothing here is implemented.\
 **Purpose:** Sets out how career matches should be simulated so that they are quick, score realistically and
@@ -221,7 +221,7 @@ does not record it.
 
 | The record holds | Statistics it supplies |
 | --- | --- |
-| **Match header** (new): competition id, kick-off time, elevens, benches, positions played (which shows who played in goal), formations | minutes and position played (with substitutions and red cards), form, home, away and opponent splits |
+| **Match header** (new): competition id, kick-off time, elevens, benches, positions played (which shows who played in goal), how familiar each man was with his place, formations | minutes and position played (with substitutions and red cards), form, home, away and opponent splits |
 | **Events:** time, player, other player, action, start and end position, result, body part (new beyond a header flag), open play or set piece. New actions: miscontrols, punches, claims, sweeper actions, blocked passes, own goals, shots cleared off the line | goals, shots, on target, blocked, distance, body part, set-piece and penalty goals, conversion; assists, key passes, passes into the box, crosses, shot- and goal-creating actions; passes by length and third, progressive passes, final-third passes, switches, long balls; everything in the Carrying, Defending and Pressing rows; touches, progressive passes received, offsides; saves, save share, claims, punches, sweeper actions, distribution, launch share; team control, building up, pressing, set pieces and results by game state; average positions, pass network, heatmaps and maps, all from where actions happen |
 | **Context of an event,** measured as it happens: distance to the nearest opponent (new as a distance), opponents bypassed, ball played behind the last line or not; for a pass (new): opposing lines broken, receiver between the lines or not, his distance to the nearest opponent, and the nearest defender to the pass line | passes and receptions under pressure, opponents bypassed, line-breaking passes, receptions between the lines, through balls |
 | **Run events** with a type (new), start, end (new) and whether a pass found the run (new) | runs by type, runs found by a pass, runs leading to a shot |
@@ -253,7 +253,9 @@ It replaces the score formula in `RoundResolutionModel` for fast matches. The fu
 movement and contact 60 times a second. The fast sim keeps the players, the positions and the decisions, but takes the result
 of each action from a tuned probability. That is where the time is saved.
 
-1. Take the available eleven and bench after injuries and suspensions, as today, and place them in the manager's formation (F-2a).
+1. Take the available eleven and bench after injuries and suspensions, as today, and place them in the manager's formation (F-2a). **A player used away from
+   his position loses part of his mental attributes** by one rule in #27, which the full engine also uses. Every formula below, and squad fit, takes the
+   attributes after that rule. #27 needs its position and familiarity change first (planned in PR #604).
 2. **Move all 22 players twice a second for the whole match**, whether or not anything happens to the ball. Each heads for the place
    that formation, phase of play, ball, line height and marking ask for. Pace, Acceleration and freshness limit how far they get.
    Attackers make runs behind the defence, held back by the offside line.
@@ -296,8 +298,10 @@ examples use fresh players.
   `0.12 × exp(0.042) = 0.125`. A header with Heading 15 and Composure 12 has S 14.1, and against the same keeper gives 0.123.
 - **Penalty:** `P = 0.77 + 0.008 × (Finishing − 13) − 0.008 × (Reflexes − 13)`, kept between 0.5 and 0.93. Its xG is recorded as 0.77.
 
-**Not in the first version:** the owner's own tactics (careers have no tactics screen yet, so the owner's club is run by the same
-manager rules as the others; the owner should be able to pick its style when starting a career), injuries during a match, and extra time.
+**The owner's own team and tactics go in before careers switch over (P4).** They are planned in PR #604. Until then the sim runs beside the old one, and the
+owner's club follows the same manager rules as the others. The owner's manager starts with a neutral style, and no style is asked for when a career starts.
+
+**Not in the first version:** injuries during a match, and extra time.
 
 ### F-2a. How teams behave
 
@@ -541,7 +545,8 @@ speed bands above follow [SkillCorner's](https://skillcorner.com/articles/skillc
 
 ## 7. Saves
 
-One season of 380 matches in one league, for every club (S-9), with the tighter layout from section 3:
+One season of 380 matches in one league, for every club (S-9), with the tighter layout from section 3. The planned Ukrainian league has 16 clubs and 240
+matches a season, so it needs roughly two thirds of these sizes:
 
 | Kept, each match compressed separately | Compressed | Method |
 | --- | ---: | --- |
@@ -618,7 +623,8 @@ this season's totals and last season's figures, is in the save. A missing block 
 - **Write order:** new blocks first, then the save and its sidecar are swapped in as today. A block is written to a temporary name, flushed and renamed.
   An existing block is reused only if its content matches its fingerprint; otherwise it is written again. A crash leaves only unused blocks and temporary
   block files, which clean-up deletes. The sidecar repeats the save's block list, so cleaning up never has to decode a save.
-- **Saves of the same career share blocks.** A block's name includes a fingerprint of its content, so saves that split get separate blocks.
+- **Saves of the same career share blocks.** A block's name includes a fingerprint of its content, so saves that split get separate blocks. Each career
+  has its own folder with its saves and blocks, so clean-up in one career never touches another. That must be built before P1 (planned in PR #604).
 - **Clean-up** runs only just after a save is written. The slot store collects the lists from every sidecar, including those of Incompatible slots and ones set
   aside for a damaged slot, adds the running career's, and `season-save` deletes the other blocks. The list keeps one form in every later sidecar layout, and a
   save from before P1 has no blocks. **Nothing is deleted while any save's list cannot be read, or a save slot has a recovery backup or temporary file.** A load
@@ -645,7 +651,7 @@ this season's totals and last season's figures, is in the save. A missing block 
 | P1 | Match record with everything in F-1, definitions of the counted and measured figures, season totals, matchday and season blocks, the ten-season window and the retirement rule, with the existing quick-sim supplying only goals and cards and the rest marked not recorded | Save, resume, season-change and retirement tests pass, including a career longer than the window, missing blocks, and a crash during block writing or between the blocks and the save |
 | P2 | Fast sim beside the current one, switched off: movement, located events, styles, reactions, stakes, kick-off times and overlapping matches, and People with one manager for every club (F-8), with #36's nation id and catalogue landed first | Section 9 checks pass for every **E** and **P** statistic, for styles (xG taken from the F-2 shot formula), for reactions and for managers |
 | P3 | The models: xG, xA, expected threat, action value, goals prevented, ratings | Section 9 checks pass for every **M** statistic |
-| P4 | Switch careers to it; past scores and basic player statistics appear in the client | Owner plays five matchdays |
+| P4 | The owner's saved team and tactics feed the sim, then careers switch to it; past scores and basic player statistics appear in the client | Owner plays five matchdays |
 | P5 | Player comparison, team analysis, shot maps, heatmaps, pass networks and analyst reports (F-7) in the client | Owner can compare two players, read an old report and prepare for an opponent |
 | P6 | Full engine: find the scoring cause, add events, fill the same record, take the same two stakes values and the wider manager style | Both sims pass the same checks **and the direct comparison in F-5** |
 
@@ -741,7 +747,7 @@ not used for tuning.
 - **Two sims can drift apart.** They share one record, one set of manager decisions and one set of checks, but a club could still do better in one
   than the other. This matters once a player can choose to watch or skip a match. Every later change to the engine needs the comparison run again.
 - **S-7 depends on the engine's scoring fault,** whose cause is unknown.
-- **Players may feel their choices do not matter** until their own tactics feed the fast sim. It is built to take them; the career tactics screen is what is missing.
+- **Players may feel their choices do not matter** if their own tactics do little in the fast sim. P4 waits for those tactics, and each setting must show a measurable effect.
 - **Late drama can be overdone.** If every last day has teams throwing players forward, it stops feeling special. The strength of reactions is a tuning value.
 - **More numbers to tune.** Calibration must use a fixed set of targets, not taste.
 - **S-5 makes this a much larger job than the first draft.** The phases let basic statistics reach careers before every screen is built.
@@ -751,6 +757,7 @@ not used for tuning.
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.14 | December 27, 2026 | After all PM-3 designs were read together: players out of position lose mental attributes, the owner's team and tactics come before P4, the owner's manager starts neutral, and each career has its own folder. |
 | 0.13 | December 25, 2026 | After adversarial review AR-5: old block versions stay readable once D-10 is replaced, intensity counts time on the pitch, steps run on clock time, P2's exit names its xG source and the manager check, and F-5 and F-6 are made exact. |
 | 0.12 | December 25, 2026 | After adversarial review AR-4: three stakes states, column combining rules, names in season blocks, a like-for-like live-score check and D-11's need for P6 are stated. Deadline-day staging, preset formations, one amendment row and speed figures are corrected. |
 | 0.11 | December 25, 2026 | After adversarial review AR-3: #30 alone turns the live table into two values, squad fit is rescaled, a new specification owns F-1 and F-2, and row keys, the career line, the freshness floor and block writing are settled. |

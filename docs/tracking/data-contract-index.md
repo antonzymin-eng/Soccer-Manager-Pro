@@ -53,6 +53,8 @@ file inventory. This file adds only the entity → (spec §, assembly) hop those
 | Player position | #27 §2.2.2 | `player-database` | `PlayerPosition` |
 | Squad (roster container) | #27 §2.2.4 | `player-database` | `Squad` (sealed, immutable) |
 | Player-database constants | #27 §2.2.5 | `player-database` | `PlayerDatabaseConstants` |
+| Per-player personality and morale | #33 §2.2 | `human-systems` | `HumanSystemsState`, `PersonalityProfile`, `MoraleState`, `MoraleCause`, `MoraleReason` |
+| Club relationships and derived squad dynamics | #33 §3.2 | `human-systems` | `PairwiseRelationshipStore`, `CliqueDeriver`, `HumanSystemsView` |
 | Per-layer attribute projections | `player-attribute-projection-design.md` | consuming assembly, one each | `DtAgentAttributes`, `GoalkeeperAgentAttributes`, `HeadingAgentAttributes`, `PassAgentAttributes`, `PerceptionAgentAttributes`, `ShotAgentAttributes`, `AgentMovement.PlayerAttributes` |
 | Roster resolution at the match boundary | `match-engine-design.md` | `match-engine` | `ISquadProvider` |
 | **Career roster authority** (evolving attributes) | #28 KD-4 | `player-progression` | `ProgressionEngine` — the sole writer |
@@ -72,6 +74,9 @@ file inventory. This file adds only the entity → (spec §, assembly) hop those
 | League (also the default squad provider) | `league-bootstrap-design.md` KD-9 | `season-save` | `League : ISquadProvider`, `LeagueBootstrap`, `ClubNameCatalogue` |
 | Fixture | #30 §2.2 | `season-save` | `Fixture` |
 | League table | #30 §2.2 | `season-save` | `LeagueTable`, `LeagueTableRow` |
+| Competition registry and league binding | #43 §4.3, §7.1 T0 | `competition` | `CompetitionSet`, `Competition`, `CompetitionConstants` |
+| Additional round-robin division | #43 §2.2, §3.1, §3.4 | `competition` (records), `season-save` (composition) | `RoundRobinDivision`, `RoundRobinFixtureRecord`, `RoundRobinStandingRecord`, `PromotionRelegation`, `SeasonCompetitionRoundRobin` |
+| Competition save block (`COMP`) | #43 Appendix B / #30 Appendix B.1 | `competition` (codec), `season-save` (frame slot) | `CompetitionSaveCodec`, `CompetitionBlock`, `SeasonSaveContents.Competitions` |
 | Season calendar / day cursor | #30 §2.2 | `season-save` | `SeasonCalendar` |
 | Board objective & job security | #30 §2.2 | `season-save` | `BoardObjective`, `BoardState` (job security becomes a derived read over #45 at its T2) |
 | Club finance state and read model | #40 §2.2, §3 | `club-finances` | `ClubFinances`, `FinancesViewModel` |
@@ -148,6 +153,8 @@ read the value from the file.
 | Format | Constant | File |
 |---|---|---|
 | Season save frame (the root) | `SEASON_SAVE_FORMAT_VERSION` | `src/season-save/SeasonSaveConstants.cs` |
+| Legacy season frame (league-only reader) | `SEASON_SAVE_FORMAT_VERSION_LEGACY_LEAGUE` | `src/season-save/SeasonSaveConstants.cs` |
+| Competition sub-blob (`COMP`) | `COMPETITION_SAVE_MAGIC`, `COMPETITION_SAVE_FORMAT_VERSION`, `COMPETITION_DIVISION_SAVE_FORMAT_VERSION` | `src/competition/CompetitionConstants.cs` |
 | Season sub-blob | `SEASON_STATE_FORMAT_VERSION` | `src/season-save/SeasonLoopConstants.cs` |
 | Appearance sub-blob (`APPR`) | `APPEARANCE_SAVE_FORMAT_VERSION` | `src/season-save/SeasonSaveConstants.cs` |
 | Progression sub-blob (`PROG`) | `PROGRESSION_SAVE_FORMAT_VERSION` | `src/player-progression/PlayerProgressionConstants.cs` |
@@ -206,13 +213,11 @@ about whether an implementation exists. This table is a navigational snapshot; v
 | Spec | Folder | Entities it will own |
 |---|---|---|
 | #32 | `scouting-player-knowledge/` | scout reports, knowledge/uncertainty over `PlayerRecord` |
-| #33 | `personalities-morale-dynamics/` | personality, morale, the pairwise social graph |
 | #34 | `staff-backroom/` | staff records, roles, staff contracts |
 | #35 | `media-press-interactions/` | press events, interview state |
 | #36 | `national-teams-international/` | national squads, call-ups |
 | #39 | `steam-packaging-release/` | build/release artefacts |
 | #42 | `youth-academy-intake/` | intake cohorts, youth candidates |
-| #43 | `competition-structure/` | cups, knockouts, multi-competition calendar |
 | #45 | `board-ownership-dynamics/` | board confidence, ownership |
 | #46 | `news-inbox-man-management/` | inbox items, man-management interactions |
 | #47 | `new-game-setup-db-editor/` | **authored** starting data (incl. new-game `PotentialAbility`) |
@@ -264,6 +269,11 @@ career-roster projection, `season-save`). They are three different layers of the
 
 | Version | Date | Change |
 |---------|------|--------|
+| v1.14 | December 23, 2026 | §1 points to the #33 morale-reason contracts (`MoraleCause`, `MoraleReason`). |
+| v1.13 | December 23, 2026 | Points to the #33 T0 player and squad contracts in §1 and removes #33 from §8. Authored as v1.7 on `codex/human-systems-t0`; renumbered at the merge with main. |
+| v1.12 | December 24, 2026 | Map the #43 T2 division records, composition seam and COMP v2 constant. |
+| v1.11 | December 22, 2026 | Map the v8 read layout, competition save block and owning constants. |
+| v1.10 | December 22, 2026 | Add the #43 T0 registry pointer and move #43 out of the no-assembly table. |
 | v1.9 | November 16, 2026 | Merge main `3871c9ac` into W13: main's #434 v1.7 and W13's v1.7/v1.8 rows are all kept (W13's v1.7 marked branch-local W13). No row content changed. |
 | v1.8 | November 12, 2026 | W13.1 / W13.1c (`ERR-014-010`, `ERR-008-027`, `ERR-008-028`): the `TacticalContext` row states the per-agent mark carrier (`HasMarkTarget` / `MarkTarget` / `MarkTargetSpeed`, not serialized) and the per-layer AI snapshots row states `DefensiveSnapshot.MarkMovementActive` (per-tick input, not serialized). No serialized contract changed; implementation is on branch `claude/great-sagan-rpcmhp`, unmerged, switched off by default. |
 | v1.7 | November 10, 2026 | #434: maps the concrete requested/effective formation observation to its owning engine producer and frame consumer; definitions remain in #12/#21. |

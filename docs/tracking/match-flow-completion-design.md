@@ -1,7 +1,9 @@
 # Match Flow Completion — Design Note
 
 > **Created:** July 13, 2026
-> **Last Updated:** October 29, 2026 (v1.12 — §5.3 W8 C eight-second hand-control corner specified (ERR-011-021; not implemented).)
+> **Last Updated:** December 23, 2026 (v1.13 — §6.2.6: accepted, ended and sent-off substitutions have their own feedback keys.)
+
+> **Last Updated (prior):** October 29, 2026 (v1.12 — §5.3 W8 C eight-second hand-control corner specified (ERR-011-021; not implemented).)
 
 > **Last Updated (prior):** October 21, 2026 (v1.11 — §6 UX copy decided: Gate J J-01/J-02.)
 
@@ -595,11 +597,13 @@ pending queue (entries and their `sequence`), and a cancellation removes the ent
 
 | Engine outcome | S0 feedback key |
 |---|---|
-| `Accepted` (ball in play) | `feedback.substitution_pending` / `_pending_paused` |
+| not yet handled | `feedback.substitution_pending` / `_pending_paused` |
+| `Accepted` (waiting for a stoppage) | `feedback.substitution_accepted` / `_accepted_paused` |
 | executed (`SubstitutionEvent`, with minute) | `feedback.substitution_applied` |
 | `Refused(*)` | `feedback.substitution_refused` |
-| `NotApplied(MatchEnded)` | `feedback.substitution_not_applied` |
-| `NotApplied(OutgoingSentOff)` | `feedback.substitution_not_applied` (cancelled or ended; no new event) |
+| `NotApplied(MatchEnded)` | `feedback.substitution_not_applied_ended` |
+| `NotApplied(OutgoingSentOff)` | `feedback.substitution_not_applied_sent_off` (read from the frame; no new event) |
+| left the queue with no observed cause | `feedback.substitution_not_applied` |
 | command never reached the engine | `feedback.substitution_send_failure` (client-side, unchanged) |
 
 `context.substitution` currently tells the manager that a substitution "does not wait" for a stoppage. That
@@ -714,8 +718,8 @@ use the match save format v3 off-tick overlay (`match-save-file-design.md` KD-8)
 - **Injured keeper.** Stage 0 has no in-match injuries. When an injury producer lands, an injured keeper
   must open fallback (1) and, later, the emergency-keeper rule, the same way a sent-off keeper does; and
   the October 10 census must be re-run (§6.4).
-- **UX copy.** `NotApplied(OutgoingSentOff)` has no feedback key and needs one before the landing that
-  exposes it (§6.2.6). `NoWindowsLeft` and `GoalkeeperRoleMismatch` fall under the generic
+- **UX copy.** `NotApplied(OutgoingSentOff)` got its own feedback key on December 23, 2026
+  (§6.2.6). `NoWindowsLeft` and `GoalkeeperRoleMismatch` fall under the generic
   `feedback.substitution_refused` key; whether they get specific copy, and how windows left are shown, is a
   UX-document decision. *Decided October 20, 2026 (Gate J J-01/J-02, journey v0.37 §§14.4–14.5):* the
   chooser greys out goalkeeper-mismatched pairs with a reason, and every typed refusal gets its own
@@ -889,6 +893,7 @@ project's established pattern for this environment.
 | 1.5 | 2026-10-15 | PR #505 review: the implementation held the second of two requests at a team's third window (the first execution closed the gate), contrary to §6.1. Fixed in `MatchEngine.cs` v2.05; §6.5.1 lock 12 adds `TwoRequestsAtTheThirdWindowBothExecuteThere` and `SecondHalfThirdWindowExecutesEveryRequestQueuedForIt`. §6 text unchanged. |
 | 1.6 | 2026-10-16 | Own-release handling avoidance/law restart contract; event codes 5/6, mirrored placement, taker and direct-goal rules, same-frame foul precedence, v27 history; D-07 remains separate. |
 | 1.7 | 2026-10-18 | Owner-selected D-07 option A: general outside-area handling/carries, DFK at ball/contact, before executor release; existing v27 state and restart event reused. |
+| 1.13 | 2026-12-23 | §6.2.6: separate feedback keys for accepted, ended at full time and outgoing player sent off. No engine change. |
 | 1.12 | 2026-10-29 | §5.3 added: owner-approved W8 C eight-second hand-control corner (ERR-011-021) — Resolve position after §5.2, #5 cancellation, keeper-position corner side with high-Y tie and ball-radius inset, shared `ApplyRestart`/taker, existing `Corner` event kind. Specified, not implemented. Adversarial review round 1: §5.3 states the exact Resolve slot (after the post-reattachment re-check, before `ApplyFoulIfCaptured`, frame ends), replaces the false "boundary restart already applied earlier" sentence with the predicate-5 precedence, and names `cue: RestartCue.Corner`. Review round 2: §5.3 states that the sanction leaves one `Cancelled` terminal, drained next frame, instead of "no late callback". Review round 3: the `Cancelled` terminal is conditional on a request still in flight, which is unreachable at elapsed ≥ 481 in production. Review round 4: §5.3 requires one shared whistle-finish helper with its nine steps in the landed order, pins `RestartKind = Corner (3)` and drops the event-only-code option, builds the defensive in-flight case only through `TestOnly_` seams (the crafted-restore route is withdrawn), and records the restore-rejection rule for an in-flight request. Review round 5: the whistle-finish helper is described as returning `bool` with a `recordIndirectTaker` flag; #5 cancellation happens inside `ApplyRestart`; the in-flight-at-481 case is unreachable in production and built only through `TestOnly_` seams; the live-iff and range checks run in the snapshot reader. Review round 6 (October 30, 2026): §5.3 records that full time is a freeze (no corner after full time, including elapsed 481 on the final-whistle tick) and that the restore reader skips the range and remaining-windup checks when `_matchEnded` is true while keeping the structural checks; the in-flight unreachability is scoped to a live match. |
 | 1.11 | 2026-10-21 | §6 open-items UX copy decided by the owner (Gate J J-01/J-02): goalkeeper-mismatched pairs greyed out with a reason; typed refusal rows; no windows projection. |
 | 1.10 | 2026-10-18 | §5.2 landed: PR #515 merge 1a3b4271; six-seed census 0 D-07 free kicks, digests unchanged. |

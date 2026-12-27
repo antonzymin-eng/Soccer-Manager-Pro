@@ -1,6 +1,6 @@
 # Career world: daily time, training load, people and rivalries
 
-**Created:** December 25, 2026 · **Version:** 0.6\
+**Created:** December 25, 2026 · **Version:** 0.7\
 **Status:** DIRECTION APPROVED by the owner on December 25, 2026. Every number is provisional, no specification has been amended, and
 nothing here is implemented.\
 **Purpose:** Sets out how a career day, tiredness and injuries, managers and staff, and rivalries should work together.\
@@ -47,8 +47,8 @@ C-1 settles S-11 in the companion design. C-4 widens S-15, and C-5 is S-14.
 - **Nothing can be saved during a matchday,** the rule D-11 already sets for interactive matches. The game is saved before or after the round.
 - **A round does not spread over several days** in the first version, although the prototype's did. That would be a later amendment to #30.
 - **Deadline day arrives in two steps.**
-  - **W4a, with PM-3:** the window gets a set closing hour, 23:00 to start with. The day still passes in one step, so every bid made on the last day counts
-    as made in time.
+  - **W4a, with PM-3:** the window gets a set closing hour, 23:00 to start with. The day still passes in one step, so every bid made on the last day is
+    answered the same day, before closing.
   - **W4b, later:** the day moves an hour at a time, or to the next bid or reply that needs an answer. Clubs become more willing to deal as time runs out, and
     a deal not finished by the hour fails.
 - **W4b waits for two things.** Clubs other than the manager's must be able to bid and buy, and the money on the other side of a deal must be settled. Today
@@ -157,7 +157,7 @@ minutes at 1,000 and has a recovery session the next morning, so recovery is 338
 - **Condition sets how fast freshness runs out:** `1,000 + (7,000 − condition) / 3` per mille of normal, 1,000 to 1,800. It never changes the starting level.
   *Example:* at 5,717, after three weeks out, it is 1,427. A match that costs 26% of freshness then costs 37%.
   Above 7,000, condition has no effect in a match or on injury; it is a reserve against time out.
-- **Growth** (from W3) is multiplied by `1,000 − tiredness / 10` per mille, 500 to 1,000. Growth runs before training in the daily order, so it uses the
+- **Growth** (from W2) is multiplied by `1,000 − tiredness / 10` per mille, 500 to 1,000. Growth runs before training in the daily order, so it uses the
   tiredness of the day before, which the root passes in. *Example:* 1,252 gives 875.
 - **Injury risk** for the day, in millionths, 0 to 16,000 (today's limit):
   `3,000 + 7 × match tiredness + #29's score + age − toughness`, plus the term for too little match play (below), where #29's score is
@@ -449,7 +449,7 @@ These are proposals. A specification that already has code is amended before its
 | #30 Season | FR-SN-012, FR-SN-028 | Kick-off times order the round and are saved with the fixtures (companion table) | W1 |
 | #30 Season | FR-SN-013b | `ManagedClubId` and People's employer for the player are written together, and a load checks that they agree | W1 |
 | #26 Presets | FR-TP-008, FR-TP-012, FR-TP-020 | A person holds the style, and decisions may use the rivalry number (companion table) | W1; rivalry W6 |
-| League bootstrap design | KD-3 | Town and region for each club, assigned by id and not saved | W1 |
+| League bootstrap design | KD-3 | Town and region for each club, assigned by id and not saved | With PM-3's calendar, before W1 |
 | #30 Season | FR-SN-021, Appendix B | Rivalries and their causes are saved from the start of a career | W1 |
 | #36 National teams | FR-NT-009, section 7.1 (T0) | The nation id and append-only catalogue land first, on their own; the rest of T0 comes later. People stores the ordinal as an integer | W1 |
 | #49 Localisation | FR-LC-002, FR-LC-006 | No rule changes. Rivalry causes are saved as identities and values, not sentences | W1 |
@@ -466,8 +466,8 @@ These are proposals. A specification that already has code is amended before its
 | #41 Injuries | FR-MD-011, KD-3 | The match load comes from the record's movement totals, which are not events in the ledger these allow | W2 |
 | #41 Injuries | FR-MD-027 | The rates are measured again, after the same check at P4, and again on the midweek calendar. W2's fit sets the term for too little match play, and the total is measured again if R-1's remaining part or R-4 to R-6 of the injury and aging supplement lands later | W2 |
 | #29 Training | FR-TR-003, FR-TR-013 to 015, FR-TR-023 | The week can be edited and is saved; the focus sets what is gained. The daily rules stand | W3 |
-| #29 Training | FR-TR-006, FR-TR-007 | Growth takes the previous day's tiredness as an input, and deep training is switched on | W3 |
-| #28 Progression | FR-PG-008 | No change to the rule; its growth curve must be built and must use the training input | W3 |
+| #29 Training | FR-TR-006, FR-TR-007 | Growth takes the previous day's tiredness as an input (W2), and deep training is switched on (W3) | W2, W3 |
+| #28 Progression | FR-PG-008 | No change to the rule. Its growth curve is built earlier, with PM-3's youth work (planned in PR #604), and takes the training input here | W3 |
 | #30 Season | FR-SN-032 | A public command for the hourly deadline day | W4b |
 | #30 Season | FR-SN-021, Appendix B | The plain shortlist block | W4a |
 | #31 Transfers | FR-TX-019 | The window has a closing hour | W4a |
@@ -495,16 +495,16 @@ This is a proposal, and it fits around the fast sim's phases (P0 to P6).
 
 | Step | Content | Comes with |
 | --- | --- | --- |
-| W1 | Kick-off times; #36's nation id and catalogue; People, with a named manager and style for every club; towns, regions and existing rivalries as data, with no effect until W6 | P2 |
+| W1 | Kick-off times; #36's nation id and catalogue; People, with a named manager and style for every club; existing rivalries as data, with no effect until W6. Towns and regions come earlier, with PM-3's Ukrainian calendar (planned in PR #604) | P2 |
 | W2 | First some midweek league rounds; in the same landing, the planner's day table, match load, recovery, condition, injured players, and injuries set again | After P4 (real minutes for every club, injuries and bans measured again) |
-| W3 | The editable week, the Training screen and growth | After W2, with #29's and #28's third phases |
-| W4a | A set closing hour for the window, and the plain shortlist | PM-3 transfers, after W1 |
+| W3 | The editable week and the Training screen. Growth itself comes earlier, in PM-3 (planned in PR #604) | After W2, with #29's third phase |
+| W4a | A set closing hour for the window, with last-day bids answered the same day, and the plain shortlist | PM-3 transfers, after W1 |
 | W4b | The hour-by-hour deadline day | After the #31 work and the money decision in section 9; not scheduled |
 | W5 | The rest of the register: staff, hiring, sackings, moves, retired players, shortlist updates | #45, #34, #54 and #32; rivals' buying also needs the #31 work in section 9 |
 | W6 | New rivalries and their effects | Transfers and matches first; #33, #45, #35 and #46 for their effects, as each is built |
 
 **What W1 needs from the fast sim:** from P0, the People specification and the kick-off time and manager style amendments; from P2, #36's nation id and catalogue,
-then People with one manager for each club, and kick-off times. Towns, regions, the rivalries specification and its data are W1's own work: section 9 lists
+then People with one manager for each club, and kick-off times. The rivalries specification and its data are W1's own work: section 9 lists
 them, P0 does not approve them, and they ship with P2.
 
 W2 before W3 matters: until matches cost something, there is nothing for a training plan to balance.
@@ -548,4 +548,5 @@ W2 before W3 matters: until matches cost something, there is nothing for a train
 | 0.3 | December 25, 2026 | After adversarial review AR-2: midweek rounds joined to W2, one stored employer, the nation catalogue brought forward, and the injury anchor, credited minutes, recovery bonus and title-pair rule made exact. |
 | 0.4 | December 25, 2026 | After adversarial review AR-3: the planner's day table ships in W2 with its rules stated, rules use the career line in the summer window, and the physio bonus, hiring requirements and manager events are made exact. |
 | 0.5 | December 25, 2026 | After adversarial review AR-4: recovery after a match comes in from 45 to 90 minutes so substitutes keep their fitness, W4 splits into W4a and W4b, and D-11's matches and W5 name their prerequisites. |
+| 0.7 | December 27, 2026 | After all PM-3 designs were read together: growth and towns come earlier with PM-3, tiredness slows growth from W2, and bids on the last day are answered that day. |
 | 0.6 | December 25, 2026 | After adversarial review AR-5: section 5 says how W2 fits the signed injury and aging supplement, and the season length, amendment timing, condition above 7,000 and four-goal defeat wording are made exact. |

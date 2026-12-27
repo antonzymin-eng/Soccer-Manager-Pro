@@ -1,6 +1,7 @@
 // File:     src/season-save/tests/SeasonTransfersT2Tests.cs
 // Created:  2026-10-20
-// Modified: 2026-11-05 (AR-2 T1: owner observer wrappers)
+// Modified: 2026-12-22 (#43 T1 review, ERR-030-060)
+// Prior-Modified: 2026-11-05 (AR-2 T1: owner observer wrappers)
 // Modified (prior): 2026-11-04 (ERR-040-004 — v1.7: composed genesis career buys in its first window at the base ceiling)
 //           2026-10-21 (AR round 5 L-A — v1.6: the counterparty-ledger test is renamed ..._InTheInterimMinimalTier)
 //           2026-10-20 (AR round 5 S-L6 — v1.5: AssertSameRecord compares WeakFootRating; the roll-window Assume.That sits below the core assertions)
@@ -645,7 +646,7 @@ namespace TacticalDirector.SeasonSave.Tests
             var career = PlayerCareerStates.FromBlocks(
                 loaded.TrainingClubs, loaded.MedicalClubs, loaded.AppearanceClubs, injuryOccurrenceEnabled: false);
             SeasonLoop resumed = SeasonLoop.Restore(
-                loaded.World, SeasonStateCodec.Encode(loaded.Season), RoundResolutionMode.QuickSimAll,
+                loaded.World, SeasonStateCodec.Encode(loaded.Season), loaded.Competitions, RoundResolutionMode.QuickSimAll,
                 career, null, loaded.Progression, loaded.Discipline, loaded.Finances, loaded.Transfers);
 
             TransfersState t = resumed.TransfersSnapshot();
@@ -883,7 +884,7 @@ namespace TacticalDirector.SeasonSave.Tests
             var restoredCareer = PlayerCareerStates.FromBlocks(
                 loaded.TrainingClubs, loaded.MedicalClubs, loaded.AppearanceClubs, injuryOccurrenceEnabled: false);
             SeasonLoop resumed = SeasonLoop.Restore(
-                loaded.World, SeasonStateCodec.Encode(loaded.Season), RoundResolutionMode.QuickSimAll,
+                loaded.World, SeasonStateCodec.Encode(loaded.Season), loaded.Competitions, RoundResolutionMode.QuickSimAll,
                 restoredCareer, null, loaded.Progression, loaded.Discipline, loaded.Finances, loaded.Transfers);
 
             Assert.That(SeasonStateCodec.Encode(resumed.State), Is.EqualTo(SeasonStateCodec.Encode(loop.State)));
@@ -1380,4 +1381,5 @@ namespace TacticalDirector.SeasonSave.Tests
 // | 1.6     | 2026-10-21 | —      | AR round 5 L-A (ERR-031-015): AnAcceptedTransfer_LeavesTheCounterpartyClubsLedgerUntouched_ByDesign renamed ..._InTheInterimMinimalTier — the unposted counterparty is the interim option (b), not a design decision (the (a)-vs-(b) owner decision is open, §7.2); the v1.3 row keeps the name it recorded. |
 // | 1.7     | 2026-11-04 | —      | ERR-040-004: GenesisCareer_FirstWindowBuy_IsAffordableAtTheBaseCeiling — production League.CreateLoop, no test-set budget, buys the cheapest other-club player in the first window. |
 // | 1.8 | 2026-11-05 | — | T1 / ERR-030-059: live observer wrappers preserve state and share owner headroom. |
+// | 1.9 | 2026-12-22 | — | Pass the explicit competition registry at the save/restore seam. |
 #endregion

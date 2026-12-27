@@ -1,8 +1,12 @@
 # Competition Structure #43 — Section 5: Test Plan
 
 **Created:** July 24, 2026
-**Last Updated:** July 24, 2026 (v0.3 — cross-set AR pass 3; prior v0.2 PASS-1, v0.1 initial)
-**Version:** 0.3
+**Last Updated:** December 24, 2026 (v0.7 — Cover clubs that disagree about a shared only match (ERR-043-005).)
+**Last Updated (prior):** December 24, 2026 (v0.6 — Test distinct seeds (ERR-043-004) and round-robin record coherence (ERR-043-005).)
+**Last Updated (prior):** December 22, 2026 (v0.5 — Specify the T2 round-robin round-trip and assembly checks (ERR-043-002).)
+**Last Updated (prior):** December 22, 2026 (v0.4 — Document the Linux reference-capture procedure for T-CP-NEU-001.)
+**Last Updated (prior):** July 24, 2026 (v0.3 — cross-set AR pass 3; prior v0.2 PASS-1, v0.1 initial)
+**Version:** 0.7
 **Status:** APPROVED
 
 ---
@@ -12,9 +16,20 @@
 - **T-CP-NEU-001** — a season under the singleton collection advances **byte-identical** to bare
   #30 (same fixtures, table, roll, digests); the (a') point is unvisited; no RNG stream is
   registered and every existing cursor is byte-identical (the #40 `T-FN-NEU-003` class); the
-  sub-blob is the version tag + instance-0 binding only (FR-CP-003).
+  sub-blob carries the COMP header and one binding row (FR-CP-003).
+  The [Linux regression](../../../src/client-app/tests/CareerSessionTests.cs) checks the
+  nine v8 blocks at creation, each of 38 matchdays and rollover. To refresh reviewed
+  expectations after an intentional change, run the test's fixed seed, club and progression
+  sequence on the designated reference revision with the Linux .NET shim in a separate
+  checkout. Capture each autosave at the same checkpoints. Hash the bytes starting at the
+  match-present flag and ending after the ninth length-prefixed block, excluding the outer
+  version and any later blocks. Record the 40 uppercase SHA-256 digests in checkpoint order
+  and update the capture revision next to them. Run the candidate against that reference.
+  Resolve unexpected mismatches before refreshing expectations.
 - **T-CP-NEU-002** — #43 holds no #30 object (static/reflection assertion — FR-CP-002); instance-0
-  reads route through the root's #30 read surface.
+  reads route through the root's #30 read surface. At T2 the dependency check covers the
+  additional round-robin records. Round-trip a partly played second division and compare
+  fixture order, played flags, standings and the next result with uninterrupted play.
 
 ## 5.2 Draw determinism (KD-2/KD-7, deep)
 
@@ -32,8 +47,8 @@
   `[3, 7, 12, 20]` reproduces `[12, 7, 20, 3]` (the §3.2 worked example's Fisher–Yates mechanics);
   ordinal bound violations (F5) throw.
 - **T-CP-DET-007 (instance seeds)** — `DeriveInstanceSeed` is a pure draw-free derivation
-  (instrumented rng seam asserts zero stream use); two instances over the same club set produce
-  distinct fixture sequences; same inputs ⇒ same seed (FR-CP-006).
+  (static, with no rng parameter); the §3.1 worked example is reproduced; same inputs ⇒ same seed;
+  distinct `(competitionId, seasonNumber)` pairs ⇒ distinct seeds (FR-CP-006, ERR-043-004).
 
 ## 5.3 Bracket coherence (KD-3, deep)
 
@@ -78,6 +93,9 @@
 - **T-CP-SAV-002 (F3/F4)** — bad version / out-of-bounds length (overflow-safe `total − offset`) /
   trailing bytes / non-ascending `CompetitionId`s or entrant `ClubId`s / duplicate entrants /
   incoherent brackets all throw at decode.
+- **T-CP-SAV-003 (F4, ERR-043-005)** — round-robin records with impossible goal totals, a round
+  moved between legs, or two clubs that disagree about their only match, throw. Every state of a played season, for odd and even club counts, is
+  accepted and round-trips. Stored points that disagree with #30's points rule throw at composition.
 - **T-CP-SHAPE-001** — the serialized block contains **no** `RngCursor`/`actionOrdinal` field
   (schema-shape assertion, FR-CP-014).
 - **T-CP-INT-001** — every field integer; no float in #43 (static/reflection assertion, FR-CP-023).
@@ -101,4 +119,8 @@ boundary now (the singleton-collection equality) and fully at the deep T-phase.
 | 0.1 | 2026-07-24 | — | Initial §5 (identity, draw determinism, bracket coherence, promotion/relegation, merged calendar, save, fail-loud, traceability), promoted from design supplement v0.3. Status IN REVIEW. |
 | 0.2 | 2026-07-24 | — | Section-file AR PASS-1: **L** — T-CP-DET-006 rephrased to a stubbed-rng mechanics lock (the v0.1 phrasing asserted illustrative "say"-values no real seed derives); **M follow-through** — new T-CP-DET-007 locks `DeriveInstanceSeed` (pure, draw-free, distinct-instance independence — FR-CP-006). |
 | 0.3 | 2026-07-24 | — | Cross-set AR pass 3 (M-1/M-2 follow-through): new **T-CP-BRK-004** locks the keyed `ShootoutTiebreak` winner on a level pairing (+ zero tie-break draws on decisive results); new **T-CP-BRK-005** locks the FR-CP-027 power-of-two config gate; §5.8 ranges extended to FR-CP-027. |
+| 0.4 | 2026-12-22 | — | Document the Linux reference-capture procedure for T-CP-NEU-001. |
+| 0.5 | 2026-12-22 | — | Specify the T2 round-robin round-trip and assembly checks (ERR-043-002). |
+| 0.6 | 2026-12-24 | — | Test distinct seeds (ERR-043-004) and round-robin record coherence (ERR-043-005). |
+| 0.7 | 2026-12-24 | — | Cover clubs that disagree about a shared only match (ERR-043-005). |
 #endregion

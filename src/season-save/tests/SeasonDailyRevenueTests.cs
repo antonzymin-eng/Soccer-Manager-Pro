@@ -1,6 +1,7 @@
 // File:     src/season-save/tests/SeasonDailyRevenueTests.cs
 // Created:  2026-10-13
-// Modified: 2026-11-04 (ERR-040-004 genesis ceilings)
+// Modified: 2026-12-22 (#43 T1 review, ERR-030-060)
+// Prior-Modified: 2026-11-04 (ERR-040-004 genesis ceilings)
 // Author:   —
 // Spec:     Club Finances & Economy #40 §3.7 / §5.10; Season Loop #30 §3.3; Code Standards #20
 // Purpose:  Locks non-zero daily totals, saved continuation, atomic retry and completed-season attribution.
@@ -267,6 +268,7 @@ namespace TacticalDirector.SeasonSave.Tests
             SaveBytes(loop, name);
             SeasonSaveContents contents = SeasonSaveManager.Load(Path.Combine(_tempDirectory, name + ".season"));
             return SeasonLoop.Restore(contents.World, SeasonStateCodec.Encode(contents.Season),
+                contents.Competitions,
                 RoundResolutionMode.QuickSimAll, financesOrNull: contents.Finances);
         }
     }
@@ -276,4 +278,5 @@ namespace TacticalDirector.SeasonSave.Tests
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-10-13 | —      | T3b2 non-zero count, save/restore, retry, fixture and season-attribution locks. |
 // | 1.1     | 2026-11-04 | —      | ERR-040-004: in-season ceilings stay at the genesis base values, not zero. |
+// | 1.2 | 2026-12-22 | — | Pass the explicit competition registry at the save/restore seam. |
 #endregion

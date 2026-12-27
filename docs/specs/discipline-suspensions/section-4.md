@@ -1,7 +1,8 @@
 # Discipline & Suspensions #44 — Section 4: Architecture
 
 **Created:** July 24, 2026
-**Last Updated:** August 16, 2026, latest (v0.12 — reviewed findings pass, findings A/B. **`ERR-044-023`**
+**Last Updated:** December 22, 2026 (v0.13 — Record the direct reference used by the league partition constant.)
+**Last Updated (prior):** August 16, 2026, latest (v0.12 — reviewed findings pass, findings A/B. **`ERR-044-023`**
 (finding B): §4.3 gains a normative paragraph binding the boot-only precondition on the fold's seed —
 `MatchEngine.PlayerIdsByAgentId()` is one-to-one over non-sentinel entries only AT BOOT, since
 `SubstitutePlayer` never clears the incoming player's own bench-origin entry — a match-engine-surface
@@ -71,7 +72,7 @@ and its file layout have existed since T0/T1, not just been proposed)
 gains the magic-before-version MUST and cites the frame v5 → 6 bump; §4.5's root contract re-scoped
 to both resolution paths)
 **Last Updated (prior):** July 24, 2026 (v0.2 — cross-set AR pass 3; prior v0.1 initial)
-**Version:** 0.12
+**Version:** 0.13
 **Status:** APPROVED
 
 ---
@@ -79,22 +80,21 @@ to both resolution paths)
 ## 4.1 Assembly & reference direction
 
 **`TacticalDirector.Discipline`** (`src/discipline/`) — LANDED at T0/T1 (July 24 – August 13, 2026);
-the sentence below describes the reference direction as designed and as built. **`discipline.asmdef`
-declares four references**, all verified against the file directly (M25's sibling finding, L20):
+`discipline.asmdef` declares these references:
 **`#17 EventSystem`** (the `CardIssuedEvent`/`SubstitutionEvent` value types the tap yields);
 **`#27 PlayerDatabase`** (`PlayerId`/`Squad`, read-only — `FilterAvailable` returns a value copy);
 **`#16 DeterministicSim`** (`CanonicalSerializer`/`SaveBlobFramingHelpers` — `DisciplineSaveCodec.cs`'s
 byte-level encode/decode, Deterministic Simulation #16 §3.2.4.1; **not** the RNG service, which #44
-does not consume — see below); and **`ProjectConstants`** (`GameplayConfigHolder`'s `[GT]` loader —
-`DisciplineConstants.cs`'s `Config.GetInt(...)` calls, `src/CLAUDE.md`'s "`[GT]` loading mechanism").
-It references **neither #30 nor #43 nor #38 nor the match engine, and consumes no #16 RNG stream/tag/
+does not consume — see below); **`ProjectConstants`** (`GameplayConfigHolder`'s `[GT]` loader —
+`DisciplineConstants.cs`'s `Config.GetInt(...)` calls); and **`#43 Competition`** (the league id).
+It references **neither #30 nor #38 nor the match engine, and consumes no #16 RNG stream/tag/
 ordinal** — the composition root wires the tap around engine-resolved fixtures, threads the lineup
 mapping in, applies the filter at the ERR-030-009 seam, and reports played fixtures/roster events.
 
 ```
 compositionRoot (season loop) ──► #44 Discipline ──► { #17 (event types), #27 (read-only),
-        │                                ▲              #16 (serializer only), ProjectConstants ([GT]) }
-        └─ taps the fixture's events /   └── #38 (screens), #43 (partitions), #46 (news)
+        │                                ▲              #16 (serializer only), ProjectConstants ([GT]), #43 (league id) }
+        └─ taps the fixture's events /   └── #38 (screens), #46 (news)
            threads lineup / applies          — deferred consumers, no interface built (FR-LW-031)
            the filter / reports fixtures
 ```
@@ -246,4 +246,5 @@ specified the block version-first with no magic, which this section and Appendix
 | 0.10 | 2026-08-16 | — | **Two adversarial-review findings, both §4.5.** **`ERR-044-015`** (H3): the composition-root clause read "run `FilterAvailable` at the resolve→configure seam", naming the one method four other places in this spec say the root must not call (FR-DC-009 in `section-2.md`, §2.2's `Availability` block comment, §3.3's pseudocode, §6.2) and which has zero production call sites. A root built against it verbatim would filter with #44 alone and never reach `AvailabilityComposition`, so #30 §2.3 F9's back-fill would not run for suspensions — reinstating ERR-044-003's defect. Rewritten to the landed contract: removals gathered through `Availability.MarkSuspended` into the composed seam, which owns the intersection and the back-fill, with an explicit MUST NOT on `FilterAvailable`. The FR-DC-010 / ERR-044-002 both-clubs-both-paths half of the sentence is unchanged — it was correct. **`ERR-044-014`** (H1): the same bullet's `OnClubFixturePlayed` contract now requires the club's roster beside its fielded eleven, records that membership is READ from the roster rather than derived from `PlayerId / CLUB_SQUAD_SIZE`, and requires the UNFILTERED squad — every id being served is one the seam above just removed. See `spec-error-log.md` `ERR-044-014`, `ERR-044-015`. |
 | 0.11 | 2026-08-16, later still | — | **`ERR-044-020`** (M3), section-4 sync — the half of the fix the reviewed-findings pass landed into `section-2.md`/`section-3.md` and recorded open against this file, out of that pass's owned file set. §4.3 gains a paragraph declaring `IDisciplineTickLedgerTap`'s `CurrentTick` member (`MatchEngineDisciplineTap` forwards `MatchEngine.CurrentTick`) and describing `CardLedgerFold.ObserveTick`'s consecutive-tick refusal + partial-application poison latch, matching the wording already synced into §2.2/§3.1 and mirroring #37 `MatchAnalyticsAggregator`'s F6. §4.5's "feed the tap every tick (lossless)" root-contract bullet now states that losslessness is enforced by the tap contract itself, not merely upheld by the root's own discipline. No FR row changes; no behaviour change — a description sync of an already-landed code contract. See `spec-error-log.md` `ERR-044-020`. |
 | 0.12 | 2026-08-16, latest | — | **Reviewed findings pass, findings A/B.** **`ERR-044-023`** (finding B): §4.3 gains a normative paragraph binding the fold seed's boot-only precondition to this match-engine surface — `MatchEngine.PlayerIdsByAgentId()` is one-to-one over non-sentinel entries only AT BOOT, since `SubstitutePlayer` never clears the incoming player's own bench-origin entry — naming §4.5's existing "before kickoff" phrasing as this precondition stated in full, and cross-referencing the new `SeasonLoopDisciplineTests` cross-assembly lock. **`ERR-044-022`** (finding A): §4.5's composition-root bullet gains the `onPitchAgentIdCount` seeding requirement (`MatchEngineConstants.SQUAD_SIZE`). See `spec-error-log.md` `ERR-044-022`, `ERR-044-023`. |
+| 0.13 | 2026-12-22 | — | Record the direct reference used by the league partition constant. |
 #endregion

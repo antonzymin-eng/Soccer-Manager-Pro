@@ -1,6 +1,7 @@
 // File:     src/client-app/CareerSaveSlots.cs
 // Created:  2026-10-18
-// Modified: 2026-11-25
+// Modified: 2026-12-22 (#43 T1)
+// Prior-Modified: 2026-11-25
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P7 (D-P7-2 save promise, D-10 breakable
 //           saves through PM-3), ux-experience-architecture.md §7, Season & Competition Loop #30 §4
@@ -18,6 +19,7 @@ using System.Text;
 using Unity.Profiling;
 
 using TacticalDirector.ClubFinances;
+using TacticalDirector.Competition;
 using TacticalDirector.Discipline;
 using TacticalDirector.InjuriesMedical;
 using TacticalDirector.LivingWorld;
@@ -53,11 +55,10 @@ namespace TacticalDirector.ClientApp
     /// removing the backups is best effort, so a committed write is never reported as failed.
     /// </para>
     /// <para>
-    /// <b>D-10.</b> Saves are breakable through PM-3, so a slot whose sidecar records another
-    /// <c>SEASON_SAVE_FORMAT_VERSION</c>, or another version of any sub-blob nested inside it (KD-2:
-    /// each is gated independently, so an inner bump leaves the outer version alone), is
-    /// <see cref="CareerSlotState.Incompatible"/>: listed, never loaded, never picked by Continue, and
-    /// freely overwritten. A slot whose save fails to load anyway is invalidated by
+    /// <b>D-10.</b> New saves use the version 9 frame. Version 8 saves remain loadable when their
+    /// nested format versions match the v8 stamp. Slots with unsupported frame or nested formats
+    /// are listed as <see cref="CareerSlotState.Incompatible"/>, skipped by Continue, and available
+    /// to overwrite. A slot whose save fails to load anyway is invalidated by
     /// <see cref="MarkDamaged"/>, so it cannot keep winning Continue. Invalidation is reversible: the
     /// sidecar is set aside rather than deleted, and <see cref="RestoreDamaged"/> puts it back while it
     /// still describes the save.
@@ -72,12 +73,9 @@ namespace TacticalDirector.ClientApp
         private const string BACKUP_SUFFIX = ".bak";
         private const string DAMAGED_SUFFIX = ".damaged";
 
-        // Every format gate a client-written save passes on load besides the outer
-        // SEASON_SAVE_FORMAT_VERSION: the nine mandatory sub-blobs and the world snapshot nested in the
-        // world blob. The match blob is absent: the client never writes one and Resume refuses one.
-        // Recorded in each sidecar and compared whole, so a bump to any of them makes older saves
-        // Incompatible rather than Ready-then-failing (D-10).
-        internal static readonly string NestedFormatStamp =
+        // The nested formats are recorded alongside the outer version. The v8 compatibility
+        // check uses the pre-competition stamp. The client saves between matches.
+        private static readonly string LegacyLeagueNestedFormatStamp =
             "world=" + LivingWorldConstants.WORLD_STORE_FORMAT_VERSION.ToString(CultureInfo.InvariantCulture)
             + ",worldSnapshot=" + LivingWorldConstants.WORLD_SNAPSHOT_FORMAT_VERSION.ToString(CultureInfo.InvariantCulture)
             + ",seasonState=" + SeasonLoopConstants.SEASON_STATE_FORMAT_VERSION.ToString(CultureInfo.InvariantCulture)
@@ -88,6 +86,9 @@ namespace TacticalDirector.ClientApp
             + ",discipline=" + DisciplineConstants.DISCIPLINE_SAVE_FORMAT_VERSION.ToString(CultureInfo.InvariantCulture)
             + ",finance=" + ClubFinancesConstants.FINANCE_SAVE_FORMAT_VERSION.ToString(CultureInfo.InvariantCulture)
             + ",transfers=" + TransfersConstants.TRANSFERS_SAVE_FORMAT_VERSION.ToString(CultureInfo.InvariantCulture);
+
+        internal static readonly string NestedFormatStamp = LegacyLeagueNestedFormatStamp
+            + ",competition=" + CompetitionConstants.COMPETITION_SAVE_FORMAT_VERSION.ToString(CultureInfo.InvariantCulture);
 
         private static readonly ProfilerMarker WriteMarker = new ProfilerMarker("CareerSaveSlots.Write");
 
@@ -725,8 +726,10 @@ namespace TacticalDirector.ClientApp
             }
 
             bool compatible = currentLayout
-                && seasonSaveFormat == SeasonSaveConstants.SEASON_SAVE_FORMAT_VERSION
-                && nestedFormats == NestedFormatStamp;
+                && ((seasonSaveFormat == SeasonSaveConstants.SEASON_SAVE_FORMAT_VERSION
+                     && nestedFormats == NestedFormatStamp)
+                    || (seasonSaveFormat == SeasonSaveConstants.SEASON_SAVE_FORMAT_VERSION_LEGACY_LEAGUE
+                        && nestedFormats == LegacyLeagueNestedFormatStamp));
 
             summary = new CareerSlotSummary(
                 slot,
@@ -782,4 +785,6 @@ namespace TacticalDirector.ClientApp
 // | 1.8 | 2026-11-18 | — | Reuse slot selection against an already-read scan. |
 // | 1.9 | 2026-11-18 | — | Admit all mutations through the owning career shutdown gate. |
 // | 1.10 | 2026-11-25 | — | Load refuses a save whose bytes no longer match its sidecar's recorded digest (InvalidDataException; the caller marks the slot Damaged). Pinned-host finding at cd3c7b99. |
+// | 1.11 | 2026-12-22 | — | Carry the competition registry across career save and resume. |
+// | 1.12 | 2026-12-22 | — | Document compatible v8 slots and v9 writes. |
 #endregion

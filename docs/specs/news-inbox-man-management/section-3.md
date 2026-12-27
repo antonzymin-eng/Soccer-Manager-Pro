@@ -1,8 +1,11 @@
 # News, Inbox & Man-Management #46 — Section 3: Algorithms
 
 **Created:** July 27, 2026
-**Last Updated:** July 27, 2026 (v0.1 — initial section-file set)
-**Version:** 0.1
+**Last Updated:** December 24, 2026 (v0.4 — ERR-030-061: the hook is renamed `OnPlayerDeparted`)
+**Last Updated (prior):** December 24, 2026 (v0.3 — ERR-030-061: oldest-first delivery and `DropPendingDeltas`)
+**Last Updated (prior):** December 23, 2026 (v0.2 — ERR-046-001: man-management deltas go to their own #33 morale cause)
+**Last Updated (prior):** July 27, 2026 (v0.1 — initial section-file set)
+**Version:** 0.4
 **Status:** APPROVED
 
 ---
@@ -141,33 +144,33 @@ is a **client bug** and throws; a departed player or a spent window is a **named
 
 ```
 TryTakePendingDelta(int playerId, out int deltaPermille) -> bool:
-    if not TryFindPending(playerId, out i):
+    if not TryFindPending(playerId, out i):       # i = the OLDEST matching row
         deltaPermille := 0; return false          # NOT an error -- #30 asks for EVERY player
     deltaPermille := pending[i].DeltaPermille
-    RemoveAt(i)                                   # cleared ON DELIVERY -> exactly-once (FR-NW-025)
-    return true
+    RemoveAt(i)                                   # cleared ON DELIVERY -> exactly-once (FR-NW-025);
+    return true                                   # keeps the other rows in insertion order
+
+OnPlayerDeparted(int playerId):
+    remove every row for playerId                 # none is legal; never throws (FR-NW-028)
 ```
 
-and, at the **root**, where the summation that creates the risk lives:
+#30 calls `OnPlayerDeparted` when a player retires and when a transfer is accepted (#30 §3.3.3, ERR-030-061). #46 has
+nothing else to close: a talk records its delta at once, and `TryTalkToPlayer` refuses a player who has left (F5).
+
+and, at the **root** (#30 §3.3.3):
 
 ```
 # inside #30's RunWorldTickInFixedOrder(), step 3, per player -- root-side code
-ext := 0
-foreach producer in ExternalDeltaProducers:                   # {#35, #46, ...} -- ERR-030-024
-    if producer.TryTakePendingDelta(playerId, out var d):  ext += d
-ext := Clamp(ext, EXTERNAL_DELTA_MIN, EXTERNAL_DELTA_MAX)     # clamp AFTER summing (KD-3)
-input := new HumanSystemsDayInput(result, minutes, boardDelta, externalDelta: ext)
+while inbox.TryTakePendingDelta(playerId, out var d):                   # until empty (ERR-030-061)
+    humanSystems.RecordReason(playerId, MoraleCause.ManagerTalk, d)     # cause allocated by #33 at T3
 ```
 
-**The clamp is after the sum, and it lives at the root.** Two producers each at their own bound would
-otherwise compose past the field's contract. This is the price of the single producer-agnostic field
-(KD-3): a per-producer field would have made over-contribution structurally impossible. The trade was made
-because producer #3 would otherwise need a third field on an approved struct — but the clamp is now a
-correctness dependency **outside** #46, which is why §5.5 locks it and §7.4 records it as a risk.
+**No sum and no clamp here (ERR-046-001).** #33 clamps the strength of #46's cause to that cause's own cap, so #35
+and #46 cannot combine past a shared limit or cancel each other out of view.
 
 **Exactly-once is a property of clearing at delivery.** A save taken between the talk and the next step 3
-carries the pending row (KD-6); the restored run drains it once. A second step 3 on the same day — #33's
-own F6 no-op case — finds nothing.
+carries the pending row (KD-6); the restored run drains it once. A second step 3 on the same day finds nothing,
+unless a talk happened between #30's two fixture-day passes. That delta is recorded then and acts the next day.
 
 **`TryTakePendingDelta` takes no `worldDay`**, deliberately: it drains whatever is pending regardless of
 when it was recorded, which is what makes delivery robust across a save/restore or a multi-day jump. A
@@ -182,7 +185,7 @@ introduced without a spec change: `Math.Round` operates on `double` and would vi
 ## 3.7 Worked examples (hand-verifiable)
 
 At `INBOX_MAX_ITEMS = 200`, `INBOX_RETENTION_DAYS = 365`, `INBOX_DELTA_MIN/MAX = ∓1000`,
-`EXTERNAL_DELTA_MIN/MAX = ∓1000`, `INBOX_NO_SUBJECT = -1`.
+`INBOX_NO_SUBJECT = -1`.
 
 | # | Setup | Working | Result |
 |---|---|---|---|
@@ -200,7 +203,7 @@ At `INBOX_MAX_ITEMS = 200`, `INBOX_RETENTION_DAYS = 365`, `INBOX_DELTA_MIN/MAX =
 | (l) | Same, but the option's delta is `0` | `delta != 0` fails | `true`; **no row written** (FR-NW-024) |
 | (m) | `TryTalkToPlayer(7, …)` again the same window | `TalkedThisWindow` | **`false`** — a legal state, no throw (F5) |
 | (n) | `TryTalkToPlayer(7, intent 2, option 9)` on a 3-option intent | out of roster | **throws** (F4) |
-| (o) | Step 3 on day *D+1*: #35 pending `+600`, #46 pending `+700` for player 7 | sum `1300`, then clamp | `ExternalDeltaPermille` = **1000** — the root's post-sum clamp (§3.5) |
+| (o) | Step 3 on day *D+1*: #35 pending `+600`, #46 pending `+700` for player 7 | recorded under two causes | each strength is its delta clamped to **its own cause's cap**; `1300` never exists (§3.5, ERR-046-001) |
 | (p) | (k) then a save, then restore, then step 3 | the row is in the blob | delivered **once**; a second step 3 the same day returns `false` |
 | (q) | (k) then player 7 is transferred before delivery | drop-on-departure (F8) | the **delta is dropped**; but an *item* about player 7 **stays** (FR-NW-016) |
 
@@ -211,4 +214,7 @@ the deliberate asymmetry a "consistency" pass would unify in the wrong direction
 | Version | Date | Author | Notes |
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial §3 (FM-NW-01..05: append with id allocation and compaction, query with lazy retention and the write-nothing guarantee, the monotone read watermark, man-management with its refuse/throw split, the routed drain with the root's post-sum clamp; arithmetic convention; seventeen worked examples). The `Copy(payload)` snapshot at `Append` is stated explicitly — retaining the projector's live array is the `SpawnArc` / `TacticPreset.Players` / `MatchReplay` defect class this project has hit three times. Status IN REVIEW. |
+| 0.2 | 2026-12-23 | — | **ERR-046-001**: §3.5's root code records under #46's own cause; the sum, the clamp and `EXTERNAL_DELTA_MIN/MAX` are gone; worked example (o) follows. |
+| 0.3 | 2026-12-24 | — | **ERR-030-061** (PR #601 review): §3.5 returns the oldest row, drains until empty, and adds `DropPendingDeltas`, used at retirement and at an accepted transfer. |
+| 0.4 | 2026-12-24 | — | **ERR-030-061** (PR #601 second review): §3.5 renames `DropPendingDeltas` to `OnPlayerDeparted`, shared with #35, and records why #46 has nothing else to close. |
 #endregion

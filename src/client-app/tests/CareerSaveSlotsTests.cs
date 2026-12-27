@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/CareerSaveSlotsTests.cs
 // Created:  2026-10-18
-// Modified: 2026-11-25
+// Modified: 2026-12-22 (#43 T1)
+// Prior-Modified: 2026-11-25
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P7 (D-P7-2, D-10), Code Standards #20
 // Purpose:  Locks the slot store: empty listing, write/describe round trip, sequence-based latest,
@@ -14,6 +15,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Security.Cryptography;
 
 using NUnit.Framework;
 
@@ -92,7 +94,7 @@ namespace TacticalDirector.ClientApp.Tests
             string text = File.ReadAllText(sidecar);
             string current = "seasonSaveFormat=" + SeasonSaveConstants.SEASON_SAVE_FORMAT_VERSION;
             Assert.IsTrue(text.Contains(current), "precondition: the sidecar records the format version.");
-            File.WriteAllText(sidecar, text.Replace(current, "seasonSaveFormat=" + (SeasonSaveConstants.SEASON_SAVE_FORMAT_VERSION - 1)));
+            File.WriteAllText(sidecar, text.Replace(current, "seasonSaveFormat=" + (SeasonSaveConstants.SEASON_SAVE_FORMAT_VERSION + 1)));
 
             CareerSlotSummary row = temp.Slots.Describe(CareerSaveSlot.Manual2);
             Assert.AreEqual(CareerSlotState.Incompatible, row.State);
@@ -105,6 +107,88 @@ namespace TacticalDirector.ClientApp.Tests
             session.SaveTo(CareerSaveSlot.Manual2);
             Assert.AreEqual(CareerSlotState.Ready, temp.Slots.Describe(CareerSaveSlot.Manual2).State,
                 "an incompatible slot is freely overwritten.");
+        }
+
+        [Test]
+        public void Version8Career_CanContinueAndUpgradeToVersion9()
+        {
+            using var current = new TempSlots();
+            using var legacy = new TempSlots();
+            CareerSession uninterrupted = CareerTestSupport.StartQuick(current.Slots);
+            CareerTestSupport.ProgressUntil(uninterrupted, CareerProgressAction.PlayMatchday);
+            uninterrupted.Progress();
+            uninterrupted.SaveTo(CareerSaveSlot.Manual1);
+
+            WriteVersion8Fixture(current, legacy);
+            var reopened = new CareerSaveSlots(legacy.Directory);
+            CareerSlotSummary before = reopened.Describe(CareerSaveSlot.Manual1);
+            Assert.AreEqual(CareerSlotState.Ready, before.State);
+            Assert.AreEqual(8u, before.SeasonSaveFormatVersion);
+            Assert.AreEqual(1, before.RoundsPlayed);
+
+            CareerSession resumed = CareerSession.ContinueLatest(reopened, RoundResolutionMode.QuickSimAll);
+            Assert.AreEqual(before.WorldDay, resumed.Loop.CurrentWorldDay);
+            Assert.AreEqual(before.RoundsPlayed, resumed.Loop.State.Calendar.NextRoundIndex);
+
+            CareerTestSupport.ProgressUntil(uninterrupted, CareerProgressAction.PlayMatchday);
+            uninterrupted.Progress();
+            CareerTestSupport.ProgressUntil(resumed, CareerProgressAction.PlayMatchday);
+            resumed.Progress();
+            CareerSlotSummary upgraded = resumed.SaveTo(CareerSaveSlot.Manual1);
+
+            Assert.AreEqual(CareerSlotState.Ready, upgraded.State);
+            Assert.AreEqual(9u, upgraded.SeasonSaveFormatVersion);
+            Assert.AreEqual(2, upgraded.RoundsPlayed);
+            byte[] upgradedSave = File.ReadAllBytes(reopened.SavePath(CareerSaveSlot.Manual1));
+            Assert.That(SeasonSaveCodec.Decode(upgradedSave).CompetitionBlob, Is.Not.Empty);
+            CollectionAssert.AreEqual(File.ReadAllBytes(current.Slots.SavePath(CareerSaveSlot.Autosave)), upgradedSave);
+            Assert.DoesNotThrow(() => CareerSession.Resume(reopened, CareerSaveSlot.Manual1, RoundResolutionMode.QuickSimAll));
+        }
+
+        private static void WriteVersion8Fixture(TempSlots current, TempSlots legacy)
+        {
+            SeasonSaveBlobs payloads = SeasonSaveCodec.Decode(
+                File.ReadAllBytes(current.Slots.SavePath(CareerSaveSlot.Manual1)));
+            using var frame = new MemoryStream();
+            using var writer = new BinaryWriter(frame);
+            writer.Write(8u);
+            writer.Write((byte)0); // Career slots save between matches.
+            foreach (byte[] block in new[]
+            {
+                payloads.WorldBlob, payloads.SeasonBlob, payloads.TrainingBlob, payloads.MedicalBlob,
+                payloads.AppearanceBlob, payloads.ProgressionBlob, payloads.DisciplineBlob, payloads.FinanceBlob,
+                payloads.TransfersBlob
+            })
+            {
+                writer.Write((uint)block.Length);
+                writer.Write(block);
+            }
+
+            byte[] save = frame.ToArray();
+            File.WriteAllBytes(legacy.Slots.SavePath(CareerSaveSlot.Manual1), save);
+            using var sha = SHA256.Create();
+            string digest = BitConverter.ToString(sha.ComputeHash(save)).Replace("-", "").ToLowerInvariant();
+
+            string[] sidecar = File.ReadAllLines(Path.Combine(current.Directory, "manual-1.slot"));
+            for (int i = 0; i < sidecar.Length; i++)
+            {
+                string line = sidecar[i];
+                if (line.StartsWith("seasonSaveFormat=", StringComparison.Ordinal))
+                {
+                    sidecar[i] = "seasonSaveFormat=8";
+                }
+                else if (line.StartsWith("nestedFormats=", StringComparison.Ordinal))
+                {
+                    // v8 has the same nested formats through transfers.
+                    sidecar[i] = line.Substring(0, line.IndexOf(",competition=", StringComparison.Ordinal));
+                }
+                else if (line.StartsWith("saveDigest=", StringComparison.Ordinal))
+                {
+                    sidecar[i] = "saveDigest=" + digest;
+                }
+            }
+
+            File.WriteAllLines(Path.Combine(legacy.Directory, "manual-1.slot"), sidecar);
         }
 
         [Test]
@@ -238,13 +322,13 @@ namespace TacticalDirector.ClientApp.Tests
         public void TheNestedStamp_CoversEverySubBlobTheClientWrites()
         {
             // Drift guard: a new season-save sub-blob must join CareerSaveSlots.NestedFormatStamp. The
-            // stamp is the nine mandatory blobs plus the world snapshot nested in the world blob; the
+            // stamp is the ten mandatory blobs plus the world snapshot nested in the world blob; the
             // optional match blob is the one the client never writes.
             int blobFields = typeof(SeasonSaveBlobs)
                 .GetFields(BindingFlags.Public | BindingFlags.Instance)
                 .Count(f => f.FieldType == typeof(byte[]));
-            Assert.AreEqual(10, blobFields, "SeasonSaveBlobs changed: update NestedFormatStamp and this pin.");
-            Assert.AreEqual(blobFields - 1 + 1, CareerSaveSlots.NestedFormatStamp.Split(',').Length);
+            Assert.AreEqual(11, blobFields, "SeasonSaveBlobs changed: update NestedFormatStamp and this pin.");
+            Assert.AreEqual(blobFields, CareerSaveSlots.NestedFormatStamp.Split(',').Length);
         }
 
         [Test]
@@ -625,4 +709,6 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.7     | 2026-10-30 | —      | PR 521 merge: #31 stamp drift and incompatibility locks.       |
 // | 1.8     | 2026-11-25 | —      | +1 lock — Load refuses a valid save whose bytes do not match   |
 // |         |            |        | its sidecar's digest; an intact slot still loads.              |
+// | 1.9 | 2026-12-22 | — | Use an unsupported future frame for the incompatibility test. |
+// | 1.10 | 2026-12-22 | — | Cover client resume and upgrade from a version 8 career. |
 #endregion

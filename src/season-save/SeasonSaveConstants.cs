@@ -1,6 +1,7 @@
 // File:     src/season-save/SeasonSaveConstants.cs
 // Created:  2026-07-22
-// Modified: 2026-10-18 (#31 T1 — SEASON_SAVE_FORMAT_VERSION 7 -> 8 for the mandatory #31 transfers
+// Modified: 2026-12-22 (#43 T1)
+// Prior-Modified: 2026-10-18 (#31 T1 — SEASON_SAVE_FORMAT_VERSION 7 -> 8 for the mandatory #31 transfers
 //           sub-blob — v1.13)
 // Prior-Modified: 2026-09-10 (#40 T1b, ERR-030-049 — SEASON_SAVE_FORMAT_VERSION 6 -> 7 for the mandatory
 //           #40 finance sub-blob — v1.12)
@@ -42,25 +43,11 @@ namespace TacticalDirector.SeasonSave
         #region Fixed
         /// <summary>
         /// [FIXED] The season save-file FRAMING version — the outermost format version in the save
-        /// stack (KD-4). It gates only the season frame (the <c>matchPresent</c> flag + the ten
-        /// length-prefixed sub-blobs — the living-world composite, the season state, the #29 training
-        /// block, the #41 medical block, the #30 appearance block, the #28 career-state block, the #44
-        /// discipline block, the #40 finance block, the #31 transfers block, and the
-        /// optional match block); the
-        /// inner versions ride inside
-        /// their own sub-blobs and are re-checked by
-        /// <see cref="TacticalDirector.LivingWorld.WorldStore.Restore"/> /
-        /// <see cref="SeasonStateCodec.Decode"/> /
-        /// <see cref="TacticalDirector.TrainingSystem.TrainingSaveCodec.Decode"/> /
-        /// <see cref="TacticalDirector.InjuriesMedical.MedicalSaveCodec.Decode"/> /
-        /// <see cref="AppearanceSaveCodec.Decode"/> /
-        /// <see cref="TacticalDirector.PlayerProgression.ProgressionSaveCodec.Decode"/> /
-        /// <see cref="TacticalDirector.Discipline.DisciplineSaveCodec.Decode"/> /
-        /// <see cref="TacticalDirector.ClubFinances.ClubFinancesSaveCodec.Decode"/> /
-        /// <see cref="TacticalDirector.Transfers.TransfersSaveCodec.Decode"/> /
-        /// <c>MatchSaveCodec.Decode</c> themselves. A mismatch fails loud on load — no cross-version
-        /// migration at Stage 0 (and none owed through PM-3: the owner declared saves breakable,
-        /// D-10 / #50, October 18, 2026). Bump only on a season-frame layout change. Value: 8.
+        /// stack (KD-4). Version 9 has a <c>matchPresent</c> flag, ten mandatory length-prefixed
+        /// sub-blobs including the #43 competition block, and an optional match block. The individual
+        /// decoders check their own sub-blob versions. The frame reader accepts version 8 with its
+        /// implicit league binding and rejects unsupported versions. Bump this value on a
+        /// season-frame layout change.
         /// <para>
         /// <b>1 → 2 at #30 T1 (FR-SN-020).</b> The frame gained the season-state sub-blob between the
         /// world and match blocks (#30 Appendix B). The world blob
@@ -116,8 +103,13 @@ namespace TacticalDirector.SeasonSave
         /// block, so #31 T2's wiring needs no second frame bump. Every pre-existing blob is byte-untouched;
         /// only the frame around them moved. A v7 file is rejected fail-loud.
         /// </para>
+        /// <para>Version 9 adds the competition block before the optional match. Version 8 remains
+        /// readable with its implicit league binding. All existing payload versions are unchanged.</para>
         /// </summary>
-        public const uint SEASON_SAVE_FORMAT_VERSION = 8;
+        public const uint SEASON_SAVE_FORMAT_VERSION = 9;
+
+        /// <summary>[FIXED] The preceding frame, with an implicit league-only competition registry.</summary>
+        public const uint SEASON_SAVE_FORMAT_VERSION_LEGACY_LEAGUE = 8;
 
         /// <summary>
         /// [FIXED] The #30 appearance sub-blob's leading self-identifying tag — ASCII <c>"APPR"</c>,
@@ -228,4 +220,6 @@ namespace TacticalDirector.SeasonSave
 // | 1.13    | 2026-10-18 | —      | #31 T1 (FR-TX-012): SEASON_SAVE_FORMAT_VERSION 7 -> 8 for the    |
 // |         |            |        | mandatory XFER transfers sub-blob between the finance block and  |
 // |         |            |        | the optional match block. No migration (D-10 / #50).             |
+// | 1.14 | 2026-12-22 | — | Compose the competition registry in the season save. |
+// | 1.15 | 2026-12-22 | — | Document v9 framing and v8 read compatibility. |
 #endregion

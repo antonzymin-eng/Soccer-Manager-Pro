@@ -1,0 +1,208 @@
+2026-12-23T05:18:50.0909459Z frame=0 boot v2.6 mode=resume-b saveDir=<persistentDataPath>\careers baselineDir=<baseline-dir> resumeAt=5 resumeTo=8 stallSeconds=900
+2026-12-23T05:18:50.6855011Z frame=10 DUMP main menu
+    [button] Play a demo match
+    [text] Manage the home side in one demo match. The opponent is AI-managed.
+    [button] Load career
+    [button] Continue career
+    [button] New career
+    [text] From the touchline
+
+2026-12-23T05:18:50.6860058Z frame=10 click 'Load career'
+2026-12-23T05:18:50.7156483Z frame=20 DUMP load career
+    [button] Back
+    [button(disabled)] Manual slot 3: Empty
+    [button] Manual slot 2: Ready | Thorncliff United | Season 1, day 56, round 8/38, position 14
+    [button] Manual slot 1: Ready | Thorncliff United | Season 1, day 35, round 5/38, position 17
+    [button] Autosave: Ready | Thorncliff United | Season 1, day 56, round 8/38, position 14
+    [text] Load career
+
+2026-12-23T05:18:50.7243866Z frame=20 click 'Manual slot 1: Ready | Thorncliff United | Season 1, day 35, round 5/38, position 17'
+2026-12-23T05:18:50.8990461Z frame=105 DUMP career home after loading Manual slot 1
+    [text] 0
+    [text] -7
+    [text] 9
+    [text] 2
+    [text] 5
+    [text] 0
+    [text] 0
+    [text] 5
+    [text] Langmere Athletic
+    [text] 20
+    [text] 1
+    [text] -10
+    [text] 14
+    [text] 4
+    [text] 4
+    [text] 1
+    [text] 0
+    [text] 5
+    [text] Pendleton City
+    [text] 19
+    [text] 1
+    [text] -9
+    [text] 16
+    [text] 7
+    [text] 4
+    [text] 1
+    [text] 0
+    [text] 5
+    [text] Ashford Town
+    [text] 18
+    [text] 3
+    [text] -10
+    [text] 31
+    [text] 21
+    [text] 4
+    [text] 0
+    [text] 1
+    [text] 5
+    [text] Thorncliff United (you)
+    [text] 17
+    [button(disabled)] Lower positions
+    [button] Your position
+    [button] Higher positions
+    [text] Pts
+    [text] GD
+    [text] GA
+    [text] GF
+    [text] L
+    [text] D
+    [text] W
+    [text] P
+    [text] Club
+    [text] Pos
+    [text] Positions 17 to 20 of 20
+    [text] League table
+    [button] Return to Main Menu (without saving)
+    [button] Save to manual slot 3
+    [button] Save to manual slot 2
+    [button] Save to manual slot 1
+    [text] Saves may become incompatible until the release-readiness checkpoint. Keep a manual save before leaving.
+    [button] Schedule
+    [button] Availability
+    [button] Squad
+    [button] Advance one day
+    [text] Thorncliff United | Season 1, day 35 | Position 17 | Rounds 5/38 / Last action: Career resumed / Injured players: 2. Board target: position 10 or better. Objective off track. / Next: Langmere Athletic (away), day 42, in 7 days.
+    [text] Career home
+
+2026-12-23T05:18:50.9100808Z frame=105 ROUNDS manual-1 played=5 expected=5
+2026-12-23T05:18:51.1781013Z frame=176 click 'Resolve matchday (on Career Home)'
+2026-12-23T05:21:01.3335965Z frame=72520 ROUNDS autosave played=6 expected=6
+2026-12-23T05:21:01.6390185Z frame=72591 click 'Resolve matchday (on Career Home)'
+2026-12-23T05:23:12.4912090Z frame=141995 ROUNDS autosave played=7 expected=7
+2026-12-23T05:23:12.7959356Z frame=142066 click 'Resolve matchday (on Career Home)'
+2026-12-23T05:25:22.5425559Z frame=211478 ROUNDS autosave played=8 expected=8
+2026-12-23T05:25:22.5495212Z frame=211479 DUMP career home at matchday 8 before the final save
+    [text] 9
+    [text] -19
+    [text] 27
+    [text] 8
+    [text] 5
+    [text] 0
+    [text] 3
+    [text] 8
+    [text] Carrowmore City
+    [text] 16
+    [text] 9
+    [text] -9
+    [text] 14
+    [text] 5
+    [text] 3
+    [text] 3
+    [text] 2
+    [text] 8
+    [text] Eastvale Athletic
+    [text] 15
+    [text] 9
+    [text] -8
+    [text] 56
+    [text] 48
+    [text] 5
+    [text] 0
+    [text] 3
+    [text] 8
+    [text] Thorncliff United (you)
+    [text] 14
+    [text] 9
+    [text] -5
+    [text] 15
+    [text] 10
+    [text] 5
+    [text] 0
+    [text] 3
+    [text] 8
+    [text] Granton Wanderers
+    [text] 13
+    [text] 9
+    [text] 0
+    [text] 14
+    [text] 14
+    [text] 3
+    [text] 3
+    [text] 2
+    [text] 8
+    [text] Halloway City
+    [text] 12
+    [text] 10
+    [text] -4
+    [text] 16
+    [text] 12
+    [text] 4
+    [text] 1
+    [text] 3
+    [text] 8
+    [text] Pendleton City
+    [text] 11
+    [text] 13
+    [text] 2
+    [text] 9
+    [text] 11
+    [text] 3
+    [text] 1
+    [text] 4
+    [text] 8
+    [text] Fernbrook FC
+    [text] 10
+    [text] 13
+    [text] 7
+    [text] 12
+    [text] 19
+    [text] 1
+    [text] 4
+    [text] 3
+    [text] 8
+    [text] Kesgrave Rovers
+    [text] 9
+    [button] Lower positions
+    [button] Your position
+    [button] Higher positions
+    [text] Pts
+    [text] GD
+    [text] GA
+    [text] GF
+    [text] L
+    [text] D
+    [text] W
+    [text] P
+    [text] Club
+    [text] Pos
+    [text] Positions 9 to 16 of 20
+    [text] League table
+    [button] Return to Main Menu (without saving)
+    [button] Save to manual slot 3
+    [button] Save to manual slot 2
+    [button] Save to manual slot 1
+    [text] Saves may become incompatible until the release-readiness checkpoint. Keep a manual save before leaving.
+    [button] Schedule
+    [button] Availability
+    [button] Squad
+    [text] Round 8 results / Dunhaven United 0 - 3 Pendleton City / Belmont Rovers 0 - 1 Northgate United / Oakenfield FC 0 - 0 Halloway City / Granton Wanderers 1 - 2 Ironbridge United / Ashford Town 0 - 3 Kesgrave Rovers / Fernbrook FC 1 - 1 Eastvale Athletic / Langmere Athletic 1 - 1 Marlow Heath / Juniper Park FC 1 - 3 Stanbury Athletic / Carrowmore City 0 - 4 Redmarsh Rovers / Thorncliff United (you) 4 - 15 Quarrywood Town
+    [button] Advance one day
+    [text] Thorncliff United | Season 1, day 56 | Position 14 | Rounds 8/38 / Last action: Round resolved / Injured players: 2. Board target: position 10 or better. Objective off track. / Next: Stanbury Athletic (away), day 63, in 7 days.
+    [text] Career home
+
+2026-12-23T05:25:22.5558239Z frame=211480 click 'Save to manual slot 3'
+2026-12-23T05:25:22.6160846Z frame=211490 ROUNDS manual-3 played=8 expected=8
+2026-12-23T05:25:22.6241656Z frame=211490 RESUME resumed=70ADD6AA8CE023F51761C2C8661D72352C9BC91C1889E6E3DDA617B0DEFB25A6 (118115 bytes) baseline=70ADD6AA8CE023F51761C2C8661D72352C9BC91C1889E6E3DDA617B0DEFB25A6 (118115 bytes) identical=True negativeControlDiffers=True
+2026-12-23T05:25:22.6271692Z frame=211491 RESULT PASS
+2026-12-23T05:25:23.6065743Z frame=212320 Application.Quit(0) failures=0

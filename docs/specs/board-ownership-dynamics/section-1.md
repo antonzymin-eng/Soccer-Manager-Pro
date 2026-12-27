@@ -1,8 +1,9 @@
 # Board & Ownership Dynamics #45 — Section 1: Introduction, Scope, Dependencies, Key Decisions
 
 **Created:** July 25, 2026
-**Last Updated:** July 25, 2026 (v0.1 — initial section-file set)
-**Version:** 0.1
+**Last Updated:** December 23, 2026 (v0.2 — ERR-045-003: the board value becomes a standing #33 morale cause)
+**Last Updated (prior):** July 25, 2026 (v0.1 — initial section-file set)
+**Version:** 0.2
 **Status:** APPROVED
 
 ---
@@ -168,7 +169,7 @@ pushing `WorldStore.AdvanceDay()` to 9 (ERR-030-008). Like #42's and unlike the 
 position reservations, this seam **goes live at #45's own T2**.
 
 **Pinned one-day-stale board→morale contract.** #33 occupies slot 3 and #45 slot 8, so when #45 becomes
-the deep-tier producer of `HumanSystemsDayInput.BoardObjectiveDeltaPermille`, #33 reads the value #45
+the deep-tier producer of #33's standing board-mood morale cause (ERR-045-003), #33 reads the value #45
 committed on the **previous** day. Moving #45 ahead of #33 was rejected: slots 1–7 are pre-declared
 positions cited **by number** in six approved specs (#28/#29/#33/#41/#31/#34/#42), and renumbering them
 to spare a one-day lag would force a re-pin across all of them — precisely the cost FR-SN-034's fixed
@@ -200,4 +201,5 @@ Rather than leaving them to be found in review, three known traps are handled by
 | Version | Date | Author | Notes |
 |---|---|---|---|
 | 0.1 | 2026-07-25 | — | Initial §1 (scope, out-of-scope table, dependencies + acyclic DAG, determinism posture, KD-1..KD-8, the §1.6 folded-in lessons) from supplement v0.3. Status IN REVIEW. |
+| 0.2 | 2026-12-23 | — | **ERR-045-003**: KD-7 names #33's standing board-mood cause instead of the removed `BoardObjectiveDeltaPermille`. The one-day-stale contract is unchanged. |
 #endregion

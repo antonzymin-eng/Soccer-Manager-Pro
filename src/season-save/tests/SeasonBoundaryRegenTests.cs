@@ -1,6 +1,7 @@
 // File:     src/season-save/tests/SeasonBoundaryRegenTests.cs
 // Created:  2026-10-19
-// Modified: 2026-10-20 (AR round 4 L16 — the regen cursor is also compared with a non-regen peer's on the same club — v1.2)
+// Modified: 2026-12-22 (#43 T1 review, ERR-030-060)
+// Prior-Modified: 2026-10-20 (AR round 4 L16 — the regen cursor is also compared with a non-regen peer's on the same club — v1.2)
 //           2026-10-20 (P-M6 3/8/7/5 counts; P-M2(c) regen cursor/age lock — v1.1)
 // Author:   —
 // Spec:     Season & Competition Loop #30 §3.5 step (d)/(d′); Player Progression & Lifecycle #28 §3.4
@@ -181,7 +182,7 @@ namespace TacticalDirector.SeasonSave.Tests
             var career = PlayerCareerStates.FromBlocks(
                 contents.TrainingClubs, contents.MedicalClubs, contents.AppearanceClubs, injuryOccurrenceEnabled: false);
             SeasonLoop resumed = SeasonLoop.Restore(
-                contents.World, SeasonStateCodec.Encode(contents.Season), RoundResolutionMode.QuickSimAll,
+                contents.World, SeasonStateCodec.Encode(contents.Season), contents.Competitions, RoundResolutionMode.QuickSimAll,
                 career, null, contents.Progression, contents.Discipline, contents.Finances);
             resumed.RollToNextSeason();
 
@@ -345,4 +346,5 @@ namespace TacticalDirector.SeasonSave.Tests
 // |         |            |        | P-M2(c): EveryRegen_IsAnchoredOnTheLastLivedDay_AndKeepsItsDrawnAge — every regen's cursor is |
 // |         |            |        | clock - 1 and his age derived on that day equals his drawn age (kills a CurrentWorldTick mutant). |
 // | 1.2     | 2026-10-20 | —      | AR round 4 L16: EveryRegen_IsAnchoredOnTheLastLivedDay_AndKeepsItsDrawnAge also asserts each regen's LastAdvancedWorldDay equals a non-regen peer's on the same club (the M12 MUST itself, not only its clock-1 stand-in), with a non-vacuity count. |
+// | 1.3 | 2026-12-22 | — | Pass the explicit competition registry at the save/restore seam. |
 #endregion

@@ -1,8 +1,9 @@
 # Competition Structure #43 — Section 6: Performance
 
 **Created:** July 24, 2026
-**Last Updated:** July 24, 2026 (v0.1 — initial)
-**Version:** 0.1
+**Last Updated:** December 22, 2026 (v0.2 — Include the COMP header in the singleton block description (ERR-043-003).)
+**Last Updated (prior):** July 24, 2026 (v0.1 — initial)
+**Version:** 0.2
 **Status:** APPROVED
 
 ---
@@ -31,7 +32,7 @@ advance.
 
 Encoding/decoding the competition sub-blob is O(instances × entrants + bracket rounds) integer
 serialization, once per save/load — the sibling sub-blob cost class. Nearly empty at minimal (a
-version tag + one binding row).
+COMP header + one binding row).
 
 ## 6.4 Budget
 
@@ -43,4 +44,5 @@ minimal**; deep keyed draws are bounded per round completion. Bracket view-model
 | Version | Date | Author | Notes |
 |---|---|---|---|
 | 0.1 | 2026-07-24 | — | Initial §6 (cadence, per-operation cost, save cost, budget), promoted from design supplement v0.3. Status IN REVIEW. |
+| 0.2 | 2026-12-22 | — | Include the COMP header in the singleton block description (ERR-043-003). |
 #endregion

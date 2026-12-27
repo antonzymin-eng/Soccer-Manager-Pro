@@ -1,7 +1,8 @@
 # Transfers, Contracts & Negotiation #31 — Section 3: Algorithms
 
 **Created:** July 23, 2026
-**Last Updated:** November 5, 2026 (v0.18 — ERR-031-017: shared Diagnose and remaining-budget reads back the bid algorithm.)
+**Last Updated:** December 23, 2026 (v0.19 — ERR-031-018: §3.4 names the #33 change-of-club rule)
+**Last Updated (prior):** November 5, 2026 (v0.18 — ERR-031-017: shared Diagnose and remaining-budget reads back the bid algorithm.)
 **Last Updated (prior):** October 21, 2026 (v0.17 — AR round 5, ERR-031-015: §3.3 pseudocode body restated against the shipped members, gains the positional-stock fail-louds and the full-contract-set pre-check; §3.4 counts five port facts)
 **Last Updated (prior):** October 20, 2026 (v0.16 — AR round 4, ERR-031-014: §3.3 pseudocode signature matches the shipped SubmitBid; the counterparty-ledger note says option (b) is interim and the owner decision is open)
 **Last Updated (prior):** October 20, 2026 (v0.15 — AR round 3, ERR-031-013: §3.8 is the shipped CreateAtGenesis with the flat [GT] wage; §3.7 duplicate/cap guards; §3.3 counterparty ledger)
@@ -13,7 +14,7 @@
 **Last Updated (prior):** September 21, 2026 (v0.9 — ERR-031-002 affordability-before-staging correction)
 **Last Updated (prior):** September 14, 2026 (v0.8 — PR #407 residual review cleanup: budget invariant + T2 hook lock)
 **Last Updated (prior):** September 14, 2026 (v0.7 — PR #407 review correction: precise valuation, symmetric need, typed submission outcomes; prior v0.6 T0 football close-out, v0.5 AR-8, v0.4 AR-6, v0.3 AR-3/AR-4, v0.2 AR-1, v0.1 initial)
-**Version:** 0.18
+**Version:** 0.19
 **Status:** APPROVED
 
 ---
@@ -207,7 +208,7 @@ That made the id encode the club, and it contradicted #28 FR-PG-011 — regens t
 `ProgressionEngine.NextPlayerId`, outside every club's packed range — and #27 FR-SQ-010 as amended by ERR-027-004
 (global uniqueness for any future allocator). It also reused a departed player's slot id, so any PlayerId-keyed
 state left behind (a ban, an injury, an appearance record) would have been inherited by a different player. With a
-stable id there is nothing to migrate: every other subsystem's PlayerId-keyed state (#28/#29/#41/#44/#33) follows the player by construction (#31's own `Contract` does not — it exists only for the MANAGED club, so `SubmitBid` inserts one on a buy and removes one on a sale),
+stable id there is nothing to migrate: every other subsystem's PlayerId-keyed state (#28/#29/#41/#44/#33) follows the player by construction (*except that #30 applies #33's change-of-club rule to morale reasons, ERR-031-018;* #31's own `Contract` does not — it exists only for the MANAGED club, so `SubmitBid` inserts one on a buy and removes one on a sale),
 and #30 moves only its own per-club `(ClubId, PlayerId)` rows with the record. The old `OnPlayerRekeyed` /
 `DispatchRosterMoveHook` re-key hook is deleted; T2 instead locks that a real re-home carries the player's #28/#29/#41/#30
 career state and #44 tally with him and leaves nothing behind (§5.3 T-TX-REKEY-005; *ERR-031-006: this reference originally read the non-existent id "T-TX-REHOME-005"*).
@@ -344,4 +345,5 @@ A load reconstructs contracts from the transfers sub-blob and MUST NOT re-seed.
 | 0.16 | 2026-10-20 | — | ERR-031-014 (AR round 4, R4-L5/R4-L3): the §3.3 pseudocode signature `SubmitBid(managerClubId, in Offer, worldDay, ref ClubFinances, ref TransfersState)` is the shipped `SubmitBid(in Offer, uint worldDay, ref ClubFinances, TransfersState)` — the club comes from `txState.ManagedClubId` and the state is a reference type. The counterparty-ledger note now says option (b) is the recorded interim behaviour and the (a)-vs-(b) owner decision is open. |
 | 0.17 | 2026-10-21 | — | ERR-031-015 (AR round 5, L-B/L-H): the §3.3 pseudocode body named members that never existed (`txState.WindowFor(managerClubId)`, `CommittedSpend(managerClubId)`, `AddCommittedSpend(managerClubId, fee)`, `ContractFrom(…)`) — restated against the shipped `ActiveWindow`, `CommittedSpendThisWindow`, `AddCommittedSpend(long)` and the contract built from the offer's terms; the two positional-stock fail-louds (count outside `[0, CLUB_SQUAD_SIZE]`; a buy whose seller reports zero stock) are now in the pseudocode; a buy with a full contract set fails loud before the roster commit (new shipped guard); §3.4 counted three port facts where the port has five (`CarriesClub` and `CanRelease` added); §3.4's "every subsystem's PlayerId-keyed state follows the player" excludes #31's own managed-club-only `Contract`. |
 | 0.18 | 2026-11-05 | — | ERR-031-017: shared Diagnose and remaining-budget reads back the bid algorithm. |
+| 0.19 | 2026-12-23 | — | **ERR-031-018**: §3.4's stable-id paragraph points to #33's change-of-club rule. |
 #endregion

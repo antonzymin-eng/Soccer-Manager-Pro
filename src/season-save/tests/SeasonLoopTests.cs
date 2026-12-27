@@ -1,6 +1,7 @@
 // File:     src/season-save/tests/SeasonLoopTests.cs
 // Created:  2026-07-26
-// Modified: 2026-11-20 (#44 T3: fixture permutation covers the discipline tally.)
+// Modified: 2026-12-22 (#43 T1 review, ERR-030-060)
+// Prior-Modified: 2026-11-20 (#44 T3: fixture permutation covers the discipline tally.)
 // Modified: 2026-11-18 (Managed matchday cancellation and replay.)
 // Modified: 2026-10-20 (AR round 5 S-L3 — the constructor KD-4 test asserts ParamName "season" — v1.8)
 //           2026-10-18 (#31 T1 — call sites carry the transfers block)
@@ -30,6 +31,7 @@ using System.Threading;
 
 using NUnit.Framework;
 
+using TacticalDirector.Competition;
 using TacticalDirector.ClubFinances;
 using TacticalDirector.Discipline;
 using TacticalDirector.InjuriesMedical;
@@ -352,6 +354,7 @@ namespace TacticalDirector.SeasonSave.Tests
             var career = PlayerCareerStates.FromBlocks(save.TrainingClubs, save.MedicalClubs,
                 save.AppearanceClubs, injuryOccurrenceEnabled: true);
             return SeasonLoop.Restore(save.World, SeasonStateCodec.Encode(save.Season),
+                save.Competitions,
                 RoundResolutionMode.ManagedThroughEngine, career, null, save.Progression,
                 save.Discipline, save.Finances, save.Transfers);
         }
@@ -567,7 +570,8 @@ namespace TacticalDirector.SeasonSave.Tests
             {
                 SeasonSaveManager.Save(firstWorld, first.State, null,
                     path, Array.Empty<ClubTrainingStates>(), Array.Empty<ClubInjuryStates>(),
-                    Array.Empty<ClubAppearanceStates>(), ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null);
+                    Array.Empty<ClubAppearanceStates>(), ProgressionEngine.Empty, new DisciplineState(), disciplineWired: false, NoFinances, transfersOrNull: null,
+                    competitions: new CompetitionSet());
                 SeasonSaveContents contents = SeasonSaveManager.Load(path, league);
                 var resumed = new SeasonLoop(
                     contents.World, contents.Season, RoundResolutionMode.QuickSimAll);
@@ -598,7 +602,7 @@ namespace TacticalDirector.SeasonSave.Tests
             loop.AdvanceAndPlayNextRound(league);
 
             byte[] blob = loop.Snapshot();
-            SeasonLoop restored = SeasonLoop.Restore(world, blob, RoundResolutionMode.QuickSimAll);
+            SeasonLoop restored = SeasonLoop.Restore(world, blob, new CompetitionSet(), RoundResolutionMode.QuickSimAll);
 
             Assert.IsTrue(loop.State.FieldsEqual(restored.State));
             Assert.AreEqual(loop.NextRoundIndex, restored.NextRoundIndex);
@@ -822,4 +826,5 @@ namespace TacticalDirector.SeasonSave.Tests
 // | 1.8 | 2026-10-20 | — | AR round 5 S-L3: Constructor_WorldPastThePendingFixtureDay_FailsLoud also asserts ex.ParamName == "season" (the shared RequireCursorInvariant reports the caller's offending argument). |
 // | 1.9 | 2026-11-18 | — | Verify a real in-match cancellation and serialized replay identity from the pre-round save. |
 // | 1.10 | 2026-11-20 | — | #44 T3: require order-independent quick-sim scores and discipline. |
+// | 1.11 | 2026-12-22 | — | Pass the explicit competition registry at the save/restore seam. |
 #endregion

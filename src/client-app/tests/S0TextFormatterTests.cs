@@ -1,7 +1,7 @@
 // File:     src/client-app/tests/S0TextFormatterTests.cs
 // Created:  2026-10-08
-// Modified: 2026-11-05 (AR-2: T3: projection retention, long-cache/order/saturation boundaries and test-host hygiene.)
-// Modified (prior): 2026-10-22 (Gate J J-01/J-02: register count 150)
+// Modified: 2026-12-23 (accepted and not-applied substitution roles: 159)
+// Modified (prior): 2026-11-05 (AR-2: T3: projection retention, long-cache/order/saturation boundaries and test-host hygiene.)
 // Author:   —
 // Spec:     S0 binding contracts §4, I-Q16, Code Standards #20
 // Purpose:  Prove exact typed/reordered single-pass output, strict content admission and cache lifetime.
@@ -33,7 +33,7 @@ namespace TacticalDirector.ClientApp.Tests
             var b = new S0TextFormatter();
             Assert.AreEqual(64, a.ContentSha256.Length);
             Assert.AreEqual(a.ContentSha256, b.ContentSha256);
-            Assert.AreEqual(155, S0ScreenContent.All.Count);
+            Assert.AreEqual(159, S0ScreenContent.All.Count);
             var localizer = new Localizer(S0ScreenContent.CreateBaseCatalogue(), null, S0ScreenContent.Coverage());
             foreach (S0TextRole role in S0ScreenContent.All)
             {
@@ -88,8 +88,12 @@ namespace TacticalDirector.ClientApp.Tests
             {
                 "pending",
                 "pending_paused",
+                "accepted",
+                "accepted_paused",
                 "refused",
                 "not_applied",
+                "not_applied_ended",
+                "not_applied_sent_off",
                 "send_failure"
             }
 
@@ -150,4 +154,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.1     | 2026-10-22 | —      | Gate J J-01/J-02: compiled register count 141 -> 150. |
 // | 1.2     | 2026-10-28 | —      | Owner decision of October 28: compiled register count 150 -> 151 (`action.close`). |
 // | 1.3 | 2026-11-05 | — | T3: projection retention, long-cache/order/saturation boundaries and test-host hygiene. |
+// | 1.4     | 2026-12-23 | —      | substitution-outcome-copy: four substitution roles join the typed-admission sweep; register count 155 -> 159. |
 #endregion

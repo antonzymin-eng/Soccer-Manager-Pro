@@ -1,6 +1,9 @@
 // File:     src/season-save/SeasonLoop.cs
 // Created:  2026-07-26
-// Modified: 2026-12-21
+// Modified: 2026-12-23 (#43 T2 round-robin foundation)
+// Prior-Modified: 2026-12-22 (#43 T1 review, ERR-030-060)
+// Prior-Modified: 2026-12-22 (#43 T1)
+// Prior-Modified: 2026-12-21
 // Author:   —
 // Modified (prior): 2026-11-20 (#44 T3 review: route quick-sim probability preflight through the existing driver.)
 // Modified: 2026-11-20 (#44 T3: quick-sim returns synthetic cards for the regular #44 commit.)
@@ -107,6 +110,7 @@ using System.Collections.ObjectModel;
 using System.Threading;
 
 using TacticalDirector.ClubFinances;
+using TacticalDirector.Competition;
 using TacticalDirector.Discipline;
 using TacticalDirector.InjuriesMedical;
 using TacticalDirector.LivingWorld;
@@ -321,11 +325,12 @@ namespace TacticalDirector.SeasonSave
             ProgressionEngine progressionOrNull = null,
             DisciplineState disciplineOrNull = null,
             ClubFinanceEntry[] financesOrNull = null,
-            TransfersState transfersOrNull = null)
+            TransfersState transfersOrNull = null,
+            CompetitionSet competitionsOrNull = null)
             : this(
                 world, season, mode, careerOrNull, careerSquadsOrNull, progressionOrNull,
                 disciplineOrNull, disciplineDriverOrNull: null, financesOrNull: financesOrNull,
-                transfersOrNull: transfersOrNull)
+                transfersOrNull: transfersOrNull, competitionsOrNull: competitionsOrNull)
         {
         }
 
@@ -353,7 +358,8 @@ namespace TacticalDirector.SeasonSave
             DisciplineState disciplineOrNull,
             IFixtureDisciplineDriver disciplineDriverOrNull,
             ClubFinanceEntry[] financesOrNull = null,
-            TransfersState transfersOrNull = null)
+            TransfersState transfersOrNull = null,
+            CompetitionSet competitionsOrNull = null)
         {
             if (world == null)
             {
@@ -372,6 +378,12 @@ namespace TacticalDirector.SeasonSave
             }
 
             season.Calendar.RequireCursorInvariant(world.CurrentWorldTick, nameof(season));
+            Competitions = competitionsOrNull ?? new CompetitionSet();
+            if (Competitions.SecondDivision != null)
+            {
+                throw new System.InvalidOperationException(
+                    "The career loop requires a league-only registry until it can advance both divisions.");
+            }
 
             // #28 T2a — ONE roster authority, enforced by the signature rather than by convention.
             // When a progression store is supplied it IS the roster (KD-4), so the loop derives the
@@ -730,6 +742,9 @@ namespace TacticalDirector.SeasonSave
         /// </para>
         /// </summary>
         public ProgressionEngine Progression => _progression;
+
+        /// <summary>The career's competition registry, carried across season boundaries.</summary>
+        public CompetitionSet Competitions { get; }
 
         /// <summary>
         /// Returns a detached #40 observer value for one club (FR-FN-003/026). SIM-THREAD ONLY (AR round 4 S4-L5): it reads
@@ -1677,6 +1692,8 @@ namespace TacticalDirector.SeasonSave
         /// or null when the save carried none. Threaded here so the documented resume path can carry it at
         /// all — the ERR-030-036 lesson (a Restore with no parameter for a block makes the correct resume
         /// inexpressible).</param>
+        /// <param name="competitions">The required #43 registry from <see cref="SeasonSaveContents.Competitions"/>
+        /// (ERR-030-060).</param>
         /// <exception cref="System.ArgumentException">The blob is malformed (F3), the restored pair
         /// violates the cursor invariant (F4), or a non-empty finance set disagrees with the season club
         /// universe.</exception>
@@ -1686,6 +1703,7 @@ namespace TacticalDirector.SeasonSave
         public static SeasonLoop Restore(
             WorldStore world,
             byte[] seasonBlob,
+            CompetitionSet competitions,
             RoundResolutionMode mode = RoundResolutionMode.ManagedThroughEngine,
             PlayerCareerStates careerOrNull = null,
             ISquadProvider careerSquadsOrNull = null,
@@ -1694,13 +1712,18 @@ namespace TacticalDirector.SeasonSave
             ClubFinanceEntry[] financesOrNull = null,
             TransfersState transfersOrNull = null)
         {
+            if (competitions == null)
+            {
+                throw new System.ArgumentNullException(nameof(competitions));
+            }
+
             SeasonState restoredSeason = SeasonStateCodec.Decode(seasonBlob);
             ClubFinanceEntry[] restoredFinances = SeasonFinanceCoherence.NormalizeLegacyRestore(
                 restoredSeason, financesOrNull, nameof(financesOrNull));
 
             return new SeasonLoop(
                 world, restoredSeason, mode, careerOrNull, careerSquadsOrNull,
-                progressionOrNull, disciplineOrNull, restoredFinances, transfersOrNull);
+                progressionOrNull, disciplineOrNull, restoredFinances, transfersOrNull, competitions);
         }
 
         /// <summary>
@@ -2624,4 +2647,7 @@ namespace TacticalDirector.SeasonSave
 // | 1.51 | 2026-11-20 | — | #44 T3 review: route the probability preflight through the existing discipline driver. |
 // | 1.52 | 2026-12-21 | — | Expose the existing filter and automatic starting XI as a read-only preview. |
 // | 1.53 | 2026-12-21 | — | Document that the preview precedes any kickoff-day changes. |
+// | 1.54 | 2026-12-22 | — | Compose the competition registry in the season save. |
+// | 1.55 | 2026-12-22 | — | Require the loaded competition registry at Restore (ERR-030-060). |
+// | 1.56 | 2026-12-23 | — | Refuse a second division until the career loop can advance it. |
 #endregion
