@@ -1,0 +1,966 @@
+2026-12-23T03:35:50.9546643Z frame=0 boot v2.6 mode=season saveDir=<persistentDataPath>\careers baselineDir= resumeAt=5 resumeTo=8 stallSeconds=900
+2026-12-23T03:35:51.5554063Z frame=10 DUMP main menu
+    [button] Play a demo match
+    [text] Manage the home side in one demo match. The opponent is AI-managed.
+    [button] Load career
+    [button(disabled)] Continue career
+    [button] New career
+    [text] No loadable career save. Start a career or choose Load to inspect slots.
+    [text] From the touchline
+
+2026-12-23T03:35:51.5569119Z frame=10 click 'New career'
+2026-12-23T03:35:51.6009241Z frame=20 click 'Select Thorncliff United'
+2026-12-23T03:35:51.6244739Z frame=30 click 'Start career'
+2026-12-23T03:35:51.8137263Z frame=99 DUMP career home at start
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] Thorncliff United (you)
+    [text] 20
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] Stanbury Athletic
+    [text] 19
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] Redmarsh Rovers
+    [text] 18
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] Quarrywood Town
+    [text] 17
+    [button(disabled)] Lower positions
+    [button] Your position
+    [button] Higher positions
+    [text] Pts
+    [text] GD
+    [text] GA
+    [text] GF
+    [text] L
+    [text] D
+    [text] W
+    [text] P
+    [text] Club
+    [text] Pos
+    [text] Positions 17 to 20 of 20
+    [text] League table
+    [button] Return to Main Menu (without saving)
+    [button] Save to manual slot 3
+    [button] Save to manual slot 2
+    [button] Save to manual slot 1
+    [text] Saves may become incompatible until the release-readiness checkpoint. Keep a manual save before leaving.
+    [button] Schedule
+    [button] Availability
+    [button] Squad
+    [button] Advance one day
+    [text] Thorncliff United | Season 1, day 0 | Position 20 | Rounds 0/38 / Last action: Career started / Injured players: 0. Board target: position 10 or better. Objective off track. / Next: Fernbrook FC (away), day 7, in 7 days.
+    [text] Career home
+
+2026-12-23T03:35:51.8479578Z frame=99 DISCIPLINE start saveChanged=True saveBytes=116748 entries=0 yellowPlayers=0 yellows=0 suspendedNow=0 clubsWithSuspended=0 newBans=0 served=0 servedNotFielded=0 fieldedWhileSuspended=0
+2026-12-23T03:35:51.8620121Z frame=99 clubs=20 worldSeed=14786918496870725471
+2026-12-23T03:35:52.1426853Z frame=170 click 'Resolve matchday (on Career Home)'
+2026-12-23T03:37:52.2557245Z frame=58631 ROUNDS autosave played=1 expected=1
+2026-12-23T03:37:52.2679514Z frame=58631 DISCIPLINE matchday 1 saveChanged=True saveBytes=116972 entries=14 yellowPlayers=11 yellows=11 suspendedNow=3 clubsWithSuspended=3 newBans=3 served=0 servedNotFielded=0 fieldedWhileSuspended=0 +ban p34/c1=2 +ban p112/c4=2 +ban p416/c16=2
+2026-12-23T03:37:52.2689600Z frame=58631 DUMP career home after matchday 1
+    [text] 0
+    [text] -1
+    [text] 1
+    [text] 0
+    [text] 1
+    [text] 0
+    [text] 0
+    [text] 1
+    [text] Redmarsh Rovers
+    [text] 16
+    [text] 0
+    [text] -1
+    [text] 1
+    [text] 0
+    [text] 1
+    [text] 0
+    [text] 0
+    [text] 1
+    [text] Pendleton City
+    [text] 15
+    [text] 0
+    [text] -1
+    [text] 1
+    [text] 0
+    [text] 1
+    [text] 0
+    [text] 0
+    [text] 1
+    [text] Halloway City
+    [text] 14
+    [text] 0
+    [text] -1
+    [text] 2
+    [text] 1
+    [text] 1
+    [text] 0
+    [text] 0
+    [text] 1
+    [text] Oakenfield FC
+    [text] 13
+    [text] 0
+    [text] -1
+    [text] 2
+    [text] 1
+    [text] 1
+    [text] 0
+    [text] 0
+    [text] 1
+    [text] Kesgrave Rovers
+    [text] 12
+    [text] 1
+    [text] 0
+    [text] 10
+    [text] 10
+    [text] 0
+    [text] 1
+    [text] 0
+    [text] 1
+    [text] Thorncliff United (you)
+    [text] 11
+    [text] 1
+    [text] 0
+    [text] 10
+    [text] 10
+    [text] 0
+    [text] 1
+    [text] 0
+    [text] 1
+    [text] Fernbrook FC
+    [text] 10
+    [text] 3
+    [text] 1
+    [text] 0
+    [text] 1
+    [text] 0
+    [text] 0
+    [text] 1
+    [text] 1
+    [text] Granton Wanderers
+    [text] 9
+    [button] Lower positions
+    [button] Your position
+    [button] Higher positions
+    [text] Pts
+    [text] GD
+    [text] GA
+    [text] GF
+    [text] L
+    [text] D
+    [text] W
+    [text] P
+    [text] Club
+    [text] Pos
+    [text] Positions 9 to 16 of 20
+    [text] League table
+    [button] Return to Main Menu (without saving)
+    [button] Save to manual slot 3
+    [button] Save to manual slot 2
+    [button] Save to manual slot 1
+    [text] Saves may become incompatible until the release-readiness checkpoint. Keep a manual save before leaving.
+    [button] Schedule
+    [button] Availability
+    [button] Squad
+    [text] Round 1 results / Northgate United 2 - 1 Oakenfield FC / Dunhaven United 6 - 0 Stanbury Athletic / Quarrywood Town 2 - 0 Ashford Town / Marlow Heath 0 - 3 Langmere Athletic / Halloway City 0 - 1 Carrowmore City / Eastvale Athletic 1 - 0 Pendleton City / Fernbrook FC 10 - 10 Thorncliff United (you) / Belmont Rovers 2 - 1 Kesgrave Rovers / Redmarsh Rovers 0 - 1 Granton Wanderers / Ironbridge United 1 - 3 Juniper Park FC
+    [button] Advance one day
+    [text] Thorncliff United | Season 1, day 7 | Position 11 | Rounds 1/38 / Last action: Round resolved / Injured players: 0. Board target: position 10 or better. Objective off track. / Next: Halloway City (home), day 14, in 7 days.
+    [text] Career home
+
+2026-12-23T03:37:52.4253922Z frame=58666 STANDINGS matchday 1 rows=20 matchesSave=True pointsTies=17 byGD=6 byGF=4 byClubId=7
+2026-12-23T03:37:52.7816346Z frame=58747 click 'Resolve matchday (on Career Home)'
+2026-12-23T03:40:01.6617068Z frame=116927 ROUNDS autosave played=2 expected=2
+2026-12-23T03:40:01.6723284Z frame=116927 DISCIPLINE matchday 2 saveChanged=True saveBytes=117212 entries=29 yellowPlayers=25 yellows=25 suspendedNow=4 clubsWithSuspended=4 newBans=1 served=3 servedNotFielded=3 fieldedWhileSuspended=0 +ban p359/c14=2 -served p34/c1 2->1 out -served p112/c4 2->1 out -served p416/c16 2->1 out
+2026-12-23T03:40:01.8120579Z frame=116962 STANDINGS matchday 2 rows=20 matchesSave=True pointsTies=15 byGD=10 byGF=5 byClubId=0
+2026-12-23T03:40:02.1717461Z frame=117043 click 'Resolve matchday (on Career Home)'
+2026-12-23T03:42:12.5404357Z frame=176260 ROUNDS autosave played=3 expected=3
+2026-12-23T03:42:12.5531205Z frame=176260 DISCIPLINE matchday 3 saveChanged=True saveBytes=117420 entries=42 yellowPlayers=38 yellows=39 suspendedNow=4 clubsWithSuspended=2 newBans=3 served=4 servedNotFielded=4 fieldedWhileSuspended=0 +ban p55/c2=2 +ban p59/c2=2 +ban p353/c14=2 -served p34/c1 1->0 out -served p112/c4 1->0 out -served p359/c14 2->1 out -served p416/c16 1->0 out
+2026-12-23T03:42:12.6923919Z frame=176295 STANDINGS matchday 3 rows=20 matchesSave=True pointsTies=13 byGD=11 byGF=2 byClubId=0
+2026-12-23T03:42:13.0663718Z frame=176376 click 'Resolve matchday (on Career Home)'
+2026-12-23T03:44:25.8207865Z frame=235972 ROUNDS autosave played=4 expected=4
+2026-12-23T03:44:25.8322563Z frame=235972 DISCIPLINE matchday 4 saveChanged=True saveBytes=117532 entries=49 yellowPlayers=45 yellows=48 suspendedNow=4 clubsWithSuspended=3 newBans=1 served=4 servedNotFielded=4 fieldedWhileSuspended=0 +ban p347/c13=2 -served p55/c2 2->1 out -served p59/c2 2->1 out -served p353/c14 2->1 out -served p359/c14 1->0 out
+2026-12-23T03:44:25.9522612Z frame=235997 STANDINGS matchday 4 rows=20 matchesSave=True pointsTies=12 byGD=11 byGF=1 byClubId=0
+2026-12-23T03:44:26.3235839Z frame=236078 click 'Resolve matchday (on Career Home)'
+2026-12-23T03:46:40.2907873Z frame=295859 ROUNDS autosave played=5 expected=5
+2026-12-23T03:46:40.3034019Z frame=295859 DISCIPLINE matchday 5 saveChanged=True saveBytes=117564 entries=51 yellowPlayers=48 yellows=51 suspendedNow=3 clubsWithSuspended=3 newBans=2 served=4 servedNotFielded=4 fieldedWhileSuspended=0 +ban p7/c0=2 +ban p375/c15=2 -served p55/c2 1->0 out -served p59/c2 1->0 out -served p347/c13 2->1 out -served p353/c14 1->0 out
+2026-12-23T03:46:40.4330798Z frame=295884 STANDINGS matchday 5 rows=20 matchesSave=True pointsTies=9 byGD=8 byGF=1 byClubId=0
+2026-12-23T03:46:40.8007823Z frame=295965 click 'Resolve matchday (on Career Home)'
+2026-12-23T03:48:57.8287435Z frame=356725 ROUNDS autosave played=6 expected=6
+2026-12-23T03:48:57.8402928Z frame=356725 DISCIPLINE matchday 6 saveChanged=True saveBytes=117740 entries=62 yellowPlayers=59 yellows=67 suspendedNow=3 clubsWithSuspended=3 newBans=1 served=3 servedNotFielded=3 fieldedWhileSuspended=0 +ban p189/c7=2 -served p7/c0 2->1 out -served p347/c13 1->0 out -served p375/c15 2->1 out
+2026-12-23T03:48:57.9621568Z frame=356750 STANDINGS matchday 6 rows=20 matchesSave=True pointsTies=7 byGD=6 byGF=0 byClubId=1
+2026-12-23T03:48:58.3304224Z frame=356831 click 'Resolve matchday (on Career Home)'
+2026-12-23T03:51:15.7302743Z frame=417303 ROUNDS autosave played=7 expected=7
+2026-12-23T03:51:15.7416959Z frame=417303 DISCIPLINE matchday 7 saveChanged=True saveBytes=117884 entries=71 yellowPlayers=69 yellows=81 suspendedNow=2 clubsWithSuspended=2 newBans=1 served=3 servedNotFielded=3 fieldedWhileSuspended=0 +ban p407/c16=2 -served p7/c0 1->0 out -served p189/c7 2->1 out -served p375/c15 1->0 out
+2026-12-23T03:51:15.8677682Z frame=417328 STANDINGS matchday 7 rows=20 matchesSave=True pointsTies=6 byGD=5 byGF=0 byClubId=1
+2026-12-23T03:51:16.2473499Z frame=417409 click 'Resolve matchday (on Career Home)'
+2026-12-23T03:53:33.8324432Z frame=477874 ROUNDS autosave played=8 expected=8
+2026-12-23T03:53:33.8440274Z frame=477874 DISCIPLINE matchday 8 saveChanged=True saveBytes=117996 entries=78 yellowPlayers=77 yellows=90 suspendedNow=1 clubsWithSuspended=1 newBans=0 served=2 servedNotFielded=2 fieldedWhileSuspended=0 -served p189/c7 1->0 out -served p407/c16 2->1 out
+2026-12-23T03:53:33.9623561Z frame=477899 STANDINGS matchday 8 rows=20 matchesSave=True pointsTies=5 byGD=5 byGF=0 byClubId=0
+2026-12-23T03:53:34.3498082Z frame=477980 click 'Resolve matchday (on Career Home)'
+2026-12-23T03:55:52.9732891Z frame=539204 ROUNDS autosave played=9 expected=9
+2026-12-23T03:55:52.9850018Z frame=539204 DISCIPLINE matchday 9 saveChanged=True saveBytes=118092 entries=84 yellowPlayers=83 yellows=97 suspendedNow=1 clubsWithSuspended=1 newBans=1 served=1 servedNotFielded=1 fieldedWhileSuspended=0 +ban p358/c14=2 -served p407/c16 1->0 out
+2026-12-23T03:55:53.1071996Z frame=539229 STANDINGS matchday 9 rows=20 matchesSave=True pointsTies=5 byGD=5 byGF=0 byClubId=0
+2026-12-23T03:55:53.4836097Z frame=539310 click 'Resolve matchday (on Career Home)'
+2026-12-23T03:58:09.4058862Z frame=600539 ROUNDS autosave played=10 expected=10
+2026-12-23T03:58:09.4166083Z frame=600539 DISCIPLINE matchday 10 saveChanged=True saveBytes=118204 entries=91 yellowPlayers=88 yellows=103 suspendedNow=5 clubsWithSuspended=4 newBans=4 served=1 servedNotFielded=1 fieldedWhileSuspended=0 +ban p161/c6=2 +ban p332/c13=2 +ban p454/c18=2 +ban p455/c18=2 -served p358/c14 2->1 out
+2026-12-23T03:58:09.4176516Z frame=600539 DUMP career home after matchday 10
+    [text] 19
+    [text] 5
+    [text] 19
+    [text] 24
+    [text] 3
+    [text] 1
+    [text] 6
+    [text] 10
+    [text] Granton Wanderers
+    [text] 8
+    [text] 20
+    [text] 10
+    [text] 5
+    [text] 15
+    [text] 2
+    [text] 2
+    [text] 6
+    [text] 10
+    [text] Eastvale Athletic
+    [text] 7
+    [text] 21
+    [text] 21
+    [text] 7
+    [text] 28
+    [text] 1
+    [text] 3
+    [text] 6
+    [text] 10
+    [text] Langmere Athletic
+    [text] 6
+    [text] 21
+    [text] 27
+    [text] 6
+    [text] 33
+    [text] 1
+    [text] 3
+    [text] 6
+    [text] 10
+    [text] Juniper Park FC
+    [text] 5
+    [text] 22
+    [text] 5
+    [text] 20
+    [text] 25
+    [text] 2
+    [text] 1
+    [text] 7
+    [text] 10
+    [text] Quarrywood Town
+    [text] 4
+    [text] 22
+    [text] 12
+    [text] 14
+    [text] 26
+    [text] 2
+    [text] 1
+    [text] 7
+    [text] 10
+    [text] Carrowmore City
+    [text] 3
+    [text] 22
+    [text] 40
+    [text] 53
+    [text] 93
+    [text] 2
+    [text] 1
+    [text] 7
+    [text] 10
+    [text] Thorncliff United (you)
+    [text] 2
+    [text] 26
+    [text] 23
+    [text] 2
+    [text] 25
+    [text] 0
+    [text] 2
+    [text] 8
+    [text] 10
+    [text] Dunhaven United
+    [text] 1
+    [button] Lower positions
+    [button] Your position
+    [button(disabled)] Higher positions
+    [text] Pts
+    [text] GD
+    [text] GA
+    [text] GF
+    [text] L
+    [text] D
+    [text] W
+    [text] P
+    [text] Club
+    [text] Pos
+    [text] Positions 1 to 8 of 20
+    [text] League table
+    [button] Return to Main Menu (without saving)
+    [button] Save to manual slot 3
+    [button] Save to manual slot 2
+    [button] Save to manual slot 1
+    [text] Saves may become incompatible until the release-readiness checkpoint. Keep a manual save before leaving.
+    [button] Schedule
+    [button] Availability
+    [button] Squad
+    [text] Round 10 results / Juniper Park FC 3 - 0 Northgate United / Ironbridge United 0 - 3 Granton Wanderers / Redmarsh Rovers 0 - 1 Kesgrave Rovers / Belmont Rovers 4 - 7 Thorncliff United (you) / Fernbrook FC 0 - 0 Pendleton City / Eastvale Athletic 2 - 0 Carrowmore City / Halloway City 2 - 0 Langmere Athletic / Marlow Heath 3 - 0 Ashford Town / Quarrywood Town 3 - 0 Stanbury Athletic / Dunhaven United 3 - 0 Oakenfield FC
+    [button] Advance one day
+    [text] Thorncliff United | Season 1, day 70 | Position 2 | Rounds 10/38 / Last action: Round resolved / Injured players: 2. Board target: position 10 or better. Objective on track. / Next: Eastvale Athletic (home), day 77, in 7 days.
+    [text] Career home
+
+2026-12-23T03:58:09.5420194Z frame=600564 STANDINGS matchday 10 rows=20 matchesSave=True pointsTies=7 byGD=7 byGF=0 byClubId=0
+2026-12-23T03:58:09.9139525Z frame=600645 click 'Resolve matchday (on Career Home)'
+2026-12-23T04:00:23.8803092Z frame=661339 ROUNDS autosave played=11 expected=11
+2026-12-23T04:00:23.8925559Z frame=661339 DISCIPLINE matchday 11 saveChanged=True saveBytes=118300 entries=97 yellowPlayers=94 yellows=111 suspendedNow=6 clubsWithSuspended=5 newBans=2 served=5 servedNotFielded=5 fieldedWhileSuspended=0 +ban p240/c9=2 +ban p434/c17=2 -served p161/c6 2->1 out -served p332/c13 2->1 out -served p358/c14 1->0 out -served p454/c18 2->1 out -served p455/c18 2->1 out
+2026-12-23T04:00:24.0149716Z frame=661364 STANDINGS matchday 11 rows=20 matchesSave=True pointsTies=4 byGD=3 byGF=1 byClubId=0
+2026-12-23T04:00:24.3833614Z frame=661445 click 'Resolve matchday (on Career Home)'
+2026-12-23T04:02:38.6339767Z frame=721932 ROUNDS autosave played=12 expected=12
+2026-12-23T04:02:38.6450434Z frame=721932 DISCIPLINE matchday 12 saveChanged=True saveBytes=118444 entries=106 yellowPlayers=104 yellows=125 suspendedNow=3 clubsWithSuspended=2 newBans=1 served=6 servedNotFielded=6 fieldedWhileSuspended=0 +ban p239/c9=2 -served p161/c6 1->0 out -served p240/c9 2->1 out -served p332/c13 1->0 out -served p434/c17 2->1 out -served p454/c18 1->0 out -served p455/c18 1->0 out
+2026-12-23T04:02:38.7697866Z frame=721957 STANDINGS matchday 12 rows=20 matchesSave=True pointsTies=3 byGD=3 byGF=0 byClubId=0
+2026-12-23T04:02:39.1203817Z frame=722038 click 'Resolve matchday (on Career Home)'
+2026-12-23T04:04:52.5139907Z frame=782432 ROUNDS autosave played=13 expected=13
+2026-12-23T04:04:52.5251674Z frame=782432 DISCIPLINE matchday 13 saveChanged=True saveBytes=118572 entries=114 yellowPlayers=112 yellows=135 suspendedNow=4 clubsWithSuspended=4 newBans=3 served=3 servedNotFielded=3 fieldedWhileSuspended=0 +ban p256/c10=2 +ban p433/c17=2 +ban p491/c19=2 -served p239/c9 2->1 out -served p240/c9 1->0 out -served p434/c17 1->0 out
+2026-12-23T04:04:52.6480022Z frame=782457 STANDINGS matchday 13 rows=20 matchesSave=True pointsTies=3 byGD=3 byGF=0 byClubId=0
+2026-12-23T04:04:53.0044729Z frame=782538 click 'Resolve matchday (on Career Home)'
+2026-12-23T04:07:05.6280624Z frame=842400 ROUNDS autosave played=14 expected=14
+2026-12-23T04:07:05.6413776Z frame=842400 DISCIPLINE matchday 14 saveChanged=True saveBytes=118668 entries=120 yellowPlayers=119 yellows=148 suspendedNow=3 clubsWithSuspended=3 newBans=0 served=4 servedNotFielded=4 fieldedWhileSuspended=0 -served p239/c9 1->0 out -served p256/c10 2->1 out -served p433/c17 2->1 out -served p491/c19 2->1 out
+2026-12-23T04:07:05.7585907Z frame=842425 STANDINGS matchday 14 rows=20 matchesSave=True pointsTies=2 byGD=2 byGF=0 byClubId=0
+2026-12-23T04:07:06.1097278Z frame=842506 click 'Resolve matchday (on Career Home)'
+2026-12-23T04:09:19.2112790Z frame=902624 ROUNDS autosave played=15 expected=15
+2026-12-23T04:09:19.2229824Z frame=902624 DISCIPLINE matchday 15 saveChanged=True saveBytes=118684 entries=121 yellowPlayers=121 yellows=154 suspendedNow=0 clubsWithSuspended=0 newBans=0 served=3 servedNotFielded=3 fieldedWhileSuspended=0 -served p256/c10 1->0 out -served p433/c17 1->0 out -served p491/c19 1->0 out
+2026-12-23T04:09:19.3351003Z frame=902649 STANDINGS matchday 15 rows=20 matchesSave=True pointsTies=5 byGD=5 byGF=0 byClubId=0
+2026-12-23T04:09:19.6807350Z frame=902730 click 'Resolve matchday (on Career Home)'
+2026-12-23T04:11:32.4018986Z frame=962723 ROUNDS autosave played=16 expected=16
+2026-12-23T04:11:32.4159046Z frame=962723 DISCIPLINE matchday 16 saveChanged=True saveBytes=118780 entries=127 yellowPlayers=125 yellows=163 suspendedNow=3 clubsWithSuspended=3 newBans=3 served=0 servedNotFielded=0 fieldedWhileSuspended=0 +ban p143/c5=2 +ban p288/c11=2 +ban p410/c16=2
+2026-12-23T04:11:32.5430704Z frame=962748 STANDINGS matchday 16 rows=20 matchesSave=True pointsTies=3 byGD=3 byGF=0 byClubId=0
+2026-12-23T04:11:32.8949015Z frame=962829 click 'Resolve matchday (on Career Home)'
+2026-12-23T04:13:45.8701968Z frame=1022804 ROUNDS autosave played=17 expected=17
+2026-12-23T04:13:45.8817885Z frame=1022804 DISCIPLINE matchday 17 saveChanged=True saveBytes=118860 entries=132 yellowPlayers=130 yellows=173 suspendedNow=4 clubsWithSuspended=3 newBans=1 served=3 servedNotFielded=3 fieldedWhileSuspended=0 +ban p408/c16=2 -served p143/c5 2->1 out -served p288/c11 2->1 out -served p410/c16 2->1 out
+2026-12-23T04:13:45.9973494Z frame=1022829 STANDINGS matchday 17 rows=20 matchesSave=True pointsTies=3 byGD=3 byGF=0 byClubId=0
+2026-12-23T04:13:46.3794301Z frame=1022910 click 'Resolve matchday (on Career Home)'
+2026-12-23T04:15:58.8308659Z frame=1082904 ROUNDS autosave played=18 expected=18
+2026-12-23T04:15:58.8433909Z frame=1082904 DISCIPLINE matchday 18 saveChanged=True saveBytes=118988 entries=140 yellowPlayers=138 yellows=187 suspendedNow=3 clubsWithSuspended=2 newBans=2 served=4 servedNotFielded=4 fieldedWhileSuspended=0 +ban p361/c14=2 +ban p416/c16=2 -served p143/c5 1->0 out -served p288/c11 1->0 out -served p408/c16 2->1 out -served p410/c16 1->0 out
+2026-12-23T04:15:58.9682494Z frame=1082929 STANDINGS matchday 18 rows=20 matchesSave=True pointsTies=3 byGD=3 byGF=0 byClubId=0
+2026-12-23T04:15:59.3436552Z frame=1083010 click 'Resolve matchday (on Career Home)'
+2026-12-23T04:18:09.6767146Z frame=1142239 ROUNDS autosave played=19 expected=19
+2026-12-23T04:18:09.6901078Z frame=1142239 DISCIPLINE matchday 19 saveChanged=True saveBytes=119084 entries=146 yellowPlayers=144 yellows=199 suspendedNow=2 clubsWithSuspended=2 newBans=0 served=3 servedNotFielded=3 fieldedWhileSuspended=0 -served p361/c14 2->1 out -served p408/c16 1->0 out -served p416/c16 2->1 out
+2026-12-23T04:18:09.8073571Z frame=1142264 STANDINGS matchday 19 rows=20 matchesSave=True pointsTies=2 byGD=2 byGF=0 byClubId=0
+2026-12-23T04:18:10.1830054Z frame=1142345 click 'Resolve matchday (on Career Home)'
+2026-12-23T04:20:21.8975070Z frame=1201854 ROUNDS autosave played=20 expected=20
+2026-12-23T04:20:21.9081663Z frame=1201854 DISCIPLINE matchday 20 saveChanged=True saveBytes=119180 entries=152 yellowPlayers=152 yellows=213 suspendedNow=2 clubsWithSuspended=2 newBans=2 served=2 servedNotFielded=2 fieldedWhileSuspended=0 +ban p256/c10=2 +ban p326/c13=2 -served p361/c14 1->0 out -served p416/c16 1->0 out
+2026-12-23T04:20:21.9091721Z frame=1201854 DUMP career home after matchday 20
+    [text] 35
+    [text] 14
+    [text] 21
+    [text] 35
+    [text] 5
+    [text] 5
+    [text] 10
+    [text] 20
+    [text] Eastvale Athletic
+    [text] 8
+    [text] 37
+    [text] 29
+    [text] 28
+    [text] 57
+    [text] 5
+    [text] 4
+    [text] 11
+    [text] 20
+    [text] Langmere Athletic
+    [text] 7
+    [text] 38
+    [text] 61
+    [text] 101
+    [text] 162
+    [text] 6
+    [text] 2
+    [text] 12
+    [text] 20
+    [text] Thorncliff United (you)
+    [text] 6
+    [text] 39
+    [text] 18
+    [text] 26
+    [text] 44
+    [text] 5
+    [text] 3
+    [text] 12
+    [text] 20
+    [text] Carrowmore City
+    [text] 5
+    [text] 40
+    [text] 41
+    [text] 14
+    [text] 55
+    [text] 4
+    [text] 4
+    [text] 12
+    [text] 20
+    [text] Halloway City
+    [text] 4
+    [text] 40
+    [text] 46
+    [text] 28
+    [text] 74
+    [text] 4
+    [text] 4
+    [text] 12
+    [text] 20
+    [text] Juniper Park FC
+    [text] 3
+    [text] 42
+    [text] 20
+    [text] 33
+    [text] 53
+    [text] 4
+    [text] 3
+    [text] 13
+    [text] 20
+    [text] Quarrywood Town
+    [text] 2
+    [text] 56
+    [text] 48
+    [text] 7
+    [text] 55
+    [text] 0
+    [text] 2
+    [text] 18
+    [text] 20
+    [text] Dunhaven United
+    [text] 1
+    [button] Lower positions
+    [button] Your position
+    [button(disabled)] Higher positions
+    [text] Pts
+    [text] GD
+    [text] GA
+    [text] GF
+    [text] L
+    [text] D
+    [text] W
+    [text] P
+    [text] Club
+    [text] Pos
+    [text] Positions 1 to 8 of 20
+    [text] League table
+    [button] Return to Main Menu (without saving)
+    [button] Save to manual slot 3
+    [button] Save to manual slot 2
+    [button] Save to manual slot 1
+    [text] Saves may become incompatible until the release-readiness checkpoint. Keep a manual save before leaving.
+    [button] Schedule
+    [button] Availability
+    [button] Squad
+    [text] Round 20 results / Oakenfield FC 3 - 0 Northgate United / Stanbury Athletic 0 - 3 Dunhaven United / Ashford Town 2 - 1 Quarrywood Town / Langmere Athletic 2 - 1 Marlow Heath / Carrowmore City 1 - 0 Halloway City / Pendleton City 3 - 0 Eastvale Athletic / Thorncliff United (you) 8 - 0 Fernbrook FC / Kesgrave Rovers 1 - 1 Belmont Rovers / Granton Wanderers 0 - 0 Redmarsh Rovers / Juniper Park FC 8 - 0 Ironbridge United
+    [button] Advance one day
+    [text] Thorncliff United | Season 1, day 140 | Position 6 | Rounds 20/38 / Last action: Round resolved / Injured players: 2. Board target: position 10 or better. Objective on track. / Next: Halloway City (away), day 147, in 7 days.
+    [text] Career home
+
+2026-12-23T04:20:22.0303638Z frame=1201879 STANDINGS matchday 20 rows=20 matchesSave=True pointsTies=3 byGD=3 byGF=0 byClubId=0
+2026-12-23T04:20:22.3908226Z frame=1201960 click 'Resolve matchday (on Career Home)'
+2026-12-23T04:22:34.4319590Z frame=1261639 ROUNDS autosave played=21 expected=21
+2026-12-23T04:22:34.4444326Z frame=1261639 DISCIPLINE matchday 21 saveChanged=True saveBytes=119292 entries=159 yellowPlayers=158 yellows=223 suspendedNow=3 clubsWithSuspended=3 newBans=1 served=2 servedNotFielded=2 fieldedWhileSuspended=0 +ban p142/c5=1 -served p256/c10 2->1 out -served p326/c13 2->1 out
+2026-12-23T04:22:34.5645483Z frame=1261664 STANDINGS matchday 21 rows=20 matchesSave=True pointsTies=5 byGD=5 byGF=0 byClubId=0
+2026-12-23T04:22:34.9363649Z frame=1261745 click 'Resolve matchday (on Career Home)'
+2026-12-23T04:24:45.4146266Z frame=1321201 ROUNDS autosave played=22 expected=22
+2026-12-23T04:24:45.4274712Z frame=1321201 DISCIPLINE matchday 22 saveChanged=True saveBytes=119356 entries=163 yellowPlayers=162 yellows=235 suspendedNow=1 clubsWithSuspended=1 newBans=1 served=3 servedNotFielded=3 fieldedWhileSuspended=0 +ban p11/c0=2 -served p142/c5 1->0 out -served p256/c10 1->0 out -served p326/c13 1->0 out
+2026-12-23T04:24:45.5453560Z frame=1321226 STANDINGS matchday 22 rows=20 matchesSave=True pointsTies=7 byGD=7 byGF=0 byClubId=0
+2026-12-23T04:24:45.9000899Z frame=1321307 click 'Resolve matchday (on Career Home)'
+2026-12-23T04:26:56.1085750Z frame=1380634 ROUNDS autosave played=23 expected=23
+2026-12-23T04:26:56.1207574Z frame=1380634 DISCIPLINE matchday 23 saveChanged=True saveBytes=119372 entries=164 yellowPlayers=163 yellows=245 suspendedNow=3 clubsWithSuspended=2 newBans=2 served=1 servedNotFielded=1 fieldedWhileSuspended=0 +ban p21/c0=2 +ban p365/c14=1 -served p11/c0 2->1 out
+2026-12-23T04:26:56.2358030Z frame=1380659 STANDINGS matchday 23 rows=20 matchesSave=True pointsTies=5 byGD=4 byGF=1 byClubId=0
+2026-12-23T04:26:56.5809832Z frame=1380740 click 'Resolve matchday (on Career Home)'
+2026-12-23T04:29:06.6767667Z frame=1440066 ROUNDS autosave played=24 expected=24
+2026-12-23T04:29:06.6938299Z frame=1440066 DISCIPLINE matchday 24 saveChanged=True saveBytes=119420 entries=167 yellowPlayers=166 yellows=252 suspendedNow=2 clubsWithSuspended=2 newBans=1 served=3 servedNotFielded=3 fieldedWhileSuspended=0 +ban p490/c19=1 -served p11/c0 1->0 out -served p21/c0 2->1 out -served p365/c14 1->0 out
+2026-12-23T04:29:06.8104598Z frame=1440091 STANDINGS matchday 24 rows=20 matchesSave=True pointsTies=4 byGD=4 byGF=0 byClubId=0
+2026-12-23T04:29:07.1837201Z frame=1440172 click 'Resolve matchday (on Career Home)'
+2026-12-23T04:31:17.7516967Z frame=1499619 ROUNDS autosave played=25 expected=25
+2026-12-23T04:31:17.7627178Z frame=1499619 DISCIPLINE matchday 25 saveChanged=True saveBytes=119516 entries=173 yellowPlayers=172 yellows=264 suspendedNow=1 clubsWithSuspended=1 newBans=1 served=2 servedNotFielded=2 fieldedWhileSuspended=0 +ban p128/c5=2 -served p21/c0 1->0 out -served p490/c19 1->0 out
+2026-12-23T04:31:17.8903607Z frame=1499644 STANDINGS matchday 25 rows=20 matchesSave=True pointsTies=2 byGD=2 byGF=0 byClubId=0
+2026-12-23T04:31:18.2419870Z frame=1499725 click 'Resolve matchday (on Career Home)'
+2026-12-23T04:33:29.9778116Z frame=1558833 ROUNDS autosave played=26 expected=26
+2026-12-23T04:33:29.9913511Z frame=1558833 DISCIPLINE matchday 26 saveChanged=True saveBytes=119580 entries=177 yellowPlayers=176 yellows=275 suspendedNow=1 clubsWithSuspended=1 newBans=0 served=1 servedNotFielded=1 fieldedWhileSuspended=0 -served p128/c5 2->1 out
+2026-12-23T04:33:30.1165105Z frame=1558858 STANDINGS matchday 26 rows=20 matchesSave=True pointsTies=3 byGD=3 byGF=0 byClubId=0
+2026-12-23T04:33:30.4621140Z frame=1558939 click 'Resolve matchday (on Career Home)'
+2026-12-23T04:35:42.4125227Z frame=1618563 ROUNDS autosave played=27 expected=27
+2026-12-23T04:35:42.4250884Z frame=1618563 DISCIPLINE matchday 27 saveChanged=True saveBytes=119612 entries=179 yellowPlayers=179 yellows=286 suspendedNow=1 clubsWithSuspended=1 newBans=1 served=1 servedNotFielded=1 fieldedWhileSuspended=0 +ban p6/c0=2 -served p128/c5 1->0 out
+2026-12-23T04:35:42.5417160Z frame=1618588 STANDINGS matchday 27 rows=20 matchesSave=True pointsTies=5 byGD=3 byGF=2 byClubId=0
+2026-12-23T04:35:42.9007633Z frame=1618669 click 'Resolve matchday (on Career Home)'
+2026-12-23T04:37:53.4648051Z frame=1678207 ROUNDS autosave played=28 expected=28
+2026-12-23T04:37:53.4756546Z frame=1678207 DISCIPLINE matchday 28 saveChanged=True saveBytes=119692 entries=184 yellowPlayers=184 yellows=296 suspendedNow=2 clubsWithSuspended=2 newBans=1 served=1 servedNotFielded=1 fieldedWhileSuspended=0 +ban p106/c4=2 -served p6/c0 2->1 out
+2026-12-23T04:37:53.5967984Z frame=1678232 STANDINGS matchday 28 rows=20 matchesSave=True pointsTies=4 byGD=4 byGF=0 byClubId=0
+2026-12-23T04:37:53.9669598Z frame=1678313 click 'Resolve matchday (on Career Home)'
+2026-12-23T04:40:05.7915755Z frame=1737891 ROUNDS autosave played=29 expected=29
+2026-12-23T04:40:05.8032287Z frame=1737891 DISCIPLINE matchday 29 saveChanged=True saveBytes=119804 entries=191 yellowPlayers=189 yellows=307 suspendedNow=3 clubsWithSuspended=3 newBans=2 served=2 servedNotFielded=2 fieldedWhileSuspended=0 +ban p404/c16=2 +ban p428/c17=2 -served p6/c0 1->0 out -served p106/c4 2->1 out
+2026-12-23T04:40:05.9339948Z frame=1737916 STANDINGS matchday 29 rows=20 matchesSave=True pointsTies=4 byGD=4 byGF=0 byClubId=0
+2026-12-23T04:40:06.2884205Z frame=1737997 click 'Resolve matchday (on Career Home)'
+2026-12-23T04:42:18.3279152Z frame=1797591 ROUNDS autosave played=30 expected=30
+2026-12-23T04:42:18.3399385Z frame=1797591 DISCIPLINE matchday 30 saveChanged=True saveBytes=119884 entries=196 yellowPlayers=194 yellows=315 suspendedNow=3 clubsWithSuspended=3 newBans=1 served=3 servedNotFielded=3 fieldedWhileSuspended=0 +ban p288/c11=2 -served p106/c4 1->0 out -served p404/c16 2->1 out -served p428/c17 2->1 out
+2026-12-23T04:42:18.3409411Z frame=1797591 DUMP career home after matchday 30
+    [text] 53
+    [text] 75
+    [text] 157
+    [text] 232
+    [text] 11
+    [text] 2
+    [text] 17
+    [text] 30
+    [text] Thorncliff United (you)
+    [text] 8
+    [text] 57
+    [text] 14
+    [text] 54
+    [text] 68
+    [text] 7
+    [text] 6
+    [text] 17
+    [text] 30
+    [text] Quarrywood Town
+    [text] 7
+    [text] 60
+    [text] 22
+    [text] 42
+    [text] 64
+    [text] 6
+    [text] 6
+    [text] 18
+    [text] 30
+    [text] Belmont Rovers
+    [text] 6
+    [text] 60
+    [text] 42
+    [text] 34
+    [text] 76
+    [text] 6
+    [text] 6
+    [text] 18
+    [text] 30
+    [text] Langmere Athletic
+    [text] 5
+    [text] 60
+    [text] 58
+    [text] 39
+    [text] 97
+    [text] 6
+    [text] 6
+    [text] 18
+    [text] 30
+    [text] Juniper Park FC
+    [text] 4
+    [text] 60
+    [text] 61
+    [text] 29
+    [text] 90
+    [text] 6
+    [text] 6
+    [text] 18
+    [text] 30
+    [text] Halloway City
+    [text] 3
+    [text] 61
+    [text] 36
+    [text] 43
+    [text] 79
+    [text] 7
+    [text] 4
+    [text] 19
+    [text] 30
+    [text] Carrowmore City
+    [text] 2
+    [text] 79
+    [text] 64
+    [text] 14
+    [text] 78
+    [text] 1
+    [text] 4
+    [text] 25
+    [text] 30
+    [text] Dunhaven United
+    [text] 1
+    [button] Lower positions
+    [button] Your position
+    [button(disabled)] Higher positions
+    [text] Pts
+    [text] GD
+    [text] GA
+    [text] GF
+    [text] L
+    [text] D
+    [text] W
+    [text] P
+    [text] Club
+    [text] Pos
+    [text] Positions 1 to 8 of 20
+    [text] League table
+    [button] Return to Main Menu (without saving)
+    [button] Save to manual slot 3
+    [button] Save to manual slot 2
+    [button] Save to manual slot 1
+    [text] Saves may become incompatible until the release-readiness checkpoint. Keep a manual save before leaving.
+    [button] Schedule
+    [button] Availability
+    [button] Squad
+    [text] Round 30 results / Ironbridge United 1 - 3 Northgate United / Redmarsh Rovers 0 - 4 Juniper Park FC / Belmont Rovers 4 - 1 Granton Wanderers / Fernbrook FC 0 - 1 Kesgrave Rovers / Eastvale Athletic 9 - 7 Thorncliff United (you) / Halloway City 4 - 1 Pendleton City / Marlow Heath 1 - 2 Carrowmore City / Quarrywood Town 1 - 1 Langmere Athletic / Dunhaven United 5 - 0 Ashford Town / Oakenfield FC 4 - 0 Stanbury Athletic
+    [button] Advance one day
+    [text] Thorncliff United | Season 1, day 210 | Position 8 | Rounds 30/38 / Last action: Round resolved / Injured players: 3. Board target: position 10 or better. Objective on track. / Next: Marlow Heath (home), day 217, in 7 days.
+    [text] Career home
+
+2026-12-23T04:42:18.4753469Z frame=1797616 STANDINGS matchday 30 rows=20 matchesSave=True pointsTies=5 byGD=5 byGF=0 byClubId=0
+2026-12-23T04:42:18.8426665Z frame=1797697 click 'Resolve matchday (on Career Home)'
+2026-12-23T04:44:29.1756470Z frame=1856783 ROUNDS autosave played=31 expected=31
+2026-12-23T04:44:29.1876846Z frame=1856783 DISCIPLINE matchday 31 saveChanged=True saveBytes=119900 entries=197 yellowPlayers=197 yellows=328 suspendedNow=3 clubsWithSuspended=3 newBans=2 served=3 servedNotFielded=3 fieldedWhileSuspended=0 +ban p318/c12=2 +ban p331/c13=2 -served p288/c11 2->1 out -served p404/c16 1->0 out -served p428/c17 1->0 out
+2026-12-23T04:44:29.3130581Z frame=1856808 STANDINGS matchday 31 rows=20 matchesSave=True pointsTies=4 byGD=4 byGF=0 byClubId=0
+2026-12-23T04:44:29.6631425Z frame=1856889 click 'Resolve matchday (on Career Home)'
+2026-12-23T04:46:40.8251197Z frame=1916525 ROUNDS autosave played=32 expected=32
+2026-12-23T04:46:40.8367800Z frame=1916525 DISCIPLINE matchday 32 saveChanged=True saveBytes=119948 entries=200 yellowPlayers=199 yellows=331 suspendedNow=5 clubsWithSuspended=5 newBans=3 served=3 servedNotFielded=3 fieldedWhileSuspended=0 +ban p209/c8=2 +ban p464/c18=1 +ban p495/c19=2 -served p288/c11 1->0 out -served p318/c12 2->1 out -served p331/c13 2->1 out
+2026-12-23T04:46:40.9784210Z frame=1916560 STANDINGS matchday 32 rows=20 matchesSave=True pointsTies=6 byGD=5 byGF=1 byClubId=0
+2026-12-23T04:46:41.3480085Z frame=1916641 click 'Resolve matchday (on Career Home)'
+2026-12-23T04:48:52.6559079Z frame=1976021 ROUNDS autosave played=33 expected=33
+2026-12-23T04:48:52.6674543Z frame=1976021 DISCIPLINE matchday 33 saveChanged=True saveBytes=119980 entries=202 yellowPlayers=201 yellows=338 suspendedNow=5 clubsWithSuspended=4 newBans=3 served=5 servedNotFielded=5 fieldedWhileSuspended=0 +ban p321/c12=2 +ban p361/c14=2 +ban p370/c14=2 -served p209/c8 2->1 out -served p318/c12 1->0 out -served p331/c13 1->0 out -served p464/c18 1->0 out -served p495/c19 2->1 out
+2026-12-23T04:48:52.8121234Z frame=1976056 STANDINGS matchday 33 rows=20 matchesSave=True pointsTies=5 byGD=4 byGF=1 byClubId=0
+2026-12-23T04:48:53.1769673Z frame=1976137 click 'Resolve matchday (on Career Home)'
+2026-12-23T04:51:04.4673256Z frame=2035494 ROUNDS autosave played=34 expected=34
+2026-12-23T04:51:04.4803477Z frame=2035494 DISCIPLINE matchday 34 saveChanged=True saveBytes=120028 entries=205 yellowPlayers=202 yellows=343 suspendedNow=7 clubsWithSuspended=5 newBans=4 served=5 servedNotFielded=5 fieldedWhileSuspended=0 +ban p16/c0=2 +ban p34/c1=2 +ban p246/c9=2 +ban p314/c12=1 -served p209/c8 1->0 out -served p321/c12 2->1 out -served p361/c14 2->1 out -served p370/c14 2->1 out -served p495/c19 1->0 out
+2026-12-23T04:51:04.6153091Z frame=2035529 STANDINGS matchday 34 rows=20 matchesSave=True pointsTies=4 byGD=4 byGF=0 byClubId=0
+2026-12-23T04:51:04.9730552Z frame=2035610 click 'Resolve matchday (on Career Home)'
+2026-12-23T04:53:16.8831990Z frame=2094624 ROUNDS autosave played=35 expected=35
+2026-12-23T04:53:16.8933509Z frame=2094624 DISCIPLINE matchday 35 saveChanged=True saveBytes=120060 entries=207 yellowPlayers=204 yellows=352 suspendedNow=7 clubsWithSuspended=7 newBans=4 served=7 servedNotFielded=7 fieldedWhileSuspended=0 +ban p152/c6=2 +ban p204/c8=2 +ban p260/c10=2 +ban p347/c13=2 -served p16/c0 2->1 out -served p34/c1 2->1 out -served p246/c9 2->1 out -served p314/c12 1->0 out -served p321/c12 1->0 out -served p361/c14 1->0 out -served p370/c14 1->0 out
+2026-12-23T04:53:17.0120898Z frame=2094649 STANDINGS matchday 35 rows=20 matchesSave=True pointsTies=3 byGD=3 byGF=0 byClubId=0
+2026-12-23T04:53:17.3699204Z frame=2094730 click 'Resolve matchday (on Career Home)'
+2026-12-23T04:55:27.9175527Z frame=2153944 ROUNDS autosave played=36 expected=36
+2026-12-23T04:55:27.9316068Z frame=2153944 DISCIPLINE matchday 36 saveChanged=True saveBytes=120124 entries=211 yellowPlayers=209 yellows=365 suspendedNow=6 clubsWithSuspended=4 newBans=2 served=7 servedNotFielded=7 fieldedWhileSuspended=0 +ban p160/c6=2 +ban p267/c10=1 -served p16/c0 1->0 out -served p34/c1 1->0 out -served p152/c6 2->1 out -served p204/c8 2->1 out -served p246/c9 1->0 out -served p260/c10 2->1 out -served p347/c13 2->1 out
+2026-12-23T04:55:28.0636795Z frame=2153969 STANDINGS matchday 36 rows=20 matchesSave=True pointsTies=2 byGD=2 byGF=0 byClubId=0
+2026-12-23T04:55:28.4209849Z frame=2154050 click 'Resolve matchday (on Career Home)'
+2026-12-23T04:57:39.5560106Z frame=2213440 ROUNDS autosave played=37 expected=37
+2026-12-23T04:57:39.5665211Z frame=2213440 DISCIPLINE matchday 37 saveChanged=True saveBytes=120156 entries=213 yellowPlayers=211 yellows=373 suspendedNow=6 clubsWithSuspended=4 newBans=5 served=6 servedNotFielded=6 fieldedWhileSuspended=0 +ban p88/c3=2 +ban p101/c4=2 +ban p126/c5=2 +ban p145/c5=2 +ban p166/c6=1 -served p152/c6 1->0 out -served p160/c6 2->1 out -served p204/c8 1->0 out -served p260/c10 1->0 out -served p267/c10 1->0 out -served p347/c13 1->0 out
+2026-12-23T04:57:39.6903327Z frame=2213465 STANDINGS matchday 37 rows=20 matchesSave=True pointsTies=4 byGD=4 byGF=0 byClubId=0
+2026-12-23T04:57:40.0868423Z frame=2213546 click 'Resolve matchday (on Career Home)'
+2026-12-23T04:59:51.7774603Z frame=2273657 ROUNDS autosave played=38 expected=38
+2026-12-23T04:59:51.7876094Z frame=2273657 DISCIPLINE matchday 38 saveChanged=True saveBytes=120204 entries=216 yellowPlayers=214 yellows=382 suspendedNow=6 clubsWithSuspended=5 newBans=2 served=6 servedNotFielded=6 fieldedWhileSuspended=0 +ban p195/c7=2 +ban p231/c9=2 -served p88/c3 2->1 out -served p101/c4 2->1 out -served p126/c5 2->1 out -served p145/c5 2->1 out -served p160/c6 1->0 out -served p166/c6 1->0 out
+2026-12-23T04:59:51.7901700Z frame=2273657 DUMP career home after matchday 38
+    [text] 70
+    [text] 33
+    [text] 55
+    [text] 88
+    [text] 10
+    [text] 7
+    [text] 21
+    [text] 38
+    [text] Carrowmore City
+    [text] 8
+    [text] 70
+    [text] 38
+    [text] 54
+    [text] 92
+    [text] 8
+    [text] 10
+    [text] 20
+    [text] 38
+    [text] Langmere Athletic
+    [text] 7
+    [text] 73
+    [text] 22
+    [text] 61
+    [text] 83
+    [text] 9
+    [text] 7
+    [text] 22
+    [text] 38
+    [text] Quarrywood Town
+    [text] 6
+    [text] 74
+    [text] 150
+    [text] 186
+    [text] 336
+    [text] 12
+    [text] 2
+    [text] 24
+    [text] 38
+    [text] Thorncliff United (you)
+    [text] 5
+    [text] 76
+    [text] 40
+    [text] 48
+    [text] 88
+    [text] 8
+    [text] 7
+    [text] 23
+    [text] 38
+    [text] Belmont Rovers
+    [text] 4
+    [text] 76
+    [text] 70
+    [text] 40
+    [text] 110
+    [text] 8
+    [text] 7
+    [text] 23
+    [text] 38
+    [text] Halloway City
+    [text] 3
+    [text] 77
+    [text] 67
+    [text] 52
+    [text] 119
+    [text] 7
+    [text] 8
+    [text] 23
+    [text] 38
+    [text] Juniper Park FC
+    [text] 2
+    [text] 103
+    [text] 89
+    [text] 18
+    [text] 107
+    [text] 1
+    [text] 4
+    [text] 33
+    [text] 38
+    [text] Dunhaven United
+    [text] 1
+    [button] Lower positions
+    [button] Your position
+    [button(disabled)] Higher positions
+    [text] Pts
+    [text] GD
+    [text] GA
+    [text] GF
+    [text] L
+    [text] D
+    [text] W
+    [text] P
+    [text] Club
+    [text] Pos
+    [text] Positions 1 to 8 of 20
+    [text] League table
+    [button] Return to Main Menu (without saving)
+    [button] Save to manual slot 3
+    [button] Save to manual slot 2
+    [button] Save to manual slot 1
+    [text] Saves may become incompatible until the release-readiness checkpoint. Keep a manual save before leaving.
+    [button] Schedule
+    [button] Availability
+    [button] Squad
+    [text] Round 38 results / Dunhaven United 3 - 0 Northgate United / Oakenfield FC 0 - 4 Quarrywood Town / Stanbury Athletic 2 - 3 Marlow Heath / Ashford Town 1 - 1 Halloway City / Langmere Athletic 1 - 0 Eastvale Athletic / Carrowmore City 0 - 3 Fernbrook FC / Pendleton City 1 - 4 Belmont Rovers / Thorncliff United (you) 17 - 2 Redmarsh Rovers / Kesgrave Rovers 1 - 0 Ironbridge United / Granton Wanderers 0 - 3 Juniper Park FC
+    [button] Advance one day
+    [text] Thorncliff United | Season 1, day 266 | Position 5 | Rounds 38/38 / Last action: Round resolved / Injured players: 2. Board target: position 10 or better. Objective on track. / No remaining fixture this season.
+    [text] Career home
+
+2026-12-23T04:59:51.9087490Z frame=2273682 STANDINGS matchday 38 rows=20 matchesSave=True pointsTies=3 byGD=3 byGF=0 byClubId=0
+2026-12-23T04:59:51.9937700Z frame=2273703 DUMP career home at season end (38 matchdays, 267 day steps)
+    [text] 70
+    [text] 33
+    [text] 55
+    [text] 88
+    [text] 10
+    [text] 7
+    [text] 21
+    [text] 38
+    [text] Carrowmore City
+    [text] 8
+    [text] 70
+    [text] 38
+    [text] 54
+    [text] 92
+    [text] 8
+    [text] 10
+    [text] 20
+    [text] 38
+    [text] Langmere Athletic
+    [text] 7
+    [text] 73
+    [text] 22
+    [text] 61
+    [text] 83
+    [text] 9
+    [text] 7
+    [text] 22
+    [text] 38
+    [text] Quarrywood Town
+    [text] 6
+    [text] 74
+    [text] 150
+    [text] 186
+    [text] 336
+    [text] 12
+    [text] 2
+    [text] 24
+    [text] 38
+    [text] Thorncliff United (you)
+    [text] 5
+    [text] 76
+    [text] 40
+    [text] 48
+    [text] 88
+    [text] 8
+    [text] 7
+    [text] 23
+    [text] 38
+    [text] Belmont Rovers
+    [text] 4
+    [text] 76
+    [text] 70
+    [text] 40
+    [text] 110
+    [text] 8
+    [text] 7
+    [text] 23
+    [text] 38
+    [text] Halloway City
+    [text] 3
+    [text] 77
+    [text] 67
+    [text] 52
+    [text] 119
+    [text] 7
+    [text] 8
+    [text] 23
+    [text] 38
+    [text] Juniper Park FC
+    [text] 2
+    [text] 103
+    [text] 89
+    [text] 18
+    [text] 107
+    [text] 1
+    [text] 4
+    [text] 33
+    [text] 38
+    [text] Dunhaven United
+    [text] 1
+    [button] Lower positions
+    [button] Your position
+    [button(disabled)] Higher positions
+    [text] Pts
+    [text] GD
+    [text] GA
+    [text] GF
+    [text] L
+    [text] D
+    [text] W
+    [text] P
+    [text] Club
+    [text] Pos
+    [text] Positions 1 to 8 of 20
+    [text] League table
+    [button] Return to Main Menu (without saving)
+    [button] Save to manual slot 3
+    [button] Save to manual slot 2
+    [button] Save to manual slot 1
+    [text] Saves may become incompatible until the release-readiness checkpoint. Keep a manual save before leaving.
+    [button] Schedule
+    [button] Availability
+    [button] Squad
+    [text] Round 38 results / Dunhaven United 3 - 0 Northgate United / Oakenfield FC 0 - 4 Quarrywood Town / Stanbury Athletic 2 - 3 Marlow Heath / Ashford Town 1 - 1 Halloway City / Langmere Athletic 1 - 0 Eastvale Athletic / Carrowmore City 0 - 3 Fernbrook FC / Pendleton City 1 - 4 Belmont Rovers / Thorncliff United (you) 17 - 2 Redmarsh Rovers / Kesgrave Rovers 1 - 0 Ironbridge United / Granton Wanderers 0 - 3 Juniper Park FC
+    [button] Start next season
+    [text] Thorncliff United | Season 1, day 267 | Position 5 | Rounds 38/38 / Last action: Day advanced / Injured players: 2. Board target: position 10 or better. Objective on track. / No remaining fixture this season.
+    [text] Career home
+
+2026-12-23T04:59:51.9957566Z frame=2273703 SUMMARY matchdays=38 daySteps=267 minutes=84.0 banEvents=67 distinctBannedPlayers=61 distinctClubsWithABan=20 banMatchesServed=119 servedNotFielded=119 fieldedWhileSuspended=0 peakSuspended=7 standingsReadbacks=38 readbacksWithFailures=0 truncatedCells=0 pointsTies=202 byGD=174 byGF=19 byClubId=9 failures=0
+2026-12-23T04:59:51.9967560Z frame=2273703 TIEBREAK-EVIDENCE complete
+2026-12-23T04:59:52.0072701Z frame=2273703 click 'Start next season'
+2026-12-23T04:59:52.0601874Z frame=2273713 DUMP career home after Start next season
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] Thorncliff United (you)
+    [text] 20
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] Stanbury Athletic
+    [text] 19
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] Redmarsh Rovers
+    [text] 18
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] 0
+    [text] Quarrywood Town
+    [text] 17
+    [button(disabled)] Lower positions
+    [button] Your position
+    [button] Higher positions
+    [text] Pts
+    [text] GD
+    [text] GA
+    [text] GF
+    [text] L
+    [text] D
+    [text] W
+    [text] P
+    [text] Club
+    [text] Pos
+    [text] Positions 17 to 20 of 20
+    [text] League table
+    [button] Return to Main Menu (without saving)
+    [button] Save to manual slot 3
+    [button] Save to manual slot 2
+    [button] Save to manual slot 1
+    [text] Saves may become incompatible until the release-readiness checkpoint. Keep a manual save before leaving.
+    [button] Schedule
+    [button] Availability
+    [button] Squad
+    [button] Advance one day
+    [text] Thorncliff United | Season 2, day 267 | Position 20 | Rounds 0/38 / Last action: New season started / Injured players: 2. Board target: position 10 or better. Objective off track. / Next: Redmarsh Rovers (home), day 322, in 55 days.
+    [text] Career home
+
+2026-12-23T04:59:52.0703980Z frame=2273713 ROLL shownSeason 1->2 savedSeason 0->1 playedAfter=0 nextSeasonStillOffered=False overview='Thorncliff United | Season 2, day 267 | Position 20 | Rounds 0/38
+Last action: New season started
+Injured players: 2. Board target: position 10 or better. Objective off track.
+Next: Redmarsh Rovers (home), day 322, in 55 days.'
+2026-12-23T04:59:52.0719596Z frame=2273714 RESULT PASS
+2026-12-23T04:59:53.0581994Z frame=2274424 Application.Quit(0) failures=0

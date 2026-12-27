@@ -1,0 +1,31 @@
+# Source identity - pinned-host Unity run of codex/human-systems-t0 at caabfc27 (PR #601 head)
+# Created December 26, 2026. One new detached worktree, used for the compile and then the EditMode run.
+
+commit: caabfc27ce2e731ad70d86139e34638c1764fa00 ("Merge main (PRs #599 and #600) into the Human Systems #33 branch")
+contains origin/main 1b722ea9 (PR #600 merged): yes; it was still the head of origin/main after the runs
+tree (root): ad6cc4bd47c8969762accd3a35a91564145f511a
+tree src: 882a75f98f3d8928742b37b9959f866ec0033d15
+tree src/human-systems: 68fbc990defaaec3db99a66a8441e21fe611d8d2
+tree Packages: d71ce2b8dcdf897a4088717b7847023315f9423b
+tree ProjectSettings: 5dec802e2a7397b9e02b933200a8db0860bc5eea
+tree Assets: 59605cb658b051be53d5d7dc1b224ebe3965caa1
+src changes against origin/main: 44 files, all new: src/human-systems (43) and src/human-systems.meta. No existing
+  src file changed, and Assets, Packages and ProjectSettings are the same as main's.
+main's src tree is 29b5b3f8e9c3b49bc37e34d26f8a8bfbe7c0bd24, the tree of the PR #600 host run at 300b69f9
+  (../host-pr600-300b69f9-20261226/).
+
+worktree: detached git worktree, sparse: everything except docs/tracking/evidence/; Git LFS content pulled for src/
+  and Assets/ before the compile (src/deterministic-sim/native/td_mxcsr.dll, 102,912 bytes)
+Assets/Scripts: directory junction -> <worktree>/src (created after checkout; deliberately untracked)
+Library before the compile: absent
+worktree modifications after the compile and after the EditMode run: none (git status --porcelain: 0 lines), so no
+  .meta file was missing
+TD_* environment variables: none set
+
+run: compile start 2026-12-27T01:54:24Z; end 2026-12-27T01:55:39Z exit=0
+run: editmode TacticalDirector.HumanSystems.Tests start 2026-12-27T01:55:56Z; end 2026-12-27T01:56:07Z exit=0
+The EditMode run reported head=caabfc27ce2e731ad70d86139e34638c1764fa00 at its start.
+The runs were on the evening of December 26, 2026, host time (UTC-8), which is December 27 in UTC.
+
+unity: 6000.4.9f1 (f7258d6eebbe), revision 16197005
+host: owner's Windows 11 Home 10.0.26300 (x64) machine, Mono scripting backend; owner's Editor and checkout not used

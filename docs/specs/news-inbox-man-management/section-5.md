@@ -1,10 +1,11 @@
 # News, Inbox & Man-Management #46 — Section 5: Test Plan
 
 **Created:** July 27, 2026
-**Last Updated:** December 24, 2026 (v0.3 — ERR-030-061: oldest-first and transfer-drop tests)
+**Last Updated:** December 24, 2026 (v0.4 — ERR-030-061: same-day queue order across a save)
+**Last Updated (prior):** December 24, 2026 (v0.3 — ERR-030-061: oldest-first and transfer-drop tests)
 **Last Updated (prior):** December 23, 2026 (v0.2 — ERR-046-001: man-management deltas go to their own #33 morale cause)
 **Last Updated (prior):** July 27, 2026 (v0.1 — initial section-file set)
-**Version:** 0.3
+**Version:** 0.4
 **Status:** APPROVED
 
 ---
@@ -73,6 +74,7 @@ Note the **two distinct scopes**; conflating them would overstate what the minim
 | T-NW-I-008 | The two format versions move **independently**. |
 | T-NW-I-009 | **`HUMAN_SYSTEMS_SAVE_FORMAT_VERSION` is untouched** — #46 adds one `MoraleCause` value to #33's existing `(cause, strength)` list and no field (ERR-046-001). #46 stores only its undelivered deltas. |
 | T-NW-I-010 | **Cursor stability across a source append** (FR-NW-012 / `InboxCursors`): adding a new `SourceTag` **extends** the array and leaves every existing source's next id unchanged — the lock that makes the per-source allocator APPEND-safe. |
+| T-NW-I-011 | **Saved queue order** (FR-NW-025, Appendix B): `+150` then `−30` for one player **on the same day**, saved and restored before delivery, come back `+150` then `−30`; recorded the other way round, they come back the other way round. Another player's row is recorded between them. The test fills the store directly, because the talk window normally stops a second talk that day. |
 
 ## 5.6 Localization compliance (#49)
 
@@ -140,4 +142,5 @@ where a query-time mutation (§3.2) would surface, since only a composed save/re
 | 0.1 | 2026-07-27 | — | Initial §5. The two identity scopes are separate tests (T-NW-ID-001/002) because only the second describes the shipped minimal tier; T-NW-U-009 is flagged as **the KD-7 lock**, since a query that writes would oblige #46 to take a tick slot; T-NW-LOC-002/003 are separate because the two enums fail in two different ways and checking one proves nothing about the other; T-NW-BOUND-004 asserts producer-immutability over the **projectors**, the one place a foreign write can hide given #46 references nothing. Status IN REVIEW. |
 | 0.2 | 2026-12-23 | — | **ERR-046-001**: T-NW-ID-002, T-NW-I-002 and T-NW-I-009 follow #46's own #33 cause. |
 | 0.3 | 2026-12-24 | — | **ERR-030-061** (PR #601 review): T-NW-I-001 covers delivery order and T-NW-I-004 both kinds of departure. |
+| 0.4 | 2026-12-24 | — | **ERR-030-061** (PR #601 second review): T-NW-I-011 added. |
 #endregion

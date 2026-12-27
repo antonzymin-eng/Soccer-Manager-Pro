@@ -1,0 +1,82 @@
+driver check at f87c19158dade6a481538c5cb69b0233c5813079 (uncommitted paths under src/ and tools/pm2-acceptance/: 0)
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.13
+in order: failures=0
+rows 1 and 2 swapped: failures=2
+   FAIL rows 1 and 2 swapped: row 1 of page 'Positions 1 to 8 of 20' shows Pos 2, expected 1
+   FAIL rows 1 and 2 swapped: row 2 of page 'Positions 1 to 8 of 20' shows Pos 1, expected 2
+heading names 9 rows: failures=1
+   FAIL heading names 9 rows: heading 'Positions 1 to 9 of 20' but 8 rows are shown
+page starts at 9: failures=1
+   FAIL page starts at 9: heading 'Positions 9 to 16 of 20' starts at 9, expected 1
+first club cell hidden: failures=1
+   FAIL first club cell hidden: displayed row 1, column 2 ('Club 1') never renders inside the viewport
+first club cell transparent: failures=1
+   FAIL first club cell transparent: displayed row 1, column 2 ('Club 1') never renders inside the viewport
+tall page, scrolling reveals every row: failures=0
+tall page, last rows never reachable: failures=30
+   FAIL tall page, last rows never reachable: displayed row 6, column 1 ('6') never renders inside the viewport
+   FAIL tall page, last rows never reachable: displayed row 6, column 2 ('Club 6') never renders inside the viewport
+   FAIL tall page, last rows never reachable: displayed row 6, column 3 ('1') never renders inside the viewport
+   FAIL tall page, last rows never reachable: displayed row 6, column 4 ('0') never renders inside the viewport
+   FAIL tall page, last rows never reachable: displayed row 6, column 5 ('0') never renders inside the viewport
+   FAIL tall page, last rows never reachable: displayed row 6, column 6 ('1') never renders inside the viewport
+   FAIL tall page, last rows never reachable: displayed row 6, column 7 ('0') never renders inside the viewport
+   FAIL tall page, last rows never reachable: displayed row 6, column 8 ('1') never renders inside the viewport
+   FAIL tall page, last rows never reachable: displayed row 6, column 9 ('-1') never renders inside the viewport
+   FAIL tall page, last rows never reachable: displayed row 6, column 10 ('24') never renders inside the viewport
+   FAIL tall page, last rows never reachable: displayed row 7, column 1 ('7') never renders inside the viewport
+   FAIL tall page, last rows never reachable: displayed row 7, column 2 ('Club 7') never renders inside the viewport
+   FAIL tall page, last rows never reachable: displayed row 7, column 3 ('1') never renders inside the viewport
+   FAIL tall page, last rows never reachable: displayed row 7, column 4 ('0') never renders inside the viewport
+   FAIL tall page, last rows never reachable: displayed row 7, column 5 ('0') never renders inside the viewport
+   FAIL tall page, last rows never reachable: displayed row 7, column 6 ('1') never renders inside the viewport
+   FAIL tall page, last rows never reachable: displayed row 7, column 7 ('0') never renders inside the viewport
+   FAIL tall page, last rows never reachable: displayed row 7, column 8 ('1') never renders inside the viewport
+   FAIL tall page, last rows never reachable: displayed row 7, column 9 ('-1') never renders inside the viewport
+   FAIL tall page, last rows never reachable: displayed row 7, column 10 ('23') never renders inside the viewport
+   FAIL tall page, last rows never reachable: displayed row 8, column 1 ('8') never renders inside the viewport
+   FAIL tall page, last rows never reachable: displayed row 8, column 2 ('Club 8') never renders inside the viewport
+   FAIL tall page, last rows never reachable: displayed row 8, column 3 ('1') never renders inside the viewport
+   FAIL tall page, last rows never reachable: displayed row 8, column 4 ('0') never renders inside the viewport
+   FAIL tall page, last rows never reachable: displayed row 8, column 5 ('0') never renders inside the viewport
+   FAIL tall page, last rows never reachable: displayed row 8, column 6 ('1') never renders inside the viewport
+   FAIL tall page, last rows never reachable: displayed row 8, column 7 ('0') never renders inside the viewport
+   FAIL tall page, last rows never reachable: displayed row 8, column 8 ('1') never renders inside the viewport
+   FAIL tall page, last rows never reachable: displayed row 8, column 9 ('-1') never renders inside the viewport
+   FAIL tall page, last rows never reachable: displayed row 8, column 10 ('22') never renders inside the viewport
+truncated club cell (no failed check): failures=0
+truncated club cell: result=INCOMPLETE: truncation: flagged=1 captured=0 skipped=0
+rows laid out bottom to top, hierarchy in order: failures=8
+   FAIL rows laid out bottom to top, hierarchy in order: row 1 of page 'Positions 1 to 8 of 20' shows Pos 8, expected 1
+   FAIL rows laid out bottom to top, hierarchy in order: row 2 of page 'Positions 1 to 8 of 20' shows Pos 7, expected 2
+   FAIL rows laid out bottom to top, hierarchy in order: row 3 of page 'Positions 1 to 8 of 20' shows Pos 6, expected 3
+   FAIL rows laid out bottom to top, hierarchy in order: row 4 of page 'Positions 1 to 8 of 20' shows Pos 5, expected 4
+   FAIL rows laid out bottom to top, hierarchy in order: row 5 of page 'Positions 1 to 8 of 20' shows Pos 4, expected 5
+   FAIL rows laid out bottom to top, hierarchy in order: row 6 of page 'Positions 1 to 8 of 20' shows Pos 3, expected 6
+   FAIL rows laid out bottom to top, hierarchy in order: row 7 of page 'Positions 1 to 8 of 20' shows Pos 2, expected 7
+   FAIL rows laid out bottom to top, hierarchy in order: row 8 of page 'Positions 1 to 8 of 20' shows Pos 1, expected 8
+truncated heading (no failed check): failures=0
+truncated club cell: result=INCOMPLETE: truncation: flagged=1 captured=0 skipped=0
+truncated cell is captured when detected: failures=1
+   FAIL driver exception
+   FAIL failures=1 completed=False phase=98
+truncated cell captured: written=True captures=1 scrollAtCapture=0.275 cellInViewThere=True restored=True recordedAfterArrival=True (captured 1.1 s, recorded 3.1 s)
+screenshot never written: failures=1
+   FAIL driver exception
+   FAIL failures=1 completed=False phase=98
+screenshot never written: recordedMissing=True afterDeadline=True (captured 1.1 s, recorded 6.1 s)
+matchday that does not advance the autosave: clicks=1 ended=True
+no-op paging button: phase=99 result=FAIL failures=1 completed=False phase=98
+wrong snapshot restored: refused=True
+matching snapshot restored: accepted=True
+stale manual-2, no manual-3: result=FAIL failures=1 completed=False phase=0
+roll happened: failures=0
+roll failed (nothing changed): failures=5
+screen moved but save did not: failures=2
+HARNESS OK
+exit=0

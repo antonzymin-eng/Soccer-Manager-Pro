@@ -1,10 +1,11 @@
 # News, Inbox & Man-Management #46 — Section 7: Future Extensions & T-Phase Plan
 
 **Created:** July 27, 2026
-**Last Updated:** December 24, 2026 (v0.5 — ERR-030-061: the transfer-drop finding is decided)
+**Last Updated:** December 24, 2026 (v0.6 — ERR-030-061: the hook is renamed `OnPlayerDeparted`)
+**Last Updated (prior):** December 24, 2026 (v0.5 — ERR-030-061: the transfer-drop finding is decided)
 **Last Updated (prior):** December 23, 2026 (v0.4 — ERR-046-001: man-management deltas go to their own #33 morale cause)
 **Last Updated (prior):** November 2, 2026 (v0.3 — §7.6 records ERR-031-005 consequences under roadmap C6; prior: October 30, 2026 (v0.2 — §7.5 records implementation-time findings under roadmap C6; prior: July 27, 2026 (v0.1 — initial section-file set)))
-**Version:** 0.5
+**Version:** 0.6
 **Status:** APPROVED
 
 ---
@@ -134,7 +135,7 @@ spec has none, so its affected text is listed here and rewritten at the landing 
 - **#28's season boundary is live and staged (ERR-028-025, October 19, 2026).** #30 §3.5 now prepares
   #28's boundary plan at step (d), commits it after (e), and then drops each retiree's per-player state by
   iterating `boundary.RetiredPlayerIds` (the #44 FR-DC-013 line); anything that can fail is staged before the
-  commits, as (d′) and (d″) are. Hook the FR-NW-028 pending-delta drop for a retiring target the same way at T3, so a roll that
+  commits, as (d′) and (d″) are. Hook `OnPlayerDeparted` (FR-NW-028) for a retiring player the same way at T3, so a roll that
   fails before the commits leaves this spec's state untouched and a re-run does not drop twice.
 
 #region VersionHistory
@@ -145,4 +146,5 @@ spec has none, so its affected text is listed here and rewritten at the landing 
 | 0.3 | 2026-11-02 | — | §7.6: C6 findings recorded after ERR-031-005 (ERR-031-005: #31 producer, FR-NW-028 boundary; #28 staged season boundary). No normative text changed. |
 | 0.4 | 2026-12-23 | — | **ERR-046-001**: the T3 failure note and R-6 follow #46's own #33 cause. |
 | 0.5 | 2026-12-24 | — | **ERR-030-061** (PR #601 review): §7.6 records that an accepted transfer drops undelivered deltas; T3 builds it. |
+| 0.6 | 2026-12-24 | — | **ERR-030-061** (PR #601 second review): §7.6 names `OnPlayerDeparted`. |
 #endregion

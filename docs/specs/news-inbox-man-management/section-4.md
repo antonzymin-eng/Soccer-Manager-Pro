@@ -1,10 +1,11 @@
 # News, Inbox & Man-Management #46 — Section 4: Architecture
 
 **Created:** July 27, 2026
-**Last Updated:** December 24, 2026 (v0.3 — ERR-030-061: whole-queue drain and the transfer drop)
+**Last Updated:** December 24, 2026 (v0.4 — ERR-030-061: the hook is renamed `OnPlayerDeparted`)
+**Last Updated (prior):** December 24, 2026 (v0.3 — ERR-030-061: whole-queue drain and the transfer drop)
 **Last Updated (prior):** December 23, 2026 (v0.2 — ERR-046-001: man-management deltas go to their own #33 morale cause)
 **Last Updated (prior):** July 27, 2026 (v0.1 — initial section-file set)
-**Version:** 0.3
+**Version:** 0.4
 **Status:** APPROVED
 
 ---
@@ -157,7 +158,7 @@ while inbox.TryTakePendingDelta(playerId, out var d):                   # until 
     humanSystems.RecordReason(playerId, MoraleCause.ManagerTalk, d)     # cause allocated by #33 at T3
 ```
 
-**#30 also calls `inbox.DropPendingDeltas(playerId)`** when a player retires and when a transfer is accepted (FR-NW-028,
+**#30 also calls `inbox.OnPlayerDeparted(playerId)`** when a player retires and when a transfer is accepted (FR-NW-028,
 #30 §3.3.3). It must land with the drain, or a sold player takes an undelivered effect to his new club.
 
 **Each producer keeps its own cause (ERR-046-001).** ERR-030-024 generalized the drain to a loop over producers that
@@ -205,4 +206,5 @@ code holding both sides, and a projector that mutated its producer while reading
 | 0.1 | 2026-07-27 | — | Initial §4 (leaf-at-every-tier assembly + DAG with the FR-LW-031 consequence spelled out, the CS0104 pre-check with both deliberate non-collisions, file layout with the three deliberate absences, the root projectors and their per-producer sites, the `InboxTextBoundary` adapter and the two-enum split, the #30 drain generalization, save composition, neighbour contracts). The standing review item is scoped to the **projectors** rather than to #46 — #46 references nothing, so the only place a foreign write could hide is root-side code holding both sides. Status IN REVIEW. |
 | 0.2 | 2026-12-23 | — | **ERR-046-001**: §4.5 records under #46's own #33 cause; §4.6 and §4.7 follow. |
 | 0.3 | 2026-12-24 | — | **ERR-030-061** (PR #601 review): §4.5 drains until empty and names the `DropPendingDeltas` call. |
+| 0.4 | 2026-12-24 | — | **ERR-030-061** (PR #601 second review): §4.5 names `OnPlayerDeparted`, which replaces `DropPendingDeltas`. |
 #endregion

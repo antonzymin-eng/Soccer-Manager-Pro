@@ -1,0 +1,56 @@
+EditMode summary - PR #601 head caabfc27 (created December 26, 2026)
+D-01a scope: the one assembly named for this check, run whole in its own Unity process.
+
+Run: -runTests -testPlatform EditMode -assemblyNames "TacticalDirector.HumanSystems.Tests" (run-editmode.sh.txt)
+Unity exit code 0. Run once; nothing was rerun.
+The totals and lists below are generated from the NUnit XML in this directory.
+
+## TacticalDirector.HumanSystems.Tests
+test-run: total="36" passed="36" failed="0" inconclusive="0" skipped="0" start-time="2026-12-27 01:56:06Z" end-time="2026-12-27 01:56:06Z" duration="0.1289111"
+Non-passing (failed/inconclusive): none
+Skipped: none
+Fixtures: 2 (HumanSystemsT0Tests 7, MoraleReasonTests 29)
+Slowest: ['Tests.HumanSystemsT0Tests.CliquesUseMutualStrictThresholdAndFollowTransitiveConnections 0.022 s', 'Tests.HumanSystemsT0Tests.CommittedViewCopiesOrderedPairsAndStrengthsAtTheRouteBoundary 0.005 s', 'Tests.HumanSystemsT0Tests.DayGuardMakesRetriesSafeAndRejectsSkippedBackwardsAndReservedDays 0.004 s']
+Baseline: none. The assembly is new in this PR, so there is no earlier Unity run to compare with.
+  + Passed TacticalDirector.HumanSystems.Tests.HumanSystemsT0Tests.CliquesUseMutualStrictThresholdAndFollowTransitiveConnections
+  + Passed TacticalDirector.HumanSystems.Tests.HumanSystemsT0Tests.CommittedViewCopiesOrderedPairsAndStrengthsAtTheRouteBoundary
+  + Passed TacticalDirector.HumanSystems.Tests.HumanSystemsT0Tests.DayGuardMakesRetriesSafeAndRejectsSkippedBackwardsAndReservedDays
+  + Passed TacticalDirector.HumanSystems.Tests.HumanSystemsT0Tests.InvalidProfilesAndInputsFailBeforeChangingState
+  + Passed TacticalDirector.HumanSystems.Tests.HumanSystemsT0Tests.NeutralSeedsStayNeutralOnWorldDayZero
+  + Passed TacticalDirector.HumanSystems.Tests.HumanSystemsT0Tests.RelationshipDaysHoldCommittedStrengthAndRejectGaps
+  + Passed TacticalDirector.HumanSystems.Tests.HumanSystemsT0Tests.RelationshipStoreRejectsIdsOutsideTheActualRosterAndInvalidStrengths
+  + Passed TacticalDirector.HumanSystems.Tests.MoraleReasonTests.AvailabilityDoesNotChangeTheResultsReason
+  + Passed TacticalDirector.HumanSystems.Tests.MoraleReasonTests.ChangeOfClubKeepsOnlyTheLongInjuryAndStartsSettlingIn
+  + Passed TacticalDirector.HumanSystems.Tests.MoraleReasonTests.DayInputAcceptsOnlyInRangeStandingValues
+  + Passed TacticalDirector.HumanSystems.Tests.MoraleReasonTests.DayStepRejectsCorruptStrengthsBeforeChangingState
+  + Passed TacticalDirector.HumanSystems.Tests.MoraleReasonTests.DefeatThenWinFollowsTheWorkedExample(10,System.Int32[])
+  + Passed TacticalDirector.HumanSystems.Tests.MoraleReasonTests.DefeatThenWinFollowsTheWorkedExample(20,System.Int32[])
+  + Passed TacticalDirector.HumanSystems.Tests.MoraleReasonTests.EachResultIsRecordedOnceForEveryListedPlayer(Draw,Even,0)
+  + Passed TacticalDirector.HumanSystems.Tests.MoraleReasonTests.EachResultIsRecordedOnceForEveryListedPlayer(Draw,Favourite,-20)
+  + Passed TacticalDirector.HumanSystems.Tests.MoraleReasonTests.EachResultIsRecordedOnceForEveryListedPlayer(Draw,Underdog,20)
+  + Passed TacticalDirector.HumanSystems.Tests.MoraleReasonTests.EachResultIsRecordedOnceForEveryListedPlayer(Loss,Even,-40)
+  + Passed TacticalDirector.HumanSystems.Tests.MoraleReasonTests.EachResultIsRecordedOnceForEveryListedPlayer(Loss,Favourite,-60)
+  + Passed TacticalDirector.HumanSystems.Tests.MoraleReasonTests.EachResultIsRecordedOnceForEveryListedPlayer(Loss,Underdog,-20)
+  + Passed TacticalDirector.HumanSystems.Tests.MoraleReasonTests.EachResultIsRecordedOnceForEveryListedPlayer(Win,Even,40)
+  + Passed TacticalDirector.HumanSystems.Tests.MoraleReasonTests.EachResultIsRecordedOnceForEveryListedPlayer(Win,Favourite,20)
+  + Passed TacticalDirector.HumanSystems.Tests.MoraleReasonTests.EachResultIsRecordedOnceForEveryListedPlayer(Win,Underdog,60)
+  + Passed TacticalDirector.HumanSystems.Tests.MoraleReasonTests.EventReasonsStopAtTheirCapAndFadeToExactlyZeroOnBothSides(RecentResults,150,52)
+  + Passed TacticalDirector.HumanSystems.Tests.MoraleReasonTests.EventReasonsStopAtTheirCapAndFadeToExactlyZeroOnBothSides(SettlingIn,100,83)
+  + Passed TacticalDirector.HumanSystems.Tests.MoraleReasonTests.EventRecordedAfterTheDaysStepActsOnTheNextDay
+  + Passed TacticalDirector.HumanSystems.Tests.MoraleReasonTests.EveryCauseKeepsItsSavedValueAndHasRules
+  + Passed TacticalDirector.HumanSystems.Tests.MoraleReasonTests.InvalidRecordsFailBeforeChangingAnyPlayer
+  + Passed TacticalDirector.HumanSystems.Tests.MoraleReasonTests.LongInjuryIsReplacedDailyAndEndsWithItsCondition
+  + Passed TacticalDirector.HumanSystems.Tests.MoraleReasonTests.MoraleStaysInRangeWhenReasonsReachPastItsEnds
+  + Passed TacticalDirector.HumanSystems.Tests.MoraleReasonTests.ReasonsReportStrengthAndEffectInCauseOrder(1,127)
+  + Passed TacticalDirector.HumanSystems.Tests.MoraleReasonTests.ReasonsReportStrengthAndEffectInCauseOrder(10,100)
+  + Passed TacticalDirector.HumanSystems.Tests.MoraleReasonTests.ReasonsReportStrengthAndEffectInCauseOrder(20,70)
+  + Passed TacticalDirector.HumanSystems.Tests.MoraleReasonTests.RemovedPlayerLeavesNoReasonsBehind
+  + Passed TacticalDirector.HumanSystems.Tests.MoraleReasonTests.RepeatedPlayerFailsBeforeChangingAnyPlayer(System.Int32[])
+  + Passed TacticalDirector.HumanSystems.Tests.MoraleReasonTests.RepeatedPlayerFailsBeforeChangingAnyPlayer(System.Int32[])
+  + Passed TacticalDirector.HumanSystems.Tests.MoraleReasonTests.StrengthAboveItsCapIsAcceptedAndClampedByTheNextStep
+
+RepeatedPlayerFailsBeforeChangingAnyPlayer(System.Int32[]) appears twice because NUnit 3.5 prints an array argument as
+its type name. They are two cases with different arrays.
+
+Comparison with the Linux shim (CI run 52028483895, same head): HumanSystems 36 passed / 0 failed / 0 skipped on both.
+No file under src/human-systems contains an #if, so both compile the same tests.

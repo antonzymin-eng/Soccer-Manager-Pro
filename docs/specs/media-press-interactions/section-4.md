@@ -1,10 +1,11 @@
 # Media & Press Interactions #35 — Section 4: Architecture
 
 **Created:** July 27, 2026
-**Last Updated:** December 24, 2026 (v0.4 — ERR-030-061: whole-queue drain and the transfer drop)
+**Last Updated:** December 24, 2026 (v0.5 — ERR-030-061: `OnPlayerDeparted` also closes open conferences)
+**Last Updated (prior):** December 24, 2026 (v0.4 — ERR-030-061: whole-queue drain and the transfer drop)
 **Last Updated (prior):** December 23, 2026 (v0.3 — ERR-035-001: media deltas go to their own #33 morale cause)
 **Last Updated (prior):** July 27, 2026 (v0.2 — PASS-1 fix pass)
-**Version:** 0.4
+**Version:** 0.5
 **Status:** APPROVED
 
 ---
@@ -124,8 +125,9 @@ while (media.TryTakePendingDelta(playerId, out var d))
 media.AdvanceMediaDay(worldDay);
 ```
 
-**#30 also calls `media.DropPendingDeltas(playerId)`** when a player retires and when a transfer is accepted (FR-ME-035,
-#30 §3.3.3). It must land with (2), or a sold player takes an undelivered effect to his new club.
+**#30 also calls `media.OnPlayerDeparted(playerId)`** when a player retires and when a transfer is accepted (FR-ME-035,
+#30 §3.3.3). It must land with (2), or a sold player takes an undelivered effect to his new club. It also closes his
+unanswered conferences, so an answer or an expiry after the sale cannot create one.
 
 **Filing only (1) and (3) would produce an implementation where deltas are recorded and never delivered —
 and every #35-local test would still pass.** That is why ERR-030-023 covers both (1) and (2), and why
@@ -197,4 +199,5 @@ asserted from the reference graph at the deep tier (where #16 becomes reachable)
 | 0.2 | 2026-07-27 | — | PASS-1 fixes. **M:** §4.4 now states **where the sum and clamp happen** — with #46 as a second producer of the same field, two producers each at their own bound would exceed the field's contract, so the **root's** post-sum clamp is load-bearing and was unstated (a per-producer field made this impossible; a shared field makes it possible, which is the cost of ERR-033-003 that must be named). **L:** recorded that `MediaTextBoundary.cs` in `src/media/` would **not compile** under FR-LC-012, rather than merely being untidy; that the adapter's intent check is **defence in depth, not the gate** (a boundary-only gate is bypassed by any other `MediaIntent` consumer); that `MediaSlots` is deliberately not named `InteractionSlots`; and that `MediaCatalogue` is separated precisely so deep-tier rows add entries without touching the lifecycle. |
 | 0.3 | 2026-12-23 | — | **ERR-035-001**: §4.4 drains into `RecordReason` under #35's own cause; the post-sum clamp is gone; §4.6 and §4.7 follow. |
 | 0.4 | 2026-12-24 | — | **ERR-030-061** (PR #601 review): §4.4 drains until empty and names the `DropPendingDeltas` call. |
+| 0.5 | 2026-12-24 | — | **ERR-030-061** (PR #601 second review): §4.4 names `OnPlayerDeparted`, which replaces `DropPendingDeltas`. |
 #endregion

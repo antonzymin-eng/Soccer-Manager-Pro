@@ -1,7 +1,8 @@
 # Season & Competition Loop Specification #30 — Section 3: Algorithms
 
 **Created:** July 22, 2026
-**Last Updated:** December 24, 2026 (v2.30 — ERR-030-061: slot 3 empties each morale queue; a transfer drops undelivered deltas)
+**Last Updated:** December 24, 2026 (v2.31 — ERR-030-061: a transfer also closes conferences about the player; queue order survives a save)
+**Last Updated (prior):** December 24, 2026 (v2.30 — ERR-030-061: slot 3 empties each morale queue; a transfer drops undelivered deltas)
 **Last Updated (prior):** December 23, 2026 (v2.29 — ERR-030-061: how #30 feeds #33 morale reasons)
 **Last Updated (prior):** November 20, 2026 (v2.28 — #44 T3 defines quick-sim cards, their commit point, and scoreline compatibility.)
 **Last Updated (prior):** November 18, 2026 (v2.27 — Describe shutdown checkpoints and discard of a cancelled round.)
@@ -239,7 +240,7 @@ suspensions have joined, citing ERR-044-002/ERR-044-003 and the code sites; only
 **Last Updated (prior):** July 25, 2026 (v0.9 — ERR-030-010 §3.7 venue correction, found at #30 T0; prior v0.8 back-prop ERR-030-009 #44 availability-filter null seam in §3.4; prior v0.7 ERR-030-007, v0.6 ERR-030-006, v0.5 ERR-030-004, v0.4 ERR-030-003, v0.3 ERR-030-002, v0.2 PASS-1)
 **Last Updated (prior):** July 25, 2026 (v0.8 — back-props ERR-030-008 board tick-order seam + ERR-030-009 JobSecurity derived band; prior v0.7 ERR-030-007 academy, v0.6 ERR-030-006 staff, v0.5 ERR-030-004, v0.4 ERR-030-003, v0.3 ERR-030-002, v0.2 PASS-1)
 **Last Updated (prior):** July 27, 2026 (v1.0 — **ERR-030-015**: §3.5's boundary roll gains step (c′), the calendar rebuild it omitted, without which a rolled season is permanently unplayable; found at #30 T3. Also consolidates the TWO stale `Version` fields this header carried — the drift class `spec-error-log.md` v1.43 records. Prior v0.9 ERR-030-010 §3.7 venue correction; v0.8 back-props ERR-030-008/009; v0.7 ERR-030-007, v0.6 ERR-030-006, v0.5 ERR-030-004, v0.4 ERR-030-003, v0.3 ERR-030-002, v0.2 PASS-1)
-**Version:** 2.30
+**Version:** 2.31
 **Status:** APPROVED
 **Source:** `docs/tracking/season-competition-loop-design.md` v0.2
 
@@ -501,7 +502,7 @@ for each player p in ascending PlayerId:
   no shared field to overflow and the player can see which cause applied.
 - **Each pass empties the queue.** One call returns one delta, and a player can have several waiting, for example
   after two press answers. Taking only one would deliver the next a day late, after a fade, and change morale.
-  Oldest first is part of the contract because the cap makes order matter: from 0 with a cap of 100, `+150` then
+  Oldest first is part of the contract, across a save too, because the cap makes order matter: from 0 with a cap of 100, `+150` then
   `−30` gives 70, and `−30` then `+150` gives 100.
 - **The drain also runs on the fixture day's second pass** (§3.3.2), where the day step is a no-op. An answer
   given after the first pass is therefore recorded that day and acts on the next, not lost.
@@ -526,14 +527,16 @@ both are even.
 **3. After a completed transfer.** When `SubmitTransferBid` (§3.5) returns `Accepted`, for a buy and for a sale:
 
 ```
-for each producer in MoraleDeltaProducers:  producer.DropPendingDeltas(playerId)     # #35 FR-ME-035, #46 FR-NW-028
+for each producer in MoraleDeltaProducers:  producer.OnPlayerDeparted(playerId)      # #35 FR-ME-035, #46 FR-NW-028
 humanSystems.OnClubChanged(playerId)                                                 # once (#33 FR-HS-033)
 ```
 
-- **The drop is needed because the player keeps his id.** Without it, slot 3 would record an undelivered old-club
-  effect the next day, after `OnClubChanged` had cleared his reasons.
+- **The producer call is needed because the player keeps his id.** Without it, slot 3 would record an undelivered
+  old-club effect the next day, after `OnClubChanged` had cleared his reasons.
+- **It covers effects that do not exist yet.** The producer drops what is waiting and also closes anything that could
+  still create an effect from before the move. For #35 that is an unanswered conference about the player.
 - `OnClubChanged` MUST be checked as callable before the roster commit, so it cannot fail after it.
-  `DropPendingDeltas` does nothing for a player with nothing waiting, and never fails.
+  `OnPlayerDeparted` does nothing for a player with nothing waiting or open, and never fails.
 - A refused bid drops and records nothing.
 
 ## 3.4 Playing a round (FR-SN-012..013b / KD-9)
@@ -1329,4 +1332,5 @@ formula inputs and tuning remain T3b2; this back-prop grants no amount-productio
 | 2.28 | 2026-11-20 | — | #44 T3 defines quick-sim cards, their commit point, and scoreline compatibility. |
 | 2.29 | 2026-12-23 | — | **ERR-030-061** (#33 ERR-033-006 back-prop, owner-approved): new §3.3.3 defines the slot-3 drain and standing values, the expectation category and the change-of-club call. §3.4 records each played fixture once per club, with all checks before the first write. ERR-030-024's sum and clamp are retired. Live at #33 T2; no code today. |
 | 2.30 | 2026-12-24 | — | **ERR-030-061** (PR #601 review): §3.3.3 drains every waiting delta, oldest first, and an accepted transfer drops the player's undelivered deltas before `OnClubChanged`. The §3.4 pre-check also refuses a repeated player id. The id was `ERR-030-060` until PR #600 was found to use it. No code today. |
+| 2.31 | 2026-12-24 | — | **ERR-030-061** (PR #601 second review): §3.3.3 calls `OnPlayerDeparted`, which replaces `DropPendingDeltas` and also closes anything that could still create an old-club effect; queue order holds across a save. |
 #endregion
