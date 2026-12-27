@@ -1,6 +1,12 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 28, 2026 (PR #604 merged with main) (v2.412) — **New:**
+**Last Updated:** December 27, 2026 (substitution text-size check) (v2.413) — **New evidence directory**
+`docs/tracking/evidence/host-pr602-text-176c8647-20261227/` (`README.md`, `SHA256SUMS`, `summary.txt`, `probe-log.txt.xz`, `source-identity.txt`,
+`compile.txt`, five image `.tar` files and `probe-source/`). **Modified:** `tools/dotnet-ci/check_evidence_manifests.py` and
+`tools/tests/test_evidence_manifests.py` (96 registered directories), `docs/tracking/open-issues.md`,
+`docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest.
+
+**Last Updated (prior):** December 28, 2026 (PR #604 merged with main) (v2.412) — **New:**
 `docs/tracking/evidence/ukraine-season-calendar-20261226/SHA256SUMS`.
 **Modified:** `tools/dotnet-ci/check_evidence_manifests.py` and
 `tools/tests/test_evidence_manifests.py` (four model evidence directories registered, 95 in total),

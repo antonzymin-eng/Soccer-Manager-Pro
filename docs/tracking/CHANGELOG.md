@@ -12,7 +12,14 @@ break it, and do not edit historical entries.
 
 ---
 
-> **Last Updated:** December 28, 2026 (PR #604 merged with main) — Merged main `a37345e2` (PRs #599 to #603) into the gap analysis
+> **Last Updated:** December 27, 2026 (substitution text-size check) — **The host text-size check of the substitution messages FAILED.** New
+> evidence directory `docs/tracking/evidence/host-pr602-text-176c8647-20261227/` (registered; 96 directories), on Unity 6000.4.9f1 with the `src` that
+> `main` has at `8a8b6735`. Of 80 captures at 100–200% text, 79 are clean. At 200% on 1366×768 the last word of the full-time message
+> falls outside its row, for 32 of 61 legal demo pairings. The row height is computed for a rounded width and the text is drawn at the
+> exact one. An older message does the same in 4 cases at 100%, so the fault predates PR #602. The I-Q16 clipping audit cannot detect it.
+> `substitution-outcome-copy` stays active for the fix. 52 active / 92 archived. No code or spec changed.
+
+> **Last Updated (prior):** December 28, 2026 (PR #604 merged with main) — Merged main `a37345e2` (PRs #599 to #603) into the gap analysis
 > and career design branch. The conflicts were in tracking documents and one skill's design count only; main's text is kept and this
 > branch's entries sit above it with new version numbers (roadmap v1.29 to v1.32, file manifest v2.400 to v2.411). The designs now
 > name PR #603's documents as merged, and the points the game design map listed for it are marked done. The four
