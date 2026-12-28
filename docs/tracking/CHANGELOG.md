@@ -15,8 +15,9 @@ break it, and do not edit historical entries.
 > **Last Updated:** December 28, 2026 (rating and positions amendment draft) — PR #604 is merged (`fcba1d32`). New
 > `docs/tracking/position-rating-amendment-draft.md` gives the exact text that would change in specifications #27, #28, #30 and #31
 > and in the lineup design, in three parts. It is PROPOSED, not approved, and nothing is implemented. Writing it found five
-> differences from the design, one of which needs the owner's decision (prices reading the new rating from part 1). A check
-> script backs its figures. Documentation only: no build or test was run.
+> differences from the design. The owner then decided three points, recorded as roadmap D-24 (v1.34): prices read the new rating
+> from part 1, new players vary within their position, and mental attributes keep improving while physical ones fall faster
+> after a personal turning point. The last is in the growth design (v0.7). Two scripts back the figures. Documentation only: no build or test was run.
 
 > **Last Updated (prior):** December 28, 2026 (PR #604 merged with main) — Merged main `a37345e2` (PRs #599 to #603) into the gap analysis
 > and career design branch. The conflicts were in tracking documents and one skill's design count only; main's text is kept and this

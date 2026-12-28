@@ -1,6 +1,6 @@
 # Rating and positions: specification amendment draft
 
-**Created:** December 28, 2026 · **Version:** 0.1\
+**Created:** December 28, 2026 · **Version:** 0.2\
 **Status:** PROPOSED. Not approved, not reviewed by anyone else, and nothing here is implemented.\
 **Purpose:** Gives the exact text that would change in the approved specifications to build the [rating and positions design](position-rating-design.md) (design 1 of the [game design map](game-design-map.md)).\
 **Changes:** #27 Player data, #28 Growth, #30 Season, #31 Transfers, and the [lineup design](lineup-selection-design.md). Error-log numbers are given when each part lands.\
@@ -16,15 +16,20 @@ The text lands in three parts. Each part changes its specification and its code 
 | 2 | Best eleven for the formation actually played, bench, short squads, cover rule for transfers | Careers keep loading. Matches saved partway stop loading |
 | 3 | Mental attributes drop at kick-off for players out of position | Same as part 2 |
 
-**Five things differ from the design, found while writing the exact rules:**
+**Your answers of December 28, 2026 (roadmap D-24):** prices read the new rating from part 1; new players vary within their position, so a short centre back is still a good one (section 4); and mental attributes keep
+improving while physical ones fall, faster after a personal turning point. The last rule belongs to the [growth design](youth-growth-facilities-design.md#ageing-y-16), and part 1 gets a first step towards it (section 5).
+
+**Seven things differ from the rating design:**
 
 | # | Finding | What this draft does |
 | --- | --- | --- |
-| A-1 | New players get different attributes, so the plain average prices use falls from about 10 to 8.5, and to 7.0 for keepers. Prices would drop with it | Prices read the new rating from part 1. Age, potential and the other price changes still wait for PM-3 part 2. **Needs your decision, section 9** |
-| A-2 | Attributes with no weight in a position cost nothing. An ageing player would lose those first and never decline, and growth could add them for free | Growth and decline touch only attributes with weight in his main position |
+| A-1 | New players get different attributes, so the plain average prices use falls from about 10 to 8.5, and to 7.0 for keepers. Prices would drop with it | Prices read the new rating from part 1. Age, potential and the other price changes still wait for PM-3 part 2. Agreed |
+| A-2 | Attributes with no weight in a position cost nothing. An ageing player would lose those first and never decline, and growth could add them for free | Until the growth step Y2, growth touches only attributes with weight in his main position, and decline only his physical ones |
 | A-3 | The design's model gave strikers lower Finishing than Pace, because of how it rounded | Starting attributes now always rise with the weight |
 | A-4 | Marking, Crossing, Concentration and Teamwork would have started low even for players who need them | They start at the level of their planned weight. They still count for nothing until matches read them |
 | A-5 | Keepers would get 13 in Reflexes and Handling, against 14 today, and strikers 13 in Finishing as now but less Pace. Goals can move already in part 1 | The match check runs after every part, not only parts 2 and 3 |
+| A-6 | New players varied only by random noise, so a type such as a short centre back never appeared | Every new player gets one strength and one weakness, and the strength makes up for the weakness |
+| A-7 | With that variety, 16% of outfield players rate better in another position, against the design's limit of 10%. Nearly all of these are neighbouring positions and tiny gaps | The check now measures the gap: under 2% may be better elsewhere by half a star. The script gives 0.5% |
 
 ## 2. #27: positions and familiarity (part 1)
 
@@ -102,26 +107,29 @@ One star is 1.5 points, or about 790 of ability. *Example:* A = 6100 and M = 545
 
 **FR-SQ-012, replace with:**
 
-> `RosterGenerator.Generate(rng, streamIndex, clubId, count)` draws exactly `FIELDS_PER_PLAYER = 43` values per player through one reservation: 5 for identity, 31 for attributes, 7 for familiarity.
+> `RosterGenerator.Generate(rng, streamIndex, clubId, count)` draws exactly `FIELDS_PER_PLAYER = 46` values per player through one reservation: 5 for identity, 31 for attributes, 7 for familiarity, 3 for his strength and weakness.
 
-**FR-SQ-012a, change:** `PlayerPosition[]` becomes `PitchPosition[]` and 36 becomes 43. The position draw still runs and is thrown away.
+**FR-SQ-012a, change:** `PlayerPosition[]` becomes `PitchPosition[]` and 36 becomes 46. The position draw still runs and is thrown away.
 
 **FR-SQ-014, replace with:**
 
-> A `[12][31]` table of starting attributes (`[GT]`, Appendix C) replaces the base mean and the position bias when a player is created. `AttributeBaseMean` stays for `CreateDefault`. An attribute is `Clamp(start + jitter, 1, 20)`, with the existing jitter of −4 to +4.
+> A `[12][31]` table of starting attributes (`[GT]`, Appendix C) replaces the base mean and the position bias when a player is created. `AttributeBaseMean` stays for `CreateDefault`. An attribute is `Clamp(start + shape + jitter, 1, 20)`, with the existing jitter of −4 to +4 and `shape` from FR-SQ-030.
 > Within a position, a higher weight never has a lower starting value. The average player of every position rates 11 points in it, within 0.2.
 
 **§3.2, change these draws:**
 
 ```text
 draw 3        position : (PitchPosition) DrawBounded(12)
-draw 5 + i    attribute: Clamp(StartingAttributes[position][i] + jitter, 1, 20)
+draw 5 + i    attribute: Clamp(StartingAttributes[position][i] + shape[i] + jitter, 1, 20)
 draw 36       learned  : r = DrawBounded(100); n = 0 if r < 5, 1 if r < 50, 2 if r < 85, else 3
 draw 37 + 2k  pick     : u64, for k = 0, 1, 2
 draw 38 + 2k  value    : 750 + DrawBounded(201)
+draw 43       strength : DrawBounded(number of skills listed for the position)
+draw 44       weakness : DrawBounded(that number - 1), then + 1 if it is at or after the strength
+draw 45       size     : 2 + DrawBounded(3)
 ```
 
-All seven are always drawn. For a goalkeeper, or once k reaches n, they are thrown away. Otherwise:
+The seven familiarity draws are always made. For a goalkeeper, or once k reaches n, they are thrown away. Otherwise:
 
 1. Take the positions with starting familiarity from 400 to 899 that are not yet picked, in enum order. If there are none, stop.
 2. Let `t = pick % (sum of their starting familiarity)`. Walk the list, subtracting each one's familiarity from t, and stop at the first where t is smaller than it.
@@ -130,7 +138,49 @@ All seven are always drawn. For a goalkeeper, or once k reaches n, they are thro
 *Worked example:* a striker can learn AM, LW and RW, at 600 each. Draw 36 gives 60, so he learns two. The first pick gives t = 700 of 1800, which is LW, and value 90 makes it 840.
 The second gives t = 100 of 1200, which is AM, and value 10 makes it 760. RW stays at 600.
 
-**Also change in §3.2:** the paragraph saying the clamp never acts. It now does, for about 7% of attributes, nearly all of them keeping skills of outfield players and outfield skills of keepers.
+**New FR-SQ-030 (MUST), strength and weakness:**
+
+> Every created player has one strength and one weakness, both from his position's list. The weakness lowers its attributes. The strength raises others until the same weight has been won back, so on average neither changes
+> how good he is in his position. Both are used only to create him and are not stored.
+
+| Skill | Attributes | Skill | Attributes |
+| --- | --- | --- | --- |
+| Speed | Pace, Acceleration | Reading | Decisions, Anticipation, Positioning |
+| Air | Heading, Strength | Tackling | Tackling, Marking, Aggression |
+| Running | Stamina, Work Rate | Stopping | Reflexes, One Vs One |
+| Passing | Passing, Vision, Technique | Claiming | Handling, Aerial |
+| Dribbling | Dribbling, Agility, First Touch | Feet | Passing, Kicking, Throwing |
+| Shooting | Finishing, Long Shots | | |
+
+| Position | Skills, in draw order |
+| --- | --- |
+| GK | Stopping, Claiming, Feet, Reading |
+| LB, RB | Speed, Air, Running, Passing, Dribbling, Reading, Tackling |
+| CB | Speed, Air, Passing, Reading, Tackling |
+| DM | Speed, Air, Running, Passing, Reading, Tackling |
+| CM | Speed, Running, Passing, Dribbling, Shooting, Reading, Tackling |
+| LM, RM | Speed, Running, Passing, Dribbling, Shooting, Tackling |
+| AM, LW, RW | Speed, Running, Passing, Dribbling, Shooting, Reading |
+| ST | Speed, Air, Passing, Dribbling, Shooting, Reading |
+
+`shape` starts at 0 for every attribute. Then:
+
+1. Lower each attribute of the weakness by `size`, and let `lost` be the sum of `size × weight` over them.
+2. Go through the strength's attributes in table order, up to four times. Skip those with no weight. Raise one by 1 and take its weight from `lost`, if `lost` is at least that weight.
+3. Do the same, up to twice, with all his other weighted attributes in `AttrIdx` order, leaving out the weakness. Anything still in `lost` is dropped.
+
+*Worked example, a short centre back:* weakness Air, size 3, strength Reading. Heading and Strength have weight 4 each, so both fall from 12 to 9 and `lost` is 24. The first round of Reading (weights 3, 3 and 5) wins back 11,
+and the second 11 more. The last 2 goes to Pace. He starts from Heading 9, Strength 9, Decisions 13, Anticipation 13, Positioning 15 and Pace 11, before the random −4 to +4.
+
+| Centre backs in the script, averages | Heading | Strength | Positioning | Pace | Rating |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| No strength or weakness | 12.0 | 12.0 | 12.9 | 10.0 | 11.0 |
+| Weak in the air | 9.0 | 9.0 | 13.4 | 11.9 | 11.0 |
+| Slow | 12.7 | 12.5 | 13.1 | 7.0 | 11.0 |
+
+The game has no height or jumping attribute yet. Heading matches work out a player's leap from Strength, Balance and Heading, so weak in the air already means a lower leap. When height arrives (S-13 in the map), it must agree with this skill.
+
+**Also change in §3.2:** the paragraph saying the clamp never acts. It now does, for about 8% of attributes, nearly all of them keeping skills of outfield players and outfield skills of keepers.
 
 **Appendix C, replace with the starting attributes:**
 
@@ -181,7 +231,7 @@ The second gives t = 100 of 1200, which is AM, and value 10 makes it 760. RW sta
 
 A keeper's outfield skills with no weight start at 3, or 8 if physical. An outfield player's six keeping skills start at 3.
 
-**§3.5 and Appendix D, worked example:** the same draws, with draw 3 giving 11 (ST). Pace 12 + 4 = 16, Acceleration 12 + 0 = 12, Finishing 13 + 3 = 16, Dribbling 11 + 2 = 13.
+**§3.5 and Appendix D, worked example:** the same draws, with draw 3 giving 11 (ST) and all of `shape` left at 0 for clarity. Pace 12 + 4 = 16, Acceleration 12 + 0 = 12, Finishing 13 + 3 = 16, Dribbling 11 + 2 = 13.
 
 **FR-SQ-018, change:** the `position` key takes a `PitchPosition` name. Group names are refused. An omitted position is CM. A new optional key per position, such as `familiarity.DM = 650`, takes 0 to 1000 and must obey
 FR-SQ-027. An omitted one takes the starting table's value.
@@ -198,16 +248,19 @@ FR-SQ-027. An omitted one takes the starting table's value.
 
 **§3.1.2, replace the first two sentences with:**
 
-> `TrySpendOnePoint` and `DrainOnePoint` consider only attributes with weight 1 or more in the player's main position. Spending goes from the highest weight to the lowest and draining from the lowest to the
-> highest, with ties by ascending `AttrIdx`. An attribute with no weight there changes neither way.
+> `TrySpendOnePoint` considers only attributes with weight 1 or more in the player's main position, from the highest weight to the lowest. `DrainOnePoint` considers only the physical ones among them, and takes from the
+> one with the highest value. Ties go to the lowest `AttrIdx`. If none is above 1, nothing changes. Age never lowers a mental or technical attribute.
 
-*Why:* spending such a point would not move ability, so the ceiling could never stop it, and draining one would cost an old player nothing. How those attributes should move is settled with the youth design's Y2.
+*Why:* spending on an attribute with no weight would not move ability, so the ceiling could never stop it, and draining one would cost an old player nothing.
+
+**This is only a first step to the ageing you asked for.** Decline stays at one point a year, so it is hardly noticeable, and mental attributes do not yet rise after 24. The full rule replaces it at Y2, together with growth,
+because older players who last longer and youngsters who grow faster must be balanced against each other.
 
 **§3.2, "Recorded limitation", change:** one point at the highest weight now adds 46 to 69 ability, depending on position, instead of about 53. Eight growth years add roughly 370 to 550, not 421. The conclusion is unchanged.
 
 **FR-PG-010, replace "its retiree's position" with:** "its retiree's `MainPosition`, one of twelve".
 
-**§3.3, draw order, add:** attributes use #27's starting table. Potential stays at index 36. The seven familiarity draws follow at 37 to 43, with #27 §3.2's rule, so `PROGRESSION_REGEN_FIELDS` becomes 44.
+**§3.3, draw order, add:** attributes use #27's starting table. Potential stays at index 36. The seven familiarity draws follow at 37 to 43 and the three for strength and weakness at 44 to 46, with #27 §3.2's rules, so `PROGRESSION_REGEN_FIELDS` becomes 47.
 `REGEN_STREAM_VERSION` becomes 2. The undrawn index 3 stays undrawn.
 
 **§3.5, save layout, replace `u8 position` with:** `u8 mainPosition, u16 familiarity[0..11]`. `PROGRESSION_SAVE_FORMAT_VERSION` becomes 2. An undefined position, a number above 1000 or a breach of FR-SQ-027 is refused,
@@ -215,7 +268,7 @@ when writing and when reading. Version 1 careers are refused with the existing m
 
 ## 6. #31: prices and cover
 
-**§3.1 `ValuePlayer`, replace the quality input with (part 1, if A-1 is agreed):**
+**§3.1 `ValuePlayer`, replace the quality input with (part 1):**
 
 > `value = (10000 + 19 * CurrentAbility) * ValuePerRatingPoint * AgeCurvePermille(age) / (10000 * 1000)`
 
@@ -280,27 +333,27 @@ A substitute takes the place of the man he replaces. A player keeps the place he
 | Worked examples in this document | Exact, in unit tests |
 | Same squad in any order | Same eleven and bench |
 | Average new player | 11 points in every position, within 0.2 (10.9 to 11.1 in the script) |
-| Outfield players better somewhere other than their main position | Under 10% (7% in the script) |
+| Centre backs created weak in the air | Rated the same as other centre backs, within 0.1 |
+| Outfield players better somewhere else by half a star or more | Under 2% (0.5% in the script) |
 | Outfield players who know another position | At least 95% (97% in the script) |
-| Starters below 70% familiarity, nobody missing | Under 5% (0.4% to 2.1% in the script) |
-| No weightless attribute moves in 20 simulated years | None |
-| Ageing players | Ability falls every year from the first drained point on |
+| Starters below 70% familiarity, nobody missing | Under 5% (2.4% to 4.0% in the script, so 4-4-2 is close) |
+| Ageing players over 20 simulated years | No mental or technical attribute falls, and ability falls with every point lost |
 | Save, load, continue, for careers and for matches saved partway | Same result as without saving. Matches saved before the part are refused |
 | Goals, shots, cards, and keepers' passing in the full engine | Measured before and after each part on the same seeds. Outside the current range means stop and report, not tune (KD-W1) |
 | Thirty automatic seasons | No refusal and no crash |
 
 Recorded test results that depend on player creation or selection are renewed once per part, and each renewal says why.
 
-**Decision needed from you (A-1): should prices read the new rating from part 1?** I recommend yes. Otherwise prices fall by about a sixth and keepers lose the most, for no football reason. The cost is that prices change twice, here and in PM-3 part 2.
-
 ## 10. Critique
 
 - **Nothing here has been measured in a match.** The script shows that the rules are consistent, not that they give good football.
 - **Players at a club are close together.** The spread inside a position is 0.7 points, so half the first eleven shows exactly three stars. The design's model added a general quality step per player, which the game does not have. Real variety should come from the youth
   and growth work. If the stars look flat before then, adding that step is a small change.
+- **Every player is specialised to the same degree.** There are no all-rounders or extreme specialists beyond what the random part gives.
+- **The rating cannot see a bad mix.** A slow centre back rates the same as a quick one, and only matches show what he costs. That is right for the design, but computer clubs will not notice either.
 - **Keepers' feet get worse.** Technique and First Touch start at 3. If their passing falls too far in the match check, those starting values are the first thing to raise.
 - **Selecting an outfield player in goal** will look odd, but it happens only when no goalkeeper is available.
-- **Old players no longer lose skills their position does not use.** That is a gap until Y2, but better than not declining at all.
+- **Ageing stays too mild until Y2,** and part 1's play-through will show it.
 - **Switching on the four waiting attributes later moves every rating** by up to 0.15 points for an average player.
 - **Part 1 is large.** It touches about 20 source files and at least as many test files, because `Position` stops being something code can set.
 
@@ -308,4 +361,5 @@ Recorded test results that depend on player creation or selection are renewed on
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 0.2 | December 28, 2026 | Owner's answers (D-24): prices on the rating from part 1, a strength and a weakness for every new player, decline only in physical attributes. The "better elsewhere" check measures the gap |
 | 0.1 | December 28, 2026 | First draft, for review |

@@ -1,6 +1,6 @@
 # Youth, growth and facilities
 
-**Created:** December 26, 2026 · **Version:** 0.6\
+**Created:** December 26, 2026 · **Version:** 0.7\
 **Status:** DIRECTION APPROVED by the owner on December 26, 2026, with steps Y1 to Y4 in PM-3. The [game design map](game-design-map.md) sets the timing: Y1 in PM-3 part 1, Y2 to Y4 in part 2 (roadmap D-20). No specification has been amended and nothing here is implemented. Every number is provisional.\
 **Purpose:** Sets out where new players come from, how they improve, and how academies and facilities are built and kept up.\
 **Fits with:** the [career world design](career-world-design.md) (steps W1 to W6) and the [fast simulation design](fast-match-sim-design.md) (phases P0 to P6).\
@@ -27,6 +27,7 @@ Given on December 26, 2026.
 | Y-13 | Every club has a youth group in PM-3. This adds to Y-12. | 4 |
 | Y-14 | The game is set in peacetime Ukraine. Clubs play in their own towns on a normal calendar, and the war is not shown or mentioned. | 3 |
 | Y-15 | The league has 16 invented clubs in real Ukrainian towns. | 3 |
+| Y-16 | Mental attributes go on improving while physical ones decline. Every player reaches a point after which his physical attributes fall much faster. Given December 28, 2026. | 5 |
 
 The growth pace is option B: a typical 17-year-old gains about 2 rating points by 24. It was proposed on December 25, and the owner has not objected. **Rating** here
 means the plain average of a player's 31 attributes, each from 1 to 20.
@@ -140,8 +141,35 @@ or 25 on average, so he gains about 16 points spread over his attributes.
 
 In normal conditions a player closes about 77% of the gap, so most never reach their potential. Key attributes gain about 7 points by 24 for a typical player and about 11 for one with large room.
 
-**Decline** keeps today's ages (from 29, full from 33). Its full rate rises from 1 to 5 points a year, also spread out. Different ages by position, already planned as R-7 in the
-[injury and aging supplement](injury-aging-research-alignment-design.md), fit on top.
+### Ageing (Y-16)
+
+**After growth ends at 26, each kind of attribute follows its own path.** This replaces today's single decline from 29.
+
+| Attributes | Change a year, each |
+| --- | --- |
+| **Speed and stamina** (Pace, Acceleration, Agility, Stamina) | None until 28, then falling to −0.4 by 30. After the turning point, a further −1.0, reached over two years |
+| **Strength and Balance** | Half of that |
+| **Mental** (all nine) | +0.2 for the rest of his career |
+| **Technical and keeping** | None until 33, then falling to −0.2 by 35 |
+
+**The turning point** is the age when a player's body starts to go. It is 32 on average, from 30 to 34, and three years later for keepers. It is drawn when he arrives, never changes in PM-3, and is hidden. Later, serious injuries and
+too many matches when young can bring it forward (section 7).
+
+**Mental gains come from experience,** on top of the growth above. They can never lift ability past potential, so a player already at his potential gains only as his body gives him room. Better reading of the game also delays retirement a little under today's rule (#28 §3.4).
+
+| Average player's rating, turning point 32 (keepers 35) | 24 | 28 | 30 | 32 | 34 | 36 | Best at |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Winger | 11.0 | 11.2 | 11.2 | 11.0 | 10.4 | 9.4 | 29 |
+| Striker | 11.0 | 11.2 | 11.2 | 11.0 | 10.6 | 9.7 | 29 |
+| Centre back | 11.0 | 11.3 | 11.4 | 11.4 | 11.2 | 10.6 | 30 |
+| Central midfielder | 10.9 | 11.2 | 11.3 | 11.3 | 11.2 | 10.7 | 32 |
+| Goalkeeper | 11.0 | 11.2 | 11.3 | 11.3 | 11.3 | 11.1 | 33 |
+
+Figures are on the new rating, from a [small model](evidence/position-rating-amendment-20261228/README.md) that follows one average player with no growth, potential limit, injuries or matches. Positions age differently only because they need
+different attributes. So this also answers R-7 and R-8 in the [injury and aging supplement](injury-aging-research-alignment-design.md), which found that today's decline takes the wrong attributes first. Its research puts the
+average peak at 25 to 27, a little earlier than this.
+
+**Older players will last longer than now,** which could lift the league's average and block young players. Y2 therefore needs the 30-season model run again with this rule before its numbers are settled.
 
 ## 6. What changes the speed (Y-5, Y-6)
 
@@ -266,7 +294,7 @@ A specification that has code is amended before its step starts. One without cod
 | --- | --- | --- | --- |
 | #30 Season | `SeasonCalendar`, `SeasonBreakDays`, Appendix B | Dates, uneven round gaps, a winter break and a full-year season | Y1 |
 | League bootstrap design | `DefaultClubCount`, club and player names, squad ages | 16 clubs, towns, Ukrainian names, squad ages from 18, lower ability for the young | Y1, Y2 |
-| #28 Progression | FR-PG-004, FR-PG-005, FR-PG-007, sections 3.1.2 and 3.1.3 | Growth by room, points spread by share, decline spread, true birthdays | Y2 |
+| #28 Progression | FR-PG-004, FR-PG-005, FR-PG-007, sections 3.1.2 and 3.1.3 | Growth by room, points spread by share, ageing by kind of attribute with a stored turning point, true birthdays | Y2 |
 | #28 Progression | FR-PG-010, 015, 019, 020, 024 | Retiring players leave at the season change; promotions replace the one-for-one newcomer | Y3 |
 | #42 Academy | FR-YA-004, 005, 008 | Standing changes arrival ability as well as potential, and ages are 16 or 17. FR-YA-001 to 003 stand: #28 generates the player and #42 adjusts him afterwards | Y3 |
 | #42 Academy | FR-YA-014, 018, 021 | A date for each nation in place of 365 days; every club; one random source for each intake day, as #28 does at the season change, so the limit of 64 is not reached | Y3 |
@@ -288,17 +316,18 @@ A specification that has code is amended before its step starts. One without cod
 2. **Teenagers:** first-choice under-19s at the four strongest clubs stay below 0.5 a season, and under-21s take 2% to 8% of minutes.
 3. **Balance:** over 30 seasons the league's average stays within 0.3 of its start. With no transfers, the gap between top and bottom clubs keeps at least 80% of its size for 20 seasons.
 4. **Squads:** every club can field a team in every round for 30 seasons, with injuries and bans on, and never needs a player from outside the intake.
-5. **Spread:** no attribute takes more than 20% of a player's points unless the others are full.
-6. **Playing level (Y5):** the seven cases in section 6 come out in the same order in the game. Always starting a teenager far below the level is never the best plan.
-7. **Too many matches (Y5):** youngsters over the limit are hurt more often than those under it, and no match is counted twice with match tiredness.
-8. **Academies (Y7):** over 50 seasons, standing above 900 is rare and is lost by clubs that stop paying. No club reaches it from 400 in under 10 years.
-9. **Repeatability and fairness:** the same career gives the same players after any save and load. Swapping which club is the manager's changes nothing for the others.
+5. **Ageing:** in every position, average speed falls at least three times as fast after the turning point as before it, and the mental average never falls. Wingers peak before centre backs, and centre backs before keepers.
+6. **Spread:** no attribute takes more than 20% of a player's points unless the others are full.
+7. **Playing level (Y5):** the seven cases in section 6 come out in the same order in the game. Always starting a teenager far below the level is never the best plan.
+8. **Too many matches (Y5):** youngsters over the limit are hurt more often than those under it, and no match is counted twice with match tiredness.
+9. **Academies (Y7):** over 50 seasons, standing above 900 is rare and is lost by clubs that stop paying. No club reaches it from 400 in under 10 years.
+10. **Repeatability and fairness:** the same career gives the same players after any save and load. Swapping which club is the manager's changes nothing for the others.
 
 ## 12. Risks
 
 - **The model is rough.** Its inputs were chosen to meet the target, and no yearly growth figure for real football was found.
 - **PM-3 grows.** The calendar, 16 clubs and a youth group at every club are real work before any transfer screen.
-- **Best players may bunch up.** The model ignores the limit of 20 on each attribute, so check 5 and the top prospects need the real code.
+- **Best players may bunch up.** The model ignores the limit of 20 on each attribute, so check 6 and the top prospects need the real code.
 - **Small league, small market.** With only Ukrainian clubs, the best youngsters have nowhere to go until other leagues exist.
 - **Too much to manage.** Promotion, youth training and upkeep all need a good automatic choice.
 - **Recalibration.** Fewer matches and a longer season touch injuries, money and the quick simulation at once.
@@ -310,6 +339,7 @@ A specification that has code is amended before its step starts. One without cod
 | 0.1 | December 26, 2026 | First draft, from the owner's answers on youth, growth and facilities. |
 | 0.2 | December 26, 2026 | Records the owner's answers to the three open questions as Y-13 to Y-15 and removes the questions section. |
 | 0.4 | December 26, 2026 | Timing settled: Y1 in PM-3 part 1, Y2 to Y4 in part 2. Notes what a new rating would change. |
+| 0.7 | December 28, 2026 | Ageing by kind of attribute with a personal turning point (Y-16), replacing one decline for all. |
 | 0.6 | December 28, 2026 | The career world and fast simulation designs are on `main`, and growth has moved there as proposed. |
 | 0.5 | December 27, 2026 | The effect of academies is no longer halved once clubs can buy, following the model for clubs and transfers. |
 | 0.3 | December 26, 2026 | Direction approved by the owner; the PM-3 timing is on hold until the game design map is reviewed. The trial calendar follows the published 2026/27 dates. |

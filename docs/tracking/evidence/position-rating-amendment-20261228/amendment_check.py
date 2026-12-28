@@ -68,8 +68,29 @@ def start(pos):
 START = {p: start(p) for p in P}
 
 
-def make(rng, main, delta=0):
-    a = [max(1, min(20, max(1, min(20, x + rng.randrange(9) - 4)) + delta)) for x in START[main]]
+SKILL = {k: [A.index(a) for a in v.split()] for k, v in dict(
+    Speed='Pace Acceleration', Air='Heading Strength', Running='Stamina WorkRate', Passing='Passing Vision Technique', Dribbling='Dribbling Agility FirstTouchAbility',
+    Shooting='Finishing LongShots', Reading='Decisions Anticipation Positioning', Tackling='Tackling Marking Aggression', Stopping='Reflexes OneVsOne',
+    Claiming='Handling Aerial', Feet='Passing Kicking Throwing').items()}
+SHAPES = dict(GK='Stopping Claiming Feet Reading', FB='Speed Air Running Passing Dribbling Reading Tackling', CB='Speed Air Passing Reading Tackling',
+    DM='Speed Air Running Passing Reading Tackling', CM='Speed Running Passing Dribbling Shooting Reading Tackling', WM='Speed Running Passing Dribbling Shooting Tackling',
+    AM='Speed Running Passing Dribbling Shooting Reading', W='Speed Running Passing Dribbling Shooting Reading', ST='Speed Air Passing Dribbling Shooting Reading')
+
+
+def make(rng, main, delta=0, shaped=True, weak=None):
+    x = list(START[main]); own = SHAPES[ROW[main]].split()
+    up = rng.randrange(len(own)); down = rng.randrange(len(own) - 1); down += down >= up      # one strength, one different weakness
+    if weak: down = own.index(weak); up += up == down and (1 if up == 0 else -1)
+    minus = 2 + rng.randrange(3)
+    if shaped:                                                       # the weakness is made up in full by the strength, then by his other skills
+        w, bad = ACTIVE[ROW[main]], SKILL[own[down]]; lost = 0
+        for i in bad: x[i] -= minus; lost += w[i] * minus
+        good = [i for i in SKILL[own[up]] if w[i] and i not in bad]; rest = [i for i in range(31) if w[i] and i not in good and i not in bad]
+        for group, most in ((good, 4), (rest, 2)):
+            for _ in range(most):
+                for i in group:
+                    if lost >= w[i]: x[i] += 1; lost -= w[i]
+    a = [max(1, min(20, max(1, min(20, z + rng.randrange(9) - 4)) + delta)) for z in x]
     f = dict(FAM[main]); near = [p for p in P if 400 <= f[p] < 900]
     roll = rng.randrange(100); n = 0 if roll < 5 else 1 if roll < 50 else 2 if roll < 85 else 3
     for k in range(3):
@@ -130,7 +151,8 @@ own = lambda x: ability(x[1], x[0])
 print('\n4. New players at an average club')
 print('   ability in own position by position: ' + ' '.join('%s %.2f' % (p, points(mean(own(x) for x in pool if x[0] == p))) for p in P))
 print('   spread (one standard deviation) %.2f points; lowest %d, highest %d of 10,000' % (st.pstdev([points(own(x)) for x in pool]), min(map(own, pool)), max(map(own, pool))))
-print('   outfield players better somewhere else: %.1f%%' % (100 * mean(max(ability(x[1], p, x[2][p]) for p in P[1:]) > own(x) for x in out)))
+gap = [(max(ability(x[1], p, x[2][p]) for p in P[1:]) - own(x)) * 19 / 10000 for x in out]
+print('   outfield players better somewhere else: %.1f%%, by a quarter of a point %.1f%%, by half a star (0.75 points) %.1f%%' % tuple(100 * mean(z > t for z in gap) for t in (0, .25, .75)))
 k = [sum(f >= 750 for f in x[2].values()) - 1 for x in out]
 print('   other positions known (75%% or more): none %.0f%%, one %.0f%%, two %.0f%%, three or more %.0f%%' % tuple(100 * mean(z == i if i < 3 else z > 2 for z in k) for i in range(4)))
 print('   attributes held at the 1 or 20 limit: %.2f%%' % (100 * mean(z in (1, 20) for x in pool for z in x[1])))
@@ -153,3 +175,13 @@ for s in [squad(rng) for _ in range(60)]:
     for i, x in enumerate(s): (a if i in e else b).append(star(points(own(x)), mid))
 for n, v in (('first eleven', a), ('everyone else', b)): print('   %-14s' % n + ' '.join('%.1f:%2.0f%%' % (h / 2, 100 * mean(z == h / 2 for z in v)) for h in range(1, 11)))
 print('\n8. One attribute point at the highest weight adds this much ability: ' + ' '.join('%s %d' % (r, max(w) * 10000 // (sum(w) * 19)) for r, w in ACTIVE.items()))
+print('\n9. Centre backs, 6,000 of each: average attributes and ability')
+for name, weak, shaped in (('no strength or weakness', None, False), ('any strength and weakness', None, True), ('weak in the air', 'Air', True), ('slow', 'Speed', True)):
+    c = [make(rng, 'CB', 0, shaped, weak)[1] for _ in range(6000)]; q = [points(ability(a, 'CB')) for a in c]
+    print('   %-26s' % name + ', '.join('%s %.1f' % (z, mean(a[A.index(z)] for a in c)) for z in ('Heading', 'Strength', 'Positioning', 'Tackling', 'Pace'))
+          + '; rated %.2f, spread %.2f' % (mean(q), st.pstdev(q)))
+print('\n10. Weighted attributes across all new outfield players: one standard deviation inside a position')
+for name, shaped in (('without', False), ('with', True)):
+    c = [make(rng, p, 0, shaped)[1] for p in P[1:] for _ in range(300)]
+    k = [st.pstdev([c[(j * 300) + n][i] for n in range(300)]) for j, p in enumerate(P[1:]) for i in range(31) if ACTIVE[ROW[p]][i] >= 3]
+    print('   %-8s %.2f points' % (name, mean(k)))

@@ -1,6 +1,6 @@
 # Player rating and positions: design proposal
 
-**Created:** December 26, 2026 · **Version:** 0.4\
+**Created:** December 26, 2026 · **Version:** 0.5\
 **Status:** DIRECTION SET by the owner on December 26, 2026 (section 10). The numbers are proposals. No specification or code changes yet.\
 **Purpose:** Gives the game one answer to "how good is this player in this position?", used by team selection, growth, AI clubs, prices and screens.\
 **Based on:** design 1 of the [game design map](game-design-map.md); gaps G028, G065 and G066 in the [gap analysis](football-manager-gap-analysis.md#7-gap-register).
@@ -143,12 +143,12 @@ Morale comes before staff in the map's order after PM-3, so the attribute for ma
 
 | Part | Change |
 | --- | --- |
-| #27 Player data | Owns positions, weights, familiarity, the rating and the selection rule. New players are created for one of the twelve positions, each as strong as the others on average. Keepers get low outfield skills, outfield players low keeping skills |
+| #27 Player data | Owns positions, weights, familiarity, the rating and the selection rule. New players are created for one of the twelve positions, each as strong as the others on average, with one strength and one weakness each. Keepers get low outfield skills, outfield players low keeping skills |
 | #28 Growth | Uses the #27 rating as its ability. Replacements keep the exact position |
 | #30 Season | Its rules for short squads get simpler. Transfers still refuse to leave a club without cover in each group |
 | Match engine and fast simulation | Both turn the formation into positions and lower the mental attributes by the same #27 rule at kick-off |
 | Old quick simulation | Keeps its plain average until the fast simulation replaces it |
-| #31 Prices | Move to the new rating with the other price changes in PM-3 part 2, so prices change once. Until then a price can disagree with the stars shown |
+| #31 Prices | Read the new rating from landing 1 (R-7). The other price changes stay in PM-3 part 2 |
 | #33 Morale, #34 Staff | The morale rule in section 6, with design 6 |
 | Screens | Stars replace the ability number shown today |
 
@@ -175,7 +175,7 @@ FR-PG-010 and §3.1.2 to §3.2 in #28, F9 and the availability rules in #30, and
 | Same squad, any listing order | Same eleven |
 | Average new player | Rates the same in every position, within 0.2 |
 | A stronger attribute with weight | Never lowers a rating |
-| Players better somewhere other than their main position | Under 10% (4% in the model) |
+| Outfield players better somewhere else by half a star or more | Under 2% (0.5% in the [later check](evidence/position-rating-amendment-20261228/README.md); 16% are better by any amount) |
 | Outfield players who know another position | At least 95% |
 | Automatic teams | Under 5% of starters below 70% familiarity when nobody is missing |
 | **Weights predict results** | In the fast simulation, raise one position by a rating point in several ways, such as pace only or tackling only. Each should improve goal difference by a similar amount. Weights that fail are changed |
@@ -205,6 +205,8 @@ Given on December 26, 2026.
 | R-3 | Playing out of position affects all mental attributes | 4 |
 | R-4 | It also affects morale, above all after a drastic change, depending on the player's relationship with the manager and the manager's man management | 6 |
 | R-5 | Every manager and staff member has man management as one of his attributes | 6 |
+| R-6 | New players vary within their position. A shorter centre back is weaker in the air but still a good centre back. Given December 28, 2026 | 7 |
+| R-7 | Prices use this rating from the first landing. Given December 28, 2026 | 7 |
 
 **Can wait for design 6:** the starting value for your own manager, and whether experience improves it. I lean towards a background you choose, then experience.
 
@@ -244,6 +246,7 @@ Starting familiarity in percent, before what he has learned himself. Between kee
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 0.5 | December 28, 2026 | Owner's answers R-6 and R-7. The check on players better elsewhere measures the gap. |
 | 0.4 | December 28, 2026 | Links the amendment draft. No rule changed. |
 | 0.3 | December 26, 2026 | Man management is an attribute of every manager and staff member. |
 | 0.2 | December 26, 2026 | Owner's answers: familiarity with other positions for almost everyone, all mental attributes drop, morale effect, stars. Model re-run. |
