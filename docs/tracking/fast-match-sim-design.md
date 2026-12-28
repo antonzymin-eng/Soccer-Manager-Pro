@@ -255,7 +255,7 @@ of each action from a tuned probability. That is where the time is saved.
 
 1. Take the available eleven and bench after injuries and suspensions, as today, and place them in the manager's formation (F-2a). **A player used away from
    his position loses part of his mental attributes** by one rule in #27, which the full engine also uses. Every formula below, and squad fit, takes the
-   attributes after that rule. #27 needs its position and familiarity change first (planned in PR #604).
+   attributes after that rule. #27 needs its position and familiarity change first ([rating and positions design](position-rating-design.md)).
 2. **Move all 22 players twice a second for the whole match**, whether or not anything happens to the ball. Each heads for the place
    that formation, phase of play, ball, line height and marking ask for. Pace, Acceleration and freshness limit how far they get.
    Attackers make runs behind the defence, held back by the offside line.
@@ -298,7 +298,7 @@ examples use fresh players.
   `0.12 × exp(0.042) = 0.125`. A header with Heading 15 and Composure 12 has S 14.1, and against the same keeper gives 0.123.
 - **Penalty:** `P = 0.77 + 0.008 × (Finishing − 13) − 0.008 × (Reflexes − 13)`, kept between 0.5 and 0.93. Its xG is recorded as 0.77.
 
-**The owner's own team and tactics go in before careers switch over (P4).** They are planned in PR #604. Until then the sim runs beside the old one, and the
+**The owner's own team and tactics go in before careers switch over (P4).** The [tactics and team design](tactics-and-team-design.md) sets them out. Until then the sim runs beside the old one, and the
 owner's club follows the same manager rules as the others. The owner's manager starts with a neutral style, and no style is asked for when a career starts.
 
 **Not in the first version:** injuries during a match, and extra time.
@@ -624,7 +624,7 @@ this season's totals and last season's figures, is in the save. A missing block 
   An existing block is reused only if its content matches its fingerprint; otherwise it is written again. A crash leaves only unused blocks and temporary
   block files, which clean-up deletes. The sidecar repeats the save's block list, so cleaning up never has to decode a save.
 - **Saves of the same career share blocks.** A block's name includes a fingerprint of its content, so saves that split get separate blocks. Each career
-  has its own folder with its saves and blocks, so clean-up in one career never touches another. That must be built before P1 (planned in PR #604).
+  has its own folder with its saves and blocks, so clean-up in one career never touches another. That must be built before P1 ([moving time forward design](moving-time-forward-design.md), section 7).
 - **Clean-up** runs only just after a save is written. The slot store collects the lists from every sidecar, including those of Incompatible slots and ones set
   aside for a damaged slot, adds the running career's, and `season-save` deletes the other blocks. The list keeps one form in every later sidecar layout, and a
   save from before P1 has no blocks. **Nothing is deleted while any save's list cannot be read, or a save slot has a recovery backup or temporary file.** A load

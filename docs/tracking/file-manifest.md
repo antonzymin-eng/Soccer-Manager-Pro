@@ -1,6 +1,78 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 27, 2026 (PR #603 merged with main) (v2.399) — No file added or removed by the merge itself.
+**Last Updated:** December 28, 2026 (PR #604 merged with main) (v2.412) — **New:**
+`docs/tracking/evidence/ukraine-season-calendar-20261226/SHA256SUMS`.
+**Modified:** `tools/dotnet-ci/check_evidence_manifests.py` and
+`tools/tests/test_evidence_manifests.py` (four model evidence directories registered, 95 in total),
+`.github/markdown-link-check.json` (two exact addresses exempted), `docs/tracking/fm-gap-analysis-20261225/TAC.md`,
+`docs/tracking/game-design-map.md` (v1.9), `docs/tracking/clubs-and-transfers-design.md`,
+`docs/tracking/tactics-and-team-design.md`, `docs/tracking/position-rating-design.md`,
+`docs/tracking/youth-growth-facilities-design.md`, `docs/tracking/moving-time-forward-design.md`,
+`docs/tracking/fast-match-sim-design.md`, `docs/tracking/career-world-design.md`,
+`docs/tracking/football-manager-gap-analysis.md`, `docs/tracking/path-to-playable-roadmap.md` (v1.33),
+`docs/tracking/open-issues.md`, `docs/tracking/CHANGELOG.md`, `.claude/skills/adversarial-review/SKILL.md` (design count 75)
+and this manifest. This branch's rows below, first recorded as v2.389 to v2.400, are v2.400 to v2.411.
+
+**Last Updated (prior):** December 27, 2026 (four owner answers, designs read together) (v2.411) — Documentation only. No file added.
+**Modified:** `docs/tracking/clubs-and-transfers-design.md` (v0.2), `docs/tracking/moving-time-forward-design.md` (v0.2),
+`docs/tracking/tactics-and-team-design.md` (v0.3), `docs/tracking/game-design-map.md` (v1.8),
+`docs/design/ux-s2-transfers-finances.md` (v0.5), `docs/tracking/path-to-playable-roadmap.md` (v1.32),
+`docs/tracking/CHANGELOG.md` and this manifest.
+
+**Last Updated (prior):** December 27, 2026 (moving time forward draft) (v2.410) — Documentation only.
+**New:** `docs/tracking/moving-time-forward-design.md`. **Modified:** `docs/tracking/game-design-map.md`,
+`docs/tracking/CHANGELOG.md`, `.claude/skills/adversarial-review/SKILL.md` (design count 72) and this manifest.
+
+**Last Updated (prior):** December 27, 2026 (clubs and transfers draft) (v2.409) — Documentation only.
+**New:** `docs/tracking/clubs-and-transfers-design.md` and `docs/tracking/evidence/transfer-market-model-20261227/`
+(`README.md`, `market_model.py`, `output.txt`, `SHA256SUMS`). **Modified:** `docs/tracking/game-design-map.md`,
+`docs/tracking/youth-growth-facilities-design.md`, `docs/tracking/CHANGELOG.md`, the design-supplement count in
+`.claude/skills/adversarial-review/SKILL.md`, and this manifest.
+
+**Last Updated (prior):** December 26, 2026 (tactics and team direction) (v2.408) — Documentation only. No file added.
+**Modified:** `docs/tracking/tactics-and-team-design.md` (v0.2), `docs/tracking/game-design-map.md` (v1.5),
+`docs/tracking/path-to-playable-roadmap.md` (v1.31), `docs/tracking/open-issues.md`, `docs/tracking/CHANGELOG.md` and
+this manifest.
+
+**Last Updated (prior):** December 26, 2026 (tactics and team draft) (v2.407) — Documentation only.
+**New:** `docs/tracking/tactics-and-team-design.md`. **Modified:** `docs/tracking/game-design-map.md`,
+`docs/tracking/CHANGELOG.md`, `.claude/skills/adversarial-review/SKILL.md` (design count 70) and this manifest.
+
+**Last Updated (prior):** December 26, 2026 (ready to build?) (v2.406) — Documentation only. No file added.
+**Modified:** `docs/tracking/game-design-map.md`, `docs/tracking/path-to-playable-roadmap.md`,
+`docs/tracking/CHANGELOG.md` and this manifest.
+
+**Last Updated (prior):** December 26, 2026 (man management) (v2.405) — Documentation only. No file added.
+**Modified:** `docs/tracking/position-rating-design.md` (v0.3), `docs/tracking/CHANGELOG.md` and this manifest.
+
+**Last Updated (prior):** December 26, 2026 (rating draft, owner answers) (v2.404) — Documentation only. No file added.
+**Modified:** `docs/tracking/position-rating-design.md`, its model in
+`docs/tracking/evidence/position-rating-model-20261226/`, `docs/tracking/game-design-map.md`,
+`docs/tracking/CHANGELOG.md` and this manifest.
+
+**Last Updated (prior):** December 26, 2026 (PM-3 order and the rating draft) (v2.403) — Documentation only.
+**New:** `docs/tracking/position-rating-design.md` and `docs/tracking/evidence/position-rating-model-20261226/`
+(`README.md`, `rating_model.py`, `output.txt`, `SHA256SUMS`). **Modified:** `docs/tracking/game-design-map.md`,
+`docs/tracking/youth-growth-facilities-design.md` (v0.4), `docs/tracking/path-to-playable-roadmap.md`,
+`docs/tracking/open-issues.md`, `docs/tracking/CHANGELOG.md`, the design-supplement count in
+`.claude/skills/adversarial-review/SKILL.md`, and this manifest.
+
+**Last Updated (prior):** December 26, 2026 (game design map) (v2.402) — Documentation only.
+**New:** `docs/tracking/game-design-map.md` and `docs/tracking/evidence/ukraine-season-calendar-20261226/`
+(`README.md`, `calendar_check.py`, `output.txt`). **Modified:** `docs/tracking/youth-growth-facilities-design.md`
+(v0.3), `docs/tracking/CHANGELOG.md` and this manifest.
+
+**Last Updated (prior):** December 26, 2026 (youth, growth and facilities design) (v2.401) — Documentation only.
+**New:** `docs/tracking/youth-growth-facilities-design.md` and `docs/tracking/evidence/youth-growth-model-20261226/`
+(`README.md`, `youth_model.py`, `output.txt`, `SHA256SUMS`). **Modified:** `docs/tracking/CHANGELOG.md`, the
+design-supplement count in `.claude/skills/adversarial-review/SKILL.md`, and this manifest.
+
+**Last Updated (prior):** December 25, 2026 (Football Manager gap analysis) (v2.400) — Documentation only.
+**New:** `docs/tracking/football-manager-gap-analysis.md` and the eight area reports and README in
+`docs/tracking/fm-gap-analysis-20261225/`. **Modified:** `docs/tracking/CHANGELOG.md` and this manifest.
+Versions v2.373 to v2.388 are used by open PRs #601 and #602.
+
+**Last Updated (prior):** December 27, 2026 (PR #603 merged with main) (v2.399) — No file added or removed by the merge itself.
 **Modified:** `docs/tracking/fast-match-sim-design.md` (v0.14), `docs/tracking/career-world-design.md` (v0.7),
 `docs/tracking/path-to-playable-roadmap.md` (v1.28), `docs/tracking/open-issues.md`, `docs/tracking/CHANGELOG.md`,
 `.claude/skills/adversarial-review/SKILL.md` (design count 70) and this manifest.
@@ -36,9 +108,9 @@ manifest. This branch's rows below, last recorded as v2.379 to v2.388, are v2.38
 
 **Last Updated (prior):** December 23, 2026 (match highlights Codex review) (v2.388) — No file added or removed. **Modified:** `docs/design/ux-match-highlights.md` v0.4, `docs/tracking/open-issues.md`, `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest.
 
-**Last Updated (prior):** December 23, 2026 (match highlights advisor review) (v2.387) — No file added or removed. **Modified:** `docs/design/ux-match-highlights.md` v0.3, `docs/tracking/open-issues.md`, `docs/tracking/path-to-playable-roadmap.md` (now v1.28), `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest.
+**Last Updated (prior):** December 23, 2026 (match highlights advisor review) (v2.387) — No file added or removed. **Modified:** `docs/design/ux-match-highlights.md` v0.3, `docs/tracking/open-issues.md`, `docs/tracking/path-to-playable-roadmap.md` (now v1.33), `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest.
 
-**Last Updated (prior):** December 23, 2026 (match highlights direction accepted) (v2.386) — No file added or removed. **Modified:** `docs/design/ux-match-highlights.md` v0.2, `docs/design/ux-detailed-plan.md` (v1.42 wording), `docs/tracking/path-to-playable-roadmap.md` (now v1.28), `docs/tracking/open-issues.md`, `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest.
+**Last Updated (prior):** December 23, 2026 (match highlights direction accepted) (v2.386) — No file added or removed. **Modified:** `docs/design/ux-match-highlights.md` v0.2, `docs/design/ux-detailed-plan.md` (v1.42 wording), `docs/tracking/path-to-playable-roadmap.md` (now v1.33), `docs/tracking/open-issues.md`, `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest.
 
 **Last Updated (prior):** December 23, 2026 (match highlights design started) (v2.385) — **New:** `docs/design/ux-match-highlights.md` v0.1. **Modified:** `docs/design/ux-detailed-plan.md` v1.42, `docs/tracking/open-issues.md`, `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest. No `src/` change.
 
@@ -4672,6 +4744,18 @@ account: `docs/tracking/spec-error-log.md` v2.39.
 | `docs/tracking/architecture-governance/schemas/proof-artifact.schema.json` | Canonical reusable four-class proof artifact schema with execution truth, closure, freshness, and conditional perturbation records. |
 | `docs/tracking/architecture-governance/schemas/review-ledger.schema.json` | Canonical durable review-run/finding/status-history schema. |
 | `docs/tracking/architecture-governance/schemas/temporary-activation-baseline.schema.json` | Canonical finite activation-baseline schema; strict state is sealed and mechanically empty. |
+| `docs/tracking/football-manager-gap-analysis.md` | **ANALYSIS** (Dec 25, 2026) — consolidated comparison of System XI with the Football Manager series: gap register, shared causes, ownership conflicts and open questions. Authorizes no work. |
+| `docs/tracking/fm-gap-analysis-20261225/` (9 files) | README and the eight area reports behind the gap analysis, with citations. The consolidated document wins where they differ. |
+| `docs/tracking/moving-time-forward-design.md` | **DIRECTION SET** (Dec 27, 2026) — design 4: Continue and Skip to, the day's list of events, what stops the calendar, one order for the end of a season, news page and separate saves. |
+| `docs/tracking/clubs-and-transfers-design.md` | **DIRECTION SET** (Dec 27, 2026) — design 3: club and manager standing, prices, money, boards, contracts, player consent, club decisions and foreign clubs. |
+| `docs/tracking/evidence/transfer-market-model-20261227/` (4 files) | Rough Python model behind the clubs and transfers draft, with its output. Not a measurement of the game. |
+| `docs/tracking/tactics-and-team-design.md` | **DIRECTION SET** (Dec 26, 2026) — design 2: picking the team, saved plans, answers for losing and winning, one starting record for every match |
+| `docs/tracking/position-rating-design.md` | **DIRECTION SET** (Dec 26, 2026) — twelve positions, one rating per position, familiarity, team selection, star display and the morale effect of playing out of position. |
+| `docs/tracking/evidence/position-rating-model-20261226/` (4 files) | Rough Python model behind the rating draft, with its output. Not a measurement of the game. |
+| `docs/tracking/game-design-map.md` | **ORDER AGREED** (Dec 26, 2026; D-20) — one owner for each shared piece, clashes between existing designs, the designs still to write, the two-part PM-3 and the owner's decisions. Each design still needs approval. |
+| `docs/tracking/youth-growth-facilities-design.md` | **DIRECTION APPROVED** (Dec 26, 2026) — owner decisions and design for youth intake, player growth, academies and facilities. Y1 in PM-3 part 1, Y2 to Y4 in part 2. |
+| `docs/tracking/evidence/ukraine-season-calendar-20261226/` (3 files) | Date conversion and trial season check behind the youth design. Not used by the game. |
+| `docs/tracking/evidence/youth-growth-model-20261226/` (4 files) | Rough Python model behind the youth design, with its output. Not a measurement of the game. |
 | `docs/tracking/football-judgment-proxy-review.md` | **FINDINGS LOG + REMEDIATION DOCTRINE** (Aug 4, 2026) — the football-judgment proxy review: all 53 APPROVED specs read for the ERR-008-019 defect shape (a continuous football judgment collapsed into bare geometry, a hard threshold, or a small raw-attribute set); 34 findings across **19** specs (2 since fixed: `ERR-008-020`, `ERR-008-019`), **34** specs clean — spec counts corrected Aug 21, 2026 from 24/29 and the fixed count from 1; see the review's §5 note. §6 (added same day, owner-converged) is the remediation doctrine every fix must cite: P1 continuous-never-cliff, P2 skill-as-discrimination-fidelity, P3 the attribute ownership ledger (Vision = on-ball recognition; no new attribute), P4 intent-as-first-class-object (pass-to-space, run signaling, routine targets), P5 chain calibration pivoted on today's baseline (KD-W1); finding classes (formula-patch / mechanism / governance), the §3.1.3.3 pass-lane template fix (chosen, not yet implemented), and the pairwise-familiarity gap ; **§6.3.1 (Aug 22, 2026)** adds the LANDING ORDER for the workable 24 — six batches derived from wiring state (W2 built but disabled, `TackleContactRadiusM` = 0), design-supplement serialization, and calibration batching, explicitly not from guessed football impact |
 | `docs/tracking/advanced-positional-behaviors-design.md` | Design supplement (v0.5, Dec 10, 2026 — PROMOTED; Status header corrected) — dismarking, scripted build-up structures, positional rotations; promoted to specs #23–#25 (`dismarking-ai/`, `build-up-structures/`, `positional-rotations/`, all APPROVED Jul 10, 2026); superseded by the specs on deviation |
 | `docs/tracking/game-model-ai-manager-design.md` | Design supplement (v0.6, Dec 10, 2026 — PROMOTED; Status header corrected) — tactical preset library + AI-manager selection/adaptation; promoted to spec #26 (`tactical-presets/`, APPROVED Jul 10, 2026); superseded by the spec on deviation |

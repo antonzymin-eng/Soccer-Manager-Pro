@@ -467,7 +467,7 @@ These are proposals. A specification that already has code is amended before its
 | #41 Injuries | FR-MD-027 | The rates are measured again, after the same check at P4, and again on the midweek calendar. W2's fit sets the term for too little match play, and the total is measured again if R-1's remaining part or R-4 to R-6 of the injury and aging supplement lands later | W2 |
 | #29 Training | FR-TR-003, FR-TR-013 to 015, FR-TR-023 | The week can be edited and is saved; the focus sets what is gained. The daily rules stand | W3 |
 | #29 Training | FR-TR-006, FR-TR-007 | Growth takes the previous day's tiredness as an input (W2), and deep training is switched on (W3) | W2, W3 |
-| #28 Progression | FR-PG-008 | No change to the rule. Its growth curve is built earlier, with PM-3's youth work (planned in PR #604), and takes the training input here | W3 |
+| #28 Progression | FR-PG-008 | No change to the rule. Its growth curve is built earlier, with PM-3's youth work ([youth design](youth-growth-facilities-design.md), step Y2), and takes the training input here | W3 |
 | #30 Season | FR-SN-032 | A public command for the hourly deadline day | W4b |
 | #30 Season | FR-SN-021, Appendix B | The plain shortlist block | W4a |
 | #31 Transfers | FR-TX-019 | The window has a closing hour | W4a |
@@ -495,9 +495,9 @@ This is a proposal, and it fits around the fast sim's phases (P0 to P6).
 
 | Step | Content | Comes with |
 | --- | --- | --- |
-| W1 | Kick-off times; #36's nation id and catalogue; People, with a named manager and style for every club; existing rivalries as data, with no effect until W6. Towns and regions come earlier, with PM-3's Ukrainian calendar (planned in PR #604) | P2 |
+| W1 | Kick-off times; #36's nation id and catalogue; People, with a named manager and style for every club; existing rivalries as data, with no effect until W6. Towns and regions come earlier, with PM-3's Ukrainian calendar ([youth design](youth-growth-facilities-design.md), step Y1) | P2 |
 | W2 | First some midweek league rounds; in the same landing, the planner's day table, match load, recovery, condition, injured players, and injuries set again | After P4 (real minutes for every club, injuries and bans measured again) |
-| W3 | The editable week and the Training screen. Growth itself comes earlier, in PM-3 (planned in PR #604) | After W2, with #29's third phase |
+| W3 | The editable week and the Training screen. Growth itself comes earlier, in PM-3 ([youth design](youth-growth-facilities-design.md), step Y2) | After W2, with #29's third phase |
 | W4a | A set closing hour for the window, with last-day bids answered the same day, and the plain shortlist | PM-3 transfers, after W1 |
 | W4b | The hour-by-hour deadline day | After the #31 work and the money decision in section 9; not scheduled |
 | W5 | The rest of the register: staff, hiring, sackings, moves, retired players, shortlist updates | #45, #34, #54 and #32; rivals' buying also needs the #31 work in section 9 |

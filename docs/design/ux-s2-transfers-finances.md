@@ -1,9 +1,10 @@
 # System XI — S2 Transfers and Club Finances: Gate A audit and Gates B–C design
 
 **Created:** November 5, 2026\
-**Last Updated:** November 5, 2026 (v0.4 — T5: owner preflight, actual copy and capacity-hint limits; detailed plan remains UX status authority.)
+**Last Updated:** December 27, 2026 (v0.5 — records the owner's change to Q3.)\
+**Last Updated (prior):** November 5, 2026 (v0.4 — T5: owner preflight, actual copy and capacity-hint limits; detailed plan remains UX status authority.)
 **Last Updated (prior):** November 5, 2026\
-**Version:** 0.4\
+**Version:** 0.5\
 **Status:** GATE A RECORDED; GATES B–C DRAFTED, owner answered Q1–Q3 (November 5); host-free client half LANDED and reviewed (§7); Gates D–J not started\
 **Purpose:** audit the transfer and club-finance capabilities against the tree of the day and draft the
 task flow and information design for the two PM-3 screens the owner added to scope on November 4, 2026
@@ -163,6 +164,9 @@ Copy lives under a new `ui.career.transfer.*` / `ui.career.finance.*` key family
 **Answered November 5, 2026 (Anton Zymin):** Q1 (b) estimated value; Q2 (b) no autosave after a transfer;
 Q3 no counter figure for PM-3. The questions as asked are kept below.
 
+**Q3 changed December 27, 2026 (roadmap D-23):** the other club does tell you the price it wants. The flows and layout on this
+page are not yet updated. That waits for the #31 amendment.
+
 
 - **Q1 — What price does the player see?**
   - (a) Nothing: bid blind and learn from Rejected / Counter / Accepted.
@@ -228,6 +232,7 @@ records what the code now does where §§3–4 drafted it.
 
 | Version | Date | Notes |
 |---|---|---|
+| 0.5 | 2026-12-27 | Records the owner's change to Q3: a counter figure is shown. Flows and layout not yet updated. |
 | 0.4 | 2026-11-05 | T5: owner preflight, actual copy and capacity-hint limits; detailed plan remains UX status authority. |
 | 0.3 | 2026-11-05 | Brought up to the built client after both review rounds: §7 as-built record (TransferResult, TransferOfferCheck/Issue, wage bound and ERR-031-016, independent projections, SquadCount, saturated wages, `L` money type, Unity shell limitation, test counts); SquadDepleted copy is the complete-starting-eleven rule; a sale's SquadFull is the buyer's and the offer panel is also disabled for a full buyer; window arithmetic corrected (last day = opening + 37); #32 fog dependency recorded on R4/R5/R10. |
 | 0.2 | 2026-11-05 | Owner answers Q1 (b) estimated value, Q2 (b) no autosave, Q3 no counter figure; flows and layout updated. |
