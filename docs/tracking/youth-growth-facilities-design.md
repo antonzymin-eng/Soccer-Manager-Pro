@@ -1,6 +1,6 @@
 # Youth, growth and facilities
 
-**Created:** December 26, 2026 · **Version:** 0.8\
+**Created:** December 26, 2026 · **Version:** 0.9\
 **Status:** DIRECTION APPROVED by the owner on December 26, 2026, with steps Y1 to Y4 in PM-3. The [game design map](game-design-map.md) sets the timing: Y1 in PM-3 part 1, Y2 to Y4 in part 2 (roadmap D-20). No specification has been amended and nothing here is implemented. Every number is provisional.\
 **Purpose:** Sets out where new players come from, how they improve, and how academies and facilities are built and kept up.\
 **Fits with:** the [career world design](career-world-design.md) (steps W1 to W6) and the [fast simulation design](fast-match-sim-design.md) (phases P0 to P6).\
@@ -131,7 +131,7 @@ Each day a player banks growth, measured in the game's ability units (0 to 10,00
 *Example:* a 17-year-old outfield player with room of 2,250 banks 1.23 units on the first day and about 408 in the first year. A point in an ordinary attribute costs 13.2 units and one in a key attribute 52.6,
 or 25 on average, so he gains about 16 points spread over his attributes.
 
-**Points spread out.** Each attribute has a share, set by position and by training focus. A point goes to the attribute furthest behind its share, so no random draw is needed. An attribute at 20 passes its share to the others.
+**Points spread out.** Each attribute has a share, set by position and by training focus. A point goes to the attribute that has received the fewest points since he arrived, compared with its share, so no random draw is needed. His level in it does not count: otherwise a weakness he arrived with would soon vanish. An attribute at 20 passes its share to the others.
 
 | Room on arrival, in rating points | Gain by 21 | Gain by 24 | Gain by 26 |
 | --- | ---: | ---: | ---: |
@@ -147,29 +147,32 @@ In normal conditions a player closes about 77% of the gap, so most never reach t
 
 | Attributes | Change a year, each |
 | --- | --- |
-| **Speed and stamina** (Pace, Acceleration, Agility, Stamina) | None until 26, then falling to −0.4 by 28. After the turning point, a further −1.0, reached over two years |
+| **Speed and stamina** (Pace, Acceleration, Agility, Stamina) | None until 26, then a loss that reaches 3.5% of its present value by 28. After the turning point, a further 10%, reached over two years |
 | **Strength and Balance** | Half of that |
-| **Mental** (all nine) | +0.2 from 26 for the rest of his career |
+| **Mental** (all nine) | +0.15 from 26 for the rest of his career |
 | **Technical and keeping** | None until 33, then falling to −0.2 by 35 |
 
 **The turning point** is the age when a player's body starts to go. It is 32 on average, from 30 to 34, and three years later for keepers. It is drawn when he arrives, never changes in PM-3, and is hidden. Later, serious injuries and
 too many matches when young can bring it forward (section 7).
 
-**Mental gains come from experience, not talent.** They continue even for a player who has reached his potential, so he can pass it by a tenth or two of a point. Better reading of the game also delays retirement a little under today's rule (#28 §3.4).
+**Mental gains come from experience, not talent.** They continue even for a player who has reached his potential, so his rating can pass it, by 0.05 to 0.1 points on average and by up to about half a point. Better reading of the game also delays retirement a little under today's rule (#28 §3.4).
 
 **A new career's older players have already aged.** Creation ignores age today, so a 34-year-old winger would start with a 20-year-old's legs. Y2 draws each one's turning point and applies this table from 26 to his present age.
 
 | Average player's rating, turning point 32 (keepers 35) | 24 | 28 | 30 | 32 | 34 | 36 | Best at |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Winger | 11.0 | 11.0 | 10.8 | 10.6 | 10.1 | 9.0 | 27 |
-| Striker | 11.0 | 11.0 | 10.8 | 10.7 | 10.3 | 9.4 | 27 |
-| Centre back | 11.0 | 11.1 | 11.1 | 11.1 | 10.8 | 10.3 | 28 |
-| Central midfielder | 10.9 | 11.0 | 11.0 | 11.0 | 10.9 | 10.4 | 32 |
-| Goalkeeper | 11.0 | 11.1 | 11.1 | 11.1 | 11.1 | 10.9 | 33 |
+| Winger | 11.0 | 11.0 | 10.8 | 10.6 | 10.1 | 9.4 | 24 to 28 |
+| Striker | 11.0 | 11.0 | 10.8 | 10.7 | 10.3 | 9.7 | 27 |
+| Centre back | 11.0 | 11.1 | 11.0 | 11.0 | 10.8 | 10.5 | 28 |
+| Central midfielder | 10.9 | 11.0 | 11.0 | 11.0 | 10.8 | 10.5 | 32 |
+| Goalkeeper | 11.0 | 11.0 | 11.1 | 11.1 | 11.1 | 10.9 | 33 |
 
 Figures are on the new rating, from a [small model](evidence/position-rating-amendment-20261228/README.md) that follows one average player with no growth, injuries or matches. Outfield positions age differently only because they need
 different attributes; keepers also turn later. This replaces the fixes proposed at R-7 and R-8 in the [injury and aging supplement](injury-aging-research-alignment-design.md), which found that today's decline takes the wrong attributes first. Its research puts
-the average peak at 25 to 27, with wingers at about 26, centre backs holding until 31 or 32, and keepers last. The model is close to that. Its midfielders stay level longest among outfield players.
+the average peak at 25 to 27, with wingers at about 26, centre backs holding until 31 or 32, and keepers last. Wingers, centre backs and keepers fit that. Central and defensive midfielders do not: they stay level until 32 or 33, because their positions ask most for mental attributes. We accept that for now and look again when the 30-season model runs.
+
+**Losses are a share of what a player has,** so nobody's legs vanish. At 35 an outfield player keeps about 62% of the speed he had at 24, at strong and weak clubs alike. **The rating shows only part of it:** a centre back who has lost a third of his speed rates just 0.3
+points lower, so computer clubs may keep him too long. Matches must show whether that costs them enough.
 
 **Older players will last longer than now,** which could lift the league's average and block young players. Y2 therefore needs the 30-season model run again with this rule before its numbers are settled.
 
@@ -318,7 +321,7 @@ A specification that has code is amended before its step starts. One without cod
 2. **Teenagers:** first-choice under-19s at the four strongest clubs stay below 0.5 a season, and under-21s take 2% to 8% of minutes.
 3. **Balance:** over 30 seasons the league's average stays within 0.3 of its start. With no transfers, the gap between top and bottom clubs keeps at least 80% of its size for 20 seasons.
 4. **Squads:** every club can field a team in every round for 30 seasons, with injuries and bans on, and never needs a player from outside the intake.
-5. **Ageing:** in every position, average speed falls at least three times as fast in the third and fourth years after the turning point as in the two years before it. The mental average rises every year from 26 to 34, also for players at their potential. Wingers peak before centre backs, and centre backs before keepers. In a new career, wingers over 32 are slower on average than wingers under 27.
+5. **Ageing:** in every position, average speed falls at least twice as fast in the third year after the turning point as in the two years before it (three times in the model), over at least 1,000 players per position followed whether or not they retire. At 35, outfield players keep 50% to 75% of their speed at 24. The mental average rises every year from 26 to 34, also for players at their potential. Wingers peak before centre backs, and centre backs before keepers. In a new career, wingers over 32 are slower on average than wingers under 27.
 6. **Spread:** no attribute takes more than 20% of a player's points unless the others are full.
 7. **Playing level (Y5):** the seven cases in section 6 come out in the same order in the game. Always starting a teenager far below the level is never the best plan.
 8. **Too many matches (Y5):** youngsters over the limit are hurt more often than those under it, and no match is counted twice with match tiredness.
@@ -341,6 +344,7 @@ A specification that has code is amended before its step starts. One without cod
 | 0.1 | December 26, 2026 | First draft, from the owner's answers on youth, growth and facilities. |
 | 0.2 | December 26, 2026 | Records the owner's answers to the three open questions as Y-13 to Y-15 and removes the questions section. |
 | 0.4 | December 26, 2026 | Timing settled: Y1 in PM-3 part 1, Y2 to Y4 in part 2. Notes what a new rating would change. |
+| 0.9 | December 28, 2026 | After a second review: physical losses are a share of the present value, slightly slower mental gains, and the points rule counts points received, not level. |
 | 0.8 | December 28, 2026 | After review: speed falls and mental attributes rise from 26, experience is not limited by potential, and a new career's older players have aged. |
 | 0.7 | December 28, 2026 | Ageing by kind of attribute with a personal turning point (Y-16), replacing one decline for all. |
 | 0.6 | December 28, 2026 | The career world and fast simulation designs are on `main`, and growth has moved there as proposed. |

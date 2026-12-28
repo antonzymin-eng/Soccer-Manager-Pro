@@ -186,6 +186,8 @@ for f in FORM:
     for s, e in list(zip(sqs, es))[::5]:
         o = rng.sample(range(len(s)), len(s)); same &= [o[k] for k in solve([s[k] for k in o], f, o)] == e
     print('   %-8s average %.2f points; starters below 70%% familiarity %.1f%%; same eleven, same places when shuffled: %s' % (f, points(mean(total(s, e, f) for s, e in zip(sqs, es)) / 11), 100 * mean(z < 700 for z in fam), same))
+low = [(p, s[i][0]) for d in range(-3, 4) for _ in range(150) for s in [squad(rng, d)] for i, p in zip(solve(s, '4-4-2'), FORM['4-4-2']) if s[i][2][p] < 700]
+print('   4-4-2 again with 1,050 more squads: below 70%% familiarity %.1f%%; of those, playing as a striker %.0f%%' % (100 * len(low) / 11550, 100 * mean(p == 'ST' for p, m in low)))
 bad = 0
 for _ in range(300):                                                  # against every possible choice; coarse attributes make ties common
     ps = [(m, [rng.choice((8, 12))] * 31, FAM[m]) for m in rng.choices(P[1:], k=6)]; pl = rng.choices(P[1:], k=3); ids = rng.sample(range(50), 6)
@@ -209,8 +211,8 @@ for s in [squad(rng) for _ in range(60)]:
 for n, v in (('first eleven', a), ('everyone else', b)): print('   %-14s' % n + ' '.join('%.1f:%2.0f%%' % (h / 2, 100 * mean(z == h / 2 for z in v)) for h in range(1, 11)))
 print('\n8. One attribute point at the highest weight adds this much ability: ' + ' '.join('%s %d' % (r, max(w) * 10000 // (sum(w) * 19)) for r, w in ACTIVE.items()))
 print('\n9. Centre backs, 6,000 of each: average attributes and ability')
-for name, weak, shaped in (('no strength or weakness', None, False), ('any strength and weakness', None, True), ('weak in the air', 'Air', True), ('slow', 'Speed', True)):
-    c = [make(rng, 'CB', 0, shaped, weak)[1] for _ in range(6000)]; q = [points(ability(a, 'CB')) for a in c]
+for name, weak, shaped in (('no strength or weakness', None, False), ('any strength and weakness', None, True), ('not weak in the air', 'other', True), ('weak in the air', 'Air', True), ('slow', 'Speed', True)):
+    c = [make(rng, 'CB', 0, shaped, rng.choice(['Speed', 'Passing', 'Reading', 'Tackling']) if weak == 'other' else weak)[1] for _ in range(6000)]; q = [points(ability(a, 'CB')) for a in c]
     print('   %-26s' % name + ', '.join('%s %.1f' % (z, mean(a[A.index(z)] for a in c)) for z in ('Heading', 'Strength', 'Positioning', 'Tackling', 'Pace'))
           + '; rated %.2f, spread %.2f' % (mean(q), st.pstdev(q)))
 print('\n10. Weighted attributes across all new outfield players: one standard deviation inside a position')
@@ -218,5 +220,24 @@ for name, shaped in (('without', False), ('with', True)):
     c = [make(rng, p, 0, shaped)[1] for p in P[1:] for _ in range(300)]
     k = [st.pstdev([c[(j * 300) + n][i] for n in range(300)]) for j, p in enumerate(P[1:]) for i in range(31) if ACTIVE[ROW[p]][i] >= 3]
     print('   %-8s %.2f points' % (name, mean(k)))
-print('\n11. Prices at peak age, 10,000 for each point: before 102,900 outfield and 107,700 keepers (average attribute with today\'s position bonus)')
-print('   now outfield %.0f, keepers %.0f' % (10000 * mean(points(own(x)) for x in out), 10000 * mean(points(own(x)) for x in pool if x[0] == 'GK')))
+print('\n11. Prices at peak age, 9,400 for each point: before 102,900 outfield and 107,700 keepers (average attribute with today\'s position bonus)')
+print('   now outfield %.0f, keepers %.0f' % (9400 * mean(points(own(x)) for x in out), 9400 * mean(points(own(x)) for x in pool if x[0] == 'GK')))
+
+
+def grow(a, pos, pid, birth):
+    """Section 5: seven yearly points from 17 to 24, each to the attribute picked by player and day."""
+    w = ACTIVE[ROW[pos]]; a = list(a)
+    for y in range(17, 24):
+        t = (pid + birth + 365 * y) % sum(w); i = 0
+        while t >= w[i]: t -= w[i]; i += 1
+        while a[i] == 20 or not w[i]: i = (i + 1) % 31
+        a[i] += 1
+    return a
+
+
+print('\n12. Growth from 17 to 24 in part 1, 3,000 players each: the weakness stays')
+for pos, weak, at in (('CB', 'Air', 'Heading'), ('LB', 'Speed', 'Pace'), ('ST', 'Shooting', 'Finishing')):
+    v = {k: [make(rng, pos, 0, True, z)[1] for z in (weak if k == 'weak' else rng.choice([q for q in SHAPES[ROW[pos]].split() if q != weak]) for _ in range(3000))] for k in ('weak', 'others')}
+    print('   %s %-10s' % (pos, at) + '; '.join('%s %.1f to %.1f' % (k, mean(x[A.index(at)] for x in u), mean(grow(x, pos, rng.randrange(400), rng.randrange(365))[A.index(at)] for x in u)) for k, u in v.items()))
+g = {r: mean(ability(grow(x, p, rng.randrange(400), rng.randrange(365)), p) - ability(x, p) for _ in range(2000) for x in [make(rng, p)[1]]) / 7 for r in ACTIVE for p in [next(q for q in P if ROW[q] == r)]}
+print('   ability gained for each point: ' + ' '.join('%s %.0f' % z for z in g.items()))

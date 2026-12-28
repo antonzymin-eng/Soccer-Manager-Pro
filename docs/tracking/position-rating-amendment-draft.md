@@ -1,7 +1,7 @@
 # Rating and positions: specification amendment draft
 
-**Created:** December 28, 2026 · **Version:** 0.3\
-**Status:** PROPOSED. Not approved, and nothing here is implemented. Rewritten after a first independent review (section 11).\
+**Created:** December 28, 2026 · **Version:** 0.4\
+**Status:** PROPOSED. Not approved, and nothing here is implemented. Rewritten after two rounds of independent review (section 11).\
 **Purpose:** Gives the exact text that would change in the approved specifications to build the [rating and positions design](position-rating-design.md) (design 1 of the [game design map](game-design-map.md)).\
 **Changes:** #27 Player data, #28 Growth, #30 Season, #31 Transfers, short references in #36, #42, #44 and #47, and the [lineup design](lineup-selection-design.md). Error-log numbers are given when each part lands.\
 **Figures:** from a [check script](evidence/position-rating-amendment-20261228/README.md) that applies these exact rules to invented squads. It is not the game.
@@ -26,14 +26,14 @@ improving while physical ones fall, faster after a personal turning point. The l
 
 | # | Finding | What this draft does |
 | --- | --- | --- |
-| A-1 | New players get different attributes, so the plain average prices use falls from about 10 to 8.5, and to 7.0 for keepers. Prices would drop with it | Prices read the new rating from part 1. Agreed. They rise a little instead: a new outfield player at peak age goes from about 102,900 to 109,800, and a keeper from 107,700 to 110,200. Starting budgets stay, so they buy slightly less |
-| A-2 | Attributes with no weight in a position cost nothing. An ageing player would lose those first and never decline, and growth could add them for free | Until the growth step Y2, growth touches only attributes with weight in his main position, and decline only his physical ones |
+| A-1 | New players get different attributes, so the plain average prices use falls from about 10 to 8.5, and to 7.0 for keepers. Prices would drop with it | Prices read the new rating from part 1. Agreed. To keep starting budgets worth the same, one rating point is priced at 9,400 instead of 10,000. A new outfield player at peak age then goes from about 102,900 to 103,200, and a keeper from 107,700 to 103,600 |
+| A-2 | Attributes with no weight in a position cost nothing. An ageing player would lose those first and never decline, and growth could add them for free | Until the growth step Y2, growth touches only attributes with weight in his main position, and decline only his physical ones. Growth is also spread over them by weight. Always raising the most important one would soon cure a new player's weakness |
 | A-3 | The design's model gave strikers lower Finishing than Pace, because of how it rounded | Starting attributes now always rise with the weight |
 | A-4 | Marking, Crossing, Concentration and Teamwork would have started low even for players who need them | They start at the level of their planned weight. They still count for nothing until matches read them |
 | A-5 | Keepers would get 13 in Reflexes and Handling, against 14 today, and strikers 13 in Finishing as now but less Pace. Goals can move already in part 1 | The match check runs after both parts |
 | A-6 | New players varied only by random noise, so a type such as a short centre back never appeared | Every new player gets one strength and one weakness of the same size |
 | A-7 | With that variety, 15% of outfield players rate better in another position, against the design's limit of 10%. Most of these are neighbouring positions and tiny gaps | The check now measures the gap: under 10% by a quarter of a point, and under 2% by half a star. The script gives 5.8% and 0.4% |
-| A-8 | The design puts an outfield player in goal when no keeper is fit. The old quick simulation, which uses the plain average, would then rate the team *higher*, and in a full match nobody could replace him | Until the fast simulation replaces the old one, a team still needs one keeper. If all are out, one comes back early, as today. A shortage in any other line no longer brings anyone back |
+| A-8 | The design puts an outfield player in goal when no keeper is fit. The old quick simulation, which uses the plain average, would then rate the team *higher*, and in a full match nobody could replace him | Until the fast simulation replaces the old one, a team still needs one keeper. If all are out, one comes back early, and only keepers are considered. Today injured outfield players could come back first for no reason. With eighteen players available, a shortage in any other line no longer brings anyone back |
 | A-9 | The design picks for the formation really played. No career can choose a formation yet (D-22), and the match is set up before a formation change could reach it | Part 1 picks for a 4-4-2, as today. Design 2 passes in the formation and your own team |
 
 ## 2. #27: positions and familiarity (part 1)
@@ -87,6 +87,8 @@ points   = 1 + ability * 19 / 10000                                          # t
 | `familiarity`, `f`, `m[i]` | thousandths | 0 to 1000 |
 | `w[i]` | none | 0 to 5; every position has at least one above 0 |
 | `ability` | none | 0 to 10,000 |
+
+Input outside these ranges is refused (`ArgumentOutOfRangeException`).
 
 The nine mental attributes are Decisions, Vision, Composure, Anticipation, Work Rate, Aggression, Positioning, Concentration and Teamwork. All products are 64-bit.
 
@@ -274,13 +276,14 @@ FR-SQ-027. An omitted one takes the starting table's value.
 
 **§3.1.2, replace the whole paragraph with:**
 
-> `TrySpendOnePoint` considers only attributes with weight 1 or more in the player's main position, from the highest weight to the lowest, ties by lowest `AttrIdx`. An attribute at 20, or whose raise would take ability above
-> `PotentialAbility`, is skipped and the next is tried. If none is left, the point is lost (F1).
+> `TrySpendOnePoint` considers only attributes with weight 1 or more in the player's main position. Let `S` be the sum of those weights and `t = (PlayerId + his age in days) % S`. Walk them in `AttrIdx` order, subtracting each weight from `t`, and stop
+> at the first whose weight is larger than what is left of `t`. If that attribute is at 20, or raising it would take ability above `PotentialAbility`, try the next one in the list, going round once. If none is left, the point is lost (F1).
 >
-> `DrainOnePoint` takes one point from Pace, Acceleration, Agility or Stamina: the highest of those with weight 1 or more in his main position, ties by lowest `AttrIdx`. When all of them are at 1, it does the same with Strength and Balance.
-> If those are at 1 too, nothing changes. Age never lowers a mental or technical attribute.
+> `DrainOnePoint` looks at Pace, Acceleration, Agility and Stamina, leaving out any with no weight in his main position, and lowers the one with the highest present value, ties by lowest `AttrIdx`. When every one it may lower is at 1, it does the same with
+> Strength and Balance. When those are at 1 too, nothing changes. Age never lowers a mental or technical attribute.
 
 *Why:* spending on an attribute with no weight would not move ability, so the ceiling could never stop it, and draining one would cost an old player nothing. Every position has weight in at least two of the first four.
+The growth rule needs no draw and nothing saved, and over the years each attribute gets points in proportion to its weight. In the script, centre backs weak in the air go from 9.0 to 9.7 in Heading between 17 and 24, and the others from 12.8 to 13.5.
 
 **This is only a first step to the ageing you asked for.** Decline stays at one point a year, so it is hardly noticeable, and no attribute rises after growth ends at 26. The full rule replaces it at Y2, together with growth,
 because older players who last longer and youngsters who grow faster must be balanced against each other.
@@ -288,7 +291,7 @@ because older players who last longer and youngsters who grow faster must be bal
 **§3.4, retirement, change:** decline no longer lowers Anticipation, Positioning and Composure, so a player's retirement day no longer moves earlier with age. New players' three values now depend on position, from 27 in total for a wide midfielder to 34
 for centre backs and defensive midfielders, who retire about half a year later. The paragraph with the average of −38 days, T-PG-RET-005 and the decline half of T-PG-RET-009 are restated with the values measured when the code lands.
 
-**§3.2, "Recorded limitation", change:** one point at the highest weight now adds 46 to 69 ability, depending on position, instead of about 53. Eight growth years add roughly 370 to 550, not 421. The conclusion is unchanged.
+**§3.2, "Recorded limitation", change:** one point now adds 34 to 46 ability on average, depending on position, instead of about 53. Eight growth years add roughly 270 to 370, not 421. The conclusion, that growth is hardly noticeable, is unchanged until Y2.
 
 **FR-PG-010, replace "its retiree's position" with:** "its retiree's `MainPosition`, one of twelve".
 
@@ -299,7 +302,8 @@ for centre backs and defensive midfielders, who retire about half a year later. 
 would make every career refuse to load. If a change lifts someone above his potential, he keeps his attributes and stops growing. `PROGRESSION_SAVE_FORMAT_VERSION` becomes 2. An undefined position, a number above 1000 or a breach of FR-SQ-027 is refused,
 when writing and when reading. Version 1 careers are refused with the existing message (D-10).
 
-**Also change in #28:** §4.2's file list, T-PG-CA-001 to 003, and the appendix entry for `ABILITY_MAX`.
+**Also change in #28:** the comment on `CurrentAbility` in §2.2; the end of §3.2's first paragraph, which calls it a saved cache; §3.5's list of eight value gates, now seven, and its open question about gate 7; §4.2 and §4.3; T-PG-CA-001 to 003; and the appendix
+entries for `ABILITY_MAX`, `PROGRESSION_REGEN_FIELDS` and `REGEN_STREAM_VERSION`.
 
 ## 6. #31: prices and cover
 
@@ -308,9 +312,10 @@ when writing and when reading. Version 1 careers are refused with the existing m
 > `ValuePlayer(in PlayerRecord)` is a pure whole-number function of #27's rating in the main position and of age. It reads nothing from #28:
 > `value = (10000 + 19 * PlayerAbility.At(attributes, MainPosition, 1000)) * VALUE_PER_RATING_POINT * AgeCurvePermille(age) / (10000 * 1000)`
 
-*Worked examples:* a centre back with 10 in everything at peak age has ability 4736, so (10,000 + 89,984) × 10,000 × 1000 ÷ 10,000,000 = 99,984, against 100,000 today. One more point in Tackling gives ability 4802 and 101,238. One in Crossing changes nothing.
+*Worked examples:* a centre back with 10 in everything at peak age has ability 4736, so (10,000 + 89,984) × 9,400 × 1000 ÷ 10,000,000 = 93,984. One more point in Tackling gives ability 4802 and 95,163. One in Crossing changes nothing. `VALUE_PER_RATING_POINT` becomes 9,400; only this formula uses it.
 
-**Shown prices:** the transfer list rounds an estimated value to the nearest 10,000 and says "about", and stars replace its ability number. Otherwise the exact price would give away the exact rating. Asking prices in a deal stay exact.
+**Shown prices:** the transfer screens show an estimated value as "about", rounded to 10,000: up for players you could buy, down for your own. They sort by that figure and start the bid at it, so an unchanged bid is never too low to buy or too high to sell because of rounding.
+Stars replace the ability number. Otherwise the exact price would give away the exact rating. When clubs name an asking price (PM-3 part 2), it is rounded the same way.
 
 **FR-TX-029, F9 and §3.4 `CanRelease`, replace the test with:**
 
@@ -320,7 +325,8 @@ when writing and when reading. Version 1 careers are refused with the existing m
 *Why:* today this rule leans on team selection refusing an incomplete squad. Selection no longer does that for most lines, so the rule must state the cover itself. The numbers are the ones a 4-4-2 needs today. New games start at 3, 8, 7 and 5, and a
 retired player is replaced in the same position, so no club can start below them.
 
-**Also change in #31:** KD-1, §1, T-TX-VAL-001 and 002 (the two values above), T-TX-DEP-001, §6.2, and the entry for `VALUE_PER_RATING_POINT`. The two messages that say "without a complete starting eleven" say "without enough cover".
+**Also change in #31:** KD-1, §1, T-TX-VAL-001 and 002 (the two values above), T-TX-DEP-001, §6.2, FR-TX-002 (ability is no longer a later refinement), FR-TX-009's wording of the release gate, `CounterpartyValue`, which
+takes the record too, and the entry for `VALUE_PER_RATING_POINT`. In the [transfer screen design](../design/ux-s2-transfers-finances.md): the player rows, sorting and both starting bids. The two messages that say "without a complete starting eleven" say "without enough cover".
 
 ## 7. Picking the team (part 1)
 
@@ -337,7 +343,8 @@ retired player is replaced in the same position, so no club can start below them
 > `Pick(squad, places[11])` puts the main-position goalkeeper with the highest ability in goal, ties by lowest `PlayerId`, and fills the other ten places with `Assign` from the players who are not goalkeepers. It then names the bench. It refuses a
 > squad that `CanField` refuses: fewer than eighteen players, no goalkeeper, or fewer than ten others.
 
-These rules leave exactly one right answer, whatever order players are listed in and whatever method finds it. In the script, 300 small cases match a search of every possible choice.
+These rules leave exactly one right answer, whatever order players are listed in and whatever method finds it. In the script, 300 small cases match a search of every possible choice. The three rules are compared one after the other. Packing them into one 64-bit
+number is not allowed, because a normal squad would overflow it.
 
 **The bench, seven places, in this order:** the best remaining goalkeeper, if any; the best remaining defender, midfielder and forward by group, if any; then the best left over. "Best" is ability in the main position, ties by lowest `PlayerId`.
 
@@ -357,7 +364,7 @@ A match restored from a save picks the same team again from the same squad, as t
 **#30 §3.4 and F9, change the trigger:**
 
 > The back-fill runs only while `CanField` refuses the available players. `SquadRating.CanFieldStartingEleven` calls it and keeps its name. The order is unchanged: injured players first, by shortest recovery, then the suspended under the existing
-> search. "Weakest" there now means the lowest ability in the main position.
+> search. While at least eighteen are available and only a goalkeeper is missing, both steps consider goalkeepers only; if ten others are missing, only players who are not goalkeepers. "Weakest" there now means the lowest ability in the main position.
 
 The August 17 decision to keep eighteen stands, and so does the text saying that counting players alone would be wrong. A club without a fit defender now fields midfielders there, instead of calling back a banned one.
 
@@ -366,12 +373,14 @@ The August 17 decision to keep eighteen stands, and so does the text saying that
 > Adding one player to a squad changes its eleven by at most one player going out. In goal this is plain. For the other ten places it is a known property of best-total assignment: a new player enters, if at all, by one chain of moves that pushes out one player
 > at most, and the fixed order for ties acts like tiny differences in ability. So adding a suspended player never lowers the number of suspended starters.
 >
-> Any completing set also contains one player who completes the squad alone. If `{c}` completes `F`, then `F` has at least seventeen players and lacks at most one keeper or one other player. A completing set must contain someone of the missing kind, and he
-> alone brings the squad to eighteen with that gap closed.
+> If any single candidate `c` completes the available players `F`, then every completing set contains one player who completes `F` alone. `F` then has at least seventeen players and lacks at most one keeper or one other player. A completing set must contain someone of the missing kind, and he
+> alone brings the squad to eighteen with that gap closed. If nobody is missing by kind, any member does. Looking only at the missing kind changes neither argument.
 
-Together these keep the search's result and its loud failure valid as written. The script adds one player to 70 squads and never sees two go out. The code landing repeats the existing 6,858-case comparison with the new rule.
+Together these keep the search's result and its loud failure valid as written. The script adds one player to 70 squads and never sees two go out. The code landing repeats the existing 6,858-case comparison with the new rule, and measures the search's
+cost figures again.
 
-**Also change:** T-SN-DET-004 to 006, whose cases built on a missing defender, midfielder or forward no longer trigger (the one with a sole banned keeper stays); #30's forced-start example keeps only the keeper; and #44 §2.3's description of the trigger.
+**Also change:** the other mentions in #30 §3.4 of choosing by line, and #44 §2.3's description of the trigger. All cases of T-SN-DET-004 to 006 stay. Their players get exact positions (CB, CM, ST), and each expected result is checked again.
+`SquadRating.PlayerRating` takes the whole record, because it now needs the main position.
 
 **Old quick simulation:** it keeps the plain average of the eleven, now the newly picked eleven, until the fast simulation replaces it. #33's expected result does the same. Across the league's strongest and weakest clubs the gap in that average shrinks from about 6.0 to 5.7.
 
@@ -380,11 +389,12 @@ Together these keep the search's result and its loud failure valid as written. T
 | Where | Change |
 | --- | --- |
 | #47 squad-file writer (§3.1, FR-ED-018, 020) | Writes the twelve names and any familiarity that differs from the starting table, so files still read back the same |
-| #36 FR-NT-021 | National teams rank by ability in the main position instead of the plain average |
+| #36 FR-NT-021 and its §3 pseudocode | National teams rank by ability in the main position instead of the plain average |
 | #42 FR-YA-004, §1, §8 | Names `PlayerAbility.At` instead of `ComputeCA`. The rule is unchanged |
 | League bootstrap KD-6 | The twelve-position template above. Its length is checked against `PITCH_POSITION_COUNT` |
-| Demo match fixture and its binding contract | Its teams get LB, CB, CB, RB, then LM, CM, CM, RM, then ST, ST. Bench: GK, CB, LB, CM, LM, ST, LW |
+| Demo match fixture and its binding contract | Its teams get LB, CB, CB, RB, then LM, CM, CM, RM, then ST, ST. Bench: GK, CB, LB, CM, LM, ST, LW. Its content check covers main position and familiarity. The bench order changes, so anything that names a bench number is checked |
 | Client | Twelve position names. The four group names stay for filters |
+| #27 §1, `WORLD_GENERATION_VERSION` | Notes that the league's own `ROSTER_STREAM_VERSION`, in the season code, goes up with it |
 
 ## 8. At kick-off (part 2)
 
@@ -399,6 +409,8 @@ Together these keep the search's result and its loud failure valid as written. T
 **Where it happens:** in one function that puts a player on the pitch, writing his attributes, familiarity and place together. All four places in the engine that do this today use it: setting up the squads, restoring the starting eleven, restoring
 substitutes, and a substitution. Bench players keep their full attributes and their familiarity. So the drop happens exactly once, and everything in the match that reads attributes afterwards sees it. On restore, the saved goalkeeper marks say who is in goal.
 
+**Matches without squads,** such as the neutral test match, have no positions. There every player counts as fully familiar with every place, on the pitch and on the bench, so nothing changes in them.
+
 A player keeps his place for the whole match, even if the shape changes. That is a limit of the full engine, to lift with design 2.
 
 ## 9. Checks before each part is accepted
@@ -406,22 +418,23 @@ A player keeps his place for the whole match, even if the shape changes. That is
 | Check | Pass |
 | --- | --- |
 | Worked examples in this document | Exact, in unit tests |
-| Same squad in any order | Same eleven in the same places, and same bench. Small squads also match a search of every possible choice |
-| Average new player | 11 points in every position, within 0.2 (10.9 to 11.1 in the script) |
-| Centre backs created weak in the air | Heading and Strength at least 2.5 below other centre backs on average (3.0 in the script), and rated within 0.1 of them |
+| Same squad in any order | Same eleven in the same places, and same bench. Small squads match a search of every possible choice, and full squads of identical players match a slow reference with unlimited numbers |
+| Average new player | 11 points in every position, within 0.2, over 2,000 players per position (10.9 to 11.1 in the script) |
+| Centre backs created weak in the air | Heading and Strength at least 3 below the other centre backs on average (3.7 in the script), and rated within 0.1 of them, over 2,000 of each |
+| The same after seven years of part 1 growth | Still at least 3 below in Heading (3.8 in the script) |
 | Every created player | Each attribute of his strength is 2 to 4 above the starting table before the random part, and each of his weakness 2 to 4 below, unless a limit of 1 or 20 applies |
-| Outfield players better somewhere else | By a quarter of a point: under 10% (5.8% in the script). By half a star: under 2% (0.4%), and under 3% in every position (1.3% at worst) |
+| Outfield players better somewhere else | By a quarter of a point: under 10% (5.8% in the script). By half a star: under 2% (0.4%), and under 3% in every position (1.3% at worst). Over 2,000 players per position |
 | Outfield players who know another position | At least 95% (97% in the script) |
-| Starters below 70% familiarity, nobody missing | Under 5% in a 4-4-2, over at least 200 squads (4.5% in the script, so it is close) |
+| Starters below 70% familiarity, nobody missing | Under 5% in a 4-4-2, over at least 1,000 squads (3.5% in the script) |
 | Growth | No attribute passes 20, no point takes ability above potential, and the next attribute is tried when one is blocked |
 | Ageing players over 20 simulated years | No mental or technical attribute falls, speed and stamina go before strength, and ability falls with every point lost |
 | Changing one weight in a test build | An existing career still loads, and its ratings follow the new weight |
-| A squad with no fit keeper | One keeper comes back. With no fit defenders, nobody comes back and the team plays |
+| A squad with no fit keeper | One keeper comes back and no outfield player does. With no fit defenders but eighteen others, nobody comes back and the team plays |
 | Transfers | A club cannot sell its last keeper or go below the cover, on either side of a deal |
-| Average price at peak age | 109,000 to 111,000 for outfield players and keepers (109,800 and 110,200 in the script) |
-| Part 2: every way onto the pitch | The drop happens once at kick-off, on substitution, and after a restore with an out-of-position substitute, for both teams. A keeper who replaces an outfield player after a red card loses nothing |
+| Average outfield price at peak age | Within 2% of today's 102,900, over 2,000 players per position (103,200 in the script) |
+| Part 2: every way onto the pitch | The drop happens once at kick-off, on substitution, and after a restore with an out-of-position substitute, for both teams. A keeper who replaces an outfield player after a red card loses nothing. The neutral test match, with a substitution and a restore, plays exactly as before |
 | Save, load, continue, for careers and for matches saved partway | Same result as without saving |
-| Goals, shots, cards, and keepers' passing in the full engine | Before part 1 is coded, 40 full matches on fixed seeds are recorded. After each part the same 40 are played again. If an average moves by more than two standard errors, we stop and report. We do not tune (KD-W1) |
+| Goals, shots, cards, and keepers' passing in the full engine | Before part 1 is coded, 40 full matches on fixed seeds are recorded, and the acceptable range for each of the four measures is written down for your approval. After each part the same 40 are played again. A move of more than 2.5 standard errors of the difference between the two runs, or out of its range, means stop and report. We do not tune (KD-W1). Forty matches cannot show small changes |
 | Thirty automatic seasons | No refusal and no crash, and every search result matches the checks above |
 
 Recorded test results that depend on player creation or selection are renewed once per part, and each renewal says why.
@@ -434,8 +447,8 @@ Recorded test results that depend on player creation or selection are renewed on
 - **Every new player has exactly one strength and one weakness.** All-rounders and extreme specialists come only from the random part.
 - **The rating cannot see a bad mix.** A slow centre back rates the same as a quick one, and only matches show what he costs. That is right for the design, but computer clubs will not notice either.
 - **Keepers' feet get worse.** Technique and First Touch start at 3. If their passing falls too far in the match check, those starting values are the first thing to raise.
-- **Pace pays for many strengths.** The small balancing step starts at the top of the attribute list, so Pace and Acceleration move more often than Vision or Composure. The average is unaffected.
-- **Ability no longer has its own corruption check in the save.** The save file's overall checksum still catches damage.
+- **Always picking for a 4-4-2 has a cost.** 3.5% of starters know their place less than 70%. The largest group, about four in ten, are wingers and attacking midfielders used as strikers. Design 2 removes this.
+- **Ability no longer has its own check for a damaged save.** The game's save list has a checksum that detects any changed file. A save opened directly, as tests do, has none, so a changed attribute there would go unnoticed.
 - **Ageing stays too mild until Y2,** and part 1's play-through will show it. A new career's older players also start with young legs, because creation ignores age. Y2 fixes both.
 - **Switching on the four waiting attributes later moves every rating** by up to 0.15 points for an average player.
 - **Part 1 is large,** and larger now that selection is in it. It touches more than 20 source files and at least as many test files. It can be built in small steps on one branch, but it must reach the main version in one go.
@@ -456,10 +469,21 @@ Three reviewers read version 0.2 on December 28, 2026. Combined, they raised nin
 | Equal totals could give different elevens | Exact order for ties, checked against every choice |
 | Prices gave away exact ratings; one strength in seven was too small to notice; some checks could not fail | Rounded prices, equal-sized strengths, stricter checks |
 
+**Second round, version 0.3, two new reviewers:** no serious points, 13 medium and 9 small. The main changes in version 0.4:
+
+- A missing keeper brings back only keepers.
+- Growth no longer cures a new player's weakness.
+- One rating point costs 9,400, because the first version of the new prices would have left far fewer players within a starting budget.
+- Rounded prices also apply to sorting and starting bids.
+- Matches without squads have a rule for the kick-off drop.
+- The checks have sample sizes, and the match check says what it can and cannot show.
+- The ageing rule in the growth design now takes a share of what a player has, because fixed amounts left ordinary 36-year-olds hardly able to run.
+
 ## Version history
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 0.4 | December 28, 2026 | Second review: growth spread by weight, prices kept level, only keepers return for a missing keeper, clearer checks |
 | 0.3 | December 28, 2026 | Rewritten after the first review: two parts instead of three, exact tie rules, keeper required, ability not saved, equal strengths and weaknesses, stricter checks |
 | 0.2 | December 28, 2026 | Owner's answers (D-24): prices on the rating from part 1, a strength and a weakness for every new player, decline only in physical attributes. The "better elsewhere" check measures the gap |
 | 0.1 | December 28, 2026 | First draft, for review |

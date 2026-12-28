@@ -1,6 +1,6 @@
 # Player rating and positions: design proposal
 
-**Created:** December 26, 2026 · **Version:** 0.6\
+**Created:** December 26, 2026 · **Version:** 0.7\
 **Status:** DIRECTION SET by the owner on December 26, 2026 (section 10). The numbers are proposals. No specification or code changes yet.\
 **Purpose:** Gives the game one answer to "how good is this player in this position?", used by team selection, growth, AI clubs, prices and screens.\
 **Based on:** design 1 of the [game design map](game-design-map.md); gaps G028, G065 and G066 in the [gap analysis](football-manager-gap-analysis.md#7-gap-register).
@@ -76,12 +76,14 @@ great marker who defends no better. Their planned weights switch on when the sim
 
 - Three stars is the average of your current best eleven, and one star is 1.5 rating points. The same player shows fewer stars at a stronger club.
 - The team page shows stars for the place he is put in. Lists show them for his main position.
-- Exact ratings appear nowhere, and lists sort by whole or half stars, so the hidden number does not leak.
+- Exact ratings appear nowhere, and lists sort by whole or half stars, so the hidden number does not leak. Prices on screen are rounded for the same reason.
 
 | Stars in your own squad (model) | 1 to 1.5 | 2 | 2.5 | 3 | 3.5 | 4 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | First eleven | 0% | 2% | 21% | 43% | 29% | 5% |
 | Everyone else | 20% | 40% | 30% | 9% | 1% | 0% |
+
+With the exact rules of the amendment draft, players are closer together: 55% of the first eleven show three stars, and nearly everyone else two to three.
 
 A typical starter at a club 3 rating points stronger shows five stars, and at one 3 points weaker he shows one.
 
@@ -247,6 +249,7 @@ Starting familiarity in percent, before what he has learned himself. Between kee
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 0.7 | December 28, 2026 | Newer star figures noted, and rounded prices, after the second review. |
 | 0.6 | December 28, 2026 | Two landings instead of three, after the first review of the amendment draft. |
 | 0.5 | December 28, 2026 | Owner's answers R-6 and R-7. The check on players better elsewhere measures the gap. |
 | 0.4 | December 28, 2026 | Links the amendment draft. No rule changed. |
