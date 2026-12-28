@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!-- Created: December 25, 2026. Purpose: design mockup, not client code. -->
+<html lang="en" data-direction="touchline"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="assets/tokens.css"><link rel="stylesheet" href="assets/career.css">
+<title>Career Home — System XI</title><style>
+.home{display:grid;grid-template-columns:470px minmax(0,1fr) 470px;gap:16px;padding:16px;min-height:0}
+.col{display:grid;gap:16px;min-height:0}.left{grid-template-rows:auto auto minmax(0,1fr)}.right{grid-template-rows:auto minmax(0,1fr)}
+.next{padding:20px}.vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;gap:8px;margin:18px 0}
+.vs .crest{margin:0 auto 10px}.vs strong{display:block;font-family:var(--font-display);font-size:22px;line-height:1.15;min-height:51px}.vs small{display:block;color:var(--ink-3);font-size:14px;margin:4px 0 8px}
+.vs em{font-style:normal;font-family:var(--font-display);font-size:24px;color:var(--ink-3)}
+.vs em.sc{font-size:46px;color:var(--ink-1);font-weight:700}
+.meta{display:flex;justify-content:space-between;color:var(--ink-2)}
+.li{display:flex;gap:14px;align-items:center;padding:14px 18px;border-top:1px solid var(--line-1)}.li:first-child{border:0}
+.li b{font-weight:600}.li small{display:block;color:var(--ink-3);font-size:14px;margin-top:2px}.li .r{margin-left:auto}
+.tag{font-size:13px;font-weight:600;border-radius:var(--r-2);padding:4px 9px;white-space:nowrap}
+table{width:100%;border-collapse:collapse}th{height:38px;color:var(--ink-3);font-size:13px;font-weight:500;border-bottom:1px solid var(--line-2)}
+td{height:43px;border-bottom:1px solid var(--line-1);text-align:center;color:var(--ink-2)}tr:last-child td{border:0}
+td.c,th.c{text-align:left}td.c div{display:flex;align-items:center;gap:12px;color:var(--ink-1)}td.pt{color:var(--ink-1);font-weight:700;font-size:16px}
+tr.me2 td{background:var(--accent-tint)}tr.me2 td.c{font-weight:600}tr.target td{border-bottom:2px solid var(--accent-400)}
+.gl{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:14px 20px;border-top:1px solid var(--line-1);font-size:14px;color:var(--ink-2);line-height:1.6;min-height:92px}.gl div:last-child{text-align:right}
+.rs{display:grid;grid-template-columns:1fr 70px 1fr;align-items:center;height:48px;border-top:1px solid var(--line-1);padding:0 16px}.rs:first-child{border:0}.rs span:last-child{text-align:right}.rs span:first-child{text-align:left}
+.rs b{text-align:center;font-size:17px}.rs.me2{background:var(--accent-tint);font-weight:600}
+</style></head><body><div class="fitter"><div class="stage" id="stage"><header class="bar" id="bar"></header><main class="home" id="main"></main><footer class="foot" id="foot"></footer></div></div>
+<script src="assets/career-data.js"></script><script src="assets/options.js"></script><script src="assets/career.js"></script>
+<script>
+function draw() {
+  const t = table(), n = mine[played], last = mine[played - 1], pos = place(ME);
+  const team = c => `<div>${crest(c, 1)}<strong>${C[c].n}</strong><small>${played ? ord(place(c)) : 'New season'}</small>${formHtml(formOf(c))}</div>`;
+  const next = n ? `<section class="card next"><div class="meta"><b>Next match</b><span class="new">${fmt(matchDate(n[0]))} · Matchday ${n[0] + 1}</span></div>
+     <div class="vs">${team(n[1])}<em>v</em>${team(n[2])}</div><div class="meta muted"><span>${n[1] === ME ? 'Home' : 'Away'} league match</span><a href="Fixtures.html" style="color:var(--brand-300)">All fixtures</a></div></section>` : `<section class="card next"><b>Season complete</b><p class="muted">You finished ${ord(pos)}.</p></section>`;
+  const def = C[ME].s.find(p => p[1] === 1 && p[3]);
+  const todo = `<section class="card"><header><h2>Needs attention</h2><a href="Squad Screen.html">Squad</a></header>
+     ${played ? `<div class="li"><div><b>${def[0]}</b><small>${POS[def[1]]} · misses the next match</small></div><span class="tag L r">Suspended</span></div>` : ''}
+     <div class="li"><div><b>Board target: 10th or better</b><small>${!played ? 'The season has not started' : `You are ${ord(pos)}`}${played && pos > 10 ? `, ${pos - 10} ${pos === 11 ? 'place' : 'places'} short` : ''}</small></div>${played ? `<span class="tag ${pos > 10 ? 'D' : 'W'} r">${pos > 10 ? 'Behind' : 'On track'}</span>` : ''}</div></section>`;
+  const soon = `<section class="card"><header><h2>Coming up</h2><span>Next 5</span></header><div class="scroll">${mine.slice(played + 1, played + 6).map(f => { const o = f[1] === ME ? f[2] : f[1]; return `<div class="li">${crest(o)}<div><b>${C[o].n}</b><small><span class="new">${fmt(matchDate(f[0]))}</span> · Matchday ${f[0] + 1}</small></div><span class="muted r">${f[1] === ME ? 'Home' : 'Away'}</span></div>`; }).join('') || '<div class="li muted">No more matches after this one.</div>'}</div></section>`;
+  const tb = `<section class="card"><header><h2>League table</h2><span><i style="display:inline-block;width:22px;border-top:2px solid var(--accent-400);vertical-align:middle;margin-right:8px"></i>Board target</span></header><table><thead><tr><th style="width:54px">Pos</th><th class="c">Club</th>${['P','W','D','L','GF','GA','GD'].map(h => `<th style="width:52px">${h}</th>`).join('')}<th style="width:60px">Pts</th><th class="c" style="width:136px">Form</th></tr></thead><tbody>
+     ${t.map((r, i) => `<tr class="${r.i === ME ? 'me2' : ''} ${i === 9 ? 'target' : ''}"><td class="num">${i + 1}</td><td class="c"><div>${crest(r.i)}${C[r.i].n}</div></td>${[r.p, r.w, r.d, r.l, r.f, r.a, (r.f - r.a > 0 ? '+' : '') + (r.f - r.a)].map(v => `<td class="num">${v}</td>`).join('')}<td class="num pt">${r.pts}</td><td class="c">${played ? formHtml(formOf(r.i)) : ''}</td></tr>`).join('')}</tbody></table></section>`;
+  let lastHtml = '<section class="card next"><b>Last match</b><p class="muted">Your first match is still to come.</p></section>', all = '';
+  if (last) { const [a, b] = facts(last), g = x => x.goals.map(o => `${o.who.split(' ').slice(1).join(' ')} ${o.min}'`).join('<br>') || '&nbsp;', w = res(last, ME);
+    const tm = c => `<div>${crest(c, 1)}<strong>${C[c].n}</strong></div>`;
+    lastHtml = `<section class="card"><div class="next" style="padding-bottom:0"><div class="meta"><b>Last match</b><span class="tag ${w}">${word[w]}</span></div><div class="vs">${tm(last[1])}<em class="sc num">${last[3]}–${last[4]}</em>${tm(last[2])}</div></div><div class="gl new"><div>${g(a)}</div><div>${g(b)}</div></div></section>`;
+    all = `<section class="card"><header><h2>Matchday ${played} results</h2><a href="Fixtures.html">Match details</a></header><div class="scroll">${FX.filter(f => f[0] === played - 1).map(f => `<div class="rs ${f[1] === ME || f[2] === ME ? 'me2' : ''}"><span>${C[f[1]].n}</span><b class="num">${f[3]}–${f[4]}</b><span>${C[f[2]].n}</span></div>`).join('')}</div></section>`; }
+  $('#main').innerHTML = `<div class="col left">${next}${todo}${soon}</div>${tb}<div class="col right">${lastHtml}${all}</div>`;
+}
+shell('Home'); draw(); foot('Play a matchday to see the screen update');
+</script></body></html>

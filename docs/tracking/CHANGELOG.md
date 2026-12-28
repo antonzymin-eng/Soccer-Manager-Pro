@@ -12,7 +12,15 @@ break it, and do not edit historical entries.
 
 ---
 
-> **Last Updated:** December 27, 2026 (substitution wording approved) — The owner approved the four substitution messages added in
+> **Last Updated:** December 27, 2026 (PR #603 merged with main) — Merged main `8a8b6735` (PRs #599 to #602) into the fast match
+> simulation branch. The conflicts were in tracking documents and one skill's design count only; main's text is kept and this
+> branch's entries sit above it (roadmap v1.28, first recorded as v1.25; manifest v2.398, first recorded as v2.369). The two designs
+> then take the points found when all PM-3 designs were read together: fast match simulation v0.14 and career world v0.7.
+> Documentation only: no build or test was run.
+
+> **Last Updated (prior):** December 25, 2026 (fast match simulation direction) — **Roadmap v1.28 (first recorded as v1.25); documentation and mockups only.** Owner decision D-18: every unwatched career match, including the owner's, will use a new fast match sim that produces the advanced analytics used in the real world, stays very close to the full engine, and has teams react to the score, the league and live results. Added the [design](fast-match-sim-design.md) (v0.13, with a five-to-ten-season data window, manager styles and analyst reports) with the source of its two throwaway prototypes, the [PM-2 owner play notes](pm2-owner-play-notes.md) (matchday 5, 14 findings, no verdict), and draft New Career, Career Home and Fixtures mockups. The Main Menu mockup gains Options and Exit game dialogs. **Measured:** the second prototype, with moving players, averaged 2.70 goals over 2,280 matches on six leagues not used for tuning, at 21 to 27 ms a match on .NET 8. It is hand-tuned, was not run in Unity and was not compared with the full engine. Owner decision D-19 adds the [career world design](career-world-design.md) (v0.6): time within a day, a two-session training week, tiredness linked to matches and injuries, managers and staff as people, the shortlist, and rivalries. **Open:** the numbers, the amendments, and new specifications for the fast sim and its record, people and rivalries. Adversarial review rounds AR-1 (9 High, 21 Medium, 8 Low), AR-2 (0 High, 12 Medium, 6 Low), AR-3 (0 High, 6 Medium, 8 Low), AR-4 (0 High, 7 Medium, 5 Low) and AR-5 (0 High, 2 Medium, 7 Low) are fixed in both designs. AR-5 was the last round of the budget, so its fixes have had no further full review. **Not done:** no code under `src/` changed, no normative specification text was amended (#54 section 7.6, section-7 v0.5, records the rival-manager decision), and PM-2 checklist items 2–5 stay open.
+
+> **Last Updated (prior):** December 27, 2026 (substitution wording approved) — The owner approved the four substitution messages added in
 > binding contracts v0.12 (now v0.13). The copy is unchanged. **Correction:** the entry below says `substitution-outcome-copy` waits
 > only for that approval. Its closing conditions also include a look at the longer rows on the host at 100–200% text size, which has
 > not been done, so it stays active. 52 active / 92 archived. No code or spec changed; the .NET gate was not re-run.

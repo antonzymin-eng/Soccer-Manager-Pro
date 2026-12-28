@@ -181,7 +181,7 @@ button { font:inherit; }
           <button class="menu-btn disabled" type="button" aria-disabled="true" title="No save is available in this mock state">
             <span class="menu-key">01</span><span class="menu-label">Continue</span><span class="menu-note">No career save</span>
           </button>
-          <button class="menu-btn primary" type="button">
+          <button class="menu-btn primary" type="button" onclick="location.href='New Career.html'">
             <span class="menu-key">02</span><span class="menu-label">New Game</span><span class="menu-note">Start a career →</span>
           </button>
           <button class="menu-btn" type="button">
@@ -190,9 +190,9 @@ button { font:inherit; }
         </div>
 
         <div class="menu-secondary" aria-label="Secondary actions">
-          <button class="menu-small" type="button">Settings</button>
+          <button class="menu-small" type="button" onclick="openOptions()">Options</button>
           <button class="menu-small" type="button">Credits</button>
-          <button class="menu-small" type="button">Exit</button>
+          <button class="menu-small" type="button" onclick="openExit()">Exit game</button>
         </div>
       </section>
 
@@ -216,6 +216,7 @@ button { font:inherit; }
     </footer>
   </main>
 </div>
+<script src="assets/options.js"></script>
 <script>
 (function fit(){
   const stage=document.getElementById('stage');
