@@ -1,6 +1,15 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 27, 2026 (substitution text-size check) (v2.413) — **New evidence directory**
+**Last Updated:** December 28, 2026 (wrapped text fix) (v2.414) — **New:** `src/match-client-unity/S0Text.cs` (v1.0) and `S0Text.cs.meta`.
+**New evidence directory** `docs/tracking/evidence/host-text-fit-20305d92-20261228/` (`README.md`, `SHA256SUMS`, `summary.txt`,
+`label-comparison.txt`, `source-identity.txt`, `compile.txt`, `editmode-summary.txt`, `editmode-clientapp-results.xml.xz`, two probe logs,
+two label tables, four image `.tar` files and `probe-source/`). **Modified:** `src/match-client-unity/S0UiFactory.cs` (v1.4),
+`src/match-client-unity/S0ReservedReason.cs` (v1.1), `src/match-client-unity/README.md`, `tools/dotnet-ci/check_evidence_manifests.py` and
+`tools/tests/test_evidence_manifests.py` (97 registered directories), `docs/tracking/open-issues.md`,
+`docs/tracking/open-issues-resolved.md`, `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md`,
+`docs/tracking/CHANGELOG-src.md` and this manifest.
+
+**Last Updated (prior):** December 27, 2026 (substitution text-size check) (v2.413) — **New evidence directory**
 `docs/tracking/evidence/host-pr602-text-176c8647-20261227/` (`README.md`, `SHA256SUMS`, `summary.txt`, `probe-log.txt.xz`, `source-identity.txt`,
 `compile.txt`, five image `.tar` files and `probe-source/`). **Modified:** `tools/dotnet-ci/check_evidence_manifests.py` and
 `tools/tests/test_evidence_manifests.py` (96 registered directories), `docs/tracking/open-issues.md`,
