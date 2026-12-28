@@ -121,6 +121,7 @@ DIRECTORY_CONTRACTS: dict[str, tuple[str, str]] = {
     "ukraine-season-calendar-20261226": ("manifest", FULL_MANIFEST),
     "youth-growth-model-20261226": ("manifest", FULL_MANIFEST),
     "transfer-market-model-20261227": ("manifest", FULL_MANIFEST),
+    "position-rating-amendment-20261228": ("manifest", FULL_MANIFEST),
 }
 
 # Standalone root metadata is outside a directory-manifest contract but must be

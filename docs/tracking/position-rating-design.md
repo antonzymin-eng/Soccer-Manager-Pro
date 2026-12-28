@@ -1,6 +1,6 @@
 # Player rating and positions: design proposal
 
-**Created:** December 26, 2026 · **Version:** 0.3\
+**Created:** December 26, 2026 · **Version:** 0.4\
 **Status:** DIRECTION SET by the owner on December 26, 2026 (section 10). The numbers are proposals. No specification or code changes yet.\
 **Purpose:** Gives the game one answer to "how good is this player in this position?", used by team selection, growth, AI clubs, prices and screens.\
 **Based on:** design 1 of the [game design map](game-design-map.md); gaps G028, G065 and G066 in the [gap analysis](football-manager-gap-analysis.md#7-gap-register).
@@ -166,7 +166,7 @@ Attributes with no weight in a position cost nothing under this rating. That des
 | 3 | The kick-off step in the full engine. The fast simulation uses it from its first version |
 
 Careers saved before landing 1 will not load. That is allowed until release readiness (D-10). Requirements to amend include FR-SQ-007, 008, 012 to 014 and 026 in #27,
-FR-PG-010 and §3.1.2 to §3.2 in #28, F9 and the availability rules in #30, and rules KD-L1 to KD-L3 of the lineup design. The exact text is the next step.
+FR-PG-010 and §3.1.2 to §3.2 in #28, F9 and the availability rules in #30, and rules KD-L1 to KD-L3 of the lineup design. The exact text is in the [amendment draft](position-rating-amendment-draft.md), which lists where it differs from this design.
 
 ## 8. How we will know it works
 
@@ -244,6 +244,7 @@ Starting familiarity in percent, before what he has learned himself. Between kee
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 0.4 | December 28, 2026 | Links the amendment draft. No rule changed. |
 | 0.3 | December 26, 2026 | Man management is an attribute of every manager and staff member. |
 | 0.2 | December 26, 2026 | Owner's answers: familiarity with other positions for almost everyone, all mental attributes drop, morale effect, stars. Model re-run. |
 | 0.1 | December 26, 2026 | First draft, for owner review |

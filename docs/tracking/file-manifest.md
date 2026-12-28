@@ -1,6 +1,12 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 28, 2026 (PR #604 merged with main) (v2.412) — **New:**
+**Last Updated:** December 28, 2026 (rating and positions amendment draft) (v2.413) — **New:**
+`docs/tracking/position-rating-amendment-draft.md` and `docs/tracking/evidence/position-rating-amendment-20261228/`
+(4 files). **Modified:** `docs/tracking/position-rating-design.md` (v0.4), `docs/tracking/game-design-map.md` (v1.10),
+`tools/dotnet-ci/check_evidence_manifests.py` and `tools/tests/test_evidence_manifests.py` (96 registered directories),
+`docs/tracking/CHANGELOG.md` and this manifest.
+
+**Last Updated (prior):** December 28, 2026 (PR #604 merged with main) (v2.412) — **New:**
 `docs/tracking/evidence/ukraine-season-calendar-20261226/SHA256SUMS`.
 **Modified:** `tools/dotnet-ci/check_evidence_manifests.py` and
 `tools/tests/test_evidence_manifests.py` (four model evidence directories registered, 95 in total),
@@ -4751,6 +4757,8 @@ account: `docs/tracking/spec-error-log.md` v2.39.
 | `docs/tracking/evidence/transfer-market-model-20261227/` (4 files) | Rough Python model behind the clubs and transfers draft, with its output. Not a measurement of the game. |
 | `docs/tracking/tactics-and-team-design.md` | **DIRECTION SET** (Dec 26, 2026) — design 2: picking the team, saved plans, answers for losing and winning, one starting record for every match |
 | `docs/tracking/position-rating-design.md` | **DIRECTION SET** (Dec 26, 2026) — twelve positions, one rating per position, familiarity, team selection, star display and the morale effect of playing out of position. |
+| `docs/tracking/position-rating-amendment-draft.md` | **PROPOSED** (Dec 28, 2026) — exact specification changes for the rating and positions design, in three parts. Not approved, not implemented. |
+| `docs/tracking/evidence/position-rating-amendment-20261228/` (4 files) | Check script for the amendment draft's whole-number rules, with its output. Not a measurement of the game. |
 | `docs/tracking/evidence/position-rating-model-20261226/` (4 files) | Rough Python model behind the rating draft, with its output. Not a measurement of the game. |
 | `docs/tracking/game-design-map.md` | **ORDER AGREED** (Dec 26, 2026; D-20) — one owner for each shared piece, clashes between existing designs, the designs still to write, the two-part PM-3 and the owner's decisions. Each design still needs approval. |
 | `docs/tracking/youth-growth-facilities-design.md` | **DIRECTION APPROVED** (Dec 26, 2026) — owner decisions and design for youth intake, player growth, academies and facilities. Y1 in PM-3 part 1, Y2 to Y4 in part 2. |

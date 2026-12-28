@@ -12,7 +12,13 @@ break it, and do not edit historical entries.
 
 ---
 
-> **Last Updated:** December 28, 2026 (PR #604 merged with main) — Merged main `a37345e2` (PRs #599 to #603) into the gap analysis
+> **Last Updated:** December 28, 2026 (rating and positions amendment draft) — PR #604 is merged (`fcba1d32`). New
+> `docs/tracking/position-rating-amendment-draft.md` gives the exact text that would change in specifications #27, #28, #30 and #31
+> and in the lineup design, in three parts. It is PROPOSED, not approved, and nothing is implemented. Writing it found five
+> differences from the design, one of which needs the owner's decision (prices reading the new rating from part 1). A check
+> script backs its figures. Documentation only: no build or test was run.
+
+> **Last Updated (prior):** December 28, 2026 (PR #604 merged with main) — Merged main `a37345e2` (PRs #599 to #603) into the gap analysis
 > and career design branch. The conflicts were in tracking documents and one skill's design count only; main's text is kept and this
 > branch's entries sit above it with new version numbers (roadmap v1.29 to v1.32, file manifest v2.400 to v2.411). The designs now
 > name PR #603's documents as merged, and the points the game design map listed for it are marked done. The four

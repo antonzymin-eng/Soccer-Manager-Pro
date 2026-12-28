@@ -1,6 +1,6 @@
 # Game design map
 
-**Created:** December 26, 2026 · **Version:** 1.9\
+**Created:** December 26, 2026 · **Version:** 1.10\
 **Status:** ORDER AGREED. The owner settled the decisions in section 6 on December 26, 2026 (roadmap D-20 and D-21) and answered the last questions on December 27 (D-23). It changes no specification, and each design still needs its own approval before code.\
 **Purpose:** Shows what has to be designed to close the gaps with Football Manager (FM), who owns each piece, what depends on what, and what belongs in PM-3.\
 **Based on:** the [gap analysis](football-manager-gap-analysis.md) (133 gaps, 21 shared pieces), the [youth and growth design](youth-growth-facilities-design.md),
@@ -251,8 +251,8 @@ Checked on December 27, 2026. **Design work can go on now. Building PM-3 should 
 | The order and owners are agreed | Yes | — |
 | PM-3 has its designs | Yes | All four have the owner's direction. Their numbers are proposals |
 | The designs fit together | Mostly | Read as one set on December 27 (section 2). Eight clashes are fixed, and one waits for the youth model. The last changes to the fast simulation and career world designs have had no full review |
-| Part 1's specifications are changed and approved | No | None has been changed |
-| Finished work is on `main` | Yes, once this is merged | #599 to #603 are merged. This map comes with #604, the last open one |
+| Part 1's specifications are changed and approved | No | The first change is drafted, for rating and positions. None is approved |
+| Finished work is on `main` | Yes | #599 to #604 are merged |
 | PM-2 is accepted | No | The owner's verdict and the participant round. The owner's play so far gave 14 findings |
 | The full engine can be trusted | No | About 10 goals a match, and changing formation or Duty swings scores too much. This blocks live matches, not PM-3 |
 
@@ -430,6 +430,7 @@ The [gap analysis](football-manager-gap-analysis.md#7-gap-register) has the full
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 1.10 | December 28, 2026 | #604 is merged. The first [specification changes](position-rating-amendment-draft.md), for rating and positions, are drafted and wait for approval. |
 | 1.9 | December 28, 2026 | PRs #601 to #603 are merged. The changes listed for the fast simulation and career world designs are made. |
 | 1.8 | December 27, 2026 | The owner answered the open questions of designs 3 and 4 (D-23). All designs read together: nine more clashes, seven fixed. Saves for each career move to step 2. Pull request status updated. |
 | 1.7 | December 27, 2026 | Design 4 has a draft. Friendlies wait for match tiredness. |
