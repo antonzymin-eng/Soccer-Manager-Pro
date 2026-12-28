@@ -2,7 +2,7 @@
 
 **Last Updated:** December 28, 2026 (rating and positions amendment draft) (v2.413) — **New:**
 `docs/tracking/position-rating-amendment-draft.md` and `docs/tracking/evidence/position-rating-amendment-20261228/`
-(6 files). **Modified:** `docs/tracking/position-rating-design.md` (v0.5), `docs/tracking/youth-growth-facilities-design.md` (v0.7),
+(6 files). **Modified:** `docs/tracking/position-rating-design.md` (v0.6), `docs/tracking/youth-growth-facilities-design.md` (v0.8),
 `docs/tracking/injury-aging-research-alignment-design.md` (v0.9), `docs/tracking/path-to-playable-roadmap.md` (v1.34), `docs/tracking/game-design-map.md` (v1.10),
 `tools/dotnet-ci/check_evidence_manifests.py` and `tools/tests/test_evidence_manifests.py` (96 registered directories),
 `docs/tracking/CHANGELOG.md` and this manifest.

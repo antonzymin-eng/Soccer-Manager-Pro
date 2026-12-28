@@ -1,6 +1,6 @@
 # Player rating and positions: design proposal
 
-**Created:** December 26, 2026 · **Version:** 0.5\
+**Created:** December 26, 2026 · **Version:** 0.6\
 **Status:** DIRECTION SET by the owner on December 26, 2026 (section 10). The numbers are proposals. No specification or code changes yet.\
 **Purpose:** Gives the game one answer to "how good is this player in this position?", used by team selection, growth, AI clubs, prices and screens.\
 **Based on:** design 1 of the [game design map](game-design-map.md); gaps G028, G065 and G066 in the [gap analysis](football-manager-gap-analysis.md#7-gap-register).
@@ -102,7 +102,7 @@ A typical starter at a club 3 rating points stronger shows five stars, and at on
 Most of those moves are small, such as a left midfielder on the left wing. "Best" here is judged by the new rating itself, so the table shows a difference in choice, not extra wins.
 
 **A missing line no longer stops a team.** Someone else fills in and the team gets weaker. With no centre backs at all the model's eleven drops by only 0.3, which looks too forgiving; see section 8.
-Today a banned player can be brought back when nobody else plays in his line. That would stop: unavailable players come back only if too few others are left to fill the matchday squad. If no keeper is fit, an outfield player goes in goal, at a rating of about 5.
+Today a banned player can be brought back when nobody else plays in his line. That would stop: unavailable players come back only if too few others are left to fill the matchday squad. If no keeper is fit, an outfield player goes in goal, at a rating of about 5. That part waits for the fast simulation: until then one keeper still comes back early.
 
 This rule picks AI teams, and yours until you change it. Your own choices belong to design 2 and always win.
 
@@ -161,9 +161,10 @@ Attributes with no weight in a position cost nothing under this rating. That des
 
 | Landing | Content |
 | --- | --- |
-| 1 | #27 and #28: positions, familiarity, rating, player creation, save format, and stars on the existing screens |
-| 2 | Team selection for the real formation, bench, short-squad rules |
-| 3 | The kick-off step in the full engine. The fast simulation uses it from its first version |
+| 1 | Positions, familiarity, rating, player creation, save format, prices, stars on the existing screens, team selection for a 4-4-2, bench and short-squad rules |
+| 2 | The kick-off step in the full engine. The fast simulation uses it from its first version |
+
+The formation really played comes with design 2, because no career can choose one before then.
 
 Careers saved before landing 1 will not load. That is allowed until release readiness (D-10). Requirements to amend include FR-SQ-007, 008, 012 to 014 and 026 in #27,
 FR-PG-010 and §3.1.2 to §3.2 in #28, F9 and the availability rules in #30, and rules KD-L1 to KD-L3 of the lineup design. The exact text is in the [amendment draft](position-rating-amendment-draft.md), which lists where it differs from this design.
@@ -175,12 +176,12 @@ FR-PG-010 and §3.1.2 to §3.2 in #28, F9 and the availability rules in #30, and
 | Same squad, any listing order | Same eleven |
 | Average new player | Rates the same in every position, within 0.2 |
 | A stronger attribute with weight | Never lowers a rating |
-| Outfield players better somewhere else by half a star or more | Under 2% (0.5% in the [later check](evidence/position-rating-amendment-20261228/README.md); 16% are better by any amount) |
+| Outfield players better somewhere else | By a quarter of a point: under 10% (5.8% in the [later check](evidence/position-rating-amendment-20261228/README.md)). By half a star: under 2% (0.4%). By any amount it is 15% |
 | Outfield players who know another position | At least 95% |
 | Automatic teams | Under 5% of starters below 70% familiarity when nobody is missing |
 | **Weights predict results** | In the fast simulation, raise one position by a rating point in several ways, such as pace only or tackling only. Each should improve goal difference by a similar amount. Weights that fail are changed |
 | Losing a whole line | Costs clearly more in matches than losing one player. If not, the drop out of position gets steeper |
-| Full engine | Goals, shots and cards stay in their current range after landings 2 and 3 |
+| Full engine | Goals, shots and cards stay in their current range after both landings |
 
 The check that weights predict results matters most and cannot be run before the fast simulation exists. Until then the weights are provisional.
 
@@ -190,7 +191,7 @@ The check that weights predict results matters most and cannot be run before the
 - **The penalty may still be too soft for places that lean on physical skills.** A centre back loses about 1.5 rating points, or one star, at full back and 2.4 up front.
 - **Lower Aggression has a side effect.** Players out of position may commit fewer fouls, not more. Matches must show whether that looks right.
 - **Stars hide small differences.** Two players half a star apart can be almost equal, and stars shift as your own team improves. FM works the same way.
-- **Results will shift** when selection changes, so recorded test results must be renewed at landings 2 and 3. This is a new input, not tuning of the frozen match settings.
+- **Results will shift** when selection changes, so recorded test results must be renewed at both landings. This is a new input, not tuning of the frozen match settings.
 - **Stars for other clubs' players are exact until scouting exists.** After PM-3 they should become a range.
 - **The morale numbers have not been tried in a season.** They are sized against the effect of a defeat in the morale design, which no season has tested.
 
@@ -246,6 +247,7 @@ Starting familiarity in percent, before what he has learned himself. Between kee
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 0.6 | December 28, 2026 | Two landings instead of three, after the first review of the amendment draft. |
 | 0.5 | December 28, 2026 | Owner's answers R-6 and R-7. The check on players better elsewhere measures the gap. |
 | 0.4 | December 28, 2026 | Links the amendment draft. No rule changed. |
 | 0.3 | December 26, 2026 | Man management is an attribute of every manager and staff member. |

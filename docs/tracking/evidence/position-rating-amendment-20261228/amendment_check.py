@@ -70,26 +70,29 @@ START = {p: start(p) for p in P}
 
 SKILL = {k: [A.index(a) for a in v.split()] for k, v in dict(
     Speed='Pace Acceleration', Air='Heading Strength', Running='Stamina WorkRate', Passing='Passing Vision Technique', Dribbling='Dribbling Agility FirstTouchAbility',
-    Shooting='Finishing LongShots', Reading='Decisions Anticipation Positioning', Tackling='Tackling Marking Aggression', Stopping='Reflexes OneVsOne',
+    Shooting='Finishing LongShots', Reading='Decisions Anticipation Positioning', Tackling='Tackling Aggression', Stopping='Reflexes OneVsOne',
     Claiming='Handling Aerial', Feet='Passing Kicking Throwing').items()}
 SHAPES = dict(GK='Stopping Claiming Feet Reading', FB='Speed Air Running Passing Dribbling Reading Tackling', CB='Speed Air Passing Reading Tackling',
     DM='Speed Air Running Passing Reading Tackling', CM='Speed Running Passing Dribbling Shooting Reading Tackling', WM='Speed Running Passing Dribbling Shooting Tackling',
     AM='Speed Running Passing Dribbling Shooting Reading', W='Speed Running Passing Dribbling Shooting Reading', ST='Speed Air Passing Dribbling Shooting Reading')
 
 
+ROUNDS = 2
+
+
 def make(rng, main, delta=0, shaped=True, weak=None):
     x = list(START[main]); own = SHAPES[ROW[main]].split()
     up = rng.randrange(len(own)); down = rng.randrange(len(own) - 1); down += down >= up      # one strength, one different weakness
-    if weak: down = own.index(weak); up += up == down and (1 if up == 0 else -1)
-    minus = 2 + rng.randrange(3)
-    if shaped:                                                       # the weakness is made up in full by the strength, then by his other skills
-        w, bad = ACTIVE[ROW[main]], SKILL[own[down]]; lost = 0
-        for i in bad: x[i] -= minus; lost += w[i] * minus
-        good = [i for i in SKILL[own[up]] if w[i] and i not in bad]; rest = [i for i in range(31) if w[i] and i not in good and i not in bad]
-        for group, most in ((good, 4), (rest, 2)):
-            for _ in range(most):
-                for i in group:
-                    if lost >= w[i]: x[i] += 1; lost -= w[i]
+    if weak: down = own.index(weak); up = rng.randrange(len(own) - 1); up += up >= down       # the same even draw, seen from the weakness
+    size = 2 + rng.randrange(3)
+    if shaped:                                                       # the strength rises and the weakness falls by size; his other skills settle the difference
+        w = ACTIVE[ROW[main]]; good, bad = SKILL[own[up]], SKILL[own[down]]
+        for i in good: x[i] += size
+        for i in bad: x[i] -= size
+        owed = size * (sum(w[i] for i in bad) - sum(w[i] for i in good)); step = 1 if owed > 0 else -1
+        for _ in range(ROUNDS):
+            for i in range(31):
+                if w[i] and i not in good and i not in bad and abs(owed) >= w[i]: x[i] += step; owed -= step * w[i]
     a = [max(1, min(20, max(1, min(20, z + rng.randrange(9) - 4)) + delta)) for z in x]
     f = dict(FAM[main]); near = [p for p in P if 400 <= f[p] < 900]
     roll = rng.randrange(100); n = 0 if roll < 5 else 1 if roll < 50 else 2 if roll < 85 else 3
@@ -107,10 +110,9 @@ def make(rng, main, delta=0, shaped=True, weak=None):
 def squad(rng, delta=0): return [make(rng, p, delta) for p, n in COUNTS.items() for _ in range(n)]
 
 
-def solve(sq, form):
-    """Best total for eleven places (Hungarian method); a keeper in the outfield or the reverse is used only when it cannot be avoided."""
-    n, m, INF = 11, len(sq), 10 ** 12
-    c = [[(0 if (x[0] == 'GK') == (pos == 'GK') else 10 ** 6) - ability(x[1], pos, x[2][pos]) for x in sq] for pos in FORM[form]]
+def assign(c):
+    """Lowest total cost for the rows, one column each (Hungarian method, whole numbers of any size)."""
+    n, m, INF = len(c), len(c[0]), 10 ** 60
     u, v, p, way = [0] * (n + 1), [0] * (m + 1), [0] * (m + 1), [0] * (m + 1)
     for i in range(1, n + 1):
         p[0], j0, mn, used = i, 0, [INF] * (m + 1), [False] * (m + 1)
@@ -127,10 +129,25 @@ def solve(sq, form):
             j0 = j1
             if p[j0] == 0: break
         while j0: j1 = way[j0]; p[j0] = p[j1]; j0 = j1
-    r = [0] * 11
+    r = [0] * n
     for j in range(1, m + 1):
         if p[j]: r[p[j] - 1] = j - 1
     return r
+
+
+def choose(players, places, ids):
+    """Section 7: highest total, then the smallest sorted ids, then the smallest ids in place order. Returns indices into players."""
+    n = len(players); o = sorted(range(n), key=lambda k: ids[k]); m = len(places); base = n ** m
+    return [o[k] for k in assign([[(-ability(players[k][1], pos, players[k][2][pos]) * 2 ** n - 2 ** (n - 1 - rank)) * base + rank * n ** (m - 1 - q)
+                                   for rank, k in enumerate(o)] for q, pos in enumerate(places)])]
+
+
+def solve(sq, form, ids=None):
+    """A main-position keeper in goal, the best assignment of the others to the ten places. ids default to the order in the list."""
+    ids = ids or list(range(len(sq)))
+    g = [k for k, x in enumerate(sq) if x[0] == 'GK']; f = [k for k, x in enumerate(sq) if x[0] != 'GK']
+    keeper = min(g, key=lambda k: (-ability(sq[k][1], 'GK'), ids[k]))
+    return [keeper] + [f[k] for k in choose([sq[k] for k in f], FORM[form][1:], [ids[k] for k in f])]
 
 
 def total(sq, e, form): return sum(ability(sq[k][1], pos, sq[k][2][pos]) for k, pos in zip(e, FORM[form]))
@@ -151,19 +168,35 @@ own = lambda x: ability(x[1], x[0])
 print('\n4. New players at an average club')
 print('   ability in own position by position: ' + ' '.join('%s %.2f' % (p, points(mean(own(x) for x in pool if x[0] == p))) for p in P))
 print('   spread (one standard deviation) %.2f points; lowest %d, highest %d of 10,000' % (st.pstdev([points(own(x)) for x in pool]), min(map(own, pool)), max(map(own, pool))))
-gap = [(max(ability(x[1], p, x[2][p]) for p in P[1:]) - own(x)) * 19 / 10000 for x in out]
-print('   outfield players better somewhere else: %.1f%%, by a quarter of a point %.1f%%, by half a star (0.75 points) %.1f%%' % tuple(100 * mean(z > t for z in gap) for t in (0, .25, .75)))
+away = lambda x: (max(ability(x[1], p, x[2][p]) for p in P[1:]) - own(x)) * 19 / 10000
+share = lambda v, t: 100 * mean(z > t for z in v)
+gap = [away(x) for x in out]; weakest = [away(x) for _ in range(150) for x in squad(rng, -3) if x[0] != 'GK']
+print('   outfield players better somewhere else: %.1f%%, by a quarter of a point %.1f%%, by half a star (0.75 points) %.1f%%' % tuple(share(gap, t) for t in (0, .25, .75)))
+print('   half a star, worst position: %.1f%%; at the weakest clubs: any amount %.1f%%, a quarter %.1f%%, half a star %.1f%%'
+      % (max(share([g for g, x in zip(gap, out) if x[0] == p], .75) for p in P[1:]), *(share(weakest, t) for t in (0, .25, .75))))
 k = [sum(f >= 750 for f in x[2].values()) - 1 for x in out]
 print('   other positions known (75%% or more): none %.0f%%, one %.0f%%, two %.0f%%, three or more %.0f%%' % tuple(100 * mean(z == i if i < 3 else z > 2 for z in k) for i in range(4)))
-print('   attributes held at the 1 or 20 limit: %.2f%%' % (100 * mean(z in (1, 20) for x in pool for z in x[1])))
+lim = lambda v: 100 * mean(z in (1, 20) for x in v for z in x[1])
+print('   attributes at 1 or 20: %.1f%% at an average club, %.1f%% at the weakest, %.1f%% at the strongest' % (lim(pool), *(lim([x for _ in range(60) for x in squad(rng, d)]) for d in (-3, 3))))
 print('\n5. Selection, 210 squads at strengths -3 to +3')
 sqs = [squad(rng, d) for d in range(-3, 4) for _ in range(30)]
 for f in FORM:
     es = [solve(s, f) for s in sqs]; fam = [s[i][2][p] for s, e in zip(sqs, es) for i, p in zip(e, FORM[f])]
-    same = all(total(s, e, f) == total(t, solve(t, f), f) for s, e in list(zip(sqs, es))[::5] for t in [rng.sample(s, len(s))])
-    print('   %-8s average %.2f points; starters below 70%% familiarity %.1f%%; shuffled squad gives the same total: %s' % (f, points(mean(total(s, e, f) for s, e in zip(sqs, es)) / 11), 100 * mean(z < 700 for z in fam), same))
-s = [x for x in squad(rng) if x[0] != 'GK']; e = solve(s, '4-4-2')
-print('   no keeper left: a %s goes in goal, rated %.1f points' % (s[e[0]][0], points(ability(s[e[0]][1], 'GK', 0))))
+    same = True
+    for s, e in list(zip(sqs, es))[::5]:
+        o = rng.sample(range(len(s)), len(s)); same &= [o[k] for k in solve([s[k] for k in o], f, o)] == e
+    print('   %-8s average %.2f points; starters below 70%% familiarity %.1f%%; same eleven, same places when shuffled: %s' % (f, points(mean(total(s, e, f) for s, e in zip(sqs, es)) / 11), 100 * mean(z < 700 for z in fam), same))
+bad = 0
+for _ in range(300):                                                  # against every possible choice; coarse attributes make ties common
+    ps = [(m, [rng.choice((8, 12))] * 31, FAM[m]) for m in rng.choices(P[1:], k=6)]; pl = rng.choices(P[1:], k=3); ids = rng.sample(range(50), 6)
+    best = min(itertools.permutations(range(6), 3), key=lambda c: (-sum(ability(ps[k][1], q, ps[k][2][q]) for k, q in zip(c, pl)), sorted(ids[k] for k in c), [ids[k] for k in c]))
+    bad += list(best) != choose(ps, pl, ids)
+print('   300 small cases against every possible choice: %d wrong' % bad)
+swaps = []
+for s in sqs[::3]:                                                    # leave one outfield player out, then add him back
+    e = set(solve(s, '4-4-2')); k = rng.choice([k for k, x in enumerate(s) if x[0] != 'GK']); o = [z for z in range(len(s)) if z != k]
+    b = {o[z] for z in solve([s[z] for z in o], '4-4-2', o)}; swaps.append(len(b - e)); assert k in e or b == e
+print('   adding one player to %d squads never moves out more than %d other' % (len(swaps), max(swaps)))
 print('\n6. Club strength: gap between the average eleven of clubs at -3 and +3')
 g = {d: [(s, solve(s, '4-4-2')) for s in sqs[(d + 3) * 30:(d + 4) * 30]] for d in (-3, 3)}
 new = {d: mean(points(total(s, e, '4-4-2') / 11) for s, e in v) for d, v in g.items()}; plain = {d: mean(sum(s[i][1]) / 31 for s, e in v for i in e) for d, v in g.items()}
@@ -185,3 +218,5 @@ for name, shaped in (('without', False), ('with', True)):
     c = [make(rng, p, 0, shaped)[1] for p in P[1:] for _ in range(300)]
     k = [st.pstdev([c[(j * 300) + n][i] for n in range(300)]) for j, p in enumerate(P[1:]) for i in range(31) if ACTIVE[ROW[p]][i] >= 3]
     print('   %-8s %.2f points' % (name, mean(k)))
+print('\n11. Prices at peak age, 10,000 for each point: before 102,900 outfield and 107,700 keepers (average attribute with today\'s position bonus)')
+print('   now outfield %.0f, keepers %.0f' % (10000 * mean(points(own(x)) for x in out), 10000 * mean(points(own(x)) for x in pool if x[0] == 'GK')))

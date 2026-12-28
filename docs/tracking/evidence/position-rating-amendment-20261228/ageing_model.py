@@ -17,9 +17,9 @@ ramp = lambda age, start, years: max(0., min(1., (age - start) / years))
 
 
 def change(i, age, drop):
-    """Points a year for one attribute, after growth has ended."""
-    if i in FAST | SLOW: return -(EARLY * ramp(age, 28, 2) + LATE * ramp(age, drop, 2)) * (.5 if i in SLOW else 1)
-    if i in c.MENTAL: return MIND
+    """Points a year for one attribute, without the growth a young player still has."""
+    if i in FAST | SLOW: return -(EARLY * ramp(age, 26, 2) + LATE * ramp(age, drop, 2)) * (.5 if i in SLOW else 1)
+    if i in c.MENTAL: return MIND if age >= 26 else 0
     return -.20 * ramp(age, 33, 2)
 
 
