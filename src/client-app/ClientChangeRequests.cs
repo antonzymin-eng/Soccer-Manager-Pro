@@ -1,7 +1,7 @@
 // File:     src/client-app/ClientChangeRequests.cs
 // Created:  2026-10-08
-// Modified: 2026-10-21 (Gate J J-02: keep the engine-typed refusal reason)
-// Modified (prior): 2026-10-15
+// Modified: 2026-12-23 (record why a request ended without applying)
+// Modified (prior): 2026-10-21 (Gate J J-02: keep the engine-typed refusal reason)
 // Author:   —
 // Spec:     S0 journey §14.5, Code Standards #20
 // Purpose:  Consume only new exact-payload suffixes; serialize one Pending request per kind on the client thread.
@@ -89,7 +89,7 @@ namespace TacticalDirector.ClientApp
                 return;
             _completed = true;
             if (_mentalityPending != null)
-                Settle(_mentalityPending, ClientChangeStatus.NotApplied, 0);
+                SettleNotApplied(_mentalityPending, ClientChangeEndReason.MatchEnded, 0);
             // Both accepted-but-not-executed and in-flight requests must be settled.
             // Only the latter occupies _substitutionPending; neither can survive full time.
             for (int i = 0; i < _records.Count; i++)
@@ -97,7 +97,7 @@ namespace TacticalDirector.ClientApp
                 ClientChangeRecord row = _records[i];
                 if (row.Status == ClientChangeStatus.Pending &&
                     row.Command.Kind == ManagerCommandKind.Substitute)
-                    Settle(row, ClientChangeStatus.NotApplied, 0);
+                    SettleNotApplied(row, ClientChangeEndReason.MatchEnded, 0);
             }
         }
 
@@ -147,8 +147,12 @@ namespace TacticalDirector.ClientApp
                 LiveAgentCue cue = frame.AgentCues[pending.Command.OutSlotIndex];
                 if (cue.BenchSlot == pending.Command.BenchIndex)
                     Settle(pending, ClientChangeStatus.Applied, frame.Tick);
-                else if (cue.IsSentOff || WasRemovedFromAuthoritativeQueue(in frame, pending))
-                    Settle(pending, ClientChangeStatus.NotApplied, frame.Tick);
+                // Sent-off comes first: a dismissal still shows on the full-time frame, and it is the
+                // earlier cause because the engine drops that request at the dismissal's own restart.
+                else if (cue.IsSentOff)
+                    SettleNotApplied(pending, ClientChangeEndReason.OutgoingSentOff, frame.Tick);
+                else if (WasRemovedFromAuthoritativeQueue(in frame, pending))
+                    SettleNotApplied(pending, frame.MatchEnded ? ClientChangeEndReason.MatchEnded : ClientChangeEndReason.Unattributed, frame.Tick);
             }
         }
 
@@ -166,6 +170,12 @@ namespace TacticalDirector.ClientApp
                     return false;
             }
             return true;
+        }
+
+        private void SettleNotApplied(ClientChangeRecord row, ClientChangeEndReason reason, ulong tick)
+        {
+            row.EndReason = reason;
+            Settle(row, ClientChangeStatus.NotApplied, tick);
         }
 
         private void Settle(ClientChangeRecord row, ClientChangeStatus status, ulong tick)
@@ -195,4 +205,5 @@ namespace TacticalDirector.ClientApp
 // | 1.1     | 2026-10-15 | —      | Match Flow §6 (PR #505): an accepted substitution stays Pending until a captured roster cue proves execution or the authoritative pending queue proves cancellation (ObserveFrame). Only the in-flight command occupies the outbound slot, so several accepted orders can wait for one stoppage. Full time settles every unexecuted order as NotApplied. |
 // | 1.2     | 2026-10-21 | —      | Gate J J-02: a Refused row keeps the engine's typed substitution reason from the driver's refused record. |
 // | 1.3     | 2026-11-23 | —      | Match commands to feedback with the marking scheme retention choice. |
+// | 1.4     | 2026-12-23 | —      | substitution-outcome-copy: each NotApplied row keeps its observed cause (full time or outgoing player sent off; unattributed otherwise). |
 #endregion

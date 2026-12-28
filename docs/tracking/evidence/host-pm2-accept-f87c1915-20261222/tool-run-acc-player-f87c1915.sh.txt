@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# PM-2 acceptance, main f87c1915, runbook sections 4.3 and 4.4: the season, then resume-a, the careers snapshot and resume-b.
+# Usage: run-acc-player-f87c1915.sh season | resume      Exits non-zero unless every player run is acceptable.
+set -u
+S=<run-dir>; O=$S/logs-acc; EXE=$S/player-acc/SystemXI.exe
+PD="<persistentDataPath>"; CAREERS="$PD/careers"
+log() { echo "[player] $*" | tee -a "$O/runs-player.txt"; }
+hashdir() { (cd "$1" && find . -type f | LC_ALL=C sort | sed 's|^\./||' | while IFS= read -r f; do sha256sum "$f"; done); }
+play() { # <probe dir name> <args...>
+  local d=$1; shift
+  [ -e "$O/$d" ] && { log "$d already exists; refusing"; exit 80; }
+  local s; s=$(date -u +%FT%TZ)
+  "$EXE" "$@" -probeDir "$O/$d" -logFile "$O/$d-player.log"; RC=$?
+  log "$d $s $(date -u +%FT%TZ) exit=$RC result=$(head -1 "$O/$d/"*.result 2>/dev/null) badlines=$(grep -cE ' (FAIL |STALL|PROBE EXCEPTION)' "$O/$d/player-probe.log")"
+}
+empty_careers() { # only saves already copied to the log directory are removed
+  [ -d "$CAREERS" ] || return 0
+  [ "$(hashdir "$CAREERS")" = "$(hashdir "$1")" ] || { log "careers differs from its copy $1; not deleted"; exit 81; }
+  rm -rf "$CAREERS"
+}
+case "$1" in
+season)
+  [ -e "$CAREERS" ] && { log "careers exists before the season; stopping"; exit 82; }
+  log "careers absent before the season: nothing of the owner's to move"
+  play season-1 -careerProbe season
+  [ -d "$CAREERS" ] && { cp -r "$CAREERS" "$O/careers-after-season-1"; hashdir "$O/careers-after-season-1" > "$O/careers-after-season-1.sha256"; }
+  [ $RC -eq 0 ] || [ $RC -eq 3 ] || exit 1
+  empty_careers "$O/careers-after-season-1" ;;
+resume)
+  [ -e "$CAREERS" ] && { log "careers exists before resume-a; stopping"; exit 83; }
+  play resume-a-1 -careerProbe resume-a -resumeAt 5 -resumeTo 8
+  [ $RC -eq 0 ] || exit 1
+  cp -r "$CAREERS" "$O/careers-after-resume-a-1"; hashdir "$O/careers-after-resume-a-1" > "$O/careers-after-resume-a-1.sha256"
+  [ "$(hashdir "$CAREERS")" = "$(cat "$O/careers-after-resume-a-1.sha256")" ] || { log "snapshot differs"; exit 84; }
+  play resume-b-1 -careerProbe resume-b -baselineDir "$O/resume-a-1" -resumeAt 5 -resumeTo 8
+  cp -r "$CAREERS" "$O/careers-after-resume-b-1"; hashdir "$O/careers-after-resume-b-1" > "$O/careers-after-resume-b-1.sha256"
+  [ $RC -eq 0 ] || exit 1 ;;
+*) exit 2 ;;
+esac

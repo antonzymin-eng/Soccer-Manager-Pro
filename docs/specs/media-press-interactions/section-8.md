@@ -1,8 +1,9 @@
 # Media & Press Interactions #35 — Section 8: Cross-References & Back-Propagations
 
 **Created:** July 27, 2026
-**Last Updated:** July 27, 2026 (v0.2 — PASS-1 fix pass: ERR-030 renumbering)
-**Version:** 0.2
+**Last Updated:** December 23, 2026 (v0.3 — ERR-035-001: media deltas go to their own #33 morale cause)
+**Last Updated (prior):** July 27, 2026 (v0.2 — PASS-1 fix pass: ERR-030 renumbering)
+**Version:** 0.3
 **Status:** APPROVED
 
 ---
@@ -24,12 +25,12 @@
 | XC-035-011 | #49 FR-LC-020 | **The one #49 defect #35 surfaces.** A MUST on the generic core seam naming #22's specific stream — unsatisfiable by any other producer, and contradicting §7.3, FR-LC-013/014 and FR-LC-005 in the same spec. Resolved by ERR-049-001. |
 | XC-035-012 | #33 FR-HS-002 | #33 owns per-`PlayerId` `MoraleState` + `PersonalityProfile`; *"no other assembly writes them."* #35 never does (FR-ME-004). |
 | XC-035-013 | #33 FR-HS-024 | *"#46 is the only consumer that writes #33 morale."* #35 is a **read-only** consumer, deferred; its consequence travels as a value (KD-3). |
-| XC-035-014 | #33 §2.2 `HumanSystemsDayInput` + §3.1 `ComputeMoraleTarget` | The committed-input mechanism #35's delta rides — a **transient** struct, which is what keeps `HUMAN_SYSTEMS_SAVE_FORMAT_VERSION` untouched (ERR-033-003). |
+| XC-035-014 | #33 §3.1 `RecordReason` + FR-HS-030 | #35's delta is recorded under #35's own morale cause, allocated at #35 T2 (ERR-035-001). |
 | XC-035-015 | #33 FR-HS-008 | The unadvanced cursor sentinel is `uint.MaxValue`, **not** `0` — day `0` is a legal world day. Adopted verbatim for `MediaCursors.LastAdvancedWorldDay`. |
 | XC-035-016 | #33 F6 guard | Same-day ⇒ **no-op**. This is what **bars** same-day delivery: a re-run of step 3 would be a no-op, so the delta would be silently *dropped* rather than applied (KD-3). |
 | XC-035-017 | #33 FR-HS-027 | The roster-lifecycle lockstep #35's drop-on-departure rule binds to (ERR-033-002 / F9). |
 | XC-035-018 | #30 §3.4 `AdvanceAndPlayNextRound` / `EmitMatchOutcome` | The producer-only post-round hook the queue seam attaches to — the same path that already carries #44's availability null seam, so a second null seam there is an established shape. |
-| XC-035-019 | #30 §3.3 step 3 | Where the per-player `HumanSystemsDayInput` is assembled, and therefore where the **drain** happens (ERR-030-023, the seam that would otherwise be missed). |
+| XC-035-019 | #30 §3.3 step 3 | Where #30 feeds #33 (#30 §3.3.3), and therefore where the **drain** happens (ERR-030-023, the seam that would otherwise be missed). |
 | XC-035-020 | #30 FR-SN-034 + §3.3 | The pinned tick order #35's expiry slot enters — **currently malformed** (§8.0). |
 | XC-035-021 | #16 §3.4 | `_RESERVED_0x27_` / `SubsystemOrdinals 89` **already exist and are already correct** for a draw-free minimal tier — **no back-prop at approval**, unlike #45 which had to file its own placeholder. |
 | XC-035-022 | #19 §3.1.4 | Test-ID prefixes; the §5.9 closed-loop scenario registration under `SCENARIO_PATH_CROSS_SPEC_PREFIX`. |
@@ -56,6 +57,10 @@ number until they are.
 | **ERR-033-003** | `personalities-morale-dynamics/section-2.md` §2.2 `HumanSystemsDayInput` + §3.1 `ComputeMoraleTarget` | Add a **producer-agnostic** committed field `ExternalDeltaPermille`, `Neutral` = `0`, consumed as an additive term alongside `BoardObjectiveDeltaPermille`; **summed across producers and clamped by the root** before it reaches #33. **Transient input struct — no `HUMAN_SYSTEMS_SAVE_FORMAT_VERSION` bump**; `0` ⇒ target unchanged, so it is behaviour-neutral until a **non-zero** delta is delivered. **Filed jointly with #46**, which is the second producer of the same quantity. | Additive field on a transient struct |
 | **ERR-033-002** | `personalities-morale-dynamics/section-2.md` FR-HS-027 | Extend the roster-lifecycle lockstep to state that a **routed input's** pending source-side value is dropped with the player's entries (the rule #35's undelivered deltas bind to, F9). Alternatively filed #35-side if #33's owner prefers the obligation on the producer — **the rule is what must exist, not its file.** | Doc-only rule extension |
 | **ERR-030-023** | `season-competition-loop/section-3.md` §3.4 + §3.3 step 3 | **Two** media seams: the **queue** null seam after `EmitMatchOutcome(result)` (the #44 availability-seam shape), and the **drain** at step 3 where the per-player `HumanSystemsDayInput` is assembled. Both empty / `0` until #35 T2. **Filing only the first would produce recorded-but-never-delivered deltas, with every #35-local test still green.** | Doc-only seam insertion |
+
+**Superseded December 23, 2026 (ERR-035-001).** The table above records what was filed at approval. The shared
+`ExternalDeltaPermille` and its clamp (ERR-033-003) no longer exist in #33: #35 has its own morale cause.
+ERR-030-023's drain at step 3 stays and now calls `RecordReason` (#30 §3.3.3).
 
 **Why `ERR-033-001` does not appear.** The supplement filed the morale field as `MediaDeltaPermille` under
 that id. #46 — authored second in this wave — is the **second** producer of exactly this quantity (a
@@ -108,4 +113,5 @@ are the authorities, and every one names a file and a requirement that can be re
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial §8 (XC-035-001..022, the §8.0 prerequisite, the approval-time back-props, the deferred set, the not-a-back-prop list, and the no-external-citation rationale) from supplement v0.7. Status IN REVIEW. |
 | 0.2 | 2026-07-27 | — | PASS-1 fix. **M:** the supplement's proposed **`ERR-030-012`** (the tick-order prerequisite) and **`ERR-030-013`** (the two media seams) were **both already filed** — by #30's own T2 *implementation* on July 26, the same day the supplement was written: `-012` is the §4.5 cursor-stream contradiction, `-013` the §4.6 unimplementable outcome record, `-014` is ERR-030-014 itself. Verified against `spec-error-log.md`; reassigned to **`ERR-030-022`** and **`ERR-030-023`**. Filing against a used id is the collision class the project's numbering discipline exists to prevent, and it would have landed silently because nothing cross-checks a proposed id against the log. **L:** §8.4 gained the #45 row and the explicit note that "no #16 row" is a *contrast with #45*, not an oversight. |
+| 0.3 | 2026-12-23 | — | **ERR-035-001**: XC-035-014 points to `RecordReason`; §8.2 marks the ERR-033-003 field as superseded. |
 #endregion

@@ -1,8 +1,8 @@
 # Manager Career, Reputation & Job Market #54 — Section 7: Future Extensions & T-Phase Plan
 
 **Created:** July 27, 2026
-**Last Updated:** October 30, 2026 (v0.2 — §7.5 records implementation-time findings under roadmap C6; prior: July 27, 2026 (v0.1 — initial section-file set))
-**Version:** 0.2
+**Last Updated:** December 25, 2026 (v0.5 — §7.6 adds which store names a person's employer; prior: December 25, 2026 (v0.4 — §7.6 stores the person in a new People specification; prior: December 25, 2026 (v0.3 — §7.6 records the owner decision on rival managers; prior: October 30, 2026 (v0.2 — §7.5 records implementation-time findings under roadmap C6; prior: July 27, 2026 (v0.1 — initial section-file set)))))
+**Version:** 0.5
 **Status:** APPROVED
 
 ---
@@ -119,9 +119,37 @@ unchanged.
   (d) Composition in `client-app`'s `CareerSession` (`StartNew` / `Resume`, landed October 18, 2026) as well as
   in `SeasonLoop` — a second composition root this plan predates.
 
+## 7.6 Owner decision recorded: rival managers (December 25, 2026)
+
+Recorded, not applied. The owner decided that rival managers are people who move between clubs and take their
+playing style with them, in one shared system with all other staff (roadmap D-18 and D-19; section 6 of the
+[career world design](../../tracking/career-world-design.md)). The normative text above is
+unchanged until an amendment is approved. That amendment MUST settle, before #54's T0:
+
+- FR-MC-020, FR-MC-021, KD-3, §3.5 and §7.3's *"Rival manager entities at any tier #54 owns"*, which forbid
+  this.
+- §7.4 R-4 and §5's T-MC-BOUND-006, which treat a rival manager as a mistake to block.
+- FR-MC-023 and §7.2, which expect #22's `BackgroundTierSim` to produce rival managers. The proposal is that
+  #54 decides and #22 records.
+- The tenure record, which describes one manager and must hold one for each club and for those out of work.
+- Where the person is stored. The proposal is a new leaf specification, People: person id, name, age,
+  nationality, role, employer and playing-style values. #54 holds a manager's jobs and record, and #34 a
+  staff member's skills; both point to the person id. People first holds one manager for each club and arrives
+  with the [fast match sim](../../tracking/fast-match-sim-design.md)'s phase P2. That step needs no change here,
+  because nobody moves and #54 stores nothing.
+- Which store says who employs a person. The proposal: People's employer is the only stored employer, and #34 keeps none of its own (FR-ST-008). #54 and
+  #34 decide a change, and the root writes it to People in the same commit as the tenure and #30's `ManagedClubId`. A load that finds them disagreeing fails.
+- FR-MC-007 and #26's `ManagerProfile`: People holds each manager's style values and #26 what they mean; #54
+  redefines neither.
+- #45, which judges only the managed club today.
+- FR-MC-024, which keeps the first tier draw-free, and the draw tag that is not yet settled (ERR-054-001, §7.5): hiring and moves are likely to need draws.
+
 #region VersionHistory
 | Version | Date | Author | Notes |
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial §7 (T0–T3 with T2 identified as the phase that carries **two** #30-side format bumps and the recommendation to combine them with `ERR-030-009`'s; the honest statement of what T2 delivers — *"survives a sacking"*, not *"continues after one"*; deep-tier extensions incl. the #36 national-team tenure and the #22 reputation-persistence read; the not-planned list; risks R-1..R-6, with R-6 scoping the foreign-write risk to the command-layer join since #54's own graph proves the rest). Status IN REVIEW. |
 | 0.2 | 2026-10-30 | — | §7.5: C6 findings recorded from the wide check against implemented code (0x2E tag, unemployed tenure evaluation, save-block integration). No normative text changed. |
+| 0.3 | 2026-12-25 | — | §7.6: owner decision on rival managers recorded, with the text an amendment must settle. No normative text changed. |
+| 0.4 | 2026-12-25 | — | §7.6: the person is stored in a new People specification, not in a register owned by #34; R-4, T-MC-BOUND-006, FR-MC-024 and the draw tag added to the list. No normative text changed. |
+| 0.5 | 2026-12-25 | — | §7.6: the list now includes which store names a person's employer. No normative text changed. |
 #endregion

@@ -1,11 +1,11 @@
 # Game design map
 
-**Created:** December 26, 2026 · **Version:** 1.8\
+**Created:** December 26, 2026 · **Version:** 1.9\
 **Status:** ORDER AGREED. The owner settled the decisions in section 6 on December 26, 2026 (roadmap D-20 and D-21) and answered the last questions on December 27 (D-23). It changes no specification, and each design still needs its own approval before code.\
 **Purpose:** Shows what has to be designed to close the gaps with Football Manager (FM), who owns each piece, what depends on what, and what belongs in PM-3.\
 **Based on:** the [gap analysis](football-manager-gap-analysis.md) (133 gaps, 21 shared pieces), the [youth and growth design](youth-growth-facilities-design.md),
-the morale work in PR #601, merged on December 27, 2026, and the designs in open PRs #602 and #603. PR #603, read at `96349d5e`, holds decisions D-18 and D-19, `fast-match-sim-design.md` and `career-world-design.md`.
-Neither is merged.
+the morale work in PR #601, the [highlights design](../design/ux-match-highlights.md) in PR #602, and the [fast simulation design](fast-match-sim-design.md) and [career world design](career-world-design.md) in PR #603, which hold decisions D-18 and D-19.
+All three were merged by December 28, 2026.
 
 ## 1. In short
 
@@ -35,21 +35,21 @@ These problems show up mainly when the designs are read together.
 
 ### Second reading, December 27, 2026
 
-All six PM-3 designs read together: rating, tactics, clubs and transfers, moving time forward, youth, and PR #603's fast simulation and career world.
+All six PM-3 designs read together: rating, tactics, clubs and transfers, moving time forward, youth, fast simulation and career world.
 
 | # | Clash | Answer | Where |
 | --- | --- | --- | --- |
 | 11 | **Exact prices gave away the hidden rating** and a youngster's potential | Every price rests on somebody's judgement and is shown to two digits | Design 3, changed |
 | 12 | **The board could not sell in trouble** while the window is closed, which is most of the year | It looks ahead while the window is open, and gives the 14 days then | Design 3, changed |
 | 13 | **A bid on the last day** was answered the next day, after the window closed | Everything is answered the same day | Designs 3 and 4, changed |
-| 14 | **Rules needed old results that may be missing.** A manager's standing uses five seasons, but PR #603 forbids rules to read stored seasons | The save keeps the few figures needed | Design 3, changed |
+| 14 | **Rules needed old results that may be missing.** A manager's standing uses five seasons, but the fast simulation design forbids rules to read stored seasons | The save keeps the few figures needed | Design 3, changed |
 | 15 | **The season order left out storing the season,** which must happen before retired players leave | Two steps added | Design 4, changed |
 | 16 | **Saves for each career came last,** but the match record (step 3) already writes files for each career | They move to step 2 | Section 5, changed |
 | 17 | **Two answers on your manager's style** | It starts neutral, and your plans decide | Design 2, changed |
-| 18 | **The fast simulation ignores familiarity.** A striker in defence would lose nothing | It uses the same kick-off step as the full engine | PR #603, to change |
+| 18 | **The fast simulation ignores familiarity.** A striker in defence would lose nothing | It uses the same kick-off step as the full engine | Fast simulation design, changed |
 | 19 | **Attributes with no weight in a position** would grow for free or never | Open. Settle it when the youth model is run again on the new rating, before step 8 | Youth design |
 
-**To change in PR #603 before it is merged:** 18 above and familiarity in the match record; your tactics before careers switch (clash 1); towns with the calendar (clash 8); growth leaves W3; no style question when a career starts;
+**Also changed in the fast simulation and career world designs, on December 27:** familiarity in the match record; your tactics before careers switch (clash 1); towns with the calendar (clash 8); growth leaves W3; no style question when a career starts;
 16 clubs and 30 rounds in its examples; and match files in each career's folder.
 
 ## 3. One owner for each shared piece
@@ -71,7 +71,7 @@ These 21 pieces sit behind 103 of the gaps. "New" marks a specification that doe
 | S-09 Club standing | #30 | One number for a club's standing, for budgets, board targets, jobs and players' willingness. Academy standing stays separate, in #42 | — | PM-3 part 2 |
 | S-11 Staff and facility effects | The system that uses the effect | #34 and #53 only publish their part. #29, #41 or #42 combines and caps it | S-10 | Depth |
 | **Matches and tactics** | | | | |
-| S-04 Match record | **New** (in PR #603) | One record of each match, filled by both simulations and stored by #30 | — | PM-3 part 1 |
+| S-04 Match record | **New** (in the fast simulation design) | One record of each match, filled by both simulations and stored by #30 | — | PM-3 part 1 |
 | S-03 Running a side nobody controls | #26 | The same tactics and substitution rules for AI managers, and later for a coach finishing your match | — | PM-3 part 1 |
 | S-01 Saved tactics | #21 the tactic, #30 the store | One tactic per club, saved, and one way to set up any match | — | PM-3 part 1 |
 | S-05 Reading match events | The match record specification | One reader, with the link from shirt slot to player taken out of #44 | S-04 | Depth |
@@ -86,13 +86,13 @@ These 21 pieces sit behind 103 of the gaps. "New" marks a specification that doe
 | S-18 Shared pages | #38 | "Open this player", one profile and one table used everywhere | — | PM-3 part 2 |
 | S-19 Explaining results | #37 | One part turns records into findings, for reports, assistant and media | S-04 | Depth |
 
-**New specifications:** five in all. PR #603 already proposes three: the match record and fast simulation, People, and Rivalries. This map adds club decisions, and set pieces with match rules.
+**New specifications:** five in all. The fast simulation and career world designs already propose three: the match record and fast simulation, People, and Rivalries. This map adds club decisions, and set pieces with match rules.
 
 ## 4. What still has to be designed
 
 Every gap is given one area and one next step. The appendix lists all 133.
 
-- **Has a design:** a design covers at least the main part. Most are agreed by you, but their specification changes are not approved. The highlights design (PR #602) is still a draft.
+- **Has a design:** a design covers at least the main part. Most are agreed by you, but their specification changes are not approved. The highlights design's direction is accepted, but it is not approved for building.
 - **Design:** nothing suitable exists yet, or what exists needs a real change.
 - **Build:** the approved specification is a good enough start.
 - **Fix:** something is wrong and must be diagnosed or repaired.
@@ -205,7 +205,7 @@ The owner answered these on December 26, 2026.
 | M-13 | Priority | High quality, few bugs and plenty of depth. When it can be played matters little |
 
 M-9 leaves two things for design 3: how far above his value an offer must be for each kind of board, and which decisions the board can take over in trouble. A manager's standing is planned
-in PR #603's register of people, but not for its first version, so design 3 must bring a simple form of it forward.
+in the career world design's register of people, but not for its first version, so design 3 must bring a simple form of it forward.
 
 ### Can wait
 
@@ -250,9 +250,9 @@ Checked on December 27, 2026. **Design work can go on now. Building PM-3 should 
 | The gaps are known | Mostly | 133 listed and five more found. The owner's read of the list is the last check |
 | The order and owners are agreed | Yes | — |
 | PM-3 has its designs | Yes | All four have the owner's direction. Their numbers are proposals |
-| The designs fit together | Mostly | Read as one set on December 27 (section 2). Seven clashes are fixed. One waits for PR #603, and one for the youth model. The last fixes to PR #603's own designs were never reviewed again |
+| The designs fit together | Mostly | Read as one set on December 27 (section 2). Eight clashes are fixed, and one waits for the youth model. The last changes to the fast simulation and career world designs have had no full review |
 | Part 1's specifications are changed and approved | No | None has been changed |
-| Finished work is on `main` | No | #599, #600 and #601 are merged. #602 to #604 are open. #602 has its conflicts resolved and still needs its Unity check |
+| Finished work is on `main` | Yes, once this is merged | #599 to #603 are merged. This map comes with #604, the last open one |
 | PM-2 is accepted | No | The owner's verdict and the participant round. The owner's play so far gave 14 findings |
 | The full engine can be trusted | No | About 10 goals a match, and changing formation or Duty swings scores too much. This blocks live matches, not PM-3 |
 
@@ -283,7 +283,6 @@ The owner agreed to this on December 26, 2026.
 
 - Nothing was run or measured for this map. It rests on the gap analysis and the designs listed at the top.
 - Areas, next steps, sizes and timing are judgements. A gap marked for PM-3 gets a first version, not everything FM does.
-- PR #603 could still change before it merges.
 - Steps Y1 to Y4 of the youth design follow this order: Y1 in part 1, Y2 to Y4 in part 2.
 - The rest of PM-3's scope is still D-13's to decide, and the order after it D-15's.
 
@@ -431,6 +430,7 @@ The [gap analysis](football-manager-gap-analysis.md#7-gap-register) has the full
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 1.9 | December 28, 2026 | PRs #601 to #603 are merged. The changes listed for the fast simulation and career world designs are made. |
 | 1.8 | December 27, 2026 | The owner answered the open questions of designs 3 and 4 (D-23). All designs read together: nine more clashes, seven fixed. Saves for each career move to step 2. Pull request status updated. |
 | 1.7 | December 27, 2026 | Design 4 has a draft. Friendlies wait for match tiredness. |
 | 1.6 | December 27, 2026 | Design 3 has a draft. Its model changes two points: academies keep their full effect, and foreign clubs arrive with buying. Pull request status updated. |

@@ -1,7 +1,9 @@
 # Season & Competition Loop Specification #30 — Appendices
 
 **Created:** July 22, 2026
-**Last Updated:** December 22, 2026 (v1.14 — Record the competition constants, required save and restore seam, and the T1 guard exemption (ERR-030-060).)
+**Last Updated:** December 24, 2026 (v1.16 — ERR-030-061: renumbered id only)
+**Last Updated (prior):** December 23, 2026 (v1.15 — ERR-030-061: result-expectation constants, due with #33 T2)
+**Last Updated (prior):** December 22, 2026 (v1.14 — Record the competition constants, required save and restore seam, and the T1 guard exemption (ERR-030-060).)
 **Last Updated (prior):** December 22, 2026 (v1.13 — Align the version catalogue and the planned #50 cutoff with the v8 reader.)
 **Last Updated (prior):** December 22, 2026 (v1.12 — Record the v9 competition frame and v8 read compatibility.)
 **Last Updated (prior):** November 20, 2026 (v1.11 — #44 T3 adds the quick-sim card discriminators and probability defaults.)
@@ -23,7 +25,7 @@
 **Last Updated (prior):** August 7, 2026 (v0.5 — the #29/#41 balance pass D2 (ERR-041-010(b)): Appendix B's outer-frame description gains the three mandatory career sub-blobs — the #29 training and #41 medical blocks (frame v2→3, landed at their T1 and previously unrecorded here) and the new #30 appearance block (frame v3→4), between the season block and the optional match block)
 **Last Updated (prior):** July 27, 2026 (v0.4 — back-props ERR-030-017 (#47 conditional authored sub-blob) + ERR-030-019 (#50 `SaveOriginStamp` in the outer frame) landed atomically with the ten-spec approval wave; Appendix B's outer-frame description amended)
 **Last Updated (prior):** July 25, 2026 (v0.3 — ERR-030-010 Appendix C venue correction, found at #30 T0)
-**Version:** 1.14
+**Version:** 1.16
 **Status:** APPROVED
 **Source:** `docs/tracking/season-competition-loop-design.md` v0.2
 
@@ -60,6 +62,8 @@ precedent — the spec's contract is the shapes/directions, the `[GT]` numbers a
 | `QUICK_SIM_AWAY_CARD_KEY` | `[FIXED]` | `0xD6B49580A31F27EC` | away starter card discriminator within the #30 fixture key |
 | `QuickSimYellowProbability` | `[GT]` | 0.045 | yellow probability per quick-sim starter, config section `season-save` |
 | `QuickSimStraightRedProbability` | `[GT]` | 0.008 | straight-red probability per quick-sim starter, same config section |
+| `ResultExpectationGap` | `[GT]` | 1.5 | rating points (> 0) at which a club becomes favourite or underdog (§3.3.3); due with #33 T2 |
+| `ResultExpectationHomeAdvantage` | `[GT]` | 0.5 | rating points (≥ 0) added to the home club for expectation only (§3.3.3). Separate from `QuickSimHomeAdvantageRating`, so tuning scorelines does not move morale; due with #33 T2 |
 
 `WIN/DRAW/LOSS_POINTS` are the association-football 3/1/0 convention (§8.2); a `[GT]` catalogue value,
 not a physical constant, so a rules variant (e.g. 2/1/0) is a config change.
@@ -448,4 +452,6 @@ is a **total order** — no two rows ever compare equal (FR-SN-007).
 | 1.12 | 2026-12-22 | — | Record the v9 competition frame and v8 read compatibility. |
 | 1.13 | 2026-12-22 | — | Record the #43 T1 bump in the version catalogue and distinguish current v8 read support from the planned #50 cutoff. |
 | 1.14 | 2026-12-22 | — | Record the competition constants, required save and restore seam, and the T1 guard exemption (ERR-030-060). |
+| 1.15 | 2026-12-23 | — | **ERR-030-061**: `ResultExpectationGap` and `ResultExpectationHomeAdvantage` added to Appendix A, due with #33 T2. |
+| 1.16 | 2026-12-24 | — | The morale-feed back-prop is renumbered to **ERR-030-061**, because PR #600 already used its first id. No other change. |
 #endregion

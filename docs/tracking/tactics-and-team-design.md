@@ -4,7 +4,7 @@
 **Status:** DIRECTION SET by the owner on December 26, 2026 (section 9). The numbers are proposals. No specification or code changes yet.\
 **Purpose:** Lets you pick your team and set your tactics in a career, and makes every match start from them.\
 **Based on:** design 2 of the [game design map](game-design-map.md); gaps G020, G021, G023, G024 and G036 in the [gap analysis](football-manager-gap-analysis.md#7-gap-register);
-the [rating and positions design](position-rating-design.md). The fast simulation (D-18) and People are in open PR #603, so details taken from them can still change.
+the [rating and positions design](position-rating-design.md); the [fast simulation design](fast-match-sim-design.md) (D-18), which also brings People.
 
 ## 1. In short
 
@@ -85,12 +85,12 @@ and the team goes back to the main plan at the next five-minute step, 80. That w
 
 ## 5. Other clubs
 
-**All clubs use one set of rules, and each club decides for itself** (M-2). Its manager prefers a formation, the game picks the best eleven for it, and his style and squad decide the preset, as PR #603 describes.
+**All clubs use one set of rules, and each club decides for itself** (M-2). Its manager prefers a formation, the game picks the best eleven for it, and his style and squad decide the preset, as the fast simulation design describes.
 AI clubs save no plan, because the same inputs always give the same answer.
 
 **Your club gets no hidden help or handicap.** With everything left open and "let the team react", it plays exactly like an AI club with the same squad, manager style and main plan. The one difference is that you choose the main plan yourself.
 
-**Your own manager starts with a neutral style.** You are not asked for one when a career starts, as PR #603 first proposed. Your plans say how you play, and the style only fills the gaps, such as when "let the team react" acts.
+**Your own manager starts with a neutral style.** You are not asked for one when a career starts, as the fast simulation design first proposed. Your plans say how you play, and the style only fills the gaps, such as when "let the team react" acts.
 
 ## 6. One way to start a match
 
@@ -120,7 +120,7 @@ Every match, in either simulation and for both sides, starts from one record: el
 | #26 Presets | Uses your answers for losing and winning in place of its own rule. Substitution rules, as a new requirement |
 | #38 Client | The Team and Tactics pages, using the selection input its section 7 waits for |
 | #44 Discipline, #41 Injuries | Text only: a ban or injury can now affect a player you picked |
-| Fast simulation (PR #603) | Its section F-2 leaves your tactics out of the first version. They must be in before careers switch to it (its phase P4) |
+| Fast simulation | Your team and tactics must be in before careers switch to it (its phase P4). Its section F-2 now says so |
 | Full engine | Nothing now. It takes the same record when it is used in careers |
 
 **Order of work:** 1. the stored plans, picks and starting record in #30, with tests. 2. The Team page. 3. The Tactics page, once the fast simulation passes the tests below. Steps 1 and 2 need the rating

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<!-- Created: December 25, 2026. Purpose: design mockup, not client code. -->
+<html lang="en" data-direction="touchline"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="assets/tokens.css"><link rel="stylesheet" href="assets/career.css">
+<title>New Career — System XI</title><style>
+.stage{grid-template-rows:60px minmax(0,1fr) 84px 36px}
+.nc{display:grid;grid-template-columns:560px minmax(0,1fr);gap:16px;padding:16px;min-height:0}
+.rw{width:100%;height:56px;display:flex;align-items:center;gap:16px;padding:0 20px;background:none;border:0;border-bottom:1px solid var(--line-1);font-size:17px;text-align:left}.rw:hover{background:var(--bg-3)}
+.rw[aria-checked=true]{background:var(--accent-tint);box-shadow:inset 4px 0 0 var(--accent-400);font-weight:600}
+.top{display:flex;align-items:center;gap:28px;padding:34px 36px}.top .crest{width:120px;height:120px;font-size:50px}.top h1{font-family:var(--font-display);font-size:52px;margin:0;line-height:1.05}.top p{margin:8px 0 0;color:var(--ink-2);font-size:17px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line-2);border-bottom:1px solid var(--line-2)}.facts div{padding:22px 36px}.facts div+div{border-left:1px solid var(--line-2)}.facts span{color:var(--ink-3)}.facts b{display:block;font-family:var(--font-display);font-size:32px;margin-top:4px}
+.kp{padding:24px 36px;min-height:0;display:flex;flex-direction:column}.kp h2{margin-bottom:10px}.kp table{width:100%;border-collapse:collapse;font-size:16px}.kp td{height:50px;border-top:1px solid var(--line-1)}.kp th{height:34px;text-align:left;color:var(--ink-3);font-size:13px;font-weight:500}.kp td:nth-child(n+2),.kp th:nth-child(n+2){width:180px}
+.act{display:flex;align-items:center;gap:20px;padding:0 20px;background:var(--bg-2);border-top:1px solid var(--line-3)}.act .btn{height:52px;font-size:17px}.act .btn.go{min-width:300px}.act .btn.go:disabled{background:var(--bg-3);border-color:var(--line-2);color:var(--ink-3)}
+.act p{margin:0;line-height:1.4}.act p b{font-size:18px}.none{margin:auto;text-align:center;color:var(--ink-2);font-size:18px}
+</style></head><body><div class="fitter"><div class="stage" id="stage"><header class="bar"><div class="me" style="border:0">New career</div><div class="sp"></div><span class="muted">20 clubs · 38 matchdays</span></header>
+<main class="nc"><section class="card"><header><h2 id="lh">Choose your club</h2><span>A to Z</span></header><div class="scroll" id="list" role="radiogroup" aria-labelledby="lh"></div></section><section class="card" id="det" aria-live="polite"></section></main>
+<div class="act"><button class="btn" id="back">Back</button><div class="sp"></div><p id="pick" style="text-align:right"></p><button class="btn go" id="start" disabled>Start career</button></div><footer class="foot" id="foot"></footer></div></div>
+<script src="assets/career-data.js"></script><script src="assets/career.js"></script>
+<script>
+let sel = -1; const rank = C.map((c, i) => i).sort((a, b) => C[b].r - C[a].r), list = $('#list');
+list.innerHTML = C.map((c, i) => `<button class="rw" role="radio" aria-checked="false" tabindex="${i ? -1 : 0}">${crest(i)}${c.n}</button>`).join('');
+const rows = [...list.children]; rows.forEach((b, i) => b.onclick = () => choose(i));
+list.onkeydown = e => { const k = { ArrowDown: 1, ArrowUp: -1, Home: -99, End: 99 }[e.key]; if (!k) return; e.preventDefault(); choose(Math.min(19, Math.max(0, rows.indexOf(document.activeElement) + k))); };
+function choose(i) { sel = i; rows.forEach((b, j) => { b.setAttribute('aria-checked', i === j); b.tabIndex = i === j ? 0 : -1; }); rows[i].focus({ preventScroll: true }); rows[i].scrollIntoView({ block: 'nearest' }); show(); }
+function show() {
+  $('#start').disabled = sel < 0; $('#pick').innerHTML = sel < 0 ? '<span class="muted">Choose a club to start</span>' : `<b>${C[sel].n}</b><br><span class="muted">Autosaves when you start</span>`;
+  if (sel < 0) { $('#det').innerHTML = '<div class="none">Choose a club to see its squad<br>and what the board expects.</div>'; return; }
+  const c = C[sel], k = rank.indexOf(sel) + 1, xi = c.s.filter(p => p[3]), age = c.s.reduce((a, p) => a + p[2], 0) / c.s.length;
+  const say = k <= 4 ? 'One of the strongest squads in the league.' : k <= 10 ? 'A squad good enough for the top half.' : k <= 16 ? 'A top-half finish would be an achievement.' : 'One of the weakest squads in the league.';
+  $('#det').innerHTML = `<div class="top">${crest(sel, 1)}<div><h1>${c.n}</h1><p>${say}</p></div></div><div class="facts"><div><span>Board target</span><b>10th or better</b></div><div><span>Squad strength</span><b>${ord(k)} of 20</b></div><div><span>Average age</span><b>${age.toFixed(1)}</b></div></div>
+   <div class="kp"><h2>Best players</h2><table><thead><tr><th>Name</th><th>Position</th><th>Age</th></tr></thead><tbody>${xi.slice(0, 6).map(p => `<tr><td>${p[0]}</td><td>${['Goalkeeper','Defender','Midfielder','Forward'][p[1]]}</td><td class="num">${p[2]}</td></tr>`).join('')}</tbody></table></div>`;
+}
+$('#start').onclick = () => { if (sel >= 0) { setPlayed(0); location.href = 'Career Home.html'; } }; $('#back').onclick = () => location.href = 'Main Menu.html';
+show(); foot('Up and Down arrows move through the clubs'); $('#foot label').remove();
+</script></body></html>

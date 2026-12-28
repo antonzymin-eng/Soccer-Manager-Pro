@@ -1,0 +1,101 @@
+EditMode summary - PR #600 head 300b69f9 (created December 26, 2026)
+D-01a scope: the four assemblies named for this check, each run whole in its own Unity process.
+
+Run: -runTests -testPlatform EditMode -assemblyNames "<assembly>" (run-editmode.sh.txt)
+Combined: total=1101 passed=1093 failed=0 inconclusive=0 skipped=8. Unity exit code 0 for all four.
+Baseline: ../host-pm2-accept-f87c1915-20261222/editmode-rest-results.xml.xz (December 22, 2026). The src tree of
+f87c1915 equals the src tree of main 49ca4fd7, the main this head contains.
+The totals and lists below are generated from the NUnit XML in this directory.
+
+## TacticalDirector.Competition.Tests
+test-run: total="36" passed="36" failed="0" inconclusive="0" skipped="0" start-time="2026-12-26 21:30:20Z" end-time="2026-12-26 21:30:20Z" duration="0.1556956"
+assemblies in file: ['TacticalDirector.Competition.Tests']
+Non-passing (failed/inconclusive): none
+Skipped by fixture: none
+Fixtures: 1
+Slowest: ['Tests.CompetitionSetTests.ClubsWithOneSharedMatchMustAgreeOnIt(1,0,0,1,1,0,0,1,True) 0.0 s', 'Tests.CompetitionSetTests.DivisionCodecRejectsIncoherentRecords(21,0) 0.0 s', 'Tests.CompetitionSetTests.DivisionCodecRejectsASwappedResult 0.0 s']
+vs f87c1915: assembly absent there; all cases are new
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.ClubsWithOneSharedMatchMustAgreeOnIt(0,1,0,1,1,0,1,0,False)
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.ClubsWithOneSharedMatchMustAgreeOnIt(1,0,0,1,1,0,0,1,True)
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.ClubsWithOneSharedMatchMustAgreeOnIt(1,0,0,2,2,0,0,1,False)
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.ClubsWithOneSharedMatchMustAgreeOnIt(1,0,1,0,0,1,0,1,False)
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.DivisionCodecRejectsASwappedResult
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.DivisionCodecRejectsEveryTruncationAndTrailingBytes
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.DivisionCodecRejectsIncoherentRecords(21,0)
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.DivisionCodecRejectsIncoherentRecords(25,1)
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.DivisionCodecRejectsIncoherentRecords(34,5)
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.DivisionCodecRejectsIncoherentRecords(54,1)
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.DivisionCodecRejectsIncoherentRecords(54,2)
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.DivisionCodecRejectsOversizeCounts(26)
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.DivisionCodecRejectsOversizeCounts(38)
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.DivisionCodecRejectsOversizeCounts(68)
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.DivisionStandingsMustAgreeWithTheirGoals(0,0,1,1,1,False)
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.DivisionStandingsMustAgreeWithTheirGoals(0,0,1,1,3,True)
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.DivisionStandingsMustAgreeWithTheirGoals(0,1,0,1,0,False)
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.DivisionStandingsMustAgreeWithTheirGoals(0,1,0,2,2,True)
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.DivisionStandingsMustAgreeWithTheirGoals(1,0,0,0,1,False)
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.DivisionStandingsMustAgreeWithTheirGoals(1,0,0,1,0,True)
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.DivisionStandingsMustAgreeWithTheirGoals(1,0,0,1,1,False)
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.FormatOrdinalsAreStable
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.GenesisContainsOnlyLeagueBinding
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.LookupRejectsUnknownCompetitionId(-1)
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.LookupRejectsUnknownCompetitionId(1)
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.PromotionRelegationForOneDivisionRetainsEveryClub
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.PromotionRelegationRejectsOverlappingAndMismatchedTables
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.PromotionRelegationReproducesTheWorkedSwapWithoutMutatingInputs
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.RegistryDoesNotReferenceSeasonAssemblies
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.SaveCodec_PreservesTheCanonicalLeagueBinding
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.SaveCodec_RejectsInvalidLeagueBinding(0)
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.SaveCodec_RejectsInvalidLeagueBinding(12)
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.SaveCodec_RejectsInvalidLeagueBinding(16)
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.SaveCodec_RejectsInvalidLeagueBinding(17)
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.SaveCodec_RejectsInvalidLeagueBinding(4)
+  + Passed TacticalDirector.Competition.Tests.CompetitionSetTests.SaveCodec_RejectsOversizeCountTruncationAndTrailingBytes
+
+## TacticalDirector.SeasonSave.Tests
+test-run: total="592" passed="588" failed="0" inconclusive="0" skipped="4" start-time="2026-12-26 21:30:51Z" end-time="2026-12-26 21:40:02Z" duration="551.0554707"
+assemblies in file: ['TacticalDirector.SeasonSave.Tests']
+Non-passing (failed/inconclusive): none
+Skipped by fixture: CareerDriftDiagnosticTests 1, EngineScoringDiagnosticTests 1, RoundResolutionCalibrationHarnessTests 2
+Fixtures: 37
+Slowest: ['Tests.SeasonLoopTests.sim_CancelledManagedRoundReplaysExactlyFromThePreRoundSave 207.6 s', 'Tests.SeasonLoopDisciplineTests.ARealEngineFixtureFoldsItsCardsOntoPlayerRecordsAndChangesNothingElse 204.0 s', 'Tests.SeasonLoopScenarioTests.sim_season_multi_fixture 124.3 s']
+vs f87c1915: 577 then, 592 now; added 15, removed 0, changed result 0
+  + Passed TacticalDirector.SeasonSave.SeasonCompetitionRoundRobinTests.DivisionRejectsARoundSwappedBetweenLegs
+  + Passed TacticalDirector.SeasonSave.SeasonCompetitionRoundRobinTests.EveryStateOfAPlayedSeasonSurvivesTheCodec(11)
+  + Passed TacticalDirector.SeasonSave.SeasonCompetitionRoundRobinTests.EveryStateOfAPlayedSeasonSurvivesTheCodec(2)
+  + Passed TacticalDirector.SeasonSave.SeasonCompetitionRoundRobinTests.EveryStateOfAPlayedSeasonSurvivesTheCodec(3)
+  + Passed TacticalDirector.SeasonSave.SeasonCompetitionRoundRobinTests.EveryStateOfAPlayedSeasonSurvivesTheCodec(4)
+  + Passed TacticalDirector.SeasonSave.SeasonCompetitionRoundRobinTests.EveryStateOfAPlayedSeasonSurvivesTheCodec(5)
+  + Passed TacticalDirector.SeasonSave.SeasonCompetitionRoundRobinTests.EveryStateOfAPlayedSeasonSurvivesTheCodec(8)
+  + Passed TacticalDirector.SeasonSave.SeasonCompetitionRoundRobinTests.InstanceSeedsArePureAndDistinct
+  + Passed TacticalDirector.SeasonSave.SeasonCompetitionRoundRobinTests.LiveLoopRejectsTheAdditionalDivisionInsteadOfIgnoringIt
+  + Passed TacticalDirector.SeasonSave.SeasonCompetitionRoundRobinTests.PartlyPlayedDivisionContinuesIdenticallyAfterCodecRoundTrip
+  + Passed TacticalDirector.SeasonSave.SeasonCompetitionRoundRobinTests.StagedSwapUsesFinalTablesAndCanGenerateTheNextDivision
+  + Passed TacticalDirector.SeasonSave.SeasonCompetitionRoundRobinTests.StoredPointsMustMatchTheLeagueRule
+  + Passed TacticalDirector.SeasonSave.SeasonSaveManagerTests.Codec_LegacyLeagueFrame_PreservesTheOptionalMatch
+  + Passed TacticalDirector.SeasonSave.SeasonSaveManagerTests.SaveAndRestore_RequireAndPreserveTheCompetitionRegistry
+  + Passed TacticalDirector.SeasonSave.SeasonSaveManagerTests.SaveRejectsAnAdditionalDivisionBeforeReplacingALiveCareer
+
+## TacticalDirector.ClientApp.Tests
+test-run: total="322" passed="318" failed="0" inconclusive="0" skipped="4" start-time="2026-12-26 21:28:54Z" end-time="2026-12-26 21:42:28Z" duration="813.621538"
+assemblies in file: ['TacticalDirector.ClientApp.Tests']
+Non-passing (failed/inconclusive): none
+Skipped by fixture: PilotPm2ResumeProbeTests 1, S0MovementDiagnosticTests 1, S0SimThroughputDiagnosticTests 2
+Fixtures: 25
+Slowest: ['Tests.S0DemoFixtureComparisonTests.sim_ApprovedFixtureFullMatchIsRepeatableAndObserverNeutral 461.0 s', 'Tests.CareerEngineResumeTests.sim_ResumedEngineCareer_ContinuesExactlyAsTheUninterruptedOne 339.8 s', 'Tests.CareerScreensTests.CareerHome_UsesTheNewSeasonAfterRoundIndicesRestart 1.0 s']
+vs f87c1915: 321 then, 322 now; added 1, removed 0, changed result 0
+  + Passed TacticalDirector.ClientApp.Tests.CareerSaveSlotsTests.Version8Career_CanContinueAndUpgradeToVersion9
+
+## TacticalDirector.Discipline.Tests
+test-run: total="151" passed="151" failed="0" inconclusive="0" skipped="0" start-time="2026-12-26 21:30:34Z" end-time="2026-12-26 21:30:34Z" duration="0.23495"
+assemblies in file: ['TacticalDirector.Discipline.Tests']
+Non-passing (failed/inconclusive): none
+Skipped by fixture: none
+Fixtures: 7
+Slowest: ['Tests.AvailabilityTests.FilterAvailable_EveryPlayerSuspended_ReturnsNull 0.0 s', 'Tests.CardLedgerFoldTests.Card_AttributesToTheOccupantOfRecipient 0.0 s', 'Tests.AvailabilityTests.FilterAvailable_ReducingBelowEighteen_DoesNotThrow_AndDoesNotBackFill 0.0 s']
+vs f87c1915: 151 then, 151 now; added 0, removed 0, changed result 0
+
+Comparison with the Linux shim (CI run 51893253700, same head): Competition 36, SeasonSave 588 and Discipline 151
+passed on both. ClientApp passed 319 on Linux and 318 here. The one missing case is
+CareerSessionTests.SingletonLeague_PreservesVersion8SaveBytesThroughSeasonRollover, which is compiled only outside
+Unity (#if !UNITY_5_3_OR_NEWER) because its reference digests were captured on Linux.

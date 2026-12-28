@@ -1,14 +1,22 @@
 # Path to Playable — Implementation Roadmap
 
-**Last Updated:** December 27, 2026 — v1.30: D-23 records the owner's answers on clubs, transfers and skipping ahead.
+**Last Updated:** December 28, 2026 — v1.33: D-18 and D-19 are on main with D-20 to D-23, and the After PM-2 list points to the agreed build order. No decision changed.
 
-**Last Updated (prior):** December 26, 2026 — v1.29: D-22 records the owner's decisions on tactics and team in careers.
+**Last Updated (prior):** December 27, 2026 — v1.32: D-23 records the owner's answers on clubs, transfers and skipping ahead.
 
-**Last Updated (prior):** December 26, 2026 — v1.28: D-21 records eight more owner decisions. The game design map now says what must be ready before PM-3 is built.
+**Last Updated (prior):** December 26, 2026 — v1.31: D-22 records the owner's decisions on tactics and team in careers.
 
-**Last Updated (prior):** December 26, 2026 — v1.27: D-20 records the owner's PM-3 order in two parts and four product decisions. PM-2 is unchanged.
+**Last Updated (prior):** December 26, 2026 — v1.30: D-21 records eight more owner decisions. The game design map now says what must be ready before PM-3 is built.
+
+**Last Updated (prior):** December 26, 2026 — v1.29: D-20 records the owner's PM-3 order in two parts and four product decisions. PM-2 is unchanged.
+
+**Last Updated (prior):** December 25, 2026 — v1.28: Owner decisions D-18 and D-19. After PM-2 and before PM-3's transfer screens, a fast match sim replaces the quick-sim for every unwatched career match and produces full player and team analytics ([design](fast-match-sim-design.md)). D-19 sets how daily time, training load, people and rivalries work around the matches ([design](career-world-design.md)). The owner played the PM-2 build to matchday 5 ([notes](pm2-owner-play-notes.md)); checklist item 4 stays open without a verdict.
+
+**Last Updated (prior):** December 23, 2026 — v1.27: Owner decision: the match highlights viewing mode joins the depth phase's presentation tranche ([draft design](../design/ux-match-highlights.md)). PM-2 and PM-3 scope and the order of the depth phase (D-15) are unchanged.
 
 **Last Updated (prior):** December 24, 2026 — v1.26: C6's backlog count reflects #43's assembly. Its one review finding stays deferred, now to #43 T3.
+
+**Last Updated (prior):** December 22, 2026 — v1.25: Checklist items 2 and 3 are **done at `f87c1915`**: the pinned-host acceptance season and the two-process quit-and-resume both returned `PASS` ([receipt](evidence/host-pm2-accept-f87c1915-20261222/README.md)). PM-2 is **not yet accepted**: owner play (item 4) and S1's participant round (item 5) are open.
 
 **Last Updated (prior):** December 21, 2026 (later) — v1.24: Checklist item 1 is **done**: the owner merged the Squad and Availability screens in PR #595 (`ed642d33`). Items 2 and 3 are next and have no remaining blocker; the acceptance head is the owner's choice. At `ed642d33`, `bash tools/pm2-acceptance/check-driver.sh` gave `HARNESS OK` (exit 0) on Windows Git Bash with .NET SDK 8.0.425, against the rebuilt ClientApp assemblies. It is not a Unity compile, so driver v2.6 is still uncompiled by Unity.
 
@@ -214,7 +222,7 @@ until staff ships; the standalone PM-1 interactive journey remains separate.
 - Save mid-season → quit → resume is byte-identical to the uninterrupted run (the #30 T1 contract).
 - League table tie-breaks, board objectives, and suspensions are live.
 
-**Status (v1.19, December 12, 2026): evidence recorded; PM-2 is not accepted.**
+**Status (v1.25, December 22, 2026): host acceptance run passed; PM-2 is not accepted until owner play and S1.**
 - **Season through the Unity client, at `239fdead` only.** On the pinned host, a built Win64 player at
   PM-2 branch head `239fdead` (which contains main at `78445940`) ran one 38-matchday season. A scratch
   driver clicked the real UGUI Career Home buttons in the production `ManagedThroughEngine` mode. The
@@ -227,7 +235,13 @@ until staff ships; the standalone PM-1 interactive journey remains separate.
   fresh process in `ManagedThroughEngine`, and matched an uninterrupted run byte for byte after
   round 6. A negative control fails as intended. The probe is non-certifying and runs outside CI. It does
   not exercise Unity save/load or quit ([evidence](evidence/pm2-checks-20261210/README.md)).
-- **Open:** the PM-2 join checklist in §5.1a.
+- **Acceptance run at `f87c1915` (v1.25, December 22, 2026).** On the pinned host, a built Win64 player completed
+  a 38-matchday season with the on-screen table matching the save and FR-SN-007 after every matchday, all
+  three tie-break keys shown, 67 bans, no suspended player fielded, and the roll into Season 2. Quit-and-resume
+  through two player processes gave a byte-identical save. The whole EditMode suite had 0 failures
+  ([receipt](evidence/host-pm2-accept-f87c1915-20261222/README.md)). This supersedes the
+  two bullets above for final-head acceptance, for that head only.
+- **Open:** owner play and S1's participant round (§5.1a checklist items 4 and 5).
 
 ### PM-3 — **Playable Career**
 > Roll into a second season with squads that changed: players aged and progressed, some retired,
@@ -318,6 +332,9 @@ matches across varied squad strengths. The August core capture measured ~90 s/ma
 matches cost **~5 worker-hours**, before pilot, acceptance depth and later engine costs. This is
 parallelisable; budget each selected anchor's capture explicitly (A4a), using current throughput
 and KD-8's recapture triggers. The original ~9 h sizing used C1's disproved lower-bound premise.
+
+> **Note December 25, 2026 (D-18):** this applies to the quick-sim only. The fast match sim that replaces it is tuned to real football figures, and is compared
+> with the engine in its phase P6.
 
 ### C2 — Unity host access is an external blocker on P4–P6, and it is back on the critical path.
 The `match-client-unity` README and `interactive-unity-client-design.md` both record it: no Unity host
@@ -581,7 +598,9 @@ the owning document and link it here before the blocked landing/capture/closeout
 | D-15 | Anton: order of the depth-phase tranches after PM-3 | **Pending; decide at PM-2** (November 3, 2026) | This roadmap §5.1a |
 | D-16 | Anton: client UI rendering technology and visual quality bar | **DECIDED November 20, 2026:** the client moves to **UI Toolkit** (UXML/USS) for menus and management screens; **UGUI stays** for the match pitch and effects-heavy match-day pieces; the two coexist in one scene. Reason: the owner judged the current UGUI screens well below modern-game quality, and UI Toolkit suits a table- and form-heavy management game and the HTML/CSS mock-ups. The owner approved the renderer amendments separately in T0b. The visual target remains open in the design supplement. **Timing (Q1) decided the same day: start now, alongside PM-2;** PM-2 season screens not yet built are built in UI Toolkit once T1's components exist. **Fallback rules (Q5) confirmed the same day:** Q2 never blocks T1; a T0a no-go, or no go/no-go after two host sessions, releases those screens to UGUI. **Q6 (same day):** T1 gets the same two-host-session limit, and a released lane stays in UGUI through PM-2 acceptance | [UI Toolkit presentation design](ui-toolkit-presentation-design.md); [#38 §7.2](../specs/ui-client-framework/section-7.md#72-the-unity-rendering-binding-unity-host-gated) and [master plan Amendment 02](../planning/master-plan-amendment-02-ui-rendering.md) record the owner-approved T0b amendments |
 | D-17 | Anton: PM-2 quick-sim treatment after the failed KD-8 mean-bar check | **DECIDED November 24, 2026 (Anton Zymin):** the quick-sim keeps its current constants (1.2325 / 0.2162 / 0.4996, ~2.7 goals/match at balanced strength). There is no refit and no `LambdaMax` change, and the goal-rate cause is not hunted before PM-2. Reason: the engine still lacks finished defensive systems (marking calibration, goalkeeper recovery, claiming and others), so any fit to it would be invalidated by the next of those landings, and fitting it now would copy a temporary ~10 goals/match into every league table. The engine/quick-sim scale mismatch is a **known PM-2 limitation**, stated at PM-2 acceptance beside D-09's shape gap: the managed club's engine-played matches score far more than the rest of the league until those systems are finished. This replaces step 11's condition that the mean bar passes on the PM-2 engine. The governed recapture and refit stay in the depth phase (D-08). Measurement stays open under KD-W1, and a defect found in the meantime is fixed as a defect. | [Open issue](open-issues.md#pm2-quick-sim-scale-mismatch); [check artifact](round-resolution-corpus-pm2-check.md) |
-| D-20 | Anton: PM-3 order, team choice, club decisions and club money (D-18 and D-19 are in open PR #603) | **DECIDED December 26, 2026:** (1) PM-3 is **split into two parts**, each ending with an owner play-through: rating, dates, match record, fast simulation, saved tactics and team choice first; contracts, money, youth, growth and AI club transfers second. (2) **The manager picks the eleven**, with automatic selection as a helper; this replaces DC-07 once its design is agreed. (3) AI clubs share **one set of decision rules, run separately by each club**, never jointly. (4) What a club may spend from sales is **its board's decision, depending on the club's finances**, so wages and income are switched on in part 2. (5) **Contracts really expire.** (6) The youth and growth direction is approved: Y1 in part 1, Y2 to Y4 in part 2. Each design still needs owner approval, and each specification its amendment, before code | [Game design map](game-design-map.md) sections 5 and 6; [youth design](youth-growth-facilities-design.md) v0.4 |
+| D-18 | Anton: how career matches nobody watches are simulated | **DECIDED December 25, 2026 (Anton Zymin):** (1) every unwatched match uses a new fast match sim, **including the owner's own**, so no career match uses the full engine until interactive career matches arrive (D-11); (2) both sims are tuned to real football figures separately, which replaces KD-8's fit to the engine for the new sim; (3) saves keep every player's match statistics; (4) it is built after PM-2 and before PM-3's transfer screens; (5) it must produce the advanced analytics used in the real world for player and team analysis and comparison; (6) saves keep every match event of the current season, for every club; (7) its results and data must be very close to the full engine's; (8) teams change formation and behaviour with the score, what is at stake in the league and live results elsewhere; (9) match data is kept for five to ten seasons (ten proposed: five in full, five lighter), then season totals and an analyst report, and a retired player keeps only season totals; (10) each manager's style and preferences shape the team in a match; (11) an analytics agency in scouting supplies past data and older analyst reports; (12) a manager keeps a personal shortlist across jobs and can ask the new club's scouts to update it; (13) rival managers are people who move between clubs and take their style with them; (14) every match has a kick-off time. **Not yet decided:** the constants, a slower speed target than C1's 10 ms, and the specification amendments in the design's [amendment table](fast-match-sim-design.md#amendments). Item 7 cannot be met until the full engine's scoring fault (D-17) is fixed. A match, or the rest of one, that the player hands to a coach (D-11) stays in the full engine, as the owner confirmed under DC-03 and DC-Q4, so item 1 covers matches never opened interactively; the owner can reopen this, and engine speed matters again when D-11 is built. When interactive matches arrive, an opponent uses its own manager's style from People in place of D-11's three-archetype variety (from S-12). PM-2 is unchanged: FR-SN-013b, D-09 and D-17 stand until those amendments are approved. | [Fast match simulation design](fast-match-sim-design.md) |
+| D-19 | Anton: how the career around the matches works | **DECIDED December 25, 2026 (Anton Zymin):** (1) time passes within a day when needed, with an hourly transfer deadline day; (2) training is planned by the week, with up to two sessions a day; (3) matches, training, tiredness and injuries affect each other; (4) managers and all staff are people in one shared system who change clubs; (5) clubs, nations and managers have rivalries, some from the start and others that appear and fade. **Not yet decided:** the numbers, the order against PM-3 and the depth phase (D-13, D-15), a new rivalries specification, and the amendments in the design's [amendment table](career-world-design.md#9-what-has-to-change). PM-2 is unchanged. | [Career world design](career-world-design.md) |
+| D-20 | Anton: PM-3 order, team choice, club decisions and club money | **DECIDED December 26, 2026:** (1) PM-3 is **split into two parts**, each ending with an owner play-through: rating, dates, match record, fast simulation, saved tactics and team choice first; contracts, money, youth, growth and AI club transfers second. (2) **The manager picks the eleven**, with automatic selection as a helper; this replaces DC-07 once its design is agreed. (3) AI clubs share **one set of decision rules, run separately by each club**, never jointly. (4) What a club may spend from sales is **its board's decision, depending on the club's finances**, so wages and income are switched on in part 2. (5) **Contracts really expire.** (6) The youth and growth direction is approved: Y1 in part 1, Y2 to Y4 in part 2. Each design still needs owner approval, and each specification its amendment, before code | [Game design map](game-design-map.md) sections 5 and 6; [youth design](youth-growth-facilities-design.md) v0.4 |
 | D-21 | Anton: career rules and priority | **DECIDED December 26, 2026:** quality, few bugs and depth come before an early date, so PM-3 is not cut to save time. A season takes about 5 to 8 hours. Set events always stop the calendar, and the manager approves replacements in his chosen eleven. A board may sell a player against the manager's wishes, depending on the club, the board, the manager's standing and an offer well above value; in financial trouble it may take any financial decision. An unhappy player can ask to leave but not walk out. Foreign clubs buy and sell in a simple form before foreign leagues exist. A sacked manager's career goes on. | [Game design map](game-design-map.md) section 6 (M-6 to M-13); readiness in section 8 |
 | D-22 | Anton: tactics and team in careers | **DECIDED December 26, 2026:** (1) the manager may choose a formation in careers once the fast match sim passes the balance test in the design; the November 10 block on formation and Duty controls stays for the full engine, and on Duty everywhere. (2) Up to three saved plans, with a switch when losing or winning. (3) Roles and instructions for single players wait for the step after. | [Tactics and team design](tactics-and-team-design.md) sections 4, 8 and 9 |
 | D-23 | Anton: clubs, transfers and skipping ahead | **DECIDED December 27, 2026:** (1) other clubs tell the manager the price they want, which replaces the November 5 choice of no counter figure for PM-3. (2) In financial trouble the board first gives the manager 14 days to raise the money. (3) The type of board is shown before a job is taken. (4) When skipping ahead, the assistant may answer for the manager if this is switched on; it is off by default and still stops for the season review. | [Clubs and transfers design](clubs-and-transfers-design.md) section 13; [moving time forward design](moving-time-forward-design.md) section 9 |
@@ -733,7 +752,8 @@ That is a planning estimate, not a host receipt; measure actual source/config/ru
 round including 267 day steps ([receipt](evidence/host-pm2-239fdead-20261210/README.md)). Plan season
 acceptance from this single measured run and keep the 1.5–2× allowance. The managed club's matches
 averaged about 11 total goals (108 scored and 315 conceded in 38; the D-17 limitation), and later engine changes such as PR #580 can move the time.
-A final-head run must measure again.
+A final-head run must measure again. **Measured December 22, 2026 (v1.25):** the acceptance season at `f87c1915`
+took **84 minutes**, about 2.2 minutes per round ([receipt](evidence/host-pm2-accept-f87c1915-20261222/README.md)).
 
 **PM-2 join.** Both active lanes complete; a 38-round season through the Unity client with Career
 Home engine-backed round resolution, result/table feedback, objectives and league-wide discipline;
@@ -743,23 +763,30 @@ scale mismatch stated as a known limitation (D-17, which replaced the mean-bar c
 participant round. Interactive career matches/delegation do not block it; no external alpha (D-14).
 
 **PM-2 acceptance checklist (v1.19, December 12, 2026).** The December 10 run at `239fdead` is evidence
-for that revision ([§1 PM-2 status](#pm-2--playable-season)). Items 2–5 are still open:
+for that revision ([§1 PM-2 status](#pm-2--playable-season)). Items 1–3 are done; items 4 and 5 are open:
 1. ✅ **Remaining season screens — done December 21, 2026.** The owner merged the Squad and Availability
    UGUI screens in PR #595 (`ed642d33`). Their pinned-host compile and keyboard checks at 100% and 200% text
    scale passed at `1b7c8810` ([receipt](evidence/host-pm2-1b7c8810-20261221/README.md)). That run covered
    `ClientApp.Tests` and `SeasonSave.Tests` only. The whole EditMode suite runs in the item 2 booking
    (runbook §4.2).
-2. **Final-head pinned-host acceptance:** repeat the Career Home season on the acceptance head. The
+2. ✅ **Final-head pinned-host acceptance — done December 22, 2026, at `f87c1915`.** Driver result `PASS`, exit code 0:
+   38 of 38 on-screen tables match the save and FR-SN-007, with 202 points ties settled by goal difference (174),
+   goals for (19) and ClubId (9). The whole EditMode suite ran first: 5,265 cases, 0 failed
+   ([receipt](evidence/host-pm2-accept-f87c1915-20261222/README.md)). The driver needed the built-in
+   `com.unity.modules.screencapture` module, added in the throwaway worktree only. *Original item:* repeat the Career Home season on the acceptance head. The
    checklist for that run adds **visible tie-break ordering**: the league table on screen orders tied
    clubs by FR-SN-007. The December 10 run checked tie-breaks only below the UI, in the Linux
    session-layer probe.
-3. **Unity quit-and-resume** on the acceptance build: save mid-season through the client, quit, resume,
+3. ✅ **Unity quit-and-resume — done December 22, 2026, at `f87c1915`,** with the same player: saved after matchday 5,
+   resumed in a new process, and byte-identical to the uninterrupted career after matchday 8
+   ([receipt](evidence/host-pm2-accept-f87c1915-20261222/README.md)). *Original item:* on the acceptance build, save mid-season through the client, quit, resume,
    and match an uninterrupted run. The Linux probe does not cover the Unity save/load flow.
-4. **Owner play.**
+4. **Owner play.** Played to matchday 5 on the `f87c1915` build, December 24–25, 2026; 14 findings and no pass or
+   fail verdict yet ([notes](pm2-owner-play-notes.md)).
 5. **S1 participant round:** two independent participants ([UX detailed plan](../design/ux-detailed-plan.md)
    Gate G).
 
-**Prepared for items 2 and 3 (v1.20, December 12, 2026), not run:** the
+**How items 2 and 3 were checked (prepared v1.20, December 12, 2026; run December 22, 2026):** the
 [PM-2 acceptance host runbook](pm2-acceptance-host-runbook.md) covers both in one booking (about five to six hours
 with the 1.5–2× allowance). Driver v2.6 reads every standings page from UGUI after every matchday, in displayed
 order and only while each cell renders in the scroll viewport, and checks each page heading and the rows against the autosave and FR-SN-007. It also runs quit-and-resume as two player processes: the client draws a
@@ -779,8 +806,15 @@ product decision.
 (D-17), and ERR-030-034's distribution-shape gap (D-09). Interactive career matches and coach
 delegation stay deferred until staff ships (D-11).
 
-**After PM-2 (revised November 3, 2026).**
+**After PM-2 (revised December 25, 2026).**
 
+0. **Fast match simulation and player statistics (D-18).** Built before PM-3's transfer screens, in the phases of the
+   [design](fast-match-sim-design.md). Its specification amendments need approval first. From the [career world design](career-world-design.md) (D-19), step W1
+   ships with its phase P2, and W4a (a set closing hour for the window and the plain shortlist) comes with PM-3's transfers. W4b, the hourly deadline day,
+   waits until clubs other than the manager's can bid and buy (#31 T3 and its §7.2 deferrals) and the other club's money is settled. W2 (after P4; its first
+   part is some midweek rounds, in the same landing as the new injury formula), W3 (after W2), W4b, W5 and W6 are not scheduled.
+   D-20 later split PM-3 into two parts. Its steps, which place the fast simulation, the rating, dates, tactics and transfers in one order, are in the
+   [game design map](game-design-map.md) section 5.
 1. **PM-3 (owner-played).** Decide D-13 first. Then build multi-season careers on the landed
    retirement/regeneration, transfer and finance foundations, including D-13's selected content and
    integrity choices, and accept several consecutive seasons through the real client with save/resume.
@@ -790,10 +824,14 @@ delegation stay deferred until staff ships (D-11).
    - management layer: #45 board, #42 youth, #46 news/inbox, #35 media (approved; no assemblies);
    - #34 staff in its existing later tranche, then the deferred D-P7-6 interactive/delegation slice
      after unparking the draft, then its re-review, owning amendments, technical approval and
-     implementation evidence;
+     implementation evidence. It also needs the fast sim's P6 work on the match record, stakes and manager style first, wherever engine realism below falls;
+     P6's scoring comparison need not block it;
    - engine realism: perception P2–P4, governed calibration passes under KD-W1, then the single
-     governed recapture/refit and lock, resolving D-09;
-   - presentation: #48 match presentation depth, #51 audio;
+     governed recapture/refit and lock, resolving D-09 (under D-18 the quick-sim is replaced rather than refitted: the engine and the fast sim are each tuned
+     to real figures and compared in the fast sim's phase P6);
+   - presentation: #48 match presentation depth, #51 audio, and the match highlights viewing mode
+     ([draft design](../design/ux-match-highlights.md); needs a Unity speed measurement above 10×
+     before Gate C, and re-measured levels after the keeper-rush fix and goal-rate recapture);
    - performance: E5/FR-PO-052 rebaselining as systems add per-tick cost. The post-J-05 re-baseline
      ran December 4–5, 2026 on the pinned host (PR #576, merged December 7;
      [receipts](evidence/host-e5-1ba25e03-20261204/README.md),
@@ -983,8 +1021,9 @@ all of which govern shipped code with no numbered spec:
    at each restart type, whether the grant is a possession assignment or a small imparted velocity, and what
    happens to the engine's digest baselines.
 
-**Deliberately deferred past PM-3:** #47 (editor), #42, #45, #35, #36, #46, #48, #51, #52, #43,
-#32, #34, #33, #49 content. None is on the path to a playable season.
+**Deliberately deferred past PM-3:** #47 (editor), #42, #45, #35, #36, #46, #48, #51, #52,
+and #43, #32, #34, #33, #49 content. None is on the path to a playable season. One exception (D-18, D-19): #36's nation id and append-only nation catalogue land on
+their own with the fast sim's phase P2; the rest of #36 stays deferred.
 
 > **AMENDED December 26, 2026 (D-20).** Small first versions of #42 (youth intake) and #45 (a board that sets the budget from the club's finances) come into PM-3 part 2.
 > The rest of both stays deferred.
@@ -1162,11 +1201,15 @@ which is now the critical path to **PM-1** and to any calibrated table:
 
 | Version | Date | Change |
 |---------|------|--------|
-| v1.30 | December 27, 2026 | D-23: asking prices shown, 14 days before the board acts, board type shown, optional assistant while skipping. |
-| v1.29 | December 26, 2026 | D-22: formations, saved plans and player instructions in careers. |
-| v1.28 | December 26, 2026 | D-21: career rules and the priority of quality over dates. |
-| v1.27 | December 26, 2026 | D-20: PM-3 in two parts, manager-picked eleven, per-club decisions, board-set budgets, expiring contracts, youth direction. D-13, the PM-3 section and the deferral list updated to match. v1.25 and decisions D-18 and D-19 belong to open PR #603. |
+| v1.33 | December 28, 2026 | PR #603 is merged, so D-18 to D-23 stand together. The After PM-2 list names the build order D-20 set. No decision changed. |
+| v1.32 | December 27, 2026 | D-23: asking prices shown, 14 days before the board acts, board type shown, optional assistant while skipping. |
+| v1.31 | December 26, 2026 | D-22: formations, saved plans and player instructions in careers. |
+| v1.30 | December 26, 2026 | D-21: career rules and the priority of quality over dates. |
+| v1.29 | December 26, 2026 | D-20: PM-3 in two parts, manager-picked eleven, per-club decisions, board-set budgets, expiring contracts, youth direction. D-13, the PM-3 section and the deferral list updated to match. First recorded as v1.27. |
+| v1.28 | December 25, 2026 | Owner decisions D-18 (fast match simulation with full analytics, before PM-3's transfer screens) and D-19 (daily time, training load, people and rivalries). Checklist item 4 records the owner's play session; no item marked done. The After PM-2 list, C1a and the depth phase's refit wording follow D-18, and D-18 and D-19 point to the designs' amendment tables. #36's nation id and catalogue are excepted from the deferral past PM-3, and midweek rounds are the first part of the career world design's step W2. |
+| v1.27 | December 23, 2026 | Owner decision: add the match highlights viewing mode to the depth phase's presentation tranche. No change to PM-2, PM-3 or D-15. |
 | v1.26 | December 24, 2026 | C6 backlog: #43 has an assembly; its one finding stays deferred to T3. No order or decision changed. |
+| v1.25 | December 22, 2026 | Checklist items 2 and 3 done at `f87c1915` after the pinned-host acceptance run; §1 PM-2 status and the measured season time updated. Items 4 and 5 stay open. No decision, scope or order changed. |
 | v1.24 | December 21, 2026 | Checklist item 1 done: Squad and Availability merged in PR #595 (`ed642d33`). Career-lane item 4 and the C3 row are updated to match. `check-driver.sh` reports `HARNESS OK` at `ed642d33`; Unity has still not compiled the driver. Items 2 and 3 are next. No decision, scope or order changed. |
 | v1.23 | December 21, 2026 | Checklist item 1: record the passing pinned-host checks for the Squad and Availability candidate at `1b7c8810`; the item closes on merge. |
 | v1.22 | December 21, 2026 | Record the Squad and Availability UGUI candidate and keep item 1 open for pinned-host verification. |

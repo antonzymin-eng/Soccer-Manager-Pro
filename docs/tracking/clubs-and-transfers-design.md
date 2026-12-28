@@ -5,7 +5,7 @@
 **Purpose:** Makes every club run itself: contracts, wages, income, a board that sets the budget, and clubs that buy, sell and bid for your players.\
 **Based on:** design 3 of the [game design map](game-design-map.md); gaps G080 to G092 and G110, and part of G099, in the
 [gap analysis](football-manager-gap-analysis.md#7-gap-register); the [rating](position-rating-design.md) and [youth](youth-growth-facilities-design.md) designs.
-Named managers for every club and the season history come from open PR #603.
+Named managers for every club and the season history come from the [fast simulation design](fast-match-sim-design.md).
 
 ## 1. In short
 
@@ -252,7 +252,7 @@ A [rough model](evidence/transfer-market-model-20261227/README.md) ran 30 season
 **Order of work:** 1. standing, contracts and money at every club. 2. The board and club decisions without buying: renew, promote, release and free agents. 3. Prices and the player's say.
 4. Buying, bids for your players and foreign clubs together. 5. The 30-season check. 6. The screens.
 
-**What the save must keep.** No rule may read the stored matches of past seasons, because they can be missing (PR #603). So the save itself keeps each manager's expected and final place for five seasons,
+**What the save must keep.** No rule may read the stored matches of past seasons, because they can be missing (fast simulation design, section 7). So the save itself keeps each manager's expected and final place for five seasons,
 and for each player whether he was fit and whether he started in his club's last 15 matches.
 
 **Later:** a winter window and agreements before a contract ends, loans, clauses, agents, payment in parts, fair-play rules, scouting with uncertain ratings, and the hour-by-hour last day.

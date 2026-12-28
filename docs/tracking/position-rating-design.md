@@ -124,9 +124,9 @@ Relationship and man management both run from 0 to 1, and 0.5 is neutral. Man ma
 | Central midfielder in defensive midfield | 0 | 0 |
 
 *Example:* a centre back up front has 15% familiarity. With a neutral manager he loses (70 − 15) ÷ 10 × 1 = 5.5 points.
-In PR #601's draft, losing a match as favourites costs about the same. The hit fades by 5% a day.
+In the [morale design](morale-reasons-design.md), losing a match as favourites costs about the same. The hit fades by 5% a day.
 
-**It becomes one more remembered reason** in PR #601's morale design, with its own name, so a player can say why he is unhappy. The same rule applies at every club.
+**It becomes one more remembered reason** in the morale design, with its own name, so a player can say why he is unhappy. The same rule applies at every club.
 
 **Three pieces are missing:**
 
@@ -136,7 +136,7 @@ In PR #601's draft, losing a match as favourites costs about the same. The hit f
 | Man management | #34 staff have Motivating and Discipline, but no such attribute, and managers have no attributes yet | #34: one attribute from 1 to 20 for every manager and staff member, your own manager included |
 | Morale changing results | No approved design does this | Design 6 in the map |
 
-**Timing:** this lands with morale, after PM-3. Until then only the mental drop applies. Match records must store each player's position and his familiarity that day; PR #603's draft already stores the position.
+**Timing:** this lands with morale, after PM-3. Until then only the mental drop applies. Match records must store each player's position and his familiarity that day; the [fast simulation design](fast-match-sim-design.md) stores both.
 Morale comes before staff in the map's order after PM-3, so the attribute for managers must arrive with morale, not wait for the rest of #34.
 
 ## 7. What changes elsewhere
@@ -192,7 +192,7 @@ The check that weights predict results matters most and cannot be run before the
 - **Stars hide small differences.** Two players half a star apart can be almost equal, and stars shift as your own team improves. FM works the same way.
 - **Results will shift** when selection changes, so recorded test results must be renewed at landings 2 and 3. This is a new input, not tuning of the frozen match settings.
 - **Stars for other clubs' players are exact until scouting exists.** After PM-3 they should become a range.
-- **The morale numbers have not been tried in a season.** They are sized against the draft effect of a defeat in PR #601.
+- **The morale numbers have not been tried in a season.** They are sized against the effect of a defeat in the morale design, which no season has tested.
 
 ## 10. Owner decisions
 

@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# PM-2 acceptance, main f87c1915, runbook section 4.2: empty-Library compile and EditMode, one part per worktree.
+# Usage: run-acc-f87c1915.sh <worktree name> <part label> <gfx|nogfx> <semicolon-separated test assemblies | ALL-BUT-MATCHENGINE>
+# The whole suite is split into two Unity processes run side by side: every test assembly except
+# MatchEngine.Tests (Direct3D 11), and MatchEngine.Tests (-nographics). Exits with Unity's own code.
+set -u
+U="/c/Program Files/Unity/Hub/Editor/6000.4.9f1/Editor/Unity.exe"
+S=<run-dir>
+W=$S/$1; P=$2; GFX=$3; ASM=$4; O=$S/logs-acc
+EXPECT=f87c19158dade6a481538c5cb69b0233c5813079
+log() { echo "[$P] $*" | tee -a "$O/runs-$P.txt"; }
+[ -e "$O/runs-$P.txt" ] && { echo "runs-$P.txt exists"; exit 90; }
+[ "$(git -C $W rev-parse HEAD)" = "$EXPECT" ] || { echo "wrong HEAD"; exit 91; }
+[ "$(git -C $W status --short | wc -l)" -eq 0 ] || { echo "worktree not clean"; exit 92; }
+[ -d "$W/Library" ] && { echo "Library exists"; exit 93; }
+[ "$(stat -c %s $W/src/deterministic-sim/native/td_mxcsr.dll)" -gt 10000 ] || { echo "LFS pointer"; exit 94; }
+env | grep '^TD_' && exit 95
+if [ "$ASM" = ALL-BUT-MATCHENGINE ]; then
+  ASM=$(cd $W && python - <<'PY'
+import json,pathlib
+n=[]
+for p in pathlib.Path('src').rglob('*.asmdef'):
+    d=json.loads(p.read_text(encoding='utf-8-sig'))
+    if d['name'].endswith('.Tests') and d['name']!='TacticalDirector.MatchEngine.Tests': n.append(d['name'])
+print(';'.join(sorted(n)),end='')
+PY
+)
+fi
+{ echo "commit: $EXPECT"; for t in "" src Packages ProjectSettings Assets; do echo "tree ${t:-(root)}: $(git -C $W rev-parse HEAD:$t)"; done
+  echo "sparse patterns: $(git -C $W sparse-checkout list | tr '\n' ' ')"; echo "assemblies: $ASM"; } > "$O/identity-$P.txt"
+s=$(date -u +%FT%TZ)
+"$U" -batchmode -nographics -quit -projectPath "$W" -logFile "$O/compile-$P.log"; rc=$?
+log "compile $s $(date -u +%FT%TZ) exit=$rc errorCS=$(grep -c 'error CS' $O/compile-$P.log) tundra-success=$(grep -c 'Tundra build success' $O/compile-$P.log)"
+{ [ $rc -ne 0 ] || grep -q 'error CS' "$O/compile-$P.log"; } && { log "compile not clean; EditMode not started"; exit 96; }
+G=""; [ "$GFX" = nogfx ] && G=-nographics
+s=$(date -u +%FT%TZ)
+"$U" -batchmode $G -projectPath "$W" -runTests -testPlatform EditMode -assemblyNames "$ASM" \
+  -testResults "$O/editmode-$P-results.xml" -logFile "$O/editmode-$P-editor.log"; rc=$?
+log "editmode $s $(date -u +%FT%TZ) exit=$rc errorCS=$(grep -c 'error CS' $O/editmode-$P-editor.log) porcelain=$(git -C $W status --short | wc -l)"
+exit $rc

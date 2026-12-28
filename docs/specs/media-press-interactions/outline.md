@@ -1,8 +1,9 @@
 # Media & Press Interactions #35 — Outline
 
 **Created:** July 27, 2026
-**Last Updated:** July 27, 2026 (v0.2 — PASS-1 fix pass)
-**Version:** 0.2
+**Last Updated:** December 23, 2026 (v0.3 — ERR-035-001: media deltas go to their own #33 morale cause)
+**Last Updated (prior):** July 27, 2026 (v0.2 — PASS-1 fix pass)
+**Version:** 0.3
 **Status:** APPROVED
 
 ---
@@ -61,7 +62,7 @@ any reputation scalar (nobody — and #35 declines to invent one).
 |---|---|---|
 | **ERR-030-022** | #30 §3.3 + FR-SN-034 — the tick-order reconciliation (§8.0) | **before or with** promotion |
 | ERR-049-001 | #49 FR-LC-020 — generalize `SelectionDraw` provenance | at APPROVED |
-| ERR-033-003 | #33 — the producer-agnostic `ExternalDeltaPermille` (supersedes the v0.6 `ERR-033-001`) | at APPROVED, jointly with #46 |
+| ERR-033-003 | #33 — the producer-agnostic `ExternalDeltaPermille` (supersedes the v0.6 `ERR-033-001`); *itself superseded by ERR-035-001: #35 has its own #33 cause* | at APPROVED, jointly with #46 |
 | ERR-033-002 | #33 FR-HS-027 — routed-input drop-on-departure | at APPROVED |
 | **ERR-030-023** | #30 — the **two** media seams (queue at §3.4, drain at step 3) | at APPROVED |
 
@@ -74,4 +75,5 @@ implementation on the same day the supplement was written; PASS-1 verified this 
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial outline from supplement v0.7. Status IN REVIEW. |
 | 0.2 | 2026-07-27 | — | PASS-1 fixes: `ERR-030-012`/`-013` reassigned to `-022`/`-023` after verification against `spec-error-log.md` found both **already filed** by #30's T2 landing; **KD-10** promoted from a paragraph inside KD-1 to a key decision in its own right (the ordinal contract is a save-correctness property, and burying it under the text-seam decision is how it gets missed); section map cited `XC-035-001..016`, §8 defines **001..022**. |
+| 0.3 | 2026-12-23 | — | **ERR-035-001**: the ERR-033-003 row is marked superseded. |
 #endregion

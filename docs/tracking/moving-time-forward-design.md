@@ -113,7 +113,7 @@ This is the first part of #46's inbox, without talks and morale. Press, stories 
 
 **Saves:**
 
-- **Each career has its own folder and name,** with three rolling autosaves and any number of saves of your own. The match files of PR #603 live in the same folder, so cleaning up one career can never touch another. This must therefore be built before the match record.
+- **Each career has its own folder and name,** with three rolling autosaves and any number of saves of your own. The fast simulation's match files live in the same folder, so cleaning up one career can never touch another. This must therefore be built before the match record.
 - **The game saves by itself** after each match day, on the first of each month, after July 1, and when you leave. You can also leave without saving.
 - **Overwriting or deleting always asks first.**
 - **Your earlier choice stands:** a transfer alone does not trigger a save.

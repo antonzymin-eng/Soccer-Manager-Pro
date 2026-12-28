@@ -1,8 +1,9 @@
 # News, Inbox & Man-Management #46 — Outline
 
 **Created:** July 27, 2026
-**Last Updated:** July 27, 2026 (v0.2 — PASS-1 fix pass)
-**Version:** 0.2
+**Last Updated:** December 23, 2026 (v0.3 — ERR-046-001: man-management deltas go to their own #33 morale cause)
+**Last Updated (prior):** July 27, 2026 (v0.2 — PASS-1 fix pass)
+**Version:** 0.3
 **Status:** APPROVED
 
 ---
@@ -41,8 +42,8 @@ inbox (#38).
   moment the table absorbs it, so the most basic item type is **not recomputable** from a save.
 - **KD-2** — **#46 references nothing.** Producers are projected in by root-side projectors, each sited
   at **its own producer's already-pinned step**.
-- **KD-3** — Man-management routes through **one producer-agnostic `ExternalDeltaPermille`**, summed and
-  clamped by the root. **#46 never reads morale** — FR-HS-025 bars the two-way coupling.
+- **KD-3** — Man-management routes through the root to **#46's own #33 morale cause** (ERR-046-001).
+  **#46 never reads morale** — FR-HS-025 bars the two-way coupling.
 - **KD-4** — #49 binding via `InboxTextBoundary`, with **two** identity types (`ItemKind` serialized,
   `InboxIntent` catalogue), both APPEND-only for two distinct reasons.
 - **KD-5** — Boundary with #35: **#46 shows, #35 owns.**
@@ -57,8 +58,8 @@ inbox (#38).
 
 | ID | Target |
 |---|---|
-| ERR-033-003 | #33 — the producer-agnostic `ExternalDeltaPermille` (supersedes #35's `ERR-033-001`); filed jointly with #35 |
-| ERR-033-004 | #33 §3.3 / FR-HS-024 — *"#46's man-management seam"* **is** the routed field, not a mutator |
+| ERR-033-003 | #33 — the producer-agnostic `ExternalDeltaPermille` (supersedes #35's `ERR-033-001`); filed jointly with #35; *superseded by ERR-046-001* |
+| ERR-033-004 | #33 §3.3 / FR-HS-024 — *"#46's man-management seam"* **is** a routed delta, not a mutator |
 | **ERR-030-024** | #30 step 3 — generalize the drain to iterate **every** external-delta producer |
 | ERR-030-025 | #30 §3.4 — the **match-item projector** null seam, filed in #46's own right |
 
@@ -70,4 +71,5 @@ playability defect found at #30's T2); PASS-1 verified this and reassigned it to
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial outline from supplement v0.6. Status IN REVIEW. |
 | 0.2 | 2026-07-27 | — | PASS-1 fixes: `ERR-030-014` reassigned to `-024` after verification against `spec-error-log.md` found it **already filed**; section map cited `XC-046-001..014`, §8 defines **001..020**. |
+| 0.3 | 2026-12-23 | — | **ERR-046-001**: KD-3 names #46's own #33 cause; the ERR-033-003 row is marked superseded. |
 #endregion

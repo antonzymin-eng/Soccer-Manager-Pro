@@ -1,8 +1,9 @@
 # News, Inbox & Man-Management #46 — Section 1: Introduction, Scope, Dependencies, Key Decisions
 
 **Created:** July 27, 2026
-**Last Updated:** July 27, 2026 (v0.1 — initial section-file set)
-**Version:** 0.1
+**Last Updated:** December 23, 2026 (v0.2 — ERR-046-001: man-management deltas go to their own #33 morale cause)
+**Last Updated (prior):** July 27, 2026 (v0.1 — initial section-file set)
+**Version:** 0.2
 **Status:** APPROVED
 
 ---
@@ -53,9 +54,8 @@ as a committed integer the root drains. It references no producer, not #33, not 
 
 **Downstream (consumers):**
 
-- **#33 Personalities & Morale** — receives #46's man-management delta as a committed integer on
-  `HumanSystemsDayInput`, **summed with every other producer's and clamped by the root**. No reference in
-  either direction.
+- **#33 Personalities & Morale** — receives #46's man-management delta as a committed integer that the root records
+  under **#46's own morale cause** (ERR-046-001). No reference in either direction.
 - **#38 UI** — reads value copies; the rendered text comes from the adapter, not from #46.
 
 **Reference DAG**
@@ -159,29 +159,25 @@ items. Siting each projector at its producer's existing step resolves it: #46 st
 own, every emission point is inside the pinned fixed order, and a projector lands with its producer rather
 than ahead of it. **Ordering is inherited from #30's tick order, not defined by #46.**
 
-### KD-3 — Man-management routes through one producer-agnostic external-delta seam
+### KD-3 — Man-management routes through the root to #46's own morale cause
 
-#35 established the mechanism; #46 adopts it and generalizes its shape. `HumanSystemsDayInput` gains a
-single `ExternalDeltaPermille` — **not** `MediaDeltaPermille` and **not** a second `InboxDeltaPermille`.
+#46 records a bounded pending delta. The root drains it at #30's tick step 3 and passes it to #33's `RecordReason`
+under **#46's own cause** (`ManagerTalk`), which #33 allocates when #46 T3 lands (#33 FR-HS-030).
 
-**Why one field and not two.** A per-producer field makes `HumanSystemsDayInput` grow with the number of
-systems that can nudge morale, and every addition is a #33 back-prop against an approved struct. One field
-with **summation at the root** costs nothing #33 can observe — it receives one committed integer either
-way — and is **closed under new producers**. The sum is clamped to `[-1000, +1000]` **before** it reaches
-#33, so two producers cannot compose past the contract's range; the clamp lives at the root, **with the
-summation that creates the risk**, not inside #33.
+**Amended by ERR-046-001.** This KD first had the root sum every producer into one `ExternalDeltaPermille` and
+clamp the sum. That kept #33 closed under new producers, but it hid from the player why morale moved. One cause per
+producer keeps the benefit: a new producer adds one enum value and no field. #33 clamps each strength to its own
+cap, so no sum needs a clamp.
 
-**This resolves a real tension in #33's own text without weakening FR-HS-002.** #33 says both *"no other
-assembly writes them"* (FR-HS-002) and *"#46 is the only consumer that writes #33 morale"* (FR-HS-024),
-with §3.3 referring to *"#46's future man-management seam"*. Read together these permit exactly one
-coherent shape: a **#33-owned mutation that #46 causes but does not perform.** All morale mutation stays
-inside `AdvanceHumanSystemsDay`; #33 keeps exactly one write site; the F6 same-day-no-op / day-gap guard
-covers external deltas for free; and the drift/clamp semantics are uniform across every input.
-ERR-033-004 files the wording fix so a future implementer cannot pick the other reading.
+**A talk now lasts.** Its delta adds to a capped strength that fades over days or weeks, where before it moved
+morale for one day by at most 20‰. Authored deltas MUST be chosen against that cap and fade.
+
+**FR-HS-002 is unchanged.** #33 owns `RecordReason`, and only its day step changes `MoralePermille`. #46 causes a
+change but does not perform it, and it holds no reference to #33 (ERR-033-004).
 
 *Rejected:* a #33-owned `ApplyManManagementDelta(ref MoraleState, …)` the root calls at command time. It
-introduces a second mutation entry point that bypasses `ComputeMoraleTarget`, needs its own clamp and its
-own idempotency story, and gives #33 **two write sites** where FR-HS-002's value comes from having one.
+would change morale at command time, bypassing the daily target and its drift limit, and give `MoralePermille`
+**two write sites** where FR-HS-002's value comes from having one. (`RecordReason` changes only a strength.)
 Immediacy is the only thing it buys, and the project has already accepted next-day application for board
 (#45 KD-7) and media (#35 KD-3).
 
@@ -308,7 +304,7 @@ reserved: a future stochastic news generator in #46 would need a **fresh allocat
 
 **With no projector wired:** the feed is empty, no `InboxItem` is stored, the sub-blob is a version header
 plus four zero counts (items, read marks, pending deltas, cursors), no stream is registered ⇒ every
-existing cursor is byte-identical, and `ExternalDeltaPermille = 0` ⇒ `ComputeMoraleTarget` is unchanged. A
+existing cursor is byte-identical, and nothing is recorded under #46's morale cause ⇒ #33's morale target is unchanged. A
 season advanced with #46 present is byte-identical to the same season pre-#46 at the #33 and #30 seams.
 
 **With projectors wired but man-management off** — which *is* the minimal tier — the same holds at the
@@ -332,4 +328,5 @@ for the shipped minimal tier.
 | Version | Date | Author | Notes |
 |---|---|---|---|
 | 0.1 | 2026-07-27 | — | Initial §1 (scope, out-of-scope table, leaf DAG, §1.4's three verification findings, KD-1..KD-9 from supplement v0.6, determinism posture). KD-9 split into its two distinct scopes — no-projector (T0/T1) and projectors-wired-but-man-management-off (the shipped minimal tier) — since only the second describes what actually ships. Status IN REVIEW. |
+| 0.2 | 2026-12-23 | — | **ERR-046-001** (#33 ERR-033-006 back-prop): KD-3 rewritten around #46's own #33 cause; the shared `ExternalDeltaPermille` and its clamp are gone; KD-9 and §1.4 follow. |
 #endregion
