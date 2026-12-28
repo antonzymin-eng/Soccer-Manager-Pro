@@ -4,6 +4,7 @@
 `docs/tracking/evidence/ukraine-season-calendar-20261226/SHA256SUMS`.
 **Modified:** `tools/dotnet-ci/check_evidence_manifests.py` and
 `tools/tests/test_evidence_manifests.py` (four model evidence directories registered, 95 in total),
+`.github/markdown-link-check.json` (two exact addresses exempted), `docs/tracking/fm-gap-analysis-20261225/TAC.md`,
 `docs/tracking/game-design-map.md` (v1.9), `docs/tracking/clubs-and-transfers-design.md`,
 `docs/tracking/tactics-and-team-design.md`, `docs/tracking/position-rating-design.md`,
 `docs/tracking/youth-growth-facilities-design.md`, `docs/tracking/moving-time-forward-design.md`,

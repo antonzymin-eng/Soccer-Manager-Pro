@@ -16,8 +16,9 @@ break it, and do not edit historical entries.
 > and career design branch. The conflicts were in tracking documents and one skill's design count only; main's text is kept and this
 > branch's entries sit above it with new version numbers (roadmap v1.29 to v1.32, file manifest v2.400 to v2.411). The designs now
 > name PR #603's documents as merged, and the points the game design map listed for it are marked done. The four
-> model evidence directories are now registered (95 in total), and the season calendar one gains its checksums. No game source
-> changed, so no Unity or .NET run was needed.
+> model evidence directories are now registered (95 in total), and the season calendar one gains its checksums. The link
+> check found three outside links: one page is gone, so its link is removed; the UEFA and ESPN pages still exist but do not
+> answer the checker, so those two exact addresses are exempted. No game source changed, so no Unity or .NET run was needed.
 
 > **Last Updated (prior):** December 27, 2026 (four owner answers, designs read together) — The owner agreed K-1, K-2, K-3 and N-1 as
 > suggested, recorded as roadmap D-23. K-1 replaces the November 5 choice of no counter figure. All PM-3 designs were then read

@@ -9,7 +9,9 @@
     { "pattern": "^https://docs\\.unity3d\\.com/" },
     { "pattern": "^https://www\\.chrishecker\\.com/" },
     { "pattern": "^https://learn\\.microsoft\\.com/en-us/dotnet/csharp/fundamentals/coding-style/coding-conventions$" },
-    { "pattern": "^https://learn\\.microsoft\\.com/en-us/visualstudio/code-quality/roslyn-analyzers-overview$" }
+    { "pattern": "^https://learn\\.microsoft\\.com/en-us/visualstudio/code-quality/roslyn-analyzers-overview$" },
+    { "pattern": "^https://www\\.uefa\\.com/news-media/news/0274-14da0ce4535d-fa5b130ae9b6-1000--explainer-uefa-s-new-financial-sustainability-regulations/$" },
+    { "pattern": "^https://global\\.espn\\.com/football/story/_/id/38997046/are-youngsters-gavi-pedri-saka-playing-too-much$" }
   ],
   "timeout": "20s",
   "retryOn429": true,

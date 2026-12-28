@@ -129,7 +129,7 @@ Ship A and B together: with A alone the player attacks passive opponents; with B
 - S1 https://www.footballmanager.com/features/match-ai-and-animation (FM23 AI managers)
 - S2 https://www.fmscout.com/a-can-the-football-manager-ai-figure-out-your-tactic.html (fan, 2018)
 - S3 https://www.footballmanager.com/fm26/features/possession-out-possession-fm26s-new-tactical-evolution ; https://www.passion4fm.com/fm26-tactics-creation-beginners-guide/
-- S4 https://allthings.how/fm26-tactics-explained-dual-formations-roles-and-the-new-meta/ ; https://frvr.com/blog/football-manager-26-all-player-positions-and-roles-explained/ (search summary did not say which guide carries the 72 count)
+- S4 https://allthings.how/fm26-tactics-explained-dual-formations-roles-and-the-new-meta/ ; "Football Manager 26: all player positions and roles explained" on the frvr.com blog, a page that was gone by December 28, 2026 (search summary did not say which guide carries the 72 count)
 - S5 https://www.fmscout.com/a-how-to-increase-realism-in-fm22.html ; https://fmprojects.substack.com/p/attention-to-detail
 - S6 https://www.footballmanager.com/node/1067 ; https://www.footballmanagerblog.org/2024/10/opposition-instruction-tips-football-manager.html ; https://community.sports-interactive.com/manual/football-manager-2020/playing-a-match-r570
 - S7 https://www.operationsports.com/shouts-are-coming-back-to-fm26-after-player-backlash ; https://www.operationsports.com/understanding-shouts-in-fm26-and-how-they-affect-your-team
