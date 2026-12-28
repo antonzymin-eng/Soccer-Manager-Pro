@@ -54,42 +54,45 @@
    spread (one standard deviation) 0.70 points; lowest 4000, highest 6539 of 10,000
    outfield players better somewhere else: 15.0%, by a quarter of a point 5.8%, by half a star (0.75 points) 0.4%
    half a star, worst position: 1.3%; at the weakest clubs: any amount 21.3%, a quarter 8.3%, half a star 0.5%
+   with 2,000 players in each position: a quarter of a point 6.9%, half a star 0.5%; a quarter by position: LB 6% RB 6% CB 1% DM 6% CM 9% LM 12% RM 12% AM 9% LW 5% RW 5% ST 5%; half a star, worst 1.0%
    other positions known (75% or more): none 3%, one 26%, two 35%, three or more 36%
-   attributes at 1 or 20: 7.8% at an average club, 18.5% at the weakest, 2.0% at the strongest
+   attributes at 1 or 20: 7.8% at an average club, 18.6% at the weakest, 2.1% at the strongest
 
 5. Selection, 210 squads at strengths -3 to +3
-   4-4-2    average 11.40 points; starters below 70% familiarity 4.5%; same eleven, same places when shuffled: True
-   4-3-3    average 11.42 points; starters below 70% familiarity 1.8%; same eleven, same places when shuffled: True
-   4-2-3-1  average 11.39 points; starters below 70% familiarity 2.2%; same eleven, same places when shuffled: True
-   4-4-2 again with 1,050 more squads: below 70% familiarity 3.5%; of those, playing as a striker 38%
+   4-4-2    average 11.39 points; starters below 70% familiarity 4.0%; same eleven, same places when shuffled: True
+   4-3-3    average 11.41 points; starters below 70% familiarity 1.8%; same eleven, same places when shuffled: True
+   4-2-3-1  average 11.37 points; starters below 70% familiarity 1.7%; same eleven, same places when shuffled: True
+   4-4-2 again with 1,050 more squads: below 70% familiarity 3.9%; of those, playing as a striker 38%
    300 small cases against every possible choice: 0 wrong
    adding one player to 70 squads never moves out more than 1 other
 
 6. Club strength: gap between the average eleven of clubs at -3 and +3
-   new rating 5.90; plain average of 31, used by the old quick simulation, 5.69
+   new rating 5.87; plain average of 31, used by the old quick simulation, 5.64
 
 7. Stars at an average club: 3 = average of the best eleven, one star = 1.5 points
-   first eleven  0.5: 0% 1.0: 0% 1.5: 0% 2.0: 0% 2.5:20% 3.0:55% 3.5:23% 4.0: 2% 4.5: 0% 5.0: 0%
-   everyone else 0.5: 0% 1.0: 0% 1.5: 3% 2.0:24% 2.5:51% 3.0:20% 3.5: 1% 4.0: 0% 4.5: 0% 5.0: 0%
+   first eleven  0.5: 0% 1.0: 0% 1.5: 0% 2.0: 1% 2.5:19% 3.0:56% 3.5:22% 4.0: 3% 4.5: 0% 5.0: 0%
+   everyone else 0.5: 0% 1.0: 0% 1.5: 3% 2.0:23% 2.5:51% 3.0:22% 3.5: 2% 4.0: 0% 4.5: 0% 5.0: 0%
 
 8. One attribute point at the highest weight adds this much ability: GK 69 FB 50 CB 65 DM 46 CM 58 WM 50 AM 58 W 61 ST 57
 
 9. Centre backs, 6,000 of each: average attributes and ability
-   no strength or weakness   Heading 12.0, Strength 12.0, Positioning 13.0, Tackling 12.9, Pace 10.0; rated 11.00, spread 0.73
-   any strength and weakness Heading 12.0, Strength 12.0, Positioning 12.9, Tackling 13.0, Pace 10.1; rated 10.99, spread 0.72
-   not weak in the air       Heading 12.7, Strength 12.7, Positioning 12.8, Tackling 12.8, Pace 9.8; rated 10.98, spread 0.73
-   weak in the air           Heading 9.0, Strength 9.0, Positioning 13.7, Tackling 13.8, Pace 11.0; rated 11.00, spread 0.73
-   slow                      Heading 12.4, Strength 12.2, Positioning 13.8, Tackling 13.7, Pace 7.0; rated 10.99, spread 0.73
+   no strength or weakness   Heading 12.1, Strength 12.0, Positioning 13.0, Tackling 13.0, Pace 10.0; rated 11.01, spread 0.73
+   any strength and weakness Heading 12.0, Strength 12.0, Positioning 12.9, Tackling 13.0, Pace 10.0; rated 10.98, spread 0.72
+   not weak in the air       Heading 12.7, Strength 12.8, Positioning 12.8, Tackling 12.8, Pace 9.8; rated 11.01, spread 0.73
+   weak in the air           Heading 9.0, Strength 9.0, Positioning 13.8, Tackling 13.8, Pace 11.1; rated 11.01, spread 0.73
+   slow                      Heading 12.5, Strength 12.2, Positioning 13.7, Tackling 13.7, Pace 7.0; rated 11.01, spread 0.73
 
 10. Weighted attributes across all new outfield players: one standard deviation inside a position
-   without  2.57 points
-   with     3.14 points
+   without  2.58 points
+   with     3.16 points
 
 11. Prices at peak age, 9,400 for each point: before 102,900 outfield and 107,700 keepers (average attribute with today's position bonus)
    now outfield 103197, keepers 103564
 
 12. Growth from 17 to 24 in part 1, 3,000 players each: the weakness stays
-   CB Heading   weak 9.0 to 9.7; others 12.8 to 13.5
-   LB Pace      weak 10.0 to 10.7; others 13.5 to 14.2
+   CB Heading   weak 9.1 to 9.8; others 12.7 to 13.4
+   LB Pace      weak 10.0 to 10.6; others 13.5 to 14.2
    ST Finishing weak 10.0 to 10.7; others 13.6 to 14.4
    ability gained for each point: GK 46 FB 34 CB 41 DM 35 CM 34 WM 36 AM 37 W 38 ST 37
+   largest gap between the share of points an attribute gets and its share of the weights: 1.1 percentage points
+   worked example: player 177 aged 7,300 days, centre back: SplitMix64 gives 29996496751600927, t = 7 of 40

@@ -175,6 +175,9 @@ print('   outfield players better somewhere else: %.1f%%, by a quarter of a poin
 print('   half a star, worst position: %.1f%%; at the weakest clubs: any amount %.1f%%, a quarter %.1f%%, half a star %.1f%%'
       % (max(share([g for g, x in zip(gap, out) if x[0] == p], .75) for p in P[1:]), *(share(weakest, t) for t in (0, .25, .75))))
 k = [sum(f >= 750 for f in x[2].values()) - 1 for x in out]
+big = {p: [away(make(rng, p)) for _ in range(2000)] for p in P[1:]}
+print('   with 2,000 players in each position: a quarter of a point %.1f%%, half a star %.1f%%; a quarter by position: ' % tuple(100 * mean(z > t for v in big.values() for z in v) for t in (.25, .75))
+      + ' '.join('%s %.0f%%' % (p, share(v, .25)) for p, v in big.items()) + '; half a star, worst %.1f%%' % max(share(v, .75) for v in big.values()))
 print('   other positions known (75%% or more): none %.0f%%, one %.0f%%, two %.0f%%, three or more %.0f%%' % tuple(100 * mean(z == i if i < 3 else z > 2 for z in k) for i in range(4)))
 lim = lambda v: 100 * mean(z in (1, 20) for x in v for z in x[1])
 print('   attributes at 1 or 20: %.1f%% at an average club, %.1f%% at the weakest, %.1f%% at the strongest' % (lim(pool), *(lim([x for _ in range(60) for x in squad(rng, d)]) for d in (-3, 3))))
@@ -224,11 +227,18 @@ print('\n11. Prices at peak age, 9,400 for each point: before 102,900 outfield a
 print('   now outfield %.0f, keepers %.0f' % (9400 * mean(points(own(x)) for x in out), 9400 * mean(points(own(x)) for x in pool if x[0] == 'GK')))
 
 
-def grow(a, pos, pid, birth):
-    """Section 5: seven yearly points from 17 to 24, each to the attribute picked by player and day."""
+def mix(x):
+    """SplitMix64, one step."""
+    m = 0xFFFFFFFFFFFFFFFF; z = (x + 0x9E3779B97F4A7C15) & m
+    z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & m; z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & m
+    return z ^ (z >> 31)
+
+
+def grow(a, pos, pid):
+    """Section 5: seven yearly points from 17 to 24 on the birthday, as in a new game, each to the attribute picked by player and day."""
     w = ACTIVE[ROW[pos]]; a = list(a)
     for y in range(17, 24):
-        t = (pid + birth + 365 * y) % sum(w); i = 0
+        t = mix((pid << 32) + 365 * y) % sum(w); i = 0
         while t >= w[i]: t -= w[i]; i += 1
         while a[i] == 20 or not w[i]: i = (i + 1) % 31
         a[i] += 1
@@ -238,6 +248,15 @@ def grow(a, pos, pid, birth):
 print('\n12. Growth from 17 to 24 in part 1, 3,000 players each: the weakness stays')
 for pos, weak, at in (('CB', 'Air', 'Heading'), ('LB', 'Speed', 'Pace'), ('ST', 'Shooting', 'Finishing')):
     v = {k: [make(rng, pos, 0, True, z)[1] for z in (weak if k == 'weak' else rng.choice([q for q in SHAPES[ROW[pos]].split() if q != weak]) for _ in range(3000))] for k in ('weak', 'others')}
-    print('   %s %-10s' % (pos, at) + '; '.join('%s %.1f to %.1f' % (k, mean(x[A.index(at)] for x in u), mean(grow(x, pos, rng.randrange(400), rng.randrange(365))[A.index(at)] for x in u)) for k, u in v.items()))
-g = {r: mean(ability(grow(x, p, rng.randrange(400), rng.randrange(365)), p) - ability(x, p) for _ in range(2000) for x in [make(rng, p)[1]]) / 7 for r in ACTIVE for p in [next(q for q in P if ROW[q] == r)]}
+    print('   %s %-10s' % (pos, at) + '; '.join('%s %.1f to %.1f' % (k, mean(x[A.index(at)] for x in u), mean(grow(x, pos, n)[A.index(at)] for n, x in enumerate(u))) for k, u in v.items()))
+g = {r: mean(ability(grow(x, p, n), p) - ability(x, p) for n in range(2000) for x in [make(rng, p)[1]]) / 7 for r in ACTIVE for p in [next(q for q in P if ROW[q] == r)]}
 print('   ability gained for each point: ' + ' '.join('%s %.0f' % z for z in g.items()))
+worst = {}; place = 0                                                 # real ids: club x 25 + place in the squad, 400 clubs, average starting attributes
+for p, n in COUNTS.items():
+    w = ACTIVE[ROW[p]]; got = [0] * 31
+    for club in range(400):
+        for k in range(n):
+            pid = club * 25 + place + k; b = grow(START[p], p, pid); got = [z + b[i] - START[p][i] for i, z in enumerate(got)]
+    worst[p] = max(abs(z / sum(got) - w[i] / sum(w)) for i, z in enumerate(got)); place += n
+print('   largest gap between the share of points an attribute gets and its share of the weights: %.1f percentage points' % (100 * max(worst.values())))
+t = mix((177 << 32) + 7300); print('   worked example: player 177 aged 7,300 days, centre back: SplitMix64 gives %d, t = %d of 40' % (t, t % 40))

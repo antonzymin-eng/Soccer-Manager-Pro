@@ -83,7 +83,7 @@ great marker who defends no better. Their planned weights switch on when the sim
 | First eleven | 0% | 2% | 21% | 43% | 29% | 5% |
 | Everyone else | 20% | 40% | 30% | 9% | 1% | 0% |
 
-With the exact rules of the amendment draft, players are closer together: 55% of the first eleven show three stars, and nearly everyone else two to three.
+With the exact rules of the amendment draft, players are closer together: 56% of the first eleven show three stars, and nearly everyone else two to three.
 
 A typical starter at a club 3 rating points stronger shows five stars, and at one 3 points weaker he shows one.
 
@@ -178,7 +178,7 @@ FR-PG-010 and §3.1.2 to §3.2 in #28, F9 and the availability rules in #30, and
 | Same squad, any listing order | Same eleven |
 | Average new player | Rates the same in every position, within 0.2 |
 | A stronger attribute with weight | Never lowers a rating |
-| Outfield players better somewhere else | By a quarter of a point: under 10% (5.8% in the [later check](evidence/position-rating-amendment-20261228/README.md)). By half a star: under 2% (0.4%). By any amount it is 15% |
+| Outfield players better somewhere else | By a quarter of a point: under 10% (6.9% in the [later check](evidence/position-rating-amendment-20261228/README.md)). By half a star: under 2% (0.5%). By any amount it is 15% |
 | Outfield players who know another position | At least 95% |
 | Automatic teams | Under 5% of starters below 70% familiarity when nobody is missing |
 | **Weights predict results** | In the fast simulation, raise one position by a rating point in several ways, such as pace only or tackling only. Each should improve goal difference by a similar amount. Weights that fail are changed |

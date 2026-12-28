@@ -18,7 +18,7 @@ break it, and do not edit historical entries.
 > from the design. The owner then decided three points, recorded as roadmap D-24 (v1.34): prices read the new rating
 > from part 1, new players vary within their position, and mental attributes keep improving while physical ones fall faster
 > after a personal turning point. The last is in the growth design (v0.9). A first independent
-> review raised nine serious points and a second none, and the draft was revised after each (v0.4). Two scripts back the figures. Documentation only: no build or test was run.
+> review raised nine serious points and two more raised none, and the draft was revised after each (v0.5). Two scripts back the figures. Documentation only: no build or test was run.
 
 > **Last Updated (prior):** December 28, 2026 (PR #604 merged with main) — Merged main `a37345e2` (PRs #599 to #603) into the gap analysis
 > and career design branch. The conflicts were in tracking documents and one skill's design count only; main's text is kept and this
