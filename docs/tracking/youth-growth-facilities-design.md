@@ -1,6 +1,6 @@
 # Youth, growth and facilities
 
-**Created:** December 26, 2026 · **Version:** 0.9\
+**Created:** December 26, 2026 · **Version:** 0.10\
 **Status:** DIRECTION APPROVED by the owner on December 26, 2026, with steps Y1 to Y4 in PM-3. The [game design map](game-design-map.md) sets the timing: Y1 in PM-3 part 1, Y2 to Y4 in part 2 (roadmap D-20). No specification has been amended and nothing here is implemented. Every number is provisional.\
 **Purpose:** Sets out where new players come from, how they improve, and how academies and facilities are built and kept up.\
 **Fits with:** the [career world design](career-world-design.md) (steps W1 to W6) and the [fast simulation design](fast-match-sim-design.md) (phases P0 to P6).\
@@ -28,6 +28,7 @@ Given on December 26, 2026.
 | Y-14 | The game is set in peacetime Ukraine. Clubs play in their own towns on a normal calendar, and the war is not shown or mentioned. | 3 |
 | Y-15 | The league has 16 invented clubs in real Ukrainian towns. | 3 |
 | Y-16 | Mental attributes go on improving while physical ones decline. Every player reaches a point after which his physical attributes fall much faster. Given December 28, 2026. | 5 |
+| Y-17 | A better academy brings more top talents, not a better group overall, so even the best have youngsters who do not make it. Given December 28, 2026. | 4 |
 
 The growth pace is option B: a typical 17-year-old gains about 2 rating points by 24. It was proposed on December 25, and the owner has not objected. **Rating** here
 means the plain average of a player's 31 attributes, each from 1 to 20.
@@ -82,16 +83,46 @@ are used.
 
 **How good they are on arrival** depends on the club's academy standing (section 8), a number from 0 to 1,000:
 
-`shift in rating = (standing − 450) / 100`
+```text
+shift     = (standing − 450) / 100                             from −4.5 to +5.5
+spread    = 1.4 + 0.2 × shift, but at least 0.4                one standard deviation, in rating points
+talent    = random number from a normal curve × spread
+potential = average club's middle + 0.65 × shift + talent
+room      = 2.9 + 0.55 × talent, with a random part of 0.6, but at least 0.6
+arrival   = potential − room
+```
 
-*Example:* standing 700 gives +2.5 on both arrival ability and potential, compared with an average club; 200 gives −2.5. The range is −4.5 to +5.5; only standings from 150 to 750 have been modelled.
+| Academy | Potential: nine in ten fall between | One in 100 has more than | Arrive with ability between | Below an average club's middle youngster |
+| --- | ---: | ---: | ---: | ---: |
+| Weak (standing 200) | 7.1 and 10.1 | 10.8 | 4.4 and 6.8 | 96% |
+| Average (450) | 7.9 and 12.6 | 13.7 | 5.8 and 8.7 | 49% |
+| Strong (700) | 8.7 and 15.1 | 16.5 | 7.1 and 10.7 | 19% |
 
-**A typical newcomer at an average club** arrives rated about 7, with potential of about 10. First-team players at 24 to 29 average about 10. So he needs years, not weeks.
-**Exceptional prospects** are about 2% of arrivals at an average academy, and get 1.5 to 3.5 points more potential. The share runs from 0.5% at standing 150 to 3.5% at 750.
+*Example:* standing 700 gives a shift of +2.5, so its middle youngster has 1.6 points more potential than an average club's, and its spread is 1.9 instead of 1.4. Before this change (Y-17) everyone there got the full +2.5, and almost nobody was below the average club's middle.
+
+Only standings from 150 to 750 have been modelled. The formulas become whole-number arithmetic when the specification is written.
+
+**A typical newcomer at an average club** arrives rated about 7, with potential of about 10. First-team players at 24 to 29 average about 11. So he needs years, not weeks.
+**Exceptional prospects** are about 2% of arrivals at an average academy, and get 1.5 to 3.5 points added to their talent. The share runs from 0.5% at standing 150 to 3.5% at 750.
 
 ### Does it work?
 
-A [rough model](evidence/youth-growth-model-20261226/README.md) ran 30 seasons eight times. It has no transfers, injuries, matches or playing time.
+**The newest run** uses the new rating, the new ageing (Y-16) and three ways to spread arrivals, from a [rough model](evidence/youth-spread-model-20261228/README.md) of 30 seasons, eight times each:
+
+| Check | Everyone shifted equally | **Chosen** | Third of the shift, widest spread |
+| --- | ---: | ---: | ---: |
+| Gap between the top and bottom four clubs, start to season 30 | 4.8 to 4.9 | **4.8 to 4.4** | 4.8 to 3.6 |
+| League average, start to season 30 | 11.24 to 11.13 | **11.24 to 11.20** | 11.24 to 11.22 |
+| Under-21s among first-choice players | 4.1% | **4.7%** | 4.3% |
+| Under-19 first-choice players at the four strongest clubs, a season | 0.20 | **0.25** | 0.24 |
+| Strong academy's youngsters below an average club's middle | 0% | **19%** | 31% |
+
+- **The chosen spread keeps 92% of the gap** between clubs. Going further loses a quarter of it, which fails check 3.
+- **Weak academies rarely find a gem.** About four in 100 of their youngsters beat an average club's middle one, and few by much. That is the price of keeping clubs apart without transfers. It should be looked at again when clubs buy.
+- **Older players lasting longer did not lift the league or block the young.** Squad players over 33 stay at 19%.
+- The [transfer model](evidence/transfer-market-model-20261227/README.md) has not been run with this spread yet.
+
+**The first run,** on the old rating and before Y-16 and Y-17, compared the main choices. A [rough model](evidence/youth-growth-model-20261226/README.md) ran 30 seasons eight times. It has no transfers, injuries, matches or playing time.
 
 | Check | Proposal | Same youth quality everywhere | No youth group |
 | --- | --- | --- | --- |
@@ -169,12 +200,12 @@ too many matches when young can bring it forward (section 7).
 
 Figures are on the new rating, from a [small model](evidence/position-rating-amendment-20261228/README.md) that follows one average player with no growth, injuries or matches. Outfield positions age differently only because they need
 different attributes; keepers also turn later. This replaces the fixes proposed at R-7 and R-8 in the [injury and aging supplement](injury-aging-research-alignment-design.md), which found that today's decline takes the wrong attributes first. Its research puts
-the average peak at 25 to 27, with wingers at about 26, centre backs holding until 31 or 32, and keepers last. Wingers, centre backs and keepers fit that. Central and defensive midfielders do not: they stay level until 32 or 33, because their positions ask most for mental attributes. We accept that for now and look again when the 30-season model runs.
+the average peak at 25 to 27, with wingers at about 26, centre backs holding until 31 or 32, and keepers last. Wingers, centre backs and keepers fit that. Central and defensive midfielders do not: they stay level until 32 or 33, because their positions ask most for mental attributes. The 30-season model showed no harm from it, so it stays until matches can show more.
 
 **Losses are a share of what a player has,** so nobody's legs vanish. At 35 an outfield player keeps about 62% of the speed he had at 24, at strong and weak clubs alike. **The rating shows only part of it:** a centre back who has lost a third of his speed rates just 0.3
 points lower, so computer clubs may keep him too long. Matches must show whether that costs them enough.
 
-**Older players will last longer than now,** which could lift the league's average and block young players. Y2 therefore needs the 30-season model run again with this rule before its numbers are settled.
+**Older players will last longer than now.** The 30-season model was run again with this rule: the league's average and the share of older players stayed level (section 4).
 
 ## 6. What changes the speed (Y-5, Y-6)
 
@@ -261,7 +292,7 @@ At 0 the facility drops one level and its condition returns to 1,000. *Example:*
 
 ## 9. Nations (Y-11)
 
-Later, each nation gets a youth rating that sets the level of its newcomers and the share of exceptional ones. **The share should do most of the work,** because Elo measures senior results, which trail youth quality by years, and a big nation differs more in its best players than in its average ones.
+Later, each nation gets a youth rating that sets the level of its newcomers and the share of exceptional ones. **The share should do most of the work,** because Elo measures senior results, which trail youth quality by years, and a big nation differs more in its best players than in its average ones. That is the same idea as Y-17, so a nation's rating should widen the spread rather than move everyone.
 
 To settle then:
 
@@ -288,8 +319,7 @@ Until then every newcomer in the league is Ukrainian and the nation's effect is 
 - **Y4 matters because** today's price drops 20% under 23 and ignores potential, so buying teenagers would be free profit.
 - **Growth has moved out of W3** in the career world design. W3 keeps the training screen.
 - **Save files break** at Y1 to Y3, which D-10 allows.
-- **The rating may change first.** If the [position rating draft](position-rating-design.md) is agreed, the model behind the figures here must be run again before Y2, and the spread of points
-  must cover attributes that have no weight in a player's position.
+- **The new rating comes first** ([position rating design](position-rating-design.md)). The arrival and ageing figures here use it. The growth table in section 5 does not depend on it. The spread of points must still cover attributes that have no weight in a player's position.
 
 ### What has to change
 
@@ -301,7 +331,7 @@ A specification that has code is amended before its step starts. One without cod
 | League bootstrap design | `DefaultClubCount`, club and player names, squad ages | 16 clubs, towns, Ukrainian names, squad ages from 18, lower ability for the young | Y1, Y2 |
 | #28 Progression | FR-PG-004, FR-PG-005, FR-PG-007, sections 3.1.2 and 3.1.3 | Growth by room, points spread by share, ageing by kind of attribute with a stored turning point, true birthdays | Y2 |
 | #28 Progression | FR-PG-010, 015, 019, 020, 024 | Retiring players leave at the season change; promotions replace the one-for-one newcomer | Y3 |
-| #42 Academy | FR-YA-004, 005, 008 | Standing changes arrival ability as well as potential, and ages are 16 or 17. FR-YA-001 to 003 stand: #28 generates the player and #42 adjusts him afterwards | Y3 |
+| #42 Academy | FR-YA-004, 005, 008 | Standing changes arrival ability as well as potential, and how widely both spread, and ages are 16 or 17. FR-YA-001 to 003 stand: #28 generates the player and #42 adjusts him afterwards | Y3 |
 | #42 Academy | FR-YA-014, 018, 021 | A date for each nation in place of 365 days; every club; one random source for each intake day, as #28 does at the season change, so the limit of 64 is not reached | Y3 |
 | #42 Academy | FR-YA-023 to 027, section 7.3 | Daily growth for the youth group through #28, a way to leave, automatic promotion. FR-YA-012 stands: the academy never changes growth speed | Y3 |
 | #41 Injuries, #29 Training | FR-MD-027; career world design, check 2 | 30 rounds and a full-year season change the injury totals, so they are measured again | Y1 |
@@ -319,7 +349,7 @@ A specification that has code is amended before its step starts. One without cod
 
 1. **Growth:** in normal conditions the middle 17-year-old gains 1.8 to 2.5 points by 24, and the best tenth at least 3.
 2. **Teenagers:** first-choice under-19s at the four strongest clubs stay below 0.5 a season, and under-21s take 2% to 8% of minutes.
-3. **Balance:** over 30 seasons the league's average stays within 0.3 of its start. With no transfers, the gap between top and bottom clubs keeps at least 80% of its size for 20 seasons.
+3. **Balance:** over 30 seasons the league's average stays within 0.3 of its start. With no transfers, the gap between top and bottom clubs keeps at least 80% of its size for 20 seasons. Between 10% and 30% of arrivals at the strongest third of academies have less potential than the middle arrival at an average one.
 4. **Squads:** every club can field a team in every round for 30 seasons, with injuries and bans on, and never needs a player from outside the intake.
 5. **Ageing:** in every position, average speed falls at least twice as fast in the third year after the turning point as in the two years before it (three times in the model), over at least 1,000 players per position followed whether or not they retire. At 35, outfield players keep 50% to 75% of their speed at 24. The mental average rises every year from 26 to 34, also for players at their potential. Wingers peak before centre backs, and centre backs before keepers. In a new career, wingers over 32 are slower on average than wingers under 27.
 6. **Spread:** no attribute takes more than 20% of a player's points unless the others are full.
@@ -341,6 +371,7 @@ A specification that has code is amended before its step starts. One without cod
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.10 | December 28, 2026 | Wider spread of youngsters at better academies (Y-17), and the 30-season model run again on the new rating and ageing. |
 | 0.1 | December 26, 2026 | First draft, from the owner's answers on youth, growth and facilities. |
 | 0.2 | December 26, 2026 | Records the owner's answers to the three open questions as Y-13 to Y-15 and removes the questions section. |
 | 0.4 | December 26, 2026 | Timing settled: Y1 in PM-3 part 1, Y2 to Y4 in part 2. Notes what a new rating would change. |

@@ -14,7 +14,12 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 24, 2026 (match highlights instrument) — **v2.295 (first recorded as v2.290).** New env-gated
+> **Last Updated:** December 28, 2026 (rating match baseline) — **v2.296.** New env-gated `RatingMatchBaselineDiagnosticTests` v1.0 in
+> ClientApp.Tests plays 40 fixed matches between generated clubs and records goals, shots, cards and keepers' passing, for the check
+> before and after each part of the rating and positions work. Skipped by default. No production code changed. ClientApp suite:
+> 326 passed, 6 skipped, 0 failed (Linux). The full PR gate was not run and the Unity compile is pending.
+
+> **Last Updated (prior):** December 24, 2026 (match highlights instrument) — **v2.295 (first recorded as v2.290).** New env-gated
 > `S0HighlightDiagnosticTests` v1.0 in ClientApp.Tests replaces the uncommitted program behind the match-highlights draft; the test
 > asmdef gains Pass, Shot, Heading and Goalkeeper Mechanics references. Skipped by default. No production code changed.
 > ClientApp suite: 326 passed, 5 skipped, 0 failed (Linux). The full PR gate was not re-run and the Unity compile is pending.
@@ -3106,6 +3111,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.296 | 2026-12-28 | — | Env-gated `RatingMatchBaselineDiagnosticTests` records 40 fixed matches before and after each part of the rating and positions work. No production change. |
 | 2.295 | 2026-12-24 | — | Env-gated `S0HighlightDiagnosticTests` measures highlight levels and the save rule; ClientApp test asmdef references four mechanics assemblies. No production change. |
 | 2.294 | 2026-12-23 | — | Substitution feedback separates accepted from pending and names full time or the sent-off player (`EndReason`, four roles, 159 total). |
 | 2.293 | 2026-12-24 | — | Human Systems #33: `RecordClubResult` refuses a repeated player id (PR #601 review). |

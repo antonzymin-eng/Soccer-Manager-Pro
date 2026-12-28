@@ -1,6 +1,14 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 28, 2026 (rating and positions amendment draft) (v2.413) — **New:**
+**Last Updated:** December 28, 2026 (rating draft approved, match baseline, wider spread of youngsters) (v2.414) — **New:**
+`src/client-app/tests/RatingMatchBaselineDiagnosticTests.cs` v1.0 (env-gated) and its `.meta`,
+`docs/tracking/evidence/rating-match-baseline-20261228/` (5 files) and `docs/tracking/evidence/youth-spread-model-20261228/` (4 files).
+**Modified:** `docs/tracking/position-rating-amendment-draft.md` (v0.6), `docs/tracking/position-rating-design.md` (v0.8),
+`docs/tracking/youth-growth-facilities-design.md` (v0.10), `docs/tracking/game-design-map.md` (v1.11), `docs/tracking/path-to-playable-roadmap.md` (v1.35),
+`tools/dotnet-ci/check_evidence_manifests.py` and `tools/tests/test_evidence_manifests.py` (98 registered directories),
+both change logs and this manifest.
+
+**Last Updated (prior):** December 28, 2026 (rating and positions amendment draft) (v2.413) — **New:**
 `docs/tracking/position-rating-amendment-draft.md` and `docs/tracking/evidence/position-rating-amendment-20261228/`
 (6 files). **Modified:** `docs/tracking/position-rating-design.md` (v0.7), `docs/tracking/youth-growth-facilities-design.md` (v0.9),
 `docs/tracking/injury-aging-research-alignment-design.md` (v0.9), `docs/tracking/path-to-playable-roadmap.md` (v1.34), `docs/tracking/game-design-map.md` (v1.10),
@@ -115,9 +123,9 @@ manifest. This branch's rows below, last recorded as v2.379 to v2.388, are v2.38
 
 **Last Updated (prior):** December 23, 2026 (match highlights Codex review) (v2.388) — No file added or removed. **Modified:** `docs/design/ux-match-highlights.md` v0.4, `docs/tracking/open-issues.md`, `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest.
 
-**Last Updated (prior):** December 23, 2026 (match highlights advisor review) (v2.387) — No file added or removed. **Modified:** `docs/design/ux-match-highlights.md` v0.3, `docs/tracking/open-issues.md`, `docs/tracking/path-to-playable-roadmap.md` (now v1.34), `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest.
+**Last Updated (prior):** December 23, 2026 (match highlights advisor review) (v2.387) — No file added or removed. **Modified:** `docs/design/ux-match-highlights.md` v0.3, `docs/tracking/open-issues.md`, `docs/tracking/path-to-playable-roadmap.md` (now v1.35), `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest.
 
-**Last Updated (prior):** December 23, 2026 (match highlights direction accepted) (v2.386) — No file added or removed. **Modified:** `docs/design/ux-match-highlights.md` v0.2, `docs/design/ux-detailed-plan.md` (v1.42 wording), `docs/tracking/path-to-playable-roadmap.md` (now v1.34), `docs/tracking/open-issues.md`, `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest.
+**Last Updated (prior):** December 23, 2026 (match highlights direction accepted) (v2.386) — No file added or removed. **Modified:** `docs/design/ux-match-highlights.md` v0.2, `docs/design/ux-detailed-plan.md` (v1.42 wording), `docs/tracking/path-to-playable-roadmap.md` (now v1.35), `docs/tracking/open-issues.md`, `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest.
 
 **Last Updated (prior):** December 23, 2026 (match highlights design started) (v2.385) — **New:** `docs/design/ux-match-highlights.md` v0.1. **Modified:** `docs/design/ux-detailed-plan.md` v1.42, `docs/tracking/open-issues.md`, `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest. No `src/` change.
 
@@ -4507,6 +4515,8 @@ navigates only through `ClientScreenFlow`'s five moves.
 | `tests/CareerSaveSlotsTests.cs.meta` | Stable Unity asset identity |
 | `tests/CareerScreensTests.cs` | Career Home, season dispatcher, New Career, Load Career incl. corrupt-newest fallback (9) |
 | `tests/CareerScreensTests.cs.meta` | Stable Unity asset identity |
+| `tests/RatingMatchBaselineDiagnosticTests.cs` | Env-gated record of 40 fixed matches (goals, shots, cards, keepers' passing) taken before and after each part of the rating and positions work |
+| `tests/RatingMatchBaselineDiagnosticTests.cs.meta` | Stable Unity asset identity |
 | `tests/S0HighlightDiagnosticTests.cs` | Env-gated match-highlights measurement (highlights and drawn time per level, save-rule check) through `MatchSession` |
 | `tests/S0HighlightDiagnosticTests.cs.meta` | Stable Unity asset identity |
 | `tests/S0MovementDiagnosticTests.cs` | Env-gated S0 player-movement measurement (distance, spread, standing time) through `MatchSession` frames |
@@ -4758,8 +4768,10 @@ account: `docs/tracking/spec-error-log.md` v2.39.
 | `docs/tracking/evidence/transfer-market-model-20261227/` (4 files) | Rough Python model behind the clubs and transfers draft, with its output. Not a measurement of the game. |
 | `docs/tracking/tactics-and-team-design.md` | **DIRECTION SET** (Dec 26, 2026) — design 2: picking the team, saved plans, answers for losing and winning, one starting record for every match |
 | `docs/tracking/position-rating-design.md` | **DIRECTION SET** (Dec 26, 2026) — twelve positions, one rating per position, familiarity, team selection, star display and the morale effect of playing out of position. |
-| `docs/tracking/position-rating-amendment-draft.md` | **PROPOSED** (Dec 28, 2026) — exact specification changes for the rating and positions design, in three parts. Not approved, not implemented. |
+| `docs/tracking/position-rating-amendment-draft.md` | **APPROVED** (Dec 28, 2026; D-25) — exact specification changes for the rating and positions design, in two parts. Not implemented yet. |
 | `docs/tracking/evidence/position-rating-amendment-20261228/` (6 files) | Check script for the amendment draft's whole-number rules and a small ageing model, with their output. Not a measurement of the game. |
+| `docs/tracking/evidence/rating-match-baseline-20261228/` (5 files) | The 40 full matches recorded before part 1 of the rating and positions work, the comparison script and the proposed ranges. Linux run, not certified. |
+| `docs/tracking/evidence/youth-spread-model-20261228/` (4 files) | Rough 30-season youth model on the new rating and ageing, comparing seven ways to spread arrivals. Not a measurement of the game. |
 | `docs/tracking/evidence/position-rating-model-20261226/` (4 files) | Rough Python model behind the rating draft, with its output. Not a measurement of the game. |
 | `docs/tracking/game-design-map.md` | **ORDER AGREED** (Dec 26, 2026; D-20) — one owner for each shared piece, clashes between existing designs, the designs still to write, the two-part PM-3 and the owner's decisions. Each design still needs approval. |
 | `docs/tracking/youth-growth-facilities-design.md` | **DIRECTION APPROVED** (Dec 26, 2026) — owner decisions and design for youth intake, player growth, academies and facilities. Y1 in PM-3 part 1, Y2 to Y4 in part 2. |

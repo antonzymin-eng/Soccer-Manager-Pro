@@ -1,6 +1,6 @@
 # Path to Playable — Implementation Roadmap
 
-**Last Updated:** December 28, 2026 — v1.34: D-24 records the owner's answers on ageing, variety among new players and prices.
+**Last Updated:** December 28, 2026 — v1.35: D-25 records the approval of the rating and positions amendment, and the wider spread of youngsters.
 
 **Last Updated (prior):** December 28, 2026 — v1.33: D-18 and D-19 are on main with D-20 to D-23, and the After PM-2 list points to the agreed build order. No decision changed.
 
@@ -607,6 +607,7 @@ the owning document and link it here before the blocked landing/capture/closeout
 | D-22 | Anton: tactics and team in careers | **DECIDED December 26, 2026:** (1) the manager may choose a formation in careers once the fast match sim passes the balance test in the design; the November 10 block on formation and Duty controls stays for the full engine, and on Duty everywhere. (2) Up to three saved plans, with a switch when losing or winning. (3) Roles and instructions for single players wait for the step after. | [Tactics and team design](tactics-and-team-design.md) sections 4, 8 and 9 |
 | D-23 | Anton: clubs, transfers and skipping ahead | **DECIDED December 27, 2026:** (1) other clubs tell the manager the price they want, which replaces the November 5 choice of no counter figure for PM-3. (2) In financial trouble the board first gives the manager 14 days to raise the money. (3) The type of board is shown before a job is taken. (4) When skipping ahead, the assistant may answer for the manager if this is switched on; it is off by default and still stops for the season review. | [Clubs and transfers design](clubs-and-transfers-design.md) section 13; [moving time forward design](moving-time-forward-design.md) section 9 |
 | D-24 | Anton: ageing, variety and prices | **DECIDED December 28, 2026:** (1) mental attributes go on improving while physical ones decline, and every player reaches a point after which his physical attributes fall much faster ([growth design](youth-growth-facilities-design.md#ageing-y-16), step Y2). (2) New players vary within their position: a short centre back is weaker in the air but still a good centre back. (3) Transfer prices use the new rating as soon as it is built. (2) and (3) are in the [rating amendment draft](position-rating-amendment-draft.md), which is not yet approved. |
+| D-25 | Anton: rating and positions, spread of youngsters | **DECIDED December 28, 2026:** (1) the [rating and positions amendment draft](position-rating-amendment-draft.md) v0.5 is approved, including its three differences from the design: a keeper is always needed, teams are picked for a 4-4-2 until careers choose a formation, and "better in another position" is judged by the size of the gap. Part 1 may be built; the changed specification text lands with its code. (2) A better academy brings more top talents, not a better group overall ([growth design](youth-growth-facilities-design.md) Y-17, step Y3). |
 
 Deferred substitutions now have their execution contract (match-flow §6, approved October 13, 2026),
 implemented by PR #505: duplicate requests, dismissal and full-time cancellation, incoming eligibility
@@ -1204,6 +1205,7 @@ which is now the critical path to **PM-1** and to any calibrated table:
 
 | Version | Date | Change |
 |---------|------|--------|
+| v1.35 | December 28, 2026 | D-25: rating and positions amendment approved, wider spread of youngsters. |
 | v1.34 | December 28, 2026 | D-24: ageing by kind of attribute, variety among new players, prices on the new rating. |
 | v1.33 | December 28, 2026 | PR #603 is merged, so D-18 to D-23 stand together. The After PM-2 list names the build order D-20 set. No decision changed. |
 | v1.32 | December 27, 2026 | D-23: asking prices shown, 14 days before the board acts, board type shown, optional assistant while skipping. |

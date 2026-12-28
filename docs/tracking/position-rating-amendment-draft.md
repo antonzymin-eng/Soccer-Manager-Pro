@@ -1,7 +1,7 @@
 # Rating and positions: specification amendment draft
 
-**Created:** December 28, 2026 · **Version:** 0.5\
-**Status:** PROPOSED. Not approved, and nothing here is implemented. Rewritten after three rounds of independent review (section 11).\
+**Created:** December 28, 2026 · **Version:** 0.6\
+**Status:** APPROVED by the owner on December 28, 2026 (roadmap D-25). Part 1 is being built. Each specification changes when its code lands, so the approved specifications still hold until then. Reviewed three times before approval (section 11).\
 **Purpose:** Gives the exact text that would change in the approved specifications to build the [rating and positions design](position-rating-design.md) (design 1 of the [game design map](game-design-map.md)).\
 **Changes:** #27 Player data, #28 Growth, #30 Season, #31 Transfers, short references in #36, #42, #44 and #47, and the [lineup design](lineup-selection-design.md). Error-log numbers are given when each part lands.\
 **Figures:** from a [check script](evidence/position-rating-amendment-20261228/README.md) that applies these exact rules to invented squads. It is not the game.
@@ -447,7 +447,7 @@ A player keeps his place for the whole match, even if the shape changes. That is
 | Average outfield price at peak age | Within 2% of today's 102,900, over 2,000 players per position (103,200 in the script) |
 | Part 2: every way onto the pitch | The drop happens once at kick-off, on substitution, and after a restore with an out-of-position substitute, for both teams. A keeper who replaces an outfield player after a red card loses nothing. The neutral test match, with a substitution and a restore, plays exactly as before |
 | Save, load, continue, for careers and for matches saved partway | Same result as without saving |
-| Goals, shots, cards, and keepers' passing in the full engine | Before part 1 is coded, 40 full matches on fixed seeds are recorded, and the acceptable range for each of the four measures is written down for your approval. After each part the same 40 are played again. A move of more than 2.5 standard errors of the difference between the two runs, or out of its range, means stop and report. We do not tune (KD-W1). Forty matches cannot show small changes |
+| Goals, shots, cards, and keepers' passing in the full engine | Before part 1 is coded, 40 full matches on fixed seeds are recorded, and the acceptable range for each of the four measures is written down for your approval. After each part the same 40 are played again. A move of more than 2.5 standard errors of the difference between the two runs, or out of its range, means stop and report. We do not tune (KD-W1). Forty matches cannot show small changes. The record and the proposed ranges are in the [match baseline](evidence/rating-match-baseline-20261228/README.md) |
 | Thirty automatic seasons | No refusal and no crash, and every search result matches the checks above |
 
 Recorded test results that depend on player creation or selection are renewed once per part, and each renewal says why.
@@ -499,6 +499,7 @@ player numbers and birthdays, and two leftover rules in other documents are name
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 0.6 | December 28, 2026 | Approved by the owner (D-25). No rule changed. |
 | 0.5 | December 28, 2026 | Third review: new squads for two season tests, better spread of growth, a keeper is always brought back first, leftover rules named |
 | 0.4 | December 28, 2026 | Second review: growth spread by weight, prices kept level, only keepers return for a missing keeper, clearer checks |
 | 0.3 | December 28, 2026 | Rewritten after the first review: two parts instead of three, exact tie rules, keeper required, ability not saved, equal strengths and weaknesses, stricter checks |

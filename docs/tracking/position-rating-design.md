@@ -1,7 +1,7 @@
 # Player rating and positions: design proposal
 
-**Created:** December 26, 2026 · **Version:** 0.7\
-**Status:** DIRECTION SET by the owner on December 26, 2026 (section 10). The numbers are proposals. No specification or code changes yet.\
+**Created:** December 26, 2026 · **Version:** 0.8\
+**Status:** DIRECTION SET by the owner on December 26, 2026 (section 10). The exact rules were approved on December 28, 2026, in the [amendment draft](position-rating-amendment-draft.md), which wins where the two differ. Part 1 is being built.\
 **Purpose:** Gives the game one answer to "how good is this player in this position?", used by team selection, growth, AI clubs, prices and screens.\
 **Based on:** design 1 of the [game design map](game-design-map.md); gaps G028, G065 and G066 in the [gap analysis](football-manager-gap-analysis.md#7-gap-register).
 Figures come from a [rough model](evidence/position-rating-model-20261226/README.md), not from the game.
@@ -249,6 +249,7 @@ Starting familiarity in percent, before what he has learned himself. Between kee
 
 | Version | Date | Notes |
 | --- | --- | --- |
+| 0.8 | December 28, 2026 | The amendment draft is approved (D-25). |
 | 0.7 | December 28, 2026 | Newer star figures noted, and rounded prices, after the second review. |
 | 0.6 | December 28, 2026 | Two landings instead of three, after the first review of the amendment draft. |
 | 0.5 | December 28, 2026 | Owner's answers R-6 and R-7. The check on players better elsewhere measures the gap. |

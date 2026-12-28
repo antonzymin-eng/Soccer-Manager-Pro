@@ -1,6 +1,6 @@
 # Game design map
 
-**Created:** December 26, 2026 · **Version:** 1.10\
+**Created:** December 26, 2026 · **Version:** 1.11\
 **Status:** ORDER AGREED. The owner settled the decisions in section 6 on December 26, 2026 (roadmap D-20 and D-21) and answered the last questions on December 27 (D-23). It changes no specification, and each design still needs its own approval before code.\
 **Purpose:** Shows what has to be designed to close the gaps with Football Manager (FM), who owns each piece, what depends on what, and what belongs in PM-3.\
 **Based on:** the [gap analysis](football-manager-gap-analysis.md) (133 gaps, 21 shared pieces), the [youth and growth design](youth-growth-facilities-design.md),
@@ -47,7 +47,7 @@ All six PM-3 designs read together: rating, tactics, clubs and transfers, moving
 | 16 | **Saves for each career came last,** but the match record (step 3) already writes files for each career | They move to step 2 | Section 5, changed |
 | 17 | **Two answers on your manager's style** | It starts neutral, and your plans decide | Design 2, changed |
 | 18 | **The fast simulation ignores familiarity.** A striker in defence would lose nothing | It uses the same kick-off step as the full engine | Fast simulation design, changed |
-| 19 | **Attributes with no weight in a position** would grow for free or never | Open. Settle it when the youth model is run again on the new rating, before step 8 | Youth design |
+| 19 | **Attributes with no weight in a position** would grow for free or never | Open. The youth model was run again on the new rating, but it follows ratings, not single attributes. Settle it in the specification draft for step 8 | Youth design |
 
 **Also changed in the fast simulation and career world designs, on December 27:** familiarity in the match record; your tactics before careers switch (clash 1); towns with the calendar (clash 8); growth leaves W3; no style question when a career starts;
 16 clubs and 30 rounds in its examples; and match files in each career's folder.
@@ -430,6 +430,7 @@ The [gap analysis](football-manager-gap-analysis.md#7-gap-register) has the full
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 1.11 | December 28, 2026 | The rating and positions changes are approved (D-25). The youth model was run again on the new rating with a wider spread of youngsters. |
 | 1.10 | December 28, 2026 | #604 is merged. The first [specification changes](position-rating-amendment-draft.md), for rating and positions, are drafted and wait for approval. |
 | 1.9 | December 28, 2026 | PRs #601 to #603 are merged. The changes listed for the fast simulation and career world designs are made. |
 | 1.8 | December 27, 2026 | The owner answered the open questions of designs 3 and 4 (D-23). All designs read together: nine more clashes, seven fixed. Saves for each career move to step 2. Pull request status updated. |
