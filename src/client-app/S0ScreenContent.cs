@@ -1,6 +1,7 @@
 // File:     src/client-app/S0ScreenContent.cs
 // Created:  2026-10-08
-// Modified: 2026-12-28 (match windows, team sheets and events)
+// Modified: 2026-12-29 (events cutoff notice)
+// Modified (prior): 2026-12-28 (match windows, team sheets and events)
 // Modified (prior): 2026-12-23 (accepted and not-applied substitution copy)
 // Modified (prior): 2026-10-28 (owner decisions: partial-statistics disclosure title; pop-up Close role)
 // Author:   —
@@ -209,6 +210,7 @@ namespace TacticalDirector.ClientApp
             new S0TextRole("event.minute", "Minute", ""),
             new S0TextRole("event.text", "Event", ""),
             new S0TextRole("event.none", "No goals, cards or substitutions yet.", ""),
+            new S0TextRole("event.incomplete", "Match events stopped at minute {0}. Later goals, cards and substitutions are not listed.", "I"),
             new S0TextRole("event.goal", "{0}: goal", "S"),
             new S0TextRole("event.yellow", "{0}: yellow card for {1} {2}", "SSS"),
             new S0TextRole("event.red", "{0}: {1} {2} sent off", "SSS"),
@@ -247,4 +249,5 @@ namespace TacticalDirector.ClientApp
 // | 1.6     | 2026-10-28 | —      | Owner decisions of October 28: `action.partial` becomes the disclosure title "Partial statistics — incomplete" (was "Show partial statistics — incomplete"); new `action.close` → "Close" for pop-ups. 150 → 151 roles. |
 // | 1.7     | 2026-12-23 | —      | substitution-outcome-copy: four roles name an accepted, waiting substitution (running and paused) and why one was not applied (full time, outgoing player sent off). 155 → 159 roles. Wording pending owner approval. |
 // | 1.8     | 2026-12-28 | —      | Owner request: roles for the full-window pitch, drop-downs, movable windows, team sheets and events. Marker prefixes, the pitch legend and the statistics open/closed notices are gone. Wording awaits owner approval. |
+// | 1.9     | 2026-12-29 | —      | PR #607 second review: `event.incomplete`, shown in the events window after an observer fault. 194 → 195 roles. Wording awaits owner approval. |
 #endregion

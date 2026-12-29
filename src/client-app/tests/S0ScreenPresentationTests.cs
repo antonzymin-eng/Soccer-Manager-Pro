@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/S0ScreenPresentationTests.cs
 // Created:  2026-10-08
-// Modified: 2026-12-29 (match events after a late refresh)
+// Modified: 2026-12-29 (events notice after an observer fault)
+// Modified (prior): 2026-12-29 (match events after a late refresh)
 // Modified (prior): 2026-12-28 (simulation start; bare shirt numbers)
 // Modified (prior): 2026-10-29 (cancel/reopen substitution availability regression)
 // Modified (prior): 2026-10-21
@@ -472,6 +473,37 @@ namespace TacticalDirector.ClientApp.Tests
             Assert.AreEqual(ClientScreens.MainMenu, _view.Screen);
         }
 
+        [Test]
+        public void MatchEventsSayWhenTheyStoppedAfterAnObserverFault()
+        {
+            Start();
+            while (S0ScreenPresenter.Minute(_shell.Session.CurrentTick) < 1)
+                _shell.Session.TickOnce();
+            Tick();
+            Assert.AreEqual("", _view.EventsNotice, "a healthy list needs no notice.");
+            SessionMatchAnalytics analytics = _shell.Context.Analytics;
+            FieldInfo sample = typeof(SessionMatchAnalytics).GetField("_sample", BindingFlags.Instance | BindingFlags.NonPublic);
+            sample.SetValue(analytics, new FaultingSample((IWorldStateSample)sample.GetValue(analytics)));
+            Tick();
+            int listed = _view.Sheets.Events.Count;
+            const string expected = "Match events stopped at minute 1. Later goals, cards and substitutions are not listed.";
+            Assert.AreEqual(expected, _view.EventsNotice);
+
+            int slot = HomeOutfieldSlot(HomeKeeperSlot());
+            _shell.Session.TestOnly_Engine.SubstitutePlayer(0, slot, 2, SubstitutionReason.Tactical);
+            while (S0ScreenPresenter.Minute(_shell.Session.CurrentTick) < 2)
+                _shell.Session.TickOnce();
+            Tick();
+            Assert.IsTrue(_view.Frame.AgentCues[slot].IsSubstitute, "precondition: the change is on the pitch.");
+            Assert.AreEqual(listed, _view.Sheets.Events.Count, "precondition: the list has stopped.");
+            Assert.AreEqual(expected, _view.EventsNotice, "the cutoff stays where the list ended.");
+            End();
+            Assert.AreEqual(expected, _view.EventsNotice);
+            _view.ShowReport();
+            _view.ReturnToMenu();
+            Assert.AreEqual("", _view.EventsNotice, "the next match starts without it.");
+        }
+
         private int HomeKeeperSlot()
         {
             for (int i = 0; i < _view.Frame.AgentCues.Count; i++)
@@ -725,4 +757,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.9     | 2026-12-23 | —      | substitution-outcome-copy: a composed match shows pending, accepted (running and paused), applied, ended at full time and cancelled by a dismissal as different text. |
 // | 1.10 | 2026-12-28 | — | A simulation starts without the pitch at the fastest speed and can be watched; statistics open state removed. |
 // | 1.11 | 2026-12-29 | — | PR #607 review: a substitution keeps its own minute when the screen refreshes a minute later. |
+// | 1.12 | 2026-12-29 | — | PR #607 second review: after an observer fault the events notice names the cutoff and the next match starts without it. |
 #endregion

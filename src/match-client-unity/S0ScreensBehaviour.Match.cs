@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0ScreensBehaviour.Match.cs
 // Created:  2026-12-28
-// Modified: 2026-12-29 (the ball drawn above the players)
+// Modified: 2026-12-29 (every shirt number kept current; events notice)
+// Modified (prior): 2026-12-29 (the ball drawn above the players)
 // Modified (prior): 2026-12-28
 // Author:   —
 // Spec:     Interactive Unity client design §5-P5b (owner request December 28, 2026), S0 binding contracts §§3–4,
@@ -76,12 +77,12 @@ namespace TacticalDirector.MatchClientUnity
         private readonly S0TextTable[] _benchTables = new S0TextTable[MatchEngineConstants.TEAM_COUNT];
         private readonly S0TextTable[] _teamStatistics = new S0TextTable[MatchEngineConstants.TEAM_COUNT];
         private RectTransform _matchShell, _matchBar, _matchStrip, _watchSpace, _windowStore, _playerLayer, _ballMarker;
-        private RectTransform _matchMenuRoot, _matchMenuFrame, _matchMenuBlocker, _windowActions, _windowMoves, _windowList;
+        private RectTransform _matchMenuRoot, _matchMenuFrame, _matchMenuBlocker, _windowActions, _windowMoves, _windowList, _eventsNoticeColumn;
         private S0FlowRow _matchBarRow;
         private S0PanelGrid _windowGrid;
         private ScrollRect _windowScroll, _matchMenuScroll, _changesScroll;
         private S0TextTable _matchStatistics, _matchEvents;
-        private Text _matchEventsNone, _windowsAllShown, _matchCaption;
+        private Text _matchEventsNone, _eventsNotice, _windowsAllShown, _matchCaption;
         private Button _viewToggle, _moveUp, _moveDown, _moveLeft, _moveMiddle, _moveRight;
         private MatchMenu _matchMenu;
         private MatchWindow _arrangedWindow;
@@ -288,7 +289,7 @@ namespace TacticalDirector.MatchClientUnity
             S0UiFactory.Set(titles[2], L("team.away"));
             AlignStatistics(titles);
             _matchStatistics = new S0TextTable(_ui, LinedColumn("Statistics", card), "Statistic row", S0UiConstants.STATISTIC_ROW_HEIGHT, StatisticShares);
-            RectTransform notes = _ui.Column("Notes", card);
+            RectTransform notes = NoticeColumn(card);
             _notice = _ui.Reason(notes, true);
             _ui.Label(notes, L("statistics.loose_ball"), S0UiFactory.TextStyle.Small);
             CardRegion(card, null);
@@ -299,6 +300,8 @@ namespace TacticalDirector.MatchClientUnity
             S0UiFactory.Set(titles[1], L("event.text"));
             _matchEvents = new S0TextTable(_ui, LinedColumn("Events", card), "Event row", S0UiConstants.TABLE_ROW_HEIGHT, EventShares);
             _matchEventsNone = EmptyLine(card, L("event.none"));
+            _eventsNoticeColumn = NoticeColumn(card);
+            _eventsNotice = _ui.Reason(_eventsNoticeColumn, true);
             CardRegion(card, null);
 
             card = Window(MatchWindow.TeamChanges, out _);
@@ -373,6 +376,14 @@ namespace TacticalDirector.MatchClientUnity
                 case MatchWindow.TeamChanges: return L("heading.changes");
                 default: throw new ArgumentOutOfRangeException(nameof(window));
             }
+        }
+
+        // A notice's accent bar would otherwise stretch the box into a short column's spare height.
+        private RectTransform NoticeColumn(RectTransform card)
+        {
+            RectTransform column = _ui.Column("Notes", card);
+            column.gameObject.AddComponent<LayoutElement>().flexibleHeight = 0;
+            return column;
         }
 
         private RectTransform Window(MatchWindow window, out Text aside)
@@ -655,7 +666,9 @@ namespace TacticalDirector.MatchClientUnity
             }
 
             _matchEvents.Trim(sheets.Events.Count);
-            ShowBox(_matchEventsNone, sheets.Events.Count == 0);
+            ShowBox(_matchEventsNone, sheets.Events.Count == 0 && _view.EventsNotice.Length == 0);
+            _eventsNoticeColumn.gameObject.SetActive(_view.EventsNotice.Length > 0);
+            S0UiFactory.SetBoxed(_eventsNotice, _view.EventsNotice);
         }
 
         private void BindPlayers(S0TextTable table, IReadOnlyList<S0MatchSheets.PlayerRow> players)
@@ -726,15 +739,15 @@ namespace TacticalDirector.MatchClientUnity
                 StyleMarker(marker, _view.PitchMarkerIsHome(i), cue.IsSubstitute, frame.PossessingAgentId == i);
                 marker.Root.sizeDelta = new Vector2(diameter, diameter);
                 marker.Root.anchoredPosition = new Vector2(point.x * size.x, point.y * size.y);
+                marker.Number.enabled = showsNumbers;
+                marker.Number.fontSize = fontSize;
+                S0UiFactory.Set(marker.Number, _view.PitchMarker(i));
                 if (frame.PossessingAgentId != i)
                     continue;
                 carrier = marker.Root.anchoredPosition;
                 // Above the other players, just below the ball.
                 if (marker.Root.GetSiblingIndex() != _playerLayer.childCount - 2)
                     marker.Root.SetSiblingIndex(_playerLayer.childCount - 2);
-                marker.Number.enabled = showsNumbers;
-                marker.Number.fontSize = fontSize;
-                S0UiFactory.Set(marker.Number, _view.PitchMarker(i));
             }
 
             bool hasBall = _renderer.TryGetRenderedBallPosition(out Vector3 ball);
@@ -775,4 +788,5 @@ namespace TacticalDirector.MatchClientUnity
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-12-28 | —      | Owner request: full-window pitch with round players and drop-downs; movable windows when the match is simulated without watching. |
 // | 1.1     | 2026-12-29 | —      | PR #607 review: the ball is drawn above the player circles, at the edge of the circle of the player who has it; that player is drawn above the others. |
+// | 1.2     | 2026-12-29 | —      | PR #607 second review: every visible player's number is set each frame, not only the ball carrier's; the events window says when its list stopped. |
 #endregion

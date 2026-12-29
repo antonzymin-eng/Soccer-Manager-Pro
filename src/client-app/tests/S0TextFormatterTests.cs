@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/S0TextFormatterTests.cs
 // Created:  2026-10-08
-// Modified: 2026-12-28 (Match View layout roles: 194)
+// Modified: 2026-12-29 (events cutoff role: 195)
+// Modified (prior): 2026-12-28 (Match View layout roles: 194)
 // Modified (prior): 2026-12-23 (accepted and not-applied substitution roles: 159)
 // Modified (prior): 2026-11-05 (AR-2: T3: projection retention, long-cache/order/saturation boundaries and test-host hygiene.)
 // Author:   —
@@ -34,7 +35,7 @@ namespace TacticalDirector.ClientApp.Tests
             var b = new S0TextFormatter();
             Assert.AreEqual(64, a.ContentSha256.Length);
             Assert.AreEqual(a.ContentSha256, b.ContentSha256);
-            Assert.AreEqual(194, S0ScreenContent.All.Count);
+            Assert.AreEqual(195, S0ScreenContent.All.Count);
             var localizer = new Localizer(S0ScreenContent.CreateBaseCatalogue(), null, S0ScreenContent.Coverage());
             foreach (S0TextRole role in S0ScreenContent.All)
             {
@@ -157,4 +158,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.3 | 2026-11-05 | — | T3: projection retention, long-cache/order/saturation boundaries and test-host hygiene. |
 // | 1.4     | 2026-12-23 | —      | substitution-outcome-copy: four substitution roles join the typed-admission sweep; register count 155 -> 159. |
 // | 1.5     | 2026-12-28 | —      | Compiled register count 159 -> 194; the glyph fallback case uses the scoreline because the marker role is gone. |
+// | 1.6     | 2026-12-29 | —      | Compiled register count 194 -> 195 (`event.incomplete`). |
 #endregion

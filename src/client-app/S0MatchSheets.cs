@@ -1,6 +1,7 @@
 // File:     src/client-app/S0MatchSheets.cs
 // Created:  2026-12-28
-// Modified: 2026-12-29 (events from the per-tick log)
+// Modified: 2026-12-29 (comment: where the events cutoff is shown)
+// Modified (prior): 2026-12-29 (events from the per-tick log)
 // Modified (prior): 2026-12-28
 // Author:   —
 // Spec:     Interactive Unity client design §5-P5b (owner request December 28, 2026), Positioning AI #12 §3.1.1,
@@ -22,7 +23,8 @@ namespace TacticalDirector.ClientApp
 {
     /// <summary>
     /// The two team sheets, read from the accepted frame, and the list of what has happened, read from the per-tick
-    /// event log. After a statistics fault the log stops with the statistics, whose notice says so.
+    /// event log. After a statistics fault the log stops with the statistics, and
+    /// <see cref="S0ScreenPresenter.EventsNotice"/> says so.
     /// </summary>
     public sealed class S0MatchSheets
     {
@@ -208,4 +210,5 @@ namespace TacticalDirector.ClientApp
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-12-28 | —      | Team sheets and match events for the line-up drop-down and the simulated-match windows. |
 // | 1.1     | 2026-12-29 | —      | PR #607 review: events come from the per-tick log with their own minute, not from differences between frames. |
+// | 1.2     | 2026-12-29 | —      | PR #607 second review: the type comment names the events cutoff notice. No behaviour change. |
 #endregion

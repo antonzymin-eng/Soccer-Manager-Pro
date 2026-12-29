@@ -338,7 +338,7 @@ Owner request of December 28 (design record: `docs/tracking/interactive-unity-cl
 - **Drop-downs** for team changes, line-ups and statistics hang under the bar. The bar stays usable while one is open. Escape, a click outside or the same button closes it.
 - **Simulating.** The camera is off and three columns of windows fill the page. `MatchWindowLayout` (host-free) holds which window is where; the player's layout is saved in `PlayerPrefs` under `SystemXI.MatchWindows`.
 - Every window is built once. The same card moves between its column, a drop-down and the hidden store, so there is one binding for both cases.
-- `S0MatchSheets` (host-free) supplies formations, line-ups and benches from accepted frames, and events from `MatchEventLog`, which records them on the tick they happen (December 29). A goal names the side only, because the engine records the last player in control, who need not be the scorer.
+- `S0MatchSheets` (host-free) supplies formations, line-ups and benches from accepted frames, and events from `MatchEventLog`, which records them on the tick they happen (December 29). The log shares one observer with the statistics, so a fault ends both; the events window then shows `EventsNotice` with the minute it stopped. A goal names the side only, because the engine records the last player in control, who need not be the scorer.
 
 | Documentation revision | Date | Notes |
 |---|---|---|

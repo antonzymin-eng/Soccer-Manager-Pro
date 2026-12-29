@@ -1,6 +1,11 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 29, 2026 (PR #607 review) (v2.421; first recorded as v2.417) — **New (each with its `.meta`), all v1.0:** `src/match-client-core/MatchEvent.cs`,
+**Last Updated:** December 29, 2026 (PR #607 second review) (v2.422) — No file added or removed beyond the merge of PR #606 below. **Modified:**
+`src/match-client-unity/S0ScreensBehaviour.Match.cs` (v1.2), `README.md`; `src/client-app/S0ScreenPresenter.cs` (v1.9), `S0ScreenContent.cs` (v1.9),
+`S0MatchSheets.cs` (v1.2) and the tests `S0ScreenPresentationTests.cs` (v1.12), `S0ContentContractTests.cs` (v1.6), `S0TextFormatterTests.cs` (v1.6);
+`docs/design/ux-s0-binding-contracts.md` (v0.15), `docs/tracking/open-issues.md`, `CHANGELOG.md`, `CHANGELOG-src.md` and this manifest.
+
+**Last Updated (prior):** December 29, 2026 (PR #607 review) (v2.421; first recorded as v2.417) — **New (each with its `.meta`), all v1.0:** `src/match-client-core/MatchEvent.cs`,
 `MatchEventLog.cs` and `src/match-client-core/tests/MatchEventLogTests.cs`. **Modified:** `src/match-client-core/SessionMatchAnalytics.cs` (v1.1),
 `MatchIdentityContext.cs` (v1.1), `match-client-core.asmdef`, `tests/match-client-core-tests.asmdef`; `src/client-app/MatchWindowLayout.cs` (v1.1),
 `S0MatchSheets.cs` (v1.1), `S0ScreenPresenter.cs` (v1.8) and their tests `MatchWindowLayoutTests.cs` (v1.1), `S0MatchSheetsTests.cs` (v1.1),

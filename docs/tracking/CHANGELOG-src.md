@@ -14,7 +14,12 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 29, 2026 (PR #607 review) — **v2.303 (first recorded as v2.300).** Client only. New in `src/match-client-core/`, both v1.0: `MatchEvent` and `MatchEventLog`
+> **Last Updated:** December 29, 2026 (PR #607 second review) — **v2.304.** Client only. `S0ScreensBehaviour.Match.cs` v1.2 sets every visible player's number
+> each frame, shows the events notice and passes an `S0Text` to `S0ReservedReason`, as main now requires. `S0ScreenPresenter.cs` v1.9 (`EventsNotice`),
+> `S0ScreenContent.cs` v1.9 (`event.incomplete`, 195 roles), `S0MatchSheets.cs` v1.2 (comment). Tests: `S0ScreenPresentationTests.cs` v1.12,
+> `S0ContentContractTests.cs` v1.6, `S0TextFormatterTests.cs` v1.6. The branch also takes in the new state of PR #606 with main.
+
+> **Last Updated (prior):** December 29, 2026 (PR #607 review) — **v2.303 (first recorded as v2.300).** Client only. New in `src/match-client-core/`, both v1.0: `MatchEvent` and `MatchEventLog`
 > (goals, cards and substitutions per tick). `SessionMatchAnalytics.cs` v1.1 composes the log (`Events`), `MatchIdentityContext.cs` v1.1 (`Player`);
 > the assembly and its tests now reference EventSystem. `S0MatchSheets.cs` v1.1 and `S0ScreenPresenter.cs` v1.8 read events up to the frame on
 > screen; `MatchWindowLayout.cs` v1.1. `MatchClientBehaviour.cs` v1.14 (`TryGetRenderedBallPosition`), `S0ScreensBehaviour.Match.cs` v1.1 (ball above
@@ -3149,6 +3154,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.304 | 2026-12-29 | — | PR #607 second review: every shirt number kept current while watching; Match events says when its list stopped. Client only. |
 | 2.303 | 2026-12-29 | — | PR #607 review: ball above the players, match events recorded per tick, undefined saved window numbers refused. Client only. |
 | 2.302 | 2026-12-29 | — | Match View: full-window pitch with round players and drop-downs, or movable windows while simulating. `S0BodyLayout` removed. Client only. |
 | 2.301 | 2026-12-29 | — | `S0Text` and `S0Label` are one label; diagonal wheel input moves the view Unity would move. Client only. |

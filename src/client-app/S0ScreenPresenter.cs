@@ -1,6 +1,7 @@
 // File:     src/client-app/S0ScreenPresenter.cs
 // Created:  2026-10-08
-// Modified: 2026-12-29 (match events from the per-tick log)
+// Modified: 2026-12-29 (events cutoff notice)
+// Modified (prior): 2026-12-29 (match events from the per-tick log)
 // Modified (prior): 2026-12-28 (watch or simulate; team sheets; bare shirt numbers)
 // Modified (prior): 2026-12-23 (accepted and not-applied substitution copy)
 // Modified (prior): 2026-10-29 (reopened substitution re-derives bench availability)
@@ -196,6 +197,8 @@ namespace TacticalDirector.ClientApp
         public string Speed { get; private set; } = "";
         /// <summary>Incomplete or ended-disclosure notice, always outside the table.</summary>
         public string StatisticsNotice { get; private set; } = "";
+        /// <summary>Says when the match events stopped after an observer fault; empty while they are complete.</summary>
+        public string EventsNotice { get; private set; } = "";
         /// <summary>Caption explicitly marks incomplete figures.</summary>
         public string StatisticsCaption { get; private set; } = "";
         /// <summary>Frame-owned home result, never analytics-derived.</summary>
@@ -829,6 +832,8 @@ namespace TacticalDirector.ClientApp
             _statistics.Clear();
             StatisticsNotice = publication.IsIncomplete ? Text.Format("stats.notice", _isReport || IsFullTime ? "statistics.incomplete_final" : "statistics.incomplete_live", Minute(publication.ResultThroughTick)) : "";
             StatisticsCaption = publication.IsIncomplete ? Text.Format("stats.caption", "statistics.partial_caption", Minute(publication.ResultThroughTick)) : Text.Label("statistics.caption");
+            // One observer feeds both, so a fault ends the event list too. It may have read the events of the failing tick.
+            EventsNotice = publication.IsIncomplete ? Text.Format("event.notice", "event.incomplete", Minute(publication.AttemptedTick)) : "";
             if (!publication.Result.HasValue)
                 return;
             MatchAnalyticsResult r = publication.Result.Value;
@@ -1025,7 +1030,7 @@ namespace TacticalDirector.ClientApp
             Clock = Text.Label("state.clock_waiting");
             Period = Text.Label("state.waiting");
             ControlReason = Text.Label("reason.waiting");
-            Speed = StatisticsNotice = StatisticsCaption = Result = ChoiceNotice = SubstitutionsUsed = MentalityReason = SubstitutionReasonText = SlowerReason = FasterReason = "";
+            Speed = StatisticsNotice = EventsNotice = StatisticsCaption = Result = ChoiceNotice = SubstitutionsUsed = MentalityReason = SubstitutionReasonText = SlowerReason = FasterReason = "";
         }
     }
 }
@@ -1040,4 +1045,5 @@ namespace TacticalDirector.ClientApp
 // | 1.6     | 2026-12-23 | —      | substitution-outcome-copy: an accepted substitution reads as waiting for a stoppage, not as merely pending, and a NotApplied one names full time or the sent-off player. |
 // | 1.7     | 2026-12-28 | —      | Owner request: watch or simulate without watching, team sheets and events, bare shirt numbers. The statistics panel's open state and its full-time notices are gone; it is a drop-down now. |
 // | 1.8     | 2026-12-29 | —      | PR #607 review: reads the match events up to the frame on screen from the per-tick log. |
+// | 1.9     | 2026-12-29 | —      | PR #607 second review: `EventsNotice` says when the match events stopped. |
 #endregion

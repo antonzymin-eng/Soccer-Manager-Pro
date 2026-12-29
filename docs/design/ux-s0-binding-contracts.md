@@ -1,8 +1,8 @@
 # System XI — S0 Binding Contracts
 
 **Created:** October 3, 2026\
-**Last Updated:** December 28, 2026\
-**Version:** 0.14\
+**Last Updated:** December 29, 2026\
+**Version:** 0.15\
 **Status:** REVIEWED IMPLEMENTATION CONTRACT — TO BUILD; Gate I PASS (journey §14.11). W13.2 setup amendment owner-approved November 23, 2026.\
 **Purpose:** complete the S0-I-001/002/003 implementation inputs for the owner-approved directions.\
 **Journey authority:** [S0 packet §14](ux-s0-pm1-journey.md#14-gate-i--p5b-implementation-handoff)\
@@ -283,6 +283,7 @@ expands to four arguments, never an opaque string assembled by Unity.
 | `window.show` | 0 S | Show {0} |
 | `lineup.name` | 0–1 S | {0} {1} |
 | `lineup.join` | 0–1 S | {0}, {1} |
+| `event.incomplete` | 0 I | Match events stopped at minute {0}. Later goals, cards and substitutions are not listed. |
 | `event.goal` | 0 S | {0}: goal |
 | `event.yellow` | 0–2 S | {0}: yellow card for {1} {2} |
 | `event.red` | 0–2 S | {0}: {1} {2} sent off |
@@ -444,3 +445,4 @@ and the remaining client/host acceptance obligations still apply. No merge is au
 | 0.12 | December 23, 2026 | Owner-requested substitution message fix: four `feedback.substitution_*` roles separate accepted from pending and name why a request was not applied, each with the existing `SSISSII` signature. Register 155 → 159 roles; the content hash changes. Wording pending owner approval. |
 | 0.13 | December 27, 2026 | Owner approval of the four v0.12 substitution messages recorded. No key, copy, signature or binding changed; register stays at 159 roles. |
 | 0.14 | December 28, 2026 | Owner request of December 28: round players, a pitch that fills the window with drop-downs, and movable windows when a match is simulated without watching. Adds the match action, heading, window, formation, line-up and event roles; `pitch.marker` is the bare shirt number; `speed`, `speed_paused` and `pitch.description` are shorter; ten roles without a use are gone. Register 159 → 194 roles; the content hash changes. **Wording pending owner approval.** |
+| 0.15 | December 29, 2026 | PR #607 second review: `event.incomplete` says when the match events stopped after an observer fault. Register 194 → 195 roles; the content hash changes. **Wording pending owner approval,** with v0.14. |
