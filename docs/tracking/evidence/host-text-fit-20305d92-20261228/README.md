@@ -49,8 +49,18 @@ script with this measurement. On the old source it finds the same 38 pairings as
 
 - A player build, or a real red card or full-time whistle.
 - Text sizes, screen sizes, names or screen states other than those listed. Scrolled-off text is measured, not only the visible part.
-- An automated lock. `match-client-unity` has no test assembly and is outside the Linux gate, so only a host run can detect a return
-  of this fault.
+- That CI runs the regression test. It needs Unity, and the Unity job in PR CI is skipped until its license secret is set.
+
+## Added after review (December 28, 2026 local time, December 29 UTC)
+
+**Regression test.** Commit `4a0f6cb5` adds `S0TextTests` (15 EditMode cases) and changes no product code. From an empty Library it
+compiles with 0 `error CS` and passes 15 of 15. Each of four deliberately broken renderers fails it. See `s0text-tests.txt`.
+
+**Correction to the two label tables.** Some career texts contain a carriage return. The script that packed this directory turned it into a line
+break, which cut those rows in two (672 breaks before, 708 after). `cmp.py` then saw only the first part of those texts and matched 60 labels
+whose full texts differ: 13,748 instead of 13,688. The tables now hold the full rows, with a carriage return written as `\r`.
+`label-comparison.txt` was made from the unsplit tables, and running `cmp.py` on the repaired ones gives the same file. The measured
+numbers were in the intact part of each row, so the spill totals never changed.
 
 ## Files
 
@@ -63,7 +73,8 @@ script with this measurement. On the old source it finds the same 38 pairings as
 | `shots.tar` | The message that spilled, the outcome badges, and Career Home at 200%, after the fix |
 | `sheet-*.tar` | Contact sheets of the 80 captures, by screen size |
 | `editmode-clientapp-results.xml.xz`, `editmode-summary.txt`, `compile.txt` | Clean compile and EditMode run |
-| `probe-source/` | The harness and the scripts that drove it |
+| `s0text-tests.txt`, `s0text-tests-results.xml.xz` | The regression test on the fix and on four broken renderers |
+| `probe-source/` | The harness, the scripts that drove it, and `mut.py`, which makes the broken renderers |
 | `source-identity.txt` | Commits, trees and worktrees |
 
 Host paths are replaced by `<worktree>`, `<out-dir>` and `<scratch>`. Images are in `.tar` because `*.png` and `*.jpg` are LFS-tracked.

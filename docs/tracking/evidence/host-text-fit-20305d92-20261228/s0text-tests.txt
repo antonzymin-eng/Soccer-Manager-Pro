@@ -1,0 +1,46 @@
+S0Text regression test (created December 28, 2026 local time; times below are UTC)
+
+Commit: 4a0f6cb5124b6d1d80b96531609dcfa380043c87, tree src 1abdce5de8a2189017d17073cb0e3e299a7f1727
+Product code is the same as in 20305d92 except for a new AssemblyInfo.cs that opens internals to the test assembly.
+Command: Unity 6000.4.9f1 -batchmode -nographics -runTests -testPlatform EditMode -assemblyNames TacticalDirector.MatchClientUnity.Tests
+Worktree: detached, Library absent before the run, 0 modified files after it.
+start 2026-12-29T04:13:51Z, end 2026-12-29T04:15:16Z, exit 0
+Tundra build success, 1214 items updated, 1267 evaluated; 83 TacticalDirector assemblies; error CS: 0
+
+## With the fix: total=15 passed=15 failed=0 skipped=0
+  Passed FullTimeMessageStaysInItsRowAtFractionalWidths(1.0f)
+  Passed FullTimeMessageStaysInItsRowAtFractionalWidths(1.5f)
+  Passed FullTimeMessageStaysInItsRowAtFractionalWidths(2.0f)
+  Passed ShortLabelStaysOnOneLineInASqueezedColumn("✓",1.0f,0.25f)
+  Passed ShortLabelStaysOnOneLineInASqueezedColumn("✓",1.0f,0.75f)
+  Passed ShortLabelStaysOnOneLineInASqueezedColumn("✓",1.5f,0.25f)
+  Passed ShortLabelStaysOnOneLineInASqueezedColumn("✓",1.5f,0.75f)
+  Passed ShortLabelStaysOnOneLineInASqueezedColumn("✓",2.0f,0.25f)
+  Passed ShortLabelStaysOnOneLineInASqueezedColumn("✓",2.0f,0.75f)
+  Passed ShortLabelStaysOnOneLineInASqueezedColumn("Pts",1.0f,0.25f)
+  Passed ShortLabelStaysOnOneLineInASqueezedColumn("Pts",1.0f,0.75f)
+  Passed ShortLabelStaysOnOneLineInASqueezedColumn("Pts",1.5f,0.25f)
+  Passed ShortLabelStaysOnOneLineInASqueezedColumn("Pts",1.5f,0.75f)
+  Passed ShortLabelStaysOnOneLineInASqueezedColumn("Pts",2.0f,0.25f)
+  Passed ShortLabelStaysOnOneLineInASqueezedColumn("Pts",2.0f,0.75f)
+
+## With four broken renderers
+The same test file, run before it was committed. probe-source/mut.py changed S0Text.cs in the test worktree only; it was restored afterwards.
+
+old: Unity's own height and drawing (the code before the fix)
+  total=15 passed=0 failed=15
+  e.g. FullTimeMessageStaysInItsRowAtFractionalWidths(1.0f): Glyphs outside the row Expected: <empty> But was: < "268 px: 21.0", "394 px: 21.0" >
+  e.g. ShortLabelStaysOnOneLineInASqueezedColumn("✓",1.0f,0.25f): Drawn lines Expected: 1 But was: 2
+
+exact-width: height and drawing at the exact width (the discarded first fix)
+  total=15 passed=3 failed=12
+  e.g. ShortLabelStaysOnOneLineInASqueezedColumn("✓",1.0f,0.25f): Drawn lines Expected: 1 But was: 2
+
+height-only: fixed height, Unity's own drawing
+  total=15 passed=0 failed=15
+  e.g. FullTimeMessageStaysInItsRowAtFractionalWidths(1.0f): Glyphs outside the row Expected: <empty> But was: < "268 px: 21.0", "394 px: 21.0" >
+  e.g. ShortLabelStaysOnOneLineInASqueezedColumn("✓",1.0f,0.25f): Drawn lines Expected: 1 But was: 2
+
+draw-only: fixed drawing, Unity's own height
+  total=15 passed=9 failed=6
+  e.g. ShortLabelStaysOnOneLineInASqueezedColumn("✓",1.0f,0.75f): Row height Expected: 17.0f +/- 0.00999999978f But was: 35.0f
