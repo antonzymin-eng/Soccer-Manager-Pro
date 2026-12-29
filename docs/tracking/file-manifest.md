@@ -1,6 +1,10 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 28, 2026 (PR #606 review fixes) (v2.414) — **Modified:** `src/client-app/CareerScreenText.cs` (v1.14),
+**Last Updated:** December 29, 2026 (PR #606 second review) (v2.415) — **New (with its `.meta`):** `src/match-client-unity/S0ScrollRect.cs` (v1.0).
+**Modified:** `src/client-app/CareerScreenText.cs` (v1.15), `src/client-app/tests/CareerScreenTextTests.cs` (v1.11),
+`src/match-client-unity/S0ScreensBehaviour.Season.cs` (v1.2), `S0UiFactory.cs` (v1.5), `CHANGELOG.md`, `CHANGELOG-src.md` and this manifest.
+
+**Last Updated (prior):** December 28, 2026 (PR #606 review fixes) (v2.414) — **Modified:** `src/client-app/CareerScreenText.cs` (v1.14),
 `src/client-app/tests/CareerScreenTextTests.cs` (v1.10), `src/match-client-unity/S0ScreensBehaviour.cs` (v1.19),
 `S0ScreensBehaviour.Career.cs` (v1.15), `S0ScreensBehaviour.Season.cs` (v1.1), `CHANGELOG.md`, `CHANGELOG-src.md` and this manifest.
 

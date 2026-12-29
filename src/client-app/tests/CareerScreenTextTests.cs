@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/CareerScreenTextTests.cs
 // Created:  2026-11-03
-// Modified: 2026-12-28 (Continue note; availability note)
+// Modified: 2026-12-29 (availability note counts injuries from the squad)
+// Modified (prior): 2026-12-28 (Continue note; availability note)
 // Modified (prior): 2026-12-27 (per-panel text for the mockup layout)
 // Modified (prior): 2026-12-21
 // Modified (prior): 2026-11-20
@@ -80,16 +81,17 @@ namespace TacticalDirector.ClientApp.Tests
             var text = new CareerScreenText();
             PlayerRecord player = PlayerRecord.CreateDefault(7);
             var healthy = new MedicalViewModel(InjurySeverity.None, 0, 0, true);
-            CareerSquadViewModel Squad(int ban) => new CareerSquadViewModel("Club", true,
-                Array.AsReadOnly(new[] { new CareerSquadViewModel.Player(in player, 1, in healthy, ban) }));
-            CareerSquadViewModel fit = Squad(0), suspended = Squad(2), missing = default;
+            var hurt = new MedicalViewModel(InjurySeverity.Minor, 5, 0, false);
+            CareerSquadViewModel Squad(in MedicalViewModel medical, int ban) => new CareerSquadViewModel("Club", true,
+                Array.AsReadOnly(new[] { new CareerSquadViewModel.Player(in player, 1, in medical, ban) }));
+            CareerSquadViewModel fit = Squad(in healthy, 0), suspended = Squad(in healthy, 2), injured = Squad(in hurt, 0), missing = default;
 
-            Assert.AreEqual("Everyone is available", text.AvailabilityNote(0, in fit));
-            Assert.AreEqual("", text.AvailabilityNote(1, in fit));
-            Assert.AreEqual("", text.AvailabilityNote(0, in suspended));
+            Assert.AreEqual("Everyone is available", text.AvailabilityNote(in fit));
+            Assert.AreEqual(1, injured.InjuredCount, "precondition: the squad snapshot carries the injury.");
+            Assert.AreEqual("", text.AvailabilityNote(in injured));
+            Assert.AreEqual("", text.AvailabilityNote(in suspended));
             Assert.AreEqual(0, missing.SuspendedCount, "precondition: a failed projection counts no suspensions.");
-            Assert.AreEqual("Squad data is unavailable.", text.AvailabilityNote(0, in missing));
-            Assert.AreEqual("Squad data is unavailable.", text.AvailabilityNote(2, in missing));
+            Assert.AreEqual("Squad data is unavailable.", text.AvailabilityNote(in missing));
         }
 
         [Test]
@@ -314,4 +316,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.6 | 2026-12-21 | — | Cover inspection fallbacks and localized quantity labels. |
 // | 1.9 | 2026-12-27 | — | Per-panel text: overview, countdown, outcomes, initials, slot contents and player status. |
 // | 1.10 | 2026-12-28 | — | Continue names its save; Home gives the all-clear only from loaded squad data. |
+// | 1.11 | 2026-12-29 | — | The all-clear is refused by an injury in the squad snapshot. |
 #endregion

@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0UiFactory.cs
 // Created:  2026-10-08
-// Modified: 2026-12-27 (mockup shell: bars, card grid, list rows, badges and tags)
+// Modified: 2026-12-29 (scroll views pass the wheel on at their end)
+// Modified (prior): 2026-12-27 (mockup shell: bars, card grid, list rows, badges and tags)
 // Modified (prior): 2026-10-29 (PR #518 owner report: fixed-height reason box for the playback reasons)
 // Modified (prior): 2026-10-21 (Gate J J-04: H v0.2 panels, control chrome, reason boxes and borders)
 // Author:   —
@@ -456,7 +457,7 @@ namespace TacticalDirector.MatchClientUnity
             scrollbar.targetGraphic = image;
             scrollbar.direction = Scrollbar.Direction.BottomToTop;
             scrollbar.navigation = new Navigation { mode = Navigation.Mode.None };
-            scroll = host.gameObject.AddComponent<ScrollRect>();
+            scroll = host.gameObject.AddComponent<S0ScrollRect>();
             scroll.viewport = viewport;
             scroll.horizontal = false;
             scroll.movementType = ScrollRect.MovementType.Clamped;
@@ -724,4 +725,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.2     | 2026-10-21 | —      | Gate J J-04: H v0.2 skin — navy page with centred max-width column, bordered panels with optional blue rule, raised/primary control chrome with dashed unavailable borders and gold selection (S0ControlSkin), reason/warning boxes hidden while empty, text style scale, generated pixel-perfect border sprites. |
 // | 1.3     | 2026-10-29 | —      | PR #518 owner report: `ReservedReason` builds a reason box that keeps the height of its tallest candidate text and blanks while empty, so a reason appearing never moves the content below it. |
 // | 1.4     | 2026-12-27 | —      | Mockup shell builders: wrapping bars, card grid and scroll areas, list/table rows, neutral club badges, tags, tab and row buttons. Labels never shrink below their wrapped height. |
+// | 1.5     | 2026-12-29 | —      | PR #606 second review: shell scroll views are S0ScrollRect, which hands the wheel to the page at its end. |
 #endregion

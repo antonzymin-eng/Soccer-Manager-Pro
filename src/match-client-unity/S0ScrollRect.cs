@@ -1,0 +1,40 @@
+// File:     src/match-client-unity/S0ScrollRect.cs
+// Created:  2026-12-29
+// Modified: 2026-12-29
+// Author:   —
+// Spec:     docs/design/ux-shared-system.md (reflow), Code Standards #20
+// Purpose:  A scroll view inside a scrolling page: at its end it hands the mouse wheel to the page.
+
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace TacticalDirector.MatchClientUnity
+{
+    /// <summary>
+    /// A vertical, top-anchored scroll view that does not hold the wheel at its limits. A plain
+    /// <see cref="ScrollRect"/> uses up every wheel event, so a page in a short window would stop moving under a list.
+    /// </summary>
+    internal sealed class S0ScrollRect : ScrollRect
+    {
+        /// <summary>[FIXED] Hidden content under half a pixel cannot be seen, so the view counts as at its limit.</summary>
+        private const float LIMIT_TOLERANCE_PX = 0.5f;
+
+        /// <inheritdoc/>
+        public override void OnScroll(PointerEventData data)
+        {
+            float wheel = data.scrollDelta.y;
+            float above = content.anchoredPosition.y;
+            float below = content.rect.height - viewport.rect.height - above;
+            bool isAtLimit = wheel < 0f ? below <= LIMIT_TOLERANCE_PX : wheel > 0f && above <= LIMIT_TOLERANCE_PX;
+            if (isAtLimit && transform.parent != null)
+                ExecuteEvents.ExecuteHierarchy(transform.parent.gameObject, data, ExecuteEvents.scrollHandler);
+            else
+                base.OnScroll(data);
+        }
+    }
+}
+#region VersionHistory
+// | Version | Date       | Author | Notes |
+// | 1.0     | 2026-12-29 | —      | PR #606 second review: the wheel reaches the page when a card's list is at its end. |
+#endregion

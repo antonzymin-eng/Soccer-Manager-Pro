@@ -14,7 +14,11 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 28, 2026 (PR #606 review fixes) — **v2.297.** Client only. `CareerScreenText.cs` v1.14 (`ContinueNote`,
+> **Last Updated:** December 29, 2026 (PR #606 second review) — **v2.298.** Client only. New `src/match-client-unity/S0ScrollRect.cs` v1.0 (a scroll view
+> that passes the wheel on at its end), used by the shell scroll views in `S0UiFactory.cs` v1.5. `CareerScreenText.cs` v1.15 (`AvailabilityNote` takes
+> only the squad snapshot), `S0ScreensBehaviour.Season.cs` v1.2; `CareerScreenTextTests.cs` v1.11.
+
+> **Last Updated (prior):** December 28, 2026 (PR #606 review fixes) — **v2.297.** Client only. `CareerScreenText.cs` v1.14 (`ContinueNote`,
 > `AvailabilityNote`; role `note.continue` removed), `S0ScreensBehaviour.cs` v1.19 (`ScrollTowards`; a region passes unused scroll to its page),
 > `S0ScreensBehaviour.Career.cs` v1.15, `S0ScreensBehaviour.Season.cs` v1.1; `CareerScreenTextTests.cs` v1.10 with two new tests.
 
@@ -3117,6 +3121,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.298 | 2026-12-29 | — | PR #606 second review: injuries and suspensions both from the squad snapshot; the wheel moves the page when a list is at its end. Client only. |
 | 2.297 | 2026-12-28 | — | PR #606 review: Continue names its save, no all-clear without squad data, arrow keys reach every row in a short window. Client only. |
 | 2.296 | 2026-12-28 | — | Career screens follow the mockup shell and card grid; fixture and standings paging types removed. Client only. |
 | 2.295 | 2026-12-24 | — | Env-gated `S0HighlightDiagnosticTests` measures highlight levels and the save rule; ClientApp test asmdef references four mechanics assemblies. No production change. |
