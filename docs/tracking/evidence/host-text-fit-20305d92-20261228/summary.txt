@@ -1,0 +1,35 @@
+# Summary generated from the probe logs and label tables (created December 28, 2026; times are UTC)
+
+## BEFORE the fix, src 4e6ff26a
+05:30:24 whole client, 200%: career labels=1596 spills=3 largestTolerated=2.57,2.00
+05:31:17 whole client, 100%: career labels=1596 spills=0 largestTolerated=2.29,1.00
+05:31:44 whole client, 150%: career labels=1596 spills=0 largestTolerated=2.43,2.00
+05:32:35 whole client, 100%: match labels=3056 spills=12 largestTolerated=2.78,1.80
+05:33:15 whole client, 150%: match labels=3056 spills=0 largestTolerated=3.00,2.00
+05:34:01 whole client, 200%: match labels=3056 spills=16 largestTolerated=2.98,2.39
+every pairing, 200%, NEW messages: 38 of 976 spill
+every pairing, 200%, OLD messages: 0 of 1464 spill
+checks passed=7 failed=3
+
+## AFTER the fix, commit 20305d92
+05:42:04 four messages, 100%: captures=20
+05:42:39 four messages, 150%: captures=20
+05:43:16 four messages, 200%: captures=20
+05:43:57 four messages, 200% with long names: captures=20
+05:49:59 whole client, 100%: match labels=3056 spills=0 largestTolerated=3.00,1.80
+05:50:24 whole client, 100%: career labels=1596 spills=0 largestTolerated=2.86,1.00
+05:50:58 whole client, 150%: match labels=3056 spills=0 largestTolerated=3.00,2.00
+05:51:23 whole client, 150%: career labels=1596 spills=0 largestTolerated=2.71,2.00
+05:51:56 whole client, 200%: match labels=3056 spills=0 largestTolerated=3.50,2.39
+05:52:20 whole client, 200%: career labels=1596 spills=0 largestTolerated=2.86,2.00
+05:53:37 whole client, 100%: match labels=3056 spills=0 largestTolerated=3.00,1.80
+06:04:32 whole client, 100%: load labels=288 spills=0 largestTolerated=2.86,1.00
+06:04:53 whole client, 150%: load labels=288 spills=0 largestTolerated=2.71,2.00
+06:05:14 whole client, 200%: load labels=288 spills=0 largestTolerated=2.86,2.00
+every pairing, 100%, NEW messages: 0 of 976 spill
+every pairing, 100%, OLD messages: 0 of 1464 spill
+every pairing, 150%, NEW messages: 0 of 976 spill
+every pairing, 150%, OLD messages: 0 of 1464 spill
+every pairing, 200%, NEW messages: 0 of 976 spill
+every pairing, 200%, OLD messages: 0 of 1464 spill
+checks passed=436 failed=0

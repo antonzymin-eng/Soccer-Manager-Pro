@@ -1,6 +1,28 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 28, 2026 (PR #604 merged with main) (v2.412) — **New:**
+**Last Updated:** December 28, 2026 (wrapped text tests) (v2.415) — **New:** `src/match-client-unity/AssemblyInfo.cs` (v1.0),
+`src/match-client-unity/tests/S0TextTests.cs` (v1.0), `src/match-client-unity/tests/match-client-unity-tests.asmdef` and their `.meta` files.
+**Evidence** `docs/tracking/evidence/host-text-fit-20305d92-20261228/`: added `s0text-tests.txt`, `s0text-tests-results.xml.xz` and
+`probe-source/mut.py.txt`; repaired `labels-before.tsv.xz` and `labels-after.tsv.xz`; updated `README.md` and `SHA256SUMS`.
+**Modified:** `tools/dotnet-ci/generate_projects.py`, `tools/tests/test_pr_coverage_settings.py`, `src/match-client-unity/README.md`,
+`docs/tracking/open-issues-resolved.md`, `docs/tracking/CHANGELOG.md`, `docs/tracking/CHANGELOG-src.md` and this manifest.
+
+**Last Updated (prior):** December 28, 2026 (wrapped text fix) (v2.414) — **New:** `src/match-client-unity/S0Text.cs` (v1.0) and `S0Text.cs.meta`.
+**New evidence directory** `docs/tracking/evidence/host-text-fit-20305d92-20261228/` (`README.md`, `SHA256SUMS`, `summary.txt`,
+`label-comparison.txt`, `source-identity.txt`, `compile.txt`, `editmode-summary.txt`, `editmode-clientapp-results.xml.xz`, two probe logs,
+two label tables, four image `.tar` files and `probe-source/`). **Modified:** `src/match-client-unity/S0UiFactory.cs` (v1.4),
+`src/match-client-unity/S0ReservedReason.cs` (v1.1), `src/match-client-unity/README.md`, `tools/dotnet-ci/check_evidence_manifests.py` and
+`tools/tests/test_evidence_manifests.py` (97 registered directories), `docs/tracking/open-issues.md`,
+`docs/tracking/open-issues-resolved.md`, `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md`,
+`docs/tracking/CHANGELOG-src.md` and this manifest.
+
+**Last Updated (prior):** December 27, 2026 (substitution text-size check) (v2.413) — **New evidence directory**
+`docs/tracking/evidence/host-pr602-text-176c8647-20261227/` (`README.md`, `SHA256SUMS`, `summary.txt`, `probe-log.txt.xz`, `source-identity.txt`,
+`compile.txt`, five image `.tar` files and `probe-source/`). **Modified:** `tools/dotnet-ci/check_evidence_manifests.py` and
+`tools/tests/test_evidence_manifests.py` (96 registered directories), `docs/tracking/open-issues.md`,
+`docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest.
+
+**Last Updated (prior):** December 28, 2026 (PR #604 merged with main) (v2.412) — **New:**
 `docs/tracking/evidence/ukraine-season-calendar-20261226/SHA256SUMS`.
 **Modified:** `tools/dotnet-ci/check_evidence_manifests.py` and
 `tools/tests/test_evidence_manifests.py` (four model evidence directories registered, 95 in total),
@@ -4353,7 +4375,7 @@ It adds a skin over `match-client-core`, never engine-facing logic — every ren
 `SHIM_EXCLUDED_ASMDEFS`, so it is never generated, compiled, or referenced on Linux — it is verifiable
 only on the pinned Unity host (`certification-platform.md` v1.4, now v1.6, ✅ PINNED since July 19, 2026). This is
 the reason the determinism-bearing half lives in the host-free sibling above, and why this file's own
-correctness rests on manual review rather than the `dotnet-ci` gate — see its four AR rounds' worth of
+correctness rests on manual review and, for `S0Text`, the Unity-only `tests/` rather than the `dotnet-ci` gate — see its four AR rounds' worth of
 findings (H1-H6, M1-M22, L1-L13) for what that review caught.
 
 | File | Purpose |
@@ -4366,6 +4388,9 @@ findings (H1-H6, M1-M22, L1-L13) for what that review caught.
 | `MatchClientBehaviour.cs` | **P4b, LANDED August 15, 2026** — the PlayerLoop host: owns a `MatchSession`, reads `TryGetLatestFrame` each `Update` via the new `LiveFrameLatch`, and binds `AgentRenderModel`/`BallRenderModel`/`PitchMarking` onto scene objects (transforms, `MaterialPropertyBlock` colour, camera pose, a ground-click ray). States and enforces the prefab contract (neutral root; flat-vs-volumetric unit sizing; the colour-property name; no world-space `LineRenderer`) at instantiation, rejecting the client by name+reason rather than throwing into a live `MonoBehaviour`. Four AR rounds landed against it: round 1 (H1-H3 + 9M + 5L), round 2 (H4-H6, then M10-M13/L6-L8), round 3 (0H + M14-M18/L9-L11), round 4 (0H + M19-M22/L12-L13) — see this file's own `VersionHistory` block for the per-finding detail. Excluded from the `dotnet-ci` gate by design (above); reviewed by hand |
 | `DevelopmentMatchHost.cs` | P5b lifecycle/identity candidate; see validation record |
 | `DevelopmentMatchHost.cs.meta` | Stable Unity asset identity |
+| `S0Text.cs` / `.meta` | The S0 label: measured and drawn at one wrapping width |
+| `AssemblyInfo.cs` / `.meta` | `InternalsVisibleTo` for the tests below |
+| `tests/` | `TacticalDirector.MatchClientUnity.Tests`: Unity-only EditMode checks of `S0Text`; also excluded from the shim gate |
 
 ---
 

@@ -1,0 +1,15 @@
+#!/bin/bash
+# fit.sh <scale> <career|match> : one part of the whole-client text-fit audit (part: career, load or match)
+D="$(cd "$(dirname "$0")" && pwd)"; U="bash $D/u.sh"; L=$D/run/probe-log.txt
+$U stop | tail -1; sleep 3
+# The isolated save folder of this scratch worktree only; the load part opens this frozen save.
+C="$(cygpath "$LOCALAPPDATA")/../LocalLow/DefaultCompany/System XI textcheck/careers"; cp "$D"/careers/* "$C"/
+$U open Assets/Scenes/Scene.unity | tail -1
+$U set S0Probe.Pseudo false >/dev/null; $U set S0Probe.LongNames false >/dev/null
+$U call S0HostLayout.SetTextScale $1 | tail -1
+$U play | tail -1; sleep 8
+UCMD_WAIT=120 $U state | tail -1 | cut -c1-90
+b=$(wc -l < $L 2>/dev/null || echo 0)
+$U run S0HostTextFit.Run $2 | tail -1
+timeout 540 bash -c "until tail -n +$((b+1)) $L 2>/dev/null | grep -q 'ABORT\|EXCEPTION\|text check done'; do sleep 2; done" || echo "still running"
+tail -n +$((b+1)) $L | grep -E 'FAIL|SPILL|FIT |ABORT|EXCEPTION|refused|click on null|TOTAL|career |save folder|loadedHash|text check done' | cut -c1-330

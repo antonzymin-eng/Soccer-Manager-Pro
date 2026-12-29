@@ -1,0 +1,9 @@
+import sys,re
+src,dst,m=sys.argv[1:4]; s=open(src,encoding='utf-8',newline='').read().replace('\r\n','\n')
+def r(a,b):
+    global s; assert s.count(a)==1,a; s=s.replace(a,b)
+i=s.index("        /// <summary><see cref=\"Text\"/>'s own mesh"); j=s.index("            m_DisableFontTextureRebuiltCallback = false;\n        }\n")+len("            m_DisableFontTextureRebuiltCallback = false;\n        }\n")
+if m in('old','height-only'): s=s[:i]+s[j:]
+if m in('old','draw-only'): r('public override float preferredHeight => MeasureHeight(text);','public override float preferredHeight => base.preferredHeight;')
+if m=='exact-width': r('WrapWidth => Mathf.Ceil(rectTransform.rect.width);','WrapWidth => rectTransform.rect.width;')
+open(dst,'w',encoding='utf-8',newline='\n').write(s)
