@@ -1,0 +1,238 @@
+// Whole-client text-fit audit (pinned host, December 27, 2026). Editor-only and untracked; archived with the
+// evidence, never shipped. On every screen it compares the height each visible label was given with the height its
+// text needs at the exact width it is drawn at, and with the height Unity's pixel-rounded measurement asks for.
+// Career saves go to a separate persistentDataPath (product name changed in the scratch worktree only).
+
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using UnityEngine;
+using UnityEngine.UI;
+using TacticalDirector.ClientApp;
+using P = S0HostProbe;
+
+public static class S0HostTextFit
+{
+    static readonly int[,] Sizes = { { 1366, 768 }, { 1920, 1080 }, { 2560, 1440 }, { 800, 1000 } };
+    static int _spills, _texts;
+    static ClientCareerCoordinator Career => P.Get<ClientCareerCoordinator>(P.Screens, "_career");
+    static Button B(string f) => P.ButtonField(f);
+    static string L(string k) => P.View.Text.Label(k);
+    static string C(string k) => P.Get<CareerScreenText>(P.Screens, "_careerText").Label(k);
+    static Func<bool> Idle => () => Career.IsInitialized && !Career.IsBusy;
+
+    static string PathOf(Transform t)
+    {
+        var sb = new StringBuilder(t.name + "." + t.GetSiblingIndex());
+        for (t = t.parent; t != null && t.parent != null; t = t.parent) sb.Insert(0, t.name + "." + t.GetSiblingIndex() + "/");
+        return sb.ToString();
+    }
+
+    static float Need(Text t, float width) =>
+        t.cachedTextGeneratorForLayout.GetPreferredHeight(t.text, t.GetGenerationSettings(new Vector2(width, 0))) / t.pixelsPerUnit;
+
+    static readonly System.Reflection.MethodInfo Populate = typeof(Text).GetMethod("OnPopulateMesh", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic, null, new[] { typeof(VertexHelper) }, null);
+
+    /// <summary>How far, in pixels, the glyphs the label really draws pass its rect: left or right, and below or above.</summary>
+    public static Vector2 Overrun(Text t)
+    {
+        using (var mesh = new VertexHelper())
+        {
+            Populate.Invoke(t, new object[] { mesh }); // virtual: the label's own drawing code
+            Rect r = t.rectTransform.rect;
+            float x = 0, y = 0;
+            var v = new UIVertex();
+            for (int i = 0; i + 3 < mesh.currentVertCount; i += 4)
+            {
+                mesh.PopulateUIVertex(ref v, i); Vector3 a = v.position;
+                mesh.PopulateUIVertex(ref v, i + 2); Vector3 b = v.position;
+                if (Mathf.Abs(a.x - b.x) < 0.01f || Mathf.Abs(a.y - b.y) < 0.01f) continue; // spaces and line breaks
+                y = Mathf.Max(y, r.yMin - Mathf.Min(a.y, b.y), Mathf.Max(a.y, b.y) - r.yMax);
+                x = Mathf.Max(x, r.xMin - Mathf.Min(a.x, b.x), Mathf.Max(a.x, b.x) - r.xMax);
+            }
+            return new Vector2(x, y);
+        }
+    }
+
+    /// <summary>
+    /// Spilled: a glyph more than 3 px above or below its rect (one line is at least 14 px), or further sideways than
+    /// 3 px plus 0.05 of the font size: glyph boxes have a margin, and the last glyph of a bold right-aligned text overhangs.
+    /// </summary>
+    public static bool Spills(Text t, Vector2 over) => over.y > 3f || over.x > 3f + 0.05f * t.fontSize;
+
+    static float _maxX, _maxY;
+
+    static void Audit(string state)
+    {
+        Canvas.ForceUpdateCanvases();
+        string tag = state + "-" + Screen.width + "x" + Screen.height + "-s" + Mathf.RoundToInt(P.View.Configuration.TextScale * 100);
+        int n = 0, spill = 0, tight = 0;
+        var tsv = new StringBuilder();
+        foreach (Text t in UnityEngine.Object.FindObjectsByType<Text>(FindObjectsSortMode.None))
+        {
+            if (!t.isActiveAndEnabled || t.canvas == null || !t.canvas.isActiveAndEnabled || string.IsNullOrEmpty(t.text)) continue;
+            float w = t.rectTransform.rect.width, h = t.rectTransform.rect.height;
+            float exact = Need(t, w), rounded = Need(t, t.GetPixelAdjustedRect().width);
+            Vector2 over = Overrun(t);
+            bool bad = Spills(t, over);
+            if (!bad) { _maxX = Mathf.Max(_maxX, over.x); _maxY = Mathf.Max(_maxY, over.y); }
+            n++;
+            if (bad) spill++;
+            if (rounded < exact - 1f) tight++;
+            tsv.Append(tag).Append('\t').Append(PathOf(t.transform)).Append('\t').Append(w.ToString("F3")).Append('\t').Append(h.ToString("F2")).Append('\t')
+               .Append(exact.ToString("F2")).Append('\t').Append(rounded.ToString("F2")).Append('\t').Append(over.x.ToString("F2")).Append('\t').Append(over.y.ToString("F2")).Append('\t').Append(t.cachedTextGenerator.lineCount).Append('\t').Append(bad ? "SPILL" : "fits").Append('\t').Append(t.text.Replace("\n", "\\n").Replace("\t", " ")).Append('\n');
+            if (bad) P.Log("SPILL " + tag + " width=" + w.ToString("F3") + " height=" + h.ToString("F1") + " need=" + exact.ToString("F1") + " rounded=" + rounded.ToString("F1") + " glyphsOutside=" + over.ToString("F1") + " " + PathOf(t.transform) + " '" + t.text.Replace("\n", "\\n").Substring(0, Math.Min(160, t.text.Replace("\n", "\\n").Length)) + "'");
+        }
+        File.AppendAllText(Path.Combine(P.OutDir, "textfit.tsv"), tsv.ToString(), Encoding.UTF8);
+        _spills += spill; _texts += n;
+        P.Log("FIT " + tag + " screen=" + P.View.Screen + " labels=" + n + " spills=" + spill + " roundedWidthTooShort=" + tight + " layoutFailures=" + P.Screens.PitchLayoutFailureCount);
+    }
+
+    static IEnumerator All(string state, bool shot = false)
+    {
+        for (int i = 0; i < Sizes.GetLength(0); i++)
+        {
+            int w = Sizes[i, 0], h = Sizes[i, 1];
+            P.SetGameViewSize(w, h);
+            yield return P.Frames(4);
+            for (int f = 0; f < 600 && (Screen.width != w || Screen.height != h); f++) yield return null;
+            yield return P.Frames(4);
+            if (Screen.width != w || Screen.height != h) P.Check(false, "size applied " + w + "x" + h);
+            Audit(state);
+            if (shot) { P.Shot("fit-" + state + "-" + w + "x" + h + "-s" + Mathf.RoundToInt(P.View.Configuration.TextScale * 100)); yield return null; }
+        }
+    }
+
+    static IEnumerator SetPaused(bool paused)
+    {
+        if (P.View.IsPaused != paused) { P.Click(B("_pause")); yield return P.Frames(3); }
+    }
+
+    /// <summary>One part, career, load or match, so that each run stays short.</summary>
+    public static IEnumerator Run(string part)
+    {
+        _spills = _texts = 0; _maxX = _maxY = 0;
+        yield return P.Frames(10);
+        P.Log("save folder " + (Application.persistentDataPath.EndsWith("System XI textcheck") ? "isolated" : "NOT ISOLATED"));
+        if (!Application.persistentDataPath.EndsWith("System XI textcheck")) { P.Log("ABORT save folder"); yield break; }
+        P.Log("loadedHash=" + P.Screens.LoadedContentSha256 + " scale=" + P.View.Configuration.TextScale + " labelType=" + UnityEngine.Object.FindFirstObjectByType<Text>().GetType().Name);
+        yield return Idle;
+
+        yield return part == "career" ? CareerPart() : part == "load" ? LoadPart() : MatchPart();
+        P.SetGameViewSize(1920, 1080);
+        P.Log("TOTAL " + part + " labels=" + _texts + " spills=" + _spills + " largestTolerated=" + _maxX.ToString("F2") + "," + _maxY.ToString("F2"));
+        P.Check(_spills == 0, "every label fits its rect");
+        P.Log("text check done");
+    }
+
+    /// <summary>Load Career with a saved slot, then the career resumed from it.</summary>
+    static IEnumerator LoadPart()
+    {
+        P.Begin("load");
+        P.Click(P.FindButton(C("load"))); yield return P.Frames(3); yield return Idle; yield return P.Frames(3);
+        P.Check(P.View.Screen == ClientScreens.LoadCareer, "Load Career open");
+        yield return All("career-load", true);
+        P.Click(P.Get<List<Button>>(P.Screens, "_careerLoadButtons").First(b => b.IsInteractable())); yield return P.Frames(3); yield return Idle; yield return P.Frames(3);
+        P.Check(P.View.Screen == ClientScreens.CareerHome, "saved career open");
+        yield return All("career-loaded-home");
+    }
+
+    static IEnumerator CareerPart()
+    {
+        P.Begin("career");
+        yield return All("menu", true);
+        P.Click(P.FindButton(C("new"))); yield return P.Frames(3); yield return Idle; yield return P.Frames(3);
+        yield return All("career-new");
+        if (!Career.CanContinue)
+        {
+            var clubs = P.Get<List<Button>>(P.Screens, "_careerClubButtons");
+            P.Click(clubs[0]); yield return P.Frames(3);
+            yield return All("career-new-chosen");
+            P.Click(B("_careerStart"));
+        }
+        else
+        {
+            P.Click(P.Get<List<Button>>(P.Screens, "_careerIdleButtons").First(b => b.gameObject.activeInHierarchy && P.LabelOf(b) == C("back")));
+            yield return P.Frames(3);
+            P.Click(P.FindButton(C("load"))); yield return P.Frames(3); yield return Idle; yield return P.Frames(3);
+            yield return All("career-load");
+            P.Click(P.Get<List<Button>>(P.Screens, "_careerIdleButtons").First(b => b.gameObject.activeInHierarchy && P.LabelOf(b) == C("back")));
+            yield return P.Frames(3);
+            P.Click(B("_careerContinue"));
+        }
+        yield return P.Frames(3); yield return Idle; yield return P.Frames(3);
+        P.Log("career screen=" + P.View.Screen + " next=" + Career.Home.NextAction);
+        // Results are not saved. Each run starts a new career and shows results text recorded from a really played round.
+        string recorded = Path.Combine(P.OutDir, "..", "results.txt");
+        if (File.Exists(recorded))
+        {
+            Text results = P.Get<Text>(P.Screens, "_careerRoundResults");
+            results.gameObject.SetActive(true); results.text = File.ReadAllText(recorded); yield return P.Frames(3);
+        }
+        for (int i = 0; i < 12 && !P.Get<Text>(P.Screens, "_careerRoundResults").gameObject.activeInHierarchy; i++)
+        {
+            P.Click(B("_careerProgress")); yield return P.Frames(3); yield return Idle; yield return P.Frames(3);
+        }
+        P.Log("career after progress next=" + Career.Home.NextAction + " results=" + P.Get<Text>(P.Screens, "_careerRoundResults").gameObject.activeInHierarchy);
+        yield return All("career-home", true);
+        P.Click(B("_careerScheduleToggle")); yield return P.Frames(3);
+        yield return All("career-fixtures");
+        P.Click(B("_careerCalendar")); yield return P.Frames(3);
+        yield return All("career-calendar");
+        P.Click(B("_careerScheduleToggle")); yield return P.Frames(3);
+        P.Click(B("_openCareerSquad")); yield return P.Frames(5);
+        yield return All("career-squad");
+        P.Click(B("_careerSquadBack")); yield return P.Frames(5);
+        P.Click(B("_openCareerAvailability")); yield return P.Frames(5);
+        yield return All("career-availability");
+        P.Click(B("_careerAvailabilityBack")); yield return P.Frames(5);
+        P.Click(P.FindButton(C("quit"))); 
+    }
+
+    static IEnumerator MatchPart()
+    {
+        P.Begin("match");
+        P.Click(P.FindButton(L("action.demo"))); yield return P.Frames(5);
+        yield return All("team-selection");
+        P.Click(P.FindButton(L("action.start")));
+        yield return (Func<bool>)(() => !P.View.Frame.IsEmpty);
+        yield return (Func<bool>)(() => P.Session.CurrentTick >= 300);
+        Button[] ment = P.Get<Button[]>(P.Screens, "_mentalityChoices");
+        for (int r = 0; r < 7; r++)
+        {
+            yield return SetPaused(true);
+            P.Click(B("_mentality")); yield return P.Frames(3);
+            P.Click(ment[(r * 2 + 1) % 7]); yield return P.Frames(2);
+            P.Click(B("_submit")); yield return P.Frames(3);
+            yield return SetPaused(false);
+            yield return P.Frames(30);
+        }
+        yield return SetPaused(true);
+        yield return All("match-paused", true);
+        P.Click(B("_statisticsToggle")); yield return P.Frames(3);
+        P.Click(B("_earlierToggle")); yield return P.Frames(3);
+        yield return All("match-statistics-history", true);
+        P.Click(B("_mentality")); yield return P.Frames(3);
+        P.Click(P.FindButton(L("action.compare"))); yield return P.Frames(3);
+        yield return All("dialog-mentality");
+        P.Click(P.FindButton(L("action.cancel"))); yield return P.Frames(3);
+        P.Click(B("_substitution")); yield return P.Frames(3);
+        yield return All("dialog-substitution");
+        P.Click(P.FindButton(L("action.cancel"))); yield return P.Frames(3);
+        // The playback box reserves the height of its tallest reason; show each speed limit.
+        for (int i = 0; i < 10 && P.View.CanFaster; i++) { P.Click(B("_faster")); yield return P.Frames(2); }
+        yield return All("match-fastest");
+        for (int i = 0; i < 10 && P.View.CanSlower; i++) { P.Click(B("_slower")); yield return P.Frames(2); }
+        yield return All("match-slowest");
+        yield return S0HostSubstitutionText.ForceFullTime();
+        yield return SetPaused(false);
+        yield return (Func<bool>)(() => P.View.IsFullTime);
+        yield return P.Frames(5);
+        yield return All("match-full-time");
+        P.Click(B("_report")); yield return P.Frames(5);
+        yield return All("report");
+    }
+}

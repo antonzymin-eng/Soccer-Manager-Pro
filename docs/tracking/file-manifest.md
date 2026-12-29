@@ -1,13 +1,13 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 29, 2026 (PR #607 review) (v2.417) — **New (each with its `.meta`), all v1.0:** `src/match-client-core/MatchEvent.cs`,
+**Last Updated:** December 29, 2026 (PR #607 review) (v2.421; first recorded as v2.417) — **New (each with its `.meta`), all v1.0:** `src/match-client-core/MatchEvent.cs`,
 `MatchEventLog.cs` and `src/match-client-core/tests/MatchEventLogTests.cs`. **Modified:** `src/match-client-core/SessionMatchAnalytics.cs` (v1.1),
 `MatchIdentityContext.cs` (v1.1), `match-client-core.asmdef`, `tests/match-client-core-tests.asmdef`; `src/client-app/MatchWindowLayout.cs` (v1.1),
 `S0MatchSheets.cs` (v1.1), `S0ScreenPresenter.cs` (v1.8) and their tests `MatchWindowLayoutTests.cs` (v1.1), `S0MatchSheetsTests.cs` (v1.1),
 `S0ScreenPresentationTests.cs` (v1.11); `src/match-client-unity/MatchClientBehaviour.cs` (v1.14), `S0ScreensBehaviour.Match.cs` (v1.1),
 `S0UiConstants.cs` (v1.5), `README.md`; `docs/tracking/interactive-unity-client-design.md`, `CHANGELOG.md`, `CHANGELOG-src.md` and this manifest.
 
-**Last Updated (prior):** December 29, 2026 (Match View fills the window) (v2.416) — **New (each with its `.meta`), all v1.0:**
+**Last Updated (prior):** December 29, 2026 (Match View fills the window) (v2.420; first recorded as v2.416) — **New (each with its `.meta`), all v1.0:**
 `src/client-app/MatchWindowLayout.cs`, `S0MatchSheets.cs`, `src/client-app/tests/MatchWindowLayoutTests.cs`, `S0MatchSheetsTests.cs` and
 `src/match-client-unity/S0ScreensBehaviour.Match.cs`. **Removed (with its `.meta`):** `src/match-client-unity/S0BodyLayout.cs`.
 **Modified:** `src/client-app/S0FocusNavigation.cs` (v2.0), `S0ScreenContent.cs` (v1.8), `S0ScreenLayout.cs` (v2.0), `S0ScreenPresenter.cs` (v1.7),
@@ -15,28 +15,56 @@
 `S0ScreenPresentationTests.cs` (v1.10), `S0TextFormatterTests.cs` (v1.5); `src/match-client-core/PitchCameraRig.cs` (v1.3) and
 `tests/PitchCameraRigTests.cs` (v1.3); `src/match-client-unity/MatchClientBehaviour.cs` (v1.13), `S0PitchLayout.cs` (v2.0),
 `S0ScreensBehaviour.cs` (v1.20), `S0ScreensBehaviour.Career.cs` (v1.16), `S0ScreensBehaviour.Season.cs` (v1.2), `S0UiConstants.cs` (v1.4),
-`S0UiFactory.cs` (v1.5), `README.md`; `docs/design/ux-s0-binding-contracts.md` (v0.14), `docs/tracking/interactive-unity-client-design.md` (v0.50),
+`S0UiFactory.cs` (v1.7), `README.md`; `docs/design/ux-s0-binding-contracts.md` (v0.14), `docs/tracking/interactive-unity-client-design.md` (v0.50),
 `docs/agent-guides/project-reference.md`, `open-issues.md`, `CHANGELOG.md`, `CHANGELOG-src.md` and this manifest.
 
-**Last Updated (prior):** December 29, 2026 (PR #606 second review) (v2.415) — **New (with its `.meta`):** `src/match-client-unity/S0ScrollRect.cs` (v1.0).
-**Modified:** `src/client-app/CareerScreenText.cs` (v1.15), `src/client-app/tests/CareerScreenTextTests.cs` (v1.11),
-`src/match-client-unity/S0ScreensBehaviour.Season.cs` (v1.2), `S0UiFactory.cs` (v1.5), `CHANGELOG.md`, `CHANGELOG-src.md` and this manifest.
+**Last Updated (prior):** December 29, 2026 (PR #606 merged with main; third review) (v2.419) — **New (with its `.meta`):**
+`src/match-client-unity/tests/S0ScrollRectTests.cs` (v1.0). **Removed (with its `.meta`):** `src/match-client-unity/S0Label.cs`.
+**Modified:** `src/match-client-unity/S0Text.cs` (v1.1), `S0ScrollRect.cs` (v1.1), `S0UiFactory.cs` (v1.6; both sides combined),
+`tests/S0TextTests.cs` (v1.1), `README.md`; `docs/agent-guides/project-reference.md`, `docs/tracking/open-issues.md`, `CHANGELOG.md`,
+`CHANGELOG-src.md` and this manifest. This branch's earlier entries move up by three because main took v2.413 to v2.415.
 
-**Last Updated (prior):** December 28, 2026 (PR #606 review fixes) (v2.414) — **Modified:** `src/client-app/CareerScreenText.cs` (v1.14),
+**Last Updated (prior):** December 29, 2026 (PR #606 second review) (v2.418; first recorded as v2.415) — **New (with its `.meta`):** `src/match-client-unity/S0ScrollRect.cs` (v1.0).
+**Modified:** `src/client-app/CareerScreenText.cs` (v1.15), `src/client-app/tests/CareerScreenTextTests.cs` (v1.11),
+`src/match-client-unity/S0ScreensBehaviour.Season.cs` (v1.2), `S0UiFactory.cs` (v1.6), `CHANGELOG.md`, `CHANGELOG-src.md` and this manifest.
+
+**Last Updated (prior):** December 28, 2026 (PR #606 review fixes) (v2.417; first recorded as v2.414) — **Modified:** `src/client-app/CareerScreenText.cs` (v1.14),
 `src/client-app/tests/CareerScreenTextTests.cs` (v1.10), `src/match-client-unity/S0ScreensBehaviour.cs` (v1.19),
 `S0ScreensBehaviour.Career.cs` (v1.15), `S0ScreensBehaviour.Season.cs` (v1.1), `CHANGELOG.md`, `CHANGELOG-src.md` and this manifest.
 
-**Last Updated (prior):** December 28, 2026 (career screens follow the mockups) (v2.413) — **New (each with its `.meta`):**
+**Last Updated (prior):** December 28, 2026 (career screens follow the mockups) (v2.416; first recorded as v2.413) — **New (each with its `.meta`):**
 `src/match-client-unity/S0FlowRow.cs`, `S0Label.cs`, `S0PanelGrid.cs`, `S0ScreensBehaviour.Season.cs`, `S0ScrollArea.cs` and
 `S0TextTable.cs`, all v1.0. **Removed (each with its `.meta`):** `src/client-app/CareerFixturePage.cs` and `CareerStandingsPage.cs`.
 **Modified:** `src/client-app/CareerHomeViewModel.cs` (v1.4), `CareerScreenText.cs` (v1.13), `CareerSquadViewModel.cs` (v1.2),
 `NewCareerViewModel.cs` (v1.1); `src/client-app/tests/CareerScreenTextTests.cs` (v1.9), `CareerScreensTests.cs` (v1.9),
 `CareerStandingsOrderTests.cs` (v1.2), `ClientCareerCoordinatorTests.cs` (v1.18); `src/match-client-unity/S0ControlSkin.cs` (v1.1),
-`S0ScreensBehaviour.Career.cs` (v1.14), `S0ScreensBehaviour.cs` (v1.18), `S0UiConstants.cs` (v1.3), `S0UiFactory.cs` (v1.4), `README.md`;
+`S0ScreensBehaviour.Career.cs` (v1.14), `S0ScreensBehaviour.cs` (v1.18), `S0UiConstants.cs` (v1.3), `S0UiFactory.cs` (v1.5), `README.md`;
 `tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt` (v2.7) and `driver-check/` (`UnityStubs.cs.txt`, `Harness.cs.txt`,
 `HarnessResume.cs.txt`); `docs/tracking/interactive-unity-client-design.md` (v0.49), `pm2-acceptance-host-runbook.md` (v0.15),
 `path-to-playable-roadmap.md` (v1.34), `open-issues.md`, `CHANGELOG.md`, `CHANGELOG-src.md`, `docs/agent-guides/project-reference.md`
 and this manifest.
+
+**Last Updated (prior):** December 28, 2026 (wrapped text tests) (v2.415) — **New:** `src/match-client-unity/AssemblyInfo.cs` (v1.0),
+`src/match-client-unity/tests/S0TextTests.cs` (v1.0), `src/match-client-unity/tests/match-client-unity-tests.asmdef` and their `.meta` files.
+**Evidence** `docs/tracking/evidence/host-text-fit-20305d92-20261228/`: added `s0text-tests.txt`, `s0text-tests-results.xml.xz` and
+`probe-source/mut.py.txt`; repaired `labels-before.tsv.xz` and `labels-after.tsv.xz`; updated `README.md` and `SHA256SUMS`.
+**Modified:** `tools/dotnet-ci/generate_projects.py`, `tools/tests/test_pr_coverage_settings.py`, `src/match-client-unity/README.md`,
+`docs/tracking/open-issues-resolved.md`, `docs/tracking/CHANGELOG.md`, `docs/tracking/CHANGELOG-src.md` and this manifest.
+
+**Last Updated (prior):** December 28, 2026 (wrapped text fix) (v2.414) — **New:** `src/match-client-unity/S0Text.cs` (v1.0) and `S0Text.cs.meta`.
+**New evidence directory** `docs/tracking/evidence/host-text-fit-20305d92-20261228/` (`README.md`, `SHA256SUMS`, `summary.txt`,
+`label-comparison.txt`, `source-identity.txt`, `compile.txt`, `editmode-summary.txt`, `editmode-clientapp-results.xml.xz`, two probe logs,
+two label tables, four image `.tar` files and `probe-source/`). **Modified:** `src/match-client-unity/S0UiFactory.cs` (v1.4),
+`src/match-client-unity/S0ReservedReason.cs` (v1.1), `src/match-client-unity/README.md`, `tools/dotnet-ci/check_evidence_manifests.py` and
+`tools/tests/test_evidence_manifests.py` (97 registered directories), `docs/tracking/open-issues.md`,
+`docs/tracking/open-issues-resolved.md`, `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md`,
+`docs/tracking/CHANGELOG-src.md` and this manifest.
+
+**Last Updated (prior):** December 27, 2026 (substitution text-size check) (v2.413) — **New evidence directory**
+`docs/tracking/evidence/host-pr602-text-176c8647-20261227/` (`README.md`, `SHA256SUMS`, `summary.txt`, `probe-log.txt.xz`, `source-identity.txt`,
+`compile.txt`, five image `.tar` files and `probe-source/`). **Modified:** `tools/dotnet-ci/check_evidence_manifests.py` and
+`tools/tests/test_evidence_manifests.py` (96 registered directories), `docs/tracking/open-issues.md`,
+`docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest.
 
 **Last Updated (prior):** December 28, 2026 (PR #604 merged with main) (v2.412) — **New:**
 `docs/tracking/evidence/ukraine-season-calendar-20261226/SHA256SUMS`.
@@ -4391,7 +4419,7 @@ It adds a skin over `match-client-core`, never engine-facing logic — every ren
 `SHIM_EXCLUDED_ASMDEFS`, so it is never generated, compiled, or referenced on Linux — it is verifiable
 only on the pinned Unity host (`certification-platform.md` v1.4, now v1.6, ✅ PINNED since July 19, 2026). This is
 the reason the determinism-bearing half lives in the host-free sibling above, and why this file's own
-correctness rests on manual review rather than the `dotnet-ci` gate — see its four AR rounds' worth of
+correctness rests on manual review and, for `S0Text` and `S0ScrollRect`, the Unity-only `tests/` rather than the `dotnet-ci` gate — see its four AR rounds' worth of
 findings (H1-H6, M1-M22, L1-L13) for what that review caught.
 
 | File | Purpose |
@@ -4399,7 +4427,6 @@ findings (H1-H6, M1-M22, L1-L13) for what that review caught.
 | `S0ScreensBehaviour.Career.cs` / `.meta` | Career Main Menu, New Career and Load Career on the mockup shell, over cached worker snapshots |
 | `S0ScreensBehaviour.Season.cs` / `.meta` | Season bar and menu, Career Home cards, Fixtures, Squad and Availability |
 | `S0FlowRow.cs` / `.meta` | Wrapping bar with a right-aligned group |
-| `S0Label.cs` / `.meta` | Text whose wrapped height is also its minimum height |
 | `S0PanelGrid.cs` / `.meta` | Weighted card columns that stack when they do not fit |
 | `S0ScrollArea.cs` / `.meta` | Card scroll area that follows the grid's columns or stacked mode |
 | `S0TextTable.cs` / `.meta` | Pooled table rows with shared column widths |
@@ -4410,6 +4437,9 @@ findings (H1-H6, M1-M22, L1-L13) for what that review caught.
 | `MatchClientBehaviour.cs` | **P4b, LANDED August 15, 2026** — the PlayerLoop host: owns a `MatchSession`, reads `TryGetLatestFrame` each `Update` via the new `LiveFrameLatch`, and binds `AgentRenderModel`/`BallRenderModel`/`PitchMarking` onto scene objects (transforms, `MaterialPropertyBlock` colour, camera pose, a ground-click ray). States and enforces the prefab contract (neutral root; flat-vs-volumetric unit sizing; the colour-property name; no world-space `LineRenderer`) at instantiation, rejecting the client by name+reason rather than throwing into a live `MonoBehaviour`. Four AR rounds landed against it: round 1 (H1-H3 + 9M + 5L), round 2 (H4-H6, then M10-M13/L6-L8), round 3 (0H + M14-M18/L9-L11), round 4 (0H + M19-M22/L12-L13) — see this file's own `VersionHistory` block for the per-finding detail. Excluded from the `dotnet-ci` gate by design (above); reviewed by hand |
 | `DevelopmentMatchHost.cs` | P5b lifecycle/identity candidate; see validation record |
 | `DevelopmentMatchHost.cs.meta` | Stable Unity asset identity |
+| `S0Text.cs` / `.meta` | The S0 label: measured and drawn at one wrapping width, and never shorter than its text |
+| `AssemblyInfo.cs` / `.meta` | `InternalsVisibleTo` for the tests below |
+| `tests/` | `TacticalDirector.MatchClientUnity.Tests`: Unity-only EditMode checks of `S0Text` and `S0ScrollRect`; also excluded from the shim gate |
 
 ---
 

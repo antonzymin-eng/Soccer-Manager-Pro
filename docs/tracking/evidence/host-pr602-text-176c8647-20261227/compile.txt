@@ -1,0 +1,10 @@
+Compile excerpt (created December 27, 2026)
+
+Built from '6000.4/staging' branch; Version is '6000.4.9f1 (f7258d6eebbe) revision 16197005'
+First start, Library absent, harness present:
+*** Tundra build success (29.97 seconds), 1221 items updated, 1274 evaluated
+TacticalDirector assemblies: 82
+error CS: 0 in both Editor logs (the first session, and the second one used for the repeated 150% pairing run)
+Warnings outside the harness: ball-physics/tests/BallIntegrationTests.cs(330,19) CS0219;
+  match-client-unity/ClientShellBehaviour.cs(173,34) and (181,17) CS0618. All are known.
+Later builds recompiled only the harness, as routines were added to it.

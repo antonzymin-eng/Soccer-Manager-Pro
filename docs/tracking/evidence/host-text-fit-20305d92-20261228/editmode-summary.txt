@@ -1,0 +1,14 @@
+EditMode summary - commit 20305d92 (created December 28, 2026)
+Run: -runTests -testPlatform EditMode -assemblyNames "TacticalDirector.ClientApp.Tests", batch mode, no harness in the project. Run once.
+It shared the machine with the Editor used for the text checks, so it took longer than usual. No test in it covers S0Text:
+no test assembly references match-client-unity. It shows that the client logic still compiles and passes.
+
+test-run: total="330" passed="325" failed="0" inconclusive="0" skipped="5" start-time="2026-12-28 05:33:30Z" end-time="2026-12-28 05:58:48Z" duration="1518.2557105"
+Non-passing (failed/inconclusive): none
+Skipped:
+  - Tests.PilotPm2ResumeProbeTests.Pm2ResumeProbe_Run: Set TD_PM2_PROBE=straight|save|resume|season.
+  - Tests.S0HighlightDiagnosticTests.S0HighlightDiagnostic_ReportsLevelsAndSaveProvenance: Set TD_HIGHLIGHT_DIAGNOSTIC=all to run the match-highlights measurement.
+  - Tests.S0MovementDiagnosticTests.S0MovementDiagnostic_ReportsPlayerTravelAndSpread: Set TD_MOVEMENT_DIAGNOSTIC=1 to run the S0 player-movement measurement.
+  - Tests.S0SimThroughputDiagnosticTests.S0SimThroughput_Paced_ReportsDeliveredTicksPerSecondAtLadderRungs: Set TD_SIM_THROUGHPUT_DIAGNOSTIC=1 to run the Gate-J J-05 S0 sim-throughput benchmark.
+  - Tests.S0SimThroughputDiagnosticTests.S0SimThroughput_Unpaced_ReportsTicksPerSecondAndCostSplit: Set TD_SIM_THROUGHPUT_DIAGNOSTIC=1 to run the Gate-J J-05 S0 sim-throughput benchmark.
+vs ../host-pr602-1598497c-20261227/: added 0, removed 0, changed result 0

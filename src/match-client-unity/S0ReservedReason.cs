@@ -1,6 +1,6 @@
 // File:     src/match-client-unity/S0ReservedReason.cs
 // Created:  2026-10-29
-// Modified: 2026-10-29
+// Modified: 2026-12-27
 // Author:   —
 // Spec:     S0 binding contracts §3, Code Standards #20
 // Purpose:  PR #518 owner report: a reason box that keeps its height while empty, so the playback reasons
@@ -17,14 +17,14 @@ namespace TacticalDirector.MatchClientUnity
     /// measured at the label's current width and text scale, and an empty box hides its chrome instead of
     /// deactivating, so content below it never moves.
     /// </summary>
-    [RequireComponent(typeof(Text))]
+    [RequireComponent(typeof(S0Text))]
     internal sealed class S0ReservedReason : UIBehaviour, ILayoutElement
     {
-        private Text _label;
+        private S0Text _label;
         private string[] _candidates;
         private Image[] _chrome;
 
-        internal void Bind(Text label, string[] candidates, Image[] chrome)
+        internal void Bind(S0Text label, string[] candidates, Image[] chrome)
         {
             _label = label;
             _candidates = candidates;
@@ -66,13 +66,11 @@ namespace TacticalDirector.MatchClientUnity
             {
                 if (_label == null)
                     return -1;
-                // The same measurement Text.preferredHeight makes, over every candidate rather than the current text.
-                TextGenerationSettings settings = _label.GetGenerationSettings(new Vector2(_label.GetPixelAdjustedRect().size.x, 0f));
-                TextGenerator generator = _label.cachedTextGeneratorForLayout;
-                float height = generator.GetPreferredHeight(_label.text, settings);
+                // The label's own measurement, over every candidate rather than the current text.
+                float height = _label.preferredHeight;
                 for (int i = 0; i < _candidates.Length; i++)
-                    height = Mathf.Max(height, generator.GetPreferredHeight(_candidates[i], settings));
-                return height / _label.pixelsPerUnit;
+                    height = Mathf.Max(height, _label.MeasureHeight(_candidates[i]));
+                return height;
             }
         }
         /// <inheritdoc/>
@@ -84,4 +82,5 @@ namespace TacticalDirector.MatchClientUnity
 #region VersionHistory
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-10-29 | —      | Fixed-height reason box for the playback reasons (PR #518 owner report: the pitch resized on the first and last Faster). |
+// | 1.1     | 2026-12-27 | —      | Measures through `S0Text`, at the width the text wraps at when drawn. |
 #endregion

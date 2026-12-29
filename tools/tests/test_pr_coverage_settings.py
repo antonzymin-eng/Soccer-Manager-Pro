@@ -112,6 +112,13 @@ class PrCoverageSettingsTests(unittest.TestCase):
         self.assertEqual(scope.assemblies, ())
         self.assertEqual(scope.excluded, ("TacticalDirector.MatchClientUnity",))
 
+    def test_ugui_client_tests_are_only_validated_in_unity(self) -> None:
+        generated = PCS.load_asmdefs()
+        self.assertNotIn("TacticalDirector.MatchClientUnity.Tests", generated)
+        scope = PCS.coverage_scope(ROOT, ["src/match-client-unity/tests/S0TextTests.cs"], generated)
+        self.assertNotIn("TacticalDirector.MatchClientUnity", scope.assemblies)
+        self.assertIn("TacticalDirector.MatchClientUnity", scope.excluded)
+
     def test_ui_toolkit_rendering_and_gallery_are_only_validated_in_unity(self) -> None:
         generated = PCS.load_asmdefs()
         for assembly in (

@@ -3,6 +3,7 @@
 // Modified: 2026-12-29 (scroll views pass the wheel on at their end)
 // Modified (prior): 2026-12-28 (player circles)
 // Modified (prior): 2026-12-27 (mockup shell: bars, card grid, list rows, badges and tags)
+// Modified (prior): 2026-12-27 (labels are S0Text: one width for layout and drawing)
 // Modified (prior): 2026-10-29 (PR #518 owner report: fixed-height reason box for the playback reasons)
 // Modified (prior): 2026-10-21 (Gate J J-04: H v0.2 panels, control chrome, reason boxes and borders)
 // Author:   —
@@ -168,12 +169,12 @@ namespace TacticalDirector.MatchClientUnity
             return node;
         }
 
-        internal Text Label(Transform parent, string text, bool heading = false) => Label(parent, text, heading ? TextStyle.Heading : TextStyle.Body);
+        internal S0Text Label(Transform parent, string text, bool heading = false) => Label(parent, text, heading ? TextStyle.Heading : TextStyle.Body);
 
-        internal Text Label(Transform parent, string text, TextStyle style)
+        internal S0Text Label(Transform parent, string text, TextStyle style)
         {
             RectTransform node = Node("Text", parent);
-            var label = node.gameObject.AddComponent<S0Label>();
+            var label = node.gameObject.AddComponent<S0Text>();
             label.font = _font;
             int size;
             switch (style)
@@ -224,7 +225,7 @@ namespace TacticalDirector.MatchClientUnity
         /// A persistent reason/notice box (H v0.2 .reason / .warning): sunken fill, coloured left bar,
         /// wrapped text. <see cref="SetBoxed"/> hides the whole box while its text is empty.
         /// </summary>
-        internal Text Reason(Transform parent, bool warning = false)
+        internal S0Text Reason(Transform parent, bool warning = false)
         {
             RectTransform box = Row("Reason", parent, TextAnchor.UpperLeft);
             var layout = box.GetComponent<HorizontalLayoutGroup>();
@@ -235,7 +236,7 @@ namespace TacticalDirector.MatchClientUnity
             if (warning)
                 Border(box, S0UiConstants.FAILURE_COLOR, true);
             Bar(box, warning ? S0UiConstants.FAILURE_COLOR : S0UiConstants.FOCUS_COLOR);
-            Text text = Label(box, "");
+            S0Text text = Label(box, "");
             text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             box.gameObject.SetActive(false);
             return text;
@@ -247,7 +248,7 @@ namespace TacticalDirector.MatchClientUnity
         /// </summary>
         internal S0ReservedReason ReservedReason(Transform parent, params string[] candidates)
         {
-            Text text = Reason(parent);
+            S0Text text = Reason(parent);
             GameObject box = text.transform.parent.gameObject;
             var reserved = text.gameObject.AddComponent<S0ReservedReason>();
             reserved.Bind(text, candidates, box.GetComponentsInChildren<Image>(true));
@@ -766,7 +767,8 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.1     | 2026-10-08 | —      | Retain button text references at construction instead of repeated component searches. |
 // | 1.2     | 2026-10-21 | —      | Gate J J-04: H v0.2 skin — navy page with centred max-width column, bordered panels with optional blue rule, raised/primary control chrome with dashed unavailable borders and gold selection (S0ControlSkin), reason/warning boxes hidden while empty, text style scale, generated pixel-perfect border sprites. |
 // | 1.3     | 2026-10-29 | —      | PR #518 owner report: `ReservedReason` builds a reason box that keeps the height of its tallest candidate text and blanks while empty, so a reason appearing never moves the content below it. |
-// | 1.4     | 2026-12-27 | —      | Mockup shell builders: wrapping bars, card grid and scroll areas, list/table rows, neutral club badges, tags, tab and row buttons. Labels never shrink below their wrapped height. |
-// | 1.5     | 2026-12-28 | —      | Filled and outlined circles for the players. |
+// | 1.4     | 2026-12-27 | —      | `Label` builds `S0Text`, so a wrapped last line always has room in its row. |
+// | 1.5     | 2026-12-27 | —      | Mockup shell builders: wrapping bars, card grid and scroll areas, list/table rows, neutral club badges, tags, tab and row buttons. Labels never shrink below their wrapped height. |
 // | 1.6     | 2026-12-29 | —      | PR #606 second review: shell scroll views are S0ScrollRect, which hands the wheel to the page at its end. |
+// | 1.7     | 2026-12-28 | —      | Filled and outlined circles for the players. |
 #endregion

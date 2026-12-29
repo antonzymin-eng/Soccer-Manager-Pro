@@ -318,6 +318,7 @@ After the owner's Gate-J decisions (record `docs/tracking/p5b-real-client-accept
 S0 skin follows H v0.2 (`docs/design/s0-high-fidelity/`):
 - `S0UiConstants` holds the palette and widths.
 - `S0UiFactory` builds panels, control chrome, reason boxes and runtime-generated 1 px border sprites. Solid borders are sliced; dashed borders are tiled.
+- `S0Text` is every label. It measures and draws wrapped text at one width; Unity's `Text` uses two that differ by a fraction of a pixel, which let a last line fall below its row. Its minimum height is its wrapped height, so a card that must shrink takes the space from its scroll area. Build labels through `S0UiFactory`, never with a plain `Text`. `tests/S0TextTests.cs` locks this, and `tests/S0ScrollRectTests.cs` the mouse wheel. They run only in Unity: EditMode, `-assemblyNames TacticalDirector.MatchClientUnity.Tests`.
 - `S0ControlSkin` switches a control to a dashed border and secondary text while it is unavailable, and to a gold outline when it is selected.
 - `S0MaxWidth` centres each page column.
 - *(Until December 28, 2026; see §10.)* Statistics live in the rail, so opening them never shrinks the pitch.

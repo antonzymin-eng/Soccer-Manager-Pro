@@ -1,0 +1,16 @@
+# Source identity - wrapped-text fix and text-size check
+# Created December 28, 2026 (UTC). The host clock (UTC-8) read the evening of December 27.
+
+BEFORE: main fcba1d32ca576b699316ebc6569eb8c6df4faa27, tree src 4e6ff26a62be6df8a189e91230bd9bff3f9b7ba8
+  (the src tree of ../host-pr602-text-176c8647-20261227/)
+AFTER: 20305d92c798ac34119cd3cc221fec753e902e04, tree src 06525ff8144ae364f4857b037a99b8b763d97def
+src difference: match-client-unity/S0Text.cs and its .meta (new), S0UiFactory.cs, S0ReservedReason.cs
+The commit that adds this directory also changes src/match-client-unity/README.md (text only), so its src tree differs from the tested one.
+
+worktree 1 (text checks): detached, sparse (without docs/tracking/evidence/), LFS content pulled for src/ and Assets/. BEFORE was
+  measured first, then the same Editor was switched to AFTER. Untracked: Assets/HostProbes/ (probe-source/). One tracked file was
+  changed: productName in ProjectSettings.asset ("System XI textcheck"), so career saves went to their own folder.
+worktree 2 (clean compile and EditMode): the same checkout of AFTER, Library absent, no harness, no tracked file changed.
+Assets/Scripts: directory junction -> <worktree>/src in both.
+Editor: Unity 6000.4.9f1 (f7258d6eebbe), windowed, Direct3D 11, Play Mode in Assets/Scenes/Scene.unity (not saved)
+Catalogue hash loaded in every run: 12a20b3eb444fe8fc3007d365b9835cd1f93c070fe1b6506b028e6a158dcdfa6

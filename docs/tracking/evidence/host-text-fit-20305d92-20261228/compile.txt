@@ -1,0 +1,12 @@
+Compile excerpt (created December 28, 2026)
+
+Built from '6000.4/staging' branch; Version is '6000.4.9f1 (f7258d6eebbe) revision 16197005'
+Clean compile of 20305d92: batch mode, Library absent, no harness in the project
+compile compile start 2026-12-28T05:30:49Z head=20305d92c798ac34119cd3cc221fec753e902e04 library=absent
+compile compile end 2026-12-28T05:33:16Z exit=0
+*** Tundra build success (48.39 seconds), 1206 items updated, 1259 evaluated
+TacticalDirector assemblies: 82
+error CS: 0
+
+The Editor used for the text checks compiled the unmodified source first, then 20305d92, each time with the harness.
+error CS in its log: 0

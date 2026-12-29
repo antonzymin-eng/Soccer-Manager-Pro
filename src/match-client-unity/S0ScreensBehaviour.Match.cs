@@ -213,7 +213,7 @@ namespace TacticalDirector.MatchClientUnity
 
         private Text StripText(float share, TextAnchor alignment, params string[] candidates)
         {
-            Text text = _ui.Label(_matchStrip, "", S0UiFactory.TextStyle.Secondary);
+            S0Text text = _ui.Label(_matchStrip, "", S0UiFactory.TextStyle.Secondary);
             text.alignment = alignment;
             text.gameObject.AddComponent<S0ReservedReason>().Bind(text, candidates, Array.Empty<Image>());
             Flexible(text, share);

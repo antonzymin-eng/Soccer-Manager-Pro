@@ -1,0 +1,348 @@
+// PR #602 text-size check of the four substitution messages (pinned host, December 27, 2026).
+// Editor-only and untracked; archived with the evidence, never shipped. Runs beside the I-Q16 harness files.
+// Requests are made through the shipped controls. Two causes are forced through the engine test hooks that
+// S0ScreenPresentationTests uses (a dismissal; the half-time and full-time transitions), because a real one cannot
+// be scheduled. The client then reads them from the next real frame. No message text is injected.
+
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using UnityEngine;
+using UnityEngine.UI;
+using TacticalDirector.ClientApp;
+using TacticalDirector.EventSystem;
+using TacticalDirector.MatchEngine;
+using P = S0HostProbe;
+
+public static class S0HostSubstitutionText
+{
+    const BindingFlags F = BindingFlags.Instance | BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public;
+    static readonly int[,] Sizes = { { 1366, 768 }, { 1920, 1080 }, { 2560, 1440 }, { 800, 1000 } };
+    const string RUNNING = "; waiting for the next eligible stoppage.";
+    const string PAUSED = "; waiting for the next eligible stoppage; resume to continue.";
+    const string ENDED = "; the match ended before it could apply.";
+    const string SENTOFF = "; the outgoing player was sent off.";
+    static S0ScreenPresenter V => P.View;
+    static Button B(string f) => P.ButtonField(f);
+    static object Engine => P.Prop(P.Session, "TestOnly_Engine");
+    static int _slot;
+    static ClientChangeRecord _record;
+    static bool _shown;
+
+    static void Hook(string name, params object[] args) => Engine.GetType().GetMethod(name, F).Invoke(Engine, args);
+    static object Const(string name) => typeof(MatchEngineConstants).GetField(name, F).GetValue(null);
+    static void Transition(string constant)
+    {
+        EventBus.BeginTick((uint)P.Session.CurrentTick);
+        EventBus.BeginPhase(TacticalDirector.DeterministicSim.PhaseId.Input);
+        Hook("TestOnly_CheckMatchFlowTransitions", Convert.ToInt64(Const(constant)));
+    }
+
+    /// <summary>For the whole-client audit: the same forced transitions as Run.</summary>
+    public static IEnumerator ForceFullTime()
+    {
+        yield return SetPaused(true);
+        Transition("HALF_TIME_BOUNDARY_TICK");
+        yield return Ticks(120);
+        yield return SetPaused(true);
+        Transition("MATCH_TICKS_TOTAL");
+    }
+
+    static IEnumerator SetPaused(bool paused)
+    {
+        if (V.IsPaused != paused) { P.Click(B("_pause")); yield return P.Frames(2); }
+    }
+
+    static IEnumerator Ticks(ulong n)
+    {
+        ulong target = P.Session.CurrentTick + n;
+        yield return SetPaused(false);
+        yield return (Func<bool>)(() => P.Session.CurrentTick >= target || V.IsFullTime);
+    }
+
+    /// <summary>Make one substitution request through the dialog and run until the engine accepts it.</summary>
+    static IEnumerator Request()
+    {
+        for (int attempt = 0; attempt < 4; attempt++)
+        {
+            yield return SetPaused(true);
+            P.Click(B("_substitution")); yield return P.Frames(3);
+            var outgoing = P.Get<List<Button>>(P.Screens, "_outgoing");
+            var incoming = P.Get<List<Button>>(P.Screens, "_incoming");
+            int o = -1;
+            for (int i = 1; i < V.Outgoing.Count && o < 0; i++) if (outgoing[i].IsInteractable() && !V.Outgoing[i].Label.Contains(V.Text.Label("identity.goalkeeper"))) o = i;
+            P.Click(outgoing[o]); yield return P.Frames(2);
+            int n = -1;
+            for (int i = 0; i < V.Incoming.Count && n < 0; i++) if (incoming[i].IsInteractable() && !V.Incoming[i].Label.Contains(V.Text.Label("identity.goalkeeper"))) n = i;
+            P.Click(incoming[n]); yield return P.Frames(2);
+            P.Click(B("_submit")); yield return P.Frames(2);
+            _record = P.Changes.Records.Last();
+            _slot = _record.Command.OutSlotIndex;
+            yield return SetPaused(false);
+            yield return (Func<bool>)(() => (bool)P.Prop(_record, "EngineAccepted") || _record.Status != ClientChangeStatus.Pending);
+            yield return SetPaused(true);
+            P.LogFeedback("request attempt " + attempt);
+            if (_record.Status == ClientChangeStatus.Pending) yield break;
+            yield return Ticks(120);
+        }
+        P.Check(false, "a request stays accepted and waiting");
+    }
+
+    static IEnumerator Resize(int i)
+    {
+        int w = Sizes[i, 0], h = Sizes[i, 1];
+        P.SetGameViewSize(w, h);
+        yield return P.Frames(6);
+        for (int f = 0; f < 600 && (Screen.width != w || Screen.height != h); f++) yield return null;
+        yield return P.Frames(6);
+        P.Check(Screen.width == w && Screen.height == h, "size applied " + w + "x" + h);
+    }
+
+    static Rect World(RectTransform t)
+    {
+        var c = new Vector3[4]; t.GetWorldCorners(c);
+        return new Rect(c[0], c[2] - c[0]);
+    }
+
+    /// <summary>Bring the latest message into view, then measure every visible feedback row.</summary>
+    static IEnumerator Sample(string state, string ending)
+    {
+        string tag = state + "-" + Screen.width + "x" + Screen.height + "-s" + Mathf.RoundToInt(V.Configuration.TextScale * 100) + (UnityEditor.SessionState.GetBool(S0HostLayout.LONGNAMES, false) ? "-long" : "");
+        var rows = P.Get<List<Selectable>>(P.Screens, "_feedbackRows");
+        var texts = P.Get<Dictionary<Selectable, Text>>(P.Screens, "_feedbackText");
+        int last = V.Feedback.Count - 1;
+        Canvas.ForceUpdateCanvases();
+        ScrollRect scroll = rows[last].GetComponentInParent<ScrollRect>();
+        float range = scroll.content.rect.height - scroll.viewport.rect.height;
+        if (range > 0)
+        {
+            Vector3 centre = scroll.content.InverseTransformPoint(World((RectTransform)rows[last].transform).center);
+            float fromTop = scroll.content.rect.yMax - centre.y - scroll.viewport.rect.height / 2;
+            scroll.verticalNormalizedPosition = 1 - Mathf.Clamp01(fromTop / range);
+        }
+        yield return P.Frames(2);
+        Canvas.ForceUpdateCanvases();
+        _shown = V.Feedback[last].EndsWith(ending, StringComparison.Ordinal);
+        Rect view = World(scroll.viewport);
+        var seen = new List<Rect>();
+        int bad = 0;
+        for (int i = 0; i <= last; i++)
+        {
+            if (!rows[i].gameObject.activeInHierarchy) continue;
+            Text t = texts[rows[i]];
+            Rect row = World((RectTransform)rows[i].transform), body = World(t.rectTransform);
+            float scaleY = t.rectTransform.lossyScale.y;
+            float need = t.cachedTextGeneratorForLayout.GetPreferredHeight(t.text, t.GetGenerationSettings(new Vector2(t.rectTransform.rect.width, 0))) / t.pixelsPerUnit;
+            Vector2 over = S0HostTextFit.Overrun(t); // runs the label's own drawing code, which fills cachedTextGenerator
+            int drawn = t.cachedTextGenerator.characterCountVisible;
+            bool whole = drawn >= t.text.Length && !S0HostTextFit.Spills(t, over);
+            bool inRow = body.xMin >= row.xMin - 1 && body.xMax <= row.xMax + 1 && body.yMin >= row.yMin - 1 && body.yMax <= row.yMax + 1;
+            bool inView = row.xMin >= view.xMin - 1 && row.xMax <= view.xMax + 1;
+            bool tall = i != last || (row.yMin >= view.yMin - 1 && row.yMax <= view.yMax + 1);
+            bool overlap = seen.Any(r => r.xMin < row.xMax - 1 && row.xMin < r.xMax - 1 && r.yMin < row.yMax - 1 && row.yMin < r.yMax - 1);
+            bool same = t.text == V.Feedback[i];
+            bool font = Mathf.Abs(t.fontSize - Mathf.Round(16 * V.Configuration.TextScale)) <= 1 && !t.resizeTextForBestFit;
+            seen.Add(row);
+            bool ok = whole && inRow && inView && tall && !overlap && same && font;
+            if (!ok) bad++;
+            P.Log("ROW " + tag + " #" + i + (ok ? " ok" : " PROBLEM") + " lines=" + t.cachedTextGenerator.lineCount + " font=" + t.fontSize + " width=" + t.rectTransform.rect.width.ToString("F0") + " height=" + t.rectTransform.rect.height.ToString("F0") + " needAtExactWidth=" + need.ToString("F0") + " glyphsOutside=" + over.ToString("F1") + " drawn=" + drawn + "/" + t.text.Length + " whole=" + whole + " inRow=" + inRow + " inViewX=" + inView + " fullyVisible=" + tall + " overlap=" + overlap + " textMatches=" + same + " '" + t.text + "'");
+        }
+        P.Check(_shown, tag + " latest message ends '" + ending + "'");
+        P.Check(bad == 0, tag + " feedback rows problems=" + bad);
+        P.Check(P.ClippingAudit(tag) == 0, tag + " whole-screen clipping audit");
+        P.Check(P.ReachabilityAudit(tag) == 0, tag + " reachability audit; layoutFailures=" + P.Screens.PitchLayoutFailureCount);
+        P.Shot(tag);
+        yield return null;
+    }
+
+    /// <summary>Every legal demo-squad pairing with old and new messages, formatted by the shipped formatter, in the real row.</summary>
+    public static IEnumerator Pairs()
+    {
+        yield return P.Frames(10);
+        P.Click(P.FindButton(V.Text.Label("action.demo"))); yield return P.Frames(4);
+        P.Click(P.FindButton(V.Text.Label("action.start")));
+        yield return (Func<bool>)(() => !V.Frame.IsEmpty);
+        yield return Ticks(300);
+        yield return Request();
+        yield return SetPaused(true);
+        P.Begin("pairs");
+        var row = P.Get<List<Selectable>>(P.Screens, "_feedbackRows")[V.Feedback.Count - 1];
+        Text t = P.Get<Dictionary<Selectable, Text>>(P.Screens, "_feedbackText")[row];
+        MethodInfo style = P.Screens.GetType().GetMethod("StyleOutcome", F);
+        var home = (TacticalDirector.PlayerDatabase.Squad)P.GetField(P.GetField(P.Coordinator, "_fixture"), "_home");
+        var keys = new (string age, string key, ClientChangeStatus status)[]
+        {
+            ("NEW", "accepted", ClientChangeStatus.Pending), ("NEW", "accepted_paused", ClientChangeStatus.Pending),
+            ("NEW", "not_applied_ended", ClientChangeStatus.NotApplied), ("NEW", "not_applied_sent_off", ClientChangeStatus.NotApplied),
+            ("OLD", "pending", ClientChangeStatus.Pending), ("OLD", "pending_paused", ClientChangeStatus.Pending),
+            ("OLD", "not_applied", ClientChangeStatus.NotApplied), ("OLD", "refused", ClientChangeStatus.Refused),
+            ("OLD", "refused_unavailable", ClientChangeStatus.Refused), ("OLD", "refused_windows", ClientChangeStatus.Refused),
+        };
+        string shown = t.text; ClientChangeStatus shownStatus = V.FeedbackStatus[V.Feedback.Count - 1];
+        for (int i = 0; i < Sizes.GetLength(0); i++)
+        {
+            yield return Resize(i);
+            string size = Screen.width + "x" + Screen.height + "-s" + Mathf.RoundToInt(V.Configuration.TextScale * 100);
+            foreach (var k in keys)
+            {
+                int spill = 0, total = 0; string names = "";
+                style.Invoke(P.Screens, new object[] { row, k.status });
+                for (int o = 0; o < 11; o++)
+                    for (int n = 11; n < home.Count; n++)
+                    {
+                        if ((o == 0) != (n == 11)) continue; // the keeper swaps only with the bench keeper
+                        var a = home.GetPlayer(o); var b = home.GetPlayer(n);
+                        string text = V.Text.Format("probe." + k.key, "feedback.substitution_" + k.key, a.FirstName, a.LastName, o + 1, b.FirstName, b.LastName, n + 1, n - 10);
+                        t.text = text;
+                        yield return null; yield return null;
+                        if (t.text != text) { P.Check(false, "text rebound during sweep"); yield break; }
+                        total++;
+                        if (Measure(t).EndsWith("SPILL")) { spill++; if (spill <= 3) names += " [" + a.LastName + "→" + b.LastName + " " + Measure(t) + "]"; }
+                    }
+                P.Log("PAIRS " + size + " " + k.age + " " + k.key + " spills=" + spill + "/" + total + names);
+            }
+        }
+        t.text = shown; style.Invoke(P.Screens, new object[] { row, shownStatus });
+        yield return P.Frames(3);
+        P.Log("text check done");
+    }
+
+    /// <summary>Positive control entry: the same sample on whatever is showing.</summary>
+    public static IEnumerator SampleControl() => Sample("control", ENDED);
+
+    static IEnumerator All(string state, string ending)
+    {
+        for (int i = 0; i < Sizes.GetLength(0); i++) { yield return Resize(i); yield return Sample(state, ending); }
+    }
+
+    static string Measure(Text t)
+    {
+        Vector2 over = S0HostTextFit.Overrun(t);
+        float need = t.cachedTextGeneratorForLayout.GetPreferredHeight(t.text, t.GetGenerationSettings(new Vector2(t.rectTransform.rect.width, 0))) / t.pixelsPerUnit;
+        return "rectWidth=" + t.rectTransform.rect.width.ToString("F3") + " pixelAdjustedWidth=" + t.GetPixelAdjustedRect().width.ToString("F3") + " height=" + t.rectTransform.rect.height.ToString("F1") + " preferredHeight=" + t.preferredHeight.ToString("F1") + " needAtRectWidth=" + need.ToString("F1") + " glyphsOutside=" + over.ToString("F1") + (S0HostTextFit.Spills(t, over) ? " SPILL" : " fits");
+    }
+
+    /// <summary>Is the spill at 1366x768 there without any resize, does it last, how wide is its trigger, and do older messages do it too?</summary>
+    public static IEnumerator Diagnose()
+    {
+        yield return P.Frames(10);
+        yield return Resize(0);
+        P.Click(P.FindButton(V.Text.Label("action.demo"))); yield return P.Frames(4);
+        P.Click(P.FindButton(V.Text.Label("action.start")));
+        yield return (Func<bool>)(() => !V.Frame.IsEmpty);
+        yield return Ticks(300);
+        yield return Request();
+        Hook("TestOnly_SetIsSentOff", _slot, true);
+        yield return Ticks(5);
+        Transition("HALF_TIME_BOUNDARY_TICK");
+        yield return Ticks(120);
+        yield return Request();
+        Transition("MATCH_TICKS_TOTAL");
+        yield return SetPaused(false);
+        yield return (Func<bool>)(() => V.IsFullTime);
+        yield return P.Frames(5);
+        P.Begin("diagnose");
+        var rows = P.Get<List<Selectable>>(P.Screens, "_feedbackRows");
+        Text t = P.Get<Dictionary<Selectable, Text>>(P.Screens, "_feedbackText")[rows[V.Feedback.Count - 1]];
+        P.Log("no resize after start: " + Measure(t));
+        yield return P.Frames(180);
+        P.Log("180 frames later: " + Measure(t));
+        yield return Sample("6-no-resize", ENDED);
+
+        // Sweep the page width under one Game view size; the layout sees each width as a real narrower window.
+        ScrollRect page = P.Get<ScrollRect>(P.Screens, "_matchScroll");
+        object max = page.content.GetComponent("S0MaxWidth");
+        FieldInfo width = max.GetType().GetField("MaxWidth", F);
+        PropertyInfo widthP = max.GetType().GetProperty("MaxWidth", F);
+        object original = width != null ? width.GetValue(max) : widthP.GetValue(max);
+        string names = "Chris Vale (shirt 3) → Miles West (shirt 13, bench slot 2)";
+        var messages = new[]
+        {
+            "NEW ended|Not applied — " + names + ENDED,
+            "NEW sent off|Not applied — " + names + SENTOFF,
+            "NEW accepted|Accepted — " + names + RUNNING,
+            "NEW accepted paused|Accepted — " + names + PAUSED,
+            "OLD generic not applied|Not applied — " + names + "; the request was cancelled or the match ended before it could apply.",
+            "OLD pending|Pending — " + names + "; waiting to be applied.",
+            "OLD send failure|Send failure — " + names + "; request could not be sent; substitution count unchanged.",
+        };
+        string shown = t.text;
+        foreach (string m in messages)
+        {
+            string label = m.Substring(0, m.IndexOf('|'));
+            t.text = m.Substring(m.IndexOf('|') + 1);
+            string expected = t.text;
+            int spill = 0, total = 0; string first = "", at = "";
+            for (int w = 1334; w >= 1214; w -= 2)
+            {
+                object v = Convert.ChangeType((float)w, (width != null ? width.FieldType : widthP.PropertyType));
+                if (width != null) width.SetValue(max, v); else widthP.SetValue(max, v);
+                LayoutRebuilder.MarkLayoutForRebuild(page.content);
+                yield return null; yield return null;
+                if (t.text != expected) { P.Log("text rebound; sweep void"); break; }
+                total++;
+                string r = Measure(t);
+                if (r.EndsWith("SPILL")) { spill++; at += " " + w; if (first == "") first = r; }
+            }
+            P.Log("SWEEP " + label + ": spills at " + spill + " of " + total + " page widths" + (spill > 0 ? "; widths" + at + "; first " + first : ""));
+        }
+        t.text = shown;
+        if (width != null) width.SetValue(max, original); else widthP.SetValue(max, original);
+        LayoutRebuilder.MarkLayoutForRebuild(page.content);
+        yield return P.Frames(4);
+        P.Log("restored: " + Measure(t));
+        P.Log("text check done");
+    }
+
+    public static IEnumerator Run()
+    {
+        yield return P.Frames(10);
+        P.Log("loadedHash=" + P.Screens.LoadedContentSha256 + " scale=" + V.Configuration.TextScale + " unity=" + Application.unityVersion + " gfx=" + SystemInfo.graphicsDeviceType);
+        if (UnityEditor.SessionState.GetBool(S0HostLayout.LONGNAMES, false)) S0HostLayout.ApplyLongNames();
+        yield return Resize(1);
+        P.Click(P.FindButton(V.Text.Label("action.demo"))); yield return P.Frames(4);
+        P.Click(P.FindButton(V.Text.Label("action.start")));
+        yield return (Func<bool>)(() => !V.Frame.IsEmpty);
+        yield return Ticks(300);
+
+        P.Begin("accepted, paused");
+        yield return Request();
+        yield return All("1-accepted-paused", PAUSED);
+
+        P.Begin("accepted, running");
+        for (int i = 0; i < Sizes.GetLength(0); i++)
+        {
+            yield return Resize(i);
+            if (_record.Status != ClientChangeStatus.Pending) yield return Request();
+            yield return SetPaused(false);
+            yield return Sample("2-accepted-running", RUNNING);
+            yield return SetPaused(true);
+        }
+
+        P.Begin("sent off");
+        if (_record.Status != ClientChangeStatus.Pending) yield return Request();
+        Hook("TestOnly_SetIsSentOff", _slot, true);
+        yield return Ticks(5);
+        yield return SetPaused(true);
+        P.LogFeedback("sent off");
+        yield return All("3-sent-off", SENTOFF);
+
+        P.Begin("full time");
+        Transition("HALF_TIME_BOUNDARY_TICK");
+        yield return Ticks(120);
+        yield return Request();
+        Transition("MATCH_TICKS_TOTAL");
+        yield return SetPaused(false);
+        yield return (Func<bool>)(() => V.IsFullTime);
+        yield return P.Frames(5);
+        P.LogFeedback("full time");
+        yield return All("4-full-time", ENDED);
+        P.Click(B("_report")); yield return P.Frames(5);
+        P.Check(V.Screen == ClientScreens.PostMatchReport, "report open");
+        yield return All("5-report", ENDED);
+        P.SetGameViewSize(1920, 1080);
+        P.Log("text check done");
+    }
+}

@@ -1,0 +1,44 @@
+# Every label before and after the fix, by probe-source/cmp.py (created December 28, 2026)
+labels before=13956 after=14820 same place and text=13688
+before spills= 15 {('s200', 'Pts'): 3, ('s100', '✓'): 12}
+after spills= 0 {}
+labels whose box changed: 38
+   career-home-800x1000-s200 ['Standings rows.2', 'Standings row.4', 'Text.1'] 248.571 77.0 -> 248.571 36.0 Dunhaven United
+   career-fixtures-800x1000-s200 ['Standings rows.2', 'Standings row.4', 'Text.1'] 248.571 77.0 -> 248.571 36.0 Dunhaven United
+   career-calendar-800x1000-s200 ['Standings rows.2', 'Standings row.4', 'Text.1'] 248.571 77.0 -> 248.571 36.0 Dunhaven United
+   match-statistics-history-1366x768-s100 ['Outcome cell.1', 'Outcome badge.0', 'Text.0'] 15.779 35.0 -> 15.779 17.0 ✓
+   dialog-mentality-1366x768-s100 ['Outcome cell.1', 'Outcome badge.0', 'Text.0'] 15.779 35.0 -> 15.779 17.0 ✓
+   dialog-substitution-1366x768-s100 ['Outcome cell.1', 'Outcome badge.0', 'Text.0'] 15.779 35.0 -> 15.779 17.0 ✓
+   match-fastest-1366x768-s100 ['Outcome cell.1', 'Outcome badge.0', 'Text.0'] 15.779 35.0 -> 15.779 17.0 ✓
+   match-slowest-1366x768-s100 ['Outcome cell.1', 'Outcome badge.0', 'Text.0'] 15.779 35.0 -> 15.779 17.0 ✓
+   match-full-time-1366x768-s100 ['Outcome cell.1', 'Outcome badge.0', 'Text.0'] 15.779 35.0 -> 15.779 17.0 ✓
+   match-statistics-history-1366x768-s200 ['Statistics.3', 'Statistic row.4', 'Text.1'] 248.333 36.0 -> 242.333 36.0 Territorial %
+   match-statistics-history-1920x1080-s200 ['Statistics.3', 'Statistic row.4', 'Text.1'] 326.667 36.0 -> 320.667 36.0 Territorial %
+   match-statistics-history-2560x1440-s200 ['Statistics.3', 'Statistic row.4', 'Text.1'] 326.667 36.0 -> 320.667 36.0 Territorial %
+labels whose drawn line count changed: 25
+   ('career-home-800x1000-s200', 2, 1, 'Dunhaven United')
+   ('career-home-800x1000-s200', 2, 1, 'Pts')
+   ('career-fixtures-800x1000-s200', 2, 1, 'Dunhaven United')
+   ('career-fixtures-800x1000-s200', 2, 1, 'Pts')
+   ('career-calendar-800x1000-s200', 2, 1, 'Dunhaven United')
+   ('career-calendar-800x1000-s200', 2, 1, 'Pts')
+   ('match-statistics-history-1366x768-s100', 2, 1, '✓')
+   ('match-statistics-history-1920x1080-s100', 2, 1, '✓')
+   ('match-statistics-history-2560x1440-s100', 2, 1, '✓')
+   ('dialog-mentality-1366x768-s100', 2, 1, '✓')
+   ('dialog-mentality-1920x1080-s100', 2, 1, '✓')
+   ('dialog-mentality-2560x1440-s100', 2, 1, '✓')
+   ('dialog-substitution-1366x768-s100', 2, 1, '✓')
+   ('dialog-substitution-1920x1080-s100', 2, 1, '✓')
+   ('dialog-substitution-2560x1440-s100', 2, 1, '✓')
+   ('match-fastest-1366x768-s100', 2, 1, '✓')
+   ('match-fastest-1920x1080-s100', 2, 1, '✓')
+   ('match-fastest-2560x1440-s100', 2, 1, '✓')
+   ('match-slowest-1366x768-s100', 2, 1, '✓')
+   ('match-slowest-1920x1080-s100', 2, 1, '✓')
+   ('match-slowest-2560x1440-s100', 2, 1, '✓')
+   ('match-full-time-1366x768-s100', 2, 1, '✓')
+   ('match-full-time-1920x1080-s100', 2, 1, '✓')
+   ('match-full-time-2560x1440-s100', 2, 1, '✓')
+   ('match-fastest-800x1000-s200', 3, 2, 'Current Mentality: Very Attacking')
+change in sideways overhang (px: labels): [(-1.0, 367), (-0.9, 6), (-0.8, 37), (-0.7, 51), (-0.6, 149), (-0.5, 116), (-0.4, 61), (-0.3, 95), (-0.2, 126), (-0.1, 167), (0.0, 10053), (0.1, 164), (0.2, 182), (0.3, 120), (0.4, 62), (0.5, 105), (0.6, 70), (0.7, 157), (0.8, 72), (0.9, 104), (1.0, 1399)]

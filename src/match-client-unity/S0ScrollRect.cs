@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0ScrollRect.cs
 // Created:  2026-12-29
-// Modified: 2026-12-29
+// Modified: 2026-12-29 (sideways input counts as Unity counts it)
+// Modified (prior): 2026-12-29
 // Author:   —
 // Spec:     docs/design/ux-shared-system.md (reflow), Code Standards #20
 // Purpose:  A scroll view inside a scrolling page: at its end it hands the mouse wheel to the page.
@@ -23,10 +24,12 @@ namespace TacticalDirector.MatchClientUnity
         /// <inheritdoc/>
         public override void OnScroll(PointerEventData data)
         {
-            float wheel = data.scrollDelta.y;
+            // The base class moves a vertical view by the sideways part of a gesture when that part is larger.
+            Vector2 wheel = data.scrollDelta;
+            float down = Mathf.Abs(wheel.x) > Mathf.Abs(wheel.y) ? wheel.x : -wheel.y;
             float above = content.anchoredPosition.y;
             float below = content.rect.height - viewport.rect.height - above;
-            bool isAtLimit = wheel < 0f ? below <= LIMIT_TOLERANCE_PX : wheel > 0f && above <= LIMIT_TOLERANCE_PX;
+            bool isAtLimit = down > 0f ? below <= LIMIT_TOLERANCE_PX : down < 0f && above <= LIMIT_TOLERANCE_PX;
             if (isAtLimit && transform.parent != null)
                 ExecuteEvents.ExecuteHierarchy(transform.parent.gameObject, data, ExecuteEvents.scrollHandler);
             else
@@ -37,4 +40,5 @@ namespace TacticalDirector.MatchClientUnity
 #region VersionHistory
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-12-29 | —      | PR #606 second review: the wheel reaches the page when a card's list is at its end. |
+// | 1.1     | 2026-12-29 | —      | PR #606 third review: a diagonal gesture is judged by the direction the view would move in. |
 #endregion

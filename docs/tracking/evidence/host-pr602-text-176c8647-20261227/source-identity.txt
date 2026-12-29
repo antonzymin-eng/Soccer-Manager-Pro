@@ -1,0 +1,16 @@
+# Source identity - text-size check of the substitution messages (PR #602)
+# Created December 27, 2026 (UTC).
+
+commit: 176c86475612576e7418b516a424607cf0a2c098, the PR #602 head when the run began
+PR #602 was merged at 2026-12-27T22:25:33Z as 8a8b6735bfcc43331875de75917fbc6073afea87, before the first capture.
+The trees below are the same in that merge, so the result applies to main at 8a8b6735.
+tree src: 4e6ff26a62be6df8a189e91230bd9bff3f9b7ba8 (also the tree of ../host-pr602-1598497c-20261227/)
+tree Assets: 59605cb658b051be53d5d7dc1b224ebe3965caa1
+tree Packages: d71ce2b8dcdf897a4088717b7847023315f9423b
+tree ProjectSettings: 5dec802e2a7397b9e02b933200a8db0860bc5eea
+
+worktree: detached, sparse (without docs/tracking/evidence/), Git LFS content pulled for src/ and Assets/
+Assets/Scripts: directory junction -> <worktree>/src. Library absent before the first start.
+Untracked additions: Assets/HostProbes/ (probe-source/) and its .meta. No tracked file was modified.
+Editor: Unity 6000.4.9f1 (f7258d6eebbe), windowed, Direct3D 11, Play Mode in Assets/Scenes/Scene.unity (not saved)
+Catalogue hash loaded in every state pass: 12a20b3eb444fe8fc3007d365b9835cd1f93c070fe1b6506b028e6a158dcdfa6

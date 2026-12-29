@@ -1,0 +1,25 @@
+// Positive control for S0HostSubstitutionText: a deliberately cut-off row must be reported (archived, never shipped).
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+using P = S0HostProbe;
+
+public static class S0HostTextControl
+{
+    /// <summary>Run at full time or on the report: fixes the latest message to one line's height with truncation.</summary>
+    public static IEnumerator Run()
+    {
+        var rows = P.Get<List<Selectable>>(P.Screens, "_feedbackRows");
+        Text t = P.Get<Dictionary<Selectable, Text>>(P.Screens, "_feedbackText")[rows[P.View.Feedback.Count - 1]];
+        P.Log("CONTROL before: problems expected 0, got " + P.ClippingAudit("control-before"));
+        t.verticalOverflow = VerticalWrapMode.Truncate;
+        LayoutElement e = t.GetComponent<LayoutElement>();
+        e.preferredHeight = e.minHeight = t.fontSize * 1.2f;
+        e.layoutPriority = 100;
+        yield return P.Frames(4);
+        P.Check(P.ClippingAudit("control-broken") == 1, "control: the clipping audit reports the cut-off row");
+        yield return S0HostSubstitutionText.SampleControl();
+        P.Log("text check done");
+    }
+}
