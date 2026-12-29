@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0ScreensBehaviour.Season.cs
 // Created:  2026-12-27
-// Modified: 2026-12-28 (drop-down placement shared with Match View)
+// Modified: 2026-12-29 (injuries and suspensions both from the squad snapshot)
+// Modified (prior): 2026-12-28 (drop-down placement shared with Match View)
 // Modified (prior): 2026-12-28 (no all-clear without squad data)
 // Modified (prior): 2026-12-27
 // Author:   —
@@ -549,13 +550,14 @@ namespace TacticalDirector.MatchClientUnity
             S0UiFactory.SetTag(_careerObjectiveTag, home.RoundsPlayed == 0 ? "" : C(home.IsObjectiveOnTrack ? "ontrack" : "offtrack"),
                 home.IsObjectiveOnTrack ? S0UiConstants.SUCCESS_COLOR : S0UiConstants.FAILURE_COLOR,
                 home.IsObjectiveOnTrack ? S0UiConstants.POSITIVE_FILL_COLOR : S0UiConstants.NEGATIVE_FILL_COLOR);
-            int suspended = squad.SuspendedCount;
-            ShowBox(_careerInjured, home.InjuredPlayerCount > 0);
+            // Home may be an older snapshot than the squad, so both counts come from the squad.
+            int injured = squad.InjuredCount, suspended = squad.SuspendedCount;
+            ShowBox(_careerInjured, injured > 0);
             ShowBox(_careerSuspended, suspended > 0);
-            string availability = _careerText.AvailabilityNote(home.InjuredPlayerCount, in squad);
+            string availability = _careerText.AvailabilityNote(in squad);
             ShowBox(_careerFit, availability.Length > 0);
             S0UiFactory.Set(_careerFit, availability);
-            S0UiFactory.Set(_careerInjured, _careerText.Text.Format("injured", "attention.injured", home.InjuredPlayerCount));
+            S0UiFactory.Set(_careerInjured, _careerText.Text.Format("injured", "attention.injured", injured));
             S0UiFactory.Set(_careerSuspended, _careerText.Text.Format("suspended", "attention.suspended", suspended));
 
             int soon = 0;
@@ -820,4 +822,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.0 | 2026-12-27 | — | Mockup season shell: tab bar, career menu, Career Home cards, Fixtures, Squad and Availability. |
 // | 1.1 | 2026-12-28 | — | PR #606 review: Needs attention says that squad data is unavailable instead of an all-clear. |
 // | 1.2 | 2026-12-28 | — | Menu placement is shared with the Match View drop-downs and may go above its button. |
+// | 1.3 | 2026-12-29 | — | PR #606 second review: Needs attention counts injuries from the squad snapshot, like suspensions. |
 #endregion

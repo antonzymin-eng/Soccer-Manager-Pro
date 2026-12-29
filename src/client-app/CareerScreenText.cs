@@ -1,6 +1,7 @@
 // File:     src/client-app/CareerScreenText.cs
 // Created:  2026-11-03
-// Modified: 2026-12-28 (name the save Continue loads; no all-clear without squad data)
+// Modified: 2026-12-29 (availability read from the squad snapshot only)
+// Modified (prior): 2026-12-28 (name the save Continue loads; no all-clear without squad data)
 // Modified (prior): 2026-12-27 (per-panel text for the mockup layout; full-table heading)
 // Modified (prior): 2026-12-21
 // Modified (prior): 2026-11-20
@@ -226,10 +227,11 @@ namespace TacticalDirector.ClientApp
 
         /// <summary>
         /// Home's availability line: "Everyone is available" only when squad data proves it, a notice when that data is
-        /// missing, or nothing when the injury and suspension counts say it.
+        /// missing, or nothing when the injury and suspension counts say it. Both counts come from the squad snapshot,
+        /// because Home keeps its last good snapshot when its own projection fails.
         /// </summary>
-        public string AvailabilityNote(int injured, in CareerSquadViewModel squad) =>
-            !squad.HasSquad ? Label("squad.missing") : injured == 0 && squad.SuspendedCount == 0 ? Label("attention.fit") : "";
+        public string AvailabilityNote(in CareerSquadViewModel squad) =>
+            !squad.HasSquad ? Label("squad.missing") : squad.InjuredCount == 0 && squad.SuspendedCount == 0 ? Label("attention.fit") : "";
 
         /// <summary>Visible save state; incompatible/damaged slots remain listed.</summary>
         public string Slot(in CareerSlotSummary row)
@@ -533,4 +535,5 @@ namespace TacticalDirector.ClientApp
 // | 1.12 | 2026-12-21 | — | Use localizable count labels and disclose that kickoff-day updates may change selection. |
 // | 1.13 | 2026-12-27 | — | Text for the mockup layout: per-panel labels, cells and badges replace the Summary, RoundResults, FixtureList and squad text blocks; the standings heading covers the whole table. |
 // | 1.14 | 2026-12-28 | — | PR #606 review: ContinueNote names the save Continue loads (note.continue removed); AvailabilityNote gives the all-clear only from loaded squad data. |
+// | 1.15 | 2026-12-29 | — | PR #606 second review: AvailabilityNote takes both counts from the squad snapshot. |
 #endregion
