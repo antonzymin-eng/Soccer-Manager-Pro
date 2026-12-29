@@ -14,7 +14,10 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 29, 2026 (PR #607 second review) — **v2.304.** Client only. `S0ScreensBehaviour.Match.cs` v1.2 sets every visible player's number
+> **Last Updated:** December 29, 2026 (PR #607 third review) — **v2.305.** Client only. `S0ScreensBehaviour.Match.cs` v1.3 shows `StatisticsNotice` on the home and
+> away statistics windows; one helper now builds and sets the notices of the team and events windows.
+
+> **Last Updated (prior):** December 29, 2026 (PR #607 second review) — **v2.304.** Client only. `S0ScreensBehaviour.Match.cs` v1.2 sets every visible player's number
 > each frame, shows the events notice and passes an `S0Text` to `S0ReservedReason`, as main now requires. `S0ScreenPresenter.cs` v1.9 (`EventsNotice`),
 > `S0ScreenContent.cs` v1.9 (`event.incomplete`, 195 roles), `S0MatchSheets.cs` v1.2 (comment). Tests: `S0ScreenPresentationTests.cs` v1.12,
 > `S0ContentContractTests.cs` v1.6, `S0TextFormatterTests.cs` v1.6. The branch also takes in the new state of PR #606 with main.
@@ -3154,6 +3157,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.305 | 2026-12-29 | — | PR #607 third review: the home and away statistics windows say when their figures stopped. Client only. |
 | 2.304 | 2026-12-29 | — | PR #607 second review: every shirt number kept current while watching; Match events says when its list stopped. Client only. |
 | 2.303 | 2026-12-29 | — | PR #607 review: ball above the players, match events recorded per tick, undefined saved window numbers refused. Client only. |
 | 2.302 | 2026-12-29 | — | Match View: full-window pitch with round players and drop-downs, or movable windows while simulating. `S0BodyLayout` removed. Client only. |

@@ -1,6 +1,9 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 29, 2026 (PR #607 second review) (v2.422) — No file added or removed beyond the merge of PR #606 below. **Modified:**
+**Last Updated:** December 29, 2026 (PR #607 third review) (v2.423) — No file added or removed. **Modified:** `src/match-client-unity/S0ScreensBehaviour.Match.cs`
+(v1.3), `README.md`; `docs/tracking/CHANGELOG.md`, `CHANGELOG-src.md` and this manifest.
+
+**Last Updated (prior):** December 29, 2026 (PR #607 second review) (v2.422) — No file added or removed beyond the merge of PR #606 below. **Modified:**
 `src/match-client-unity/S0ScreensBehaviour.Match.cs` (v1.2), `README.md`; `src/client-app/S0ScreenPresenter.cs` (v1.9), `S0ScreenContent.cs` (v1.9),
 `S0MatchSheets.cs` (v1.2) and the tests `S0ScreenPresentationTests.cs` (v1.12), `S0ContentContractTests.cs` (v1.6), `S0TextFormatterTests.cs` (v1.6);
 `docs/design/ux-s0-binding-contracts.md` (v0.15), `docs/tracking/open-issues.md`, `CHANGELOG.md`, `CHANGELOG-src.md` and this manifest.
