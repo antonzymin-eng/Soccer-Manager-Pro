@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0UiFactory.cs
 // Created:  2026-10-08
-// Modified: 2026-12-27 (mockup shell: bars, card grid, list rows, badges and tags)
+// Modified: 2026-12-28 (player circles)
+// Modified (prior): 2026-12-27 (mockup shell: bars, card grid, list rows, badges and tags)
 // Modified (prior): 2026-10-29 (PR #518 owner report: fixed-height reason box for the playback reasons)
 // Modified (prior): 2026-10-21 (Gate J J-04: H v0.2 panels, control chrome, reason boxes and borders)
 // Author:   —
@@ -51,7 +52,7 @@ namespace TacticalDirector.MatchClientUnity
         private readonly Dictionary<Button, S0ControlSkin> _skins = new Dictionary<Button, S0ControlSkin>();
         private readonly Font _font;
         private readonly float _scale;
-        private Sprite _solidBorder, _dashedBorder, _ring;
+        private Sprite _solidBorder, _dashedBorder, _ring, _disc, _outline;
         internal S0UiFactory(Font font, float scale)
         {
             _font = font;
@@ -94,7 +95,7 @@ namespace TacticalDirector.MatchClientUnity
         }
 
         /// <summary>A full-screen canvas page whose content column is centred within <paramref name="maxWidth"/>.</summary>
-        internal RectTransform Page(Transform parent, out ScrollRect scroll, int maxWidth = S0UiConstants.MATCH_MAX_WIDTH, int sortingOrder = 0)
+        internal RectTransform Page(Transform parent, out ScrollRect scroll, int maxWidth, int sortingOrder = 0)
         {
             RectTransform canvasRoot = Canvas(parent, sortingOrder);
             var image = canvasRoot.gameObject.AddComponent<Image>();
@@ -624,6 +625,47 @@ namespace TacticalDirector.MatchClientUnity
             return sprite;
         }
 
+        /// <summary>A filled circle, or an outline of one. It takes the node's size.</summary>
+        internal Image Circle(RectTransform node, Color color, bool isOutline)
+        {
+            if (_disc == null)
+            {
+                _disc = CircleSprite(S0UiConstants.CIRCLE_SPRITE, S0UiConstants.CIRCLE_SPRITE);
+                _outline = CircleSprite(S0UiConstants.CIRCLE_SPRITE, S0UiConstants.CIRCLE_LINE);
+            }
+
+            Image image = Fill(node, color);
+            image.sprite = isOutline ? _outline : _disc;
+            return image;
+        }
+
+        // White inside a circle, down to a line of the given width, with one pixel of falloff. Mipmaps keep the edge
+        // smooth when a marker is much smaller than the sprite.
+        private static Sprite CircleSprite(int side, float line)
+        {
+            var texture = new Texture2D(side, side, TextureFormat.RGBA32, true)
+            {
+                filterMode = FilterMode.Trilinear,
+                wrapMode = TextureWrapMode.Clamp,
+                hideFlags = HideFlags.DontSave
+            };
+            var pixels = new Color32[side * side];
+            float centre = (side - 1) * 0.5f, radius = side * 0.5f - 1f;
+            for (int y = 0; y < side; y++)
+                for (int x = 0; x < side; x++)
+                {
+                    float distance = Mathf.Sqrt((x - centre) * (x - centre) + (y - centre) * (y - centre));
+                    float cover = Mathf.Clamp01(radius - distance + 0.5f) * Mathf.Clamp01(distance - (radius - line) + 0.5f);
+                    pixels[y * side + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(cover * 255f));
+                }
+
+            texture.SetPixels32(pixels);
+            texture.Apply(true, true);
+            Sprite sprite = Sprite.Create(texture, new Rect(0, 0, side, side), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+            sprite.hideFlags = HideFlags.DontSave;
+            return sprite;
+        }
+
         /// <summary>A length in client pixels at 100% text, at the current text scale.</summary>
         internal float Px(float length) => Mathf.Round(length * _scale);
 
@@ -724,4 +766,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.2     | 2026-10-21 | —      | Gate J J-04: H v0.2 skin — navy page with centred max-width column, bordered panels with optional blue rule, raised/primary control chrome with dashed unavailable borders and gold selection (S0ControlSkin), reason/warning boxes hidden while empty, text style scale, generated pixel-perfect border sprites. |
 // | 1.3     | 2026-10-29 | —      | PR #518 owner report: `ReservedReason` builds a reason box that keeps the height of its tallest candidate text and blanks while empty, so a reason appearing never moves the content below it. |
 // | 1.4     | 2026-12-27 | —      | Mockup shell builders: wrapping bars, card grid and scroll areas, list/table rows, neutral club badges, tags, tab and row buttons. Labels never shrink below their wrapped height. |
+// | 1.5     | 2026-12-28 | —      | Filled and outlined circles for the players. |
 #endregion

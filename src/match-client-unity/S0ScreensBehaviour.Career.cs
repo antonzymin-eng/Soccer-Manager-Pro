@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0ScreensBehaviour.Career.cs
 // Created:  2026-11-03
-// Modified: 2026-12-28 (Main Menu names the save Continue loads)
+// Modified: 2026-12-28 (card region helper shared with Match View)
+// Modified (prior): 2026-12-28 (Main Menu names the save Continue loads)
 // Modified (prior): 2026-12-27 (mockup layout: shell bars, card grid, Main Menu, New Career and Load Career)
 // Modified (prior): 2026-12-21
 // Modified (prior): 2026-11-20 (standings region Tab stop; focus revealed after a page change)
@@ -112,7 +113,7 @@ namespace TacticalDirector.MatchClientUnity
         }
 
         /// <summary>Makes a card one Tab stop whose scrolling part the arrow keys move.</summary>
-        private void CareerRegion(RectTransform card, ScrollRect page, S0ScrollArea area = null)
+        private void CardRegion(RectTransform card, ScrollRect page, S0ScrollArea area = null)
         {
             // Rows fill the card's width, so its outline is drawn after them.
             card.Find("Border")?.SetAsLastSibling();
@@ -236,7 +237,7 @@ namespace TacticalDirector.MatchClientUnity
             _careerClubTarget = ClubFact(facts, C("club.target"));
             _careerClubStrength = ClubFact(facts, C("club.strength"));
             _ui.Border(card, S0UiConstants.CARD_LINE_COLOR, false);
-            CareerRegion(card, page);
+            CardRegion(card, page);
             S0FlowRow actions = _ui.ShellBar("Action bar", shell, S0UiConstants.ACTION_BAR_HEIGHT, false);
             CareerControl(actions.transform, C("back"), _career.CancelNewCareer, null);
             _careerChoice = _ui.Label(actions.transform, "");
@@ -436,4 +437,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.13 | 2026-12-21 | — | Keep opener focus on the inspection routes without changing earlier career entry routes. |
 // | 1.14 | 2026-12-27 | — | Rebuild Main Menu, New Career and Load Career on the mockup shell (fixed bars, card grid, own-scrolling lists); move the season pages to S0ScreensBehaviour.Season.cs. |
 // | 1.15 | 2026-12-28 | — | PR #606 review: the Continue note names the save it loads, also while the career is busy. |
+// | 1.16 | 2026-12-28 | — | CareerRegion is now CardRegion, because the Match View windows use it too. |
 #endregion

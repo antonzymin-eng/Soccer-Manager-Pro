@@ -1,6 +1,17 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 28, 2026 (PR #606 review fixes) (v2.414) — **Modified:** `src/client-app/CareerScreenText.cs` (v1.14),
+**Last Updated:** December 29, 2026 (Match View fills the window) (v2.415) — **New (each with its `.meta`), all v1.0:**
+`src/client-app/MatchWindowLayout.cs`, `S0MatchSheets.cs`, `src/client-app/tests/MatchWindowLayoutTests.cs`, `S0MatchSheetsTests.cs` and
+`src/match-client-unity/S0ScreensBehaviour.Match.cs`. **Removed (with its `.meta`):** `src/match-client-unity/S0BodyLayout.cs`.
+**Modified:** `src/client-app/S0FocusNavigation.cs` (v2.0), `S0ScreenContent.cs` (v1.8), `S0ScreenLayout.cs` (v2.0), `S0ScreenPresenter.cs` (v1.7),
+`client-app.asmdef`; its tests `S0ContentContractTests.cs` (v1.5), `S0FocusNavigationTests.cs` (v1.3), `S0ScreenLayoutTests.cs` (v2.0),
+`S0ScreenPresentationTests.cs` (v1.10), `S0TextFormatterTests.cs` (v1.5); `src/match-client-core/PitchCameraRig.cs` (v1.3) and
+`tests/PitchCameraRigTests.cs` (v1.3); `src/match-client-unity/MatchClientBehaviour.cs` (v1.13), `S0PitchLayout.cs` (v2.0),
+`S0ScreensBehaviour.cs` (v1.20), `S0ScreensBehaviour.Career.cs` (v1.16), `S0ScreensBehaviour.Season.cs` (v1.2), `S0UiConstants.cs` (v1.4),
+`S0UiFactory.cs` (v1.5), `README.md`; `docs/design/ux-s0-binding-contracts.md` (v0.14), `docs/tracking/interactive-unity-client-design.md` (v0.50),
+`docs/agent-guides/project-reference.md`, `open-issues.md`, `CHANGELOG.md`, `CHANGELOG-src.md` and this manifest.
+
+**Last Updated (prior):** December 28, 2026 (PR #606 review fixes) (v2.414) — **Modified:** `src/client-app/CareerScreenText.cs` (v1.14),
 `src/client-app/tests/CareerScreenTextTests.cs` (v1.10), `src/match-client-unity/S0ScreensBehaviour.cs` (v1.19),
 `S0ScreensBehaviour.Career.cs` (v1.15), `S0ScreensBehaviour.Season.cs` (v1.1), `CHANGELOG.md`, `CHANGELOG-src.md` and this manifest.
 
@@ -4415,7 +4426,7 @@ above BOTH `ui-framework` and `match-analytics`; host-free and CI-gated. Deliber
 
 ### `src/client-app/` — the client composition layer (roadmap B9c, August 7, 2026)
 
-Not a numbered spec. Governed by `docs/tracking/interactive-unity-client-design.md` (§5-P5a/P5b/P7/P8; current v0.49). The home of the four screens' `ScreenId` catalogue and navigation graph —
+Not a numbered spec. Governed by `docs/tracking/interactive-unity-client-design.md` (§5-P5a/P5b/P7/P8; current v0.50). The home of the four screens' `ScreenId` catalogue and navigation graph —
 above `ui-framework` because FR-UI-010 forbids the framework hard-coding a screen and composition
 lives above what it wires (the `match-engine` precedent). Host-free and CI-gated; the P5b binding
 navigates only through `ClientScreenFlow`'s five moves.

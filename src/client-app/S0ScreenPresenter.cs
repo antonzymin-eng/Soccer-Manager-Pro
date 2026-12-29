@@ -1,6 +1,7 @@
 // File:     src/client-app/S0ScreenPresenter.cs
 // Created:  2026-10-08
-// Modified: 2026-12-23 (accepted and not-applied substitution copy)
+// Modified: 2026-12-28 (watch or simulate; team sheets; bare shirt numbers)
+// Modified (prior): 2026-12-23 (accepted and not-applied substitution copy)
 // Modified (prior): 2026-10-29 (reopened substitution re-derives bench availability)
 // Author:   —
 // Spec:     S0 journey §§14.3–14.8, binding contracts §§2–4, Code Standards #20
@@ -119,6 +120,7 @@ namespace TacticalDirector.ClientApp
             Feedback = _feedback.AsReadOnly();
             FeedbackStatus = _feedbackStatus.AsReadOnly();
             Statistics = _statistics.AsReadOnly();
+            Sheets = new S0MatchSheets(text);
             ResetMatch();
         }
 
@@ -158,8 +160,10 @@ namespace TacticalDirector.ClientApp
         public bool IsPaused => _context != null && _context.Session.Streamer.IsPaused;
         /// <summary>Current accepted frame snapshot.</summary>
         public MatchFrameView Frame => _frame;
-        /// <summary>Initially closed and retained at full time.</summary>
-        public bool IsStatisticsOpen { get; private set; }
+        /// <summary>Whether the pitch is shown. False means the match is simulated without watching it.</summary>
+        public bool IsWatching { get; private set; } = true;
+        /// <summary>Formation, line-up, bench and event text for both sides.</summary>
+        public S0MatchSheets Sheets { get; }
         /// <summary>Independent report partial disclosure, initially closed.</summary>
         public bool IsPartialReportOpen { get; private set; }
         /// <summary>Retained history disclosure.</summary>
@@ -276,6 +280,17 @@ namespace TacticalDirector.ClientApp
         {
             _coordinator.StartMatch();
             Refresh();
+        }
+
+        /// <summary>Starts the match without the pitch, at the fastest speed.</summary>
+        public void StartSimulation()
+        {
+            StartMatch();
+            if (_context == null)
+                return;
+            SetWatching(false);
+            _speedIndex = PlaybackSpeedLadder.FastestIndex;
+            SetSpeed();
         }
 
         /// <summary>Explicit report navigation, freezing the existing frame/report data.</summary>
@@ -446,13 +461,12 @@ namespace TacticalDirector.ClientApp
             Revision++;
         }
 
-        /// <summary>Live disclosure changes no observer sampling; unavailable at full time.</summary>
-        public void ToggleStatistics()
+        /// <summary>Shows or hides the pitch. The match, its speed and its pause state do not change.</summary>
+        public void SetWatching(bool isWatching)
         {
-            Refresh();
-            if (_frame.IsEmpty || IsFullTime)
+            if (IsWatching == isWatching)
                 return;
-            IsStatisticsOpen = !IsStatisticsOpen;
+            IsWatching = isWatching;
             Revision++;
         }
 
@@ -580,6 +594,7 @@ namespace TacticalDirector.ClientApp
                 SubstitutionsUsed = Text.Format("subs.used", "substitutions.used", _usedSubs, MatchEngineConstants.MAX_SUBSTITUTIONS_PER_TEAM);
             }
 
+            changed |= Sheets.Observe(in frame, _context.Identity, minute);
             changed |= UpdateChoices(in frame);
             if (changed)
                 UpdateAvailability();
@@ -592,7 +607,7 @@ namespace TacticalDirector.ClientApp
             return changed;
         }
 
-        /// <summary>Compact marker already cached from the currently accepted player identity and cues.</summary>
+        /// <summary>Shirt number already cached from the currently accepted player identity.</summary>
         public string PitchMarker(int agentId) => _markerText[agentId] ?? "";
         /// <summary>Whether a pitch agent plays for the managed home side; colour reinforcement only.</summary>
         public bool PitchMarkerIsHome(int agentId) => _context != null && _context.Identity.Roster.TeamId(agentId) == 0;
@@ -618,7 +633,7 @@ namespace TacticalDirector.ClientApp
             {
                 LiveAgentCue cue = frame.AgentCues[i];
                 MatchPlayerIdentity p = _context.Identity.Resolve(in frame, i);
-                _markerText[i] = Text.Format("pitch.marker." + i, cue.IsSubstitute ? "pitch.marker_substitute" : "pitch.marker", Text.Label(p.TeamId == 0 ? "team.home_short" : "team.away_short"), p.ShirtNumber);
+                _markerText[i] = Text.Format("pitch.marker." + i, "pitch.marker", p.ShirtNumber);
                 string role = cue.IsGoalkeeper ? cue.IsSubstitute ? "pitch.keeper_substitute_description" : "pitch.keeper_description" : cue.IsSubstitute ? "pitch.substitute_description" : "pitch.player_description";
                 _playerDescriptions[i] = Text.Format("pitch.description." + i, role, Text.Label(p.TeamId == 0 ? "team.home" : "team.away"), p.FirstName, p.LastName, p.ShirtNumber);
             }
@@ -807,7 +822,7 @@ namespace TacticalDirector.ClientApp
         {
             _analytics = publication;
             _statistics.Clear();
-            StatisticsNotice = publication.IsIncomplete ? Text.Format("stats.notice", _isReport || IsFullTime ? "statistics.incomplete_final" : "statistics.incomplete_live", Minute(publication.ResultThroughTick)) : IsFullTime && !_isReport ? Text.Label(IsStatisticsOpen ? "statistics.retained" : "statistics.closed") : "";
+            StatisticsNotice = publication.IsIncomplete ? Text.Format("stats.notice", _isReport || IsFullTime ? "statistics.incomplete_final" : "statistics.incomplete_live", Minute(publication.ResultThroughTick)) : "";
             StatisticsCaption = publication.IsIncomplete ? Text.Format("stats.caption", "statistics.partial_caption", Minute(publication.ResultThroughTick)) : Text.Label("statistics.caption");
             if (!publication.Result.HasValue)
                 return;
@@ -994,9 +1009,11 @@ namespace TacticalDirector.ClientApp
             _feedback.Clear();
             _feedbackStatus.Clear();
             _statistics.Clear();
+            Sheets.Clear();
             Text.ClearMatch();
             Dialog = DialogKind.None;
-            IsStatisticsOpen = IsPartialReportOpen = IsEarlierFeedbackOpen = CanSubmitSubstitution = false;
+            IsWatching = true;
+            IsPartialReportOpen = IsEarlierFeedbackOpen = CanSubmitSubstitution = false;
             CanChangeMentality = CanSubstitute = CanPause = CanSlower = CanFaster = false;
             SelectedOutgoing = SelectedIncoming = _outgoingPlayerId = _incomingPlayerId = -1;
             Score = Text.Label("state.score_unavailable");
@@ -1016,4 +1033,5 @@ namespace TacticalDirector.ClientApp
 // | 1.4     | 2026-10-21 | —      | Gate J J-01: bench choices the engine's goalkeeper role check would refuse for the selected outgoing player stay listed but unavailable, with a reason (the keeper fallback after a sent-off keeper is admitted once); entry needs a role-legal pair. J-02: a Refused substitution row names the engine's typed reason. J-04: FeedbackStatus and PitchMarkerIsHome feed glyph/colour reinforcement only. |
 // | 1.5     | 2026-10-29 | —      | PR #518 review (P2): OpenSubstitution re-derives bench availability after clearing the draft, so a cancelled goalkeeper pick no longer leaves bench choices greyed out with its reason on reopen. |
 // | 1.6     | 2026-12-23 | —      | substitution-outcome-copy: an accepted substitution reads as waiting for a stoppage, not as merely pending, and a NotApplied one names full time or the sent-off player. |
+// | 1.7     | 2026-12-28 | —      | Owner request: watch or simulate without watching, team sheets and events, bare shirt numbers. The statistics panel's open state and its full-time notices are gone; it is a drop-down now. |
 #endregion

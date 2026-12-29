@@ -1,6 +1,6 @@
 # Interactive Unity Client — High-Level Implementation Plan
 
-**Last Updated:** December 27, 2026 (v0.49 — §5-P7: the career screens follow the mockups' shell and card grid.)
+**Last Updated:** December 28, 2026 (v0.50 — §5-P5b: Match View fills the window, or shows movable windows without a pitch.)
 
 **Last Updated (prior):** December 21, 2026 (v0.48 — The PM-2 Squad and Availability pinned-host checks pass at `1b7c8810`.)
 
@@ -684,6 +684,31 @@ shell cases 10 → 11. Unity 6000.4.9f1 compile 0 errors; ClientApp.Tests 26/26 
   authority. Inverting those two leaves the best-effort half holding the invariant.
 - **Budget a cert-host run for this landing** (§7 / C2).
 
+##### Match View layout — owner direction, December 28, 2026
+
+The owner's request, in short: players are circles, not rectangles; the pitch takes the whole screen and menus are
+drop-downs when a match is viewed in full or highlights are playing; when a match is simulated without viewing, there
+are customizable windows in the middle, left and right, by default detailed match statistics in the middle, the home
+team's formation, line-up and statistics on the left, and the same for the away team on the right. This replaces the
+pitch-and-rail layout of H v0.2.
+
+| Case | What fills the window | Everything else |
+|---|---|---|
+| Watching in full | The pitch, between one bar and a one-line strip | Drop-downs under the bar: Team changes, Line-ups, Statistics |
+| Highlights | The same layout, when that mode is built ([ux-match-highlights.md](../design/ux-match-highlights.md)) | — |
+| Simulating | Three columns of windows; no pitch is drawn | Each window's Arrange menu moves it up, down, to another column or hides it; Windows shows hidden ones and resets |
+
+- The windows are: formation, line-up, statistics and substitutes for each side, match statistics, match events and
+  home team changes. The two substitutes windows are hidden by default. The layout is saved for the next match.
+- Tactics Setup can start a match either way. A simulation starts at the fastest speed. The bar switches between the
+  two at any time without changing the match, its speed or its pause state.
+- Formations are the ones the engine fixes at kick-off (`LiveMatchFrame.Formations`), drawn at the slot places of
+  Positioning AI #12 §3.1.1, home from the left and away from the right.
+- **Not available:** goal scorers and per-player match figures beyond cards and substitutions, because no producer
+  publishes them. Career fixtures are resolved without a live match feed, so this screen serves the demo match only
+  until interactive career matches exist (roadmap D-11).
+- **Due:** owner approval of the new wording and the team colours; B8/B10 frame times on the pinned host.
+
 ### P6 — Integration, cert & closed-loop scenario
 - A `#19 ScenarioRunner` cross-spec scenario: boot via `MatchSession`, inject a scripted
   tick-stamped command sequence through the queue, assert (a) two runs with the same `MatchSetup` + same
@@ -1244,6 +1269,7 @@ is built to avoid.
 ## Version History
 
 | Version | Date | Notes |
+| 0.50 | 2026-12-28 | §5-P5b: owner direction for Match View — full-window pitch with round players and drop-downs, or movable windows while simulating. |
 | 0.49 | 2026-12-27 | §5-P7: the career screens follow the mockups' shell and card grid; record what differs from the mockups and which receipts are for the older layout. |
 | 0.48 | 2026-12-21 | §5-P7: record the passing pinned-host checks for the Squad and Availability screens at `1b7c8810`. |
 | 0.47 | 2026-12-21 | §5-P7: allocate screen ids 10 and 11, record the merged UGUI release and define the pinned-host smoke checks. |

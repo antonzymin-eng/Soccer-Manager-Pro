@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0ScreensBehaviour.Season.cs
 // Created:  2026-12-27
-// Modified: 2026-12-28 (no all-clear without squad data)
+// Modified: 2026-12-28 (drop-down placement shared with Match View)
+// Modified (prior): 2026-12-28 (no all-clear without squad data)
 // Modified (prior): 2026-12-27
 // Author:   —
 // Spec:     Interactive Unity client §5-P7 (Career Home, Squad, Availability); docs/design/ui-mockups Career Home
@@ -182,20 +183,32 @@ namespace TacticalDirector.MatchClientUnity
             Focus(_careerMenuButton);
         }
 
-        // Hangs under the Menu button, inside the window, and scrolls when the window is too short for it.
         private void LayoutCareerMenu()
         {
-            if (!IsCareerMenuOpen) return;
-            Rect window = _careerMenu.rect;
-            Bounds button = RectTransformUtility.CalculateRelativeRectTransformBounds(_careerMenu, _careerMenuButton.transform);
-            float width = Mathf.Min(_ui.Px(S0UiConstants.MENU_WIDTH), window.width - S0UiConstants.GAP * 2);
-            float right = Mathf.Max(button.max.x, window.xMin + width + S0UiConstants.GAP);
+            if (IsCareerMenuOpen)
+                HangUnder(_careerMenu, _careerMenuButton, _careerMenuFrame, _careerMenuScroll, S0UiConstants.MENU_WIDTH);
+        }
+
+        // Hangs a frame under its button, inside the window, and scrolls it when the window is too short. With more
+        // room above the button than below, and not enough below, the frame goes above.
+        private void HangUnder(RectTransform overlay, Selectable opener, RectTransform frame, ScrollRect scroll, float maximumWidth)
+        {
+            Rect window = overlay.rect;
+            Bounds button = RectTransformUtility.CalculateRelativeRectTransformBounds(overlay, opener.transform);
+            float width = Mathf.Min(_ui.Px(maximumWidth), window.width - S0UiConstants.GAP * 2);
+            float right = Mathf.Min(Mathf.Max(button.max.x, window.xMin + width + S0UiConstants.GAP), window.xMax - S0UiConstants.GAP);
+            float wanted = LayoutUtility.GetPreferredHeight(scroll.content);
             float top = button.min.y - S0UiConstants.GAP / 2;
-            float height = Mathf.Min(LayoutUtility.GetPreferredHeight(_careerMenuScroll.content), top - window.yMin - S0UiConstants.GAP);
+            float below = top - window.yMin - S0UiConstants.GAP;
+            float above = window.yMax - button.max.y - S0UiConstants.GAP - S0UiConstants.GAP / 2;
+            bool isAbove = wanted > below && above > below;
+            float height = Mathf.Min(wanted, isAbove ? above : below);
+            if (isAbove)
+                top = button.max.y + S0UiConstants.GAP / 2 + height;
             var size = new Vector2(Mathf.Round(width), Mathf.Round(height));
             var position = new Vector2(Mathf.Round(right - window.xMax), Mathf.Round(top - window.yMax));
-            if (_careerMenuFrame.sizeDelta != size) _careerMenuFrame.sizeDelta = size;
-            if (_careerMenuFrame.anchoredPosition != position) _careerMenuFrame.anchoredPosition = position;
+            if (frame.sizeDelta != size) frame.sizeDelta = size;
+            if (frame.anchoredPosition != position) frame.anchoredPosition = position;
         }
 
         private S0PanelGrid SeasonGrid(SeasonPage page, string name, out ScrollRect scroll)
@@ -282,7 +295,7 @@ namespace TacticalDirector.MatchClientUnity
             RectTransform next = _ui.Card("Next match", left, C("next"), out _, out _careerCountdown);
             _careerNext = BuildMatchPanel(next, S0UiFactory.TextStyle.Identity);
             _careerNextNone = EmptyLine(next, C("complete"));
-            CareerRegion(next, page);
+            CardRegion(next, page);
             RectTransform attention = _ui.Card("Needs attention", left, C("attention"), out _, out _);
             RectTransform lines = LinedColumn("Attention lines", attention);
             RectTransform objective = _ui.ListRow("Board target", lines, S0UiConstants.BAR_HEIGHT);
@@ -297,13 +310,13 @@ namespace TacticalDirector.MatchClientUnity
             _careerInjured = AttentionLine(lines);
             _careerSuspended = AttentionLine(lines);
             _careerFit = AttentionLine(lines);
-            CareerRegion(attention, page);
+            CardRegion(attention, page);
             RectTransform soon = _ui.Card("Coming up", left, C("soon"), out _, out _);
             S0ScrollArea soonArea = CareerScroll(soon, grid, page, out RectTransform soonRows);
             _careerSoonNone = EmptyLine(soonRows, C("soon.none"));
             S0UiFactory.Fill((RectTransform)_careerSoonNone.transform.parent, S0UiConstants.SURFACE_COLOR);
             _careerSoon = new S0TextTable(_ui, soonRows, "Coming up row", S0UiConstants.LIST_ROW_HEIGHT, ComingShares);
-            CareerRegion(soon, page, soonArea);
+            CardRegion(soon, page, soonArea);
 
             RectTransform centre = _ui.GridColumn(grid, "Table column", S0UiConstants.CENTRE_COLUMN_MIN, 2);
             RectTransform table = _ui.Card("League standings", centre, C("table"), out _, out _careerStandingsHeading);
@@ -322,7 +335,7 @@ namespace TacticalDirector.MatchClientUnity
             _careerTargetLine = _ui.Node("Board target line", rows);
             _careerTargetLine.gameObject.AddComponent<LayoutElement>().minHeight = S0UiConstants.ACCENT_BAR_WIDTH - 1;
             S0UiFactory.Fill(_careerTargetLine, S0UiConstants.ACCENT_COLOR);
-            CareerRegion(table, page, _careerTableArea);
+            CardRegion(table, page, _careerTableArea);
 
             RectTransform right = _ui.GridColumn(grid, "Results column", S0UiConstants.SIDE_COLUMN_MIN, 1);
             RectTransform last = _ui.Card("Last match", right, C("last"), out _, out _);
@@ -331,13 +344,13 @@ namespace TacticalDirector.MatchClientUnity
             outcome.SetSiblingIndex(1);
             _careerOutcome = _ui.Tag(outcome);
             _careerLastNone = EmptyLine(last, C("last.none"));
-            CareerRegion(last, page);
+            CardRegion(last, page);
             RectTransform results = _ui.Card("Round results", right, C("results.title"), out _careerResultsHeading, out _);
             S0ScrollArea resultsArea = CareerScroll(results, grid, page, out RectTransform resultRows);
             _careerResultsNone = EmptyLine(resultRows, C("results.none"));
             S0UiFactory.Fill((RectTransform)_careerResultsNone.transform.parent, S0UiConstants.SURFACE_COLOR);
             _careerResults = new S0TextTable(_ui, resultRows, "Result row", S0UiConstants.LIST_ROW_HEIGHT, ResultShares);
-            CareerRegion(results, page, resultsArea);
+            CardRegion(results, page, resultsArea);
         }
 
         private Text AttentionLine(Transform card)
@@ -375,14 +388,14 @@ namespace TacticalDirector.MatchClientUnity
             _careerCalendarText.lineSpacing = 1.6f;
             var calendarSize = _careerCalendarPanel.gameObject.AddComponent<LayoutElement>();
             calendarSize.flexibleHeight = 1;
-            CareerRegion(_careerCalendarPanel, page);
+            CardRegion(_careerCalendarPanel, page);
 
             RectTransform right = _ui.GridColumn(grid, "Match column", S0UiConstants.SIDE_COLUMN_MIN + S0UiConstants.BAR_HEIGHT, 1);
             RectTransform detail = _ui.Card("Fixture detail", right, "", out _careerFixtureHeading, out _careerFixtureTag);
             _careerFixture = BuildMatchPanel(detail, S0UiFactory.TextStyle.Score);
             detail.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1;
             _careerCompare = new S0TextTable(_ui, LinedColumn("Compare rows", detail), "Compare row", S0UiConstants.LIST_ROW_HEIGHT, CompareShares);
-            CareerRegion(detail, page);
+            CardRegion(detail, page);
         }
 
         private static void SetCells(Text[] cells, params string[] values)
@@ -429,7 +442,7 @@ namespace TacticalDirector.MatchClientUnity
             SetCells(S0TextTable.Heading(_ui, columns, shares), titles);
             S0ScrollArea area = CareerScroll(columns, grid, page, out RectTransform rows);
             var table = new S0TextTable(_ui, rows, "Player row", S0UiConstants.LIST_ROW_HEIGHT - S0UiConstants.GAP, shares);
-            CareerRegion(card, page, area);
+            CardRegion(card, page, area);
             return table;
         }
 
@@ -806,4 +819,5 @@ namespace TacticalDirector.MatchClientUnity
 // | Version | Date | Author | Notes |
 // | 1.0 | 2026-12-27 | — | Mockup season shell: tab bar, career menu, Career Home cards, Fixtures, Squad and Availability. |
 // | 1.1 | 2026-12-28 | — | PR #606 review: Needs attention says that squad data is unavailable instead of an all-clear. |
+// | 1.2 | 2026-12-28 | — | Menu placement is shared with the Match View drop-downs and may go above its button. |
 #endregion

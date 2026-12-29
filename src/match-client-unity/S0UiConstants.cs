@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0UiConstants.cs
 // Created:  2026-10-08
-// Modified: 2026-12-27 (mockup shell sizes and colours)
+// Modified: 2026-12-28 (Match View bar, menus and player circles)
+// Modified (prior): 2026-12-27 (mockup shell sizes and colours)
 // Modified (prior): 2026-11-20 (region arrow-key scroll share)
 // Modified (prior): 2026-10-21 (Gate J J-04: H v0.2 touchline / retro-blue skin)
 // Author:   —
@@ -44,13 +45,9 @@ namespace TacticalDirector.MatchClientUnity
         /// <summary>[FIXED] Most recent three feedback rows remain expanded.</summary>
         internal const int EXPANDED_FEEDBACK = 3;
         /// <summary>[FIXED] Maximum render-target side in pixels; presentation only.</summary>
-        internal const int MAX_TEXTURE_SIDE = 2048;
+        internal const int MAX_TEXTURE_SIDE = 4096;
         /// <summary>[FIXED] Entry-page column limit at 100% text (H v0.2 .entry, 55rem).</summary>
         internal const int ENTRY_MAX_WIDTH = 880;
-        /// <summary>[FIXED] Match View page limit at 100% text (H v0.2 main, 112rem).</summary>
-        internal const int MATCH_MAX_WIDTH = 1792;
-        /// <summary>[FIXED] Changes/statistics rail width at 100% text (H v0.2 --rail, 27rem).</summary>
-        internal const int RAIL_WIDTH = 432;
         /// <summary>[FIXED] Staging dialog width limit at 100% text (H v0.2 dialog, 46rem).</summary>
         internal const int DIALOG_MAX_WIDTH = 736;
         /// <summary>[FIXED] Dialog share of the screen width (H v0.2 95vw).</summary>
@@ -162,6 +159,42 @@ namespace TacticalDirector.MatchClientUnity
         /// <summary>[FIXED] Neutral tag fill: amber at 12% (mockup --neu-tint) over the card surface.</summary>
         internal static readonly Color NEUTRAL_FILL_COLOR = Hex(0x273439);
 
+        /// <summary>[FIXED] Height of one line of the match bar beyond its text, pixels at any text size.</summary>
+        internal const int MATCH_BAR_ROOM = 36;
+        /// <summary>[FIXED] Height of a row of the match statistics window, pixels at 100% text.</summary>
+        internal const int STATISTIC_ROW_HEIGHT = 30;
+        /// <summary>[FIXED] Widest drop-down that holds actions only, pixels at 100% text.</summary>
+        internal const int ACTION_MENU_WIDTH = 300;
+        /// <summary>[FIXED] Widest line-up drop-down, both sides next to each other, pixels at 100% text.</summary>
+        internal const int LINEUP_MENU_WIDTH = 880;
+        /// <summary>[FIXED] Side of the colour key next to a team name, pixels at 100% text.</summary>
+        internal const int TEAM_KEY_SIZE = 14;
+        /// <summary>[FIXED] Widest formation pitch, pixels at 100% text.</summary>
+        internal const int FORMATION_MAX_WIDTH = 440;
+        /// <summary>[FIXED] Distance on the pitch that a circle covers at least, so circles grow with a large window, metres.</summary>
+        internal const float MARKER_LARGE_PITCH_M = 2.4f;
+        /// <summary>[FIXED] Diameter of a player circle, pixels at 100% text.</summary>
+        internal const int MARKER_SIZE = 26;
+        /// <summary>[FIXED] Smallest circle that still shows its shirt number, pixels.</summary>
+        internal const float MARKER_NUMBER_MIN = 22f;
+        /// <summary>[FIXED] Largest distance on the pitch that one circle may cover, metres.</summary>
+        internal const float MARKER_MAX_M = 3.5f;
+        /// <summary>[FIXED] Shirt number font size as a share of the circle.</summary>
+        internal const float MARKER_TEXT_SHARE = 0.5f;
+        /// <summary>[FIXED] Size of the ring around the player with the ball, against the circle.</summary>
+        internal const float POSSESSION_RING_SCALE = 1.4f;
+        /// <summary>[FIXED] Size of the keyboard-focus ring around a player, against the circle.</summary>
+        internal const float FOCUS_RING_SCALE = 1.65f;
+        /// <summary>[FIXED] Nearest a formation circle comes to the edge of its pitch, share of the side.</summary>
+        internal const float FORMATION_EDGE = 0.07f;
+        /// <summary>[FIXED] Largest share of the window height that the bar and the strip may take from the pitch.</summary>
+        internal const float PITCH_COVER_MAX = 0.6f;
+        /// <summary>[FIXED] Side of the generated circle sprites, pixels.</summary>
+        internal const int CIRCLE_SPRITE = 64;
+        /// <summary>[FIXED] Line width of the outlined circle sprite, pixels of the sprite.</summary>
+        internal const float CIRCLE_LINE = 6f;
+        /// <summary>[FIXED] The grass as rendered: it continues the match pitch to the window edges and fills the formation windows.</summary>
+        internal static readonly Color SURROUND_COLOR = Hex(0x356c41);
         private static Color Hex(int rgb) => new Color(((rgb >> 16) & 0xff) / 255f, ((rgb >> 8) & 0xff) / 255f, (rgb & 0xff) / 255f, 1f);
     }
 }
@@ -171,4 +204,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.1     | 2026-10-21 | —      | Gate J J-04: H v0.2 touchline / retro-blue palette, panel/rail/dialog widths and text sizes replace the neutral white skin. |
 // | 1.2     | 2026-11-20 | —      | REGION_SCROLL_SHARE for arrow-key scrolling of a focused content region. |
 // | 1.3     | 2026-12-27 | —      | Mockup shell: bar, card, list, badge and tag sizes and colours. |
+// | 1.4     | 2026-12-28 | —      | Match View bar, drop-downs, movable windows and player circles; the pitch and rail column widths are gone. |
 #endregion

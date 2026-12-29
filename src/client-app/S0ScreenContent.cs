@@ -1,6 +1,7 @@
 // File:     src/client-app/S0ScreenContent.cs
 // Created:  2026-10-08
-// Modified: 2026-12-23 (accepted and not-applied substitution copy)
+// Modified: 2026-12-28 (match windows, team sheets and events)
+// Modified (prior): 2026-12-23 (accepted and not-applied substitution copy)
 // Modified (prior): 2026-10-28 (owner decisions: partial-statistics disclosure title; pop-up Close role)
 // Author:   —
 // Spec:     S0 binding contracts §4, Localization #49, Code Standards #20
@@ -32,8 +33,6 @@ namespace TacticalDirector.ClientApp
             new S0TextRole("action.return", "Return to main menu", ""),
             new S0TextRole("action.slower", "Slower", ""),
             new S0TextRole("action.start", "Start match", ""),
-            new S0TextRole("action.statistics_close", "Close statistics", ""),
-            new S0TextRole("action.statistics_open", "Open statistics", ""),
             new S0TextRole("action.submit", "Submit change", ""),
             new S0TextRole("action.substitution", "Make substitution", ""),
             new S0TextRole("context.mentality_choice", "Home Mentality — choose one", ""),
@@ -43,7 +42,6 @@ namespace TacticalDirector.ClientApp
             new S0TextRole("marking.man_oriented", "Man-oriented", ""),
             new S0TextRole("context.menu", "Manage the home side in one demo match. The opponent is AI-managed.", ""),
             new S0TextRole("context.setup", "You manage Home. Away is AI-managed.", ""),
-            new S0TextRole("context.speed_steps", "Speed steps: 1×, 3×, 5×, 10×.", ""),
             new S0TextRole("context.submit", "Choose a change, then submit it. Your team changes only when you see Applied.", ""),
             new S0TextRole("context.substitution", "Choose a player by name and shirt number, then an unused bench player. The substitution waits for the next eligible stoppage; with no windows left in the first half, it waits for half-time.", ""),
             new S0TextRole("dialog.mentality", "Change Home Mentality", ""),
@@ -60,7 +58,6 @@ namespace TacticalDirector.ClientApp
             new S0TextRole("field.requested_mentality", "Requested Mentality", ""),
             new S0TextRole("heading.changes", "Home team changes", ""),
             new S0TextRole("heading.feedback", "Change request feedback", ""),
-            new S0TextRole("heading.match", "Match View", ""),
             new S0TextRole("heading.menu", "From the touchline", ""),
             new S0TextRole("heading.report", "Post-Match Report", ""),
             new S0TextRole("heading.setup", "Tactics Setup", ""),
@@ -73,9 +70,7 @@ namespace TacticalDirector.ClientApp
             new S0TextRole("mentality.positive", "Positive", ""),
             new S0TextRole("mentality.very_attacking", "Very Attacking", ""),
             new S0TextRole("mentality.very_defensive", "Very Defensive", ""),
-            new S0TextRole("pitch.description", "Match pitch. Home H attacks right; Away A attacks left. Goals, penalty areas and ball shown.", ""),
-            new S0TextRole("pitch.direction", "Home attacks right → • Away attacks left ←", ""),
-            new S0TextRole("pitch.legend", "H/A identify Home/Away player shirts. A white-outlined substitute marker identifies an applied substitution.", ""),
+            new S0TextRole("pitch.description", "Home attacks right, away attacks left. A white outline marks a substitute.", ""),
             new S0TextRole("pitch.waiting", "Pitch appears after the first frame.", ""),
             new S0TextRole("reason.choice_changed", "This choice is no longer available. Choose an available player.", ""),
             new S0TextRole("reason.ended", "Match ended — playback and team changes are unavailable.", ""),
@@ -101,7 +96,6 @@ namespace TacticalDirector.ClientApp
             new S0TextRole("state.second_half", "Second half", ""),
             new S0TextRole("state.waiting", "Waiting for first frame", ""),
             new S0TextRole("statistics.caption", "Match statistics", ""),
-            new S0TextRole("statistics.closed", "Statistics panel closed at full time.", ""),
             new S0TextRole("statistics.column", "Statistic", ""),
             new S0TextRole("statistics.corners", "Corners", ""),
             new S0TextRole("statistics.fouls", "Fouls", ""),
@@ -111,8 +105,6 @@ namespace TacticalDirector.ClientApp
             new S0TextRole("statistics.offsides", "Offsides", ""),
             new S0TextRole("statistics.possession", "Possession %", ""),
             new S0TextRole("statistics.red", "Red cards", ""),
-            new S0TextRole("statistics.report_available", "Final statistics are available in the match report.", ""),
-            new S0TextRole("statistics.retained", "Statistics panel retained at full time.", ""),
             new S0TextRole("statistics.substitutions", "Substitutions", ""),
             new S0TextRole("statistics.territory", "Territorial %", ""),
             new S0TextRole("statistics.throw_ins", "Throw-ins", ""),
@@ -161,15 +153,14 @@ namespace TacticalDirector.ClientApp
             new S0TextRole("minute", "Minute {0}", "I"),
             new S0TextRole("pitch.keeper_description", "{0}: {1} {2} — shirt {3}. Goalkeeper.", "SSSI"),
             new S0TextRole("pitch.keeper_substitute_description", "{0}: {1} {2} — shirt {3}. Goalkeeper. Applied substitute.", "SSSI"),
-            new S0TextRole("pitch.marker", "{0}{1}", "SI"),
-            new S0TextRole("pitch.marker_substitute", "{0}{1} ↔", "SI"),
+            new S0TextRole("pitch.marker", "{0}", "I"),
             new S0TextRole("pitch.player_description", "{0}: {1} {2} — shirt {3}.", "SSSI"),
             new S0TextRole("pitch.substitute_description", "{0}: {1} {2} — shirt {3}. Applied substitute.", "SSSI"),
             new S0TextRole("result.home", "Full time — Home result: {0}", "S"),
             new S0TextRole("scoreline", "{0} – {1}", "II"),
             new S0TextRole("setup.ready", "Ready to start with {0}.", "S"),
-            new S0TextRole("speed", "Selected speed {0}×", "I"),
-            new S0TextRole("speed_paused", "Selected speed {0}× • Paused", "I"),
+            new S0TextRole("speed", "Speed {0}×", "I"),
+            new S0TextRole("speed_paused", "Speed {0}× • Paused", "I"),
             new S0TextRole("statistics.incomplete_final", "Statistics incomplete — stopped at minute {0}. Final score remains available.", "I"),
             new S0TextRole("statistics.incomplete_live", "Statistics stopped at minute {0}. The match continues; these figures are incomplete.", "I"),
             new S0TextRole("statistics.partial_caption", "Partial statistics — stopped at minute {0} — incomplete, not full-match totals.", "I"),
@@ -177,8 +168,53 @@ namespace TacticalDirector.ClientApp
             new S0TextRole("value.decimal", "{0:F1}", "F"),
             new S0TextRole("value.integer", "{0:D}", "I"),
             new S0TextRole("value.percentage", "{0:F1}%", "F"),
+            new S0TextRole("action.watch", "Watch match", ""),
+            new S0TextRole("action.simulate", "Simulate", ""),
+            new S0TextRole("action.windows", "Windows", ""),
+            new S0TextRole("action.changes", "Team changes", ""),
+            new S0TextRole("action.statistics", "Statistics", ""),
+            new S0TextRole("action.arrange", "Arrange", ""),
+            new S0TextRole("action.move_up", "Move up", ""),
+            new S0TextRole("action.move_down", "Move down", ""),
+            new S0TextRole("action.move_left", "Move to the left", ""),
+            new S0TextRole("action.move_middle", "Move to the middle", ""),
+            new S0TextRole("action.move_right", "Move to the right", ""),
+            new S0TextRole("action.hide_window", "Hide this window", ""),
+            new S0TextRole("action.reset_windows", "Reset all windows", ""),
+            new S0TextRole("context.windows_all", "Every window is shown.", ""),
+            new S0TextRole("window.show", "Show {0}", "S"),
+            new S0TextRole("window.home_formation", "Home formation", ""),
+            new S0TextRole("window.home_lineup", "Home line-up", ""),
+            new S0TextRole("window.home_statistics", "Home statistics", ""),
+            new S0TextRole("window.home_bench", "Home substitutes", ""),
+            new S0TextRole("window.away_formation", "Away formation", ""),
+            new S0TextRole("window.away_lineup", "Away line-up", ""),
+            new S0TextRole("window.away_statistics", "Away statistics", ""),
+            new S0TextRole("window.away_bench", "Away substitutes", ""),
+            new S0TextRole("window.events", "Match events", ""),
+            new S0TextRole("heading.lineups", "Line-ups", ""),
+            new S0TextRole("formation.f442", "4-4-2", ""),
+            new S0TextRole("formation.f433", "4-3-3", ""),
+            new S0TextRole("formation.f4231", "4-2-3-1", ""),
+            new S0TextRole("lineup.shirt", "No.", ""),
+            new S0TextRole("lineup.player", "Player", ""),
+            new S0TextRole("lineup.status", "Status", ""),
+            new S0TextRole("lineup.goalkeeper", "Goalkeeper", ""),
+            new S0TextRole("lineup.yellow", "Yellow card", ""),
+            new S0TextRole("lineup.sent_off", "Sent off", ""),
+            new S0TextRole("lineup.came_on", "Came on", ""),
+            new S0TextRole("lineup.available", "Available", ""),
+            new S0TextRole("lineup.name", "{0} {1}", "SS"),
+            new S0TextRole("lineup.join", "{0}, {1}", "SS"),
+            new S0TextRole("event.minute", "Minute", ""),
+            new S0TextRole("event.text", "Event", ""),
+            new S0TextRole("event.none", "No goals, cards or substitutions yet.", ""),
+            new S0TextRole("event.goal", "{0}: goal", "S"),
+            new S0TextRole("event.yellow", "{0}: yellow card for {1} {2}", "SSS"),
+            new S0TextRole("event.red", "{0}: {1} {2} sent off", "SSS"),
+            new S0TextRole("event.substitution", "{0}: {1} {2} on for {3}", "SSSS"),
         });
-        /// <summary>The complete static/dynamic role register, in ordinal family order.</summary>
+        /// <summary>The complete static/dynamic role register.</summary>
         public static IReadOnlyList<S0TextRole> All => Roles;
 
         /// <summary>Copies authored rows into the dependency-free generic L2 catalogue.</summary>
@@ -210,4 +246,5 @@ namespace TacticalDirector.ClientApp
 // | 1.5     | 2026-10-21 | —      | Gate J J-01/J-02: reason.keeper_in/keeper_on_way/keeper_out for unavailable goalkeeper pairs; six feedback.substitution_refused_* rows name the engine-typed refusal reason. Copy pending owner approval. |
 // | 1.6     | 2026-10-28 | —      | Owner decisions of October 28: `action.partial` becomes the disclosure title "Partial statistics — incomplete" (was "Show partial statistics — incomplete"); new `action.close` → "Close" for pop-ups. 150 → 151 roles. |
 // | 1.7     | 2026-12-23 | —      | substitution-outcome-copy: four roles name an accepted, waiting substitution (running and paused) and why one was not applied (full time, outgoing player sent off). 155 → 159 roles. Wording pending owner approval. |
+// | 1.8     | 2026-12-28 | —      | Owner request: roles for the full-window pitch, drop-downs, movable windows, team sheets and events. Marker prefixes, the pitch legend and the statistics open/closed notices are gone. Wording awaits owner approval. |
 #endregion

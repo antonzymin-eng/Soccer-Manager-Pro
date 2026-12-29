@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/S0ScreenPresentationTests.cs
 // Created:  2026-10-08
-// Modified: 2026-10-29 (cancel/reopen substitution availability regression)
+// Modified: 2026-12-28 (simulation start; bare shirt numbers)
+// Modified (prior): 2026-10-29 (cancel/reopen substitution availability regression)
 // Modified (prior): 2026-10-21
 // Author:   —
 // Spec:     S0 I-Q01–14/16/18, Code Standards #20
@@ -304,28 +305,41 @@ namespace TacticalDirector.ClientApp.Tests
         }
 
         [Test]
-        public void FullTimeSettlesOnlyUnmatchedRequestsRetainsStatisticsAndRequiresExplicitReport()
+        public void ASimulationStartsWithoutThePitchAtTheFastestSpeedAndCanBeWatched()
+        {
+            _view.OpenSetup();
+            _view.StartSimulation();
+            _shell.Session.Streamer.Pause();
+            Assert.AreEqual(ClientScreens.MatchView, _view.Screen);
+            Assert.IsFalse(_view.IsWatching);
+            Assert.AreEqual(PlaybackSpeedLadder.MultiplierAt(PlaybackSpeedLadder.FastestIndex), _shell.Session.Streamer.SpeedMultiplier);
+            _view.SetWatching(true);
+            Assert.IsTrue(_view.IsWatching);
+            Assert.AreEqual(PlaybackSpeedLadder.MultiplierAt(PlaybackSpeedLadder.FastestIndex), _shell.Session.Streamer.SpeedMultiplier, "watching does not change the speed");
+        }
+
+        [Test]
+        public void FullTimeSettlesOnlyUnmatchedRequestsKeepsTheViewAndRequiresExplicitReport()
         {
             Start();
             Tick();
-            _view.ToggleStatistics();
+            _view.SetWatching(false);
             _view.OpenMentality();
             ClientChangeRecord pending = _view.SubmitMentality();
             End();
             Assert.AreEqual(ClientChangeStatus.NotApplied, pending.Status);
-            Assert.IsTrue(_view.IsStatisticsOpen);
+            Assert.IsFalse(_view.IsWatching, "full time does not bring the pitch back");
+            Assert.AreEqual("", _view.StatisticsNotice);
             Assert.IsFalse(_view.CanPause);
             Assert.IsFalse(_view.CanChangeMentality);
             Assert.IsTrue(_view.CanReport);
             Assert.AreEqual(ClientScreens.MatchView, _view.Screen);
-            _view.ToggleStatistics();
-            Assert.IsTrue(_view.IsStatisticsOpen);
             _view.ShowReport();
             Assert.AreEqual(ClientScreens.PostMatchReport, _view.Screen);
             _view.ReturnToMenu();
             Assert.IsFalse(_shell.HasMatch);
             Assert.AreEqual(0, _view.Feedback.Count);
-            Assert.IsFalse(_view.IsStatisticsOpen);
+            Assert.IsTrue(_view.IsWatching, "each match starts on the pitch");
             Start();
             Tick();
             Assert.AreEqual(0, _view.Feedback.Count);
@@ -407,8 +421,8 @@ namespace TacticalDirector.ClientApp.Tests
 
             Assert.IsTrue(substitutions);
             ulong tick = _shell.Session.CurrentTick;
-            _view.ToggleStatistics();
-            _view.ToggleStatistics();
+            _view.SetWatching(false);
+            _view.SetWatching(true);
             Assert.AreEqual(tick, _shell.Session.CurrentTick);
         }
 
@@ -441,7 +455,6 @@ namespace TacticalDirector.ClientApp.Tests
             Tick();
             Assert.IsTrue(_view.IsStatisticsIncomplete);
             StringAssert.Contains("incomplete", _view.StatisticsNotice);
-            Assert.IsFalse(_view.IsStatisticsOpen);
             Assert.IsTrue(_view.CanPause);
             ulong previous = _view.Frame.Tick;
             Tick();
@@ -687,4 +700,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.7     | 2026-10-21 | —      | Gate J J-01: goalkeeper-mismatched bench choices are listed but unavailable with a reason, and the keeper fallback after a sent-off keeper is offered and accepted. J-02: a real-drain refusal names its engine-typed reason. |
 // | 1.8     | 2026-10-29 | —      | PR #518 review (P2): after a goalkeeper outgoing pick is cancelled, the reopened dialog greys out no bench choice. Failed before the fix. |
 // | 1.9     | 2026-12-23 | —      | substitution-outcome-copy: a composed match shows pending, accepted (running and paused), applied, ended at full time and cancelled by a dismissal as different text. |
+// | 1.10 | 2026-12-28 | — | A simulation starts without the pitch at the fastest speed and can be watched; statistics open state removed. |
 #endregion

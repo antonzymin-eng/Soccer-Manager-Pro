@@ -320,17 +320,28 @@ S0 skin follows H v0.2 (`docs/design/s0-high-fidelity/`):
 - `S0UiFactory` builds panels, control chrome, reason boxes and runtime-generated 1 px border sprites. Solid borders are sliced; dashed borders are tiled.
 - `S0ControlSkin` switches a control to a dashed border and secondary text while it is unavailable, and to a gold outline when it is selected.
 - `S0MaxWidth` centres each page column.
-- Statistics live in the rail, so opening them never shrinks the pitch.
+- *(Until December 28, 2026; see §10.)* Statistics live in the rail, so opening them never shrinks the pitch.
   After the owner's October 28 screenshot review (record v0.5 §9), the rail table rows abut, its caption shows only for a partial cutoff (the panel heading already says "Match statistics"), and opening statistics scrolls the page just far enough to show the whole panel.
 - Owner decision (October 28, record v0.6 §10): a control that opens content in place keeps one title and shows ▸ closed / ▾ open. The "Match statistics" title is the statistics toggle; "Earlier change feedback (N)" and "Compare all seven Mentalities" use the same glyph.
 - Owner decisions (October 28, record v0.7 §11): the report's partial-statistics toggle is the one-title disclosure "Partial statistics — incomplete". A pop-up (Change Mentality, Make substitution) has a "✕ Close" control beside its title and closes on a left click on the dimmed backdrop; both discard the draft, as Cancel and Escape do. The backdrop is a sibling behind the frame, so clicks inside the frame never reach it.
 - `S0ScreensBehaviour` sets `MatchClientBehaviour.WholePitchView`: the camera then frames the whole pitch straight down, orthographically (`PitchCameraRig.WholePitchOrthographicSize`), instead of the tilted follow rig.
-- Shirt labels are navy (home) and gold (away) chips tethered to their markers.
+- *(Until December 28, 2026; see §10.)* Shirt labels are navy (home) and gold (away) chips tethered to their markers.
 - Unavailable bench choices show their reason under the label (J-01).
 - Outcome rows carry a status bar and a ✓ ✕ – … badge. The badge falls back to a covered character when the font lacks the glyph.
 
+## 10. Full-window pitch, drop-downs and movable windows — December 28, 2026
+
+Owner request of December 28 (design record: `docs/tracking/interactive-unity-client-design.md` §5-P5b). `S0ScreensBehaviour.Match.cs` builds Match View:
+- **Watching.** The pitch image fills the window. The bar and the bottom strip lie over it, and `MatchClientBehaviour.WholePitchCover` tells the camera how much they cover, so the whole pitch stays visible between them.
+- **Players** are circles with the shirt number (`S0UiFactory.Circle`), placed on the rendered position. `S0ScreenLayout.MarkerDiameter` sets one size for all. A white outline marks a substitute, a ring marks the player with the ball.
+- **Drop-downs** for team changes, line-ups and statistics hang under the bar. The bar stays usable while one is open. Escape, a click outside or the same button closes it.
+- **Simulating.** The camera is off and three columns of windows fill the page. `MatchWindowLayout` (host-free) holds which window is where; the player's layout is saved in `PlayerPrefs` under `SystemXI.MatchWindows`.
+- Every window is built once. The same card moves between its column, a drop-down and the hidden store, so there is one binding for both cases.
+- `S0MatchSheets` (host-free) supplies formations, line-ups, benches and events from accepted frames. A goal names the side only, because the engine publishes no scorer.
+
 | Documentation revision | Date | Notes |
 |---|---|---|
+| Match View layout | December 28, 2026 | §10: full-window pitch, round players, drop-downs and movable windows. |
 | Pop-up closing | October 28, 2026 | §9: partial-statistics disclosure title; pop-up Close control and outside-click close. Host verification in the acceptance record v0.7 §11. |
 | Disclosure titles | October 28, 2026 | §9: statistics, earlier-feedback and comparison toggles keep one title with a ▸/▾ glyph; the "Match statistics" title is the statistics toggle. Host verification in the acceptance record v0.6 §10. |
 | J-04 statistics-rail fix | October 28, 2026 | §9: rail table caption only for a partial cutoff, abutting rows, whole panel revealed on open. Host verification in the acceptance record v0.5 §9. |
