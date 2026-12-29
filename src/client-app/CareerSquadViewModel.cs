@@ -1,6 +1,7 @@
 // File:     src/client-app/CareerSquadViewModel.cs
 // Created:  2026-12-21
-// Modified: 2026-12-21
+// Modified: 2026-12-27 (injured and suspended counts)
+// Modified (prior): 2026-12-21
 // Author:   —
 // Spec:     UI / Client Framework #38 §3.1, Season & Competition Loop #30 §3.4, Code Standards #20
 // Purpose:  Immutable managed-squad snapshot shared by the Squad and Availability screens.
@@ -39,8 +40,14 @@ namespace TacticalDirector.ClientApp
             /// <summary>League matches remaining on a ban.</summary>
             public readonly int BanMatches;
 
+            /// <summary>Whether the player has a current injury.</summary>
+            public bool IsInjured => Injury != InjurySeverity.None;
+
+            /// <summary>Whether the player is serving a league ban.</summary>
+            public bool IsSuspended => BanMatches > 0;
+
             /// <summary>Whether the player has an active injury or league ban.</summary>
-            public bool HasAbsence => Injury != InjurySeverity.None || BanMatches > 0;
+            public bool HasAbsence => IsInjured || IsSuspended;
 
             internal Player(in PlayerRecord player, int startingSlot, in MedicalViewModel medical, int banMatches)
             {
@@ -69,6 +76,26 @@ namespace TacticalDirector.ClientApp
         /// <summary>Whether the snapshot includes an automatically selected lineup.</summary>
         public bool HasStartingEleven => HasSquad && Players.Count > 0 && Players[0].StartingSlot > 0;
 
+        /// <summary>Players with a current injury.</summary>
+        public int InjuredCount => Count(isInjury: true);
+
+        /// <summary>Players serving a league ban.</summary>
+        public int SuspendedCount => Count(isInjury: false);
+
+        private int Count(bool isInjury)
+        {
+            int count = 0;
+            for (int i = 0; Players != null && i < Players.Count; i++)
+            {
+                if (isInjury ? Players[i].IsInjured : Players[i].IsSuspended)
+                {
+                    count++;
+                }
+            }
+
+            return count;
+        }
+
         internal CareerSquadViewModel(string clubName, bool hasRemainingFixture, ReadOnlyCollection<Player> players)
         {
             ClubName = clubName;
@@ -82,4 +109,5 @@ namespace TacticalDirector.ClientApp
 // | Version | Date       | Author | Notes                                             |
 // | 1.0     | 2026-12-21 | —      | Project the managed roster and its availability.  |
 // | 1.1 | 2026-12-21 | — | Reflect the medical and discipline data supplied by every playable career. |
+// | 1.2 | 2026-12-27 | — | Count injured and suspended players for the availability and attention cards. |
 #endregion

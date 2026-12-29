@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0ControlSkin.cs
 // Created:  2026-10-21
-// Modified: 2026-10-21
+// Modified: 2026-12-27 (flat tabs and list rows)
+// Modified (prior): 2026-10-21
 // Author:   —
 // Spec:     S0 binding contracts §3, H v0.2 reference (prototype.css button rules), Code Standards #20
 // Purpose:  Gate J J-04: keep one control's border and text in step with its availability and selection.
@@ -21,6 +22,8 @@ namespace TacticalDirector.MatchClientUnity
         private Text _text;
         private Image _solid, _dashed;
         private bool _primary, _selected, _applied, _lastAvailable, _lastSelected;
+        private Image _mark;
+        private bool _isTab;
 
         internal bool Selected
         {
@@ -42,6 +45,16 @@ namespace TacticalDirector.MatchClientUnity
             Apply();
         }
 
+        /// <summary>A tab or list row: a gold bar marks the selection and there is no border, as in the mockups.</summary>
+        internal void InitializeFlat(Button button, Text text, Image mark, bool isTab)
+        {
+            _isTab = isTab;
+            _button = button;
+            _text = text;
+            _mark = mark;
+            Apply();
+        }
+
         private void LateUpdate() => Apply();
 
         private void Apply()
@@ -54,6 +67,13 @@ namespace TacticalDirector.MatchClientUnity
             _applied = true;
             _lastAvailable = available;
             _lastSelected = _selected;
+            if (_mark != null)
+            {
+                _mark.enabled = _selected;
+                _text.color = available && (_selected || !_isTab) ? S0UiConstants.TEXT_COLOR : S0UiConstants.SECONDARY_COLOR;
+                return;
+            }
+
             _solid.enabled = available;
             _dashed.enabled = !available;
             _solid.color = _selected ? S0UiConstants.ACCENT_COLOR : _primary ? S0UiConstants.FOCUS_COLOR : S0UiConstants.LINE_COLOR;
@@ -64,4 +84,5 @@ namespace TacticalDirector.MatchClientUnity
 #region VersionHistory
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-10-21 | —      | Gate J J-04: availability/selection-driven control border and text skin. |
+// | 1.1     | 2026-12-27 | —      | Flat skin for navigation tabs and list rows: a gold selection bar instead of a border. |
 #endregion

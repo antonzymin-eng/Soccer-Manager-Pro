@@ -1,6 +1,7 @@
 // File:     src/client-app/NewCareerViewModel.cs
 // Created:  2026-10-18
-// Modified: 2026-10-18
+// Modified: 2026-12-27 (squad-strength rank)
+// Modified (prior): 2026-10-18
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P7 (D-P7-1 new-game options),
 //           league-bootstrap-design.md KD-2/KD-3 (club identity), UI / Client Framework #38 §3.1,
@@ -50,10 +51,29 @@ namespace TacticalDirector.ClientApp
             SelectedClubId = selectedClubId;
             DefaultObjectivePosition = defaultObjectivePosition;
         }
+
+        /// <summary>
+        /// The 1-based squad-strength rank of the club at <paramref name="index"/> in <see cref="Clubs"/>, strongest
+        /// first; clubs of equal strength share a rank.
+        /// </summary>
+        public int StrengthRank(int index)
+        {
+            int rank = 1;
+            for (int i = 0; i < Clubs.Count; i++)
+            {
+                if (Clubs[i].StrengthDelta > Clubs[index].StrengthDelta)
+                {
+                    rank++;
+                }
+            }
+
+            return rank;
+        }
     }
 }
 
 #region VersionHistory
 // | Version | Date       | Author | Notes                                                          |
 // | 1.0     | 2026-10-18 | —      | Initial creation (§5-P7).                                      |
+// | 1.1     | 2026-12-27 | —      | Squad-strength rank for the club detail card.                  |
 #endregion

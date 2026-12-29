@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/CareerScreenTextTests.cs
 // Created:  2026-11-03
-// Modified: 2026-12-21
+// Modified: 2026-12-27 (per-panel text for the mockup layout)
+// Modified (prior): 2026-12-21
 // Modified (prior): 2026-11-20
 // Author:   —
 // Spec:     Interactive Unity client §5-P7; Localization #49; Code Standards #20
@@ -31,16 +32,23 @@ namespace TacticalDirector.ClientApp.Tests
             {
                 new CareerSquadViewModel.Player(in player, 1, in injured, 5)
             }));
-            string lineup = text.SquadLineup(in emergency);
-            Assert.That(lineup, Does.Contain("includes an unavailable player"));
-            Assert.That(lineup, Does.Contain("recovery days left: 2"));
-            Assert.That(lineup, Does.Contain("league matches left: 5"));
+            Assert.That(text.LineupNote(in emergency), Does.Contain("includes an unavailable player"));
+            CareerSquadViewModel.Player absent = emergency.Players[0];
+            string status = text.PlayerStatus(in absent);
+            Assert.That(status, Does.Contain("recovery days left: 2"));
+            Assert.That(status, Does.Contain("league matches left: 5"));
+
+            var healthy = new MedicalViewModel(InjurySeverity.None, 0, 0, true);
+            var available = new CareerSquadViewModel.Player(in player, 1, in healthy, 0);
+            Assert.AreEqual("Available", text.PlayerStatus(in available));
+            var full = new CareerSquadViewModel("Club", true, Array.AsReadOnly(new[] { available }));
+            Assert.That(text.LineupNote(in full), Does.Not.Contain("includes an unavailable player"));
 
             var incomplete = new CareerSquadViewModel("Club", true, Array.AsReadOnly(new[]
             {
                 new CareerSquadViewModel.Player(in player, 0, in injured, 0)
             }));
-            Assert.AreEqual("The squad cannot field a complete starting XI today.", text.SquadLineup(in incomplete));
+            Assert.AreEqual("The squad cannot field a complete starting XI today.", text.LineupNote(in incomplete));
         }
 
         [Test]
@@ -59,7 +67,7 @@ namespace TacticalDirector.ClientApp.Tests
             Assert.IsFalse(completed.HasRemainingFixture);
             Assert.IsFalse(completed.HasStartingEleven);
             Assert.AreEqual("Your club has no remaining fixture this season.",
-                new CareerScreenText().SquadLineup(in completed));
+                new CareerScreenText().LineupNote(in completed));
         }
 
         [TestCase(1)]
@@ -74,12 +82,9 @@ namespace TacticalDirector.ClientApp.Tests
             }, new LocaleId("qps-ploc"));
             PlayerRecord player = PlayerRecord.CreateDefault(7);
             var injured = new MedicalViewModel(InjurySeverity.Moderate, count, 1, false);
-            var squad = new CareerSquadViewModel("Club", true, Array.AsReadOnly(new[]
-            {
-                new CareerSquadViewModel.Player(in player, 0, in injured, count)
-            }));
-            Assert.That(text.SquadInjuries(in squad), Does.Contain($"Recovery [{count}] — Moderate injury"));
-            Assert.That(text.SquadSuspensions(in squad), Does.Contain($"League ban [{count}]"));
+            var absent = new CareerSquadViewModel.Player(in player, 0, in injured, count);
+            Assert.AreEqual($"Recovery [{count}] — Moderate injury", text.InjuryText(in absent));
+            Assert.AreEqual($"League ban [{count}]", text.BanText(in absent));
         }
 
         [Test]
@@ -97,12 +102,12 @@ namespace TacticalDirector.ClientApp.Tests
         public void AuthoredCareerExpansionUsesTheSameTypedAdmission()
         {
             var rows = new[] { new TemplateCatalogue.StaticRow(new LocalizationKey("ui.career.new"), "[Expanded new career label]"),
-                new TemplateCatalogue.StaticRow(new LocalizationKey("ui.career.select"), "[Choose this club: {0} ...]") };
+                new TemplateCatalogue.StaticRow(new LocalizationKey("ui.career.choose.count"), "[Choose from {0} clubs ...]") };
             var text = new CareerScreenText(rows, new LocaleId("qps-ploc"));
             Assert.AreEqual("[Expanded new career label]", text.Label("new"));
-            Assert.AreEqual("[Choose this club: Long Club Name ...]", text.Text.Format("club", "select", "Long Club Name"));
+            Assert.AreEqual("[Choose from 20 clubs ...]", text.Text.Format("clubs", "choose.count", 20));
             Assert.Throws<ArgumentException>(() => new CareerScreenText(new[] {
-                new TemplateCatalogue.StaticRow(new LocalizationKey("ui.career.select"), "Missing required name") }));
+                new TemplateCatalogue.StaticRow(new LocalizationKey("ui.career.choose.count"), "Missing required name") }));
             Assert.Throws<ArgumentException>(() => new CareerScreenText(new[] {
                 new TemplateCatalogue.StaticRow(new LocalizationKey("ui.s0.action.demo"), "Wrong catalogue") }));
         }
@@ -160,16 +165,21 @@ namespace TacticalDirector.ClientApp.Tests
             var source = new CareerHomeSource(holder);
             var text = new CareerScreenText();
             CareerHomeViewModel home = source.Project();
-            StringAssert.Contains(home.ManagedClubName, text.Summary(home));
-            StringAssert.Contains(home.NextOpponentName, text.Summary(home));
+            Assert.AreEqual($"{home.ManagedClubName} | Season 1, day {home.WorldDay} | Position {home.LeaguePosition} | " +
+                $"Rounds 0/{home.RoundCount}", text.Overview(in home));
+            Assert.AreEqual($"Season 1 | 0 of {home.RoundCount} played", text.SeasonPlayed(in home));
+            Assert.AreEqual($"Day {home.NextFixtureDay} | Matchday 1", text.When("next", home.NextFixtureDay, home.NextFixtureRoundIndex));
+            Assert.AreEqual("Last action: Career started", text.LastAction(in home));
             var cells = new string[text.TableHeaders.Count];
             text.WriteTableRow(in home, 0, cells);
             StringAssert.Contains(home.TableClubNames[0], cells[1]);
-            Assert.IsEmpty(text.RoundResults(in home));
+            Assert.AreEqual("Results", text.ResultsHeading(in home));
             CareerTestSupport.ProgressUntil(holder.Require(), CareerProgressAction.PlayMatchday);
+            home = source.Project();
+            Assert.AreEqual("Matchday is today.", text.Countdown(in home));
             holder.Require().Progress();
             home = source.Project();
-            StringAssert.StartsWith("Round 1 results", text.RoundResults(in home));
+            Assert.AreEqual("Matchday 1 results", text.ResultsHeading(in home));
             Assert.AreEqual("Resolve matchday (on Career Home)", text.Progress(CareerProgressAction.PlayMatchday));
 
             int differenceColumn = text.TableHeaders.Count - 2;
@@ -185,88 +195,44 @@ namespace TacticalDirector.ClientApp.Tests
             Assert.IsTrue(hasNegative, "The test must exercise a signed goal difference.");
         }
 
-        [Test]
-        public void RoundResultsRenderEveryScorelineThroughTheCareerLocale()
+        /// <summary>The scoreline keeps the home side first; the outcome in words is from the asked club's side.</summary>
+        [TestCase(2, 1, "Won", "Lost")]
+        [TestCase(0, 3, "Lost", "Won")]
+        [TestCase(1, 1, "Drew", "Drew")]
+        public void OutcomeIsReadFromEachSideOfTheSameScore(int homeGoals, int awayGoals, string forHome, string forAway)
         {
-            using var temp = new TempSlots();
-            var holder = new CareerSessionHolder();
-            CareerSession session = CareerTestSupport.StartQuick(temp.Slots);
-            holder.Set(session);
-            CareerTestSupport.ProgressUntil(session, CareerProgressAction.PlayMatchday);
-            session.Progress();
-            CareerHomeViewModel home = new CareerHomeSource(holder).Project();
-            var text = new CareerScreenText(new[]
-            {
-                new TemplateCatalogue.StaticRow(new LocalizationKey("ui.career.results"), "[Results {0}]"),
-                new TemplateCatalogue.StaticRow(new LocalizationKey("ui.career.results.score"), "{3} {2}:{1} {0}")
-            }, new LocaleId("qps-ploc"));
-
-            string[] lines = text.RoundResults(in home).Split(new[] { Environment.NewLine }, StringSplitOptions.None);
-            Assert.AreEqual("[Results 1]", lines[0]);
-            Assert.AreEqual(home.LatestRoundResults.Count + 1, lines.Length);
-            for (int i = 0; i < home.LatestRoundResults.Count; i++)
-            {
-                CareerFixtureResult fixture = home.LatestRoundResults[i];
-                string homeClub = fixture.HomeClubName + (fixture.Result.HomeClubId == home.ManagedClubId ? " (you)" : "");
-                string awayClub = fixture.AwayClubName + (fixture.Result.AwayClubId == home.ManagedClubId ? " (you)" : "");
-                Assert.AreEqual($"{awayClub} {fixture.Result.AwayGoals}:{fixture.Result.HomeGoals} {homeClub}", lines[i + 1]);
-            }
-        }
-
-        /// <summary>The fixture list shows one page under a heading that says where it is in the season.</summary>
-        [Test]
-        public void FixtureListShowsOnePageUnderItsPositionHeading()
-        {
-            using var temp = new TempSlots();
-            var holder = new CareerSessionHolder();
-            holder.Set(CareerTestSupport.StartQuick(temp.Slots));
-            CareerHomeViewModel home = new CareerHomeSource(holder).Project();
             var text = new CareerScreenText();
-            int size = CareerFixturePage.FIXTURES_PER_PAGE;
-            CareerFixturePage second = CareerFixturePage.At(in home, size);
-
-            string[] lines = text.FixtureList(home, second).Split('\n');
-            Assert.AreEqual(1 + second.Count, lines.Length);
-            Assert.AreEqual("Fixtures " + (size + 1) + " to " + (size + second.Count) + " of " + home.Fixtures.Count,
-                lines[0].TrimEnd('\r'));
-            for (int i = 0; i < second.Count; i++)
-            {
-                CareerFixtureView fixture = home.Fixtures[size + i];
-                StringAssert.StartsWith("Day " + fixture.WorldDay + " | " + fixture.OpponentName + " (", lines[1 + i]);
-            }
-
-            Assert.AreEqual("Earlier fixtures", text.Label("schedule.page.previous"));
-            Assert.AreEqual("Upcoming fixtures", text.Label("schedule.page.current"));
-            Assert.AreEqual("Later fixtures", text.Label("schedule.page.next"));
+            var result = new MatchResult(4, 9, homeGoals, awayGoals, 0, 7);
+            Assert.AreEqual(homeGoals + " - " + awayGoals, text.Score("score", in result));
+            Assert.AreEqual(forHome, text.Outcome(in result, 4));
+            Assert.AreEqual(forAway, text.Outcome(in result, 9));
         }
 
-        /// <summary>The standings heading names the table positions on the page; it is empty without a career.</summary>
+        /// <summary>The placeholder badge uses at most two initials and never the letters of "FC".</summary>
+        [TestCase("Ashford Town", "AT")]
+        [TestCase("Fernbrook FC", "F")]
+        [TestCase("Queen of the South", "QO")]
+        [TestCase("", "")]
+        [TestCase(null, "")]
+        public void ClubInitialsComeFromTheDisplayName(string name, string expected) =>
+            Assert.AreEqual(expected, CareerScreenText.Initials(name));
+
+        /// <summary>The save menu says what each manual slot holds before it is replaced.</summary>
         [Test]
-        public void StandingsHeadingNamesThePositionsOnThePage()
+        public void SlotContentsNameWhatASaveWouldReplace()
         {
-            using var temp = new TempSlots();
-            var holder = new CareerSessionHolder();
-            holder.Set(CareerTestSupport.StartQuick(temp.Slots));
-            CareerHomeViewModel home = new CareerHomeSource(holder).Project();
             var text = new CareerScreenText();
-            int size = CareerStandingsPage.ROWS_PER_PAGE;
-            int total = home.Table.Count;
-
-            Assert.AreEqual("Positions 1 to " + size + " of " + total,
-                text.StandingsHeading(home, CareerStandingsPage.At(in home, 0)));
-            CareerStandingsPage last = CareerStandingsPage.At(in home, total - 1);
-            Assert.AreEqual("Positions " + (last.First + 1) + " to " + total + " of " + total,
-                text.StandingsHeading(home, last));
-            Assert.AreEqual("", text.StandingsHeading(default, default));
-
-            Assert.AreEqual("Higher positions", text.Label("table.page.previous"));
-            Assert.AreEqual("Your position", text.Label("table.page.current"));
-            Assert.AreEqual("Lower positions", text.Label("table.page.next"));
+            Assert.AreEqual("Empty", text.SlotContents(CareerSlotSummary.Without(CareerSaveSlot.Manual1, CareerSlotState.Empty)));
+            StringAssert.Contains("cannot load",
+                text.SlotContents(CareerSlotSummary.Without(CareerSaveSlot.Manual1, CareerSlotState.Damaged)));
+            var row = new CareerSlotSummary(CareerSaveSlot.Manual2, CareerSlotState.Ready, 1, 8, 42, 0,
+                "Test Club", 0, 35, 5, 38, 15);
+            Assert.AreEqual("Season 1, round 5/38, position 15", text.SlotContents(in row));
         }
 
-        /// <summary>Both schedule views format fixture data through the same authored locale.</summary>
+        /// <summary>The calendar formats fixture data through the authored locale and follows its status.</summary>
         [Test]
-        public void ScheduleViewsUseLocalizedRowsAndRefreshFixtureStatus()
+        public void CalendarUsesLocalizedRowsAndRefreshesFixtureStatus()
         {
             using var temp = new TempSlots();
             var holder = new CareerSessionHolder();
@@ -282,19 +248,16 @@ namespace TacticalDirector.ClientApp.Tests
             CareerHomeViewModel home = source.Project();
             CareerFixtureView fixture = home.Fixtures[0];
             CareerCalendarWeek week = CareerCalendarWeek.At(in home, fixture.WorldDay);
-            CareerFixturePage page = CareerFixturePage.At(in home, 0);
             string expected = fixture.OpponentName + " (" + (fixture.IsHome ? "home" : "away") +
                 ") / [Upcoming] / Day " + fixture.WorldDay;
-            StringAssert.Contains(expected, text.FixtureList(home, page));
             StringAssert.Contains(expected, text.Calendar(home, week));
             StringAssert.Contains("No club fixture", text.Calendar(home, week));
 
             CareerTestSupport.ProgressUntil(session, CareerProgressAction.PlayMatchday);
             home = source.Project();
-            StringAssert.Contains("Matchday / Day " + fixture.WorldDay + " (today)", text.Calendar(home, week));
+            StringAssert.Contains("Today / Day " + fixture.WorldDay + " (today)", text.Calendar(home, week));
             session.Progress();
             home = source.Project();
-            StringAssert.Contains("Played / Day " + fixture.WorldDay, text.FixtureList(home, page));
             StringAssert.Contains("Played / Day " + fixture.WorldDay, text.Calendar(home, week));
         }
     }
@@ -308,4 +271,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.4 | 2026-11-19 | — | Verify localized scorelines and signed goal differences. |
 // | 1.5 | 2026-11-20 | — | Cover the standings page heading and the Higher / Your / Lower position labels. |
 // | 1.6 | 2026-12-21 | — | Cover inspection fallbacks and localized quantity labels. |
+// | 1.9 | 2026-12-27 | — | Per-panel text: overview, countdown, outcomes, initials, slot contents and player status. |
 #endregion

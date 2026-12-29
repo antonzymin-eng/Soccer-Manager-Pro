@@ -1,6 +1,7 @@
 // File:     src/client-app/CareerHomeViewModel.cs
 // Created:  2026-10-18
-// Modified: 2026-11-19
+// Modified: 2026-12-27 (club position lookup and last managed match)
+// Modified (prior): 2026-11-19
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P7 (Career Home), ux-detailed-plan.md
 //           §7.5 (information hierarchy), ux-experience-architecture.md §5–§7, Season & Competition
@@ -199,6 +200,66 @@ namespace TacticalDirector.ClientApp
 
         /// <summary>True once every round is played (the boundary roll is next).</summary>
         public bool IsSeasonComplete => HasCareer && RoundsPlayed >= RoundCount;
+
+        /// <summary>Index in <see cref="Fixtures"/> of the club's next unplayed fixture, or -1 when none is left.</summary>
+        public int NextFixtureIndex
+        {
+            get
+            {
+                for (int i = 0; Fixtures != null && i < Fixtures.Count; i++)
+                {
+                    if (!Fixtures[i].IsPlayed)
+                    {
+                        return i;
+                    }
+                }
+
+                return -1;
+            }
+        }
+
+        /// <summary>The 1-based table position of <paramref name="clubId"/>, or 0 when the table does not list it.</summary>
+        public int PositionOf(int clubId)
+        {
+            for (int i = 0; Table != null && i < Table.Count; i++)
+            {
+                if (Table[i].ClubId == clubId)
+                {
+                    return i + 1;
+                }
+            }
+
+            return 0;
+        }
+
+        /// <summary>
+        /// The managed club's most recent available scoreline: from the latest round's results, else from
+        /// <see cref="LastChange"/>. False when neither holds one (a new season, or a loaded save).
+        /// </summary>
+        public bool TryGetLastMatch(out CareerFixtureResult match)
+        {
+            for (int i = 0; LatestRoundResults != null && i < LatestRoundResults.Count; i++)
+            {
+                MatchResult result = LatestRoundResults[i].Result;
+                if (result.HomeClubId == ManagedClubId || result.AwayClubId == ManagedClubId)
+                {
+                    match = LatestRoundResults[i];
+                    return true;
+                }
+            }
+
+            if (HasCareer && LastChange.HasManagedResult)
+            {
+                MatchResult result = LastChange.ManagedResult;
+                bool isHome = result.HomeClubId == ManagedClubId;
+                match = new CareerFixtureResult(in result, isHome ? ManagedClubName : LastResultOpponentName,
+                    isHome ? LastResultOpponentName : ManagedClubName);
+                return true;
+            }
+
+            match = default;
+            return false;
+        }
     }
 }
 
@@ -208,4 +269,5 @@ namespace TacticalDirector.ClientApp
 // | 1.1     | 2026-11-03 | —      | Copy cached Home with the UI operation-blocked flag.           |
 // | 1.2     | 2026-11-19 | —      | Require the fixture list and calendar on every active snapshot. |
 // | 1.3     | 2026-11-19 | —      | Require round scores and retain them in the busy snapshot.     |
+// | 1.4     | 2026-12-27 | —      | Club position lookup and last managed match for the Career Home cards. |
 #endregion

@@ -11,6 +11,8 @@
 //          scroll position is asserted from the stub; the file arrives 20 frames late, after the driver's first check,
 //          and must still count, recorded only once it exists; a file that never arrives is recorded only after the
 //          5 s deadline; and every case runs under de-DE (v2.6).
+//          v2.7: a table that scrolls in its own list, with the heading outside that list, passes at any page position;
+//          a table whose own list cannot reach its last rows fails; and the club list and Menu popup clicks work.
 //          Compiled only by tools/pm2-acceptance/check-driver.sh; the .txt extension keeps Unity and the gate away.
 using System;
 using System.Collections.Generic;
@@ -44,7 +46,7 @@ public static class Harness
     /// <param name="reverseY">Lays the rows out bottom to top while keeping their hierarchy order (v2.5).</param>
     /// <param name="viaUpdate">Drives the probe's own Update loop from phase 21 instead of calling ReadPage (v2.5).</param>
     static int Run(string name, string heading, int[] order, float rowHeight = 25f, float scrollRange = 0f, Action<List<List<Text>>> mutate = null,
-        Func<CareerAcceptanceProbe, bool> after = null, bool reverseY = false, Action<Text> mutateHeading = null, bool viaUpdate = false)
+        Func<CareerAcceptanceProbe, bool> after = null, bool reverseY = false, Action<Text> mutateHeading = null, bool viaUpdate = false, float? listRange = null)
     {
         UnityEngine.Object.All.Clear();
         var screen = new GameObject("Career home");
@@ -55,7 +57,19 @@ public static class Harness
         scroll.viewport = vrt; scroll.content = (RectTransform)content.transform; scroll.Range = scrollRange;
 
         Text headingText = Label(content.transform, heading, 370, 390, 10, 400);
-        var rows = new GameObject("Standings rows"); rows.transform.parent = content.transform;
+        var rows = new GameObject("Standings rows");
+        ScrollRect list = null;
+        if (listRange == null) rows.transform.parent = content.transform;
+        else
+        {
+            // v2.7: the rows scroll in their own list, 200 high, inside the page.
+            var card = new GameObject("Career list"); card.transform.parent = content.transform;
+            list = card.AddComponent<ScrollRect>();
+            var window = new GameObject("Viewport"); window.transform.parent = card.transform;
+            var wrt = (RectTransform)window.transform; wrt.X0 = 0; wrt.X1 = 1000; wrt.Y0 = 135; wrt.Y1 = 335;
+            rows.transform.parent = window.transform;
+            list.viewport = wrt; list.content = (RectTransform)rows.transform; list.Range = listRange.Value;
+        }
         Row(rows.transform, 360, 20, "Pos", "Club", "P", "W", "D", "L", "GF", "GA", "GD", "Pts");
         var cells = new List<List<Text>>();
         var ys = new List<float>();
@@ -92,7 +106,7 @@ public static class Harness
         Console.WriteLine($"{name}: failures={failures}");
         string log = Path.Combine(dir, "player-probe.log");
         if (File.Exists(log)) foreach (var l in File.ReadAllLines(log)) if (l.Contains("FAIL")) Console.WriteLine("   " + l.Substring(l.IndexOf("FAIL")));
-        if (Math.Abs(scroll.verticalNormalizedPosition - 1f) > 1e-6f) { Console.WriteLine("   scroll position not restored"); failures += 1000; }
+        if (Math.Abs(scroll.verticalNormalizedPosition - 1f) > 1e-6f || (list != null && Math.Abs(list.verticalNormalizedPosition - 1f) > 1e-6f)) { Console.WriteLine("   scroll position not restored"); failures += 1000; }
         if (after != null && !after(probe)) failures += 1000;
         return failures;
     }
@@ -124,6 +138,13 @@ public static class Harness
                   mutate: c => { c[7][1].cachedTextGenerator = new TextGenerator { characterCountVisible = 2 }; HarnessV25.FlaggedCell = c[7][1]; },
                   after: HarnessV25.ScreenshotTakenAndScrollRestored, viaUpdate: true) >= 0;
         ok &= HarnessV25.LastScreenshotOk;
+        // Eight rows 60 apart are 480 high, so the 200-high list must scroll 280 to show the last one.
+        ok &= Run("own list, heading outside it", "Positions 1 to 8 of 20", inOrder, rowHeight: 60f, listRange: 280f) == 0
+            & Run("own list, page scrolls too", "Positions 1 to 8 of 20", inOrder, rowHeight: 60f, scrollRange: 100f, listRange: 280f) == 0
+            & Run("own list that cannot reach the last rows", "Positions 1 to 8 of 20", inOrder, rowHeight: 60f, listRange: 100f) > 0
+            & Run("own list, truncated cell captured", "Positions 1 to 8 of 20", inOrder, rowHeight: 60f, listRange: 280f,
+                  mutate: c => c[7][1].cachedTextGenerator = new TextGenerator { characterCountVisible = 2 }, viaUpdate: true) >= 0;
+        ok &= HarnessV27.Cases();
         ScreenCapture.Reset(); ScreenCapture.WriteDelayFrames = int.MaxValue;   // the file never arrives
         Run("screenshot never written", "Positions 1 to 8 of 20", inOrder, rowHeight: 60f, scrollRange: 200f,
             mutate: c => { c[7][1].cachedTextGenerator = new TextGenerator { characterCountVisible = 2 }; HarnessV25.FlaggedCell = c[7][1]; },
@@ -137,5 +158,39 @@ public static class Harness
         ok &= HarnessRoll.Cases();
         Console.WriteLine(ok ? "HARNESS OK" : "HARNESS MISMATCH");
         return ok ? 0 : 1;
+    }
+}
+
+/// <summary>v2.7: the lookups the mockup career layout needs.</summary>
+public static class HarnessV27
+{
+    private static Button AddButton(Transform parent, string text)
+    {
+        var b = new GameObject("Button").AddComponent<Button>(); b.interactable = true; b.transform.parent = parent;
+        var label = new GameObject("Text"); label.transform.parent = b.transform; label.AddComponent<Text>().text = text;
+        return b;
+    }
+
+    public static bool Cases()
+    {
+        const BindingFlags S = BindingFlags.NonPublic | BindingFlags.Static, F = BindingFlags.NonPublic | BindingFlags.Instance;
+        UnityEngine.Object.All.Clear();
+        var root = new GameObject("New career"); AddButton(root.transform, "Main Menu");
+        var clubs = new GameObject("Career clubs"); clubs.transform.parent = root.transform;
+        Button first = AddButton(clubs.transform, "Club A"); AddButton(clubs.transform, "Club B");
+        bool club = (Button)typeof(CareerAcceptanceProbe).GetMethod("FirstIn", S).Invoke(null, new object[] { "Career clubs" }) == first;
+
+        UnityEngine.Object.All.Clear();
+        AddButton(new GameObject("Top bar").transform, "Menu");
+        var probe = new GameObject("p").AddComponent<CareerAcceptanceProbe>();
+        string dir = Path.Combine(Path.GetTempPath(), "probe-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(dir);
+        typeof(CareerAcceptanceProbe).GetField("_dir", F).SetValue(probe, dir);
+        MethodInfo click = typeof(CareerAcceptanceProbe).GetMethod("ClickInMenu", F);
+        bool opened = !(bool)click.Invoke(probe, new object[] { "Save to manual slot 1" }) &&
+            File.ReadAllText(Path.Combine(dir, "player-probe.log")).Contains("click 'Menu'");
+        AddButton(new GameObject("Career menu").transform, "Save to manual slot 1");
+        bool saved = (bool)click.Invoke(probe, new object[] { "Save to manual slot 1" });
+        Console.WriteLine($"club list pick={club} menu opened first={opened} then save clicked={saved}");
+        return club && opened && saved;
     }
 }

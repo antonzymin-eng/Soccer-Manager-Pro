@@ -151,7 +151,7 @@ public static class HarnessV25
         string dir = (string)T.GetField("_dir", F).GetValue(probe);
         string log = File.ReadAllText(Path.Combine(dir, "player-probe.log"));
         bool shot = File.Exists(Path.Combine(dir, "shot-1.png")) && log.Contains("SCREENSHOT shot-1.png written=True");
-        var view = (UnityEngine.UI.ScrollRect)T.GetField("_shotScroll", F).GetValue(probe);
+        var view = ((UnityEngine.UI.ScrollRect[])T.GetField("_shotScrolls", F).GetValue(probe))[0];
         bool one = UnityEngine.ScreenCapture.ScrollAtCapture.Count == 1;
         float at = one ? UnityEngine.ScreenCapture.ScrollAtCapture[0] : float.NaN;
         bool restored = view != null && Math.Abs(view.verticalNormalizedPosition - 1f) < 1e-6f;

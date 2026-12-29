@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0UiFactory.cs
 // Created:  2026-10-08
-// Modified: 2026-10-29 (PR #518 owner report: fixed-height reason box for the playback reasons)
+// Modified: 2026-12-27 (mockup shell: bars, card grid, list rows, badges and tags)
+// Modified (prior): 2026-10-29 (PR #518 owner report: fixed-height reason box for the playback reasons)
 // Modified (prior): 2026-10-21 (Gate J J-04: H v0.2 panels, control chrome, reason boxes and borders)
 // Author:   —
 // Spec:     S0 binding contracts §3, H v0.2 reference (docs/design/s0-high-fidelity/prototype.css),
@@ -28,21 +29,29 @@ namespace TacticalDirector.MatchClientUnity
             Score,
             Strong,
             Secondary,
-            Chip
+            Chip,
+            Small,
+            Identity,
+            Title,
+            Brand
         }
 
         /// <summary>Control emphasis: primary progression is blue-filled; everything else is raised.</summary>
         internal enum ControlKind
         {
             Secondary,
-            Primary
+            Primary,
+            /// <summary>Navigation tab: flat, with a gold underline when current.</summary>
+            Tab,
+            /// <summary>List row: flat, full width, with a gold bar on the left when selected.</summary>
+            Row
         }
 
         private readonly Dictionary<Button, Text> _buttonText = new Dictionary<Button, Text>();
         private readonly Dictionary<Button, S0ControlSkin> _skins = new Dictionary<Button, S0ControlSkin>();
         private readonly Font _font;
         private readonly float _scale;
-        private Sprite _solidBorder, _dashedBorder;
+        private Sprite _solidBorder, _dashedBorder, _ring;
         internal S0UiFactory(Font font, float scale)
         {
             _font = font;
@@ -162,7 +171,7 @@ namespace TacticalDirector.MatchClientUnity
         internal Text Label(Transform parent, string text, TextStyle style)
         {
             RectTransform node = Node("Text", parent);
-            var label = node.gameObject.AddComponent<Text>();
+            var label = node.gameObject.AddComponent<S0Label>();
             label.font = _font;
             int size;
             switch (style)
@@ -179,14 +188,26 @@ namespace TacticalDirector.MatchClientUnity
                 case TextStyle.Chip:
                     size = S0UiConstants.CHIP_SIZE;
                     break;
+                case TextStyle.Small:
+                    size = S0UiConstants.SMALL_SIZE;
+                    break;
+                case TextStyle.Identity:
+                    size = S0UiConstants.IDENTITY_SIZE;
+                    break;
+                case TextStyle.Title:
+                    size = S0UiConstants.TITLE_SIZE;
+                    break;
+                case TextStyle.Brand:
+                    size = S0UiConstants.BRAND_SIZE;
+                    break;
                 default:
                     size = S0UiConstants.TEXT_SIZE;
                     break;
             }
 
             label.fontSize = Mathf.RoundToInt(size * _scale);
-            label.fontStyle = style == TextStyle.Body || style == TextStyle.Secondary ? FontStyle.Normal : FontStyle.Bold;
-            label.color = style == TextStyle.Secondary ? S0UiConstants.SECONDARY_COLOR : S0UiConstants.TEXT_COLOR;
+            label.fontStyle = style == TextStyle.Body || style == TextStyle.Secondary || style == TextStyle.Small ? FontStyle.Normal : FontStyle.Bold;
+            label.color = style == TextStyle.Secondary || style == TextStyle.Small ? S0UiConstants.SECONDARY_COLOR : S0UiConstants.TEXT_COLOR;
             label.lineSpacing = 1.1f;
             label.supportRichText = false;
             label.resizeTextForBestFit = false;
@@ -278,10 +299,333 @@ namespace TacticalDirector.MatchClientUnity
             colors.fadeDuration = 0;
             button.colors = colors;
             var skin = node.gameObject.AddComponent<S0ControlSkin>();
+            if (kind == ControlKind.Tab || kind == ControlKind.Row)
+            {
+                bool isTab = kind == ControlKind.Tab;
+                colors.normalColor = colors.selectedColor = isTab ? S0UiConstants.BAR_COLOR : S0UiConstants.SURFACE_COLOR;
+                colors.disabledColor = colors.normalColor;
+                button.colors = colors;
+                Image mark = Strip(node, isTab ? 0 : 1, S0UiConstants.ACCENT_BAR_WIDTH, S0UiConstants.ACCENT_COLOR);
+                if (!isTab)
+                    layout.childAlignment = TextAnchor.MiddleLeft;
+                skin.InitializeFlat(button, text, mark, isTab);
+                _skins.Add(button, skin);
+                return button;
+            }
+
             skin.Initialize(button, text, Border(node, S0UiConstants.LINE_COLOR, false), Border(node, S0UiConstants.LINE_COLOR, true), primary);
             _skins.Add(button, skin);
             return button;
         }
+
+        /// <summary>A line of <paramref name="thickness"/> along the bottom (axis 0) or left edge (axis 1).</summary>
+        internal Image Strip(RectTransform target, int axis, int thickness, Color color)
+        {
+            RectTransform node = Overlay("Strip", target);
+            node.anchorMin = Vector2.zero;
+            node.anchorMax = axis == 0 ? new Vector2(1, 0) : new Vector2(0, 1);
+            node.pivot = Vector2.zero;
+            node.sizeDelta = axis == 0 ? new Vector2(0, thickness) : new Vector2(thickness, 0);
+            node.anchoredPosition = Vector2.zero;
+            return Fill(node, color);
+        }
+
+        /// <summary>A flat, click-through colour behind <paramref name="node"/>'s children.</summary>
+        internal static Image Fill(RectTransform node, Color color)
+        {
+            var image = node.gameObject.AddComponent<Image>();
+            image.color = color;
+            image.raycastTarget = false;
+            return image;
+        }
+
+        /// <summary>The mockups' full-window shell: a column of bars around one flexible body.</summary>
+        internal RectTransform Shell(Transform parent)
+        {
+            RectTransform root = Canvas(parent, 0);
+            Fill(root, S0UiConstants.PAGE_COLOR);
+            RectTransform column = Column("Shell", root, 0);
+            Stretch(column);
+            column.GetComponent<VerticalLayoutGroup>().spacing = 0;
+            return column;
+        }
+
+        /// <summary>A bar of the shell. It wraps onto more lines when its items do not fit on one.</summary>
+        internal S0FlowRow ShellBar(string name, Transform shell, int minimumHeight, bool isAtTop)
+        {
+            RectTransform node = Node(name, shell);
+            var row = node.gameObject.AddComponent<S0FlowRow>();
+            row.Gap = Px(S0UiConstants.GAP);
+            row.MinimumHeight = Px(minimumHeight);
+            int side = S0UiConstants.PADDING + S0UiConstants.GAP / 2;
+            row.padding = new RectOffset(side, side, 0, 0);
+            Fill(node, S0UiConstants.BAR_COLOR);
+            Image line = Strip(node, 0, 1, S0UiConstants.CARD_LINE_COLOR);
+            if (!isAtTop)
+            {
+                line.rectTransform.anchorMin = new Vector2(0, 1);
+                line.rectTransform.anchorMax = Vector2.one;
+                line.rectTransform.pivot = new Vector2(0, 1);
+            }
+
+            return row;
+        }
+
+        /// <summary>The shell's body: card columns in a page that scrolls only when they stack or do not fit.</summary>
+        internal S0PanelGrid Grid(string name, Transform shell, out ScrollRect scroll)
+        {
+            RectTransform host = Node(name, shell);
+            host.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1;
+            RectTransform viewport = Viewport(host, out scroll);
+            RectTransform content = Content(viewport, scroll);
+            var grid = content.gameObject.AddComponent<S0PanelGrid>();
+            grid.Viewport = viewport;
+            grid.Gap = S0UiConstants.PADDING;
+            grid.padding = new RectOffset(S0UiConstants.PADDING, S0UiConstants.PADDING, S0UiConstants.PADDING, S0UiConstants.PADDING);
+            return grid;
+        }
+
+        /// <summary>A grid column: at least <paramref name="minimum"/> wide at 100% text, plus a share of the rest.</summary>
+        internal RectTransform GridColumn(S0PanelGrid grid, string name, int minimum, float share)
+        {
+            RectTransform column = Column(name, grid.transform, 0);
+            column.GetComponent<VerticalLayoutGroup>().spacing = S0UiConstants.PADDING;
+            var size = column.gameObject.AddComponent<LayoutElement>();
+            size.minWidth = Px(minimum);
+            size.flexibleWidth = share;
+            return column;
+        }
+
+        /// <summary>A titled card (mockup .card); <paramref name="aside"/> is the quiet text at the right of its heading.</summary>
+        internal RectTransform Card(string name, Transform column, string title, out Text heading, out Text aside)
+        {
+            RectTransform card = Column(name, column, 0);
+            card.GetComponent<VerticalLayoutGroup>().spacing = 0;
+            Fill(card, S0UiConstants.SURFACE_COLOR);
+            RectTransform header = Node("Card heading", card);
+            var row = header.gameObject.AddComponent<S0FlowRow>();
+            row.Gap = Px(S0UiConstants.GAP);
+            row.MinimumHeight = Px(S0UiConstants.CARD_HEADER_HEIGHT);
+            row.padding = new RectOffset(S0UiConstants.PADDING, S0UiConstants.PADDING, 0, 0);
+            Strip(header, 0, 1, S0UiConstants.CARD_LINE_COLOR);
+            heading = Label(header, title, TextStyle.Subheading);
+            aside = Label(header, "", TextStyle.Small);
+            row.RightGroup = aside.rectTransform;
+            Border(card, S0UiConstants.CARD_LINE_COLOR, false);
+            return card;
+        }
+
+        /// <summary>The scrolling part of a card. Rows added to <paramref name="content"/> are separated by hairlines.</summary>
+        internal S0ScrollArea ScrollArea(Transform card, S0PanelGrid grid, out RectTransform content)
+        {
+            RectTransform host = Node("Scroll area", card);
+            RectTransform viewport = Viewport(host, out ScrollRect scroll);
+            content = Content(viewport, scroll);
+            var layout = content.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.childControlWidth = layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            layout.spacing = 1;
+            Fill(content, S0UiConstants.ROW_LINE_COLOR);
+            var area = host.gameObject.AddComponent<S0ScrollArea>();
+            area.Bind(grid, scroll, Px(S0UiConstants.SCROLL_MIN_HEIGHT));
+            return area;
+        }
+
+        // A scroll view with a slim thumb, shown only while there is more content than fits.
+        private RectTransform Viewport(RectTransform host, out ScrollRect scroll)
+        {
+            RectTransform viewport = Node("Viewport", host);
+            Stretch(viewport);
+            viewport.gameObject.AddComponent<RectMask2D>();
+            // The wheel needs something to hit between the controls.
+            var hit = viewport.gameObject.AddComponent<Image>();
+            hit.color = Color.clear;
+            RectTransform bar = Node("Scroll bar", host);
+            bar.anchorMin = new Vector2(1, 0);
+            bar.anchorMax = Vector2.one;
+            bar.pivot = new Vector2(1, 0.5f);
+            bar.sizeDelta = new Vector2(S0UiConstants.SCROLLBAR_WIDTH, -S0UiConstants.GAP);
+            bar.anchoredPosition = new Vector2(-S0UiConstants.ACCENT_BAR_WIDTH, 0);
+            RectTransform thumb = Node("Thumb", bar);
+            Stretch(thumb);
+            var image = thumb.gameObject.AddComponent<Image>();
+            image.color = S0UiConstants.LINE_COLOR;
+            var scrollbar = bar.gameObject.AddComponent<Scrollbar>();
+            scrollbar.handleRect = thumb;
+            scrollbar.targetGraphic = image;
+            scrollbar.direction = Scrollbar.Direction.BottomToTop;
+            scrollbar.navigation = new Navigation { mode = Navigation.Mode.None };
+            scroll = host.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport = viewport;
+            scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = S0UiConstants.TEXT_SIZE * 2 * _scale;
+            scroll.verticalScrollbar = scrollbar;
+            scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
+            return viewport;
+        }
+
+        private RectTransform Content(RectTransform viewport, ScrollRect scroll)
+        {
+            RectTransform content = Node("Content", viewport);
+            content.anchorMin = new Vector2(0, 1);
+            content.anchorMax = Vector2.one;
+            content.pivot = new Vector2(0.5f, 1);
+            content.sizeDelta = Vector2.zero;
+            content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            scroll.content = content;
+            return content;
+        }
+
+        /// <summary>A list row: children side by side on the card's surface, at least one list row high.</summary>
+        internal RectTransform ListRow(string name, Transform parent, int minimumHeight, bool isStretching = false)
+        {
+            RectTransform row = Row(name, parent);
+            var layout = row.GetComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(S0UiConstants.PADDING, S0UiConstants.PADDING, 2, 2);
+            var size = row.gameObject.AddComponent<LayoutElement>();
+            size.minHeight = Px(minimumHeight);
+            // Same priority as the layout group, so the taller of the two applies and wrapped text is never cut.
+            size.layoutPriority = 0;
+            size.flexibleHeight = isStretching ? 1f : -1f;
+            Fill(row, S0UiConstants.SURFACE_COLOR);
+            return row;
+        }
+
+        /// <summary>
+        /// Text cells for a table row. Each width is a share of the row, so a heading row and its body rows line up
+        /// whatever their text.
+        /// </summary>
+        internal Text[] Cells(RectTransform row, float[] shares, TextStyle style)
+        {
+            var cells = new Text[shares.Length];
+            for (int i = 0; i < cells.Length; i++)
+            {
+                Text cell = Label(row, "", style);
+                cell.alignment = TextAnchor.MiddleLeft;
+                var size = cell.gameObject.AddComponent<LayoutElement>();
+                size.minWidth = size.preferredWidth = 0;
+                size.flexibleWidth = shares[i];
+                cells[i] = cell;
+            }
+
+            return cells;
+        }
+
+        /// <summary>A list-row button whose content is table cells instead of one label.</summary>
+        internal Button RowButton(Transform parent, float[] shares, UnityAction action, out Text[] cells)
+        {
+            Button button = Button(parent, "", action, ControlKind.Row);
+            _buttonText[button].gameObject.SetActive(false);
+            RectTransform row = Row("Cells", button.transform);
+            row.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            cells = Cells(row, shares, TextStyle.Body);
+            return button;
+        }
+
+        /// <summary>A neutral square with a club's initials, standing in for a crest. Returns the initials' label.</summary>
+        internal Text Badge(Transform parent, int side)
+        {
+            RectTransform badge = Node("Badge", parent);
+            var size = badge.gameObject.AddComponent<LayoutElement>();
+            size.minWidth = size.preferredWidth = size.minHeight = size.preferredHeight = Px(side);
+            badge.sizeDelta = new Vector2(Px(side), Px(side));
+            Fill(badge, S0UiConstants.BADGE_COLOR);
+            Text initials = Label(badge, "", TextStyle.Strong);
+            initials.fontSize = Mathf.RoundToInt(side * _scale * 0.42f);
+            initials.alignment = TextAnchor.MiddleCenter;
+            initials.horizontalOverflow = HorizontalWrapMode.Overflow;
+            Stretch(initials.rectTransform);
+            return initials;
+        }
+
+        /// <summary>A small filled word (mockup .tag). The word carries the meaning; the colour repeats it.</summary>
+        internal Text Tag(Transform parent)
+        {
+            RectTransform tag = Row("Tag", parent);
+            tag.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(S0UiConstants.GAP, S0UiConstants.GAP, S0UiConstants.GAP / 2, S0UiConstants.GAP / 2);
+            Fill(tag, S0UiConstants.NEUTRAL_FILL_COLOR);
+            Text text = Label(tag, "", TextStyle.Chip);
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            return text;
+        }
+
+        /// <summary>Sets a <see cref="Tag"/>'s word and tone; an empty word hides it.</summary>
+        internal static void SetTag(Text tag, string text, Color ink, Color fill)
+        {
+            Set(tag, text);
+            tag.color = ink;
+            GameObject box = tag.transform.parent.gameObject;
+            box.GetComponent<Image>().color = fill;
+            if (box.activeSelf != text.Length > 0)
+                box.SetActive(text.Length > 0);
+        }
+
+        /// <summary>
+        /// Quiet text at the right end of a button or list row, outside its layout. The label keeps clear of it by
+        /// <paramref name="room"/> client pixels at 100% text.
+        /// </summary>
+        internal Text ButtonNote(Button button, int room)
+        {
+            var layout = button.GetComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(layout.padding.left, Mathf.RoundToInt(Px(room)), layout.padding.top, layout.padding.bottom);
+            Text note = Label(button.transform, "", TextStyle.Small);
+            note.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            note.alignment = TextAnchor.MiddleRight;
+            note.horizontalOverflow = HorizontalWrapMode.Overflow;
+            Stretch(note.rectTransform);
+            note.rectTransform.offsetMax = new Vector2(-S0UiConstants.PADDING, 0);
+            return note;
+        }
+
+        /// <summary>A badge at the left end of a list-row button, after the label in the hierarchy.</summary>
+        internal Text ButtonBadge(Button button)
+        {
+            var layout = button.GetComponent<VerticalLayoutGroup>();
+            float side = Px(S0UiConstants.BADGE_SMALL);
+            layout.padding = new RectOffset(Mathf.RoundToInt(side) + S0UiConstants.PADDING * 2, layout.padding.right, layout.padding.top, layout.padding.bottom);
+            Text initials = Badge(button.transform, S0UiConstants.BADGE_SMALL);
+            var badge = (RectTransform)initials.transform.parent;
+            badge.GetComponent<LayoutElement>().ignoreLayout = true;
+            badge.anchorMin = badge.anchorMax = badge.pivot = new Vector2(0, 0.5f);
+            badge.anchoredPosition = new Vector2(S0UiConstants.PADDING, 0);
+            return initials;
+        }
+
+        /// <summary>A circle outline of <paramref name="side"/> pixels for the Main Menu emblem.</summary>
+        internal Image Ring(RectTransform node, Color color, int side)
+        {
+            if (_ring == null)
+                _ring = RingSprite(side);
+            Image image = Fill(node, color);
+            image.sprite = _ring;
+            return image;
+        }
+
+        private static Sprite RingSprite(int side)
+        {
+            var texture = new Texture2D(side, side, TextureFormat.RGBA32, false) { hideFlags = HideFlags.DontSave };
+            var pixels = new Color32[side * side];
+            float centre = (side - 1) * 0.5f;
+            for (int y = 0; y < side; y++)
+                for (int x = 0; x < side; x++)
+                {
+                    float distance = Mathf.Sqrt((x - centre) * (x - centre) + (y - centre) * (y - centre));
+                    // A two-pixel line with one pixel of falloff on each side.
+                    float cover = Mathf.Clamp01(2f - Mathf.Abs(distance - (centre - 2f)));
+                    pixels[y * side + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(cover * 255f));
+                }
+
+            texture.SetPixels32(pixels);
+            texture.Apply(false, true);
+            Sprite sprite = Sprite.Create(texture, new Rect(0, 0, side, side), new Vector2(0.5f, 0.5f));
+            sprite.hideFlags = HideFlags.DontSave;
+            return sprite;
+        }
+
+        /// <summary>A length in client pixels at 100% text, at the current text scale.</summary>
+        internal float Px(float length) => Mathf.Round(length * _scale);
 
         /// <summary>Marks a choice selected with the gold outline (H v0.2 checked choice).</summary>
         internal void SetSelected(Button button, bool selected) => _skins[button].Selected = selected;
@@ -379,4 +723,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.1     | 2026-10-08 | —      | Retain button text references at construction instead of repeated component searches. |
 // | 1.2     | 2026-10-21 | —      | Gate J J-04: H v0.2 skin — navy page with centred max-width column, bordered panels with optional blue rule, raised/primary control chrome with dashed unavailable borders and gold selection (S0ControlSkin), reason/warning boxes hidden while empty, text style scale, generated pixel-perfect border sprites. |
 // | 1.3     | 2026-10-29 | —      | PR #518 owner report: `ReservedReason` builds a reason box that keeps the height of its tallest candidate text and blanks while empty, so a reason appearing never moves the content below it. |
+// | 1.4     | 2026-12-27 | —      | Mockup shell builders: wrapping bars, card grid and scroll areas, list/table rows, neutral club badges, tags, tab and row buttons. Labels never shrink below their wrapped height. |
 #endregion

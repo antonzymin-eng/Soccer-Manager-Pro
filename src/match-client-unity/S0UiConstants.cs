@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0UiConstants.cs
 // Created:  2026-10-08
-// Modified: 2026-11-20 (region arrow-key scroll share)
+// Modified: 2026-12-27 (mockup shell sizes and colours)
+// Modified (prior): 2026-11-20 (region arrow-key scroll share)
 // Modified (prior): 2026-10-21 (Gate J J-04: H v0.2 touchline / retro-blue skin)
 // Author:   —
 // Spec:     S0 binding contracts §3, H v0.2 reference (docs/design/s0-high-fidelity/prototype.css),
@@ -98,6 +99,69 @@ namespace TacticalDirector.MatchClientUnity
         /// <summary>[FIXED] Dialog backdrop (#020b14 at 85%).</summary>
         internal static readonly Color BACKDROP_COLOR = new Color(0x02 / 255f, 0x0b / 255f, 0x14 / 255f, 0.85f);
 
+        // Mockup shell (docs/design/ui-mockups/assets/career.css and tokens.css, touchline direction).
+        /// <summary>[FIXED] Small labels, column headings and tags, client pixels at 100% (mockup 13px).</summary>
+        internal const int SMALL_SIZE = 13;
+        /// <summary>[FIXED] Club name in the top bar and on club badges' cards, client pixels at 100% (mockup 20-22px).</summary>
+        internal const int IDENTITY_SIZE = 20;
+        /// <summary>[FIXED] Selected club name on New Career, client pixels at 100% (mockup 52px).</summary>
+        internal const int TITLE_SIZE = 44;
+        /// <summary>[FIXED] Game title on the Main Menu, client pixels at 100% (mockup 124px condensed face; the
+        /// built-in font is wider).</summary>
+        internal const int BRAND_SIZE = 84;
+        /// <summary>[FIXED] Top bar minimum height at 100% text (mockup 60px).</summary>
+        internal const int BAR_HEIGHT = 60;
+        /// <summary>[FIXED] Footer minimum height at 100% text (mockup 36px).</summary>
+        internal const int FOOTER_HEIGHT = 36;
+        /// <summary>[FIXED] Pinned action bar minimum height at 100% text (mockup 84px).</summary>
+        internal const int ACTION_BAR_HEIGHT = 84;
+        /// <summary>[FIXED] Card heading strip minimum height at 100% text (mockup 46px).</summary>
+        internal const int CARD_HEADER_HEIGHT = 46;
+        /// <summary>[FIXED] Minimum width of the progress button at 100% text (mockup 220px).</summary>
+        internal const int PROGRESS_MIN_WIDTH = 220;
+        /// <summary>[FIXED] Career menu width at 100% text (mockup 340px; the built-in font is wider).</summary>
+        internal const int MENU_WIDTH = 420;
+        /// <summary>[FIXED] List row minimum height at 100% text (mockup 48-56px).</summary>
+        internal const int LIST_ROW_HEIGHT = 48;
+        /// <summary>[FIXED] League row minimum height at 100% text; 20 rows share any taller area (mockup 43px).</summary>
+        internal const int TABLE_ROW_HEIGHT = 26;
+        /// <summary>[FIXED] Smallest scrolling part of a card at 100% text; below it the page itself scrolls.</summary>
+        internal const int SCROLL_MIN_HEIGHT = 110;
+        /// <summary>[FIXED] Badge side in a list row at 100% text (mockup 28px).</summary>
+        internal const int BADGE_SMALL = 24;
+        /// <summary>[FIXED] Badge side on a match card at 100% text (mockup 76px).</summary>
+        internal const int BADGE_LARGE = 72;
+        /// <summary>[FIXED] Scroll thumb width in client pixels.</summary>
+        internal const int SCROLLBAR_WIDTH = 6;
+        /// <summary>[FIXED] Side column minimum width at 100% text; three columns fit a 1366-pixel window.</summary>
+        internal const int SIDE_COLUMN_MIN = 320;
+        /// <summary>[FIXED] Centre column minimum width at 100% text.</summary>
+        internal const int CENTRE_COLUMN_MIN = 600;
+        /// <summary>[FIXED] Main Menu action column width at 100% text (mockup 428px).</summary>
+        internal const int MENU_COLUMN_WIDTH = 480;
+        /// <summary>[FIXED] Main Menu emblem diameter in client pixels at 100% text (mockup 270px).</summary>
+        internal const int EMBLEM_SIZE = 270;
+        /// <summary>[FIXED] Upcoming fixtures listed on Career Home after the next match (mockup 5).</summary>
+        internal const int COMING_UP_COUNT = 5;
+        /// <summary>[FIXED] Bar, footer and column heading surface (#071a2b, mockup --bg-1).</summary>
+        internal static readonly Color BAR_COLOR = Hex(0x071a2b);
+        /// <summary>[FIXED] Card and bar borders: white at 10% (mockup --line-2) over the card surface.</summary>
+        internal static readonly Color CARD_LINE_COLOR = Hex(0x23384c);
+        /// <summary>[FIXED] Row separators: white at 6% (mockup --line-1) over the card surface.</summary>
+        internal static readonly Color ROW_LINE_COLOR = Hex(0x1a2f44);
+        /// <summary>[FIXED] Highlighted row: gold at 12% (mockup --accent-tint) over the card surface.</summary>
+        internal static readonly Color ACCENT_ROW_COLOR = Hex(0x26363a);
+        /// <summary>[FIXED] Neutral club badge fill (#125590); real crests have no owner yet.</summary>
+        internal static readonly Color BADGE_COLOR = Hex(0x125590);
+        /// <summary>[FIXED] Positive tag fill: green at 12% (mockup --pos-tint) over the card surface.</summary>
+        internal static readonly Color POSITIVE_FILL_COLOR = Hex(0x0f3a3f);
+        /// <summary>[FIXED] Negative tag fill: red at 12% (mockup --neg-tint) over the card surface.</summary>
+        internal static readonly Color NEGATIVE_FILL_COLOR = Hex(0x28273c);
+        /// <summary>[FIXED] Neutral tag text (#f5b942, mockup --neu-400).</summary>
+        internal static readonly Color NEUTRAL_COLOR = Hex(0xf5b942);
+        /// <summary>[FIXED] Neutral tag fill: amber at 12% (mockup --neu-tint) over the card surface.</summary>
+        internal static readonly Color NEUTRAL_FILL_COLOR = Hex(0x273439);
+
         private static Color Hex(int rgb) => new Color(((rgb >> 16) & 0xff) / 255f, ((rgb >> 8) & 0xff) / 255f, (rgb & 0xff) / 255f, 1f);
     }
 }
@@ -106,4 +170,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.0     | 2026-10-08 | —      | Tagged visual-only skin catalogue. |
 // | 1.1     | 2026-10-21 | —      | Gate J J-04: H v0.2 touchline / retro-blue palette, panel/rail/dialog widths and text sizes replace the neutral white skin. |
 // | 1.2     | 2026-11-20 | —      | REGION_SCROLL_SHARE for arrow-key scrolling of a focused content region. |
+// | 1.3     | 2026-12-27 | —      | Mockup shell: bar, card, list, badge and tag sizes and colours. |
 #endregion

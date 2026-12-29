@@ -14,7 +14,14 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 24, 2026 (match highlights instrument) — **v2.295 (first recorded as v2.290).** New env-gated
+> **Last Updated:** December 28, 2026 (career mockup layout) — **v2.296.** Client only. New in `src/match-client-unity/`, all v1.0: `S0FlowRow`
+> (wrapping bar), `S0Label` (minimum height equals wrapped height), `S0PanelGrid` (card columns or a stack), `S0ScrollArea`, `S0TextTable` and
+> `S0ScreensBehaviour.Season.cs` (season bar, menu, Career Home cards, Fixtures, Squad, Availability). `S0ScreensBehaviour.Career.cs` v1.14,
+> `S0ScreensBehaviour.cs` v1.18, `S0UiFactory` v1.4, `S0UiConstants` v1.3, `S0ControlSkin` v1.1. In `src/client-app/`:
+> `CareerHomeViewModel` v1.4, `CareerScreenText` v1.13, `CareerSquadViewModel` v1.2, `NewCareerViewModel` v1.1. **Removed:**
+> `CareerFixturePage` and `CareerStandingsPage`; nothing pages those lists now. Unity compile 0 errors; ClientApp EditMode 327 passed, 5 skipped.
+
+> **Last Updated (prior):** December 24, 2026 (match highlights instrument) — **v2.295 (first recorded as v2.290).** New env-gated
 > `S0HighlightDiagnosticTests` v1.0 in ClientApp.Tests replaces the uncommitted program behind the match-highlights draft; the test
 > asmdef gains Pass, Shot, Heading and Goalkeeper Mechanics references. Skipped by default. No production code changed.
 > ClientApp suite: 326 passed, 5 skipped, 0 failed (Linux). The full PR gate was not re-run and the Unity compile is pending.
@@ -3106,6 +3113,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.296 | 2026-12-28 | — | Career screens follow the mockup shell and card grid; fixture and standings paging types removed. Client only. |
 | 2.295 | 2026-12-24 | — | Env-gated `S0HighlightDiagnosticTests` measures highlight levels and the save rule; ClientApp test asmdef references four mechanics assemblies. No production change. |
 | 2.294 | 2026-12-23 | — | Substitution feedback separates accepted from pending and names full time or the sent-off player (`EndReason`, four roles, 159 total). |
 | 2.293 | 2026-12-24 | — | Human Systems #33: `RecordClubResult` refuses a repeated player id (PR #601 review). |

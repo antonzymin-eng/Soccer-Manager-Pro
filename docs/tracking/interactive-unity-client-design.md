@@ -1,6 +1,8 @@
 # Interactive Unity Client — High-Level Implementation Plan
 
-**Last Updated:** December 21, 2026 (v0.48 — The PM-2 Squad and Availability pinned-host checks pass at `1b7c8810`.)
+**Last Updated:** December 27, 2026 (v0.49 — §5-P7: the career screens follow the mockups' shell and card grid.)
+
+**Last Updated (prior):** December 21, 2026 (v0.48 — The PM-2 Squad and Availability pinned-host checks pass at `1b7c8810`.)
 
 **Last Updated (prior):** December 21, 2026 (v0.47 — Allocate the PM-2 Squad and Availability screens and record the host checks.)
 
@@ -711,8 +713,8 @@ These pages follow the [PM-2 UGUI release recorded by T1](ui-toolkit-presentatio
 
 | Screen id | Screen | Navigation and data |
 | --- | --- | --- |
-| 10 | Career Squad | Career Home opens the managed roster and the automatic starting XI preview. Back or Escape returns to the opener. |
-| 11 | Career Availability | Career Home opens the active injuries and league suspensions, with their remaining days or matches. Back or Escape returns to the opener. |
+| 10 | Career Squad | The Squad tab opens the managed roster and the automatic starting XI preview. The Home tab or Escape returns to Career Home. |
+| 11 | Career Availability | The Availability tab opens the active injuries and league suspensions, with their remaining days or matches. The Home tab or Escape returns to Career Home. |
 
 Both screens register a read-only `CareerSquadViewModel` with a null dispatcher. The worker
 projects the career's progression roster and current medical and league discipline state.
@@ -722,14 +724,27 @@ new injuries or progression can change who starts. When the filtered roster requ
 selection, the preview identifies the absence and explains why that player appears in the XI.
 The availability view uses localized quantity labels with typed integer values.
 
+**Mockup layout (December 27, 2026).** Main Menu, New Career, Load Career and the four season pages use
+the shell in `docs/design/ui-mockups/`: a fixed top bar, a grid of cards that each scroll on their own,
+and a footer line. It is still UGUI; the UI Toolkit release order above is unchanged.
+
+- The season bar holds the club, the Home, Fixtures, Squad and Availability tabs, the day, the Menu button
+  and the progress action. Fixtures is a state of Career Home (screen id 5), not a new screen id.
+- The coordinator accepts save, progress and quit only on Career Home, so using one from another tab
+  returns to Home first.
+- Menu holds the three manual saves and the return to Main Menu. Escape or a click outside closes it.
+- When the columns do not fit (a narrow window or 200% text), the cards stack and the page scrolls.
+- Left out because the career does not have the data or feature: calendar dates, form, club crests
+  (initials instead), scores before the latest round, Options, Transfers and Finances.
+
 **Pinned-host checks.** Compile in Unity 6000.4.9f1. From the tracked career scene
-at 100% and 200% text scale, use Tab and Shift+Tab to reach both openers, Enter to open each page,
-and arrow keys to read the complete lists. Exercise Back and Escape separately and check visible
-focus returns to the matching opener. Reopen each page and verify the title, readable rows, current
+at 100% and 200% text scale, use Tab and Shift+Tab to reach both tabs, Enter to open each page,
+and arrow keys to read the complete lists. Exercise the Home tab and Escape separately and check visible
+focus is on the Home tab afterwards. Reopen each page and verify the title, readable rows, current
 data and Career Home visibility. Check entry focus on New Career, Load Career and Career Home and
 record the editor log and observed results before closing checklist item 1.
 
-**December 21, 2026 — passed at `1b7c8810`** ([receipt](evidence/host-pm2-1b7c8810-20261221/README.md)).
+**December 21, 2026 — passed at `1b7c8810`, on the layout before the mockup shell** ([receipt](evidence/host-pm2-1b7c8810-20261221/README.md)).
 The empty-`Library` compile has 0 errors and only the three known warnings. EditMode
 `ClientApp.Tests` and `SeasonSave.Tests` pass 890 of 898, with 8 diagnostics skipped by their own
 switches. Every check above holds at 100% and 200% on the 1366×768 layout. The current data included
@@ -1229,6 +1244,7 @@ is built to avoid.
 ## Version History
 
 | Version | Date | Notes |
+| 0.49 | 2026-12-27 | §5-P7: the career screens follow the mockups' shell and card grid; record what differs from the mockups and which receipts are for the older layout. |
 | 0.48 | 2026-12-21 | §5-P7: record the passing pinned-host checks for the Squad and Availability screens at `1b7c8810`. |
 | 0.47 | 2026-12-21 | §5-P7: allocate screen ids 10 and 11, record the merged UGUI release and define the pinned-host smoke checks. |
 | 0.46 | 2026-11-30 | §5-P7: record the T2/T3 bindings and the PM-2 exception from #38 §7.2. |
