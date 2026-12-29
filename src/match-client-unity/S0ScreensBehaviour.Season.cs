@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0ScreensBehaviour.Season.cs
 // Created:  2026-12-27
-// Modified: 2026-12-27
+// Modified: 2026-12-28 (no all-clear without squad data)
+// Modified (prior): 2026-12-27
 // Author:   —
 // Spec:     Interactive Unity client §5-P7 (Career Home, Squad, Availability); docs/design/ui-mockups Career Home
 //           and Fixtures; Code Standards #20 §12 rule 1
@@ -296,7 +297,6 @@ namespace TacticalDirector.MatchClientUnity
             _careerInjured = AttentionLine(lines);
             _careerSuspended = AttentionLine(lines);
             _careerFit = AttentionLine(lines);
-            S0UiFactory.Set(_careerFit, C("attention.fit"));
             CareerRegion(attention, page);
             RectTransform soon = _ui.Card("Coming up", left, C("soon"), out _, out _);
             S0ScrollArea soonArea = CareerScroll(soon, grid, page, out RectTransform soonRows);
@@ -539,7 +539,9 @@ namespace TacticalDirector.MatchClientUnity
             int suspended = squad.SuspendedCount;
             ShowBox(_careerInjured, home.InjuredPlayerCount > 0);
             ShowBox(_careerSuspended, suspended > 0);
-            ShowBox(_careerFit, home.InjuredPlayerCount == 0 && suspended == 0);
+            string availability = _careerText.AvailabilityNote(home.InjuredPlayerCount, in squad);
+            ShowBox(_careerFit, availability.Length > 0);
+            S0UiFactory.Set(_careerFit, availability);
             S0UiFactory.Set(_careerInjured, _careerText.Text.Format("injured", "attention.injured", home.InjuredPlayerCount));
             S0UiFactory.Set(_careerSuspended, _careerText.Text.Format("suspended", "attention.suspended", suspended));
 
@@ -803,4 +805,5 @@ namespace TacticalDirector.MatchClientUnity
 #region VersionHistory
 // | Version | Date | Author | Notes |
 // | 1.0 | 2026-12-27 | — | Mockup season shell: tab bar, career menu, Career Home cards, Fixtures, Squad and Availability. |
+// | 1.1 | 2026-12-28 | — | PR #606 review: Needs attention says that squad data is unavailable instead of an all-clear. |
 #endregion

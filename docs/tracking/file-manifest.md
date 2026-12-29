@@ -1,6 +1,10 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 28, 2026 (career screens follow the mockups) (v2.413) — **New (each with its `.meta`):**
+**Last Updated:** December 28, 2026 (PR #606 review fixes) (v2.414) — **Modified:** `src/client-app/CareerScreenText.cs` (v1.14),
+`src/client-app/tests/CareerScreenTextTests.cs` (v1.10), `src/match-client-unity/S0ScreensBehaviour.cs` (v1.19),
+`S0ScreensBehaviour.Career.cs` (v1.15), `S0ScreensBehaviour.Season.cs` (v1.1), `CHANGELOG.md`, `CHANGELOG-src.md` and this manifest.
+
+**Last Updated (prior):** December 28, 2026 (career screens follow the mockups) (v2.413) — **New (each with its `.meta`):**
 `src/match-client-unity/S0FlowRow.cs`, `S0Label.cs`, `S0PanelGrid.cs`, `S0ScreensBehaviour.Season.cs`, `S0ScrollArea.cs` and
 `S0TextTable.cs`, all v1.0. **Removed (each with its `.meta`):** `src/client-app/CareerFixturePage.cs` and `CareerStandingsPage.cs`.
 **Modified:** `src/client-app/CareerHomeViewModel.cs` (v1.4), `CareerScreenText.cs` (v1.13), `CareerSquadViewModel.cs` (v1.2),

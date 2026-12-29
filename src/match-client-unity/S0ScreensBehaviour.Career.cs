@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0ScreensBehaviour.Career.cs
 // Created:  2026-11-03
-// Modified: 2026-12-27 (mockup layout: shell bars, card grid, Main Menu, New Career and Load Career)
+// Modified: 2026-12-28 (Main Menu names the save Continue loads)
+// Modified (prior): 2026-12-27 (mockup layout: shell bars, card grid, Main Menu, New Career and Load Career)
 // Modified (prior): 2026-12-21
 // Modified (prior): 2026-11-20 (standings region Tab stop; focus revealed after a page change)
 // Modified (prior): 2026-11-19
@@ -334,7 +335,7 @@ namespace TacticalDirector.MatchClientUnity
             _careerRetry.gameObject.SetActive(!_career.IsInitialized);
             _careerRetry.interactable = !_career.IsInitialized && !_career.IsBusy;
             _careerContinue.interactable = _career.CanContinue;
-            S0UiFactory.Set(_careerContinueNote, C(_career.CanContinue ? "note.continue" : "note.none"));
+            S0UiFactory.Set(_careerContinueNote, _careerText.ContinueNote(_career.Load));
         }
 
         private void RefreshNewCareer(bool canAct)
@@ -434,4 +435,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.12 | 2026-12-21 | — | Bind Squad and Availability pages with scroll regions and Back focus restoration. |
 // | 1.13 | 2026-12-21 | — | Keep opener focus on the inspection routes without changing earlier career entry routes. |
 // | 1.14 | 2026-12-27 | — | Rebuild Main Menu, New Career and Load Career on the mockup shell (fixed bars, card grid, own-scrolling lists); move the season pages to S0ScreensBehaviour.Season.cs. |
+// | 1.15 | 2026-12-28 | — | PR #606 review: the Continue note names the save it loads, also while the career is busy. |
 #endregion

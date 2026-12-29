@@ -14,7 +14,11 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 28, 2026 (career mockup layout) — **v2.296.** Client only. New in `src/match-client-unity/`, all v1.0: `S0FlowRow`
+> **Last Updated:** December 28, 2026 (PR #606 review fixes) — **v2.297.** Client only. `CareerScreenText.cs` v1.14 (`ContinueNote`,
+> `AvailabilityNote`; role `note.continue` removed), `S0ScreensBehaviour.cs` v1.19 (`ScrollTowards`; a region passes unused scroll to its page),
+> `S0ScreensBehaviour.Career.cs` v1.15, `S0ScreensBehaviour.Season.cs` v1.1; `CareerScreenTextTests.cs` v1.10 with two new tests.
+
+> **Last Updated (prior):** December 28, 2026 (career mockup layout) — **v2.296.** Client only. New in `src/match-client-unity/`, all v1.0: `S0FlowRow`
 > (wrapping bar), `S0Label` (minimum height equals wrapped height), `S0PanelGrid` (card columns or a stack), `S0ScrollArea`, `S0TextTable` and
 > `S0ScreensBehaviour.Season.cs` (season bar, menu, Career Home cards, Fixtures, Squad, Availability). `S0ScreensBehaviour.Career.cs` v1.14,
 > `S0ScreensBehaviour.cs` v1.18, `S0UiFactory` v1.4, `S0UiConstants` v1.3, `S0ControlSkin` v1.1. In `src/client-app/`:
@@ -3113,6 +3117,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.297 | 2026-12-28 | — | PR #606 review: Continue names its save, no all-clear without squad data, arrow keys reach every row in a short window. Client only. |
 | 2.296 | 2026-12-28 | — | Career screens follow the mockup shell and card grid; fixture and standings paging types removed. Client only. |
 | 2.295 | 2026-12-24 | — | Env-gated `S0HighlightDiagnosticTests` measures highlight levels and the save rule; ClientApp test asmdef references four mechanics assemblies. No production change. |
 | 2.294 | 2026-12-23 | — | Substitution feedback separates accepted from pending and names full time or the sent-off player (`EndReason`, four roles, 159 total). |

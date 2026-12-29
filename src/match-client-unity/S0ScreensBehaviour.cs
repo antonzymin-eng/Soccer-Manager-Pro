@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0ScreensBehaviour.cs
 // Created:  2026-10-08
-// Modified: 2026-12-27 (mockup career shell: focus and Escape for tabs, the career menu and nested lists)
+// Modified: 2026-12-28 (arrow keys pass the rest of a scroll from a card's list to the page)
+// Modified (prior): 2026-12-27 (mockup career shell: focus and Escape for tabs, the career menu and nested lists)
 // Modified (prior): 2026-12-21
 // Modified (prior): 2026-11-20 (focus reveals tall regions from the top; arrow keys scroll a focused region)
 // Modified (prior): 2026-11-18
@@ -1208,24 +1209,27 @@ namespace TacticalDirector.MatchClientUnity
                 return false;
             _keyboardFocus = true;
             Canvas.ForceUpdateCanvases();
-            RectTransform target = (RectTransform)region.transform;
-            // A card with its own list scrolls that list; the card itself is already in the page's view.
+            float distance = scroll.viewport.rect.height * S0UiConstants.REGION_SCROLL_SHARE;
+            // A card with its own list scrolls that list first. In a short window the card can be taller than the page,
+            // so what the list cannot use moves the page, and the last rows stay reachable.
             if (_regionScrolls.TryGetValue(region, out ScrollRect own) && own.enabled && own.gameObject.activeInHierarchy)
             {
-                scroll = own;
-                target = own.content;
+                distance = own.viewport.rect.height * S0UiConstants.REGION_SCROLL_SHARE;
+                distance -= ScrollTowards(own, own.content, step, distance);
             }
+            ScrollTowards(scroll, (RectTransform)region.transform, step, distance);
+            return true;
+        }
 
+        // Moves the content by at most the distance, and no further than the target's own end. Returns how far it moved.
+        private static float ScrollTowards(ScrollRect scroll, RectTransform target, int step, float distance)
+        {
             Bounds bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(scroll.viewport, target);
             Rect visible = scroll.viewport.rect;
-            float distance = visible.height * S0UiConstants.REGION_SCROLL_SHARE;
-            Vector2 offset = scroll.content.anchoredPosition;
-            if (step > 0)
-                offset.y += Mathf.Min(distance, Mathf.Max(0f, visible.yMin - bounds.min.y));
-            else
-                offset.y -= Mathf.Min(distance, Mathf.Max(0f, bounds.max.y - visible.yMax));
-            scroll.content.anchoredPosition = offset;
-            return true;
+            float hidden = step > 0 ? visible.yMin - bounds.min.y : bounds.max.y - visible.yMax;
+            float moved = Mathf.Min(distance, Mathf.Max(0f, hidden));
+            scroll.content.anchoredPosition += new Vector2(0f, step > 0 ? moved : -moved);
+            return moved;
         }
 
         private void RecoverFocus()
@@ -1437,4 +1441,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.16 | 2026-12-21 | — | Route Escape and first focus for the career inspection pages. |
 // | 1.17 | 2026-12-21 | — | Restore the pre-existing generic heading focus route. |
 // | 1.18 | 2026-12-27 | — | Mockup career shell: the career Main Menu moves to the career part; focus reveals through nested scroll areas; Escape closes the career menu or returns to Home; arrow keys move within the club and fixture lists. |
+// | 1.19 | 2026-12-28 | — | PR #606 review: when a card's own list reaches its end, the arrow keys go on to scroll the page. |
 #endregion

@@ -12,7 +12,19 @@ break it, and do not edit historical entries.
 
 ---
 
-> **Last Updated:** December 28, 2026 (career screens follow the mockups) — Answers finding 12 of the owner's play notes ("The layout is
+> **Last Updated:** December 28, 2026 (PR #606 review fixes) — Three findings from an external review of `9cef1b2f`, all confirmed.
+> (1) Main Menu said "Autosave" beside Continue even when Continue loads a manual save; it now names the save. The same line said "No career
+> save" while the career was busy; it no longer does. (2) Career Home said "Everyone is available" when the squad data had failed to load; it now
+> says "Squad data is unavailable." (3) In a short window, a card with its own list kept the arrow keys to itself, so its last rows could stay
+> below the page edge; what the list cannot use now scrolls the page.
+> **Checked:** two new tests cover (1) and (2). For (3), two Unity 6000.4.9f1 players, with and without the fix, ran at 1366×520: without it the last
+> league-table row could not be reached with the arrow keys, with it all six cards with a list could be read to the end and back. Unity
+> compile 0 errors; ClientApp career tests in Unity 176 passed, 0 failed, 0 skipped. .NET: 94 career tests passed.
+> **Not checked:** a failed squad load in a running player (covered by the test only). No open issue changed; 53 active / 92 archived.
+> **Determinism:** client only. No snapshot or save schema change, no new RNG stream, domain tag or draw site, no draw-order change.
+> **Gate:** the full Linux gate was not run locally; CI runs it on the pull request.
+
+> **Last Updated (prior):** December 28, 2026 (career screens follow the mockups) — Answers finding 12 of the owner's play notes ("The layout is
 > nothing like the initial mockups"). Main Menu, New Career, Load Career, Career Home, Fixtures, Squad and Availability now use the shell in
 > `docs/design/ui-mockups/`: a fixed top bar, a grid of cards that scroll on their own, and saves in a Menu popup. It is still UGUI;
 > the UI Toolkit release order is unchanged. The league table shows all 20 clubs on one page, so the two paging types are gone.

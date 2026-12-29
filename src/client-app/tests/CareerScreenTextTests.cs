@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/CareerScreenTextTests.cs
 // Created:  2026-11-03
-// Modified: 2026-12-27 (per-panel text for the mockup layout)
+// Modified: 2026-12-28 (Continue note; availability note)
+// Modified (prior): 2026-12-27 (per-panel text for the mockup layout)
 // Modified (prior): 2026-12-21
 // Modified (prior): 2026-11-20
 // Author:   —
@@ -49,6 +50,46 @@ namespace TacticalDirector.ClientApp.Tests
                 new CareerSquadViewModel.Player(in player, 0, in injured, 0)
             }));
             Assert.AreEqual("The squad cannot field a complete starting XI today.", text.LineupNote(in incomplete));
+        }
+
+        [Test]
+        public void ContinueNoteNamesTheSaveThatContinueLoads()
+        {
+            using var temp = new TempSlots();
+            var text = new CareerScreenText();
+            var load = new LoadCareerSource(new CareerSessionHolder(), temp.Slots, RoundResolutionMode.QuickSimAll);
+            Assert.AreEqual("", text.ContinueNote(default), "Nothing is claimed before the saves are read.");
+            LoadCareerViewModel none = load.Project();
+            Assert.AreEqual("No career save", text.ContinueNote(in none));
+
+            CareerSession session = CareerTestSupport.StartQuick(temp.Slots);
+            load.Refresh();
+            LoadCareerViewModel autosave = load.Project();
+            Assert.AreEqual("Autosave", text.ContinueNote(in autosave));
+
+            session.SaveTo(CareerSaveSlot.Manual2);
+            load.Refresh();
+            LoadCareerViewModel manual = load.Project();
+            Assert.AreEqual(CareerSaveSlot.Manual2, manual.LatestSlot, "precondition: the manual save is newest.");
+            Assert.AreEqual("Manual slot 2", text.ContinueNote(in manual));
+        }
+
+        [Test]
+        public void HomeGivesTheAllClearOnlyFromLoadedSquadData()
+        {
+            var text = new CareerScreenText();
+            PlayerRecord player = PlayerRecord.CreateDefault(7);
+            var healthy = new MedicalViewModel(InjurySeverity.None, 0, 0, true);
+            CareerSquadViewModel Squad(int ban) => new CareerSquadViewModel("Club", true,
+                Array.AsReadOnly(new[] { new CareerSquadViewModel.Player(in player, 1, in healthy, ban) }));
+            CareerSquadViewModel fit = Squad(0), suspended = Squad(2), missing = default;
+
+            Assert.AreEqual("Everyone is available", text.AvailabilityNote(0, in fit));
+            Assert.AreEqual("", text.AvailabilityNote(1, in fit));
+            Assert.AreEqual("", text.AvailabilityNote(0, in suspended));
+            Assert.AreEqual(0, missing.SuspendedCount, "precondition: a failed projection counts no suspensions.");
+            Assert.AreEqual("Squad data is unavailable.", text.AvailabilityNote(0, in missing));
+            Assert.AreEqual("Squad data is unavailable.", text.AvailabilityNote(2, in missing));
         }
 
         [Test]
@@ -272,4 +313,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.5 | 2026-11-20 | — | Cover the standings page heading and the Higher / Your / Lower position labels. |
 // | 1.6 | 2026-12-21 | — | Cover inspection fallbacks and localized quantity labels. |
 // | 1.9 | 2026-12-27 | — | Per-panel text: overview, countdown, outcomes, initials, slot contents and player status. |
+// | 1.10 | 2026-12-28 | — | Continue names its save; Home gives the all-clear only from loaded squad data. |
 #endregion

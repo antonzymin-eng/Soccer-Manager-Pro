@@ -1,6 +1,7 @@
 // File:     src/client-app/CareerScreenText.cs
 // Created:  2026-11-03
-// Modified: 2026-12-27 (per-panel text for the mockup layout; full-table heading)
+// Modified: 2026-12-28 (name the save Continue loads; no all-clear without squad data)
+// Modified (prior): 2026-12-27 (per-panel text for the mockup layout; full-table heading)
 // Modified (prior): 2026-12-21
 // Modified (prior): 2026-11-20
 // Modified (prior): 2026-11-19 (Localize completed-round scores and format standings columns.)
@@ -50,7 +51,7 @@ namespace TacticalDirector.ClientApp
             R("menu", "Menu"), R("nav.home", "Home"), R("menu.title", "Career menu"),
             R("hint", "Tab moves between controls. Enter selects. Arrow keys scroll or move within a list."),
             R("brand.title", "SYSTEM XI"), R("brand.badge", "XI"), R("brand.subtitle", "Football management simulation"),
-            R("note.new", "Choose a club"), R("note.continue", "Autosave"), R("note.none", "No career save"),
+            R("note.new", "Choose a club"), R("note.none", "No career save"),
             R("note.load", "Browse saves"), R("note.demo", "One match"),
             R("load.saves", "Saves"),
             R("season.played", "Season {0} | {1} of {2} played", "III"),
@@ -216,11 +217,25 @@ namespace TacticalDirector.ClientApp
         private string BanStatus(in CareerSquadViewModel.Player player, string cell) =>
             Text.Format(cell + ".ban", "ban.matches", player.BanMatches);
 
+        private string SlotName(CareerSaveSlot slot, string cell) =>
+            slot == CareerSaveSlot.Autosave ? Label("slot.auto") : Text.Format(cell, "slot.manual", (int)slot);
+
+        /// <summary>The save that Continue loads, "No career save", or nothing until the saves have been read.</summary>
+        public string ContinueNote(in LoadCareerViewModel load) =>
+            load.CanContinue ? SlotName(load.LatestSlot, "continue.name") : load.Slots == null ? "" : Label("note.none");
+
+        /// <summary>
+        /// Home's availability line: "Everyone is available" only when squad data proves it, a notice when that data is
+        /// missing, or nothing when the injury and suspension counts say it.
+        /// </summary>
+        public string AvailabilityNote(int injured, in CareerSquadViewModel squad) =>
+            !squad.HasSquad ? Label("squad.missing") : injured == 0 && squad.SuspendedCount == 0 ? Label("attention.fit") : "";
+
         /// <summary>Visible save state; incompatible/damaged slots remain listed.</summary>
         public string Slot(in CareerSlotSummary row)
         {
             string cell = "slot." + (int)row.Slot;
-            string name = row.Slot == CareerSaveSlot.Autosave ? Label("slot.auto") : Text.Format(cell + ".name", "slot.manual", (int)row.Slot);
+            string name = SlotName(row.Slot, cell + ".name");
             string state = Label(row.State == CareerSlotState.Empty ? "empty" : row.State == CareerSlotState.Ready ? "ready" :
                 row.State == CareerSlotState.Incompatible ? "incompatible" : "damaged");
             string status = Text.Format(cell + ".state", "slot", name, state);
@@ -517,4 +532,5 @@ namespace TacticalDirector.ClientApp
 // | 1.11 | 2026-12-21 | — | Format the squad, lineup preview, injury recovery and league bans. |
 // | 1.12 | 2026-12-21 | — | Use localizable count labels and disclose that kickoff-day updates may change selection. |
 // | 1.13 | 2026-12-27 | — | Text for the mockup layout: per-panel labels, cells and badges replace the Summary, RoundResults, FixtureList and squad text blocks; the standings heading covers the whole table. |
+// | 1.14 | 2026-12-28 | — | PR #606 review: ContinueNote names the save Continue loads (note.continue removed); AvailabilityNote gives the all-clear only from loaded squad data. |
 #endregion
