@@ -27,7 +27,8 @@ break it, and do not edit historical entries.
 > **Open issues:** `s0-fullscreen-pitch-request` is built and stays open for that approval and the frame-time capture; 53 active / 92 archived.
 > **Determinism:** client only; it reads published frames and sends no new kind of command. No snapshot or save schema change, no new RNG stream, domain tag
 > or draw site, no draw-order change.
-> **Gate:** the full Linux gate was not run locally; CI runs it on the pull request.
+> **Gate:** the full Linux gate has not run: CI runs only for pull requests into `main`, and this one is stacked on PR #606. .NET suites that
+> depend on the change: ClientApp 346 passed, 5 skipped; MatchClientCore 198; MatchClientWeb 64; UiFramework 52; 0 failed.
 
 > **Last Updated (prior):** December 28, 2026 (PR #606 review fixes) — Three findings from an external review of `9cef1b2f`, all confirmed.
 > (1) Main Menu said "Autosave" beside Continue even when Continue loads a manual save; it now names the save. The same line said "No career
