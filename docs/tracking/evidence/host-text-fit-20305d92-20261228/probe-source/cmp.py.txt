@@ -1,0 +1,25 @@
+# Compare every label before and after the fix, from the recorded measurements. Usage: cmp.py <before.tsv> <after.tsv>
+import sys,re,collections
+def load(p):
+    d={}
+    for l in open(p,encoding='utf-8',newline='').read().replace('\ufeff','').split('\n'):
+        r=l.split('\t')
+        if len(r)<11: continue
+        # tag path width height exact rounded overx overy lines verdict text
+        d[(r[0],r[1])]=dict(w=float(r[2]),h=float(r[3]),exact=float(r[4]),x=float(r[6]),y=float(r[7]),lines=int(r[8]),text=r[10])
+    return d
+def spill(k,r):
+    s=int(re.search(r'-s(\d+)$',k[0]).group(1))/100
+    return r['y']>3 or r['x']>3+0.8*s
+b,a=load(sys.argv[1]),load(sys.argv[2])
+both=[k for k in b if k in a and b[k]['text']==a[k]['text']]
+print(f"labels before={len(b)} after={len(a)} same place and text={len(both)}")
+for n,d in (('before',b),('after',a)):
+    c=collections.Counter((re.search(r'-(s\d+)$',k[0]).group(1),d[k]['text'][:40]) for k in d if spill(k,d[k])); print(n,'spills=',sum(c.values()),dict(c))
+size=[k for k in both if abs(b[k]['h']-a[k]['h'])>.01 or abs(b[k]['w']-a[k]['w'])>.01]
+print('labels whose box changed:',len(size)); 
+for k in size[:12]: print('  ',k[0],k[1].split('/')[-3:],b[k]['w'],b[k]['h'],'->',a[k]['w'],a[k]['h'],a[k]['text'][:60])
+ln=collections.Counter((k[0],b[k]['lines'],a[k]['lines'],b[k]['text'][:50]) for k in both if b[k]['lines']!=a[k]['lines'])
+print('labels whose drawn line count changed:',sum(ln.values())); [print('  ',x) for x in list(ln)[:30]]
+dx=collections.Counter(round(a[k]['x']-b[k]['x'],1) for k in both if b[k]['lines']==a[k]['lines'])
+print('change in sideways overhang (px: labels):',sorted(dx.items()))

@@ -1,0 +1,15 @@
+#!/bin/bash
+# pass.sh <scale> <long names: true|false> : one full pass of the substitution text check
+U="bash <out-dir>/u.sh"; L=<out-dir>/run/probe-log.txt
+$U stop | tail -1; sleep 3
+$U open Assets/Scenes/Scene.unity | tail -1
+$U set S0Probe.Pseudo false >/dev/null; $U set S0Probe.LongNames $2 | tail -1
+$U call S0HostLayout.SetTextScale $1 | tail -1
+$U play | tail -1; sleep 8
+UCMD_WAIT=120 $U state | tail -1 | cut -c1-90
+b=$(wc -l < $L 2>/dev/null || echo 0)
+T0=$(date +%s)
+$U run S0HostSubstitutionText.Pairs | tail -1
+timeout 85 bash -c "until tail -n +$((b+1)) $L 2>/dev/null | grep -q 'ABORT\|EXCEPTION\|text check done'; do sleep 1; done" || echo "still running"
+tail -n +$((b+1)) $L | grep -E 'FAIL|PROBLEM|CLIP |UNREACH|ABORT|EXCEPTION|refused|click on null|text check done|loadedHash' | cut -c1-420
+echo "PASS lines: $(tail -n +$((b+1)) $L | grep -c '\] PASS ')"

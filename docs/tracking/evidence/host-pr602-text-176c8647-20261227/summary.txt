@@ -1,0 +1,45 @@
+# Summary generated from probe-log.txt.xz (created December 27, 2026; times are UTC)
+
+## State passes: every message made by a real request, at 1366x768, 1920x1080, 2560x1440 and 800x1000
+22:29:03.204 text 100%: captures=20 checks passed=102 failed=0 rows measured=28 rows with a problem=0
+22:29:38.479 text 150%: captures=20 checks passed=102 failed=0 rows measured=28 rows with a problem=0
+22:30:19.972 text 200%: captures=20 checks passed=101 failed=1 rows measured=28 rows with a problem=1
+    ROW 4-full-time-1366x768-s200 #1 PROBLEM lines=4 font=32 width=548 height=118 need=159 drawn=112/112 whole=False inRow=True inViewX=True fullyVisible=True overlap=False textMatches=True 'Not applied — Chris Vale (shirt 3) → Miles West (shirt 13, bench slot 2); the match ended before it could apply.'
+22:30:51.861 text 200% long names: captures=20 checks passed=102 failed=0 rows measured=28 rows with a problem=0
+22:36:44.167 text 100%: captures=20 checks passed=102 failed=0 rows measured=28 rows with a problem=0
+22:36:57.523 control: VOID, see README
+
+## No-resize repeat and width sweep (200%)
+  no resize after start: rectWidth=547.768 pixelAdjustedWidth=548.000 height=118.0 preferredHeight=118.0 needAtRectWidth=159.0 SPILL
+  180 frames later: rectWidth=547.768 pixelAdjustedWidth=548.000 height=118.0 preferredHeight=118.0 needAtRectWidth=159.0 SPILL
+  SWEEP NEW ended: spills at 1 of 61 page widths; widths 1334; first rectWidth=547.768 pixelAdjustedWidth=548.000 height=118.0 preferredHeight=118.0 needAtRectWidth=159.0 SPILL
+  SWEEP NEW sent off: spills at 1 of 61 page widths; widths 1298; first rectWidth=511.854 pixelAdjustedWidth=512.000 height=118.0 preferredHeight=118.0 needAtRectWidth=159.0 SPILL
+  SWEEP NEW accepted: spills at 0 of 61 page widths
+  SWEEP NEW accepted paused: spills at 0 of 61 page widths
+  SWEEP OLD generic not applied: spills at 0 of 61 page widths
+  SWEEP OLD pending: spills at 0 of 61 page widths
+  SWEEP OLD send failure: spills at 0 of 61 page widths
+  restored: rectWidth=547.768 pixelAdjustedWidth=548.000 height=118.0 preferredHeight=118.0 needAtRectWidth=159.0 SPILL
+
+## Every legal demo-squad pairing (61: 60 outfield, 1 goalkeeper) with four new and six older messages, Match View row
+22:33:33.920 text 200%: message/size groups=40 of 40
+    1366x768-s200 NEW not_applied_ended spills=32/61
+    1920x1080-s200 NEW accepted spills=1/61
+    1920x1080-s200 NEW not_applied_sent_off spills=2/61
+    2560x1440-s200 NEW accepted spills=1/61
+    2560x1440-s200 NEW not_applied_sent_off spills=2/61
+22:34:43.675 text 100%: message/size groups=40 of 40
+    1366x768-s100 OLD not_applied spills=2/61
+    2560x1440-s100 OLD not_applied spills=2/61
+22:35:45.393 text 150%: message/size groups=39 of 40 ABORTED by the operator before the last group; repeated whole below
+    1920x1080-s150 NEW not_applied_sent_off spills=1/61
+    2560x1440-s150 NEW not_applied_sent_off spills=1/61
+22:37:54.177 text 150%: message/size groups=40 of 40
+    1920x1080-s150 NEW not_applied_sent_off spills=1/61
+    2560x1440-s150 NEW not_applied_sent_off spills=1/61
+TOTAL text 100% NEW messages: 0 of 976 spill
+TOTAL text 100% OLD messages: 4 of 1464 spill
+TOTAL text 150% NEW messages: 2 of 976 spill
+TOTAL text 150% OLD messages: 0 of 1464 spill
+TOTAL text 200% NEW messages: 38 of 976 spill
+TOTAL text 200% OLD messages: 0 of 1464 spill
