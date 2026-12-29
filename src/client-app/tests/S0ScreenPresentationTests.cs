@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/S0ScreenPresentationTests.cs
 // Created:  2026-10-08
-// Modified: 2026-12-28 (simulation start; bare shirt numbers)
+// Modified: 2026-12-29 (match events after a late refresh)
+// Modified (prior): 2026-12-28 (simulation start; bare shirt numbers)
 // Modified (prior): 2026-10-29 (cancel/reopen substitution availability regression)
 // Modified (prior): 2026-10-21
 // Author:   —
@@ -9,6 +10,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
@@ -600,6 +602,27 @@ namespace TacticalDirector.ClientApp.Tests
             StringAssert.Contains(request.Outgoing.FirstName, _view.Feedback[0]);
         }
 
+        [Test]
+        public void MatchEventsKeepTheirOwnMinuteWhenTheScreenRefreshesLate()
+        {
+            Start();
+            Tick();
+            int slot = 0;
+            while (_shell.Context.Identity.Roster.TeamId(slot) != 0 || _view.Frame.AgentCues[slot].IsGoalkeeper)
+                slot++;
+            string off = _view.Sheets.Lineup(0)[slot].Name;
+            _shell.Session.TestOnly_Engine.SubstitutePlayer(0, slot, 2, SubstitutionReason.Tactical);
+            // Over a minute of match before the next look at it.
+            while (S0ScreenPresenter.Minute(_shell.Session.CurrentTick) < 1)
+                _shell.Session.TickOnce();
+            Tick();
+            Assert.AreEqual("1", new string(_view.Clock.Where(char.IsDigit).ToArray()), "precondition: the screen is a minute on.");
+            MatchPlayerIdentity on = _shell.Context.Identity.Bench(0, 2);
+            string expected = "Home: " + on.FirstName + " " + on.LastName + " on for " + off;
+            S0MatchSheets.EventRow row = _view.Sheets.Events.Single(e => e.Text == expected);
+            Assert.AreEqual("0", row.Minute);
+        }
+
         private ClientChangeRecord SubmitFirstLegalSubstitution()
         {
             _view.OpenSubstitution();
@@ -701,4 +724,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.8     | 2026-10-29 | —      | PR #518 review (P2): after a goalkeeper outgoing pick is cancelled, the reopened dialog greys out no bench choice. Failed before the fix. |
 // | 1.9     | 2026-12-23 | —      | substitution-outcome-copy: a composed match shows pending, accepted (running and paused), applied, ended at full time and cancelled by a dismissal as different text. |
 // | 1.10 | 2026-12-28 | — | A simulation starts without the pitch at the fastest speed and can be watched; statistics open state removed. |
+// | 1.11 | 2026-12-29 | — | PR #607 review: a substitution keeps its own minute when the screen refreshes a minute later. |
 #endregion

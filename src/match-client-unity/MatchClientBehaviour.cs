@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/MatchClientBehaviour.cs
 // Created:  2026-08-15
-// Modified: 2026-12-28 (the pitch image fills the window behind bars)
+// Modified: 2026-12-29 (the drawn ball position for the pitch overlay)
+// Modified (prior): 2026-12-28 (the pitch image fills the window behind bars)
 // Modified (prior): 2026-10-21 (Gate J J-04: whole-pitch top-down view for the S0 pitch image)
 // Modified (prior): 2026-10-08 (P5b screens)
 // Author:   —
@@ -184,6 +185,14 @@ namespace TacticalDirector.MatchClientUnity
             if (_wiringRejected || _agentMarkers == null || !_frameLatch.HasFrame || agentId < 0 || agentId >= _agentMarkers.Length ||
                 _frameLatch.Current.AgentCues[agentId].PlayerId != playerId || _agentMarkers[agentId] == null) return false;
             position = _agentMarkers[agentId].transform.position;
+            return true;
+        }
+        /// <summary>Where the ball is drawn now, in world space. False before the first frame.</summary>
+        public bool TryGetRenderedBallPosition(out Vector3 position)
+        {
+            position = default;
+            if (_wiringRejected || _ball == null || !_frameLatch.HasFrame) return false;
+            position = _ball.transform.position;
             return true;
         }
         /// <summary>View integration failures use the existing renderer/coordinator terminal rejection path.</summary>
@@ -1162,4 +1171,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.11    | 2026-10-08 | —      | Bind identity-matched rendered label positions and terminal presentation failures; texture viewport owns pointer selection. |
 // | 1.12    | 2026-10-21 | —      | Gate J J-04: WholePitchView frames the whole pitch top-down (orthographic) for the S0 pitch image instead of the tilted follow camera. |
 // | 1.13    | 2026-12-28 | —      | Whole-pitch view frames the pitch between covered image edges, on a plain ground colour. |
+// | 1.14    | 2026-12-29 | —      | PR #607 review: TryGetRenderedBallPosition, so the overlay can draw the ball above the players. |
 #endregion

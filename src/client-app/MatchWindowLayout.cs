@@ -1,6 +1,7 @@
 // File:     src/client-app/MatchWindowLayout.cs
 // Created:  2026-12-28
-// Modified: 2026-12-28
+// Modified: 2026-12-29 (undefined window numbers refused)
+// Modified (prior): 2026-12-28
 // Author:   —
 // Spec:     Interactive Unity client design §5-P5b (owner request December 28, 2026), Code Standards #20
 // Purpose:  Which information window sits in which area while a match is simulated without watching.
@@ -168,8 +169,10 @@ namespace TacticalDirector.ClientApp
                     continue;
                 foreach (string name in parts[i + 1].Split(WINDOW_SEPARATOR))
                 {
-                    // Enum.TryParse also accepts numbers, which would survive a reordered enum with the wrong meaning.
-                    if (!Enum.TryParse(name, out MatchWindow window) || window.ToString() != name || !seen.Add(window))
+                    // Enum.TryParse also accepts numbers. A defined one prints as its name and an undefined one as the
+                    // same number, so both checks are needed.
+                    if (!Enum.TryParse(name, out MatchWindow window) || !Enum.IsDefined(typeof(MatchWindow), window) ||
+                        window.ToString() != name || !seen.Add(window))
                         return false;
                     areas[i].Add(window);
                 }
@@ -192,4 +195,5 @@ namespace TacticalDirector.ClientApp
 #region VersionHistory
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-12-28 | —      | Three areas of movable windows, with a default and a saved form. |
+// | 1.1     | 2026-12-29 | —      | PR #607 review: a saved number outside the enum is refused instead of failing later. |
 #endregion

@@ -1,6 +1,7 @@
 // File:     src/client-app/S0ScreenPresenter.cs
 // Created:  2026-10-08
-// Modified: 2026-12-28 (watch or simulate; team sheets; bare shirt numbers)
+// Modified: 2026-12-29 (match events from the per-tick log)
+// Modified (prior): 2026-12-28 (watch or simulate; team sheets; bare shirt numbers)
 // Modified (prior): 2026-12-23 (accepted and not-applied substitution copy)
 // Modified (prior): 2026-10-29 (reopened substitution re-derives bench availability)
 // Author:   —
@@ -42,6 +43,8 @@ namespace TacticalDirector.ClientApp
         private int _incomingPlayerId = -1;
         private int _speedIndex = PlaybackSpeedLadder.RealTimeIndex;
         private MatchAnalyticsPublication _analytics;
+        private readonly List<MatchEvent> _newEvents = new List<MatchEvent>();
+        private int _eventCursor;
         private MatchFrameView _frame;
         private bool _isReport;
         private readonly string[] _markerText = new string[MatchEngineConstants.SQUAD_SIZE];
@@ -594,7 +597,9 @@ namespace TacticalDirector.ClientApp
                 SubstitutionsUsed = Text.Format("subs.used", "substitutions.used", _usedSubs, MatchEngineConstants.MAX_SUBSTITUTIONS_PER_TEAM);
             }
 
-            changed |= Sheets.Observe(in frame, _context.Identity, minute);
+            _newEvents.Clear();
+            _context.Analytics.Events.CopyNew(ref _eventCursor, frame.Tick, _newEvents);
+            changed |= Sheets.Observe(in frame, _context.Identity, _newEvents);
             changed |= UpdateChoices(in frame);
             if (changed)
                 UpdateAvailability();
@@ -1003,7 +1008,7 @@ namespace TacticalDirector.ClientApp
             _lastFrameTick = _statisticsTick = 0;
             _hasStatistics = _lastPaused = _isReport = false;
             _lastRequestRevision = -1;
-            _appliedCount = _refusedCount = 0;
+            _appliedCount = _refusedCount = _eventCursor = 0;
             _outgoing.Clear();
             _incoming.Clear();
             _feedback.Clear();
@@ -1034,4 +1039,5 @@ namespace TacticalDirector.ClientApp
 // | 1.5     | 2026-10-29 | —      | PR #518 review (P2): OpenSubstitution re-derives bench availability after clearing the draft, so a cancelled goalkeeper pick no longer leaves bench choices greyed out with its reason on reopen. |
 // | 1.6     | 2026-12-23 | —      | substitution-outcome-copy: an accepted substitution reads as waiting for a stoppage, not as merely pending, and a NotApplied one names full time or the sent-off player. |
 // | 1.7     | 2026-12-28 | —      | Owner request: watch or simulate without watching, team sheets and events, bare shirt numbers. The statistics panel's open state and its full-time notices are gone; it is a drop-down now. |
+// | 1.8     | 2026-12-29 | —      | PR #607 review: reads the match events up to the frame on screen from the per-tick log. |
 #endregion

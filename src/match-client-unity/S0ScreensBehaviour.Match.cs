@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0ScreensBehaviour.Match.cs
 // Created:  2026-12-28
-// Modified: 2026-12-28
+// Modified: 2026-12-29 (the ball drawn above the players)
+// Modified (prior): 2026-12-28
 // Author:   —
 // Spec:     Interactive Unity client design §5-P5b (owner request December 28, 2026), S0 binding contracts §§3–4,
 //           Code Standards #20
@@ -74,7 +75,7 @@ namespace TacticalDirector.MatchClientUnity
         private readonly S0TextTable[] _lineupTables = new S0TextTable[MatchEngineConstants.TEAM_COUNT];
         private readonly S0TextTable[] _benchTables = new S0TextTable[MatchEngineConstants.TEAM_COUNT];
         private readonly S0TextTable[] _teamStatistics = new S0TextTable[MatchEngineConstants.TEAM_COUNT];
-        private RectTransform _matchShell, _matchBar, _matchStrip, _watchSpace, _windowStore, _playerLayer;
+        private RectTransform _matchShell, _matchBar, _matchStrip, _watchSpace, _windowStore, _playerLayer, _ballMarker;
         private RectTransform _matchMenuRoot, _matchMenuFrame, _matchMenuBlocker, _windowActions, _windowMoves, _windowList;
         private S0FlowRow _matchBarRow;
         private S0PanelGrid _windowGrid;
@@ -118,6 +119,15 @@ namespace TacticalDirector.MatchClientUnity
             S0UiFactory.Stretch(_playerLayer);
             for (int i = 0; i < _players.Length; i++)
                 BuildPitchPlayer(i);
+            // Last in the layer, so that no player circle hides it.
+            _ballMarker = _ui.Node("Ball", _playerLayer);
+            _ballMarker.anchorMin = _ballMarker.anchorMax = Vector2.zero;
+            // A solid dark rim, because the ball also lies on the white possession ring.
+            _ui.Circle(_ballMarker, S0UiConstants.INK_COLOR, false);
+            RectTransform ballFill = _ui.Node("Fill", _ballMarker);
+            S0UiFactory.Stretch(ballFill);
+            ballFill.localScale = Vector3.one * S0UiConstants.BALL_FILL_SCALE;
+            _ui.Circle(ballFill, Color.white, false);
             _windowStore = _ui.Node("Hidden windows", canvas);
             _windowStore.gameObject.SetActive(false);
             BuildWindows();
@@ -700,6 +710,7 @@ namespace TacticalDirector.MatchClientUnity
             diameter = Mathf.Round(diameter);
             int fontSize = Mathf.RoundToInt(diameter * S0UiConstants.MARKER_TEXT_SHARE);
             MatchFrameView frame = _view.Frame;
+            Vector2 carrier = Vector2.negativeInfinity;
             for (int i = 0; i < _players.Length; i++)
             {
                 var cue = frame.AgentCues[i];
@@ -715,10 +726,28 @@ namespace TacticalDirector.MatchClientUnity
                 StyleMarker(marker, _view.PitchMarkerIsHome(i), cue.IsSubstitute, frame.PossessingAgentId == i);
                 marker.Root.sizeDelta = new Vector2(diameter, diameter);
                 marker.Root.anchoredPosition = new Vector2(point.x * size.x, point.y * size.y);
+                if (frame.PossessingAgentId != i)
+                    continue;
+                carrier = marker.Root.anchoredPosition;
+                // Above the other players, just below the ball.
+                if (marker.Root.GetSiblingIndex() != _playerLayer.childCount - 2)
+                    marker.Root.SetSiblingIndex(_playerLayer.childCount - 2);
                 marker.Number.enabled = showsNumbers;
                 marker.Number.fontSize = fontSize;
                 S0UiFactory.Set(marker.Number, _view.PitchMarker(i));
             }
+
+            bool hasBall = _renderer.TryGetRenderedBallPosition(out Vector3 ball);
+            Vector3 spot = hasBall ? _matchCamera.WorldToViewportPoint(ball) : default;
+            hasBall &= spot.z > 0 && spot.x >= 0 && spot.x <= 1 && spot.y >= 0 && spot.y <= 1;
+            if (_ballMarker.gameObject.activeSelf != hasBall)
+                _ballMarker.gameObject.SetActive(hasBall);
+            _ballMarker.sizeDelta = Vector2.one * Mathf.Round(Mathf.Max(diameter * S0UiConstants.BALL_SHARE, pixelsPerMetre * 2f * MatchClientConstants.BallMarkerRadiusM));
+            var ballAt = new Vector2(spot.x * size.x, spot.y * size.y);
+            // A held ball is at the player's own position, where it would cover the shirt number.
+            if (Vector2.Distance(ballAt, carrier) < diameter * 0.5f)
+                ballAt = carrier + new Vector2(diameter, -diameter) * S0UiConstants.HELD_BALL_OFFSET;
+            _ballMarker.anchoredPosition = ballAt;
         }
 
         private void ResizePitchTexture(Vector2 size)
@@ -745,4 +774,5 @@ namespace TacticalDirector.MatchClientUnity
 #region VersionHistory
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-12-28 | —      | Owner request: full-window pitch with round players and drop-downs; movable windows when the match is simulated without watching. |
+// | 1.1     | 2026-12-29 | —      | PR #607 review: the ball is drawn above the player circles, at the edge of the circle of the player who has it; that player is drawn above the others. |
 #endregion

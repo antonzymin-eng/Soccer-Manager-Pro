@@ -704,8 +704,8 @@ pitch-and-rail layout of H v0.2.
   two at any time without changing the match, its speed or its pause state.
 - Formations are the ones the engine fixes at kick-off (`LiveMatchFrame.Formations`), drawn at the slot places of
   Positioning AI #12 §3.1.1, home from the left and away from the right.
-- **Not available:** goal scorers and per-player match figures beyond cards and substitutions, because no producer
-  publishes them. Career fixtures are resolved without a live match feed, so this screen serves the demo match only
+- **Not available:** goal scorers, because the engine records the last player in control, who need not be the scorer; and
+  per-player match figures beyond cards and substitutions, because no producer publishes them. Career fixtures are resolved without a live match feed, so this screen serves the demo match only
   until interactive career matches exist (roadmap D-11).
 - **Due:** owner approval of the new wording and the team colours; B8/B10 frame times on the pinned host.
 

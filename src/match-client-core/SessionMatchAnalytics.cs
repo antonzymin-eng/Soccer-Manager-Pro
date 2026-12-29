@@ -1,6 +1,7 @@
 // File:     src/match-client-core/SessionMatchAnalytics.cs
 // Created:  2026-10-06
-// Modified: 2026-10-06
+// Modified: 2026-12-29 (goals, cards and substitutions recorded per tick)
+// Modified (prior): 2026-10-06
 // Author:   —
 // Spec:     P5b lifecycle/identity plan §§4–7, S0 binding contracts §2, Code Standards #20
 // Purpose:  Consumes the single pre-playback observer slot and synchronizes observation/publication.
@@ -29,11 +30,15 @@ namespace TacticalDirector.MatchClientCore
         private MatchAnalyticsResult? _lastResult;
         private ulong _resultThroughTick;
 
-        internal SessionMatchAnalytics(ITickLedgerTap tap, IWorldStateSample sample, Func<ulong> tick)
+        /// <summary>Goals, cards and substitutions of every observed tick; null only for an adapter built without one.</summary>
+        public MatchEventLog Events { get; }
+
+        internal SessionMatchAnalytics(ITickLedgerTap tap, IWorldStateSample sample, Func<ulong> tick, MatchEventLog events = null)
         {
             _tap = tap ?? throw new ArgumentNullException(nameof(tap));
             _sample = sample ?? throw new ArgumentNullException(nameof(sample));
             _tick = tick ?? throw new ArgumentNullException(nameof(tick));
+            Events = events;
         }
 
         /// <summary>Attaches exactly once, before playback; later per-tick consumers must compose here.</summary>
@@ -44,7 +49,8 @@ namespace TacticalDirector.MatchClientCore
             session.AttachTickObserver(engine =>
             {
                 var observation = new MatchEngineObservation(engine);
-                adapter = new SessionMatchAnalytics(observation, observation, () => observation.CurrentTick);
+                var events = new MatchEventLog(observation, observation.AgentCount, observation.AgentTeamId, engine.AgentPlayerId);
+                adapter = new SessionMatchAnalytics(observation, observation, () => observation.CurrentTick, events);
                 return adapter.ObserveTick;
             });
             return adapter;
@@ -58,6 +64,8 @@ namespace TacticalDirector.MatchClientCore
                 try
                 {
                     _attemptedTick = _tick();
+                    // First, so that a statistics fault on this tick does not lose what happened on it.
+                    Events?.ObserveTick(_attemptedTick);
                     _aggregator.ObserveTick(_tap, _sample, _attemptedTick);
                     _completedTick = _attemptedTick;
                     _observedTicks++;
@@ -92,4 +100,5 @@ namespace TacticalDirector.MatchClientCore
 #region VersionHistory
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-10-06 | —      | Consumed P5b lifecycle/identity implementation. |
+// | 1.1     | 2026-12-29 | —      | PR #607 review: composes MatchEventLog in the single observer slot. |
 #endregion

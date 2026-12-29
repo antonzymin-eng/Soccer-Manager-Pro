@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0UiConstants.cs
 // Created:  2026-10-08
-// Modified: 2026-12-28 (Match View bar, menus and player circles)
+// Modified: 2026-12-29 (ball size on the match pitch)
+// Modified (prior): 2026-12-28 (Match View bar, menus and player circles)
 // Modified (prior): 2026-12-27 (mockup shell sizes and colours)
 // Modified (prior): 2026-11-20 (region arrow-key scroll share)
 // Modified (prior): 2026-10-21 (Gate J J-04: H v0.2 touchline / retro-blue skin)
@@ -181,6 +182,12 @@ namespace TacticalDirector.MatchClientUnity
         internal const float MARKER_MAX_M = 3.5f;
         /// <summary>[FIXED] Shirt number font size as a share of the circle.</summary>
         internal const float MARKER_TEXT_SHARE = 0.5f;
+        /// <summary>[FIXED] Smallest diameter of the ball on the match pitch, share of a player circle.</summary>
+        internal const float BALL_SHARE = 0.46f;
+        /// <summary>[FIXED] White part of the ball, against its whole size; the rest is the dark rim.</summary>
+        internal const float BALL_FILL_SCALE = 0.68f;
+        /// <summary>[FIXED] How far right and down of its player a held ball is drawn, share of the circle's diameter.</summary>
+        internal const float HELD_BALL_OFFSET = 0.36f;
         /// <summary>[FIXED] Size of the ring around the player with the ball, against the circle.</summary>
         internal const float POSSESSION_RING_SCALE = 1.4f;
         /// <summary>[FIXED] Size of the keyboard-focus ring around a player, against the circle.</summary>
@@ -205,4 +212,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.2     | 2026-11-20 | —      | REGION_SCROLL_SHARE for arrow-key scrolling of a focused content region. |
 // | 1.3     | 2026-12-27 | —      | Mockup shell: bar, card, list, badge and tag sizes and colours. |
 // | 1.4     | 2026-12-28 | —      | Match View bar, drop-downs, movable windows and player circles; the pitch and rail column widths are gone. |
+// | 1.5     | 2026-12-29 | —      | PR #607 review: ball size on the match pitch. |
 #endregion

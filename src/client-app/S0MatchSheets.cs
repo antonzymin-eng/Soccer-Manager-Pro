@@ -1,6 +1,7 @@
 // File:     src/client-app/S0MatchSheets.cs
 // Created:  2026-12-28
-// Modified: 2026-12-28
+// Modified: 2026-12-29 (events from the per-tick log)
+// Modified (prior): 2026-12-28
 // Author:   —
 // Spec:     Interactive Unity client design §5-P5b (owner request December 28, 2026), Positioning AI #12 §3.1.1,
 //           Code Standards #20
@@ -20,9 +21,8 @@ using TacticalDirector.TacticalInstructions;
 namespace TacticalDirector.ClientApp
 {
     /// <summary>
-    /// The two team sheets and the list of what has happened. Events come from differences between consecutive
-    /// accepted frames, so a card shown to a player who is replaced in the same frame is counted in the
-    /// statistics but has no row here.
+    /// The two team sheets, read from the accepted frame, and the list of what has happened, read from the per-tick
+    /// event log. After a statistics fault the log stops with the statistics, whose notice says so.
     /// </summary>
     public sealed class S0MatchSheets
     {
@@ -67,7 +67,6 @@ namespace TacticalDirector.ClientApp
         private readonly Vector2[][] _shapes = { new Vector2[MatchEngineConstants.PLAYERS_PER_TEAM], new Vector2[MatchEngineConstants.PLAYERS_PER_TEAM] };
         private readonly string[] _formations = { "", "" };
         private readonly List<EventRow> _events = new List<EventRow>();
-        private readonly int[] _goals = new int[MatchEngineConstants.TEAM_COUNT];
         private int _eventCell;
 
         internal S0MatchSheets(S0TextFormatter text)
@@ -96,26 +95,22 @@ namespace TacticalDirector.ClientApp
         /// <summary>Goals, cards and substitutions, newest first.</summary>
         public IReadOnlyList<EventRow> Events => _events;
 
-        /// <summary>Reads one accepted frame. Returns whether any sheet changed.</summary>
-        internal bool Observe(in LiveMatchFrame frame, MatchIdentityContext identity, int minute)
+        /// <summary>
+        /// Reads one accepted frame and the events since the frame before it, oldest first. Returns whether any sheet
+        /// changed.
+        /// </summary>
+        internal bool Observe(in LiveMatchFrame frame, MatchIdentityContext identity, IReadOnlyList<MatchEvent> newEvents)
         {
-            bool isFirst = !IsReady, changed = isFirst;
+            bool isFirst = !IsReady, changed = isFirst || newEvents.Count > 0;
             if (isFirst)
                 ReadFormations(in frame);
-            changed |= ReadGoals(0, frame.Score.Home, minute);
-            changed |= ReadGoals(1, frame.Score.Away, minute);
+            for (int i = 0; i < newEvents.Count; i++)
+                AddEvent(newEvents[i], identity);
             for (int i = 0; i < _cues.Length; i++)
             {
                 LiveAgentCue now = frame.AgentCues[i], before = _cues[i];
                 _cues[i] = now;
-                if (isFirst || (now.PlayerId == before.PlayerId && now.YellowCards == before.YellowCards && now.IsSentOff == before.IsSentOff))
-                    continue;
-                changed = true;
-                MatchPlayerIdentity player = identity.Resolve(in frame, i);
-                if (now.PlayerId != before.PlayerId)
-                    AddEvent(minute, "event.substitution", Team(player.TeamId), player.FirstName, player.LastName, OccupantName(identity, player.TeamId, i));
-                else
-                    AddEvent(minute, now.IsSentOff && !before.IsSentOff ? "event.red" : "event.yellow", Team(player.TeamId), player.FirstName, player.LastName);
+                changed |= now.PlayerId != before.PlayerId || now.YellowCards != before.YellowCards || now.IsSentOff != before.IsSentOff;
             }
 
             if (changed)
@@ -128,7 +123,6 @@ namespace TacticalDirector.ClientApp
         {
             IsReady = false;
             _events.Clear();
-            Array.Clear(_goals, 0, _goals.Length);
             Array.Clear(_cues, 0, _cues.Length);
             for (int team = 0; team < MatchEngineConstants.TEAM_COUNT; team++)
             {
@@ -153,16 +147,6 @@ namespace TacticalDirector.ClientApp
                     _shapes[team][i] = team == 0 ? place : Vector2.one - place;
                 }
             }
-        }
-
-        private bool ReadGoals(int team, int goals, int minute)
-        {
-            if (goals == _goals[team])
-                return false;
-            for (int i = _goals[team]; i < goals; i++)
-                AddEvent(minute, "event.goal", Team(team));
-            _goals[team] = goals;
-            return true;
         }
 
         private void ReadPlayers(in LiveMatchFrame frame, MatchIdentityContext identity)
@@ -196,22 +180,25 @@ namespace TacticalDirector.ClientApp
             ? _text.Label(role)
             : _text.Format(cell + "." + role, "lineup.join", status, _text.Label(role));
 
-        // Read before the rows are rebuilt, so the row still names the player who left.
-        private string OccupantName(MatchIdentityContext identity, int team, int agent)
+        private void AddEvent(in MatchEvent what, MatchIdentityContext identity)
         {
-            int row = 0;
-            for (int i = 0; i < agent; i++)
-                if (identity.Roster.TeamId(i) == team)
-                    row++;
-            return _lineups[team][row].Name;
-        }
+            string cell = "event." + _eventCell++, team = _text.Label(what.TeamId == 0 ? "team.home" : "team.away"), text;
+            if (what.Kind == MatchEventKind.Goal)
+                text = _text.Format(cell, "event.goal", team);
+            else
+            {
+                MatchPlayerIdentity player = identity.Player(what.TeamId, what.PlayerId);
+                if (what.Kind == MatchEventKind.Substitution)
+                {
+                    MatchPlayerIdentity off = identity.Player(what.TeamId, what.ReplacedPlayerId);
+                    text = _text.Format(cell, "event.substitution", team, player.FirstName, player.LastName,
+                        _text.Format(cell + ".off", "lineup.name", off.FirstName, off.LastName));
+                }
+                else
+                    text = _text.Format(cell, what.Kind == MatchEventKind.SendingOff ? "event.red" : "event.yellow", team, player.FirstName, player.LastName);
+            }
 
-        private string Team(int team) => _text.Label(team == 0 ? "team.home" : "team.away");
-
-        private void AddEvent(int minute, string role, params object[] arguments)
-        {
-            string cell = "event." + _eventCell++;
-            _events.Insert(0, new EventRow(_text.Format(cell + ".minute", "value.integer", minute), _text.Format(cell, role, arguments)));
+            _events.Insert(0, new EventRow(_text.Format(cell + ".minute", "value.integer", S0ScreenPresenter.Minute(what.Tick)), text));
         }
 
         private static PlayerRow[][] Rows(int count) => new[] { new PlayerRow[count], new PlayerRow[count] };
@@ -220,4 +207,5 @@ namespace TacticalDirector.ClientApp
 #region VersionHistory
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-12-28 | —      | Team sheets and match events for the line-up drop-down and the simulated-match windows. |
+// | 1.1     | 2026-12-29 | —      | PR #607 review: events come from the per-tick log with their own minute, not from differences between frames. |
 #endregion

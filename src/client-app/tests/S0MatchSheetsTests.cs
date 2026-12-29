@@ -1,15 +1,18 @@
 // File:     src/client-app/tests/S0MatchSheetsTests.cs
 // Created:  2026-12-28
-// Modified: 2026-12-28
+// Modified: 2026-12-29 (events given with their own ticks)
+// Modified (prior): 2026-12-28
 // Author:   —
 // Spec:     Interactive Unity client design §5-P5b, Code Standards #20
 // Purpose:  Team sheets, formation places and match events for both sides, from real and altered frames.
 
 using System;
+using System.Linq;
 
 using NUnit.Framework;
 using UnityEngine;
 
+using TacticalDirector.DeterministicSim;
 using TacticalDirector.MatchClientCore;
 using TacticalDirector.MatchEngine;
 using TacticalDirector.MatchViewer;
@@ -32,6 +35,7 @@ namespace TacticalDirector.ClientApp.Tests
             }
         }
 
+        private static readonly MatchEvent[] NoEvents = Array.Empty<MatchEvent>();
         private ClientMatchCoordinator _shell;
         private S0MatchSheets _sheets;
         private LiveMatchFrame _frame;
@@ -58,9 +62,9 @@ namespace TacticalDirector.ClientApp.Tests
         public void KickOffGivesBothSidesAnElevenABenchAndAShape(int team)
         {
             Assert.IsFalse(_sheets.IsReady);
-            Assert.IsTrue(_sheets.Observe(in _frame, _identity, 0));
+            Assert.IsTrue(_sheets.Observe(in _frame, _identity, NoEvents));
             Assert.IsTrue(_sheets.IsReady);
-            Assert.IsFalse(_sheets.Observe(in _frame, _identity, 1), "the same players change nothing");
+            Assert.IsFalse(_sheets.Observe(in _frame, _identity, NoEvents), "the same players change nothing");
             Assert.AreEqual("4-4-2", _sheets.Formation(team));
             Assert.AreEqual(MatchEngineConstants.PLAYERS_PER_TEAM, _sheets.Lineup(team).Count);
             Assert.AreEqual("Goalkeeper", _sheets.Lineup(team)[0].Status);
@@ -79,7 +83,7 @@ namespace TacticalDirector.ClientApp.Tests
         {
             LiveMatchFrame frame = With(_frame.AgentCues, _frame.Score,
                 new MatchFormationState(TacticFormation.F433, TacticFormation.F433, TacticFormation.F4231, TacticFormation.F4231));
-            _sheets.Observe(in frame, _identity, 0);
+            _sheets.Observe(in frame, _identity, NoEvents);
             Assert.AreEqual("4-3-3", _sheets.Formation(0));
             Assert.AreEqual("4-2-3-1", _sheets.Formation(1));
         }
@@ -88,35 +92,36 @@ namespace TacticalDirector.ClientApp.Tests
         [TestCase(1)]
         public void GoalsCardsAndSubstitutionsAreListedNewestFirst(int team)
         {
-            _sheets.Observe(in _frame, _identity, 0);
+            _sheets.Observe(in _frame, _identity, NoEvents);
             string side = team == 0 ? "Home" : "Away";
             int booked = Agent(team, 4), replaced = Agent(team, 6);
+            int bookedId = _frame.AgentCues[booked].PlayerId, replacedId = _frame.AgentCues[replaced].PlayerId;
+            int substituteId = _identity.Boot.BenchPlayerId(team, 2);
             string leaver = _sheets.Lineup(team)[6].Name;
 
-            var score = team == 0 ? new Scoreline(1, 0) : new Scoreline(0, 1);
-            LiveAgentCue[] cues = (LiveAgentCue[])_frame.AgentCues.Clone();
-            LiveMatchFrame goal = With(cues, score, _frame.Formations);
-            Assert.IsTrue(_sheets.Observe(in goal, _identity, 12));
-            cues = Card(cues, booked, 1, false);
-            LiveMatchFrame yellow = With(cues, score, _frame.Formations);
-            _sheets.Observe(in yellow, _identity, 30);
+            LiveAgentCue[] cues = Card(_frame.AgentCues, booked, 1, false);
+            LiveMatchFrame yellow = With(cues, _frame.Score, _frame.Formations);
+            Assert.IsTrue(_sheets.Observe(in yellow, _identity, new[] { new MatchEvent(At(12), MatchEventKind.Goal, team) }));
             Assert.AreEqual("Yellow card", _sheets.Lineup(team)[4].Status);
+
+            // One refresh that covers a booking, a dismissal and the booked player's substitution, 40 minutes apart.
             cues = Card(cues, booked, 2, true);
-            LiveMatchFrame red = With(cues, score, _frame.Formations);
-            _sheets.Observe(in red, _identity, 55);
+            cues[replaced] = new LiveAgentCue(0, false, 2, false, substituteId);
+            LiveMatchFrame late = With(cues, _frame.Score, _frame.Formations);
+            Assert.IsTrue(_sheets.Observe(in late, _identity, new[]
+            {
+                new MatchEvent(At(30), MatchEventKind.YellowCard, team, replacedId),
+                new MatchEvent(At(55), MatchEventKind.SendingOff, team, bookedId),
+                new MatchEvent(At(70), MatchEventKind.Substitution, team, substituteId, replacedId)
+            }));
             Assert.AreEqual("Sent off", _sheets.Lineup(team)[4].Status);
             Assert.IsTrue(_sheets.Lineup(team)[4].IsSentOff);
-            cues = (LiveAgentCue[])cues.Clone();
-            cues[replaced] = new LiveAgentCue(0, false, 2, false, _identity.Boot.BenchPlayerId(team, 2));
-            LiveMatchFrame change = With(cues, score, _frame.Formations);
-            _sheets.Observe(in change, _identity, 70);
 
-            Assert.AreEqual(4, _sheets.Events.Count);
             string substitute = _identity.Bench(team, 2).FirstName + " " + _identity.Bench(team, 2).LastName;
-            Assert.AreEqual("70", _sheets.Events[0].Minute);
+            CollectionAssert.AreEqual(new[] { "70", "55", "30", "12" }, _sheets.Events.Select(row => row.Minute));
             Assert.AreEqual(side + ": " + substitute + " on for " + leaver, _sheets.Events[0].Text);
             StringAssert.EndsWith(" sent off", _sheets.Events[1].Text);
-            StringAssert.StartsWith(side + ": yellow card for ", _sheets.Events[2].Text);
+            Assert.AreEqual(side + ": yellow card for " + leaver, _sheets.Events[2].Text);
             Assert.AreEqual(side + ": goal", _sheets.Events[3].Text);
             Assert.AreEqual(substitute, _sheets.Lineup(team)[6].Name);
             Assert.AreEqual("Came on", _sheets.Lineup(team)[6].Status);
@@ -127,6 +132,8 @@ namespace TacticalDirector.ClientApp.Tests
             Assert.IsFalse(_sheets.IsReady);
             Assert.AreEqual(0, _sheets.Events.Count);
         }
+
+        private static ulong At(int minute) => (ulong)minute * 60UL * DeterministicSimConstants.PHYSICS_TICK_HZ;
 
         private int Agent(int team, int row)
         {
@@ -151,4 +158,5 @@ namespace TacticalDirector.ClientApp.Tests
 #region VersionHistory
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-12-28 | —      | Both sides' sheets, shapes and events. |
+// | 1.1     | 2026-12-29 | —      | PR #607 review: several events in one refresh keep their order, minutes and players. |
 #endregion

@@ -333,14 +333,15 @@ S0 skin follows H v0.2 (`docs/design/s0-high-fidelity/`):
 
 Owner request of December 28 (design record: `docs/tracking/interactive-unity-client-design.md` §5-P5b). `S0ScreensBehaviour.Match.cs` builds Match View:
 - **Watching.** The pitch image fills the window. The bar and the bottom strip lie over it, and `MatchClientBehaviour.WholePitchCover` tells the camera how much they cover, so the whole pitch stays visible between them.
-- **Players** are circles with the shirt number (`S0UiFactory.Circle`), placed on the rendered position. `S0ScreenLayout.MarkerDiameter` sets one size for all. A white outline marks a substitute, a ring marks the player with the ball.
+- **Players** are circles with the shirt number (`S0UiFactory.Circle`), placed on the rendered position. `S0ScreenLayout.MarkerDiameter` sets one size for all. A white outline marks a substitute, a ring marks the player with the ball. The ball is drawn above them (December 29). While a player has it, it sits at the lower right edge of that circle, so the shirt number stays readable, and that player is drawn above the others.
 - **Drop-downs** for team changes, line-ups and statistics hang under the bar. The bar stays usable while one is open. Escape, a click outside or the same button closes it.
 - **Simulating.** The camera is off and three columns of windows fill the page. `MatchWindowLayout` (host-free) holds which window is where; the player's layout is saved in `PlayerPrefs` under `SystemXI.MatchWindows`.
 - Every window is built once. The same card moves between its column, a drop-down and the hidden store, so there is one binding for both cases.
-- `S0MatchSheets` (host-free) supplies formations, line-ups, benches and events from accepted frames. A goal names the side only, because the engine publishes no scorer.
+- `S0MatchSheets` (host-free) supplies formations, line-ups and benches from accepted frames, and events from `MatchEventLog`, which records them on the tick they happen (December 29). A goal names the side only, because the engine records the last player in control, who need not be the scorer.
 
 | Documentation revision | Date | Notes |
 |---|---|---|
+| Match View review | December 29, 2026 | §10: ball above the players; events recorded per tick. |
 | Match View layout | December 28, 2026 | §10: full-window pitch, round players, drop-downs and movable windows. |
 | Pop-up closing | October 28, 2026 | §9: partial-statistics disclosure title; pop-up Close control and outside-click close. Host verification in the acceptance record v0.7 §11. |
 | Disclosure titles | October 28, 2026 | §9: statistics, earlier-feedback and comparison toggles keep one title with a ▸/▾ glyph; the "Match statistics" title is the statistics toggle. Host verification in the acceptance record v0.6 §10. |

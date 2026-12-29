@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/MatchWindowLayoutTests.cs
 // Created:  2026-12-28
-// Modified: 2026-12-28
+// Modified: 2026-12-29 (undefined window numbers)
+// Modified (prior): 2026-12-28
 // Author:   —
 // Spec:     Interactive Unity client design §5-P5b, Code Standards #20
 // Purpose:  Default, movement and saved form of the simulated-match windows.
@@ -74,6 +75,9 @@ namespace TacticalDirector.ClientApp.Tests
         [TestCase("1|HomeLineup|HomeLineup|")]
         [TestCase("1|Nonsense||")]
         [TestCase("1|3||")]
+        [TestCase("1|999||")]
+        [TestCase("1||-1|")]
+        [TestCase("1|||HomeLineup, 999")]
         public void UnreadableTextChangesNothing(string saved)
         {
             string before = _layout.Save();
@@ -116,4 +120,5 @@ namespace TacticalDirector.ClientApp.Tests
 #region VersionHistory
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-12-28 | —      | Default, movement, saved form and refusal of unreadable text. |
+// | 1.1     | 2026-12-29 | —      | PR #607 review: numbers outside the enum are unreadable text. |
 #endregion
