@@ -59,6 +59,7 @@ UNITY_ONLY_REFS = {"UnityEngine.TestRunner", "UnityEditor.TestRunner"}
 # else may reference an excluded assembly, or reference resolution below fails loud.
 SHIM_EXCLUDED_ASMDEFS = {
     "TacticalDirector.MatchClientUnity",
+    "TacticalDirector.MatchClientUnity.Tests",
     "TacticalDirector.UiToolkit",
     "TacticalDirector.UiToolkit.Gallery",
     "TacticalDirector.UiToolkit.Tests",
