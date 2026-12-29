@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0Text.cs
 // Created:  2026-12-27
-// Modified: 2026-12-27
+// Modified: 2026-12-29 (minimum height equals the wrapped height)
+// Modified (prior): 2026-12-27
 // Author:   —
 // Spec:     S0 binding contracts §3, Code Standards #20
 // Purpose:  A UGUI label that is measured and drawn at one wrapping width, so its last line never falls
@@ -31,6 +32,12 @@ namespace TacticalDirector.MatchClientUnity
 
         /// <inheritdoc/>
         public override float preferredHeight => MeasureHeight(text);
+
+        /// <summary>
+        /// Never less than the wrapped text. <see cref="Text"/> reports zero, which lets a layout group squeeze it; a card
+        /// that must shrink takes the space from its scroll area instead of its words.
+        /// </summary>
+        public override float minHeight => preferredHeight;
 
         /// <summary>The height <paramref name="value"/> needs at this label's current width, style and scale.</summary>
         internal float MeasureHeight(string value)
@@ -76,4 +83,5 @@ namespace TacticalDirector.MatchClientUnity
 #region VersionHistory
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-12-27 | —      | One wrapping width for layout and drawing; the two differed by a fraction of a pixel, which let a last line spill below its row. |
+// | 1.1     | 2026-12-29 | —      | PR #606 merge with main: also keeps its wrapped height as its minimum, as the career cards need (was S0Label). |
 #endregion

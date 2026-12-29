@@ -7,6 +7,7 @@
 //          v2.5: ScreenCapture.CaptureScreenshot writes an empty placeholder file.
 //          v2.6: ScreenCapture records the scroll position and time at the call and writes the file 20 frames later,
 //          after the driver's first file check (ten frames after the capture).
+//          v2.7: Behaviour.enabled, and nested scroll views whose offsets add up.
 //          Compiled only by tools/pm2-acceptance/check-driver.sh; the .txt extension keeps Unity and the gate away.
 using System;
 using System.Collections.Generic;
@@ -86,7 +87,7 @@ namespace UnityEngine
             corners[2] = new Vector3(X1, Y1 + dy, 0); corners[3] = new Vector3(X1, Y0 + dy, 0);
         }
     }
-    public class Behaviour : Component { public bool isActiveAndEnabled => gameObject.activeInHierarchy; }
+    public class Behaviour : Component { public bool enabled = true; public bool isActiveAndEnabled => enabled && gameObject.activeInHierarchy; }
     public class MonoBehaviour : Behaviour { }
     public class CanvasGroup : Component { public float alpha = 1f; }
     public class Canvas : Behaviour { public static void ForceUpdateCanvases() { } }
@@ -145,9 +146,10 @@ namespace UnityEngine.UI
         public float Range;
         public static float OffsetFor(UnityEngine.RectTransform rt)
         {
+            float offset = 0f;
             foreach (ScrollRect s in UnityEngine.Object.All.OfType<ScrollRect>())
-                if (s.content != null && rt.IsChildOf(s.content)) return (1f - s.verticalNormalizedPosition) * s.Range;
-            return 0f;
+                if (s.content != null && rt.IsChildOf(s.content)) offset += (1f - s.verticalNormalizedPosition) * s.Range;
+            return offset;
         }
     }
 }

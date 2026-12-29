@@ -318,7 +318,7 @@ After the owner's Gate-J decisions (record `docs/tracking/p5b-real-client-accept
 S0 skin follows H v0.2 (`docs/design/s0-high-fidelity/`):
 - `S0UiConstants` holds the palette and widths.
 - `S0UiFactory` builds panels, control chrome, reason boxes and runtime-generated 1 px border sprites. Solid borders are sliced; dashed borders are tiled.
-- `S0Text` is every label. It measures and draws wrapped text at one width; Unity's `Text` uses two that differ by a fraction of a pixel, which let a last line fall below its row. Build labels through `S0UiFactory`, never with a plain `Text`. `tests/S0TextTests.cs` locks this. It runs only in Unity: EditMode, `-assemblyNames TacticalDirector.MatchClientUnity.Tests`.
+- `S0Text` is every label. It measures and draws wrapped text at one width; Unity's `Text` uses two that differ by a fraction of a pixel, which let a last line fall below its row. Its minimum height is its wrapped height, so a card that must shrink takes the space from its scroll area. Build labels through `S0UiFactory`, never with a plain `Text`. `tests/S0TextTests.cs` locks this, and `tests/S0ScrollRectTests.cs` the mouse wheel. They run only in Unity: EditMode, `-assemblyNames TacticalDirector.MatchClientUnity.Tests`.
 - `S0ControlSkin` switches a control to a dashed border and secondary text while it is unavailable, and to a gold outline when it is selected.
 - `S0MaxWidth` centres each page column.
 - Statistics live in the rail, so opening them never shrinks the pitch.
@@ -382,11 +382,10 @@ To validate in an isolated host checkout:
    desktop/reference/high-resolution layouts, maximum 200% text scale, long club names and expanded
    career labels. At the smallest supported layout and 200% text scale, verify that all ten standings
    columns align with their headers, long club names wrap without clipping or overlap, the entire
-   scores block is readable when scrolled, and every standings page (Higher / Your / Lower positions)
-   comes fully on screen by keyboard: at Tab stops, or with the arrow keys while the standings page
-   (heading and rows, one Tab stop) has focus. After every page change the focused control stays
-   in view. All career pages use the existing wrapped/scrolled factory
-   and shared focus rings.
+   scores block is readable when scrolled, and all 20 standings rows come fully on screen by keyboard:
+   the League table card is one Tab stop, and the arrow keys scroll it. A card scrolls its own list
+   while the columns fit side by side; when they stack, the page scrolls instead. Open Menu with Enter:
+   Tab stays inside it, and Escape closes it and returns focus to Menu.
 8. Recheck the PM-1 journey with career enabled and disabled. Confirm that the original S0 content
    identity and report return behavior are preserved. No Career Home → Match or Report → Career Home
    edge is granted; the D-P7-6 contract remains PROPOSED.

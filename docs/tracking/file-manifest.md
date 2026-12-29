@@ -1,6 +1,32 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 28, 2026 (wrapped text tests) (v2.415) — **New:** `src/match-client-unity/AssemblyInfo.cs` (v1.0),
+**Last Updated:** December 29, 2026 (PR #606 merged with main; third review) (v2.419) — **New (with its `.meta`):**
+`src/match-client-unity/tests/S0ScrollRectTests.cs` (v1.0). **Removed (with its `.meta`):** `src/match-client-unity/S0Label.cs`.
+**Modified:** `src/match-client-unity/S0Text.cs` (v1.1), `S0ScrollRect.cs` (v1.1), `S0UiFactory.cs` (v1.6; both sides combined),
+`tests/S0TextTests.cs` (v1.1), `README.md`; `docs/agent-guides/project-reference.md`, `docs/tracking/open-issues.md`, `CHANGELOG.md`,
+`CHANGELOG-src.md` and this manifest. This branch's earlier entries move up by three because main took v2.413 to v2.415.
+
+**Last Updated (prior):** December 29, 2026 (PR #606 second review) (v2.418; first recorded as v2.415) — **New (with its `.meta`):** `src/match-client-unity/S0ScrollRect.cs` (v1.0).
+**Modified:** `src/client-app/CareerScreenText.cs` (v1.15), `src/client-app/tests/CareerScreenTextTests.cs` (v1.11),
+`src/match-client-unity/S0ScreensBehaviour.Season.cs` (v1.2), `S0UiFactory.cs` (v1.6), `CHANGELOG.md`, `CHANGELOG-src.md` and this manifest.
+
+**Last Updated (prior):** December 28, 2026 (PR #606 review fixes) (v2.417; first recorded as v2.414) — **Modified:** `src/client-app/CareerScreenText.cs` (v1.14),
+`src/client-app/tests/CareerScreenTextTests.cs` (v1.10), `src/match-client-unity/S0ScreensBehaviour.cs` (v1.19),
+`S0ScreensBehaviour.Career.cs` (v1.15), `S0ScreensBehaviour.Season.cs` (v1.1), `CHANGELOG.md`, `CHANGELOG-src.md` and this manifest.
+
+**Last Updated (prior):** December 28, 2026 (career screens follow the mockups) (v2.416; first recorded as v2.413) — **New (each with its `.meta`):**
+`src/match-client-unity/S0FlowRow.cs`, `S0Label.cs`, `S0PanelGrid.cs`, `S0ScreensBehaviour.Season.cs`, `S0ScrollArea.cs` and
+`S0TextTable.cs`, all v1.0. **Removed (each with its `.meta`):** `src/client-app/CareerFixturePage.cs` and `CareerStandingsPage.cs`.
+**Modified:** `src/client-app/CareerHomeViewModel.cs` (v1.4), `CareerScreenText.cs` (v1.13), `CareerSquadViewModel.cs` (v1.2),
+`NewCareerViewModel.cs` (v1.1); `src/client-app/tests/CareerScreenTextTests.cs` (v1.9), `CareerScreensTests.cs` (v1.9),
+`CareerStandingsOrderTests.cs` (v1.2), `ClientCareerCoordinatorTests.cs` (v1.18); `src/match-client-unity/S0ControlSkin.cs` (v1.1),
+`S0ScreensBehaviour.Career.cs` (v1.14), `S0ScreensBehaviour.cs` (v1.18), `S0UiConstants.cs` (v1.3), `S0UiFactory.cs` (v1.5), `README.md`;
+`tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt` (v2.7) and `driver-check/` (`UnityStubs.cs.txt`, `Harness.cs.txt`,
+`HarnessResume.cs.txt`); `docs/tracking/interactive-unity-client-design.md` (v0.49), `pm2-acceptance-host-runbook.md` (v0.15),
+`path-to-playable-roadmap.md` (v1.34), `open-issues.md`, `CHANGELOG.md`, `CHANGELOG-src.md`, `docs/agent-guides/project-reference.md`
+and this manifest.
+
+**Last Updated (prior):** December 28, 2026 (wrapped text tests) (v2.415) — **New:** `src/match-client-unity/AssemblyInfo.cs` (v1.0),
 `src/match-client-unity/tests/S0TextTests.cs` (v1.0), `src/match-client-unity/tests/match-client-unity-tests.asmdef` and their `.meta` files.
 **Evidence** `docs/tracking/evidence/host-text-fit-20305d92-20261228/`: added `s0text-tests.txt`, `s0text-tests-results.xml.xz` and
 `probe-source/mut.py.txt`; repaired `labels-before.tsv.xz` and `labels-after.tsv.xz`; updated `README.md` and `SHA256SUMS`.
@@ -130,9 +156,9 @@ manifest. This branch's rows below, last recorded as v2.379 to v2.388, are v2.38
 
 **Last Updated (prior):** December 23, 2026 (match highlights Codex review) (v2.388) — No file added or removed. **Modified:** `docs/design/ux-match-highlights.md` v0.4, `docs/tracking/open-issues.md`, `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest.
 
-**Last Updated (prior):** December 23, 2026 (match highlights advisor review) (v2.387) — No file added or removed. **Modified:** `docs/design/ux-match-highlights.md` v0.3, `docs/tracking/open-issues.md`, `docs/tracking/path-to-playable-roadmap.md` (now v1.33), `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest.
+**Last Updated (prior):** December 23, 2026 (match highlights advisor review) (v2.387) — No file added or removed. **Modified:** `docs/design/ux-match-highlights.md` v0.3, `docs/tracking/open-issues.md`, `docs/tracking/path-to-playable-roadmap.md` (now v1.34), `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest.
 
-**Last Updated (prior):** December 23, 2026 (match highlights direction accepted) (v2.386) — No file added or removed. **Modified:** `docs/design/ux-match-highlights.md` v0.2, `docs/design/ux-detailed-plan.md` (v1.42 wording), `docs/tracking/path-to-playable-roadmap.md` (now v1.33), `docs/tracking/open-issues.md`, `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest.
+**Last Updated (prior):** December 23, 2026 (match highlights direction accepted) (v2.386) — No file added or removed. **Modified:** `docs/design/ux-match-highlights.md` v0.2, `docs/design/ux-detailed-plan.md` (v1.42 wording), `docs/tracking/path-to-playable-roadmap.md` (now v1.34), `docs/tracking/open-issues.md`, `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest.
 
 **Last Updated (prior):** December 23, 2026 (match highlights design started) (v2.385) — **New:** `docs/design/ux-match-highlights.md` v0.1. **Modified:** `docs/design/ux-detailed-plan.md` v1.42, `docs/tracking/open-issues.md`, `docs/agent-guides/project-reference.md`, `docs/tracking/CHANGELOG.md` and this manifest. No `src/` change.
 
@@ -4375,12 +4401,17 @@ It adds a skin over `match-client-core`, never engine-facing logic — every ren
 `SHIM_EXCLUDED_ASMDEFS`, so it is never generated, compiled, or referenced on Linux — it is verifiable
 only on the pinned Unity host (`certification-platform.md` v1.4, now v1.6, ✅ PINNED since July 19, 2026). This is
 the reason the determinism-bearing half lives in the host-free sibling above, and why this file's own
-correctness rests on manual review and, for `S0Text`, the Unity-only `tests/` rather than the `dotnet-ci` gate — see its four AR rounds' worth of
+correctness rests on manual review and, for `S0Text` and `S0ScrollRect`, the Unity-only `tests/` rather than the `dotnet-ci` gate — see its four AR rounds' worth of
 findings (H1-H6, M1-M22, L1-L13) for what that review caught.
 
 | File | Purpose |
 |------|---------|
-| `S0ScreensBehaviour.Career.cs` / `.meta` | Opt-in career UGUI bindings over cached worker snapshots, including the fixture list and weekly calendar |
+| `S0ScreensBehaviour.Career.cs` / `.meta` | Career Main Menu, New Career and Load Career on the mockup shell, over cached worker snapshots |
+| `S0ScreensBehaviour.Season.cs` / `.meta` | Season bar and menu, Career Home cards, Fixtures, Squad and Availability |
+| `S0FlowRow.cs` / `.meta` | Wrapping bar with a right-aligned group |
+| `S0PanelGrid.cs` / `.meta` | Weighted card columns that stack when they do not fit |
+| `S0ScrollArea.cs` / `.meta` | Card scroll area that follows the grid's columns or stacked mode |
+| `S0TextTable.cs` / `.meta` | Pooled table rows with shared column widths |
 | `match-client-unity.asmdef` | `TacticalDirector.MatchClientUnity`; references ClientApp + UiFramework + MatchClientCore + MatchViewer + MatchEngine in the landed #470 foundation |
 | `README.md` | The Editor-setup document `MatchClientBehaviour.cs`'s type doc defers to — the 8-slot prefab contract as a table (incl. the M22 stroked-vs-filled split), Active Input Handling, the host transform's identity-scale/rotation requirement, the team-colour palette, and the shim-gate exclusion |
 | `ClientShellBehaviour.cs` | LANDED #470 at f276f700; foundation v1.3, host-fact/visibility/event binding with inactive-ancestor refusal; Main Menu ↔ Tactics Setup only; pinned compile 0 errors and ClientApp.Tests 26/26 recorded; full lifecycle/screens remain due |
@@ -4388,9 +4419,9 @@ findings (H1-H6, M1-M22, L1-L13) for what that review caught.
 | `MatchClientBehaviour.cs` | **P4b, LANDED August 15, 2026** — the PlayerLoop host: owns a `MatchSession`, reads `TryGetLatestFrame` each `Update` via the new `LiveFrameLatch`, and binds `AgentRenderModel`/`BallRenderModel`/`PitchMarking` onto scene objects (transforms, `MaterialPropertyBlock` colour, camera pose, a ground-click ray). States and enforces the prefab contract (neutral root; flat-vs-volumetric unit sizing; the colour-property name; no world-space `LineRenderer`) at instantiation, rejecting the client by name+reason rather than throwing into a live `MonoBehaviour`. Four AR rounds landed against it: round 1 (H1-H3 + 9M + 5L), round 2 (H4-H6, then M10-M13/L6-L8), round 3 (0H + M14-M18/L9-L11), round 4 (0H + M19-M22/L12-L13) — see this file's own `VersionHistory` block for the per-finding detail. Excluded from the `dotnet-ci` gate by design (above); reviewed by hand |
 | `DevelopmentMatchHost.cs` | P5b lifecycle/identity candidate; see validation record |
 | `DevelopmentMatchHost.cs.meta` | Stable Unity asset identity |
-| `S0Text.cs` / `.meta` | The S0 label: measured and drawn at one wrapping width |
+| `S0Text.cs` / `.meta` | The S0 label: measured and drawn at one wrapping width, and never shorter than its text |
 | `AssemblyInfo.cs` / `.meta` | `InternalsVisibleTo` for the tests below |
-| `tests/` | `TacticalDirector.MatchClientUnity.Tests`: Unity-only EditMode checks of `S0Text`; also excluded from the shim gate |
+| `tests/` | `TacticalDirector.MatchClientUnity.Tests`: Unity-only EditMode checks of `S0Text` and `S0ScrollRect`; also excluded from the shim gate |
 
 ---
 
@@ -4418,7 +4449,7 @@ above BOTH `ui-framework` and `match-analytics`; host-free and CI-gated. Deliber
 
 ### `src/client-app/` — the client composition layer (roadmap B9c, August 7, 2026)
 
-Not a numbered spec. Governed by `docs/tracking/interactive-unity-client-design.md` (§5-P5a/P5b/P7/P8; current v0.48). The home of the four screens' `ScreenId` catalogue and navigation graph —
+Not a numbered spec. Governed by `docs/tracking/interactive-unity-client-design.md` (§5-P5a/P5b/P7/P8; current v0.49). The home of the four screens' `ScreenId` catalogue and navigation graph —
 above `ui-framework` because FR-UI-010 forbids the framework hard-coding a screen and composition
 lives above what it wires (the `match-engine` precedent). Host-free and CI-gated; the P5b binding
 navigates only through `ClientScreenFlow`'s five moves.

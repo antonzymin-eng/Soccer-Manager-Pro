@@ -14,7 +14,27 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 28, 2026 (wrapped text tests) — **v2.297.** New `src/match-client-unity/tests/` (`TacticalDirector.MatchClientUnity.Tests`,
+> **Last Updated:** December 29, 2026 (PR #606 merged with main; third review) — **v2.301.** Client only. `S0Text.cs` v1.1 also keeps its wrapped height as its
+> minimum height; `S0Label.cs` is removed. `S0ScrollRect.cs` v1.1 judges a gesture by the direction Unity would move the view in.
+> New `tests/S0ScrollRectTests.cs` v1.0 (12 cases); `tests/S0TextTests.cs` v1.1 (two more cases). The branch's own versions move up by two
+> because main took v2.296 and v2.297.
+
+> **Last Updated (prior):** December 29, 2026 (PR #606 second review) — **v2.300 (first recorded as v2.298).** Client only. New `src/match-client-unity/S0ScrollRect.cs` v1.0 (a scroll view
+> that passes the wheel on at its end), used by the shell scroll views in `S0UiFactory.cs` v1.6. `CareerScreenText.cs` v1.15 (`AvailabilityNote` takes
+> only the squad snapshot), `S0ScreensBehaviour.Season.cs` v1.2; `CareerScreenTextTests.cs` v1.11.
+
+> **Last Updated (prior):** December 28, 2026 (PR #606 review fixes) — **v2.299 (first recorded as v2.297).** Client only. `CareerScreenText.cs` v1.14 (`ContinueNote`,
+> `AvailabilityNote`; role `note.continue` removed), `S0ScreensBehaviour.cs` v1.19 (`ScrollTowards`; a region passes unused scroll to its page),
+> `S0ScreensBehaviour.Career.cs` v1.15, `S0ScreensBehaviour.Season.cs` v1.1; `CareerScreenTextTests.cs` v1.10 with two new tests.
+
+> **Last Updated (prior):** December 28, 2026 (career mockup layout) — **v2.298 (first recorded as v2.296).** Client only. New in `src/match-client-unity/`, all v1.0: `S0FlowRow`
+> (wrapping bar), `S0Label` (minimum height equals wrapped height), `S0PanelGrid` (card columns or a stack), `S0ScrollArea`, `S0TextTable` and
+> `S0ScreensBehaviour.Season.cs` (season bar, menu, Career Home cards, Fixtures, Squad, Availability). `S0ScreensBehaviour.Career.cs` v1.14,
+> `S0ScreensBehaviour.cs` v1.18, `S0UiFactory` v1.5, `S0UiConstants` v1.3, `S0ControlSkin` v1.1. In `src/client-app/`:
+> `CareerHomeViewModel` v1.4, `CareerScreenText` v1.13, `CareerSquadViewModel` v1.2, `NewCareerViewModel` v1.1. **Removed:**
+> `CareerFixturePage` and `CareerStandingsPage`; nothing pages those lists now. Unity compile 0 errors; ClientApp EditMode 327 passed, 5 skipped.
+
+> **Last Updated (prior):** December 28, 2026 (wrapped text tests) — **v2.297.** New `src/match-client-unity/tests/` (`TacticalDirector.MatchClientUnity.Tests`,
 > `S0TextTests.cs` v1.0, 15 EditMode cases) and `src/match-client-unity/AssemblyInfo.cs` v1.0 (`InternalsVisibleTo`). Added to
 > `SHIM_EXCLUDED_ASMDEFS`: it needs UGUI. Unity 6000.4.9f1 at `4a0f6cb5`: 0 `error CS`, 15 passed / 0 failed; not run by any CI job today.
 
@@ -3115,6 +3135,10 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.301 | 2026-12-29 | — | `S0Text` and `S0Label` are one label; diagonal wheel input moves the view Unity would move. Client only. |
+| 2.300 | 2026-12-29 | — | PR #606 second review: injuries and suspensions both from the squad snapshot; the wheel moves the page when a list is at its end. Client only. |
+| 2.299 | 2026-12-28 | — | PR #606 review: Continue names its save, no all-clear without squad data, arrow keys reach every row in a short window. Client only. |
+| 2.298 | 2026-12-28 | — | Career screens follow the mockup shell and card grid; fixture and standings paging types removed. Client only. |
 | 2.297 | 2026-12-28 | — | `S0TextTests` lock wrapped S0 labels to their rows in Unity EditMode. |
 | 2.296 | 2026-12-28 | — | `S0Text` measures and draws every S0 label at one width, so a wrapped last line keeps its row. |
 | 2.295 | 2026-12-24 | — | Env-gated `S0HighlightDiagnosticTests` measures highlight levels and the save rule; ClientApp test asmdef references four mechanics assemblies. No production change. |

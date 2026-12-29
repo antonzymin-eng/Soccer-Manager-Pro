@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/CareerScreensTests.cs
 // Created:  2026-10-18
-// Modified: 2026-11-20
+// Modified: 2026-12-27 (club positions and the last managed match; paging tests removed with the paging)
+// Modified (prior): 2026-11-20
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P7, UI / Client Framework #38 §3.1
 //           (FR-UI-006) and Appendix C (season dispatcher, F3), Code Standards #20
@@ -113,157 +114,55 @@ namespace TacticalDirector.ClientApp.Tests
             Assert.Throws<ArgumentException>(() => CareerCalendarWeek.At(default, 0));
         }
 
-        /// <summary>Fixture pages cover every fixture exactly once, in order, and stop at both ends.</summary>
+        /// <summary>Positions follow the table order; an unlisted club has none, and neither does an empty model.</summary>
         [Test]
-        public void CareerFixturePages_CoverTheSeasonInOrderAndStopAtBothEnds()
+        public void CareerHome_PositionOfFollowsTheTable()
         {
             using var temp = new TempSlots();
             var holder = new CareerSessionHolder();
             holder.Set(CareerTestSupport.StartQuick(temp.Slots));
             CareerHomeViewModel home = new CareerHomeSource(holder).Project();
-            int total = home.Fixtures.Count;
-            Assert.Greater(total, CareerFixturePage.FIXTURES_PER_PAGE, "The season must span several pages.");
 
-            CareerFixturePage page = CareerFixturePage.Current(in home);
-            Assert.AreEqual(0, page.First, "A new career's next fixture is on the first page.");
-            Assert.IsFalse(page.HasPrevious);
-            Assert.AreEqual(page.First, page.PreviousFirst);
-            int covered = 0;
-            while (true)
+            for (int i = 0; i < home.Table.Count; i++)
             {
-                Assert.AreEqual(covered, page.First);
-                Assert.AreEqual(total, page.Total);
-                Assert.AreEqual(Math.Min(CareerFixturePage.FIXTURES_PER_PAGE, total - covered), page.Count);
-                covered += page.Count;
-                if (!page.HasNext)
-                {
-                    break;
-                }
-
-                CareerFixturePage next = CareerFixturePage.At(in home, page.NextFirst);
-                Assert.AreEqual(page.First, next.PreviousFirst);
-                Assert.IsTrue(next.HasPrevious);
-                page = next;
+                Assert.AreEqual(i + 1, home.PositionOf(home.Table[i].ClubId));
             }
 
-            Assert.AreEqual(total, covered, "The pages must reach the last fixture.");
-            Assert.AreEqual(page.First, page.NextFirst);
-            Assert.AreEqual(page.First, CareerFixturePage.At(in home, int.MaxValue).First);
-            Assert.AreEqual(0, CareerFixturePage.At(in home, -5).First);
-            Assert.AreEqual(CareerFixturePage.FIXTURES_PER_PAGE,
-                CareerFixturePage.At(in home, CareerFixturePage.FIXTURES_PER_PAGE + 3).First);
+            Assert.AreEqual(home.LeaguePosition, home.PositionOf(home.ManagedClubId));
+            Assert.AreEqual(0, home.PositionOf(-1));
+            Assert.AreEqual(0, default(CareerHomeViewModel).PositionOf(0));
         }
 
-        /// <summary>The current page follows the next unplayed fixture as rounds are played.</summary>
+        /// <summary>The last match is the managed club's own score from the latest round, and absent before one.</summary>
         [Test]
-        public void CareerFixturePage_CurrentFollowsTheNextUnplayedFixture()
+        public void CareerHome_LastMatchIsTheManagedClubsLatestScore()
         {
             using var temp = new TempSlots();
             var holder = new CareerSessionHolder();
             CareerSession session = CareerTestSupport.StartQuick(temp.Slots);
             holder.Set(session);
             var source = new CareerHomeSource(holder);
-            for (int round = 0; round < CareerFixturePage.FIXTURES_PER_PAGE; round++)
+            CareerHomeViewModel home = source.Project();
+            Assert.IsFalse(home.TryGetLastMatch(out _), "No round is played yet.");
+            Assert.IsFalse(default(CareerHomeViewModel).TryGetLastMatch(out _));
+
+            Assert.AreEqual(0, home.NextFixtureIndex);
+            Assert.AreEqual(-1, default(CareerHomeViewModel).NextFixtureIndex);
+
+            // Two rounds, so the managed club is seen once at home and once away.
+            for (int round = 0; round < 2; round++)
             {
                 CareerTestSupport.ProgressUntil(session, CareerProgressAction.PlayMatchday);
                 session.Progress();
+                home = source.Project();
+                CareerFixtureView fixture = home.Fixtures[round];
+                Assert.AreEqual(round + 1, home.NextFixtureIndex);
+                Assert.IsTrue(home.TryGetLastMatch(out CareerFixtureResult match));
+                Assert.AreEqual(home.LastChange.ManagedResult.HomeGoals, match.Result.HomeGoals);
+                Assert.AreEqual(home.LastChange.ManagedResult.AwayGoals, match.Result.AwayGoals);
+                Assert.AreEqual(fixture.IsHome ? home.ManagedClubName : fixture.OpponentName, match.HomeClubName);
+                Assert.AreEqual(fixture.IsHome ? fixture.OpponentName : home.ManagedClubName, match.AwayClubName);
             }
-
-            CareerHomeViewModel home = source.Project();
-            Assert.IsTrue(home.Fixtures[CareerFixturePage.FIXTURES_PER_PAGE - 1].IsPlayed);
-            Assert.IsFalse(home.Fixtures[CareerFixturePage.FIXTURES_PER_PAGE].IsPlayed);
-            CareerFixturePage current = CareerFixturePage.Current(in home);
-            Assert.AreEqual(CareerFixturePage.FIXTURES_PER_PAGE, current.First);
-            Assert.AreEqual(0, current.PreviousFirst);
-        }
-
-        /// <summary>Verifies that a fixture page cannot be requested before a career is published.</summary>
-        [Test]
-        public void CareerFixturePage_RequiresAnActiveCareer()
-        {
-            Assert.Throws<ArgumentException>(() => CareerFixturePage.Current(default));
-            Assert.Throws<ArgumentException>(() => CareerFixturePage.At(default, 0));
-        }
-
-        /// <summary>Standings pages cover every table row exactly once, in order, and stop at both ends.</summary>
-        [Test]
-        public void CareerStandingsPages_CoverTheTableInOrderAndStopAtBothEnds()
-        {
-            using var temp = new TempSlots();
-            var holder = new CareerSessionHolder();
-            holder.Set(CareerTestSupport.StartQuick(temp.Slots));
-            CareerHomeViewModel home = new CareerHomeSource(holder).Project();
-            int total = home.Table.Count;
-            Assert.Greater(total, CareerStandingsPage.ROWS_PER_PAGE, "The table must span several pages.");
-
-            CareerStandingsPage page = CareerStandingsPage.At(in home, 0);
-            Assert.IsFalse(page.HasPrevious);
-            Assert.AreEqual(page.First, page.PreviousFirst);
-            int covered = 0;
-            while (true)
-            {
-                Assert.AreEqual(covered, page.First);
-                Assert.AreEqual(total, page.Total);
-                Assert.AreEqual(Math.Min(CareerStandingsPage.ROWS_PER_PAGE, total - covered), page.Count);
-                covered += page.Count;
-                if (!page.HasNext)
-                {
-                    break;
-                }
-
-                CareerStandingsPage next = CareerStandingsPage.At(in home, page.NextFirst);
-                Assert.AreEqual(page.First, next.PreviousFirst);
-                Assert.IsTrue(next.HasPrevious);
-                page = next;
-            }
-
-            Assert.AreEqual(total, covered, "The pages must reach the last table row.");
-            Assert.AreEqual(page.First, page.NextFirst);
-            Assert.AreEqual(page.First, CareerStandingsPage.At(in home, int.MaxValue).First);
-            Assert.AreEqual(0, CareerStandingsPage.At(in home, -5).First);
-            Assert.AreEqual(CareerStandingsPage.ROWS_PER_PAGE,
-                CareerStandingsPage.At(in home, CareerStandingsPage.ROWS_PER_PAGE + 3).First);
-        }
-
-        /// <summary>The default standings page holds the managed club's row, before and after a round.</summary>
-        [Test]
-        public void CareerStandingsPage_CurrentHoldsTheManagedClub()
-        {
-            using var temp = new TempSlots();
-            var holder = new CareerSessionHolder();
-            CareerSession session = CareerTestSupport.StartQuick(temp.Slots);
-            holder.Set(session);
-            var source = new CareerHomeSource(holder);
-            AssertCurrentPageHoldsManagedClub(source.Project());
-
-            CareerTestSupport.ProgressUntil(session, CareerProgressAction.PlayMatchday);
-            session.Progress();
-            AssertCurrentPageHoldsManagedClub(source.Project());
-        }
-
-        private static void AssertCurrentPageHoldsManagedClub(CareerHomeViewModel home)
-        {
-            int managed = -1;
-            for (int i = 0; i < home.Table.Count; i++)
-            {
-                if (home.Table[i].ClubId == home.ManagedClubId)
-                {
-                    managed = i;
-                }
-            }
-
-            Assert.GreaterOrEqual(managed, 0, "The managed club must be in the table.");
-            CareerStandingsPage current = CareerStandingsPage.Current(in home);
-            Assert.That(managed, Is.InRange(current.First, current.First + current.Count - 1));
-            Assert.AreEqual(managed - managed % CareerStandingsPage.ROWS_PER_PAGE, current.First);
-        }
-
-        /// <summary>Verifies that a standings page cannot be requested before a career is published.</summary>
-        [Test]
-        public void CareerStandingsPage_RequiresAnActiveCareer()
-        {
-            Assert.Throws<ArgumentException>(() => CareerStandingsPage.Current(default));
-            Assert.Throws<ArgumentException>(() => CareerStandingsPage.At(default, 0));
         }
 
         [Test]
@@ -507,6 +406,10 @@ namespace TacticalDirector.ClientApp.Tests
             Assert.Throws<ArgumentException>(() => setup.Select(999));
 
             Club chosen = vm.Clubs[CareerTestSupport.MANAGED_CLUB];
+            for (int i = 0; i < vm.Clubs.Count; i++)
+            {
+                Assert.AreEqual(1 + vm.Clubs.Count(club => club.StrengthDelta > vm.Clubs[i].StrengthDelta), vm.StrengthRank(i));
+            }
             setup.Select(chosen.ClubId);
             CareerSession session = setup.Start();
 
@@ -610,4 +513,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.5     | 2026-11-19 | —      | Verify fixture paging coverage, bounds and the current page.  |
 // | 1.6     | 2026-11-19 | —      | Lock round scores through resume, rollover and fixture retry. |
 // | 1.7     | 2026-11-20 | —      | Verify standings paging coverage, bounds and the managed-club page. |
+// | 1.9 | 2026-12-27 | — | Club positions and last managed match; the fixture and standings paging tests go with the paging types. |
 #endregion

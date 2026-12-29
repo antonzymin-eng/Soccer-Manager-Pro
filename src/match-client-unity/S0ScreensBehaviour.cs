@@ -1,6 +1,8 @@
 // File:     src/match-client-unity/S0ScreensBehaviour.cs
 // Created:  2026-10-08
-// Modified: 2026-12-21
+// Modified: 2026-12-28 (arrow keys pass the rest of a scroll from a card's list to the page)
+// Modified (prior): 2026-12-27 (mockup career shell: focus and Escape for tabs, the career menu and nested lists)
+// Modified (prior): 2026-12-21
 // Modified (prior): 2026-11-20 (focus reveals tall regions from the top; arrow keys scroll a focused region)
 // Modified (prior): 2026-11-18
 // Author:   —
@@ -37,8 +39,6 @@ namespace TacticalDirector.MatchClientUnity
         private readonly List<GameObject> _owned = new List<GameObject>();
         private readonly Dictionary<Selectable, GameObject> _focusRings = new Dictionary<Selectable, GameObject>();
         private readonly Dictionary<Selectable, ScrollRect> _scrolls = new Dictionary<Selectable, ScrollRect>();
-        // Content a control belongs to: focusing the control shows the whole group first when it fits the viewport.
-        private readonly Dictionary<Selectable, RectTransform> _revealGroups = new Dictionary<Selectable, RectTransform>();
         private readonly Dictionary<Selectable, S0FocusNavigation.Role> _focusRoles = new Dictionary<Selectable, S0FocusNavigation.Role>();
         private readonly Selectable[] _pitchControls = new Selectable[MatchEngineConstants.SQUAD_SIZE];
         private Predicate<Selectable> _isAllowed, _isTabStop;
@@ -134,17 +134,14 @@ namespace TacticalDirector.MatchClientUnity
             _ui = new S0UiFactory(_font, _view.Configuration.TextScale);
             // The S0 pitch image promises the whole pitch with both goals (I-C08), not the follow view.
             _renderer.WholePitchView = true;
-            RectTransform m = _ui.Panel("Menu entry", Page(menu, out _menuScroll, S0UiConstants.ENTRY_MAX_WIDTH), true);
-            _menuHeading = Heading(m, L("heading.menu"), _menuScroll);
             if (coordinator.Career != null)
             {
                 if (careerHome == null || newCareer == null || loadCareer == null || careerSeed == null)
                     throw new InvalidOperationException("Career roots and host seed provider are required.");
-                BuildCareer(coordinator.Career, m, careerHome, newCareer, loadCareer, careerSeed);
+                BuildCareer(coordinator.Career, menu, careerHome, newCareer, loadCareer, careerSeed);
             }
-            _ui.Label(m, L("context.menu"));
-            _demoButton = Control(m, L("action.demo"), _view.OpenSetup, _menuScroll,
-                coordinator.Career == null ? S0UiFactory.ControlKind.Primary : S0UiFactory.ControlKind.Secondary);
+            else
+                BuildDemoMenu(menu);
             RectTransform s = _ui.Panel("Setup entry", Page(setup, out _setupScroll, S0UiConstants.ENTRY_MAX_WIDTH));
             _setupHeading = Heading(s, L("heading.setup"), _setupScroll);
             _ui.Label(s, L("context.setup"));
@@ -191,6 +188,15 @@ namespace TacticalDirector.MatchClientUnity
             if (EventSystem.current != null && EventSystem.current != eventSystem.GetComponent<EventSystem>())
                 throw new InvalidOperationException("S0 requires one scene EventSystem.");
             Refresh();
+        }
+
+        // The shell without a career: one demo match and nothing else to lay out.
+        private void BuildDemoMenu(GameObject menu)
+        {
+            RectTransform m = _ui.Panel("Menu entry", Page(menu, out _menuScroll, S0UiConstants.ENTRY_MAX_WIDTH), true);
+            _menuHeading = Heading(m, L("heading.menu"), _menuScroll);
+            _ui.Label(m, L("context.menu"));
+            _demoButton = Control(m, L("action.demo"), _view.OpenSetup, _menuScroll, S0UiFactory.ControlKind.Primary);
         }
 
         private string L(string role) => _view.Text.Label(role);
@@ -1147,6 +1153,7 @@ namespace TacticalDirector.MatchClientUnity
                 try
                 {
                     LayoutDialogFrame();
+                    LayoutCareerMenu();
                     BindPitch();
                     // Marker visibility is applied in LateUpdate, after structural binding/focus recovery.
                     RecoverFocus();
@@ -1162,7 +1169,8 @@ namespace TacticalDirector.MatchClientUnity
             }
         }
 
-        private bool IsAllowed(Selectable item) => item != null && item.gameObject.activeInHierarchy && item.IsInteractable() && (!_dialog.activeSelf || item.transform.IsChildOf(_dialog.transform));
+        private bool IsAllowed(Selectable item) => item != null && item.gameObject.activeInHierarchy && item.IsInteractable() && (!_dialog.activeSelf || item.transform.IsChildOf(_dialog.transform)) &&
+            (!IsCareerMenuOpen || item.transform.IsChildOf(_careerMenu));
         private bool IsTabStop(Selectable item)
         {
             if (!IsAllowed(item) || !_focusRoles.TryGetValue(item, out S0FocusNavigation.Role role))
@@ -1185,9 +1193,10 @@ namespace TacticalDirector.MatchClientUnity
             EventSystem.current.SetSelectedGameObject(item.gameObject);
             if (_scrolls.TryGetValue(item, out ScrollRect scroll))
             {
-                if (_revealGroups.TryGetValue(item, out RectTransform group))
-                    Reveal(scroll, group);
-                Reveal(scroll, item.transform as RectTransform, true);
+                // A list that scrolls on its own shows the control first; then the page shows the list's card.
+                for (; scroll != null; scroll = _outerScrolls.TryGetValue(scroll, out ScrollRect outer) ? outer : null)
+                    if (scroll.enabled)
+                        Reveal(scroll, item.transform as RectTransform, true);
             }
         }
 
@@ -1200,16 +1209,27 @@ namespace TacticalDirector.MatchClientUnity
                 return false;
             _keyboardFocus = true;
             Canvas.ForceUpdateCanvases();
-            Bounds bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(scroll.viewport, (RectTransform)region.transform);
-            Rect visible = scroll.viewport.rect;
-            float distance = visible.height * S0UiConstants.REGION_SCROLL_SHARE;
-            Vector2 offset = scroll.content.anchoredPosition;
-            if (step > 0)
-                offset.y += Mathf.Min(distance, Mathf.Max(0f, visible.yMin - bounds.min.y));
-            else
-                offset.y -= Mathf.Min(distance, Mathf.Max(0f, bounds.max.y - visible.yMax));
-            scroll.content.anchoredPosition = offset;
+            float distance = scroll.viewport.rect.height * S0UiConstants.REGION_SCROLL_SHARE;
+            // A card with its own list scrolls that list first. In a short window the card can be taller than the page,
+            // so what the list cannot use moves the page, and the last rows stay reachable.
+            if (_regionScrolls.TryGetValue(region, out ScrollRect own) && own.enabled && own.gameObject.activeInHierarchy)
+            {
+                distance = own.viewport.rect.height * S0UiConstants.REGION_SCROLL_SHARE;
+                distance -= ScrollTowards(own, own.content, step, distance);
+            }
+            ScrollTowards(scroll, (RectTransform)region.transform, step, distance);
             return true;
+        }
+
+        // Moves the content by at most the distance, and no further than the target's own end. Returns how far it moved.
+        private static float ScrollTowards(ScrollRect scroll, RectTransform target, int step, float distance)
+        {
+            Bounds bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(scroll.viewport, target);
+            Rect visible = scroll.viewport.rect;
+            float hidden = step > 0 ? visible.yMin - bounds.min.y : bounds.max.y - visible.yMax;
+            float moved = Mathf.Min(distance, Mathf.Max(0f, hidden));
+            scroll.content.anchoredPosition += new Vector2(0f, step > 0 ? moved : -moved);
+            return moved;
         }
 
         private void RecoverFocus()
@@ -1229,7 +1249,7 @@ namespace TacticalDirector.MatchClientUnity
                         return;
                     }
                 }
-                Focus(CareerHeading(_view.Screen) ?? (_dialog.activeSelf ? DialogInitialFocus() : _view.Screen == ClientScreens.MainMenu ? _menuHeading : _view.Screen == ClientScreens.TacticsSetup ? _setupHeading : _view.Screen == ClientScreens.PostMatchReport ? _reportHeading : _view.IsFullTime ? _report : _pause.IsInteractable() ? _pause : _matchHeading));
+                Focus(IsCareerMenuOpen ? _careerSaves[0] : CareerHeading(_view.Screen) ?? (_dialog.activeSelf ? DialogInitialFocus() : _view.Screen == ClientScreens.MainMenu ? _menuHeading : _view.Screen == ClientScreens.TacticsSetup ? _setupHeading : _view.Screen == ClientScreens.PostMatchReport ? _reportHeading : _view.IsFullTime ? _report : _pause.IsInteractable() ? _pause : _matchHeading));
             }
         }
 
@@ -1278,10 +1298,14 @@ namespace TacticalDirector.MatchClientUnity
                     _keyboardFocus = true;
                     CancelDialog();
                 }
+                else if (IsCareerMenuOpen)
+                {
+                    _keyboardFocus = true;
+                    CloseCareerMenu();
+                }
                 else
                 {
-                    Button back = _view.Screen == ClientScreens.CareerSquad ? _careerSquadBack :
-                        _view.Screen == ClientScreens.CareerAvailability ? _careerAvailabilityBack : null;
+                    Button back = IsCareerSeason(_view.Screen) && _careerPage != SeasonPage.Home ? _careerTabs[(int)SeasonPage.Home] : null;
                     if (IsAllowed(back))
                     {
                         _keyboardFocus = true;
@@ -1331,6 +1355,12 @@ namespace TacticalDirector.MatchClientUnity
             foreach (Button b in _incoming)
                 if (b.gameObject == selected)
                     group = _incoming;
+            foreach (Button b in _careerClubButtons)
+                if (b.gameObject == selected)
+                    group = _careerClubButtons;
+            foreach (Button b in _careerFixtureRows)
+                if (b.gameObject == selected)
+                    group = _careerFixtureRows;
             if (group == null)
                 return;
             int index = 0;
@@ -1410,4 +1440,6 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.15 | 2026-11-20 | — | Focus shows a control's reveal group first when it fits; a focused item taller than the viewport shows its top; arrow keys scroll a focused Region by half a viewport within its bounds. |
 // | 1.16 | 2026-12-21 | — | Route Escape and first focus for the career inspection pages. |
 // | 1.17 | 2026-12-21 | — | Restore the pre-existing generic heading focus route. |
+// | 1.18 | 2026-12-27 | — | Mockup career shell: the career Main Menu moves to the career part; focus reveals through nested scroll areas; Escape closes the career menu or returns to Home; arrow keys move within the club and fixture lists. |
+// | 1.19 | 2026-12-28 | — | PR #606 review: when a card's own list reaches its end, the arrow keys go on to scroll the page. |
 #endregion

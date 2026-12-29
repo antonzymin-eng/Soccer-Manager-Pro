@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/tests/S0TextTests.cs
 // Created:  2026-12-28
-// Modified: 2026-12-28
+// Modified: 2026-12-29 (minimum height)
+// Modified (prior): 2026-12-28
 // Author:   —
 // Spec:     S0 binding contracts §3, Code Standards #20
 // Purpose:  Lock the wrapped-label fix: at a width that is a fraction of a pixel short of a whole one, every drawn
@@ -86,6 +87,28 @@ namespace TacticalDirector.MatchClientUnity.Tests
             Assert.That(label.Lines, Is.EqualTo(1), "Drawn lines");
             Assert.That(label.Text.rectTransform.rect.height, Is.EqualTo(oneLine).Within(0.01f), "Row height");
             Assert.That(outside, Is.LessThanOrEqualTo(GLYPH_MARGIN), "Glyphs outside the row");
+        }
+
+        /// <summary>A row with too little height keeps its words: the label does not shrink below its wrapped text.</summary>
+        [Test]
+        public void LabelKeepsItsWrappedHeightInAShortRow([Values(1f, 2f)] float scale)
+        {
+            S0UiFactory ui = Build(scale);
+            Assert.That(ShortRowHeight(ui, true, out float needed), Is.LessThan(needed), "This row does not squeeze a plain Text, so this test would prove nothing.");
+            Assert.That(ShortRowHeight(ui, false, out needed), Is.EqualTo(needed).Within(0.01f));
+        }
+
+        private float ShortRowHeight(S0UiFactory ui, bool plain, out float needed)
+        {
+            Text label = Row(ui, FullTimeMessage(), S0UiFactory.TextStyle.Body, plain).Text;
+            var row = (RectTransform)label.transform.parent;
+            Object.DestroyImmediate(row.GetComponent<ContentSizeFitter>());
+            row.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, MIN_WIDTH);
+            LayoutRebuilder.ForceRebuildLayoutImmediate(row);
+            needed = label.preferredHeight;
+            row.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, needed / 2);
+            LayoutRebuilder.ForceRebuildLayoutImmediate(row);
+            return label.rectTransform.rect.height;
         }
 
         private S0UiFactory Build(float scale)
@@ -199,4 +222,5 @@ namespace TacticalDirector.MatchClientUnity.Tests
 #region VersionHistory
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-12-28 | —      | Regression tests for S0Text, with a plain Text control in each (PR #605 review). |
+// | 1.1     | 2026-12-29 | —      | A label keeps its wrapped height in a row that is too short (PR #606 merge). |
 #endregion

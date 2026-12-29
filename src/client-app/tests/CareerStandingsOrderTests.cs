@@ -1,14 +1,14 @@
 // File:     src/client-app/tests/CareerStandingsOrderTests.cs
 // Created:  2026-12-12
-// Modified: 2026-12-12 (v1.1: every tie-break key must be exercised; page headings and boundaries checked — Codex review)
+// Modified: 2026-12-27 (v1.2: the screen shows the whole table, so it is read as one block)
+// Modified (prior): 2026-12-12 (v1.1: every tie-break key must be exercised; page headings and boundaries checked — Codex review)
 // Modified: 2026-12-12
 // Author:   —
 // Spec:     Season & Competition Loop #30 FR-SN-007 (table order), roadmap PM-2 exit criterion 3 and the
 //           PM-2 acceptance checklist (visible tie-break ordering), Code Standards #20
 // Purpose:  Locks the tie-break order of the Career Home standings as the screen renders them. The UGUI
-//           table writes every visible row with CareerScreenText.WriteTableRow over CareerStandingsPage
-//           pages, so this test walks every page after every round of a season and reads the order back
-//           from the rendered cells: Points, then goal difference, then goals for (all descending), then
+//           table writes every row with CareerScreenText.WriteTableRow, so this test reads the whole
+//           table after every round of a season and takes the order back from the rendered cells: Points, then goal difference, then goals for (all descending), then
 //           ClubId ascending. LeagueTableTests locks the ordering in season-save; this lock covers the path
 //           from the view model to the cells. The test fails if the season never produces a points tie
 //           settled by a later key, so a pass is not vacuous. The pinned-host acceptance run checks that
@@ -35,7 +35,7 @@ namespace TacticalDirector.ClientApp.Tests
         private const int MAX_SEASON_STEPS = 4000;
 
         [Test]
-        public void RenderedStandings_FollowTheTieBreakOrder_OnEveryPageAfterEveryRound()
+        public void RenderedStandings_FollowTheTieBreakOrder_AfterEveryRound()
         {
             using var temp = new TempSlots();
             var holder = new CareerSessionHolder();
@@ -71,12 +71,12 @@ namespace TacticalDirector.ClientApp.Tests
                 rounds++;
 
                 CareerHomeViewModel home = source.Project();
-                List<RenderedRow> rows = RenderAllPages(in home, text, clubIdByRenderedName);
+                List<RenderedRow> rows = RenderTable(in home, text, clubIdByRenderedName);
                 Assert.AreEqual(clubIdByRenderedName.Count, rows.Count, $"round {rounds}: every club appears once.");
                 var seen = new HashSet<int>();
                 for (int i = 0; i < rows.Count; i++)
                 {
-                    Assert.AreEqual(i + 1, rows[i].Position, $"round {rounds}: the Pos cell must count down the pages.");
+                    Assert.AreEqual(i + 1, rows[i].Position, $"round {rounds}: the Pos cell must count down the table.");
                     Assert.IsTrue(seen.Add(rows[i].ClubId), $"round {rounds}: club {rows[i].ClubId} rendered twice.");
                     if (i == 0)
                     {
@@ -120,40 +120,26 @@ namespace TacticalDirector.ClientApp.Tests
                                   $"goals for {settledByGoalsFor}, ClubId {settledByClubId}");
         }
 
-        private static List<RenderedRow> RenderAllPages(
+        private static List<RenderedRow> RenderTable(
             in CareerHomeViewModel home, CareerScreenText text, Dictionary<string, int> clubIdByRenderedName)
         {
             var rows = new List<RenderedRow>();
             var cells = new string[text.TableHeaders.Count];
-            CareerStandingsPage page = CareerStandingsPage.At(in home, 0);
-            while (true)
+            // The heading the screen shows must name exactly the rows in the table.
+            Assert.AreEqual(
+                string.Format(CultureInfo.InvariantCulture, "Positions 1 to {0} of {0}", home.Table.Count),
+                text.StandingsHeading(in home));
+            for (int i = 0; i < home.Table.Count; i++)
             {
-                // v1.1: the heading the screen shows must name exactly the rows on the page, and pages must
-                // follow one another without a gap or an overlap.
-                Assert.AreEqual(rows.Count, page.First, "each page must start where the previous one ended.");
-                Assert.Greater(page.Count, 0, "a page must show at least one row.");
-                Assert.AreEqual(
-                    string.Format(CultureInfo.InvariantCulture, "Positions {0} to {1} of {2}",
-                        page.First + 1, page.First + page.Count, home.Table.Count),
-                    text.StandingsHeading(in home, in page));
-                for (int i = page.First; i < page.First + page.Count; i++)
-                {
-                    text.WriteTableRow(in home, i, cells);
-                    Assert.IsTrue(clubIdByRenderedName.TryGetValue(cells[CLUB_COLUMN], out int clubId),
-                        $"unknown club cell '{cells[CLUB_COLUMN]}'.");
-                    rows.Add(new RenderedRow(
-                        Parse(cells[POSITION_COLUMN]), clubId, Parse(cells[POINTS_COLUMN]),
-                        Parse(cells[GOAL_DIFFERENCE_COLUMN]), Parse(cells[GOALS_FOR_COLUMN])));
-                }
-
-                if (!page.HasNext)
-                {
-                    Assert.AreEqual(home.Table.Count, rows.Count, "the last page must end at the last position.");
-                    return rows;
-                }
-
-                page = CareerStandingsPage.At(in home, page.NextFirst);
+                text.WriteTableRow(in home, i, cells);
+                Assert.IsTrue(clubIdByRenderedName.TryGetValue(cells[CLUB_COLUMN], out int clubId),
+                    $"unknown club cell '{cells[CLUB_COLUMN]}'.");
+                rows.Add(new RenderedRow(
+                    Parse(cells[POSITION_COLUMN]), clubId, Parse(cells[POINTS_COLUMN]),
+                    Parse(cells[GOAL_DIFFERENCE_COLUMN]), Parse(cells[GOALS_FOR_COLUMN])));
             }
+
+            return rows;
         }
 
         private static int Parse(string cell) => int.Parse(cell, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);
@@ -186,4 +172,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.1     | 2026-12-12 | —      | Codex review of 4e736d8 (P2): requires ties settled by goals   |
 // |         |            |        | for and by ClubId too; checks each page heading against its    |
 // |         |            |        | rows and that pages are contiguous.                            |
+// | 1.2 | 2026-12-27 | — | Read the whole table; the screen no longer pages it. |
 #endregion

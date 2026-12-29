@@ -1,6 +1,6 @@
 // tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt
 // Created: December 12, 2026
-// Purpose: PM-2 final-head acceptance driver (v2.6) for the pinned host. It extends the December 10 scratch
+// Purpose: PM-2 final-head acceptance driver (v2.7) for the pinned host. It extends the December 10 scratch
 //          driver (docs/tracking/evidence/host-pm2-239fdead-20261210/career-probe-driver.cs.txt) with two
 //          checks from the roadmap's PM-2 acceptance checklist: visible tie-break ordering, and quit-and-resume
 //          through the Unity client.
@@ -74,6 +74,11 @@
 // |         |                   | names each reason in a fixed form ("truncation: flagged=F captured=C          |
 // |         |                   | skipped=S"; "tie-break evidence: ..."), so the runbook's manual-acceptance    |
 // |         |                   | rule can be applied from the result file. Scroll positions log invariantly.   |
+// | 2.7     | December 27, 2026 | Follows the mockup career layout. The club is the first button in the "Career |
+// |         |                   | clubs" list; saves are clicked inside the Menu popup; the standings scroll in |
+// |         |                   | their own card inside the page, so the table's scroll is swept at each page   |
+// |         |                   | position and a cell must be inside every enclosing viewport. All 20 rows are  |
+// |         |                   | on one page, so the paging clicks now find no button and do nothing.          |
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -97,6 +102,8 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
     private const string LoadCareer = "Load career";
     private const string ManagedSuffix = " (you)";
     private const string StandingsRowName = "Standings row";
+    private const string ClubListName = "Career clubs";
+    private const string Menu = "Menu";
     private const string HeadingPrefix = "Positions ";
     private const int TableColumns = 10;
     private const int Clubs = 20;
@@ -134,9 +141,9 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
     private const int ScrollSweepSteps = 41;
     private const float ViewportTolerance = 0.5f;
     private const int MaxScreenshots = 12;
-    private readonly List<KeyValuePair<string, float>> _pendingShots = new List<KeyValuePair<string, float>>();
-    private ScrollRect _shotScroll;
-    private float _shotRestore;
+    private readonly List<KeyValuePair<string, float[]>> _pendingShots = new List<KeyValuePair<string, float[]>>();
+    private ScrollRect[] _shotScrolls = new ScrollRect[0];   // the table's enabled scroll views, innermost first
+    private float[] _shotRestore;
     private string _shotPath;
     private int _shots, _shotsWritten, _shotsSkipped;
     private float _shotRequestedAt;
@@ -270,6 +277,23 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
         return null;
     }
 
+    private static Button FirstIn(string container)
+    {
+        foreach (var b in FindObjectsByType<Button>(FindObjectsSortMode.InstanceID))
+            if (b.isActiveAndEnabled && b.interactable)
+                for (Transform t = b.transform.parent; t != null; t = t.parent)
+                    if (t.name == container && b.transform.GetSiblingIndex() == 0) return b;
+        return null;
+    }
+
+    /// <summary>v2.7: the save buttons are in the Menu popup, so a click opens it first.</summary>
+    private bool ClickInMenu(string label)
+    {
+        if (Click(label)) return true;
+        if (Find(label) == null) Click(Menu);
+        return false;
+    }
+
     private static bool Enabled(string label)
     {
         Button b = Find(label);
@@ -389,7 +413,7 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
                 else if (Click("New career")) _phase = 1;
                 break;
             case 1:
-                if (ClickButton(FindPrefix("Select "))) _phase = 2;
+                if (ClickButton(FirstIn(ClubListName))) _phase = 2;
                 break;
             case 2: if (Click("Start career")) _phase = 3; break;
             case 3:
@@ -457,16 +481,15 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
                 break;
             case 23: // v2.5: show the flagged cell where it renders and capture the screen at the end of this frame
             {
-                KeyValuePair<string, float> shot = _pendingShots[0];
-                _shotRestore = _shotScroll.verticalNormalizedPosition;
-                _shotScroll.verticalNormalizedPosition = shot.Value;
-                Canvas.ForceUpdateCanvases();
+                KeyValuePair<string, float[]> shot = _pendingShots[0];
+                _shotRestore = Positions(_shotScrolls);
+                ScrollTo(_shotScrolls, shot.Value);
                 _shots++;
                 _shotPath = Path.Combine(_dir, "shot-" + _shots.ToString(CultureInfo.InvariantCulture) + ".png");
                 ScreenCapture.CaptureScreenshot(_shotPath);
                 _shotRequestedAt = Time.realtimeSinceStartup;
                 _wait = 0;   // v2.6: the next check comes at least ten frames later
-                Mark($"SCREENSHOT {Path.GetFileName(_shotPath)} scroll={shot.Value.ToString("F3", CultureInfo.InvariantCulture)} for {shot.Key}");
+                Mark($"SCREENSHOT {Path.GetFileName(_shotPath)} scroll={string.Join("/", Array.ConvertAll(shot.Value, v => v.ToString("F3", CultureInfo.InvariantCulture)))} for {shot.Key}");
                 _phase = 24;
                 break;
             }
@@ -477,15 +500,14 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
                 if (!written && waited < ShotTimeoutSeconds) break;   // the scroll position stays where the item renders
                 if (written) _shotsWritten++;
                 Mark($"SCREENSHOT {Path.GetFileName(_shotPath)} written={written} after {waited.ToString("F1", CultureInfo.InvariantCulture)} s");
-                _shotScroll.verticalNormalizedPosition = _shotRestore;
-                Canvas.ForceUpdateCanvases();
+                ScrollTo(_shotScrolls, _shotRestore);
                 _pendingShots.RemoveAt(0);
                 _phase = 26;
                 break;
             }
             case 22: Click(Own, true); _phase = 4; break;
             case 30: // resume-a: the mid-season save
-                if (Click("Save to manual slot 1")) _phase = 31;
+                if (ClickInMenu("Save to manual slot 1")) _phase = 31;
                 break;
             case 31:
                 Copy("manual-1", "resume-a-manual-1.tdsave");
@@ -493,7 +515,7 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
                 _phase = 4;
                 break;
             case 32: // the final save: slot 2 in process 1, the initially empty slot 3 in process 2
-                if (Click(_mode == "resume-a" ? "Save to manual slot 2" : "Save to manual slot 3")) _phase = 33;
+                if (ClickInMenu(_mode == "resume-a" ? "Save to manual slot 2" : "Save to manual slot 3")) _phase = 33;
                 break;
             case 33: FinishResume(); _phase = 98; break;
             case 5:
@@ -684,9 +706,9 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
 
     /// <summary>
     /// v2.3: true when <paramref name="t"/> renders: active and enabled, non-empty, opaque (its colour and every
-    /// enclosing CanvasGroup), of non-zero size, and wholly inside <paramref name="viewport"/>.
+    /// enclosing CanvasGroup), of non-zero size, and wholly inside every enclosing scroll view's viewport (v2.7).
     /// </summary>
-    private static bool IsRendered(Text t, RectTransform viewport)
+    private static bool IsRendered(Text t)
     {
         if (t == null || !t.isActiveAndEnabled || string.IsNullOrEmpty(t.text) || t.color.a < 0.01f) return false;
         foreach (CanvasGroup group in t.GetComponentsInParent<CanvasGroup>())
@@ -694,11 +716,24 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
         var cell = new Vector3[4];
         t.rectTransform.GetWorldCorners(cell);
         if (cell[2].x - cell[0].x < 1f || cell[2].y - cell[0].y < 1f) return false;
-        if (viewport == null) return false;
+        ScrollRect[] scrolls = t.GetComponentsInParent<ScrollRect>();
         var view = new Vector3[4];
-        viewport.GetWorldCorners(view);
-        return cell[0].x >= view[0].x - ViewportTolerance && cell[0].y >= view[0].y - ViewportTolerance &&
-               cell[2].x <= view[2].x + ViewportTolerance && cell[2].y <= view[2].y + ViewportTolerance;
+        foreach (ScrollRect scroll in scrolls)
+        {
+            RectTransform viewport = scroll.viewport != null ? scroll.viewport : scroll.transform as RectTransform;
+            viewport.GetWorldCorners(view);
+            if (cell[0].x < view[0].x - ViewportTolerance || cell[0].y < view[0].y - ViewportTolerance ||
+                cell[2].x > view[2].x + ViewportTolerance || cell[2].y > view[2].y + ViewportTolerance) return false;
+        }
+        return scrolls.Length > 0;
+    }
+
+    private static float[] Positions(ScrollRect[] scrolls) => Array.ConvertAll(scrolls, s => s.verticalNormalizedPosition);
+
+    private static void ScrollTo(ScrollRect[] scrolls, float[] positions)
+    {
+        for (int i = 0; i < scrolls.Length; i++) scrolls[i].verticalNormalizedPosition = positions[i];
+        Canvas.ForceUpdateCanvases();
     }
 
     /// <summary>
@@ -708,34 +743,39 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
     /// </summary>
     private List<string[]> ReadRowsWhileRendered(Text heading, List<Text[]> rows, string label)
     {
-        ScrollRect scroll = heading.GetComponentInParent<ScrollRect>();
-        RectTransform viewport = scroll == null ? null : (scroll.viewport != null ? scroll.viewport : scroll.transform as RectTransform);
-        if (scroll == null) Fail($"{label}: the standings are not inside a scroll view, so visibility cannot be checked");
+        // v2.7: the rows' own list first, then the page around it; a view with scrolling switched off never moves.
+        Component inside = rows.Count > 0 ? rows[0][0] : heading;
+        ScrollRect[] scrolls = Array.FindAll(inside.GetComponentsInParent<ScrollRect>(), s => s.isActiveAndEnabled);
+        if (scrolls.Length == 0) Fail($"{label}: the standings are not inside a scroll view, so visibility cannot be checked");
+        if (scrolls.Length > 2) Fail($"{label}: {scrolls.Length} nested scroll views, but the sweep covers two");
         var captured = new string[rows.Count][];
-        var renderedAt = new float[rows.Count][];
-        for (int r = 0; r < rows.Count; r++) { captured[r] = new string[TableColumns]; renderedAt[r] = new float[TableColumns]; }
-        bool headingRendered = false;
-        float headingAt = 1f;
-        float original = scroll == null ? 0f : scroll.verticalNormalizedPosition;
-        for (int step = 0; scroll != null && step < ScrollSweepSteps; step++)
+        var renderedAt = new float[rows.Count][][];
+        for (int r = 0; r < rows.Count; r++) { captured[r] = new string[TableColumns]; renderedAt[r] = new float[TableColumns][]; }
+        float[] headingAt = null;
+        float[] original = Positions(scrolls);
+        int left = rows.Count * TableColumns, outerSteps = scrolls.Length > 1 ? ScrollSweepSteps : 1;
+        for (int step = 0; scrolls.Length > 0 && (left > 0 || headingAt == null) && step < ScrollSweepSteps * outerSteps; step++)
         {
-            scroll.verticalNormalizedPosition = 1f - step / (float)(ScrollSweepSteps - 1);
-            Canvas.ForceUpdateCanvases();
-            if (!headingRendered && IsRendered(heading, viewport)) { headingRendered = true; headingAt = scroll.verticalNormalizedPosition; }
+            float[] at = Positions(scrolls);
+            at[0] = 1f - step % ScrollSweepSteps / (float)(ScrollSweepSteps - 1);
+            if (at.Length > 1) at[1] = 1f - step / ScrollSweepSteps / (float)(ScrollSweepSteps - 1);
+            ScrollTo(scrolls, at);
+            if (headingAt == null && IsRendered(heading)) headingAt = at;
             for (int r = 0; r < rows.Count; r++)
                 for (int c = 0; c < TableColumns; c++)
-                    if (captured[r][c] == null && IsRendered(rows[r][c], viewport))
+                    if (captured[r][c] == null && IsRendered(rows[r][c]))
                     {
                         captured[r][c] = rows[r][c].text;
-                        renderedAt[r][c] = scroll.verticalNormalizedPosition;
+                        renderedAt[r][c] = at;
+                        left--;
                     }
         }
-        if (scroll != null) { scroll.verticalNormalizedPosition = original; Canvas.ForceUpdateCanvases(); }
+        ScrollTo(scrolls, original);
 
-        if (!headingRendered) Fail($"{label}: the heading '{heading.text}' never renders inside the viewport");
-        _shotScroll = scroll;
+        if (headingAt == null) Fail($"{label}: the heading '{heading.text}' never renders inside the viewport");
+        _shotScrolls = scrolls;
         // v2.5: the heading gets the same truncation check as the cells.
-        CheckTruncation(heading, $"{label}: the heading", headingRendered ? headingAt : -1f);
+        CheckTruncation(heading, $"{label}: the heading", headingAt);
         var page = new List<string[]>(rows.Count);
         for (int r = 0; r < rows.Count; r++)
         {
@@ -755,19 +795,19 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
 
     /// <summary>
     /// Counts and logs <paramref name="t"/> if Unity's generator shows fewer characters than its text holds, and queues a
-    /// screenshot at <paramref name="renderedAt"/>, the scroll position where it renders (v2.5). A negative position
+    /// screenshot at <paramref name="renderedAt"/>, the scroll position where it renders (v2.5). No position
     /// means it never rendered, which has already failed the run.
     /// </summary>
-    private void CheckTruncation(Text t, string what, float renderedAt)
+    private void CheckTruncation(Text t, string what, float[] renderedAt)
     {
         TextGenerator generator = t == null ? null : t.cachedTextGenerator;
         if (generator == null || generator.characterCountVisible >= t.text.Length) return;
         _truncatedCells++;
         int shown = Math.Max(0, generator.characterCountVisible);
         Mark($"TRUNCATED {what} '{t.text}' shows {shown} characters ('{t.text.Substring(0, Math.Min(shown, t.text.Length))}')");
-        if (renderedAt < 0f || _shotScroll == null) return;
+        if (renderedAt == null) return;
         if (_shots + _pendingShots.Count >= MaxScreenshots) { _shotsSkipped++; Mark("SCREENSHOT skipped: the limit of " + MaxScreenshots + " is reached"); return; }
-        _pendingShots.Add(new KeyValuePair<string, float>(what, renderedAt));
+        _pendingShots.Add(new KeyValuePair<string, float[]>(what, renderedAt));
     }
 
     private void ReadPage(Text headingText, string label)

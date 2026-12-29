@@ -1,6 +1,9 @@
 // File:     src/client-app/CareerScreenText.cs
 // Created:  2026-11-03
-// Modified: 2026-12-21
+// Modified: 2026-12-29 (availability read from the squad snapshot only)
+// Modified (prior): 2026-12-28 (name the save Continue loads; no all-clear without squad data)
+// Modified (prior): 2026-12-27 (per-panel text for the mockup layout; full-table heading)
+// Modified (prior): 2026-12-21
 // Modified (prior): 2026-11-20
 // Modified (prior): 2026-11-19 (Localize completed-round scores and format standings columns.)
 // Author:   —
@@ -12,7 +15,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 
-using TacticalDirector.InjuriesMedical;
 using TacticalDirector.Localization;
 using TacticalDirector.SeasonSave;
 using TacticalDirector.Transfers;
@@ -32,24 +34,45 @@ namespace TacticalDirector.ClientApp
             R("entry.failed", "The career could not be shown. Return to Main Menu and try Continue."),
             R("no_save", "No loadable career save. Start a career or choose Load to inspect slots."),
             R("choose", "Choose a club. The league is generated; the default objective is a top-half finish."),
-            R("select", "Select {0}", "S"), R("selected", "Selected: {0}", "S"),
+            R("selected", "Selected"),
             R("selection.ready", "Club selected. Ready to start."),
+            R("choose.title", "Choose your club"), R("choose.count", "{0} clubs", "I"),
+            R("choose.none", "Choose a club to see what the board expects."),
+            R("club.target", "Board target"), R("club.strength", "Squad strength"),
+            R("club.rank", "{0} of {1}", "II"), R("position.target", "Position {0} or better", "I"),
             R("warning", "Saves may become incompatible until the release-readiness checkpoint. Keep a manual save before leaving."),
             R("day", "Advance one day"), R("matchday", "Resolve matchday (on Career Home)"), R("season", "Start next season"),
             R("none", "No progress action available"), R("table", "League table"), R("save", "Save to manual slot {0}", "I"),
             R("slot.auto", "Autosave"), R("slot.manual", "Manual slot {0}", "I"),
             R("empty", "Empty"), R("ready", "Ready"), R("damaged", "Damaged or unreadable - cannot load"),
             R("incompatible", "Incompatible with this build - cannot load"),
+            R("slot.brief", "Season {0}, round {1}/{2}, position {3}", "IIII"),
             R("slot", "{0}: {1}", "SS"), R("slot.facts", "{0} | {1} | Season {2}, day {3}, round {4}/{5}, position {6}", "SSIIIII"),
             R("overview", "{0} | Season {1}, day {2} | Position {3} | Rounds {4}/{5}", "SIIIII"),
-            R("attention", "Injured players: {0}. Board target: position {1} or better. {2}", "IIS"),
-            R("ontrack", "Objective on track."), R("offtrack", "Objective off track."),
-            R("next", "Next: {0} ({1}), day {2}, in {3} days.", "SSII"), R("home.venue", "home"), R("away.venue", "away"),
-            R("complete", "No remaining fixture this season."), R("result", "Last result: {0} {1} - {2} {3}", "SIIS"),
+            R("menu", "Menu"), R("nav.home", "Home"), R("menu.title", "Career menu"),
+            R("hint", "Tab moves between controls. Enter selects. Arrow keys scroll or move within a list."),
+            R("brand.title", "SYSTEM XI"), R("brand.badge", "XI"), R("brand.subtitle", "Football management simulation"),
+            R("note.new", "Choose a club"), R("note.none", "No career save"),
+            R("note.load", "Browse saves"), R("note.demo", "One match"),
+            R("load.saves", "Saves"),
+            R("season.played", "Season {0} | {1} of {2} played", "III"),
+            R("attention", "Needs attention"), R("attention.injured", "Injured players: {0}", "I"),
+            R("attention.target", "Board target: position {0} or better", "I"),
+            R("attention.position", "Current position: {0}", "I"),
+            R("ontrack", "On track"), R("offtrack", "Off track"),
+            R("attention.suspended", "Suspended players: {0}", "I"), R("attention.fit", "Everyone is available"),
+            R("next", "Next match"), R("next.when", "Day {0} | Matchday {1}", "LI"), R("next.versus", "v"),
+            R("next.today", "Matchday is today."), R("next.tomorrow", "Matchday is tomorrow."), R("next.days", "Matchday is in {0} days.", "I"),
+            R("home.venue", "home"), R("away.venue", "away"), R("home.label", "Home"), R("away.label", "Away"),
+            R("complete", "No remaining fixture this season."),
+            R("soon", "Coming up"), R("soon.none", "No further matches this season."),
+            R("last", "Last match"), R("last.none", "The score appears here after your next match."),
+            R("last.score", "{0} - {1}", "II"), R("outcome.won", "Won"), R("outcome.drawn", "Drew"), R("outcome.lost", "Lost"),
             R("changed", "Last action: {0}", "S"), R("change.None", "No recent action"),
             R("change.Started", "Career started"), R("change.Resumed", "Career resumed"),
             R("change.DayAdvanced", "Day advanced"), R("change.RoundPlayed", "Round resolved"), R("change.SeasonRolled", "New season started"),
-            R("results", "Round {0} results", "I"), R("results.score", "{0} {1} - {2} {3}", "SIIS"),
+            R("results", "Matchday {0} results", "I"), R("results.title", "Results"),
+            R("results.none", "Results appear here after the next matchday."),
             R("club.managed", "{0} (you)", "S"),
             R("table.position", "Pos"), R("table.club", "Club"), R("table.played", "P"),
             R("table.won", "W"), R("table.drawn", "D"), R("table.lost", "L"),
@@ -65,8 +88,9 @@ namespace TacticalDirector.ClientApp
             R("squad.backfill", "The automatic selection includes an unavailable player so the club can field a full XI."),
             R("squad.others", "Other squad players"), R("squad.roster", "Squad players"),
             R("squad.no_others", "No other squad players."),
-            R("squad.player", "{0} | {1}", "SS"),
-            R("squad.player.status", "{0} | {1}", "SS"),
+            R("squad.column.slot", "No."), R("squad.column.position", "Position"), R("squad.column.name", "Name"),
+            R("squad.column.status", "Status"), R("squad.available", "Available"),
+            R("squad.player.status", "{0}, {1}", "SS"),
             R("availability.injuries", "Injuries"), R("availability.suspensions", "League suspensions"),
             R("availability.no_injuries", "No current injuries."), R("availability.no_suspensions", "No current league suspensions."),
             R("injury.Minor", "Minor injury"), R("injury.Moderate", "Moderate injury"),
@@ -74,20 +98,20 @@ namespace TacticalDirector.ClientApp
             R("injury.days", "{0} (recovery days left: {1})", "SI"),
             R("ban.matches", "Suspended (league matches left: {0})", "I"),
             R("autosave.error", "Autosave failed: {0}", "S"),
-            R("schedule", "Schedule"), R("schedule.list", "Fixtures"), R("schedule.calendar", "Calendar"),
+            R("schedule.list", "Fixtures"), R("schedule.view", "List"), R("schedule.calendar", "Calendar"),
             R("schedule.previous", "Previous week"), R("schedule.current", "Current week"), R("schedule.next", "Next week"),
             R("schedule.week", "Days {0} to {1}", "LL"),
-            R("schedule.page", "Fixtures {0} to {1} of {2}", "III"),
-            R("schedule.page.previous", "Earlier fixtures"), R("schedule.page.current", "Upcoming fixtures"),
-            R("schedule.page.next", "Later fixtures"),
             R("table.page", "Positions {0} to {1} of {2}", "III"),
-            R("table.page.previous", "Higher positions"), R("table.page.current", "Your position"),
-            R("table.page.next", "Lower positions"),
+            R("fixtures.number", "{0}", "I"), R("fixtures.heading", "Matchday {0}", "I"), R("fixtures.next", "Next"),
+            R("fixtures.matchday", "Matchday"), R("fixtures.day", "Day"), R("fixtures.venue", "Venue"),
+            R("fixtures.opponent", "Opponent"), R("fixtures.status", "Status"), R("fixtures.count", "{0} of {1} played", "II"),
+            R("compare.position", "Position"), R("compare.points", "Points"), R("compare.goals_for", "Goals for"),
+            R("compare.goals_against", "Goals against"),
             R("schedule.day", "Day {0}", "L"), R("schedule.today", "Day {0} (today)", "L"),
             R("schedule.fixture", "{0} | {1} ({2}) | {3}", "SSSS"),
             R("schedule.free", "{0} | No club fixture", "S"),
             R("schedule.empty", "No fixtures are scheduled for your club this season."),
-            R("schedule.played", "Played"), R("schedule.matchday", "Matchday"), R("schedule.upcoming", "Upcoming"),
+            R("schedule.played", "Played"), R("schedule.matchday", "Today"), R("schedule.upcoming", "Upcoming"),
             // §5-P8 Transfers / Club Finances (ux-s2-transfers-finances.md §3–§4). Money slots are L (non-negative
             // long) end to end: #31 accepts any non-negative wage, so an amount above int.MaxValue is legal data and
             // must format, never throw (H1).
@@ -153,86 +177,39 @@ namespace TacticalDirector.ClientApp
         /// <summary>Current primary action label; no interactive career edge is promised.</summary>
         public string Progress(CareerProgressAction action) => Label(action == CareerProgressAction.AdvanceDay ? "day" :
             action == CareerProgressAction.PlayMatchday ? "matchday" : action == CareerProgressAction.StartNextSeason ? "season" : "none");
-        /// <summary>Formats the automatic lineup and tells the player when current absences require a fallback.</summary>
-        public string SquadLineup(in CareerSquadViewModel squad)
+        /// <summary>The note above the lineup: what the preview is based on, or why there is none.</summary>
+        public string LineupNote(in CareerSquadViewModel squad)
         {
             if (!squad.HasSquad) return Label("squad.missing");
             if (!squad.HasRemainingFixture) return Label("squad.no_fixture");
             if (!squad.HasStartingEleven) return Label("squad.no_lineup");
-
-            var lines = new StringBuilder(Label("squad.preview"));
-            bool hasBackfill = false;
             for (int i = 0; i < squad.Players.Count && squad.Players[i].StartingSlot > 0; i++)
             {
-                CareerSquadViewModel.Player player = squad.Players[i];
-                lines.AppendLine().Append(SquadPlayer(in player, "squad.lineup." + i));
-                hasBackfill |= player.HasAbsence;
+                if (squad.Players[i].HasAbsence)
+                    return Label("squad.preview") + Environment.NewLine + Label("squad.backfill");
             }
 
-            if (hasBackfill) lines.AppendLine().Append(Label("squad.backfill"));
-            return lines.ToString();
+            return Label("squad.preview");
         }
 
-        /// <summary>Formats the rest of the roster, or the whole roster when no XI is previewed.</summary>
-        public string SquadRoster(in CareerSquadViewModel squad)
+        /// <summary>A player's availability: the injury, the league ban, both, or that the player is available.</summary>
+        public string PlayerStatus(in CareerSquadViewModel.Player player)
         {
-            if (!squad.HasSquad) return string.Empty;
-
-            var lines = new StringBuilder();
-            for (int i = 0; i < squad.Players.Count; i++)
-            {
-                CareerSquadViewModel.Player player = squad.Players[i];
-                if (player.StartingSlot != 0) continue;
-                if (lines.Length > 0) lines.AppendLine();
-                lines.Append(SquadPlayer(in player, "squad.roster." + i));
-            }
-
-            return lines.Length > 0 ? lines.ToString() : Label("squad.no_others");
+            string cell = "squad.player." + player.Id;
+            if (!player.HasAbsence) return Label("squad.available");
+            if (!player.IsSuspended) return InjuryStatus(in player, cell);
+            if (!player.IsInjured) return BanStatus(in player, cell);
+            return Text.Format(cell + ".both", "squad.player.status", InjuryStatus(in player, cell), BanStatus(in player, cell));
         }
 
-        /// <summary>Formats active injuries with their severity and remaining recovery days.</summary>
-        public string SquadInjuries(in CareerSquadViewModel squad)
-        {
-            if (!squad.HasSquad) return Label("squad.missing");
-            return Absences(in squad, true);
-        }
+        /// <summary>The injury alone, for the injuries list.</summary>
+        public string InjuryText(in CareerSquadViewModel.Player player) => InjuryStatus(in player, "availability.injury." + player.Id);
 
-        /// <summary>Formats current league bans with the number of matches remaining.</summary>
-        public string SquadSuspensions(in CareerSquadViewModel squad)
-        {
-            if (!squad.HasSquad) return string.Empty;
-            return Absences(in squad, false);
-        }
+        /// <summary>The league ban alone, for the suspensions list.</summary>
+        public string BanText(in CareerSquadViewModel.Player player) => BanStatus(in player, "availability.ban." + player.Id);
 
-        private string Absences(in CareerSquadViewModel squad, bool medical)
-        {
-            var lines = new StringBuilder();
-            for (int i = 0; i < squad.Players.Count; i++)
-            {
-                CareerSquadViewModel.Player player = squad.Players[i];
-                if (medical ? player.Injury == InjurySeverity.None : player.BanMatches == 0) continue;
-
-                string cell = (medical ? "availability.injuries." : "availability.suspensions.") + i;
-                string status = medical ? InjuryStatus(in player, cell) : BanStatus(in player, cell);
-                if (lines.Length > 0) lines.AppendLine();
-                lines.Append(Text.Format(cell + ".row", "squad.player.status", PlayerNameAndPosition(in player, cell), status));
-            }
-            return lines.Length > 0 ? lines.ToString() :
-                Label(medical ? "availability.no_injuries" : "availability.no_suspensions");
-        }
-
-        private string SquadPlayer(in CareerSquadViewModel.Player player, string cell)
-        {
-            string label = PlayerNameAndPosition(in player, cell);
-            if (player.Injury != InjurySeverity.None)
-                label = Text.Format(cell + ".injured", "squad.player.status", label, InjuryStatus(in player, cell));
-            if (player.BanMatches > 0)
-                label = Text.Format(cell + ".banned", "squad.player.status", label, BanStatus(in player, cell));
-            return label;
-        }
-
-        private string PlayerNameAndPosition(in CareerSquadViewModel.Player player, string cell) =>
-            Text.Format(cell + ".name", "squad.player", player.Name, Label("position." + player.Position));
+        /// <summary>Localized playing position.</summary>
+        public string Position(in CareerSquadViewModel.Player player) => Label("position." + player.Position);
 
         private string InjuryStatus(in CareerSquadViewModel.Player player, string cell) =>
             Text.Format(cell + ".injury", "injury.days",
@@ -241,11 +218,26 @@ namespace TacticalDirector.ClientApp
         private string BanStatus(in CareerSquadViewModel.Player player, string cell) =>
             Text.Format(cell + ".ban", "ban.matches", player.BanMatches);
 
+        private string SlotName(CareerSaveSlot slot, string cell) =>
+            slot == CareerSaveSlot.Autosave ? Label("slot.auto") : Text.Format(cell, "slot.manual", (int)slot);
+
+        /// <summary>The save that Continue loads, "No career save", or nothing until the saves have been read.</summary>
+        public string ContinueNote(in LoadCareerViewModel load) =>
+            load.CanContinue ? SlotName(load.LatestSlot, "continue.name") : load.Slots == null ? "" : Label("note.none");
+
+        /// <summary>
+        /// Home's availability line: "Everyone is available" only when squad data proves it, a notice when that data is
+        /// missing, or nothing when the injury and suspension counts say it. Both counts come from the squad snapshot,
+        /// because Home keeps its last good snapshot when its own projection fails.
+        /// </summary>
+        public string AvailabilityNote(in CareerSquadViewModel squad) =>
+            !squad.HasSquad ? Label("squad.missing") : squad.InjuredCount == 0 && squad.SuspendedCount == 0 ? Label("attention.fit") : "";
+
         /// <summary>Visible save state; incompatible/damaged slots remain listed.</summary>
         public string Slot(in CareerSlotSummary row)
         {
             string cell = "slot." + (int)row.Slot;
-            string name = row.Slot == CareerSaveSlot.Autosave ? Label("slot.auto") : Text.Format(cell + ".name", "slot.manual", (int)row.Slot);
+            string name = SlotName(row.Slot, cell + ".name");
             string state = Label(row.State == CareerSlotState.Empty ? "empty" : row.State == CareerSlotState.Ready ? "ready" :
                 row.State == CareerSlotState.Incompatible ? "incompatible" : "damaged");
             string status = Text.Format(cell + ".state", "slot", name, state);
@@ -254,76 +246,76 @@ namespace TacticalDirector.ClientApp
             return Text.Format(cell + ".row", "slot.facts", status, row.ManagedClubName,
                 row.SeasonNumber + 1, checked((int)row.WorldDay), row.RoundsPlayed, row.RoundCount, row.LeaguePosition);
         }
-        /// <summary>Ordered career context, change, attention and next fixture, sourced only from the supplied snapshot.</summary>
-        public string Summary(in CareerHomeViewModel home)
+        /// <summary>What saving to a manual slot would replace: its career facts, or its state in words.</summary>
+        public string SlotContents(in CareerSlotSummary row)
         {
-            if (!home.HasCareer) return "";
-            var s = new StringBuilder(Text.Format("overview", "overview", home.ManagedClubName, home.SeasonNumber + 1,
-                checked((int)home.WorldDay), home.LeaguePosition, home.RoundsPlayed, home.RoundCount));
-            s.AppendLine().Append(Text.Format("changed", "changed", Label("change." + home.LastChange.Kind)));
-            if (home.LastChange.HasManagedResult && home.LatestRoundResults.Count == 0)
-            {
-                MatchResult result = home.LastChange.ManagedResult;
-                // MatchResult stores goals, not a second presentation score authority.
-                s.AppendLine().Append(Text.Format("result", "result",
-                    result.HomeClubId == home.ManagedClubId ? home.ManagedClubName : home.LastResultOpponentName,
-                    result.HomeGoals, result.AwayGoals,
-                    result.AwayClubId == home.ManagedClubId ? home.ManagedClubName : home.LastResultOpponentName));
-            }
-            s.AppendLine().Append(Text.Format("attention", "attention", home.InjuredPlayerCount, home.ObjectiveTargetPosition,
-                Label(home.IsObjectiveOnTrack ? "ontrack" : "offtrack")));
-            s.AppendLine().Append(home.HasNextFixture ? Text.Format("next", "next", home.NextOpponentName,
-                Label(home.NextFixtureIsHome ? "home.venue" : "away.venue"), checked((int)home.NextFixtureDay), home.DaysUntilNextMatchday) : Label("complete"));
-            return s.ToString();
+            if (row.State != CareerSlotState.Ready)
+                return Label(row.State == CareerSlotState.Empty ? "empty" :
+                    row.State == CareerSlotState.Incompatible ? "incompatible" : "damaged");
+            return Text.Format("slot." + (int)row.Slot + ".brief", "slot.brief",
+                row.SeasonNumber + 1, row.RoundsPlayed, row.RoundCount, row.LeaguePosition);
         }
 
-        /// <summary>Latest completed round heading and scorelines, or empty until scores are available.</summary>
-        public string RoundResults(in CareerHomeViewModel home)
+        /// <summary>One line of career context for the status strip.</summary>
+        public string Overview(in CareerHomeViewModel home) => !home.HasCareer ? "" :
+            Text.Format("overview", "overview", home.ManagedClubName, home.SeasonNumber + 1,
+                checked((int)home.WorldDay), home.LeaguePosition, home.RoundsPlayed, home.RoundCount);
+
+        /// <summary>The most recent career operation, for the status strip.</summary>
+        public string LastAction(in CareerHomeViewModel home) => !home.HasCareer ? "" :
+            Text.Format("changed", "changed", Label("change." + home.LastChange.Kind));
+
+        /// <summary>The season and how much of it is played, for the top bar.</summary>
+        public string SeasonPlayed(in CareerHomeViewModel home) =>
+            Text.Format("season.played", "season.played", home.SeasonNumber + 1, home.RoundsPlayed, home.RoundCount);
+
+        /// <summary>A career day, for the top bar and lists.</summary>
+        public string Day(string cell, uint day) => Text.Format(cell, "schedule.day", (long)day);
+
+        /// <summary>A fixture's day and one-based matchday number.</summary>
+        public string When(string cell, uint day, int roundIndex) => Text.Format(cell, "next.when", (long)day, roundIndex + 1);
+
+        /// <summary>How long until the next matchday, or empty once the season is complete.</summary>
+        public string Countdown(in CareerHomeViewModel home) => home.DaysUntilNextMatchday < 0 ? "" :
+            home.DaysUntilNextMatchday == 0 ? Label("next.today") : home.DaysUntilNextMatchday == 1 ? Label("next.tomorrow") :
+            Text.Format("next.days", "next.days", home.DaysUntilNextMatchday);
+
+        /// <summary>Capitalized venue for a table cell.</summary>
+        public string Venue(bool isHome) => Label(isHome ? "home.label" : "away.label");
+
+        /// <summary>A scoreline with the home side first.</summary>
+        public string Score(string cell, in MatchResult result) =>
+            Text.Format(cell, "last.score", result.HomeGoals, result.AwayGoals);
+
+        /// <summary>The result in words from <paramref name="clubId"/>'s side.</summary>
+        public string Outcome(in MatchResult result, int clubId)
         {
-            if (!home.HasCareer || home.LatestRoundResults.Count == 0)
-            {
-                return "";
-            }
-
-            var text = new StringBuilder(Text.Format("results", "results", home.RoundsPlayed));
-            for (int i = 0; i < home.LatestRoundResults.Count; i++)
-            {
-                CareerFixtureResult fixture = home.LatestRoundResults[i];
-                string cell = "results.score." + i;
-                text.AppendLine().Append(Text.Format(cell, "results.score",
-                    ClubName(cell + ".home", fixture.Result.HomeClubId, fixture.HomeClubName, home.ManagedClubId),
-                    fixture.Result.HomeGoals, fixture.Result.AwayGoals,
-                    ClubName(cell + ".away", fixture.Result.AwayClubId, fixture.AwayClubName, home.ManagedClubId)));
-            }
-
-            return text.ToString();
+            int difference = result.HomeGoals - result.AwayGoals;
+            if (result.AwayClubId == clubId) difference = -difference;
+            return Label(difference > 0 ? "outcome.won" : difference < 0 ? "outcome.lost" : "outcome.drawn");
         }
 
-        /// <summary>One page of the managed club's chronological schedule: a position heading, then each
-        /// fixture's day, opponent, venue and status.</summary>
-        public string FixtureList(in CareerHomeViewModel home, in CareerFixturePage page)
+        /// <summary>Heading for the latest completed round, or the plain title until scores are available.</summary>
+        public string ResultsHeading(in CareerHomeViewModel home) => !home.HasCareer || home.LatestRoundResults.Count == 0
+            ? Label("results.title") : Text.Format("results", "results", home.RoundsPlayed);
+
+        /// <summary>A club's display name, marked in words when it is the managed club.</summary>
+        public string ClubLabel(string cell, int clubId, string name, int managedClubId) => ClubName(cell, clubId, name, managedClubId);
+
+        /// <summary>A fixture's status in words.</summary>
+        public string FixtureStatus(in CareerFixtureView fixture, uint currentDay) =>
+            Label(fixture.IsPlayed ? "schedule.played" : fixture.WorldDay == currentDay ? "schedule.matchday" : "schedule.upcoming");
+
+        /// <summary>Up to two initials for a club's neutral placeholder badge; "FC" is not an initial.</summary>
+        public static string Initials(string clubName)
         {
-            if (!home.HasCareer)
+            var initials = new StringBuilder(2);
+            foreach (string word in (clubName ?? string.Empty).Split(' '))
             {
-                return "";
+                if (word.Length > 0 && word != "FC" && initials.Length < 2) initials.Append(char.ToUpperInvariant(word[0]));
             }
 
-            if (page.Count == 0)
-            {
-                return Label("schedule.empty");
-            }
-
-            var text = new StringBuilder(Text.Format("schedule.page", "schedule.page",
-                page.First + 1, page.First + page.Count, page.Total));
-            for (int i = page.First; i < page.First + page.Count; i++)
-            {
-                CareerFixtureView fixture = home.Fixtures[i];
-                string cell = "schedule.list." + (i - page.First);
-                text.AppendLine().Append(FixtureLine(cell, ScheduleDay(cell, fixture.WorldDay, home.WorldDay),
-                    in fixture, home.WorldDay));
-            }
-
-            return text.ToString();
+            return initials.ToString();
         }
 
         /// <summary>One calendar week with all club fixtures and dates without a club fixture.</summary>
@@ -372,9 +364,7 @@ namespace TacticalDirector.ClientApp
         private string FixtureLine(string cell, string day, in CareerFixtureView fixture, uint currentDay)
         {
             string venue = Label(fixture.IsHome ? "home.venue" : "away.venue");
-            string status = Label(fixture.IsPlayed ? "schedule.played" :
-                fixture.WorldDay == currentDay ? "schedule.matchday" : "schedule.upcoming");
-            return Text.Format(cell, "schedule.fixture", day, fixture.OpponentName, venue, status);
+            return Text.Format(cell, "schedule.fixture", day, fixture.OpponentName, venue, FixtureStatus(in fixture, currentDay));
         }
         /// <summary>Window line for the Transfers header (§5-P8).</summary>
         public string Window(in TransferMarketViewModel market) => market.IsWindowOpen
@@ -502,17 +492,9 @@ namespace TacticalDirector.ClientApp
             throw new ArgumentException("Club " + clubId + " is not in the market's club rows.", nameof(clubId));
         }
 
-        /// <summary>The standings page heading, for example "Positions 9 to 16 of 20"; empty without a career
-        /// or with an empty table.</summary>
-        public string StandingsHeading(in CareerHomeViewModel home, in CareerStandingsPage page)
-        {
-            if (!home.HasCareer || page.Count == 0)
-            {
-                return "";
-            }
-
-            return Text.Format("table.page", "table.page", page.First + 1, page.First + page.Count, page.Total);
-        }
+        /// <summary>The standings heading, for example "Positions 1 to 20 of 20"; empty without a table.</summary>
+        public string StandingsHeading(in CareerHomeViewModel home) => !home.HasCareer || home.Table.Count == 0 ? "" :
+            Text.Format("table.page", "table.page", 1, home.Table.Count, home.Table.Count);
 
         /// <summary>Writes one standings row to a buffer sized for <see cref="TableHeaders"/>.</summary>
         public void WriteTableRow(in CareerHomeViewModel home, int index, string[] cells)
@@ -551,4 +533,7 @@ namespace TacticalDirector.ClientApp
 // | 1.10 | 2026-11-20 | — | Page the standings: position heading and Higher / Your / Lower position labels (keyboard reach at 200% text scale). |
 // | 1.11 | 2026-12-21 | — | Format the squad, lineup preview, injury recovery and league bans. |
 // | 1.12 | 2026-12-21 | — | Use localizable count labels and disclose that kickoff-day updates may change selection. |
+// | 1.13 | 2026-12-27 | — | Text for the mockup layout: per-panel labels, cells and badges replace the Summary, RoundResults, FixtureList and squad text blocks; the standings heading covers the whole table. |
+// | 1.14 | 2026-12-28 | — | PR #606 review: ContinueNote names the save Continue loads (note.continue removed); AvailabilityNote gives the all-clear only from loaded squad data. |
+// | 1.15 | 2026-12-29 | — | PR #606 second review: AvailabilityNote takes both counts from the squad snapshot. |
 #endregion

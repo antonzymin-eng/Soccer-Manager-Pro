@@ -1,12 +1,15 @@
 // File:     src/match-client-unity/S0ScreensBehaviour.Career.cs
 // Created:  2026-11-03
-// Modified: 2026-12-21
+// Modified: 2026-12-28 (Main Menu names the save Continue loads)
+// Modified (prior): 2026-12-27 (mockup layout: shell bars, card grid, Main Menu, New Career and Load Career)
+// Modified (prior): 2026-12-21
 // Modified (prior): 2026-11-20 (standings region Tab stop; focus revealed after a page change)
 // Modified (prior): 2026-11-19
 // Modified (prior): 2026-11-05 (AR-3 M1: reuse coordinator's admitted career formatter.)
 // Author:   —
 // Spec:     Interactive Unity client §5-P7; shared S0 focus/layout; Code Standards #20 §12 rule 1
-// Purpose:  Career UGUI adapter over cached coordinator snapshots; no worker or domain-state reads.
+// Purpose:  Career UGUI adapter over cached coordinator snapshots; no worker or domain-state reads. This part
+//           holds the menu, New Career, Load Career and the shared refresh; the season pages are in .Season.cs.
 
 using System;
 using System.Collections.Generic;
@@ -25,450 +28,297 @@ namespace TacticalDirector.MatchClientUnity
         private ClientCareerCoordinator _career;
         private CareerScreenText _careerText;
         private int _careerRevision = -1;
-        private Selectable _careerHomeHeading, _careerNewHeading, _careerLoadHeading;
-        private ScrollRect _careerHomeScroll, _careerNewScroll, _careerLoadScroll;
-        private RectTransform _careerClubs;
-        private Text _careerSummary, _careerRoundResults, _careerChoice;
-        private RectTransform _careerStandings;
-        private string[] _careerTableCells;
-        private readonly List<Text[]> _careerTableRows = new List<Text[]>();
-        private readonly List<Text> _careerNotices = new List<Text>();
-        private readonly List<Button> _careerClubButtons = new List<Button>();
-        private readonly List<Button> _careerIdleButtons = new List<Button>();
-        private readonly List<Button> _careerLoadButtons = new List<Button>();
-        private Button _careerContinue, _careerStart, _careerProgress, _careerRetry, _demoButton;
         private ScreenId _careerLastScreen;
-        private Selectable _careerFocusReturn;
+        private bool _wasCareerSeason;
         private string _careerUiError;
-        private RectTransform _careerSchedule, _careerPageControls, _careerWeekControls;
-        private Button _careerScheduleToggle, _careerFixtures, _careerCalendar;
-        private Button _careerPreviousPage, _careerCurrentPage, _careerNextPage;
-        private Button _careerPreviousWeek, _careerCurrentWeek, _careerNextWeek;
-        private Text _careerScheduleText;
-        private bool _isCareerScheduleOpen, _isCareerCalendarSelected;
-        private int _careerScheduleSeason = -1;
-        private RectTransform _careerStandingsRows;
-        private Selectable _careerStandingsRegion;
-        private Text _careerStandingsHeading;
-        private Button _careerHigherPage, _careerOwnPage, _careerLowerPage;
-        private int? _careerStandingsFirst;
-        private int _careerStandingsSeason = -1;
-        private CareerStandingsPage _careerStandingsPage;
-        private int _careerStandingsShownFirst = -1, _careerStandingsShownCount = -1;
-        private uint? _careerCalendarDay;
-        private CareerCalendarWeek _careerWeek;
-        private int? _careerFixtureFirst;
-        private CareerFixturePage _careerPage;
-        private ScrollRect _careerSquadScroll, _careerAvailabilityScroll;
-        private Selectable _careerSquadHeading, _careerAvailabilityHeading;
-        private Button _openCareerSquad, _openCareerAvailability, _careerSquadBack, _careerAvailabilityBack;
-        private Text _careerSquadClub, _careerAvailabilityClub, _careerLineup, _careerRosterTitle, _careerRoster;
-        private Text _careerInjuries, _careerSuspensions;
-        private RectTransform _careerRosterRegion, _careerSuspensionsRegion;
+        private Selectable _careerFocusReturn, _careerNewHeading, _careerLoadHeading;
+        private readonly List<Text> _careerNotices = new List<Text>();
+        private readonly List<Text> _careerStatuses = new List<Text>();
+        private readonly List<Button> _careerIdleButtons = new List<Button>();
+        private readonly List<Button> _careerClubButtons = new List<Button>();
+        private readonly List<Text> _careerClubBadges = new List<Text>(), _careerClubNotes = new List<Text>();
+        private readonly List<Button> _careerLoadButtons = new List<Button>();
+        private Button _careerContinue, _careerStart, _careerRetry, _demoButton;
+        private Text _careerContinueNote, _careerClubCount, _careerChoice, _careerClubEmpty;
+        private Text _careerClubBadge, _careerClubName, _careerClubTarget, _careerClubStrength;
+        private RectTransform _careerClubs, _careerClubDetail;
+        private ScrollRect _careerClubScroll;
+        // A scroll area inside a page: focusing one of its controls brings the area itself into the page's view too.
+        private readonly Dictionary<ScrollRect, ScrollRect> _outerScrolls = new Dictionary<ScrollRect, ScrollRect>();
+        // The part of a focused card that arrow keys scroll while it scrolls on its own.
+        private readonly Dictionary<Selectable, ScrollRect> _regionScrolls = new Dictionary<Selectable, ScrollRect>();
 
         private string C(string role) => _careerText.Label(role);
+
         private Button CareerControl(Transform parent, string text, Action action, ScrollRect scroll,
-            S0UiFactory.ControlKind kind = S0UiFactory.ControlKind.Secondary)
+            S0UiFactory.ControlKind kind = S0UiFactory.ControlKind.Secondary) =>
+            RegisterCareerControl(_ui.Button(parent, text, () => RunCareer(action), kind), scroll);
+
+        private Button RegisterCareerControl(Button button, ScrollRect scroll)
         {
-            Button button = _ui.Button(parent, text, () =>
-            {
-                if (_career.IsBusy) return;
-                try { action(); _careerUiError = null; }
-                catch (InvalidOperationException exception) { _careerUiError = exception.Message; }
-                if (_career.IsBusy && _view.Screen == _careerLastScreen)
-                    _careerFocusReturn = EventSystem.current?.currentSelectedGameObject?.GetComponent<Selectable>();
-                _applyVisibility();
-                RefreshCareer(true);
-            }, kind);
             Register(button, scroll, S0FocusNavigation.Role.Action);
             _careerIdleButtons.Add(button);
             return button;
         }
 
-        private void BuildCareer(ClientCareerCoordinator career, RectTransform menu, GameObject home,
+        // The screen's main action keeps its width while its label changes, with the label in the middle.
+        private void WideAction(Button button)
+        {
+            button.gameObject.AddComponent<LayoutElement>().minWidth = _ui.Px(S0UiConstants.PROGRESS_MIN_WIDTH);
+            button.GetComponent<VerticalLayoutGroup>().childAlignment = TextAnchor.MiddleCenter;
+        }
+
+        private void RunCareer(Action action)
+        {
+            if (_career.IsBusy) return;
+            Selectable selected = EventSystem.current?.currentSelectedGameObject?.GetComponent<Selectable>();
+            try { action(); _careerUiError = null; }
+            catch (InvalidOperationException exception) { _careerUiError = exception.Message; }
+            // A save closes the career menu it was chosen in, so focus returns to where that left it.
+            if (selected != null && !selected.gameObject.activeInHierarchy)
+                selected = EventSystem.current?.currentSelectedGameObject?.GetComponent<Selectable>();
+            if (_career.IsBusy)
+                _careerFocusReturn = selected;
+            _applyVisibility();
+            RefreshCareer(true);
+        }
+
+        private RectTransform CareerShell(GameObject root)
+        {
+            RectTransform shell = _ui.Shell(root.transform);
+            _owned.Add(shell.parent.gameObject);
+            return shell;
+        }
+
+        /// <summary>The error line under a top bar; it takes no room while there is nothing to report.</summary>
+        private void AddCareerNotice(RectTransform shell) => _careerNotices.Add(_ui.Reason(shell, true));
+
+        /// <summary>The footer: context on the left, what the client is doing (or a key hint) on the right.</summary>
+        private Text AddCareerFooter(RectTransform shell)
+        {
+            S0FlowRow footer = _ui.ShellBar("Footer", shell, S0UiConstants.FOOTER_HEIGHT, false);
+            Text context = _ui.Label(footer.transform, "", S0UiFactory.TextStyle.Small);
+            Text status = _ui.Label(footer.transform, "", S0UiFactory.TextStyle.Small);
+            footer.RightGroup = status.rectTransform;
+            _careerStatuses.Add(status);
+            return context;
+        }
+
+        private S0ScrollArea CareerScroll(RectTransform card, S0PanelGrid grid, ScrollRect page, out RectTransform content)
+        {
+            S0ScrollArea area = _ui.ScrollArea(card, grid, out content);
+            _outerScrolls.Add(area.Scroll, page);
+            return area;
+        }
+
+        /// <summary>Makes a card one Tab stop whose scrolling part the arrow keys move.</summary>
+        private void CareerRegion(RectTransform card, ScrollRect page, S0ScrollArea area = null)
+        {
+            // Rows fill the card's width, so its outline is drawn after them.
+            card.Find("Border")?.SetAsLastSibling();
+            var anchor = card.gameObject.AddComponent<Selectable>();
+            anchor.navigation = new Navigation { mode = Navigation.Mode.None };
+            anchor.transition = Selectable.Transition.None;
+            Register(anchor, page, S0FocusNavigation.Role.Region);
+            if (area != null)
+                _regionScrolls.Add(anchor, area.Scroll);
+        }
+
+        private void BuildCareer(ClientCareerCoordinator career, GameObject menu, GameObject home,
             GameObject setup, GameObject load, Func<ulong> seed)
         {
             _career = career;
             _careerText = career.ScreenText;
-            _careerNotices.Add(_ui.Reason(menu, true));
-            CareerControl(menu, C("new"), () => career.OpenNewCareer(seed()), _menuScroll, S0UiFactory.ControlKind.Primary);
-            _careerContinue = CareerControl(menu, C("continue"), career.ContinueCareer, _menuScroll);
-            CareerControl(menu, C("load"), career.OpenLoadCareer, _menuScroll);
-            _careerRetry = CareerControl(menu, C("retry"), career.Initialize, _menuScroll);
-            RectTransform n = Page(setup, out _careerNewScroll, S0UiConstants.ENTRY_MAX_WIDTH);
-            _careerNewHeading = Heading(n, C("new"), _careerNewScroll);
-            _careerNotices.Add(_ui.Reason(n, true));
-            _careerChoice = _ui.Label(n, "");
-            CareerControl(n, C("back"), career.CancelNewCareer, _careerNewScroll);
-            _careerClubs = _ui.Column("Career clubs", n);
-            _careerStart = CareerControl(n, C("start"), career.StartCareer, _careerNewScroll, S0UiFactory.ControlKind.Primary);
-            RectTransform l = Page(load, out _careerLoadScroll, S0UiConstants.ENTRY_MAX_WIDTH);
-            _careerLoadHeading = Heading(l, C("load"), _careerLoadScroll);
-            _careerNotices.Add(_ui.Reason(l, true));
+            BuildCareerMenu(menu, seed);
+            BuildNewCareer(setup);
+            BuildLoadCareer(load);
+            BuildSeason(home);
+        }
+
+        // Main Menu mockup: wordmark bar, title and actions on the left, emblem panel on the right.
+        private void BuildCareerMenu(GameObject root, Func<ulong> seed)
+        {
+            RectTransform shell = CareerShell(root);
+            _ui.Label(_ui.ShellBar("Top bar", shell, S0UiConstants.BAR_HEIGHT, true).transform, C("brand.title"), S0UiFactory.TextStyle.Identity);
+            AddCareerNotice(shell);
+            S0PanelGrid grid = _ui.Grid("Main menu", shell, out _menuScroll);
+            RectTransform entry = _ui.GridColumn(grid, "Menu entry", S0UiConstants.MENU_COLUMN_WIDTH, 2);
+            entry.gameObject.AddComponent<S0MaxWidth>().MaxWidth = _ui.Px(S0UiConstants.MENU_COLUMN_WIDTH);
+            var layout = entry.GetComponent<VerticalLayoutGroup>();
+            layout.childAlignment = TextAnchor.MiddleLeft;
+            layout.spacing = S0UiConstants.GAP;
+            _menuHeading = Heading(entry, L("heading.menu"), _menuScroll, S0UiFactory.TextStyle.Strong);
+            _menuHeading.GetComponent<Text>().color = S0UiConstants.FOCUS_COLOR;
+            _ui.Label(entry, C("brand.title"), S0UiFactory.TextStyle.Brand);
+            _ui.Label(entry, C("brand.subtitle"), S0UiFactory.TextStyle.Secondary);
+            RectTransform rule = _ui.Node("Title rule", entry);
+            rule.gameObject.AddComponent<LayoutElement>().minHeight = S0UiConstants.PADDING * 2;
+            _ui.Strip(rule, 1, S0UiConstants.BADGE_LARGE, S0UiConstants.RULE_COLOR).rectTransform.offsetMin = new Vector2(0, S0UiConstants.PADDING * 2 - S0UiConstants.ACCENT_BAR_WIDTH);
+            _careerContinue = MenuControl(entry, C("continue"), _career.ContinueCareer, out _careerContinueNote);
+            MenuControl(entry, C("new"), () => _career.OpenNewCareer(seed()), out Text newNote, S0UiFactory.ControlKind.Primary);
+            newNote.color = S0UiConstants.TEXT_COLOR;
+            S0UiFactory.Set(newNote, C("note.new"));
+            MenuControl(entry, C("load"), _career.OpenLoadCareer, out Text loadNote);
+            S0UiFactory.Set(loadNote, C("note.load"));
+            _careerRetry = CareerControl(entry, C("retry"), _career.Initialize, _menuScroll);
+            _demoButton = Control(entry, L("action.demo"), _view.OpenSetup, _menuScroll);
+            S0UiFactory.Set(_ui.ButtonNote(_demoButton, S0UiConstants.BAR_HEIGHT * 2), C("note.demo"));
+            _ui.Label(entry, L("context.menu"), S0UiFactory.TextStyle.Small);
+            BuildMenuEmblem(grid);
+            AddCareerFooter(shell);
+        }
+
+        private Button MenuControl(Transform parent, string text, Action action, out Text note,
+            S0UiFactory.ControlKind kind = S0UiFactory.ControlKind.Secondary)
+        {
+            Button button = CareerControl(parent, text, action, _menuScroll, kind);
+            note = _ui.ButtonNote(button, S0UiConstants.BAR_HEIGHT * 2);
+            return button;
+        }
+
+        // The mockup's art-independent fallback: pitch lines and the XI mark. Decoration only.
+        private void BuildMenuEmblem(S0PanelGrid grid)
+        {
+            RectTransform hero = _ui.GridColumn(grid, "Emblem", S0UiConstants.MENU_COLUMN_WIDTH, 3);
+            RectTransform frame = _ui.Node("Emblem frame", hero);
+            S0UiFactory.Fill(frame, S0UiConstants.SURFACE_COLOR);
+            var size = frame.gameObject.AddComponent<LayoutElement>();
+            size.minHeight = _ui.Px(S0UiConstants.EMBLEM_SIZE + S0UiConstants.BAR_HEIGHT * 2);
+            size.flexibleHeight = 1;
+            RectTransform pitch = _ui.Node("Pitch lines", frame);
+            S0UiFactory.Stretch(pitch);
+            float inset = _ui.Px(S0UiConstants.BAR_HEIGHT);
+            pitch.offsetMin = new Vector2(inset, inset);
+            pitch.offsetMax = new Vector2(-inset, -inset);
+            _ui.Border(pitch, S0UiConstants.CARD_LINE_COLOR, false);
+            RectTransform halfway = _ui.Node("Halfway line", pitch);
+            halfway.anchorMin = new Vector2(0.5f, 0);
+            halfway.anchorMax = new Vector2(0.5f, 1);
+            halfway.sizeDelta = new Vector2(1, 0);
+            S0UiFactory.Fill(halfway, S0UiConstants.CARD_LINE_COLOR);
+            RectTransform ring = _ui.Node("Centre circle", pitch);
+            float side = _ui.Px(S0UiConstants.EMBLEM_SIZE);
+            ring.sizeDelta = new Vector2(side, side);
+            _ui.Ring(ring, S0UiConstants.RULE_COLOR, Mathf.RoundToInt(side));
+            Text mark = _ui.Label(ring, C("brand.badge"), S0UiFactory.TextStyle.Brand);
+            mark.alignment = TextAnchor.MiddleCenter;
+            S0UiFactory.Stretch(mark.rectTransform);
+            _ui.Border(frame, S0UiConstants.CARD_LINE_COLOR, false);
+        }
+
+        // New Career mockup: scrolling club list, detail of the chosen club, pinned action bar.
+        private void BuildNewCareer(GameObject root)
+        {
+            RectTransform shell = CareerShell(root);
+            S0FlowRow bar = _ui.ShellBar("Top bar", shell, S0UiConstants.BAR_HEIGHT, true);
+            _careerNewHeading = Heading(bar.transform, C("new"), null, S0UiFactory.TextStyle.Identity);
+            _careerClubCount = _ui.Label(bar.transform, "", S0UiFactory.TextStyle.Small);
+            bar.RightGroup = _careerClubCount.rectTransform;
+            AddCareerNotice(shell);
+            S0PanelGrid grid = _ui.Grid("New career", shell, out ScrollRect page);
+            RectTransform left = _ui.GridColumn(grid, "Clubs column", S0UiConstants.SIDE_COLUMN_MIN + S0UiConstants.BAR_HEIGHT, 1);
+            RectTransform list = _ui.Card("Clubs card", left, C("choose.title"), out _, out _);
+            _careerClubScroll = CareerScroll(list, grid, page, out _careerClubs).Scroll;
+            _careerClubs.name = "Career clubs";
+            RectTransform right = _ui.GridColumn(grid, "Club column", S0UiConstants.CENTRE_COLUMN_MIN, 2);
+            RectTransform card = _ui.Column("Club card", right);
+            S0UiFactory.Fill(card, S0UiConstants.SURFACE_COLOR);
+            card.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1;
+            _careerClubEmpty = _ui.Label(card, "");
+            _careerClubDetail = _ui.Column("Club detail", card, S0UiConstants.GAP);
+            _careerClubDetail.GetComponent<VerticalLayoutGroup>().spacing = S0UiConstants.PADDING * 2;
+            RectTransform identity = _ui.Row("Club identity", _careerClubDetail);
+            identity.GetComponent<HorizontalLayoutGroup>().spacing = S0UiConstants.PADDING;
+            _careerClubBadge = _ui.Badge(identity, S0UiConstants.BADGE_LARGE);
+            _careerClubName = _ui.Label(identity, "", S0UiFactory.TextStyle.Title);
+            Flexible(_careerClubName, 1);
+            RectTransform facts = _ui.Row("Club facts", _careerClubDetail, TextAnchor.UpperLeft);
+            _careerClubTarget = ClubFact(facts, C("club.target"));
+            _careerClubStrength = ClubFact(facts, C("club.strength"));
+            _ui.Border(card, S0UiConstants.CARD_LINE_COLOR, false);
+            CareerRegion(card, page);
+            S0FlowRow actions = _ui.ShellBar("Action bar", shell, S0UiConstants.ACTION_BAR_HEIGHT, false);
+            CareerControl(actions.transform, C("back"), _career.CancelNewCareer, null);
+            _careerChoice = _ui.Label(actions.transform, "");
+            actions.RightGroup = _careerChoice.rectTransform;
+            _careerStart = CareerControl(actions.transform, C("start"), _career.StartCareer, null, S0UiFactory.ControlKind.Primary);
+            WideAction(_careerStart);
+            AddCareerFooter(shell);
+        }
+
+        private Text ClubFact(Transform facts, string label)
+        {
+            RectTransform fact = _ui.Column("Club fact", facts, 0);
+            Flexible(fact, 1);
+            _ui.Label(fact, label, S0UiFactory.TextStyle.Secondary);
+            return _ui.Label(fact, "", S0UiFactory.TextStyle.Identity);
+        }
+
+        private void BuildLoadCareer(GameObject root)
+        {
+            RectTransform shell = CareerShell(root);
+            _careerLoadHeading = Heading(_ui.ShellBar("Top bar", shell, S0UiConstants.BAR_HEIGHT, true).transform, C("load"), null,
+                S0UiFactory.TextStyle.Identity);
+            AddCareerNotice(shell);
+            S0PanelGrid grid = _ui.Grid("Load career", shell, out ScrollRect page);
+            RectTransform column = _ui.GridColumn(grid, "Saves column", S0UiConstants.SIDE_COLUMN_MIN, 1);
+            RectTransform card = _ui.Card("Saves card", column, C("load.saves"), out _, out _);
+            S0ScrollArea area = CareerScroll(card, grid, page, out RectTransform slots);
             for (int i = 0; i < CareerSaveSlots.SlotCount; i++)
             {
                 CareerSaveSlot slot = (CareerSaveSlot)i;
-                _careerLoadButtons.Add(CareerControl(l, "", () => career.LoadCareer(slot), _careerLoadScroll));
+                Button button = CareerControl(slots, "", () => _career.LoadCareer(slot), area.Scroll, S0UiFactory.ControlKind.Row);
+                button.gameObject.AddComponent<LayoutElement>().minHeight = _ui.Px(S0UiConstants.BAR_HEIGHT);
+                _careerLoadButtons.Add(button);
             }
-            CareerControl(l, C("back"), career.CancelLoadCareer, _careerLoadScroll);
-            RectTransform h = Page(home, out _careerHomeScroll);
-            _careerHomeHeading = Heading(h, C("home"), _careerHomeScroll);
-            _careerNotices.Add(_ui.Reason(h, true));
-            _careerSummary = _ui.Label(h, "");
-            _careerProgress = CareerControl(h, "", career.Progress, _careerHomeScroll);
-            _careerRoundResults = _ui.Label(h, "");
-            _openCareerSquad = CareerControl(h, C("squad"), career.OpenCareerSquad, _careerHomeScroll);
-            _openCareerAvailability = CareerControl(h, C("availability"), career.OpenCareerAvailability, _careerHomeScroll);
-            BuildCareerSquadPages(home);
-            BuildCareerSchedule(h);
-            _ui.Label(h, C("warning"));
-            for (int i = 1; i <= ClientAppConstants.CAREER_MANUAL_SLOT_COUNT; i++)
-            {
-                CareerSaveSlot slot = (CareerSaveSlot)i;
-                CareerControl(h, _careerText.Text.Format("save", "save", i), () => career.SaveTo(slot), _careerHomeScroll);
-            }
-            CareerControl(h, C("quit"), career.QuitToMainMenu, _careerHomeScroll);
-            _careerStandings = _ui.Column("League standings", h, 0);
-            _ui.Label(_careerStandings, C("table"), S0UiFactory.TextStyle.Subheading);
-            // The page heading and rows form one Tab stop. Focus shows its top even when it is taller than the window,
-            // and arrow keys scroll it, so a page is readable whatever the row heights.
-            RectTransform region = _ui.Column("Standings page", _careerStandings, 0);
-            _careerStandingsRegion = region.gameObject.AddComponent<Selectable>();
-            _careerStandingsRegion.navigation = new Navigation { mode = Navigation.Mode.None };
-            _careerStandingsRegion.transition = Selectable.Transition.None;
-            Register(_careerStandingsRegion, _careerHomeScroll, S0FocusNavigation.Role.Region);
-            _revealGroups[_careerStandingsRegion] = _careerStandings;
-            _careerStandingsHeading = _ui.Label(region, "");
-            _careerStandingsRows = _ui.Column("Standings rows", region, 0);
-            _careerTableCells = new string[_careerText.TableHeaders.Count];
-            Text[] headers = CreateCareerTableRow(S0UiFactory.TextStyle.Strong);
-            for (int i = 0; i < headers.Length; i++)
-                S0UiFactory.Set(headers[i], _careerText.TableHeaders[i]);
-            // The paging controls follow the rows: they are the last Tab stops on Career Home, and Reveal scrolls
-            // only far enough to show the focused control, so controls below the page bring the page into view.
-            RectTransform paging = _ui.Column("Standings navigation", _careerStandings, 0);
-            _careerHigherPage = CareerControl(paging, C("table.page.previous"),
-                () => _careerStandingsFirst = _careerStandingsPage.PreviousFirst, _careerHomeScroll);
-            _careerOwnPage = CareerControl(paging, C("table.page.current"),
-                () => _careerStandingsFirst = null, _careerHomeScroll);
-            _careerLowerPage = CareerControl(paging, C("table.page.next"),
-                () => _careerStandingsFirst = _careerStandingsPage.NextFirst, _careerHomeScroll);
-            _revealGroups[_careerHigherPage] = _careerStandings;
-            _revealGroups[_careerOwnPage] = _careerStandings;
-            _revealGroups[_careerLowerPage] = _careerStandings;
+
+            CareerControl(_ui.ShellBar("Action bar", shell, S0UiConstants.ACTION_BAR_HEIGHT, false).transform, C("back"),
+                _career.CancelLoadCareer, null);
+            AddCareerFooter(shell);
         }
 
-        private void BuildCareerSquadPages(GameObject home)
-        {
-            RectTransform squad = Page(home, out _careerSquadScroll);
-            _careerSquadScroll.gameObject.SetActive(false);
-            _careerSquadHeading = Heading(squad, C("squad"), _careerSquadScroll);
-            _careerNotices.Add(_ui.Reason(squad, true));
-            _careerSquadBack = CareerControl(squad, C("squad.back"), _career.CloseCareerSquad, _careerSquadScroll);
-            _careerSquadClub = _ui.Label(squad, "", S0UiFactory.TextStyle.Strong);
-            RectTransform lineup = CareerReadRegion(squad, _careerSquadScroll, "Starting XI");
-            _ui.Label(lineup, C("squad.lineup"), S0UiFactory.TextStyle.Subheading);
-            _careerLineup = _ui.Label(lineup, "");
-            _careerRosterRegion = CareerReadRegion(squad, _careerSquadScroll, "Squad players");
-            _careerRosterTitle = _ui.Label(_careerRosterRegion, "", S0UiFactory.TextStyle.Subheading);
-            _careerRoster = _ui.Label(_careerRosterRegion, "");
+        private Selectable CareerHeading(ScreenId screen) => IsCareerSeason(screen) ? _careerClubHeading :
+            screen == ClientScreens.NewCareer ? _careerNewHeading : screen == ClientScreens.LoadCareer ? _careerLoadHeading : null;
 
-            RectTransform availability = Page(home, out _careerAvailabilityScroll);
-            _careerAvailabilityScroll.gameObject.SetActive(false);
-            _careerAvailabilityHeading = Heading(availability, C("availability"), _careerAvailabilityScroll);
-            _careerNotices.Add(_ui.Reason(availability, true));
-            _careerAvailabilityBack = CareerControl(availability, C("squad.back"), _career.CloseCareerAvailability,
-                _careerAvailabilityScroll);
-            _careerAvailabilityClub = _ui.Label(availability, "", S0UiFactory.TextStyle.Strong);
-            RectTransform injuries = CareerReadRegion(availability, _careerAvailabilityScroll, "Injuries");
-            _ui.Label(injuries, C("availability.injuries"), S0UiFactory.TextStyle.Subheading);
-            _careerInjuries = _ui.Label(injuries, "");
-            _careerSuspensionsRegion = CareerReadRegion(availability, _careerAvailabilityScroll, "League suspensions");
-            _ui.Label(_careerSuspensionsRegion, C("availability.suspensions"), S0UiFactory.TextStyle.Subheading);
-            _careerSuspensions = _ui.Label(_careerSuspensionsRegion, "");
-        }
-
-        private RectTransform CareerReadRegion(Transform parent, ScrollRect scroll, string name)
-        {
-            RectTransform region = _ui.Panel(name, parent);
-            var anchor = region.gameObject.AddComponent<Selectable>();
-            anchor.navigation = new Navigation { mode = Navigation.Mode.None };
-            anchor.transition = Selectable.Transition.None;
-            Register(anchor, scroll, S0FocusNavigation.Role.Region);
-            return region;
-        }
-
-        private void RefreshCareerSquadPages(ScreenId screen, in CareerHomeViewModel home)
-        {
-            ClientScreenVisibility visibility = ClientScreenVisibility.From(screen);
-            _careerHomeScroll.gameObject.SetActive(visibility.CareerHome);
-            _careerSquadScroll.gameObject.SetActive(visibility.CareerSquad);
-            _careerAvailabilityScroll.gameObject.SetActive(visibility.CareerAvailability);
-            bool canInspect = home.HasCareer && _career.IsInitialized && !_career.IsBusy;
-            _openCareerSquad.interactable = canInspect;
-            _openCareerAvailability.interactable = canInspect;
-
-            CareerSquadViewModel squad = _career.Squad;
-            if (visibility.CareerSquad)
-            {
-                _careerSquadClub.gameObject.SetActive(squad.HasSquad);
-                _careerRosterRegion.gameObject.SetActive(squad.HasSquad);
-                S0UiFactory.Set(_careerSquadClub, squad.ClubName ?? string.Empty);
-                S0UiFactory.Set(_careerLineup, _careerText.SquadLineup(in squad));
-                S0UiFactory.Set(_careerRosterTitle, C(squad.HasStartingEleven ? "squad.others" : "squad.roster"));
-                S0UiFactory.Set(_careerRoster, _careerText.SquadRoster(in squad));
-            }
-            else if (visibility.CareerAvailability)
-            {
-                _careerAvailabilityClub.gameObject.SetActive(squad.HasSquad);
-                _careerSuspensionsRegion.gameObject.SetActive(squad.HasSquad);
-                S0UiFactory.Set(_careerAvailabilityClub, squad.ClubName ?? string.Empty);
-                S0UiFactory.Set(_careerInjuries, _careerText.SquadInjuries(in squad));
-                S0UiFactory.Set(_careerSuspensions, _careerText.SquadSuspensions(in squad));
-            }
-        }
-
-        private Text[] CreateCareerTableRow(S0UiFactory.TextStyle style)
-        {
-            RectTransform row = _ui.Row("Standings row", _careerStandingsRows, TextAnchor.UpperLeft);
-            var cells = new Text[_careerTableCells.Length];
-            for (int i = 0; i < cells.Length; i++)
-            {
-                bool isClub = i == 1;
-                Text cell = _ui.Label(row, "", style);
-                cell.alignment = isClub ? TextAnchor.UpperLeft : TextAnchor.UpperRight;
-                var size = cell.gameObject.AddComponent<LayoutElement>();
-                size.minWidth = size.preferredWidth = 0;
-                size.flexibleWidth = isClub ? 5 : 1;
-                cells[i] = cell;
-            }
-            return cells;
-        }
-
-        private void RefreshCareerResults(in CareerHomeViewModel home)
-        {
-            string scores = _careerText.RoundResults(in home);
-            _careerRoundResults.gameObject.SetActive(scores.Length != 0);
-            S0UiFactory.Set(_careerRoundResults, scores);
-            _careerStandings.gameObject.SetActive(home.HasCareer);
-            if (!home.HasCareer)
-            {
-                _careerStandingsFirst = null;
-                _careerStandingsSeason = -1;
-                return;
-            }
-
-            if (home.SeasonNumber != _careerStandingsSeason)
-            {
-                _careerStandingsSeason = home.SeasonNumber;
-                _careerStandingsFirst = null;
-            }
-
-            _careerStandingsPage = _careerStandingsFirst.HasValue
-                ? CareerStandingsPage.At(in home, _careerStandingsFirst.Value)
-                : CareerStandingsPage.Current(in home);
-            bool pageChanged = _careerStandingsPage.First != _careerStandingsShownFirst ||
-                               _careerStandingsPage.Count != _careerStandingsShownCount;
-            _careerStandingsShownFirst = _careerStandingsPage.First;
-            _careerStandingsShownCount = _careerStandingsPage.Count;
-            S0UiFactory.Set(_careerStandingsHeading, _careerText.StandingsHeading(in home, in _careerStandingsPage));
-            RefreshSchedulePaging(_career.IsInitialized && !_career.IsBusy, _careerStandingsPage.HasPrevious,
-                _careerStandingsPage.HasNext, _careerHigherPage, _careerOwnPage, _careerLowerPage);
-
-            while (_careerTableRows.Count < home.Table.Count)
-                _careerTableRows.Add(CreateCareerTableRow(S0UiFactory.TextStyle.Body));
-
-            int pageEnd = _careerStandingsPage.First + _careerStandingsPage.Count;
-            for (int i = 0; i < _careerTableRows.Count; i++)
-            {
-                Text[] cells = _careerTableRows[i];
-                bool visible = i >= _careerStandingsPage.First && i < pageEnd;
-                cells[0].transform.parent.gameObject.SetActive(visible);
-                if (!visible)
-                    continue;
-
-                _careerText.WriteTableRow(in home, i, _careerTableCells);
-                for (int column = 0; column < cells.Length; column++)
-                    S0UiFactory.Set(cells[column], _careerTableCells[column]);
-            }
-
-            // A new page changes the height above the paging controls, so reveal the focused control again once
-            // the new rows are in place; a control that stays selected would otherwise be left off screen.
-            Selectable focused = EventSystem.current?.currentSelectedGameObject?.GetComponent<Selectable>();
-            if (pageChanged && focused != null && _revealGroups.TryGetValue(focused, out RectTransform group) &&
-                group == _careerStandings)
-                Focus(focused);
-        }
-
-        private void BuildCareerSchedule(RectTransform home)
-        {
-            _careerScheduleToggle = CareerControl(home, C("schedule"),
-                () => _isCareerScheduleOpen = !_isCareerScheduleOpen, _careerHomeScroll);
-            _careerSchedule = _ui.Panel("Career schedule", home);
-            _careerFixtures = CareerControl(_careerSchedule, C("schedule.list"),
-                () => _isCareerCalendarSelected = false, _careerHomeScroll);
-            _careerCalendar = CareerControl(_careerSchedule, C("schedule.calendar"),
-                () => _isCareerCalendarSelected = true, _careerHomeScroll);
-            _careerPageControls = _ui.Column("Fixture navigation", _careerSchedule, 0);
-            _careerPreviousPage = CareerControl(_careerPageControls, C("schedule.page.previous"),
-                () => _careerFixtureFirst = _careerPage.PreviousFirst, _careerHomeScroll);
-            _careerCurrentPage = CareerControl(_careerPageControls, C("schedule.page.current"),
-                () => _careerFixtureFirst = null, _careerHomeScroll);
-            _careerNextPage = CareerControl(_careerPageControls, C("schedule.page.next"),
-                () => _careerFixtureFirst = _careerPage.NextFirst, _careerHomeScroll);
-            _careerWeekControls = _ui.Column("Calendar navigation", _careerSchedule, 0);
-            _careerPreviousWeek = CareerControl(_careerWeekControls, C("schedule.previous"),
-                () => _careerCalendarDay = _careerWeek.PreviousWeek, _careerHomeScroll);
-            _careerCurrentWeek = CareerControl(_careerWeekControls, C("schedule.current"),
-                () => _careerCalendarDay = null, _careerHomeScroll);
-            _careerNextWeek = CareerControl(_careerWeekControls, C("schedule.next"),
-                () => _careerCalendarDay = _careerWeek.NextWeek, _careerHomeScroll);
-            _careerScheduleText = _ui.Label(_careerSchedule, "");
-            _careerSchedule.gameObject.SetActive(false);
-        }
-
-        private void RefreshCareerSchedule(ScreenId screen, in CareerHomeViewModel home)
-        {
-            if (!home.HasCareer)
-            {
-                _isCareerScheduleOpen = false;
-                _isCareerCalendarSelected = false;
-                _careerScheduleSeason = -1;
-            }
-
-            bool showSchedule = screen == ClientScreens.CareerHome && home.HasCareer && _isCareerScheduleOpen;
-            _careerScheduleToggle.interactable = home.HasCareer && _career.IsInitialized && !_career.IsBusy;
-            _ui.SetSelected(_careerScheduleToggle, _isCareerScheduleOpen);
-            _careerSchedule.gameObject.SetActive(showSchedule);
-            if (!showSchedule)
-            {
-                return;
-            }
-
-            if (home.SeasonNumber != _careerScheduleSeason)
-            {
-                _careerScheduleSeason = home.SeasonNumber;
-                _careerCalendarDay = null;
-                _careerFixtureFirst = null;
-            }
-
-            _ui.SetSelected(_careerFixtures, !_isCareerCalendarSelected);
-            _ui.SetSelected(_careerCalendar, _isCareerCalendarSelected);
-            _careerWeekControls.gameObject.SetActive(_isCareerCalendarSelected);
-            _careerPageControls.gameObject.SetActive(!_isCareerCalendarSelected);
-            bool canBrowse = _career.IsInitialized && !_career.IsBusy;
-            if (_isCareerCalendarSelected)
-            {
-                _careerWeek = CareerCalendarWeek.At(in home, _careerCalendarDay ?? home.WorldDay);
-                S0UiFactory.Set(_careerScheduleText, _careerText.Calendar(in home, in _careerWeek));
-                RefreshSchedulePaging(canBrowse, _careerWeek.PreviousWeek != _careerWeek.FirstDay,
-                    _careerWeek.NextWeek != _careerWeek.FirstDay,
-                    _careerPreviousWeek, _careerCurrentWeek, _careerNextWeek);
-            }
-            else
-            {
-                _careerPage = _careerFixtureFirst.HasValue
-                    ? CareerFixturePage.At(in home, _careerFixtureFirst.Value)
-                    : CareerFixturePage.Current(in home);
-                S0UiFactory.Set(_careerScheduleText, _careerText.FixtureList(in home, in _careerPage));
-                RefreshSchedulePaging(canBrowse, _careerPage.HasPrevious, _careerPage.HasNext,
-                    _careerPreviousPage, _careerCurrentPage, _careerNextPage);
-            }
-        }
-
-        // Shared by week and fixture paging: a disabled end control keeps focus in the group by moving it to
-        // the current-page control, so a keyboard user is never stranded on an unavailable button.
-        private void RefreshSchedulePaging(bool canBrowse, bool hasPrevious, bool hasNext,
-            Button previous, Button current, Button next)
-        {
-            GameObject selected = EventSystem.current?.currentSelectedGameObject;
-            previous.interactable = canBrowse && hasPrevious;
-            next.interactable = canBrowse && hasNext;
-            if (canBrowse && ((!hasPrevious && selected == previous.gameObject) ||
-                              (!hasNext && selected == next.gameObject)))
-            {
-                Focus(current);
-            }
-        }
-
-        private Selectable CareerHeading(ScreenId screen) => screen == ClientScreens.CareerHome ? _careerHomeHeading :
-            screen == ClientScreens.NewCareer ? _careerNewHeading : screen == ClientScreens.LoadCareer ? _careerLoadHeading :
-            screen == ClientScreens.CareerSquad ? _careerSquadHeading :
-            screen == ClientScreens.CareerAvailability ? _careerAvailabilityHeading : null;
-
-        private static bool IsCareerInspectionScreen(ScreenId screen) =>
-            screen == ClientScreens.CareerSquad || screen == ClientScreens.CareerAvailability;
+        private bool IsCareerSeason(ScreenId screen) => _career != null && ClientScreenVisibility.From(screen).CareerSeasonRoot;
 
         private void RefreshCareer(bool force = false)
         {
             if (_career == null) return;
             ScreenId screen = _view.Screen;
             if (!force && _careerRevision == _career.Revision && _careerLastScreen == screen) return;
-            ScreenId previousScreen = _careerLastScreen;
-            bool changedScreen = previousScreen != screen;
+            bool changedScreen = _careerRevision < 0 || _careerLastScreen != screen;
             _careerRevision = _career.Revision;
             _careerLastScreen = screen;
-            foreach (Button button in _careerIdleButtons) button.interactable = _career.IsInitialized && !_career.IsBusy;
-            _demoButton.interactable = !_career.IsBusy;
-            _careerRetry.gameObject.SetActive(!_career.IsInitialized);
-            _careerRetry.interactable = !_career.IsInitialized && !_career.IsBusy;
-            _careerContinue.interactable = _career.CanContinue;
-            _careerStart.interactable = _career.CanStart;
+            bool canAct = _career.IsInitialized && !_career.IsBusy;
+            foreach (Button button in _careerIdleButtons) button.interactable = canAct;
             CareerHomeViewModel home = _career.Home;
-            _careerProgress.interactable = home.HasCareer && !home.IsProgressBlocked && !_career.IsBusy && home.NextAction != CareerProgressAction.None;
-            _ui.SetButton(_careerProgress, _careerText.Progress(home.NextAction));
-            S0UiFactory.Set(_careerSummary, _careerText.Summary(in home));
-            RefreshCareerResults(in home);
-            RefreshCareerSchedule(screen, in home);
-            RefreshCareerSquadPages(screen, in home);
-            NewCareerViewModel preview = _career.NewCareer;
-            int clubs = preview.Clubs == null ? 0 : preview.Clubs.Count;
-            while (_careerClubButtons.Count < clubs)
-            {
-                int index = _careerClubButtons.Count;
-                _careerClubButtons.Add(CareerControl(_careerClubs, "", () =>
-                    _career.SelectClub(_career.NewCareer.Clubs[index].ClubId), _careerNewScroll));
-            }
-            for (int i = 0; i < _careerClubButtons.Count; i++)
-            {
-                Button button = _careerClubButtons[i];
-                button.gameObject.SetActive(i < clubs);
-                button.interactable = !_career.IsBusy;
-                if (i >= clubs) continue;
-                bool selected = preview.HasSelection && preview.SelectedClubId == preview.Clubs[i].ClubId;
-                _ui.SetSelected(button, selected);
-                _ui.SetButton(button, _careerText.Text.Format("club." + i, selected ? "selected" : "select", preview.Clubs[i].Name));
-            }
-            _careerChoice.gameObject.SetActive(clubs > 0);
-            if (clubs > 0)
-                S0UiFactory.Set(_careerChoice, preview.HasSelection ? C("selection.ready") : C("choose"));
-            var slots = _career.Load.Slots;
-            bool present = slots != null;
-            for (int i = 0; i < _careerLoadButtons.Count; i++)
-            {
-                Button button = _careerLoadButtons[i];
-                button.gameObject.SetActive(present);
-                button.interactable = present && !_career.IsBusy && slots[i].IsLoadable;
-                if (present) _ui.SetButton(button, _careerText.Slot(slots[i]));
-            }
-            string notice = _career.IsBusy ? C("busy") : _careerUiError ?? _career.LastError ?? _career.LastProjectionError ??
+            RefreshCareerMenu();
+            RefreshNewCareer(canAct);
+            RefreshLoadCareer(canAct);
+            bool isSeason = IsCareerSeason(screen);
+            bool changedPage = RefreshSeason(screen, in home);
+            string notice = _careerUiError ?? _career.LastError ?? _career.LastProjectionError ??
                 (home.AutosaveError != null ? _careerText.Text.Format("autosave", "autosave.error", home.AutosaveError) :
-                screen == ClientScreens.MainMenu && _career.IsInitialized && present && !_career.Load.CanContinue ? C("no_save") : "");
+                screen == ClientScreens.MainMenu && canAct && _career.Load.Slots != null && !_career.Load.CanContinue ? C("no_save") : "");
             foreach (Text label in _careerNotices) S0UiFactory.SetBoxed(label, notice);
+            string status = _career.IsBusy ? C("busy") : isSeason ? _careerText.LastAction(in home) : C("hint");
+            foreach (Text label in _careerStatuses) S0UiFactory.Set(label, status);
+            if (changedScreen || changedPage)
+                SettleCareerLayout();
+            if (changedPage)
+                RevealCareerRow();
+
             Selectable heading = screen == ClientScreens.MainMenu ? _menuHeading : CareerHeading(screen);
-            if ((changedScreen || _career.IsBusy) && heading != null)
-            {
-                if (screen == ClientScreens.CareerHome && previousScreen == ClientScreens.CareerSquad)
-                    Focus(_openCareerSquad);
-                else if (screen == ClientScreens.CareerHome && previousScreen == ClientScreens.CareerAvailability)
-                    Focus(_openCareerAvailability);
-                else
-                    Focus(heading);
-            }
-            // These pages own their heading and return focus. A later presenter revision must not
-            // send focus back to the Home heading after the inspection opener has been restored.
-            if (changedScreen && (IsCareerInspectionScreen(screen) || IsCareerInspectionScreen(previousScreen)))
+            bool isWithinSeason = isSeason && _wasCareerSeason;
+            if (_career.IsBusy || (changedScreen && !isWithinSeason))
+                Focus(heading);
+            else if (changedPage)
+                Focus(_careerTabs[(int)_careerPage]);
+            // The season pages own their focus: a later presenter revision must not send it back to the heading.
+            if (changedScreen && isWithinSeason)
                 _lastScreen = screen;
+            _wasCareerSeason = isSeason;
             if (!_career.IsBusy && _careerFocusReturn != null)
             {
                 if (!changedScreen && string.IsNullOrEmpty(notice) && heading != null &&
@@ -477,6 +327,94 @@ namespace TacticalDirector.MatchClientUnity
                 _careerFocusReturn = null;
             }
             RecoverFocus();
+        }
+
+        private void RefreshCareerMenu()
+        {
+            _demoButton.interactable = !_career.IsBusy;
+            _careerRetry.gameObject.SetActive(!_career.IsInitialized);
+            _careerRetry.interactable = !_career.IsInitialized && !_career.IsBusy;
+            _careerContinue.interactable = _career.CanContinue;
+            S0UiFactory.Set(_careerContinueNote, _careerText.ContinueNote(_career.Load));
+        }
+
+        private void RefreshNewCareer(bool canAct)
+        {
+            NewCareerViewModel preview = _career.NewCareer;
+            int clubs = preview.Clubs == null ? 0 : preview.Clubs.Count;
+            while (_careerClubButtons.Count < clubs)
+            {
+                int index = _careerClubButtons.Count;
+                Button button = CareerControl(_careerClubs, "", () => _career.SelectClub(_career.NewCareer.Clubs[index].ClubId),
+                    _careerClubScroll, S0UiFactory.ControlKind.Row);
+                button.interactable = canAct;
+                _careerClubBadges.Add(_ui.ButtonBadge(button));
+                _careerClubNotes.Add(_ui.ButtonNote(button, S0UiConstants.BAR_HEIGHT * 2));
+                button.gameObject.AddComponent<LayoutElement>().minHeight = _ui.Px(S0UiConstants.LIST_ROW_HEIGHT);
+                _careerClubButtons.Add(button);
+            }
+
+            int chosen = -1;
+            for (int i = 0; i < _careerClubButtons.Count; i++)
+            {
+                Button button = _careerClubButtons[i];
+                button.gameObject.SetActive(i < clubs);
+                if (i >= clubs) continue;
+                bool isSelected = preview.HasSelection && preview.SelectedClubId == preview.Clubs[i].ClubId;
+                if (isSelected) chosen = i;
+                _ui.SetSelected(button, isSelected);
+                _ui.SetButton(button, preview.Clubs[i].Name);
+                S0UiFactory.Set(_careerClubBadges[i], CareerScreenText.Initials(preview.Clubs[i].Name));
+                S0UiFactory.Set(_careerClubNotes[i], isSelected ? C("selected") : "");
+            }
+
+            RovingTabStop(_careerClubButtons, Mathf.Max(0, chosen));
+            S0UiFactory.Set(_careerClubCount, clubs > 0 ? _careerText.Text.Format("choose.count", "choose.count", clubs) : "");
+            S0UiFactory.Set(_careerClubEmpty, clubs > 0 ? C("choose.none") : "");
+            _careerClubEmpty.gameObject.SetActive(chosen < 0);
+            _careerClubDetail.gameObject.SetActive(chosen >= 0);
+            _careerStart.interactable = _career.CanStart;
+            S0UiFactory.Set(_careerChoice, clubs == 0 ? "" : chosen < 0 ? C("choose") : C("selection.ready"));
+            if (chosen < 0) return;
+            S0UiFactory.Set(_careerClubBadge, CareerScreenText.Initials(preview.Clubs[chosen].Name));
+            S0UiFactory.Set(_careerClubName, preview.Clubs[chosen].Name);
+            S0UiFactory.Set(_careerClubTarget, _careerText.Text.Format("club.target", "position.target", preview.DefaultObjectivePosition));
+            S0UiFactory.Set(_careerClubStrength, _careerText.Text.Format("club.strength", "club.rank", preview.StrengthRank(chosen), clubs));
+        }
+
+        private void RefreshLoadCareer(bool canAct)
+        {
+            var slots = _career.Load.Slots;
+            for (int i = 0; i < _careerLoadButtons.Count; i++)
+            {
+                Button button = _careerLoadButtons[i];
+                button.gameObject.SetActive(slots != null);
+                button.interactable = slots != null && canAct && slots[i].IsLoadable;
+                if (slots != null) _ui.SetButton(button, _careerText.Slot(slots[i]));
+            }
+        }
+
+        // A long list is one Tab stop; arrow keys move within it (see ChoiceArrow).
+        private void RovingTabStop(List<Button> rows, int stop)
+        {
+            for (int i = 0; i < rows.Count; i++)
+                _focusRoles[rows[i]] = i == stop ? S0FocusNavigation.Role.Action : S0FocusNavigation.Role.Anchor;
+        }
+
+        // A page that has just become visible measures its cards before the frame is drawn, so it never appears
+        // in one arrangement and jumps to another.
+        private void SettleCareerLayout()
+        {
+            for (int pass = 0; pass < 3; pass++)
+            {
+                Canvas.ForceUpdateCanvases();
+                bool changed = false;
+                foreach (S0ScrollArea area in GetComponentsInChildren<S0ScrollArea>(false))
+                    changed |= area.Sync();
+                if (!changed && pass > 0) break;
+            }
+
+            Canvas.ForceUpdateCanvases();
         }
     }
 }
@@ -496,4 +434,6 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.11 | 2026-11-20 | — | PR #557 review: the page heading and rows are one Region Tab stop (top shown on focus, arrow keys scroll it), the paging controls reveal the whole standings block when it fits, and a page change reveals the focused control after the new rows are laid out. |
 // | 1.12 | 2026-12-21 | — | Bind Squad and Availability pages with scroll regions and Back focus restoration. |
 // | 1.13 | 2026-12-21 | — | Keep opener focus on the inspection routes without changing earlier career entry routes. |
+// | 1.14 | 2026-12-27 | — | Rebuild Main Menu, New Career and Load Career on the mockup shell (fixed bars, card grid, own-scrolling lists); move the season pages to S0ScreensBehaviour.Season.cs. |
+// | 1.15 | 2026-12-28 | — | PR #606 review: the Continue note names the save it loads, also while the career is busy. |
 #endregion
