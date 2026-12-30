@@ -1,6 +1,9 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 29, 2026 (PR #606 merged with main; third review) (v2.419) — **New (with its `.meta`):**
+**Last Updated:** December 30, 2026 (adversarial review of PRs #598 to #606) (v2.420) — **New:** `docs/tracking/adversarial-review-pr598-606.md` (v1.0).
+**Modified:** `docs/tracking/CHANGELOG.md` and this manifest. Documentation only.
+
+**Last Updated (prior):** December 29, 2026 (PR #606 merged with main; third review) (v2.419) — **New (with its `.meta`):**
 `src/match-client-unity/tests/S0ScrollRectTests.cs` (v1.0). **Removed (with its `.meta`):** `src/match-client-unity/S0Label.cs`.
 **Modified:** `src/match-client-unity/S0Text.cs` (v1.1), `S0ScrollRect.cs` (v1.1), `S0UiFactory.cs` (v1.6; both sides combined),
 `tests/S0TextTests.cs` (v1.1), `README.md`; `docs/agent-guides/project-reference.md`, `docs/tracking/open-issues.md`, `CHANGELOG.md`,
@@ -4800,6 +4803,7 @@ account: `docs/tracking/spec-error-log.md` v2.39.
 | `docs/tracking/architecture-governance/schemas/proof-artifact.schema.json` | Canonical reusable four-class proof artifact schema with execution truth, closure, freshness, and conditional perturbation records. |
 | `docs/tracking/architecture-governance/schemas/review-ledger.schema.json` | Canonical durable review-run/finding/status-history schema. |
 | `docs/tracking/architecture-governance/schemas/temporary-activation-baseline.schema.json` | Canonical finite activation-baseline schema; strict state is sealed and mechanically empty. |
+| `docs/tracking/adversarial-review-pr598-606.md` | **FINDINGS** (Dec 30, 2026) — round 1 adversarial review of PRs #598 to #606 at `9294da9b`: 2 High, 26 Medium, 34 Low, each with location and proposed fix. Authorizes no work. |
 | `docs/tracking/football-manager-gap-analysis.md` | **ANALYSIS** (Dec 25, 2026) — consolidated comparison of System XI with the Football Manager series: gap register, shared causes, ownership conflicts and open questions. Authorizes no work. |
 | `docs/tracking/fm-gap-analysis-20261225/` (9 files) | README and the eight area reports behind the gap analysis, with citations. The consolidated document wins where they differ. |
 | `docs/tracking/moving-time-forward-design.md` | **DIRECTION SET** (Dec 27, 2026) — design 4: Continue and Skip to, the day's list of events, what stops the calendar, one order for the end of a season, news page and separate saves. |

@@ -12,7 +12,17 @@ break it, and do not edit historical entries.
 
 ---
 
-> **Last Updated:** December 29, 2026 (PR #606 merged with main; third review) — Merged main `6efa705b` (PR #605) and fixed two findings from a review of
+> **Last Updated:** December 30, 2026 (adversarial review of PRs #598 to #606) — **Documentation only: findings recorded, nothing fixed.**
+> [`adversarial-review-pr598-606.md`](adversarial-review-pr598-606.md) holds round 1 of a review of everything merged in PRs #598 to #606, read at `9294da9b`:
+> 2 High, 26 Medium, 34 Low. No finding breaks a career or a match today. Both High findings are in PM-3 designs: the rating and clubs designs use different
+> scales, and the first youth intake does not fit a full group.
+> **Checked:** 38 of the 39 .NET suites at `9294da9b`, 0 failed (Linux, non-certifying). The match-engine suite was not run locally; the pull request gate on
+> GitHub is green at that commit. High and Medium findings were checked against the source.
+> **Not checked:** nothing was run in Unity. Most Low findings are as their reviewer reported them.
+> **Not done:** no fix, no `ERR-` entry and no open issue. The counts stay 52 active / 93 archived.
+> **Determinism:** no source change.
+
+> **Last Updated (prior):** December 29, 2026 (PR #606 merged with main; third review) — Merged main `6efa705b` (PR #605) and fixed two findings from a review of
 > `91e0ceab`, both confirmed. (1) The branch conflicted with main: #605's `S0Text` fixed wrapped lines while this branch had its own label class. There is now
 > one label: `S0Text` measures and draws at one width and also keeps its wrapped height as its minimum, so `S0Label` is gone. (2) Diagonal trackpad input could
 > scroll the page while the list under the pointer still had rows, because the list looked only at the vertical part of the gesture. It now uses the
