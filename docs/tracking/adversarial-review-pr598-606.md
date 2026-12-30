@@ -16,12 +16,14 @@
 - A finding against approved specification text still needs its `ERR-` entry when it is fixed.
 
 ## High
+
 - **H1 · [design] Rating and clubs designs use different scales** — `docs/tracking/position-rating-design.md:73,96; clubs-and-transfers-design.md:53,59,61,166`. The rating design puts an average starter at about 11.6. The clubs design prices everything with 10 = average starter. Re-running the market model on the rating scale raises clubs in trouble from 0.9% to 34.0% of club-seasons (design limit: under 5%). Map clash 19 plans a re-run of the youth model only. (slice H; reproduced by the orchestrator)
   *Fix:* State in #27 the average rating of a created player and of an average starter, express every "10" and "450" relative to it, and re-run the market model before map step 7.
 - **H2 · [design] First youth intake is refused at every club** — `docs/tracking/youth-growth-facilities-design.md:73-80,105; docs/specs/youth-academy-intake/appendices.md:48`. Groups start full at 24, six players arrive March 1 to 20, and nobody ages out until June 30. #42 refuses intake into a full group. The model adds the intake after releases, so its "no group passed 24" does not test the design. With the cap enforced, the reviewer measured 14% of arrivals refused over 30 seasons. (slice H; confirmed from text and model order)
   *Fix:* Set ACADEMY_COHORT_CAPACITY to 30 in step Y3, add it to the amendment table, and correct line 105 and the model order.
 
 ## Medium
+
 - **M1 · ERR-003-013 draw rule has no test** — `src/collision-system/tests/CollisionSystemTests.cs:404; docs/specs/collision-system/section-5-part-1.md:365`. The spec says a failed fall sets a stumble and keeps one draw per active agent, and ticks the row as covered. Restoring the old extra draw in CollisionResponse.cs leaves the suite at 44 passed, 0 failed. An extra draw shifts every later pair in the pass, which breaks replay. (slice D; reproduced)
   *Fix:* Run one response beside a cloned RNG. Assert the final RNG state, that agent 1 draws first, and that stumble == !fall in the fall band.
 - **M2 · PM-2 driver check passes with key parts of driver v2.7 broken** — `tools/pm2-acceptance/driver-check/Harness.cs.txt:145-146`. The new nested-list case asserts failures >= 0, which is always true. Five deliberate faults in the driver still print HARNESS OK. The harness also never runs CheckStandings (pre-existing), the core of checklist item 2. HARNESS OK is the gate before a host booking of about five to six hours. (slices C and D; confirmed from source)
@@ -76,6 +78,7 @@
   *Fix:* Drop one direction or amend FR-HS-025 before #45 T3.
 
 ## Low
+
 - **L1 · Division decoder accepts impossible standings** — `src/competition/RoundRobinDivision.cs:200-220`. Two clubs that only met each other can have rows that do not mirror. The comment says such cases cannot be separated; some can. (slice A)
   *Fix:* Store goals per fixture in COMP v2 and recompute, or correct the comment and Appendix B.
 - **L2 · A saved division does not record its season** — `src/season-save/SeasonCompetitionRoundRobin.cs:98-135`. A division built for season 3 can be swapped with season 0. (slice A)
