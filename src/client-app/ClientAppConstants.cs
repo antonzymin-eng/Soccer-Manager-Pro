@@ -1,6 +1,7 @@
 // File:     src/client-app/ClientAppConstants.cs
 // Created:  2026-08-07
-// Modified: 2026-12-21
+// Modified: 2026-12-29 (New Career club details)
+// Modified (prior): 2026-12-21
 // Modified (prior): 2026-11-05 (H1: [CROSS] client wage guard)
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P5a (screen-catalogue home, owner
@@ -85,6 +86,15 @@ namespace TacticalDirector.ClientApp
         /// </summary>
         public const int CAREER_SLOT_META_FORMAT_VERSION = 2;
 
+        /// <summary>[FIXED] Tenths in one year: average ages are shown to one decimal place.</summary>
+        public const int AGE_TENTHS = 10;
+
+        /// <summary>
+        /// [FIXED] The strongest and the weakest <c>1 / n</c> of a league get their own line on New Career
+        /// (mockup: 4 clubs of 20).
+        /// </summary>
+        public const int CLUB_OUTLOOK_BANDS = 5;
+
         #endregion
 
         #region Cross
@@ -115,4 +125,5 @@ namespace TacticalDirector.ClientApp
 // | 1.4     | 2026-11-05 | —      | H1: [CROSS] MAX_OFFER_WAGE_PER_PERIOD = #40                    |
 // |         |            |        | ClubFinancesBudgetCeilingMax (client offer guard).             |
 // | 1.5 | 2026-12-21 | — | Allocate the two PM-2 squad screen identities. |
+// | 1.6 | 2026-12-29 | — | AGE_TENTHS and CLUB_OUTLOOK_BANDS for the New Career club details. |
 #endregion

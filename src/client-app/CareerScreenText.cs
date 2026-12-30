@@ -1,6 +1,7 @@
 // File:     src/client-app/CareerScreenText.cs
 // Created:  2026-11-03
-// Modified: 2026-12-29 (availability read from the squad snapshot only)
+// Modified: 2026-12-29 (Options, Credits, Exit game and the club details)
+// Modified (prior): 2026-12-29 (availability read from the squad snapshot only)
 // Modified (prior): 2026-12-28 (name the save Continue loads; no all-clear without squad data)
 // Modified (prior): 2026-12-27 (per-panel text for the mockup layout; full-table heading)
 // Modified (prior): 2026-12-21
@@ -39,6 +40,13 @@ namespace TacticalDirector.ClientApp
             R("choose.title", "Choose your club"), R("choose.count", "{0} clubs", "I"),
             R("choose.none", "Choose a club to see what the board expects."),
             R("club.target", "Board target"), R("club.strength", "Squad strength"),
+            R("club.average_age", "Average age"), R("club.age", "{0}.{1}", "II"),
+            R("club.eleven", "Starting eleven"), R("club.eleven.order", "Strongest player first"),
+            R("club.column.age", "Age"), R("club.player.age", "{0}", "I"), R("club.player", "{0} {1}", "SS"),
+            R("outlook.strongest", "One of the strongest squads in the league."),
+            R("outlook.top_half", "A squad good enough for the top half."),
+            R("outlook.stretch", "A top-half finish would be an achievement."),
+            R("outlook.weakest", "One of the weakest squads in the league."),
             R("club.rank", "{0} of {1}", "II"), R("position.target", "Position {0} or better", "I"),
             R("warning", "Saves may become incompatible until the release-readiness checkpoint. Keep a manual save before leaving."),
             R("day", "Advance one day"), R("matchday", "Resolve matchday (on Career Home)"), R("season", "Start next season"),
@@ -55,6 +63,12 @@ namespace TacticalDirector.ClientApp
             R("note.new", "Choose a club"), R("note.none", "No career save"),
             R("note.load", "Browse saves"), R("note.demo", "One match"),
             R("load.saves", "Saves"),
+            R("options", "Options"), R("options.done", "Done"),
+            R("options.screen", "Full screen: {0}", "S"), R("options.on", "On"), R("options.off", "Off"),
+            R("options.text", "Text size: {0}%", "I"), R("options.percent", "{0}%", "I"),
+            R("options.reload", "A new text size reloads the Main Menu when you choose Done."),
+            R("credits", "Credits"), R("credits.engine", "Made with Unity."), R("close", "Close"),
+            R("exit", "Exit game"), R("exit.title", "Exit game?"), R("exit.note", "The game will close."), R("cancel", "Cancel"),
             R("season.played", "Season {0} | {1} of {2} played", "III"),
             R("attention", "Needs attention"), R("attention.injured", "Injured players: {0}", "I"),
             R("attention.target", "Board target: position {0} or better", "I"),
@@ -226,6 +240,21 @@ namespace TacticalDirector.ClientApp
             load.CanContinue ? SlotName(load.LatestSlot, "continue.name") : load.Slots == null ? "" : Label("note.none");
 
         /// <summary>
+        /// The Main Menu's warning that no save can be loaded. A first start has nothing to warn about:
+        /// <see cref="ContinueNote"/> already says that there is no save.
+        /// </summary>
+        public string SavesNote(in LoadCareerViewModel load)
+        {
+            if (load.Slots == null || load.CanContinue) return "";
+            foreach (CareerSlotSummary slot in load.Slots)
+            {
+                if (slot.State != CareerSlotState.Empty) return Label("no_save");
+            }
+
+            return "";
+        }
+
+        /// <summary>
         /// Home's availability line: "Everyone is available" only when squad data proves it, a notice when that data is
         /// missing, or nothing when the injury and suspension counts say it. Both counts come from the squad snapshot,
         /// because Home keeps its last good snapshot when its own projection fails.
@@ -305,6 +334,21 @@ namespace TacticalDirector.ClientApp
         /// <summary>A fixture's status in words.</summary>
         public string FixtureStatus(in CareerFixtureView fixture, uint currentDay) =>
             Label(fixture.IsPlayed ? "schedule.played" : fixture.WorldDay == currentDay ? "schedule.matchday" : "schedule.upcoming");
+
+        /// <summary>What the squad's strength rank means, in one sentence; rank 1 is the strongest of <paramref name="clubs"/>.</summary>
+        public string ClubOutlook(int rank, int clubs)
+        {
+            int band = clubs / ClientAppConstants.CLUB_OUTLOOK_BANDS;
+            return Label(rank <= band ? "outlook.strongest" : rank <= clubs / 2 ? "outlook.top_half" :
+                rank <= clubs - band ? "outlook.stretch" : "outlook.weakest");
+        }
+
+        /// <summary>The position of one player of a previewed eleven.</summary>
+        public string Position(NewCareerClubDetail.Player player) => Label("position." + player.Position);
+
+        /// <summary>The squad's average age, to one decimal place.</summary>
+        public string AverageAge(NewCareerClubDetail club) => Text.Format("club.age", "club.age",
+            club.AverageAgeTenths / ClientAppConstants.AGE_TENTHS, club.AverageAgeTenths % ClientAppConstants.AGE_TENTHS);
 
         /// <summary>Up to two initials for a club's neutral placeholder badge; "FC" is not an initial.</summary>
         public static string Initials(string clubName)
@@ -536,4 +580,5 @@ namespace TacticalDirector.ClientApp
 // | 1.13 | 2026-12-27 | — | Text for the mockup layout: per-panel labels, cells and badges replace the Summary, RoundResults, FixtureList and squad text blocks; the standings heading covers the whole table. |
 // | 1.14 | 2026-12-28 | — | PR #606 review: ContinueNote names the save Continue loads (note.continue removed); AvailabilityNote gives the all-clear only from loaded squad data. |
 // | 1.15 | 2026-12-29 | — | PR #606 second review: AvailabilityNote takes both counts from the squad snapshot. |
+// | 1.16 | 2026-12-29 | — | Main Menu Options, Credits and Exit game; New Career outlook, average age and starting eleven; SavesNote warns only when a save exists. |
 #endregion

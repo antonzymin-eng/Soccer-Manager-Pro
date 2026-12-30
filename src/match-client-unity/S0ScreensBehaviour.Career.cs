@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0ScreensBehaviour.Career.cs
 // Created:  2026-11-03
-// Modified: 2026-12-28 (card region helper shared with Match View)
+// Modified: 2026-12-29 (Main Menu green, highlight and more actions; New Career club details)
+// Modified (prior): 2026-12-28 (card region helper shared with Match View)
 // Modified (prior): 2026-12-28 (Main Menu names the save Continue loads)
 // Modified (prior): 2026-12-27 (mockup layout: shell bars, card grid, Main Menu, New Career and Load Career)
 // Modified (prior): 2026-12-21
@@ -39,10 +40,12 @@ namespace TacticalDirector.MatchClientUnity
         private readonly List<Button> _careerClubButtons = new List<Button>();
         private readonly List<Text> _careerClubBadges = new List<Text>(), _careerClubNotes = new List<Text>();
         private readonly List<Button> _careerLoadButtons = new List<Button>();
-        private Button _careerContinue, _careerStart, _careerRetry, _demoButton;
-        private Text _careerContinueNote, _careerClubCount, _careerChoice, _careerClubEmpty;
-        private Text _careerClubBadge, _careerClubName, _careerClubTarget, _careerClubStrength;
+        private Button _careerContinue, _careerNew, _careerStart, _careerRetry, _demoButton;
+        private Text _careerContinueNote, _careerNewNote, _careerClubCount, _careerChoice, _careerClubEmpty;
+        private Text _careerClubBadge, _careerClubName, _careerClubTarget, _careerClubStrength, _careerClubOutlook, _careerClubAge;
         private RectTransform _careerClubs, _careerClubDetail;
+        private S0TextTable _careerClubEleven;
+        private static readonly float[] ClubPlayerShares = { 3f, 2f, 1f };
         private ScrollRect _careerClubScroll;
         // A scroll area inside a page: focusing one of its controls brings the area itself into the page's view too.
         private readonly Dictionary<ScrollRect, ScrollRect> _outerScrolls = new Dictionary<ScrollRect, ScrollRect>();
@@ -156,23 +159,23 @@ namespace TacticalDirector.MatchClientUnity
             rule.gameObject.AddComponent<LayoutElement>().minHeight = S0UiConstants.PADDING * 2;
             _ui.Strip(rule, 1, S0UiConstants.BADGE_LARGE, S0UiConstants.RULE_COLOR).rectTransform.offsetMin = new Vector2(0, S0UiConstants.PADDING * 2 - S0UiConstants.ACCENT_BAR_WIDTH);
             _careerContinue = MenuControl(entry, C("continue"), _career.ContinueCareer, out _careerContinueNote);
-            MenuControl(entry, C("new"), () => _career.OpenNewCareer(seed()), out Text newNote, S0UiFactory.ControlKind.Primary);
-            newNote.color = S0UiConstants.TEXT_COLOR;
-            S0UiFactory.Set(newNote, C("note.new"));
+            _careerNew = MenuControl(entry, C("new"), () => _career.OpenNewCareer(seed()), out _careerNewNote);
+            S0UiFactory.Set(_careerNewNote, C("note.new"));
             MenuControl(entry, C("load"), _career.OpenLoadCareer, out Text loadNote);
             S0UiFactory.Set(loadNote, C("note.load"));
             _careerRetry = CareerControl(entry, C("retry"), _career.Initialize, _menuScroll);
             _demoButton = Control(entry, L("action.demo"), _view.OpenSetup, _menuScroll);
             S0UiFactory.Set(_ui.ButtonNote(_demoButton, S0UiConstants.BAR_HEIGHT * 2), C("note.demo"));
             _ui.Label(entry, L("context.menu"), S0UiFactory.TextStyle.Small);
+            BuildSheetOpeners(entry);
             BuildMenuEmblem(grid);
             AddCareerFooter(shell);
+            BuildSheets(shell.parent);
         }
 
-        private Button MenuControl(Transform parent, string text, Action action, out Text note,
-            S0UiFactory.ControlKind kind = S0UiFactory.ControlKind.Secondary)
+        private Button MenuControl(Transform parent, string text, Action action, out Text note)
         {
-            Button button = CareerControl(parent, text, action, _menuScroll, kind);
+            Button button = CareerControl(parent, text, action, _menuScroll);
             note = _ui.ButtonNote(button, S0UiConstants.BAR_HEIGHT * 2);
             return button;
         }
@@ -182,7 +185,7 @@ namespace TacticalDirector.MatchClientUnity
         {
             RectTransform hero = _ui.GridColumn(grid, "Emblem", S0UiConstants.MENU_COLUMN_WIDTH, 3);
             RectTransform frame = _ui.Node("Emblem frame", hero);
-            S0UiFactory.Fill(frame, S0UiConstants.SURFACE_COLOR);
+            S0UiFactory.Fill(frame, S0UiConstants.EMBLEM_COLOR);
             var size = frame.gameObject.AddComponent<LayoutElement>();
             size.minHeight = _ui.Px(S0UiConstants.EMBLEM_SIZE + S0UiConstants.BAR_HEIGHT * 2);
             size.flexibleHeight = 1;
@@ -191,16 +194,36 @@ namespace TacticalDirector.MatchClientUnity
             float inset = _ui.Px(S0UiConstants.BAR_HEIGHT);
             pitch.offsetMin = new Vector2(inset, inset);
             pitch.offsetMax = new Vector2(-inset, -inset);
-            _ui.Border(pitch, S0UiConstants.CARD_LINE_COLOR, false);
+            for (int i = 1; i < S0UiConstants.EMBLEM_STRIPES; i += 2)
+            {
+                RectTransform stripe = _ui.Node("Stripe", pitch);
+                stripe.anchorMin = new Vector2((float)i / S0UiConstants.EMBLEM_STRIPES, 0);
+                stripe.anchorMax = new Vector2((float)(i + 1) / S0UiConstants.EMBLEM_STRIPES, 1);
+                stripe.sizeDelta = Vector2.zero;
+                S0UiFactory.Fill(stripe, S0UiConstants.EMBLEM_STRIPE_COLOR);
+            }
+
+            _ui.Border(pitch, S0UiConstants.EMBLEM_LINE_COLOR, false);
             RectTransform halfway = _ui.Node("Halfway line", pitch);
             halfway.anchorMin = new Vector2(0.5f, 0);
             halfway.anchorMax = new Vector2(0.5f, 1);
             halfway.sizeDelta = new Vector2(1, 0);
-            S0UiFactory.Fill(halfway, S0UiConstants.CARD_LINE_COLOR);
+            S0UiFactory.Fill(halfway, S0UiConstants.EMBLEM_LINE_COLOR);
             RectTransform ring = _ui.Node("Centre circle", pitch);
             float side = _ui.Px(S0UiConstants.EMBLEM_SIZE);
             ring.sizeDelta = new Vector2(side, side);
-            _ui.Ring(ring, S0UiConstants.RULE_COLOR, Mathf.RoundToInt(side));
+            _ui.Ring(ring, S0UiConstants.EMBLEM_RING_COLOR, Mathf.RoundToInt(side));
+            RectTransform inner = _ui.Node("Inner circle", ring);
+            inner.sizeDelta = ring.sizeDelta * S0UiConstants.EMBLEM_INNER_SHARE;
+            _ui.Ring(inner, S0UiConstants.EMBLEM_LINE_COLOR, Mathf.RoundToInt(side));
+            for (int axis = 0; axis < 2; axis++)
+            {
+                RectTransform line = _ui.Node("Cross line", ring);
+                float length = Mathf.Round(side * S0UiConstants.EMBLEM_CROSS_SHARE);
+                line.sizeDelta = axis == 0 ? new Vector2(length, 1) : new Vector2(1, length);
+                S0UiFactory.Fill(line, S0UiConstants.EMBLEM_CROSS_COLOR);
+            }
+
             Text mark = _ui.Label(ring, C("brand.badge"), S0UiFactory.TextStyle.Brand);
             mark.alignment = TextAnchor.MiddleCenter;
             S0UiFactory.Stretch(mark.rectTransform);
@@ -231,11 +254,23 @@ namespace TacticalDirector.MatchClientUnity
             RectTransform identity = _ui.Row("Club identity", _careerClubDetail);
             identity.GetComponent<HorizontalLayoutGroup>().spacing = S0UiConstants.PADDING;
             _careerClubBadge = _ui.Badge(identity, S0UiConstants.BADGE_LARGE);
-            _careerClubName = _ui.Label(identity, "", S0UiFactory.TextStyle.Title);
-            Flexible(_careerClubName, 1);
+            RectTransform title = _ui.Column("Club title", identity, 0);
+            Flexible(title, 1);
+            _careerClubName = _ui.Label(title, "", S0UiFactory.TextStyle.Title);
+            _careerClubOutlook = _ui.Label(title, "", S0UiFactory.TextStyle.Secondary);
             RectTransform facts = _ui.Row("Club facts", _careerClubDetail, TextAnchor.UpperLeft);
             _careerClubTarget = ClubFact(facts, C("club.target"));
             _careerClubStrength = ClubFact(facts, C("club.strength"));
+            _careerClubAge = ClubFact(facts, C("club.average_age"));
+            RectTransform eleven = _ui.Column("Club eleven", _careerClubDetail, 0);
+            RectTransform heading = _ui.Row("Eleven heading", eleven);
+            Flexible(_ui.Label(heading, C("club.eleven"), S0UiFactory.TextStyle.Strong), 1);
+            _ui.Label(heading, C("club.eleven.order"), S0UiFactory.TextStyle.Small);
+            Text[] titles = S0TextTable.Heading(_ui, eleven, ClubPlayerShares);
+            S0UiFactory.Set(titles[0], C("squad.column.name"));
+            S0UiFactory.Set(titles[1], C("squad.column.position"));
+            S0UiFactory.Set(titles[2], C("club.column.age"));
+            _careerClubEleven = new S0TextTable(_ui, LinedColumn("Eleven rows", eleven), "Player row", S0UiConstants.TABLE_ROW_HEIGHT, ClubPlayerShares);
             _ui.Border(card, S0UiConstants.CARD_LINE_COLOR, false);
             CardRegion(card, page);
             S0FlowRow actions = _ui.ShellBar("Action bar", shell, S0UiConstants.ACTION_BAR_HEIGHT, false);
@@ -301,7 +336,7 @@ namespace TacticalDirector.MatchClientUnity
             bool changedPage = RefreshSeason(screen, in home);
             string notice = _careerUiError ?? _career.LastError ?? _career.LastProjectionError ??
                 (home.AutosaveError != null ? _careerText.Text.Format("autosave", "autosave.error", home.AutosaveError) :
-                screen == ClientScreens.MainMenu && canAct && _career.Load.Slots != null && !_career.Load.CanContinue ? C("no_save") : "");
+                screen == ClientScreens.MainMenu && canAct ? _careerText.SavesNote(_career.Load) : "");
             foreach (Text label in _careerNotices) S0UiFactory.SetBoxed(label, notice);
             string status = _career.IsBusy ? C("busy") : isSeason ? _careerText.LastAction(in home) : C("hint");
             foreach (Text label in _careerStatuses) S0UiFactory.Set(label, status);
@@ -337,6 +372,18 @@ namespace TacticalDirector.MatchClientUnity
             _careerRetry.interactable = !_career.IsInitialized && !_career.IsBusy;
             _careerContinue.interactable = _career.CanContinue;
             S0UiFactory.Set(_careerContinueNote, _careerText.ContinueNote(_career.Load));
+            // Until the saves are read, nothing is suggested, so the highlight never jumps.
+            bool isRead = _career.Load.Slots != null;
+            Suggest(_careerContinue, _careerContinueNote, isRead && _career.Load.CanContinue);
+            Suggest(_careerNew, _careerNewNote, isRead && !_career.Load.CanContinue);
+            foreach (Button opener in _sheetOpeners)
+                opener.interactable = !_career.IsBusy;
+        }
+
+        private void Suggest(Button button, Text note, bool isSuggested)
+        {
+            _ui.SetSuggested(button, isSuggested);
+            note.color = isSuggested ? S0UiConstants.TEXT_COLOR : S0UiConstants.SECONDARY_COLOR;
         }
 
         private void RefreshNewCareer(bool canAct)
@@ -380,7 +427,20 @@ namespace TacticalDirector.MatchClientUnity
             S0UiFactory.Set(_careerClubBadge, CareerScreenText.Initials(preview.Clubs[chosen].Name));
             S0UiFactory.Set(_careerClubName, preview.Clubs[chosen].Name);
             S0UiFactory.Set(_careerClubTarget, _careerText.Text.Format("club.target", "position.target", preview.DefaultObjectivePosition));
-            S0UiFactory.Set(_careerClubStrength, _careerText.Text.Format("club.strength", "club.rank", preview.StrengthRank(chosen), clubs));
+            int rank = preview.StrengthRank(chosen);
+            S0UiFactory.Set(_careerClubStrength, _careerText.Text.Format("club.strength", "club.rank", rank, clubs));
+            S0UiFactory.Set(_careerClubOutlook, _careerText.ClubOutlook(rank, clubs));
+            S0UiFactory.Set(_careerClubAge, _careerText.AverageAge(preview.SelectedClub));
+            IReadOnlyList<NewCareerClubDetail.Player> eleven = preview.SelectedClub.StartingEleven;
+            for (int i = 0; i < eleven.Count; i++)
+            {
+                Text[] cells = _careerClubEleven.Row(i);
+                S0UiFactory.Set(cells[0], _careerText.Text.Format("club.player.name." + i, "club.player", eleven[i].FirstName, eleven[i].LastName));
+                S0UiFactory.Set(cells[1], _careerText.Position(eleven[i]));
+                S0UiFactory.Set(cells[2], _careerText.Text.Format("club.player.age." + i, "club.player.age", eleven[i].Age));
+            }
+
+            _careerClubEleven.Trim(eleven.Count);
         }
 
         private void RefreshLoadCareer(bool canAct)
@@ -438,4 +498,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.14 | 2026-12-27 | — | Rebuild Main Menu, New Career and Load Career on the mockup shell (fixed bars, card grid, own-scrolling lists); move the season pages to S0ScreensBehaviour.Season.cs. |
 // | 1.15 | 2026-12-28 | — | PR #606 review: the Continue note names the save it loads, also while the career is busy. |
 // | 1.16 | 2026-12-28 | — | CareerRegion is now CardRegion, because the Match View windows use it too. |
+// | 1.17 | 2026-12-29 | — | Owner review: Main Menu in the mockup's green with Continue highlighted when a save can be loaded, and Options, Credits and Exit game; New Career shows the club's outlook, average age and starting eleven. A first start shows no save warning. |
 #endregion

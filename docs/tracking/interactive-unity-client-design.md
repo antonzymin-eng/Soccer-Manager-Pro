@@ -1,6 +1,8 @@
 # Interactive Unity Client — High-Level Implementation Plan
 
-**Last Updated:** December 28, 2026 (v0.50 — §5-P5b: Match View fills the window, or shows movable windows without a pitch.)
+**Last Updated:** December 29, 2026 (v0.51 — §5-P7: Main Menu highlight, Options, Credits and Exit game; New Career club details.)
+
+**Last Updated (prior):** December 28, 2026 (v0.50 — §5-P5b: Match View fills the window, or shows movable windows without a pitch.)
 
 **Last Updated (prior):** December 21, 2026 (v0.48 — The PM-2 Squad and Availability pinned-host checks pass at `1b7c8810`.)
 
@@ -707,7 +709,8 @@ pitch-and-rail layout of H v0.2.
 - **Not available:** goal scorers, because the engine records the last player in control, who need not be the scorer; and
   per-player match figures beyond cards and substitutions, because no producer publishes them. Career fixtures are resolved without a live match feed, so this screen serves the demo match only
   until interactive career matches exist (roadmap D-11).
-- **Due:** owner approval of the new wording and the team colours; B8/B10 frame times on the pinned host.
+- **Approved by the owner on December 29, 2026:** the new wording and the present team colours. The colours will later follow the uniforms that the teams wear ([open-issues.md](open-issues.md#team-uniform-colours)).
+- **Due:** B8/B10 frame times on the pinned host.
 
 ### P6 — Integration, cert & closed-loop scenario
 - A `#19 ScenarioRunner` cross-spec scenario: boot via `MatchSession`, inject a scripted
@@ -760,7 +763,19 @@ and a footer line. It is still UGUI; the UI Toolkit release order above is uncha
 - Menu holds the three manual saves and the return to Main Menu. Escape or a click outside closes it.
 - When the columns do not fit (a narrow window or 200% text), the cards stack and the page scrolls.
 - Left out because the career does not have the data or feature: calendar dates, form, club crests
-  (initials instead), scores before the latest round, Options, Transfers and Finances.
+  (initials instead), scores before the latest round, Transfers and Finances.
+
+**Main Menu and club details (owner review, December 29, 2026).**
+
+- One action is highlighted in the mockup's green: Continue career when a save can be loaded, otherwise New
+  career. Nothing is highlighted until the saves are read. The emblem uses the same green.
+- Options, Credits and Exit game open a pop-up. Escape or a click outside closes it. Exit game asks first,
+  and its focus starts on Cancel. All three are disabled while a career operation runs.
+- Options has full screen and text size (100, 125, 150, 175 or 200%). The size is a client setting, not part
+  of a save. The text scale is fixed for the life of the shell, so a new size reloads the scene. High contrast
+  and Colour-blind-safe colours are left out: the client has no such palettes.
+- New Career shows the selected club's outlook in words, board target, squad strength, average age and
+  starting eleven. The eleven is the one `SquadRating` says the club would field, strongest player first.
 
 **Pinned-host checks.** Compile in Unity 6000.4.9f1. From the tracked career scene
 at 100% and 200% text scale, use Tab and Shift+Tab to reach both tabs, Enter to open each page,
@@ -1269,6 +1284,7 @@ is built to avoid.
 ## Version History
 
 | Version | Date | Notes |
+| 0.51 | 2026-12-29 | §5-P7: owner review of Main Menu and New Career — green highlight, Options, Credits, Exit game and the club details. |
 | 0.50 | 2026-12-28 | §5-P5b: owner direction for Match View — full-window pitch with round players and drop-downs, or movable windows while simulating. |
 | 0.49 | 2026-12-27 | §5-P7: the career screens follow the mockups' shell and card grid; record what differs from the mockups and which receipts are for the older layout. |
 | 0.48 | 2026-12-21 | §5-P7: record the passing pinned-host checks for the Squad and Availability screens at `1b7c8810`. |

@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0UiConstants.cs
 // Created:  2026-10-08
-// Modified: 2026-12-29 (ball size on the match pitch)
+// Modified: 2026-12-29 (Main Menu green, emblem and pop-ups)
+// Modified (prior): 2026-12-29 (ball size on the match pitch)
 // Modified (prior): 2026-12-28 (Match View bar, menus and player circles)
 // Modified (prior): 2026-12-27 (mockup shell sizes and colours)
 // Modified (prior): 2026-11-20 (region arrow-key scroll share)
@@ -139,6 +140,34 @@ namespace TacticalDirector.MatchClientUnity
         internal const int MENU_COLUMN_WIDTH = 480;
         /// <summary>[FIXED] Main Menu emblem diameter in client pixels at 100% text (mockup 270px).</summary>
         internal const int EMBLEM_SIZE = 270;
+        /// <summary>[FIXED] Inner circle of the emblem, against the outer one (mockup 148px of 270px).</summary>
+        internal const float EMBLEM_INNER_SHARE = 148f / 270f;
+        /// <summary>[FIXED] Length of the emblem's cross lines, against the outer circle (mockup 330px of 270px).</summary>
+        internal const float EMBLEM_CROSS_SHARE = 330f / 270f;
+        /// <summary>[FIXED] Mowing stripes across the emblem's pitch; every second one is tinted (mockup 11% each).</summary>
+        internal const int EMBLEM_STRIPES = 9;
+        /// <summary>[FIXED] Widest Main Menu pop-up, pixels at 100% text (mockup 520px).</summary>
+        internal const int SHEET_WIDTH = 520;
+        /// <summary>[FIXED] Window size after leaving full screen, share of the display's width and height.</summary>
+        internal const float WINDOWED_SHARE = 0.75f;
+        /// <summary>[FIXED] Highlighted Main Menu action: the mockup's green (#00ff88) at 18% over the page.</summary>
+        internal static readonly Color MENU_GREEN_COLOR = Hex(0x053d33);
+        /// <summary>[FIXED] The same under the pointer: 28%.</summary>
+        internal static readonly Color MENU_GREEN_HOVER_COLOR = Hex(0x04553d);
+        /// <summary>[FIXED] Border of the highlighted Main Menu action: the mockup's green at 46% over its fill.</summary>
+        internal static readonly Color MENU_GREEN_LINE_COLOR = Hex(0x03965a);
+        /// <summary>[FIXED] Emblem panel (#0b0e13, mockup .hero-frame).</summary>
+        internal static readonly Color EMBLEM_COLOR = Hex(0x0b0e13);
+        // The emblem's faint colours are stored already mixed with the panel: the project blends in linear space, where
+        // the mockup's low opacities come out several times too bright.
+        /// <summary>[FIXED] Emblem circle: green at 24% (mockup .system-mark).</summary>
+        internal static readonly Color EMBLEM_RING_COLOR = Hex(0x08482f);
+        /// <summary>[FIXED] Emblem cross lines: green at 34%.</summary>
+        internal static readonly Color EMBLEM_CROSS_COLOR = Hex(0x07603b);
+        /// <summary>[FIXED] Emblem mowing stripes: green at 2.5%.</summary>
+        internal static readonly Color EMBLEM_STRIPE_COLOR = Hex(0x0b1416);
+        /// <summary>[FIXED] Emblem pitch lines and inner circle: white at 7%.</summary>
+        internal static readonly Color EMBLEM_LINE_COLOR = Hex(0x1c1f24);
         /// <summary>[FIXED] Upcoming fixtures listed on Career Home after the next match (mockup 5).</summary>
         internal const int COMING_UP_COUNT = 5;
         /// <summary>[FIXED] Bar, footer and column heading surface (#071a2b, mockup --bg-1).</summary>
@@ -213,4 +242,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.3     | 2026-12-27 | —      | Mockup shell: bar, card, list, badge and tag sizes and colours. |
 // | 1.4     | 2026-12-28 | —      | Match View bar, drop-downs, movable windows and player circles; the pitch and rail column widths are gone. |
 // | 1.5     | 2026-12-29 | —      | PR #607 review: ball size on the match pitch. |
+// | 1.6     | 2026-12-29 | —      | Owner review: Main Menu green highlight and emblem colours from the mockup; pop-up sizes. |
 #endregion

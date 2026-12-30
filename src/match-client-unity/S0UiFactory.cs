@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0UiFactory.cs
 // Created:  2026-10-08
-// Modified: 2026-12-29 (scroll views pass the wheel on at their end)
+// Modified: 2026-12-29 (highlighted Main Menu action)
+// Modified (prior): 2026-12-29 (scroll views pass the wheel on at their end)
 // Modified (prior): 2026-12-28 (player circles)
 // Modified (prior): 2026-12-27 (mockup shell: bars, card grid, list rows, badges and tags)
 // Modified (prior): 2026-12-27 (labels are S0Text: one width for layout and drawing)
@@ -238,6 +239,8 @@ namespace TacticalDirector.MatchClientUnity
             Bar(box, warning ? S0UiConstants.FAILURE_COLOR : S0UiConstants.FOCUS_COLOR);
             S0Text text = Label(box, "");
             text.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
+            // The accent bar stretches to the text; without this the whole box would also take the window's spare height.
+            box.gameObject.AddComponent<LayoutElement>().flexibleHeight = 0;
             box.gameObject.SetActive(false);
             return text;
         }
@@ -674,6 +677,16 @@ namespace TacticalDirector.MatchClientUnity
         /// <summary>Marks a choice selected with the gold outline (H v0.2 checked choice).</summary>
         internal void SetSelected(Button button, bool selected) => _skins[button].Selected = selected;
 
+        /// <summary>The Main Menu's suggested action is green, as in the mockup; the others keep the secondary look.</summary>
+        internal void SetSuggested(Button button, bool isSuggested)
+        {
+            ColorBlock colors = button.colors;
+            colors.normalColor = colors.selectedColor = isSuggested ? S0UiConstants.MENU_GREEN_COLOR : S0UiConstants.RAISED_COLOR;
+            colors.highlightedColor = isSuggested ? S0UiConstants.MENU_GREEN_HOVER_COLOR : S0UiConstants.HOVER_COLOR;
+            button.colors = colors;
+            _skins[button].Line = isSuggested ? S0UiConstants.MENU_GREEN_LINE_COLOR : (Color?)null;
+        }
+
         /// <summary>A one-pixel border overlay; dashed borders mark unavailable controls (H v0.2).</summary>
         internal Image Border(RectTransform target, Color color, bool dashed)
         {
@@ -771,4 +784,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.5     | 2026-12-27 | —      | Mockup shell builders: wrapping bars, card grid and scroll areas, list/table rows, neutral club badges, tags, tab and row buttons. Labels never shrink below their wrapped height. |
 // | 1.6     | 2026-12-29 | —      | PR #606 second review: shell scroll views are S0ScrollRect, which hands the wheel to the page at its end. |
 // | 1.7     | 2026-12-28 | —      | Filled and outlined circles for the players. |
+// | 1.8     | 2026-12-29 | —      | `SetSuggested` for the highlighted Main Menu action; a reason box is only as high as its text. |
 #endregion

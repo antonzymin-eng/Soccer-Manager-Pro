@@ -1,6 +1,7 @@
 // File:     src/client-app/NewCareerViewModel.cs
 // Created:  2026-10-18
-// Modified: 2026-12-27 (squad-strength rank)
+// Modified: 2026-12-29 (selected club's details)
+// Modified (prior): 2026-12-27 (squad-strength rank)
 // Modified (prior): 2026-10-18
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P7 (D-P7-1 new-game options),
@@ -37,19 +38,24 @@ namespace TacticalDirector.ClientApp
         /// <summary>The board objective a new career starts with (finish at or above this position).</summary>
         public readonly int DefaultObjectivePosition;
 
+        /// <summary>The selected club's squad summary; null while no club is selected.</summary>
+        public readonly NewCareerClubDetail SelectedClub;
+
         /// <summary>Constructs the view model.</summary>
         public NewCareerViewModel(
             ulong worldSeed,
             ReadOnlyCollection<Club> clubs,
             bool hasSelection,
             int selectedClubId,
-            int defaultObjectivePosition)
+            int defaultObjectivePosition,
+            NewCareerClubDetail selectedClub = null)
         {
             WorldSeed = worldSeed;
             Clubs = clubs;
             HasSelection = hasSelection;
             SelectedClubId = selectedClubId;
             DefaultObjectivePosition = defaultObjectivePosition;
+            SelectedClub = selectedClub;
         }
 
         /// <summary>
@@ -76,4 +82,5 @@ namespace TacticalDirector.ClientApp
 // | Version | Date       | Author | Notes                                                          |
 // | 1.0     | 2026-10-18 | —      | Initial creation (§5-P7).                                      |
 // | 1.1     | 2026-12-27 | —      | Squad-strength rank for the club detail card.                  |
+// | 1.2     | 2026-12-29 | —      | The selected club's squad summary.                             |
 #endregion

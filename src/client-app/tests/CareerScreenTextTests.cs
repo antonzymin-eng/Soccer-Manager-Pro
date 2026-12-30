@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/CareerScreenTextTests.cs
 // Created:  2026-11-03
-// Modified: 2026-12-29 (availability note counts injuries from the squad)
+// Modified: 2026-12-29 (club outlook; text sizes)
+// Modified (prior): 2026-12-29 (availability note counts injuries from the squad)
 // Modified (prior): 2026-12-28 (Continue note; availability note)
 // Modified (prior): 2026-12-27 (per-panel text for the mockup layout)
 // Modified (prior): 2026-12-21
@@ -24,6 +25,31 @@ namespace TacticalDirector.ClientApp.Tests
     [TestFixture]
     public sealed class CareerScreenTextTests
     {
+        [TestCase(1, 20, "strongest")]
+        [TestCase(4, 20, "strongest")]
+        [TestCase(5, 20, "good enough")]
+        [TestCase(10, 20, "good enough")]
+        [TestCase(11, 20, "achievement")]
+        [TestCase(16, 20, "achievement")]
+        [TestCase(17, 20, "weakest")]
+        [TestCase(20, 20, "weakest")]
+        public void ClubOutlookFollowsTheStrengthRank(int rank, int clubs, string expected) =>
+            Assert.That(new CareerScreenText().ClubOutlook(rank, clubs), Does.Contain(expected));
+
+        [TestCase(100, true, 1f)]
+        [TestCase(125, true, 1.25f)]
+        [TestCase(200, true, 2f)]
+        [TestCase(0, false, 1f)]
+        [TestCase(110, false, 1f)]
+        [TestCase(400, false, 1f)]
+        [TestCase(-100, false, 1f)]
+        public void OnlyAnOfferedTextSizeIsRead(int percent, bool isOffered, float scale)
+        {
+            Assert.AreEqual(isOffered, S0PresentationConfiguration.TryGetScale(percent, out float read));
+            Assert.AreEqual(scale, read);
+            Assert.DoesNotThrow(() => new S0PresentationConfiguration(read));
+        }
+
         [Test]
         public void SquadLineupExplainsEmergencySelectionAndUnavailablePreviews()
         {
@@ -317,4 +343,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.9 | 2026-12-27 | — | Per-panel text: overview, countdown, outcomes, initials, slot contents and player status. |
 // | 1.10 | 2026-12-28 | — | Continue names its save; Home gives the all-clear only from loaded squad data. |
 // | 1.11 | 2026-12-29 | — | The all-clear is refused by an injury in the squad snapshot. |
+// | 1.16 | 2026-12-29 | — | Club outlook per strength rank; only an offered text size is read from the settings. |
 #endregion

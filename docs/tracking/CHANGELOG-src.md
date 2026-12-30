@@ -14,7 +14,13 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 29, 2026 (PR #607 third review) — **v2.305.** Client only. `S0ScreensBehaviour.Match.cs` v1.3 shows `StatisticsNotice` on the home and
+> **Last Updated:** December 29, 2026 (Main Menu and New Career review) — **v2.306.** Client only. New: `src/match-client-unity/S0ScreensBehaviour.Menu.cs` v1.0
+> (Options, Credits, Exit game) and `src/client-app/NewCareerClubDetail.cs` v1.0 (average age and starting eleven). `S0ScreensBehaviour.Career.cs` v1.17,
+> `S0ScreensBehaviour.cs` v1.21, `S0UiFactory.cs` v1.8 (`SetSuggested`), `S0ControlSkin.cs` v1.2, `S0UiConstants.cs` v1.6; `NewCareerViewModel.cs` v1.2,
+> `NewCareerSetup.cs` v1.2, `CareerScreenText.cs` v1.16, `S0PresentationConfiguration.cs` v1.1, `ClientAppConstants.cs` v1.6. Tests: `CareerScreensTests.cs` v1.10,
+> `CareerScreenTextTests.cs` v1.16.
+
+> **Last Updated (prior):** December 29, 2026 (PR #607 third review) — **v2.305.** Client only. `S0ScreensBehaviour.Match.cs` v1.3 shows `StatisticsNotice` on the home and
 > away statistics windows; one helper now builds and sets the notices of the team and events windows.
 
 > **Last Updated (prior):** December 29, 2026 (PR #607 second review) — **v2.304.** Client only. `S0ScreensBehaviour.Match.cs` v1.2 sets every visible player's number
@@ -3157,6 +3163,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.306 | 2026-12-29 | — | Owner review: Main Menu green highlight, Options, Credits and Exit game; New Career club details. |
 | 2.305 | 2026-12-29 | — | PR #607 third review: the home and away statistics windows say when their figures stopped. Client only. |
 | 2.304 | 2026-12-29 | — | PR #607 second review: every shirt number kept current while watching; Match events says when its list stopped. Client only. |
 | 2.303 | 2026-12-29 | — | PR #607 review: ball above the players, match events recorded per tick, undefined saved window numbers refused. Client only. |

@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0ControlSkin.cs
 // Created:  2026-10-21
-// Modified: 2026-12-27 (flat tabs and list rows)
+// Modified: 2026-12-29 (a border colour that can change)
+// Modified (prior): 2026-12-27 (flat tabs and list rows)
 // Modified (prior): 2026-10-21
 // Author:   —
 // Spec:     S0 binding contracts §3, H v0.2 reference (prototype.css button rules), Code Standards #20
@@ -24,6 +25,7 @@ namespace TacticalDirector.MatchClientUnity
         private bool _primary, _selected, _applied, _lastAvailable, _lastSelected;
         private Image _mark;
         private bool _isTab;
+        private Color? _line;
 
         internal bool Selected
         {
@@ -31,6 +33,17 @@ namespace TacticalDirector.MatchClientUnity
             set
             {
                 _selected = value;
+                Apply();
+            }
+        }
+
+        /// <summary>Replaces the plain border of an available, unselected control; null restores it.</summary>
+        internal Color? Line
+        {
+            set
+            {
+                _line = value;
+                _applied = false;
                 Apply();
             }
         }
@@ -76,7 +89,7 @@ namespace TacticalDirector.MatchClientUnity
 
             _solid.enabled = available;
             _dashed.enabled = !available;
-            _solid.color = _selected ? S0UiConstants.ACCENT_COLOR : _primary ? S0UiConstants.FOCUS_COLOR : S0UiConstants.LINE_COLOR;
+            _solid.color = _selected ? S0UiConstants.ACCENT_COLOR : _line ?? (_primary ? S0UiConstants.FOCUS_COLOR : S0UiConstants.LINE_COLOR);
             _text.color = available ? S0UiConstants.TEXT_COLOR : S0UiConstants.SECONDARY_COLOR;
         }
     }
@@ -85,4 +98,5 @@ namespace TacticalDirector.MatchClientUnity
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-10-21 | —      | Gate J J-04: availability/selection-driven control border and text skin. |
 // | 1.1     | 2026-12-27 | —      | Flat skin for navigation tabs and list rows: a gold selection bar instead of a border. |
+// | 1.2     | 2026-12-29 | —      | A border colour that can change, for the highlighted Main Menu action. |
 #endregion

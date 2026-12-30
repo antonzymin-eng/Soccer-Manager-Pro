@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0ScreensBehaviour.cs
 // Created:  2026-10-08
-// Modified: 2026-12-28 (Match View moves to its own part)
+// Modified: 2026-12-29 (Main Menu pop-ups; stored text size)
+// Modified (prior): 2026-12-28 (Match View moves to its own part)
 // Modified (prior): 2026-12-28 (arrow keys pass the rest of a scroll from a card's list to the page)
 // Modified (prior): 2026-12-27 (mockup career shell: focus and Escape for tabs, the career menu and nested lists)
 // Modified (prior): 2026-12-21
@@ -105,7 +106,7 @@ namespace TacticalDirector.MatchClientUnity
                 _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (_font == null)
                 throw new InvalidOperationException("S0 fallback font is unavailable.");
-            _view = new S0ScreenPresenter(coordinator, S0TextFormatter.WithGlyphCoverage(_font.HasCharacter), new S0PresentationConfiguration(_textScale));
+            _view = new S0ScreenPresenter(coordinator, S0TextFormatter.WithGlyphCoverage(_font.HasCharacter), new S0PresentationConfiguration(StoredTextScale()));
             _renderer = renderer ?? throw new ArgumentNullException(nameof(renderer));
             _applyVisibility = applyVisibility ?? throw new ArgumentNullException(nameof(applyVisibility));
             _isAllowed = IsAllowed;
@@ -776,6 +777,7 @@ namespace TacticalDirector.MatchClientUnity
                 {
                     LayoutDialogFrame();
                     LayoutCareerMenu();
+                    LayoutSheet();
                     LayoutMatchMenu();
                     BindPitch();
                     // Marker visibility is applied in LateUpdate, after structural binding/focus recovery.
@@ -794,6 +796,7 @@ namespace TacticalDirector.MatchClientUnity
 
         private bool IsAllowed(Selectable item) => item != null && item.gameObject.activeInHierarchy && item.IsInteractable() && (!_dialog.activeSelf || item.transform.IsChildOf(_dialog.transform)) &&
             (!IsCareerMenuOpen || item.transform.IsChildOf(_careerMenu)) &&
+            (!IsSheetOpen || item.transform.IsChildOf(_sheet)) &&
             (_dialog.activeSelf || !IsMatchMenuOpen || item.transform.IsChildOf(_matchMenuRoot) || item.transform.IsChildOf(_matchBar));
         private bool IsTabStop(Selectable item)
         {
@@ -873,7 +876,7 @@ namespace TacticalDirector.MatchClientUnity
                         return;
                     }
                 }
-                Focus(IsCareerMenuOpen ? _careerSaves[0] : CareerHeading(_view.Screen) ?? (_dialog.activeSelf ? DialogInitialFocus() : _view.Screen == ClientScreens.MainMenu ? _menuHeading : _view.Screen == ClientScreens.TacticsSetup ? _setupHeading : _view.Screen == ClientScreens.PostMatchReport ? _reportHeading : _view.IsFullTime ? _report : _pause.IsInteractable() ? _pause : _matchHeading));
+                Focus(IsSheetOpen ? _sheetEntries[(int)_openSheet] : IsCareerMenuOpen ? _careerSaves[0] : CareerHeading(_view.Screen) ?? (_dialog.activeSelf ? DialogInitialFocus() : _view.Screen == ClientScreens.MainMenu ? _menuHeading : _view.Screen == ClientScreens.TacticsSetup ? _setupHeading : _view.Screen == ClientScreens.PostMatchReport ? _reportHeading : _view.IsFullTime ? _report : _pause.IsInteractable() ? _pause : _matchHeading));
             }
         }
 
@@ -911,6 +914,11 @@ namespace TacticalDirector.MatchClientUnity
                 {
                     _keyboardFocus = true;
                     CancelDialog();
+                }
+                else if (IsSheetOpen)
+                {
+                    _keyboardFocus = true;
+                    CloseSheet();
                 }
                 else if (IsCareerMenuOpen)
                 {
@@ -1062,4 +1070,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.18 | 2026-12-27 | — | Mockup career shell: the career Main Menu moves to the career part; focus reveals through nested scroll areas; Escape closes the career menu or returns to Home; arrow keys move within the club and fixture lists. |
 // | 1.19 | 2026-12-28 | — | PR #606 review: when a card's own list reaches its end, the arrow keys go on to scroll the page. |
 // | 1.20 | 2026-12-28 | — | Owner request: Match View is built in its own part; Tab follows the screen order there too; Tactics Setup can start a simulation; pitch focus is a circle. |
+// | 1.21 | 2026-12-29 | — | Owner review: focus and Escape for the Main Menu pop-ups; the text size chosen in Options. |
 #endregion

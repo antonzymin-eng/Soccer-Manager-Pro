@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/CareerScreensTests.cs
 // Created:  2026-10-18
-// Modified: 2026-12-27 (club positions and the last managed match; paging tests removed with the paging)
+// Modified: 2026-12-29 (New Career club details)
+// Modified (prior): 2026-12-27 (club positions and the last managed match; paging tests removed with the paging)
 // Modified (prior): 2026-11-20
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P7, UI / Client Framework #38 §3.1
@@ -12,6 +13,7 @@
 //           corrupt newest slot from blocking Continue.
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
@@ -421,6 +423,40 @@ namespace TacticalDirector.ClientApp.Tests
         }
 
         [Test]
+        public void NewCareer_SelectedClubShowsTheElevenThatWouldStart()
+        {
+            using var temp = new TempSlots();
+            var setup = new NewCareerSetup(new CareerSessionHolder(), temp.Slots, RoundResolutionMode.QuickSimAll);
+            setup.Prepare(CareerTestSupport.WORLD_SEED);
+            Assert.IsNull(setup.Project().SelectedClub, "nothing is selected yet.");
+            League league = LeagueBootstrap.Generate(CareerTestSupport.WORLD_SEED);
+            foreach (Club club in setup.Project().Clubs)
+            {
+                setup.Select(club.ClubId);
+                NewCareerClubDetail detail = setup.Project().SelectedClub;
+                Squad squad = league.ResolveByClubId(club.ClubId);
+                var players = new List<PlayerRecord>();
+                for (int i = 0; i < squad.Count; i++) players.Add(squad.GetPlayer(i));
+                int[] starters = SquadRating.StartingElevenPlayerIds(squad);
+                PlayerRecord[] expected = players.Where(player => starters.Contains(player.PlayerId))
+                    .OrderByDescending(player => SquadRating.PlayerRating(in player.Attributes)).ThenBy(player => player.PlayerId).ToArray();
+                Assert.AreEqual(11, detail.StartingEleven.Count);
+                for (int i = 0; i < expected.Length; i++)
+                {
+                    Assert.AreEqual(expected[i].LastName, detail.StartingEleven[i].LastName);
+                    Assert.AreEqual(expected[i].FirstName, detail.StartingEleven[i].FirstName);
+                    Assert.AreEqual(expected[i].Position, detail.StartingEleven[i].Position);
+                    Assert.AreEqual(expected[i].Age, detail.StartingEleven[i].Age);
+                }
+
+                Assert.AreEqual(players.Average(player => player.Age) * 10, detail.AverageAgeTenths, 0.5001);
+            }
+
+            setup.Prepare(CareerTestSupport.WORLD_SEED + 1);
+            Assert.IsNull(setup.Project().SelectedClub, "a new league drops the old club's details.");
+        }
+
+        [Test]
         public void LoadCareer_ContinueAndLoad_InstallTheCareer_AndAFailureStaysVisible()
         {
             using var temp = new TempSlots();
@@ -428,6 +464,7 @@ namespace TacticalDirector.ClientApp.Tests
             var load = new LoadCareerSource(holder, temp.Slots, RoundResolutionMode.QuickSimAll);
 
             Assert.IsFalse(load.Project().CanContinue);
+            Assert.IsEmpty(new CareerScreenText().SavesNote(load.Project()), "a first start has no save to warn about.");
             Assert.IsFalse(load.TryContinue());
             Assert.IsNotNull(load.Project().LastError, "the reason Continue failed is kept.");
             Assert.IsFalse(holder.HasCareer);
@@ -453,6 +490,11 @@ namespace TacticalDirector.ClientApp.Tests
             Assert.IsTrue(load.TryLoad(CareerSaveSlot.Autosave));
             Assert.AreNotSame(continued, holder.Current);
             Assert.IsNull(load.Project().LastError);
+
+            File.WriteAllBytes(temp.Slots.SavePath(CareerSaveSlot.Autosave), new byte[] { 1, 2, 3 });
+            Assert.IsFalse(load.TryLoad(CareerSaveSlot.Autosave));
+            Assert.IsFalse(load.Project().CanContinue);
+            Assert.IsNotEmpty(new CareerScreenText().SavesNote(load.Project()), "saves exist, but none can be loaded.");
         }
 
         [Test]
@@ -514,4 +556,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.6     | 2026-11-19 | —      | Lock round scores through resume, rollover and fixture retry. |
 // | 1.7     | 2026-11-20 | —      | Verify standings paging coverage, bounds and the managed-club page. |
 // | 1.9 | 2026-12-27 | — | Club positions and last managed match; the fixture and standings paging tests go with the paging types. |
+// | 1.10 | 2026-12-29 | — | New Career: the details of every club match the eleven it would field. |
 #endregion

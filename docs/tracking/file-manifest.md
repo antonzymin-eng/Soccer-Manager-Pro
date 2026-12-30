@@ -1,6 +1,15 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 29, 2026 (PR #607 third review) (v2.423) — No file added or removed. **Modified:** `src/match-client-unity/S0ScreensBehaviour.Match.cs`
+**Last Updated:** December 29, 2026 (Main Menu and New Career review) (v2.425) — **New (each with its `.meta`), both v1.0:** `src/client-app/NewCareerClubDetail.cs`,
+`src/match-client-unity/S0ScreensBehaviour.Menu.cs`. **Modified:** `src/client-app/CareerScreenText.cs` (v1.16), `ClientAppConstants.cs` (v1.6), `NewCareerSetup.cs` (v1.2),
+`NewCareerViewModel.cs` (v1.2), `S0PresentationConfiguration.cs` (v1.1) and the tests `CareerScreensTests.cs` (v1.10), `CareerScreenTextTests.cs` (v1.16);
+`src/match-client-unity/S0ControlSkin.cs` (v1.2), `S0ScreensBehaviour.Career.cs` (v1.17), `S0ScreensBehaviour.cs` (v1.21), `S0UiConstants.cs` (v1.6),
+`S0UiFactory.cs` (v1.8); `docs/tracking/interactive-unity-client-design.md` (v0.51), `path-to-playable-roadmap.md`, `docs/tracking/CHANGELOG.md`, `CHANGELOG-src.md` and this manifest.
+
+**Last Updated (prior):** December 29, 2026 (Match View approved) (v2.424) — No file added or removed. **Modified:** `docs/design/ux-s0-binding-contracts.md` (v0.16),
+`docs/tracking/interactive-unity-client-design.md`, `docs/tracking/open-issues.md`, `docs/tracking/CHANGELOG.md`, `docs/agent-guides/project-reference.md` and this manifest.
+
+**Last Updated (prior):** December 29, 2026 (PR #607 third review) (v2.423) — No file added or removed. **Modified:** `src/match-client-unity/S0ScreensBehaviour.Match.cs`
 (v1.3), `README.md`; `docs/tracking/CHANGELOG.md`, `CHANGELOG-src.md` and this manifest.
 
 **Last Updated (prior):** December 29, 2026 (PR #607 second review) (v2.422) — No file added or removed beyond the merge of PR #606 below. **Modified:**
@@ -4475,7 +4484,7 @@ above BOTH `ui-framework` and `match-analytics`; host-free and CI-gated. Deliber
 
 ### `src/client-app/` — the client composition layer (roadmap B9c, August 7, 2026)
 
-Not a numbered spec. Governed by `docs/tracking/interactive-unity-client-design.md` (§5-P5a/P5b/P7/P8; current v0.50). The home of the four screens' `ScreenId` catalogue and navigation graph —
+Not a numbered spec. Governed by `docs/tracking/interactive-unity-client-design.md` (§5-P5a/P5b/P7/P8; current v0.51). The home of the four screens' `ScreenId` catalogue and navigation graph —
 above `ui-framework` because FR-UI-010 forbids the framework hard-coding a screen and composition
 lives above what it wires (the `match-engine` precedent). Host-free and CI-gated; the P5b binding
 navigates only through `ClientScreenFlow`'s five moves.
