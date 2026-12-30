@@ -14,7 +14,12 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 29, 2026 (PR #607 fourth review) — **v2.307.** Client only. `S0UiFactory.cs` v1.9 (`ReleaseSprites`) destroys the sprites it draws and their
+> **Last Updated:** December 29, 2026 (New Career club profile) — **v2.308.** Client only. `S0ScreensBehaviour.Career.cs` v1.18 builds the club panel's new sections with
+> placeholders and gives the panel its own scroll area; `S0UiConstants.cs` v1.7 (uniform size). `NewCareerClubDetail.cs` v1.1 carries the starting balance and budgets,
+> `CareerScreenText.cs` v1.17 the new roles and `Amount`. Tests: `CareerScreensTests.cs` v1.11 (the money shown is the money the career starts with),
+> `CareerScreenTextTests.cs` v1.17.
+
+> **Last Updated (prior):** December 29, 2026 (PR #607 fourth review) — **v2.307.** Client only. `S0UiFactory.cs` v1.9 (`ReleaseSprites`) destroys the sprites it draws and their
 > textures, and `S0ScreensBehaviour.cs` v1.22 calls it from `DisposeViews`. New `tests/S0UiFactoryTests.cs` v1.0.
 
 > **Last Updated (prior):** December 29, 2026 (Main Menu and New Career review) — **v2.306.** Client only. New: `src/match-client-unity/S0ScreensBehaviour.Menu.cs` v1.0
@@ -3166,6 +3171,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.308 | 2026-12-29 | — | New Career club panel: a place for identity, history, facilities and money, with placeholders for what is not built. |
 | 2.307 | 2026-12-29 | — | PR #607 fourth review: a text-size change no longer leaves the old generated sprites in memory. |
 | 2.306 | 2026-12-29 | — | Owner review: Main Menu green highlight, Options, Credits and Exit game; New Career club details. |
 | 2.305 | 2026-12-29 | — | PR #607 third review: the home and away statistics windows say when their figures stopped. Client only. |

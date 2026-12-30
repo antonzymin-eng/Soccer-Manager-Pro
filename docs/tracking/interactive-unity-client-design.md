@@ -1,6 +1,8 @@
 # Interactive Unity Client — High-Level Implementation Plan
 
-**Last Updated:** December 29, 2026 (v0.51 — §5-P7: Main Menu highlight, Options, Credits and Exit game; New Career club details.)
+**Last Updated:** December 29, 2026 (v0.52 — §5-P7: New Career places for club identity, history, facilities and money.)
+
+**Last Updated (prior):** December 29, 2026 (v0.51 — §5-P7: Main Menu highlight, Options, Credits and Exit game; New Career club details.)
 
 **Last Updated (prior):** December 28, 2026 (v0.50 — §5-P5b: Match View fills the window, or shows movable windows without a pitch.)
 
@@ -774,6 +776,8 @@ and a footer line. It is still UGUI; the UI Toolkit release order above is uncha
 - Options has full screen and text size (100, 125, 150, 175 or 200%). The size is a client setting, not part
   of a save. The text scale is fixed for the life of the shell, so a new size reloads the scene. High contrast
   and Colour-blind-safe colours are left out: the client has no such palettes.
+- The New Career club panel also has places for division, founding date, uniforms, rivals, last season, trophies, facilities and media prediction. They say
+  "Not available yet" until the [club profile design](club-profile-design.md) is built. The starting money is real.
 - New Career shows the selected club's outlook in words, board target, squad strength, average age and
   starting eleven. The eleven is the one `SquadRating` says the club would field, strongest player first.
 
@@ -1284,6 +1288,7 @@ is built to avoid.
 ## Version History
 
 | Version | Date | Notes |
+| 0.52 | 2026-12-29 | §5-P7: New Career club panel gains sections for club data, with placeholders until the [club profile design](club-profile-design.md) is built. |
 | 0.51 | 2026-12-29 | §5-P7: owner review of Main Menu and New Career — green highlight, Options, Credits, Exit game and the club details. |
 | 0.50 | 2026-12-28 | §5-P5b: owner direction for Match View — full-window pitch with round players and drop-downs, or movable windows while simulating. |
 | 0.49 | 2026-12-27 | §5-P7: the career screens follow the mockups' shell and card grid; record what differs from the mockups and which receipts are for the older layout. |

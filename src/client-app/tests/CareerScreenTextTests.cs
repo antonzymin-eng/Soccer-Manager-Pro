@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/CareerScreenTextTests.cs
 // Created:  2026-11-03
-// Modified: 2026-12-29 (club outlook; text sizes)
+// Modified: 2026-12-29 (money amounts)
+// Modified (prior): 2026-12-29 (club outlook; text sizes)
 // Modified (prior): 2026-12-29 (availability note counts injuries from the squad)
 // Modified (prior): 2026-12-28 (Continue note; availability note)
 // Modified (prior): 2026-12-27 (per-panel text for the mockup layout)
@@ -35,6 +36,13 @@ namespace TacticalDirector.ClientApp.Tests
         [TestCase(20, 20, "weakest")]
         public void ClubOutlookFollowsTheStrengthRank(int rank, int clubs, string expected) =>
             Assert.That(new CareerScreenText().ClubOutlook(rank, clubs), Does.Contain(expected));
+
+        [TestCase(0L, "0")]
+        [TestCase(500000L, "500000")]
+        [TestCase(-2500L, "Overdrawn by 2500")]
+        [TestCase(long.MinValue, "Overdrawn by 9223372036854775807")]
+        public void AmountPutsADebtInWords(long amount, string expected) =>
+            Assert.AreEqual(expected, new CareerScreenText().Amount("club.finance.balance", amount));
 
         [TestCase(100, true, 1f)]
         [TestCase(125, true, 1.25f)]
@@ -344,4 +352,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.10 | 2026-12-28 | — | Continue names its save; Home gives the all-clear only from loaded squad data. |
 // | 1.11 | 2026-12-29 | — | The all-clear is refused by an injury in the squad snapshot. |
 // | 1.16 | 2026-12-29 | — | Club outlook per strength rank; only an offered text size is read from the settings. |
+// | 1.17 | 2026-12-29 | — | Money amounts, including a debt. |
 #endregion

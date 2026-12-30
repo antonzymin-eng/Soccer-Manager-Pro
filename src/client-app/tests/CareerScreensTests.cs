@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/CareerScreensTests.cs
 // Created:  2026-10-18
-// Modified: 2026-12-29 (New Career club details)
+// Modified: 2026-12-29 (New Career starting finances)
+// Modified (prior): 2026-12-29 (New Career club details)
 // Modified (prior): 2026-12-27 (club positions and the last managed match; paging tests removed with the paging)
 // Modified (prior): 2026-11-20
 // Author:   —
@@ -457,6 +458,22 @@ namespace TacticalDirector.ClientApp.Tests
         }
 
         [Test]
+        public void NewCareer_SelectedClubShowsTheMoneyTheCareerStartsWith()
+        {
+            using var temp = new TempSlots();
+            var holder = new CareerSessionHolder();
+            var setup = new NewCareerSetup(holder, temp.Slots, RoundResolutionMode.QuickSimAll);
+            setup.Prepare(CareerTestSupport.WORLD_SEED);
+            setup.Select(setup.Project().Clubs[3].ClubId);
+            NewCareerClubDetail detail = setup.Project().SelectedClub;
+            setup.Start();
+            ClubFinancesViewModel started = new ClubFinancesSource(holder).Project();
+            Assert.AreEqual(started.Balance, detail.StartingBalance);
+            Assert.AreEqual(started.TransferBudget, detail.TransferBudget);
+            Assert.AreEqual(started.WageBudget, detail.WageBudget);
+        }
+
+        [Test]
         public void LoadCareer_ContinueAndLoad_InstallTheCareer_AndAFailureStaysVisible()
         {
             using var temp = new TempSlots();
@@ -557,4 +574,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.7     | 2026-11-20 | —      | Verify standings paging coverage, bounds and the managed-club page. |
 // | 1.9 | 2026-12-27 | — | Club positions and last managed match; the fixture and standings paging tests go with the paging types. |
 // | 1.10 | 2026-12-29 | — | New Career: the details of every club match the eleven it would field. |
+// | 1.11 | 2026-12-29 | — | New Career: the money shown is the money the career starts with. |
 #endregion

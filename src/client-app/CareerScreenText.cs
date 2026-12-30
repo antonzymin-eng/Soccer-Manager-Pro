@@ -1,6 +1,7 @@
 // File:     src/client-app/CareerScreenText.cs
 // Created:  2026-11-03
-// Modified: 2026-12-29 (Options, Credits, Exit game and the club details)
+// Modified: 2026-12-29 (New Career sections, with placeholders for club data that is not built)
+// Modified (prior): 2026-12-29 (Options, Credits, Exit game and the club details)
 // Modified (prior): 2026-12-29 (availability read from the squad snapshot only)
 // Modified (prior): 2026-12-28 (name the save Continue loads; no all-clear without squad data)
 // Modified (prior): 2026-12-27 (per-panel text for the mockup layout; full-table heading)
@@ -43,6 +44,20 @@ namespace TacticalDirector.ClientApp
             R("club.average_age", "Average age"), R("club.age", "{0}.{1}", "II"),
             R("club.eleven", "Starting eleven"), R("club.eleven.order", "Strongest player first"),
             R("club.column.age", "Age"), R("club.player.age", "{0}", "I"), R("club.player", "{0} {1}", "SS"),
+            // Sections of the club panel whose data is not built yet: docs/tracking/club-profile-design.md.
+            R("club.pending", "Not available yet"), R("club.blank", "-"),
+            R("club.origin", "Division and founding date: not available yet"), R("club.media", "Media prediction"),
+            R("club.uniforms", "Uniforms"), R("club.uniform.alternate", "Alternate"), R("club.rivals", "Rivals"),
+            R("club.rivals.main", "Main rival"),
+            R("club.last", "Last season"), R("club.last.finish", "Finish"), R("club.last.record", "Won, drawn, lost"),
+            R("club.last.goals", "Goals for and against"),
+            R("club.trophies", "Trophies"), R("club.trophies.league", "League titles"),
+            R("club.facilities", "Stadium and facilities"), R("club.stadium", "Stadium"), R("club.stadium.seats", "Seats"),
+            R("club.facility.training", "Training ground"), R("club.facility.youth", "Youth facilities"),
+            R("club.facility.medical", "Medical centre"),
+            R("club.finances", "Finances"), R("club.finance.status", "Financial status"), R("club.finance.balance", "Balance"),
+            R("club.finance.transfer", "Transfer budget"), R("club.finance.wage", "Wage budget"),
+            R("club.amount", "{0}", "L"), R("club.amount.debt", "Overdrawn by {0}", "L"),
             R("outlook.strongest", "One of the strongest squads in the league."),
             R("outlook.top_half", "A squad good enough for the top half."),
             R("outlook.stretch", "A top-half finish would be an achievement."),
@@ -343,6 +358,11 @@ namespace TacticalDirector.ClientApp
                 rank <= clubs - band ? "outlook.stretch" : "outlook.weakest");
         }
 
+        /// <summary>An amount of money in the cell named <paramref name="cell"/>; a debt is shown in words.</summary>
+        public string Amount(string cell, long amount) => amount < 0
+            ? Text.Format(cell, "club.amount.debt", amount == long.MinValue ? long.MaxValue : -amount)
+            : Text.Format(cell, "club.amount", amount);
+
         /// <summary>The position of one player of a previewed eleven.</summary>
         public string Position(NewCareerClubDetail.Player player) => Label("position." + player.Position);
 
@@ -581,4 +601,5 @@ namespace TacticalDirector.ClientApp
 // | 1.14 | 2026-12-28 | — | PR #606 review: ContinueNote names the save Continue loads (note.continue removed); AvailabilityNote gives the all-clear only from loaded squad data. |
 // | 1.15 | 2026-12-29 | — | PR #606 second review: AvailabilityNote takes both counts from the squad snapshot. |
 // | 1.16 | 2026-12-29 | — | Main Menu Options, Credits and Exit game; New Career outlook, average age and starting eleven; SavesNote warns only when a save exists. |
+// | 1.17 | 2026-12-29 | — | New Career club sections, a placeholder for club data that is not built, and money amounts. |
 #endregion

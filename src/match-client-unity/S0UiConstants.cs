@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0UiConstants.cs
 // Created:  2026-10-08
-// Modified: 2026-12-29 (Main Menu green, emblem and pop-ups)
+// Modified: 2026-12-29 (uniform placeholders)
+// Modified (prior): 2026-12-29 (Main Menu green, emblem and pop-ups)
 // Modified (prior): 2026-12-29 (ball size on the match pitch)
 // Modified (prior): 2026-12-28 (Match View bar, menus and player circles)
 // Modified (prior): 2026-12-27 (mockup shell sizes and colours)
@@ -148,6 +149,10 @@ namespace TacticalDirector.MatchClientUnity
         internal const int EMBLEM_STRIPES = 9;
         /// <summary>[FIXED] Widest Main Menu pop-up, pixels at 100% text (mockup 520px).</summary>
         internal const int SHEET_WIDTH = 520;
+        /// <summary>[FIXED] Width of one uniform on New Career, pixels at 100% text.</summary>
+        internal const int UNIFORM_WIDTH = 58;
+        /// <summary>[FIXED] Height of one uniform on New Career, pixels at 100% text.</summary>
+        internal const int UNIFORM_HEIGHT = 40;
         /// <summary>[FIXED] Window size after leaving full screen, share of the display's width and height.</summary>
         internal const float WINDOWED_SHARE = 0.75f;
         /// <summary>[FIXED] Highlighted Main Menu action: the mockup's green (#00ff88) at 18% over the page.</summary>
@@ -243,4 +248,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.4     | 2026-12-28 | —      | Match View bar, drop-downs, movable windows and player circles; the pitch and rail column widths are gone. |
 // | 1.5     | 2026-12-29 | —      | PR #607 review: ball size on the match pitch. |
 // | 1.6     | 2026-12-29 | —      | Owner review: Main Menu green highlight and emblem colours from the mockup; pop-up sizes. |
+// | 1.7     | 2026-12-29 | —      | Uniform size on New Career. |
 #endregion

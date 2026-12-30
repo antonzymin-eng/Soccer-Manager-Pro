@@ -1,6 +1,11 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 29, 2026 (PR #607 fourth review) (v2.426) — **New (with its `.meta`):** `src/match-client-unity/tests/S0UiFactoryTests.cs` (v1.0).
+**Last Updated:** December 29, 2026 (New Career club profile) (v2.427) — **New:** `docs/tracking/club-profile-design.md` (v0.1).
+**Modified:** `src/client-app/NewCareerClubDetail.cs` (v1.1), `CareerScreenText.cs` (v1.17) and the tests `CareerScreensTests.cs` (v1.11), `CareerScreenTextTests.cs` (v1.17);
+`src/match-client-unity/S0ScreensBehaviour.Career.cs` (v1.18), `S0UiConstants.cs` (v1.7); `docs/tracking/interactive-unity-client-design.md` (v0.52),
+`docs/tracking/open-issues.md`, `CHANGELOG.md`, `CHANGELOG-src.md`, `docs/agent-guides/project-reference.md` and this manifest.
+
+**Last Updated (prior):** December 29, 2026 (PR #607 fourth review) (v2.426) — **New (with its `.meta`):** `src/match-client-unity/tests/S0UiFactoryTests.cs` (v1.0).
 **Modified:** `src/match-client-unity/S0UiFactory.cs` (v1.9), `S0ScreensBehaviour.cs` (v1.22); `docs/design/ux-s0-binding-contracts.md` (v0.17),
 `ux-s0-pm1-journey.md` (v0.39); `docs/tracking/open-issues.md` (version pointers), `CHANGELOG.md`, `CHANGELOG-src.md` and this manifest.
 
@@ -4488,7 +4493,7 @@ above BOTH `ui-framework` and `match-analytics`; host-free and CI-gated. Deliber
 
 ### `src/client-app/` — the client composition layer (roadmap B9c, August 7, 2026)
 
-Not a numbered spec. Governed by `docs/tracking/interactive-unity-client-design.md` (§5-P5a/P5b/P7/P8; current v0.51). The home of the four screens' `ScreenId` catalogue and navigation graph —
+Not a numbered spec. Governed by `docs/tracking/interactive-unity-client-design.md` (§5-P5a/P5b/P7/P8; current v0.52). The home of the four screens' `ScreenId` catalogue and navigation graph —
 above `ui-framework` because FR-UI-010 forbids the framework hard-coding a screen and composition
 lives above what it wires (the `match-engine` precedent). Host-free and CI-gated; the P5b binding
 navigates only through `ClientScreenFlow`'s five moves.
@@ -4848,6 +4853,7 @@ account: `docs/tracking/spec-error-log.md` v2.39.
 | `docs/tracking/position-rating-design.md` | **DIRECTION SET** (Dec 26, 2026) — twelve positions, one rating per position, familiarity, team selection, star display and the morale effect of playing out of position. |
 | `docs/tracking/evidence/position-rating-model-20261226/` (4 files) | Rough Python model behind the rating draft, with its output. Not a measurement of the game. |
 | `docs/tracking/game-design-map.md` | **ORDER AGREED** (Dec 26, 2026; D-20) — one owner for each shared piece, clashes between existing designs, the designs still to write, the two-part PM-3 and the owner's decisions. Each design still needs approval. |
+| `docs/tracking/club-profile-design.md` | **PROPOSAL** (Dec 29, 2026) — club identity, history, media prediction, facilities and money for New Career's club panel; owners, order and owner questions. Only the placeholders are built. |
 | `docs/tracking/youth-growth-facilities-design.md` | **DIRECTION APPROVED** (Dec 26, 2026) — owner decisions and design for youth intake, player growth, academies and facilities. Y1 in PM-3 part 1, Y2 to Y4 in part 2. |
 | `docs/tracking/evidence/ukraine-season-calendar-20261226/` (3 files) | Date conversion and trial season check behind the youth design. Not used by the game. |
 | `docs/tracking/evidence/youth-growth-model-20261226/` (4 files) | Rough Python model behind the youth design, with its output. Not a measurement of the game. |
