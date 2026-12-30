@@ -1,6 +1,7 @@
 // File:     src/client-app/ClientAppConstants.cs
 // Created:  2026-08-07
-// Modified: 2026-12-29 (New Career club details)
+// Modified: 2026-12-30 (career dates, form and coloured table places)
+// Modified (prior): 2026-12-29 (New Career club details)
 // Modified (prior): 2026-12-21
 // Modified (prior): 2026-11-05 (H1: [CROSS] client wage guard)
 // Author:   —
@@ -28,6 +29,28 @@ namespace TacticalDirector.ClientApp
     /// </summary>
     public static class ClientAppConstants
     {
+        /// <summary>[CROSS] Year of world day 0 (youth, growth and facilities design §3: July 1, 2026).</summary>
+        public const int CAREER_START_YEAR = 2026;
+        /// <summary>[CROSS] Month of world day 0.</summary>
+        public const int CAREER_START_MONTH = 7;
+        /// <summary>[CROSS] Day of the month of world day 0.</summary>
+        public const int CAREER_START_DAY = 1;
+        /// <summary>[FIXED] Years after which the Gregorian calendar repeats.</summary>
+        public const int CALENDAR_CYCLE_YEARS = 400;
+        /// <summary>[FIXED] Days in one repeat of the Gregorian calendar.</summary>
+        public const uint CALENDAR_CYCLE_DAYS = 146097;
+        /// <summary>[FIXED] Most recent matches shown as a club's form (mockup 5).</summary>
+        public const int FORM_MATCH_COUNT = 5;
+        // Shown in the league table only, until #43 owns what a place leads to. Counted from each end of the table, so
+        // they fit today's 20 clubs and the planned 16.
+        /// <summary>[EST] Places, from first, that lead to the first European cup (Ukraine 2026/27: the champion).</summary>
+        public const int TOP_EUROPEAN_CUP_PLACES = 1;
+        /// <summary>[EST] Next places that lead to the other European cups (Ukraine 2026/27: four clubs in all).</summary>
+        public const int OTHER_EUROPEAN_CUP_PLACES = 3;
+        /// <summary>[EST] Places just above relegation that lead to a play-off (youth design §3: 13th and 14th of 16).</summary>
+        public const int RELEGATION_PLAY_OFF_PLACES = 2;
+        /// <summary>[EST] Places, from last, that lead to relegation (youth design §3: 15th and 16th of 16).</summary>
+        public const int RELEGATION_PLACES = 2;
         #region Fixed
 
         /// <summary>
@@ -126,4 +149,5 @@ namespace TacticalDirector.ClientApp
 // |         |            |        | ClubFinancesBudgetCeilingMax (client offer guard).             |
 // | 1.5 | 2026-12-21 | — | Allocate the two PM-2 squad screen identities. |
 // | 1.6 | 2026-12-29 | — | AGE_TENTHS and CLUB_OUTLOOK_BANDS for the New Career club details. |
+// | 1.7 | 2026-12-30 | — | The date of world day 0, the calendar cycle, FORM_MATCH_COUNT and the coloured places of the league table. |
 #endregion

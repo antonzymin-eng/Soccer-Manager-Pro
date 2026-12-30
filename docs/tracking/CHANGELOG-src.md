@@ -14,7 +14,14 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 29, 2026 (New Career club profile) — **v2.308.** Client only. `S0ScreensBehaviour.Career.cs` v1.18 builds the club panel's new sections with
+> **Last Updated:** December 30, 2026 (Career Home review) — **v2.309.** Client only. New: `src/client-app/CareerDate.cs` v1.0 (world day to calendar date) and `CareerFormMark.cs` v1.0,
+> `CareerTableZone.cs` v1.0 (what a table place leads to).
+> `CareerHomeSource.cs` v1.3 and `CareerHomeViewModel.cs` v1.5 (`TableForm`, `TryGetZone`, `ZoneOf`), `CareerScreenText.cs` v1.18, `ClientAppConstants.cs` v1.7. `S0ScreensBehaviour.Season.cs` v1.4 builds the
+> mockup's five tabs and cards; `S0ScreensBehaviour.Career.cs` v1.19, `S0UiFactory.cs` v1.10 (`Link`, `SetBadge`, `FormMarks`, `LegendItem`), `S0TextTable.cs` v1.1 (`Mark`), `S0ControlSkin.cs` v1.3, `S0UiConstants.cs` v1.8.
+> Tests: `CareerScreensTests.cs` v1.12 (form on both sides, across a season roll and after a load; coloured places), `CareerScreenTextTests.cs` v1.18, `CareerStandingsOrderTests.cs` v1.3,
+> `CareerTransfersTests.cs` v1.6.
+
+> **Last Updated (prior):** December 29, 2026 (New Career club profile) — **v2.308.** Client only. `S0ScreensBehaviour.Career.cs` v1.18 builds the club panel's new sections with
 > placeholders and gives the panel its own scroll area; `S0UiConstants.cs` v1.7 (uniform size). `NewCareerClubDetail.cs` v1.1 carries the starting balance and budgets,
 > `CareerScreenText.cs` v1.17 the new roles and `Amount`. Tests: `CareerScreensTests.cs` v1.11 (the money shown is the money the career starts with),
 > `CareerScreenTextTests.cs` v1.17.
@@ -3171,6 +3178,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.309 | 2026-12-30 | — | Career Home and the season tabs follow the mockup; dates replace day numbers; recent form; table places coloured for Europe and relegation. |
 | 2.308 | 2026-12-29 | — | New Career club panel: a place for identity, history, facilities and money, with placeholders for what is not built. |
 | 2.307 | 2026-12-29 | — | PR #607 fourth review: a text-size change no longer leaves the old generated sprites in memory. |
 | 2.306 | 2026-12-29 | — | Owner review: Main Menu green highlight, Options, Credits and Exit game; New Career club details. |

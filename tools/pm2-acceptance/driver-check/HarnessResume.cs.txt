@@ -204,7 +204,7 @@ public static class HarnessV25
         var button = new GameObject("Button").AddComponent<UnityEngine.UI.Button>();
         button.interactable = true;   // its click does nothing, like a matchday the client catches and reports
         var label = new GameObject("Text"); label.transform.parent = button.transform;
-        label.AddComponent<UnityEngine.UI.Text>().text = "Resolve matchday (on Career Home)";
+        label.AddComponent<UnityEngine.UI.Text>().text = "Play matchday 1";
         var probe = new GameObject("p").AddComponent<CareerAcceptanceProbe>();
         T.GetField("_dir", F).SetValue(probe, dir); T.GetField("_mode", F).SetValue(probe, "resume-a");
         T.GetField("_saveDir", F).SetValue(probe, saves); T.GetField("_phase", F).SetValue(probe, 4);
@@ -213,7 +213,7 @@ public static class HarnessV25
         UnityEngine.Time.unscaledDeltaTime = 0.1f;
         for (int frame = 0; frame < 3000; frame++) { UnityEngine.Time.realtimeSinceStartup = frame * 0.1f; update.Invoke(probe, null); }
         string log = File.ReadAllText(Path.Combine(dir, "player-probe.log"));
-        int clicks = 0; for (int i = log.IndexOf("click 'Resolve matchday"); i >= 0; i = log.IndexOf("click 'Resolve matchday", i + 1)) clicks++;
+        int clicks = 0; for (int i = log.IndexOf("click 'Play matchday"); i >= 0; i = log.IndexOf("click 'Play matchday", i + 1)) clicks++;
         string result = Path.Combine(dir, "resume-a.result");
         bool ended = (int)T.GetField("_phase", F).GetValue(probe) == 99 && File.Exists(result) && File.ReadAllText(result).StartsWith("FAIL");
         Console.WriteLine($"matchday that does not advance the autosave: clicks={clicks} ended={ended}");

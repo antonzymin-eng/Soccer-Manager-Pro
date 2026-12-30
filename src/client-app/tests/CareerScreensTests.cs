@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/CareerScreensTests.cs
 // Created:  2026-10-18
-// Modified: 2026-12-29 (New Career starting finances)
+// Modified: 2026-12-30 (recent form; coloured table places)
+// Modified (prior): 2026-12-29 (New Career starting finances)
 // Modified (prior): 2026-12-29 (New Career club details)
 // Modified (prior): 2026-12-27 (club positions and the last managed match; paging tests removed with the paging)
 // Modified (prior): 2026-11-20
@@ -134,6 +135,37 @@ namespace TacticalDirector.ClientApp.Tests
             Assert.AreEqual(home.LeaguePosition, home.PositionOf(home.ManagedClubId));
             Assert.AreEqual(0, home.PositionOf(-1));
             Assert.AreEqual(0, default(CareerHomeViewModel).PositionOf(0));
+        }
+
+        /// <summary>Four places lead to Europe, two to a play-off and two down, each once and counted from its own end.</summary>
+        [Test]
+        public void CareerHome_ZonesCoverBothEndsOfTheTable()
+        {
+            using var temp = new TempSlots();
+            var holder = new CareerSessionHolder();
+            holder.Set(CareerTestSupport.StartQuick(temp.Slots));
+            CareerHomeViewModel home = new CareerHomeSource(holder).Project();
+            int clubs = home.Table.Count;
+
+            CareerTableZone[] zones = Enumerable.Range(1, clubs).Select(place => home.ZoneOf(place)).ToArray();
+            CollectionAssert.AreEqual(new[]
+            {
+                CareerTableZone.TopEuropeanCup, CareerTableZone.OtherEuropeanCups, CareerTableZone.OtherEuropeanCups,
+                CareerTableZone.OtherEuropeanCups, CareerTableZone.None
+            }, zones.Take(5));
+            CollectionAssert.AreEqual(new[]
+            {
+                CareerTableZone.None, CareerTableZone.RelegationPlayOff, CareerTableZone.RelegationPlayOff,
+                CareerTableZone.Relegation, CareerTableZone.Relegation
+            }, zones.Skip(clubs - 5));
+            Assert.AreEqual(clubs - 8, zones.Count(zone => zone == CareerTableZone.None));
+            Assert.AreEqual(CareerTableZone.None, home.ZoneOf(0));
+            Assert.AreEqual(CareerTableZone.None, home.ZoneOf(clubs + 1));
+            Assert.IsTrue(home.TryGetZone(CareerTableZone.RelegationPlayOff, out int first, out int last));
+            Assert.AreEqual(clubs - 3, first);
+            Assert.AreEqual(clubs - 2, last);
+            Assert.IsFalse(home.TryGetZone(CareerTableZone.None, out _, out _));
+            Assert.IsFalse(default(CareerHomeViewModel).TryGetZone(CareerTableZone.Relegation, out _, out _));
         }
 
         /// <summary>The last match is the managed club's own score from the latest round, and absent before one.</summary>
@@ -276,6 +308,67 @@ namespace TacticalDirector.ClientApp.Tests
             CareerTestSupport.ProgressUntil(holder.Current, CareerProgressAction.PlayMatchday);
             holder.Current.Progress();
             AssertRoundResults(source.Project(), holder.Current);
+        }
+
+        /// <summary>Form is each club's last five results, oldest first, whichever side it played on.</summary>
+        [Test]
+        public void CareerHome_FormIsTheLastFiveResultsOldestFirst()
+        {
+            using var temp = new TempSlots();
+            CareerSession session = CareerTestSupport.StartQuick(temp.Slots);
+            var holder = new CareerSessionHolder();
+            holder.Set(session);
+            var source = new CareerHomeSource(holder);
+            Assert.IsTrue(source.Project().TableForm.All(form => form.Count == 0), "No match is played yet.");
+            while (session.Loop.State.Calendar.NextRoundIndex < 7)
+            {
+                session.Progress();
+                AssertForm(source.Project(), session.Loop.MatchOutcomes);
+            }
+
+            Assert.AreEqual(5, source.Project().TableForm[0].Count);
+            // The new season starts without the old one's form, although the results are still held.
+            CareerTestSupport.ProgressUntil(session, CareerProgressAction.StartNextSeason);
+            session.Progress();
+            Assert.IsTrue(source.Project().TableForm.All(form => form.Count == 0));
+            CareerTestSupport.ProgressUntil(session, CareerProgressAction.PlayMatchday);
+            session.Progress();
+            Assert.IsTrue(source.Project().TableForm.All(form => form.Count == 1 && form[0] != CareerFormMark.Unknown));
+        }
+
+        /// <summary>A save holds no scores, so a resumed career marks the rounds before it as unknown.</summary>
+        [Test]
+        public void CareerHome_FormBeforeALoadIsUnknown()
+        {
+            using var temp = new TempSlots();
+            CareerSession session = CareerTestSupport.StartQuick(temp.Slots);
+            while (session.Loop.State.Calendar.NextRoundIndex < 2) session.Progress();
+            var holder = new CareerSessionHolder();
+            holder.Set(CareerSession.Resume(temp.Slots, CareerSaveSlot.Autosave, RoundResolutionMode.QuickSimAll));
+            var source = new CareerHomeSource(holder);
+            var unknown = new[] { CareerFormMark.Unknown, CareerFormMark.Unknown };
+            foreach (var form in source.Project().TableForm) CollectionAssert.AreEqual(unknown, form);
+            while (holder.Require().Loop.State.Calendar.NextRoundIndex < 3) holder.Require().Progress();
+            foreach (var form in source.Project().TableForm)
+            {
+                CollectionAssert.AreEqual(unknown, form.Take(2));
+                Assert.AreNotEqual(CareerFormMark.Unknown, form[2]);
+            }
+        }
+
+        private static void AssertForm(in CareerHomeViewModel view, IEnumerable<MatchResult> outcomes)
+        {
+            MatchResult[] played = outcomes.ToArray();
+            for (int i = 0; i < view.Table.Count; i++)
+            {
+                int club = view.Table[i].ClubId;
+                CareerFormMark[] expected = played.Where(result => result.HomeClubId == club || result.AwayClubId == club)
+                    .OrderBy(result => result.RoundIndex)
+                    .Select(result => result.HomeGoals == result.AwayGoals ? CareerFormMark.Drawn :
+                        result.HomeGoals > result.AwayGoals == (result.HomeClubId == club) ? CareerFormMark.Won : CareerFormMark.Lost)
+                    .ToArray();
+                CollectionAssert.AreEqual(expected.Skip(Math.Max(0, expected.Length - 5)), view.TableForm[i]);
+            }
         }
 
         [Test]
@@ -575,4 +668,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.9 | 2026-12-27 | — | Club positions and last managed match; the fixture and standings paging tests go with the paging types. |
 // | 1.10 | 2026-12-29 | — | New Career: the details of every club match the eleven it would field. |
 // | 1.11 | 2026-12-29 | — | New Career: the money shown is the money the career starts with. |
+// | 1.12 | 2026-12-30 | — | Career Home: the last five results of every club, on both sides and across a season roll; the places that lead to Europe and relegation. |
 #endregion

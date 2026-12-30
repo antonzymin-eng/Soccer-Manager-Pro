@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0UiFactory.cs
 // Created:  2026-10-08
-// Modified: 2026-12-29 (generated sprites are released with the view)
+// Modified: 2026-12-30 (text links, form marks, legend items and club badge colours)
+// Modified (prior): 2026-12-29 (generated sprites are released with the view)
 // Modified (prior): 2026-12-29 (highlighted Main Menu action)
 // Modified (prior): 2026-12-29 (scroll views pass the wheel on at their end)
 // Modified (prior): 2026-12-28 (player circles)
@@ -19,6 +20,8 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
+
+using TacticalDirector.ClientApp;
 
 namespace TacticalDirector.MatchClientUnity
 {
@@ -49,7 +52,9 @@ namespace TacticalDirector.MatchClientUnity
             /// <summary>Navigation tab: flat, with a gold underline when current.</summary>
             Tab,
             /// <summary>List row: flat, full width, with a gold bar on the left when selected.</summary>
-            Row
+            Row,
+            /// <summary>Text link in a card: underlined, without a box.</summary>
+            Link
         }
 
         private readonly Dictionary<Button, Text> _buttonText = new Dictionary<Button, Text>();
@@ -354,6 +359,17 @@ namespace TacticalDirector.MatchClientUnity
                 return button;
             }
 
+            if (kind == ControlKind.Link)
+            {
+                colors.normalColor = colors.selectedColor = colors.disabledColor = S0UiConstants.SURFACE_COLOR;
+                button.colors = colors;
+                layout.padding = new RectOffset(S0UiConstants.GAP / 2, S0UiConstants.GAP / 2, S0UiConstants.GAP / 2, S0UiConstants.GAP / 2);
+                text.fontStyle = FontStyle.Normal;
+                skin.InitializeLink(button, text, Strip(node, 0, 1, S0UiConstants.FOCUS_COLOR));
+                _skins.Add(button, skin);
+                return button;
+            }
+
             skin.Initialize(button, text, Border(node, S0UiConstants.LINE_COLOR, false), Border(node, S0UiConstants.LINE_COLOR, true), primary);
             _skins.Add(button, skin);
             return button;
@@ -579,6 +595,45 @@ namespace TacticalDirector.MatchClientUnity
             initials.horizontalOverflow = HorizontalWrapMode.Overflow;
             Stretch(initials.rectTransform);
             return initials;
+        }
+
+        /// <summary>Gives a badge its club's initials and colour. The colour is decoration: the name is always beside it.</summary>
+        internal static void SetBadge(Text badge, string clubName, int clubId)
+        {
+            Set(badge, CareerScreenText.Initials(clubName));
+            int[] hues = S0UiConstants.BADGE_HUES;
+            badge.transform.parent.GetComponent<Image>().color = Color.HSVToRGB(hues[clubId % hues.Length] / 360f,
+                S0UiConstants.BADGE_SATURATION, S0UiConstants.BADGE_BRIGHTNESS);
+        }
+
+        /// <summary>The squares for a club's recent form, side by side.</summary>
+        internal Text[] FormMarks(Transform parent, out RectTransform row)
+        {
+            // Centred, so that fewer marks still sit under a centred column heading.
+            row = Row("Form", parent, TextAnchor.MiddleCenter);
+            row.GetComponent<HorizontalLayoutGroup>().spacing = S0UiConstants.FORM_MARK_GAP;
+            var marks = new Text[ClientAppConstants.FORM_MATCH_COUNT];
+            for (int i = 0; i < marks.Length; i++)
+            {
+                marks[i] = Badge(row, S0UiConstants.FORM_MARK_SIZE);
+                marks[i].fontSize = Mathf.RoundToInt(Px(S0UiConstants.FORM_MARK_SIZE) * S0UiConstants.FORM_TEXT_SHARE);
+            }
+
+            float side = Px(S0UiConstants.FORM_MARK_SIZE);
+            row.sizeDelta = new Vector2(marks.Length * side + (marks.Length - 1) * S0UiConstants.FORM_MARK_GAP, side);
+            return marks;
+        }
+
+        /// <summary>A colour sample with its meaning beside it, for a legend. Returns the label.</summary>
+        internal Text LegendItem(Transform parent, Color color)
+        {
+            RectTransform item = Row("Legend item", parent);
+            item.GetComponent<HorizontalLayoutGroup>().spacing = S0UiConstants.GAP / 2;
+            RectTransform sample = Node("Sample", item);
+            var size = sample.gameObject.AddComponent<LayoutElement>();
+            size.minWidth = size.preferredWidth = size.minHeight = size.preferredHeight = Px(S0UiConstants.LEGEND_SAMPLE_SIZE);
+            Fill(sample, color);
+            return Label(item, "", TextStyle.Small);
         }
 
         /// <summary>A small filled word (mockup .tag). The word carries the meaning; the colour repeats it.</summary>
@@ -821,4 +876,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.7     | 2026-12-28 | —      | Filled and outlined circles for the players. |
 // | 1.8     | 2026-12-29 | —      | `SetSuggested` for the highlighted Main Menu action; a reason box is only as high as its text. |
 // | 1.9     | 2026-12-29 | —      | PR #607 fourth review: `ReleaseSprites` destroys the generated sprites and their textures. |
+// | 1.10 | 2026-12-30 | — | Text links, form marks, legend items and club badge colours for Career Home. |
 #endregion

@@ -1,6 +1,8 @@
 # Interactive Unity Client — High-Level Implementation Plan
 
-**Last Updated:** December 29, 2026 (v0.52 — §5-P7: New Career places for club identity, history, facilities and money.)
+**Last Updated:** December 30, 2026 (v0.53 — §5-P7: the mockup's five season tabs, dates and Career Home cards.)
+
+**Last Updated (prior):** December 29, 2026 (v0.52 — §5-P7: New Career places for club identity, history, facilities and money.)
 
 **Last Updated (prior):** December 29, 2026 (v0.51 — §5-P7: Main Menu highlight, Options, Credits and Exit game; New Career club details.)
 
@@ -744,7 +746,7 @@ These pages follow the [PM-2 UGUI release recorded by T1](ui-toolkit-presentatio
 | Screen id | Screen | Navigation and data |
 | --- | --- | --- |
 | 10 | Career Squad | The Squad tab opens the managed roster and the automatic starting XI preview. The Home tab or Escape returns to Career Home. |
-| 11 | Career Availability | The Availability tab opens the active injuries and league suspensions, with their remaining days or matches. The Home tab or Escape returns to Career Home. |
+| 11 | Career Availability | The Availability button on the Squad tab opens the active injuries and league suspensions, with their remaining days or matches. The Home tab or Escape returns to Career Home. |
 
 Both screens register a read-only `CareerSquadViewModel` with a null dispatcher. The worker
 projects the career's progression roster and current medical and league discipline state.
@@ -758,14 +760,32 @@ The availability view uses localized quantity labels with typed integer values.
 the shell in `docs/design/ui-mockups/`: a fixed top bar, a grid of cards that each scroll on their own,
 and a footer line. It is still UGUI; the UI Toolkit release order above is unchanged.
 
-- The season bar holds the club, the Home, Fixtures, Squad and Availability tabs, the day, the Menu button
-  and the progress action. Fixtures is a state of Career Home (screen id 5), not a new screen id.
+- The season bar holds the club, the Home, Squad, Fixtures, Transfers and Finances tabs, the date, the Menu button
+  and the progress action. Fixtures, Transfers and Finances are states of Career Home (screen id 5), not new screen ids.
+- The Squad tab has two views, Players (id 10) and Availability (id 11), chosen in a second bar.
+- Transfers says that buying and selling is not available yet. Finances shows the career's money and contracts as
+  read-only text; the full pages of §5-P8 replace both.
 - The coordinator accepts save, progress and quit only on Career Home, so using one from another tab
   returns to Home first.
 - Menu holds the three manual saves and the return to Main Menu. Escape or a click outside closes it.
 - When the columns do not fit (a narrow window or 200% text), the cards stack and the page scrolls.
-- Left out because the career does not have the data or feature: calendar dates, form, club crests
-  (initials instead), scores before the latest round, Transfers and Finances.
+- **Dates (owner, December 30, 2026).** World day 0 is July 1, 2026 and every screen shows month/day/year. `CareerDate`
+  converts by whole-number arithmetic, never from the computer's clock. Rounds are still seven days apart, so matches fall
+  on Wednesdays until PM-3's calendar.
+- **Form** is a club's last five results of the season, oldest on the left and latest on the right, which the legend says. A
+  save holds no scores ([open issue](open-issues.md#career-scores-not-saved)), so rounds played before a load show "-". The letters carry the meaning; their colours repeat it.
+- **Coloured places (owner, December 30, 2026).** Rows are coloured by what a place leads to: first the top European cup, 2nd to
+  4th the other European cups, then from the bottom two relegated clubs and two in a play-off above them. The legend under the
+  table names each colour with its places, so colour is never the only cue. The counts follow the real league and are
+  provisional (`[EST]`, `ClientAppConstants`). No competition acts on them yet, and the legend says so. #43 will own them.
+- **The board's target has no line in the table,** because a line could be read as the split of the league into two phases. It
+  stays in Needs attention. For the same reason the managed club's row is lighter and bold, without an outline.
+- **Badges** are placeholders for crests: initials on the mockup's colour for that club id
+  ([club profile design](club-profile-design.md#crests)). The screens do not follow the club's colours yet (step CP2a there).
+- Needs attention names up to three absent players and counts the rest.
+- Left out because the career does not have the data or feature: club crests, goalscorers ("Not available yet"), scores
+  before the latest round, weekdays, and the season as years ("Season 1" instead of "2026/27").
+- The mockup's typefaces (PT Sans Narrow, IBM Plex Sans) are not in the project; the client uses its built-in font.
 
 **Main Menu and club details (owner review, December 29, 2026).**
 
@@ -782,7 +802,7 @@ and a footer line. It is still UGUI; the UI Toolkit release order above is uncha
   starting eleven. The eleven is the one `SquadRating` says the club would field, strongest player first.
 
 **Pinned-host checks.** Compile in Unity 6000.4.9f1. From the tracked career scene
-at 100% and 200% text scale, use Tab and Shift+Tab to reach both tabs, Enter to open each page,
+at 100% and 200% text scale, use Tab and Shift+Tab to reach the Squad tab and its Availability button, Enter to open each page,
 and arrow keys to read the complete lists. Exercise the Home tab and Escape separately and check visible
 focus is on the Home tab afterwards. Reopen each page and verify the title, readable rows, current
 data and Career Home visibility. Check entry focus on New Career, Load Career and Career Home and
@@ -1288,6 +1308,7 @@ is built to avoid.
 ## Version History
 
 | Version | Date | Notes |
+| 0.53 | 2026-12-30 | §5-P7: owner review of Career Home — the mockup's tabs with Availability as a view of Squad, Transfers and Finances pages, dates, form, named absences, links, and table places coloured for Europe and relegation instead of the board target line. |
 | 0.52 | 2026-12-29 | §5-P7: New Career club panel gains sections for club data, with placeholders until the [club profile design](club-profile-design.md) is built. |
 | 0.51 | 2026-12-29 | §5-P7: owner review of Main Menu and New Career — green highlight, Options, Credits, Exit game and the club details. |
 | 0.50 | 2026-12-28 | §5-P5b: owner direction for Match View — full-window pitch with round players and drop-downs, or movable windows while simulating. |

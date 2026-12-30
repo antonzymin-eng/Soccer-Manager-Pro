@@ -1,6 +1,7 @@
 // File:     src/client-app/CareerHomeSource.cs
 // Created:  2026-10-18
-// Modified: 2026-11-19
+// Modified: 2026-12-30 (recent form for each club)
+// Modified (prior): 2026-11-19
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P7 (Career Home), UI / Client Framework
 //           #38 §3.1 (FR-UI-002/006/007/008), Season & Competition Loop #30 FR-SN-033, Injuries &
@@ -147,10 +148,54 @@ namespace TacticalDirector.ClientApp
                 session.LastAutosaveError,
                 table,
                 new ReadOnlyCollection<string>(names),
+                ProjectForm(table, calendar, loop.MatchOutcomes),
                 ProjectRoundResults(session.League, loop),
                 fixtures.AsReadOnly(),
                 calendar);
         }
+
+        // Results live only as long as the session, so a round played before a load is a mark without a score.
+        private static ReadOnlyCollection<ReadOnlyCollection<CareerFormMark>> ProjectForm(
+            ReadOnlyCollection<LeagueTableRow> table, SeasonCalendar calendar, ReadOnlyCollection<MatchResult> outcomes)
+        {
+            int rounds = Math.Min(calendar.NextRoundIndex, ClientAppConstants.FORM_MATCH_COUNT);
+            int first = calendar.NextRoundIndex - rounds;
+            var form = new Dictionary<int, CareerFormMark[]>(table.Count);
+            for (int i = 0; i < table.Count; i++)
+            {
+                form.Add(table[i].ClubId, new CareerFormMark[rounds]);
+            }
+
+            for (int i = outcomes.Count - 1; i >= 0 && rounds > 0; i--)
+            {
+                MatchResult result = outcomes[i];
+                if (result.WorldDay < calendar.DayOfRound(first))
+                {
+                    break;
+                }
+
+                // The unfinished round, if any, is after the last one counted here.
+                if (result.RoundIndex >= first + rounds)
+                {
+                    continue;
+                }
+
+                int difference = result.HomeGoals.CompareTo(result.AwayGoals);
+                form[result.HomeClubId][result.RoundIndex - first] = MarkOf(difference);
+                form[result.AwayClubId][result.RoundIndex - first] = MarkOf(-difference);
+            }
+
+            var rows = new ReadOnlyCollection<CareerFormMark>[table.Count];
+            for (int i = 0; i < rows.Length; i++)
+            {
+                rows[i] = Array.AsReadOnly(form[table[i].ClubId]);
+            }
+
+            return Array.AsReadOnly(rows);
+        }
+
+        private static CareerFormMark MarkOf(int difference) =>
+            difference > 0 ? CareerFormMark.Won : difference < 0 ? CareerFormMark.Lost : CareerFormMark.Drawn;
 
         internal static ReadOnlyCollection<CareerFixtureResult> ProjectRoundResults(League league, SeasonLoop loop)
         {
@@ -218,4 +263,5 @@ namespace TacticalDirector.ClientApp
 // | 1.0     | 2026-10-18 | —      | Initial creation (§5-P7): revision-cached Career Home source.  |
 // | 1.1     | 2026-11-19 | —      | Project the managed club's dated fixture list and calendar.    |
 // | 1.2     | 2026-11-19 | —      | Project scores from the latest completed round.                |
+// | 1.3 | 2026-12-30 | — | Recent form from the results this session holds. |
 #endregion

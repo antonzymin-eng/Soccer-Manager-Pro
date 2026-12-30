@@ -13,9 +13,8 @@
 //   season    New career -> first club -> Start career. Clicks Career Home's own progress button until
 //             "Start next season" is offered, clicks it once, and quits. After every matchday it
 //             (a) logs league-wide discipline from the autosave, as the December 10 driver did, and
-//             (b) pages through the standings with the screen's own paging buttons, reads every row in
-//                 its displayed top-to-bottom order from the UGUI Text components, checks each page's
-//                 heading against its rows, and checks the rows against the autosave's table and against
+//             (b) scrolls through the standings, reads every row in its displayed top-to-bottom order from
+//                 the UGUI Text components, checks that they are numbered without a gap, and checks the rows against the autosave's table and against
 //                 FR-SN-007 (Points, goal difference, goals for descending; ClubId ascending).
 //   resume-a  Process 1. New career; play to matchday <resumeAt>; Save to manual slot 1; keep playing in the
 //             same process to matchday <resumeTo>; Save to manual slot 2; copy both saves to <probeDir>; quit.
@@ -79,6 +78,11 @@
 // |         |                   | their own card inside the page, so the table's scroll is swept at each page   |
 // |         |                   | position and a cell must be inside every enclosing viewport. All 20 rows are  |
 // |         |                   | on one page, so the paging clicks now find no button and do nothing.          |
+// | 2.8     | December 30, 2026 | Follows the owner's review of Career Home. The matchday button names its      |
+// |         |                   | number, so it is found by prefix; the standings card is headed "League        |
+// |         |                   | table" and no longer states a row range, so the rows themselves must be       |
+// |         |                   | numbered without a gap from 1 to 20; the managed club has no "(you)"; a row   |
+// |         |                   | has an eleventh cell for form, which is not read. The status line has a date. |
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -93,19 +97,19 @@ using UnityEngine.UI;
 
 public sealed class CareerAcceptanceProbe : MonoBehaviour
 {
-    private const string Matchday = "Resolve matchday (on Career Home)";
+    private const string Matchday = "Play matchday ";
     private const string Day = "Advance one day";
     private const string NextSeason = "Start next season";
     private const string Higher = "Higher positions";
     private const string Lower = "Lower positions";
     private const string Own = "Your position";
     private const string LoadCareer = "Load career";
-    private const string ManagedSuffix = " (you)";
     private const string StandingsRowName = "Standings row";
     private const string ClubListName = "Career clubs";
     private const string Menu = "Menu";
-    private const string HeadingPrefix = "Positions ";
-    private const int TableColumns = 10;
+    private const string StandingsHeadingText = "League table";
+    private const int TableColumns = 10;   // the cells that are read; the form cell follows them
+    private const int RowCells = TableColumns + 1;
     private const int Clubs = 20;
     private const int Season = 38;
 
@@ -558,13 +562,13 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
             if (Click(NextSeason)) _phase = 5;
             return;
         }
-        if (Click(Matchday)) { _matchdays++; _phase = 10; return; }
+        if (ClickButton(FindPrefix(Matchday))) { _matchdays++; _phase = 10; return; }
         if (Click(Day, true)) { _days++; }
     }
 
     // ----- season roll (v2.2) -----
 
-    /// <summary>The Career Home status line, "{club} | Season {n}, day {d} | Position {p} | Rounds {r}/{t}", or null.</summary>
+    /// <summary>The Career Home status line, "{club} | Season {n}, {date} | Position {p} | Rounds {r}/{t}", or null.</summary>
     private static string OverviewText()
     {
         foreach (var t in FindObjectsByType<Text>(FindObjectsSortMode.InstanceID))
@@ -659,7 +663,7 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
     private static Text StandingsHeading()
     {
         foreach (var t in FindObjectsByType<Text>(FindObjectsSortMode.InstanceID))
-            if (t.isActiveAndEnabled && t.text.StartsWith(HeadingPrefix, StringComparison.Ordinal)) return t;
+            if (t.isActiveAndEnabled && t.text == StandingsHeadingText) return t;
         return null;
     }
 
@@ -683,7 +687,7 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
         for (int r = 0; r < container.childCount; r++)
         {
             Transform row = container.GetChild(r);
-            if (row.name != StandingsRowName || !row.gameObject.activeInHierarchy || row.childCount != TableColumns) continue;
+            if (row.name != StandingsRowName || !row.gameObject.activeInHierarchy || row.childCount < RowCells) continue;
             var cells = new Text[TableColumns];
             for (int i = 0; i < TableColumns; i++) cells[i] = row.GetChild(i).GetComponent<Text>();
             int position;
@@ -814,17 +818,8 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
     {
         string heading = headingText.text;
         List<string[]> page = ReadRowsWhileRendered(headingText, TableRowsInDisplayOrder(label), label);
-        // "Positions X to Y of Z": the page must start where the previous page ended and name exactly its rows.
-        string[] words = heading.Split(' ');
-        int first, last, total;
-        if (words.Length != 6 || !int.TryParse(words[1], out first) || !int.TryParse(words[3], out last) || !int.TryParse(words[5], out total))
-        {
-            Fail($"{label}: unreadable standings heading '{heading}'");
-            return;
-        }
-        if (total != Clubs) Fail($"{label}: heading '{heading}' names {total} clubs, expected {Clubs}");
-        if (first != _nextFirst) Fail($"{label}: heading '{heading}' starts at {first}, expected {_nextFirst}");
-        if (page.Count != last - first + 1) Fail($"{label}: heading '{heading}' but {page.Count} rows are shown");
+        // v2.8: the heading names no range, so the rows must continue the numbering; CheckStandings requires all 20.
+        int first = _nextFirst;
         for (int i = 0; i < page.Count; i++)
         {
             int position;
@@ -832,7 +827,7 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
                 Fail($"{label}: row {i + 1} of page '{heading}' shows Pos {page[i][0]}, expected {first + i}");
         }
         _pageRows.AddRange(page);
-        _nextFirst = last + 1;
+        _nextFirst = first + page.Count;
     }
 
     private static int N(string s)
@@ -855,7 +850,7 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
         for (int i = 0; i < _pageRows.Count && i < expected.Count; i++)
         {
             string[] cell = _pageRows[i];
-            string name = cell[1].EndsWith(ManagedSuffix, StringComparison.Ordinal) ? cell[1].Substring(0, cell[1].Length - ManagedSuffix.Length) : cell[1];
+            string name = cell[1];
             int clubId;
             if (!_clubIdByName.TryGetValue(name, out clubId)) { Fail($"{label}: unknown club cell '{cell[1]}'"); previous = null; continue; }
             LeagueTableRow row = expected[i];

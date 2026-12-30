@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0UiConstants.cs
 // Created:  2026-10-08
-// Modified: 2026-12-29 (uniform placeholders)
+// Modified: 2026-12-30 (Career Home form, named absences and club badge colours)
+// Modified (prior): 2026-12-29 (uniform placeholders)
 // Modified (prior): 2026-12-29 (Main Menu green, emblem and pop-ups)
 // Modified (prior): 2026-12-29 (ball size on the match pitch)
 // Modified (prior): 2026-12-28 (Match View bar, menus and player circles)
@@ -173,6 +174,32 @@ namespace TacticalDirector.MatchClientUnity
         internal static readonly Color EMBLEM_STRIPE_COLOR = Hex(0x0b1416);
         /// <summary>[FIXED] Emblem pitch lines and inner circle: white at 7%.</summary>
         internal static readonly Color EMBLEM_LINE_COLOR = Hex(0x1c1f24);
+        /// <summary>[FIXED] Absent players named on Career Home; any others are counted on one line.</summary>
+        internal const int ATTENTION_PLAYER_COUNT = 3;
+        /// <summary>[FIXED] Side of one form letter's square at 100% text (mockup 20px).</summary>
+        internal const int FORM_MARK_SIZE = 18;
+        /// <summary>[FIXED] Space between two form letters in client pixels (mockup 3px).</summary>
+        internal const int FORM_MARK_GAP = 2;
+        /// <summary>[FIXED] Text size of a form letter, share of its square.</summary>
+        internal const float FORM_TEXT_SHARE = 0.62f;
+        /// <summary>[FIXED] Side of a colour sample in the league table's legend at 100% text.</summary>
+        internal const int LEGEND_SAMPLE_SIZE = 12;
+        /// <summary>[FIXED] Height of the league table's legend bar at 100% text, for each line it wraps to.</summary>
+        internal const int LEGEND_HEIGHT = 24;
+        /// <summary>[FIXED] Legend and row bar colours in <see cref="ClientApp.CareerTableZone"/> order: none, blue, teal, orange, red.
+        /// They keep their meaning whatever colours a club has.</summary>
+        internal static readonly Color[] ZONE_COLORS =
+            { Color.clear, Hex(0x4c9bff), Hex(0x2fd4c4), Hex(0xff9447), Hex(0xf0525c) };
+        /// <summary>[FIXED] Row fills in the same order: the colour at about 22% over the card surface.</summary>
+        internal static readonly Color[] ZONE_ROW_COLORS =
+            { Hex(0x0b2238), Hex(0x193d64), Hex(0x134957), Hex(0x413b3b), Hex(0x422e41) };
+        /// <summary>[FIXED] Hues of the club badges in club-id order (mockup career.js); a stand-in until clubs have colours.</summary>
+        internal static readonly int[] BADGE_HUES =
+            { 206, 12, 140, 350, 42, 268, 176, 24, 220, 96, 320, 190, 358, 56, 250, 128, 30, 300, 210, 8 };
+        /// <summary>[FIXED] Saturation of a club badge (mockup hsl 48% at 32% lightness, as HSV).</summary>
+        internal const float BADGE_SATURATION = 0.649f;
+        /// <summary>[FIXED] Brightness of a club badge (mockup hsl 48% at 32% lightness, as HSV).</summary>
+        internal const float BADGE_BRIGHTNESS = 0.474f;
         /// <summary>[FIXED] Upcoming fixtures listed on Career Home after the next match (mockup 5).</summary>
         internal const int COMING_UP_COUNT = 5;
         /// <summary>[FIXED] Bar, footer and column heading surface (#071a2b, mockup --bg-1).</summary>
@@ -181,8 +208,8 @@ namespace TacticalDirector.MatchClientUnity
         internal static readonly Color CARD_LINE_COLOR = Hex(0x23384c);
         /// <summary>[FIXED] Row separators: white at 6% (mockup --line-1) over the card surface.</summary>
         internal static readonly Color ROW_LINE_COLOR = Hex(0x1a2f44);
-        /// <summary>[FIXED] Highlighted row: gold at 12% (mockup --accent-tint) over the card surface.</summary>
-        internal static readonly Color ACCENT_ROW_COLOR = Hex(0x26363a);
+        /// <summary>[FIXED] How far the managed club's row is lightened towards white. The mockup's gold would read as a zone.</summary>
+        internal const float OWN_ROW_SHARE = 0.16f;
         /// <summary>[FIXED] Neutral club badge fill (#125590); real crests have no owner yet.</summary>
         internal static readonly Color BADGE_COLOR = Hex(0x125590);
         /// <summary>[FIXED] Positive tag fill: green at 12% (mockup --pos-tint) over the card surface.</summary>
@@ -249,4 +276,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.5     | 2026-12-29 | —      | PR #607 review: ball size on the match pitch. |
 // | 1.6     | 2026-12-29 | —      | Owner review: Main Menu green highlight and emblem colours from the mockup; pop-up sizes. |
 // | 1.7     | 2026-12-29 | —      | Uniform size on New Career. |
+// | 1.8 | 2026-12-30 | — | Career Home: form marks, named absences, the league table's zone colours and legend, and club badge hues. |
 #endregion

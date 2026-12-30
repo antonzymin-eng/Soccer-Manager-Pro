@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/CareerStandingsOrderTests.cs
 // Created:  2026-12-12
-// Modified: 2026-12-27 (v1.2: the screen shows the whole table, so it is read as one block)
+// Modified: 2026-12-30 (v1.3: the row-count heading and the (you) mark are gone)
+// Modified (prior): 2026-12-27 (v1.2: the screen shows the whole table, so it is read as one block)
 // Modified (prior): 2026-12-12 (v1.1: every tie-break key must be exercised; page headings and boundaries checked — Codex review)
 // Modified: 2026-12-12
 // Author:   —
@@ -50,10 +51,7 @@ namespace TacticalDirector.ClientApp.Tests
             var clubIdByRenderedName = new Dictionary<string, int>(StringComparer.Ordinal);
             foreach (var club in session.League.Clubs)
             {
-                string rendered = club.ClubId == session.ManagedClubId
-                    ? string.Format(CultureInfo.InvariantCulture, "{0} (you)", club.Name)
-                    : club.Name;
-                clubIdByRenderedName.Add(rendered, club.ClubId);
+                clubIdByRenderedName.Add(club.Name, club.ClubId);
             }
 
             int rounds = 0, steps = 0, pointsTies = 0, settledByGoalDifference = 0, settledByGoalsFor = 0, settledByClubId = 0;
@@ -125,10 +123,6 @@ namespace TacticalDirector.ClientApp.Tests
         {
             var rows = new List<RenderedRow>();
             var cells = new string[text.TableHeaders.Count];
-            // The heading the screen shows must name exactly the rows in the table.
-            Assert.AreEqual(
-                string.Format(CultureInfo.InvariantCulture, "Positions 1 to {0} of {0}", home.Table.Count),
-                text.StandingsHeading(in home));
             for (int i = 0; i < home.Table.Count; i++)
             {
                 text.WriteTableRow(in home, i, cells);
@@ -173,4 +167,5 @@ namespace TacticalDirector.ClientApp.Tests
 // |         |            |        | for and by ClubId too; checks each page heading against its    |
 // |         |            |        | rows and that pages are contiguous.                            |
 // | 1.2 | 2026-12-27 | — | Read the whole table; the screen no longer pages it. |
+// | 1.3 | 2026-12-30 | — | Career Home no longer states the row count or marks the managed club with (you). |
 #endregion

@@ -1,6 +1,7 @@
 // File:     src/client-app/CareerHomeViewModel.cs
 // Created:  2026-10-18
-// Modified: 2026-12-27 (club position lookup and last managed match)
+// Modified: 2026-12-30 (recent form for each club; what each place leads to)
+// Modified (prior): 2026-12-27 (club position lookup and last managed match)
 // Modified (prior): 2026-11-19
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P7 (Career Home), ux-detailed-plan.md
@@ -107,6 +108,9 @@ namespace TacticalDirector.ClientApp
         /// <summary>Display names parallel to <see cref="Table"/> (row i's club name).</summary>
         public readonly ReadOnlyCollection<string> TableClubNames;
 
+        /// <summary>Recent form parallel to <see cref="Table"/>: up to five completed rounds, oldest first.</summary>
+        public readonly ReadOnlyCollection<ReadOnlyCollection<CareerFormMark>> TableForm;
+
         /// <summary>Available scorelines from the latest completed round of the current season, in fixture order.</summary>
         public readonly ReadOnlyCollection<CareerFixtureResult> LatestRoundResults;
 
@@ -146,6 +150,7 @@ namespace TacticalDirector.ClientApp
             string autosaveError,
             ReadOnlyCollection<LeagueTableRow> table,
             ReadOnlyCollection<string> tableClubNames,
+            ReadOnlyCollection<ReadOnlyCollection<CareerFormMark>> tableForm,
             ReadOnlyCollection<CareerFixtureResult> latestRoundResults,
             ReadOnlyCollection<CareerFixtureView> fixtures,
             SeasonCalendar calendar)
@@ -185,6 +190,7 @@ namespace TacticalDirector.ClientApp
             AutosaveError = autosaveError;
             Table = table;
             TableClubNames = tableClubNames;
+            TableForm = tableForm;
         }
 
         // UI publication can mark the retained snapshot busy without reading the live session.
@@ -196,7 +202,7 @@ namespace TacticalDirector.ClientApp
                 HasNextFixture, NextOpponentId, NextOpponentName, NextFixtureIsHome,
                 NextFixtureRoundIndex, NextFixtureDay, DaysUntilNextMatchday, NextAction,
                 blocked, LastChange, LastResultOpponentName, AutosaveError,
-                Table, TableClubNames, LatestRoundResults, Fixtures, Calendar);
+                Table, TableClubNames, TableForm, LatestRoundResults, Fixtures, Calendar);
 
         /// <summary>True once every round is played (the boundary roll is next).</summary>
         public bool IsSeasonComplete => HasCareer && RoundsPlayed >= RoundCount;
@@ -230,6 +236,58 @@ namespace TacticalDirector.ClientApp
             }
 
             return 0;
+        }
+
+        /// <summary>
+        /// The 1-based places of the table that lead to <paramref name="zone"/>. False when the table is too short to
+        /// hold every zone.
+        /// </summary>
+        public bool TryGetZone(CareerTableZone zone, out int first, out int last)
+        {
+            const int EUROPEAN = ClientAppConstants.TOP_EUROPEAN_CUP_PLACES + ClientAppConstants.OTHER_EUROPEAN_CUP_PLACES;
+            const int LOWER = ClientAppConstants.RELEGATION_PLAY_OFF_PLACES + ClientAppConstants.RELEGATION_PLACES;
+            int clubs = Table == null ? 0 : Table.Count;
+            first = last = 0;
+            if (clubs < EUROPEAN + LOWER)
+            {
+                return false;
+            }
+
+            switch (zone)
+            {
+                case CareerTableZone.TopEuropeanCup:
+                    first = 1;
+                    last = ClientAppConstants.TOP_EUROPEAN_CUP_PLACES;
+                    return true;
+                case CareerTableZone.OtherEuropeanCups:
+                    first = ClientAppConstants.TOP_EUROPEAN_CUP_PLACES + 1;
+                    last = EUROPEAN;
+                    return true;
+                case CareerTableZone.RelegationPlayOff:
+                    first = clubs - LOWER + 1;
+                    last = clubs - ClientAppConstants.RELEGATION_PLACES;
+                    return true;
+                case CareerTableZone.Relegation:
+                    first = clubs - ClientAppConstants.RELEGATION_PLACES + 1;
+                    last = clubs;
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>What the 1-based <paramref name="place"/> leads to.</summary>
+        public CareerTableZone ZoneOf(int place)
+        {
+            for (CareerTableZone zone = CareerTableZone.TopEuropeanCup; zone <= CareerTableZone.Relegation; zone++)
+            {
+                if (TryGetZone(zone, out int first, out int last) && place >= first && place <= last)
+                {
+                    return zone;
+                }
+            }
+
+            return CareerTableZone.None;
         }
 
         /// <summary>
@@ -270,4 +328,5 @@ namespace TacticalDirector.ClientApp
 // | 1.2     | 2026-11-19 | —      | Require the fixture list and calendar on every active snapshot. |
 // | 1.3     | 2026-11-19 | —      | Require round scores and retain them in the busy snapshot.     |
 // | 1.4     | 2026-12-27 | —      | Club position lookup and last managed match for the Career Home cards. |
+// | 1.5 | 2026-12-30 | — | Recent form for each club in the table, and the places that lead to Europe or relegation. |
 #endregion

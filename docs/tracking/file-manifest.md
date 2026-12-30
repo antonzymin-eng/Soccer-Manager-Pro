@@ -1,6 +1,14 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 29, 2026 (New Career club profile) (v2.427) — **New:** `docs/tracking/club-profile-design.md` (v0.1).
+**Last Updated:** December 30, 2026 (Career Home review) (v2.428) — **New (each with its `.meta`), all v1.0:** `src/client-app/CareerDate.cs`, `src/client-app/CareerFormMark.cs`, `src/client-app/CareerTableZone.cs`.
+**Modified:** `src/client-app/CareerHomeSource.cs` (v1.3), `CareerHomeViewModel.cs` (v1.5), `CareerScreenText.cs` (v1.18), `ClientAppConstants.cs` (v1.7) and the tests
+`CareerScreensTests.cs` (v1.12), `CareerScreenTextTests.cs` (v1.18), `CareerStandingsOrderTests.cs` (v1.3), `CareerTransfersTests.cs` (v1.6); `src/match-client-unity/S0ScreensBehaviour.Season.cs` (v1.4),
+`S0ScreensBehaviour.Career.cs` (v1.19), `S0UiFactory.cs` (v1.10), `S0TextTable.cs` (v1.1), `S0ControlSkin.cs` (v1.3), `S0UiConstants.cs` (v1.8); `tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt` (v2.8),
+`check-driver.sh` and `driver-check/`; `docs/tracking/club-profile-design.md` (v0.3), `clubs-and-transfers-design.md`, `career-world-design.md` (v0.8), `youth-growth-facilities-design.md` (v0.7), `football-manager-gap-analysis.md`,
+`pm2-acceptance-host-runbook.md` (v0.16), `interactive-unity-client-design.md` (v0.53), `path-to-playable-roadmap.md`, `open-issues.md`, `CHANGELOG.md`, `CHANGELOG-src.md`;
+`docs/planning/art-pipeline-foundation.md` (v0.11), `docs/agent-guides/project-reference.md` and this manifest.
+
+**Last Updated (prior):** December 29, 2026 (New Career club profile) (v2.427) — **New:** `docs/tracking/club-profile-design.md` (v0.1).
 **Modified:** `src/client-app/NewCareerClubDetail.cs` (v1.1), `CareerScreenText.cs` (v1.17) and the tests `CareerScreensTests.cs` (v1.11), `CareerScreenTextTests.cs` (v1.17);
 `src/match-client-unity/S0ScreensBehaviour.Career.cs` (v1.18), `S0UiConstants.cs` (v1.7); `docs/tracking/interactive-unity-client-design.md` (v0.52),
 `docs/tracking/open-issues.md`, `CHANGELOG.md`, `CHANGELOG-src.md`, `docs/agent-guides/project-reference.md` and this manifest.
@@ -4493,7 +4501,7 @@ above BOTH `ui-framework` and `match-analytics`; host-free and CI-gated. Deliber
 
 ### `src/client-app/` — the client composition layer (roadmap B9c, August 7, 2026)
 
-Not a numbered spec. Governed by `docs/tracking/interactive-unity-client-design.md` (§5-P5a/P5b/P7/P8; current v0.52). The home of the four screens' `ScreenId` catalogue and navigation graph —
+Not a numbered spec. Governed by `docs/tracking/interactive-unity-client-design.md` (§5-P5a/P5b/P7/P8; current v0.53). The home of the four screens' `ScreenId` catalogue and navigation graph —
 above `ui-framework` because FR-UI-010 forbids the framework hard-coding a screen and composition
 lives above what it wires (the `match-engine` precedent). Host-free and CI-gated; the P5b binding
 navigates only through `ClientScreenFlow`'s five moves.
@@ -4853,7 +4861,7 @@ account: `docs/tracking/spec-error-log.md` v2.39.
 | `docs/tracking/position-rating-design.md` | **DIRECTION SET** (Dec 26, 2026) — twelve positions, one rating per position, familiarity, team selection, star display and the morale effect of playing out of position. |
 | `docs/tracking/evidence/position-rating-model-20261226/` (4 files) | Rough Python model behind the rating draft, with its output. Not a measurement of the game. |
 | `docs/tracking/game-design-map.md` | **ORDER AGREED** (Dec 26, 2026; D-20) — one owner for each shared piece, clashes between existing designs, the designs still to write, the two-part PM-3 and the owner's decisions. Each design still needs approval. |
-| `docs/tracking/club-profile-design.md` | **PROPOSAL** (Dec 29, 2026) — club identity, history, media prediction, facilities and money for New Career's club panel; owners, order and owner questions. Only the placeholders are built. |
+| `docs/tracking/club-profile-design.md` | **DIRECTION APPROVED** (Dec 30, 2026) — club identity (mirrors real clubs, without anything that needs a licence), history, media prediction, facilities and money for New Career's club panel; owners, order and owner questions. Only the placeholders are built. |
 | `docs/tracking/youth-growth-facilities-design.md` | **DIRECTION APPROVED** (Dec 26, 2026) — owner decisions and design for youth intake, player growth, academies and facilities. Y1 in PM-3 part 1, Y2 to Y4 in part 2. |
 | `docs/tracking/evidence/ukraine-season-calendar-20261226/` (3 files) | Date conversion and trial season check behind the youth design. Not used by the game. |
 | `docs/tracking/evidence/youth-growth-model-20261226/` (4 files) | Rough Python model behind the youth design, with its output. Not a measurement of the game. |

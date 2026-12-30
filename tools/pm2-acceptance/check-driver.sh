@@ -4,8 +4,8 @@
 # Purpose: Linux check of the PM-2 acceptance driver (CareerAcceptanceProbe.cs.txt) before a host booking.
 #          It compiles the driver under C# 9 against the real ClientApp, SeasonSave and Discipline
 #          assemblies with small working Unity stubs (driver-check/UnityStubs.cs.txt), then runs a harness
-#          that must see: in-order standings pass; swapped rows, a heading that does not match its rows and a
-#          page gap each fail; a resume-b run with no fresh manual-3 save reports FAIL; and a season
+#          that must see: in-order standings pass; swapped rows, a gap in the positions and a page
+#          that starts at 9 each fail; a resume-b run with no fresh manual-3 save reports FAIL; and a season
 #          roll that did not happen fails while a real one passes (v2.2); and a hidden cell, a transparent
 #          cell and a row no scroll position reveals fail, while a tall page that scrolling reveals passes (v2.3).
 #          v2.5 adds: rows laid out bottom to top fail; a truncated heading gives INCOMPLETE; a flagged cell is

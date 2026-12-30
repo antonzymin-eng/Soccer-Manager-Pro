@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0ScreensBehaviour.Career.cs
 // Created:  2026-11-03
-// Modified: 2026-12-29 (New Career club sections, with placeholders)
+// Modified: 2026-12-30 (club badge colours; focus on the control that opened a page)
+// Modified (prior): 2026-12-29 (New Career club sections, with placeholders)
 // Modified (prior): 2026-12-29 (Main Menu green, highlight and more actions; New Career club details)
 // Modified (prior): 2026-12-28 (card region helper shared with Match View)
 // Modified (prior): 2026-12-28 (Main Menu names the save Continue loads)
@@ -437,7 +438,7 @@ namespace TacticalDirector.MatchClientUnity
             if (_career.IsBusy || (changedScreen && !isWithinSeason))
                 Focus(heading);
             else if (changedPage)
-                Focus(_careerTabs[(int)_careerPage]);
+                Focus(_careerPageControl);
             // The season pages own their focus: a later presenter revision must not send it back to the heading.
             if (changedScreen && isWithinSeason)
                 _lastScreen = screen;
@@ -499,7 +500,7 @@ namespace TacticalDirector.MatchClientUnity
                 if (isSelected) chosen = i;
                 _ui.SetSelected(button, isSelected);
                 _ui.SetButton(button, preview.Clubs[i].Name);
-                S0UiFactory.Set(_careerClubBadges[i], CareerScreenText.Initials(preview.Clubs[i].Name));
+                S0UiFactory.SetBadge(_careerClubBadges[i], preview.Clubs[i].Name, preview.Clubs[i].ClubId);
                 S0UiFactory.Set(_careerClubNotes[i], isSelected ? C("selected") : "");
             }
 
@@ -511,7 +512,7 @@ namespace TacticalDirector.MatchClientUnity
             _careerStart.interactable = _career.CanStart;
             S0UiFactory.Set(_careerChoice, clubs == 0 ? "" : chosen < 0 ? C("choose") : C("selection.ready"));
             if (chosen < 0) return;
-            S0UiFactory.Set(_careerClubBadge, CareerScreenText.Initials(preview.Clubs[chosen].Name));
+            S0UiFactory.SetBadge(_careerClubBadge, preview.Clubs[chosen].Name, preview.Clubs[chosen].ClubId);
             S0UiFactory.Set(_careerClubName, preview.Clubs[chosen].Name);
             S0UiFactory.Set(_careerClubTarget, _careerText.Text.Format("club.target", "position.target", preview.DefaultObjectivePosition));
             int rank = preview.StrengthRank(chosen);
@@ -590,4 +591,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.16 | 2026-12-28 | — | CareerRegion is now CardRegion, because the Match View windows use it too. |
 // | 1.17 | 2026-12-29 | — | Owner review: Main Menu in the mockup's green with Continue highlighted when a save can be loaded, and Options, Credits and Exit game; New Career shows the club's outlook, average age and starting eleven. A first start shows no save warning. |
 // | 1.18 | 2026-12-29 | — | Owner request: the club panel gains uniforms, media prediction, rivals, last season, trophies, facilities and finances, with placeholders where no data is built; the panel scrolls on its own. |
+// | 1.19 | 2026-12-30 | — | Club badges take their own colour; a season page change focuses the tab or view button that opened it. |
 #endregion

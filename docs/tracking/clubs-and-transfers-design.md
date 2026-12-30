@@ -30,7 +30,7 @@ Named managers for every club and the season history come from the [fast simulat
 
 ## 3. The measures everything uses
 
-**Club standing** is one number for each club, from 0 to 1,000. The league starts between 150 and 750, in order of strength. After each season it moves a fifth of the way towards
+**Club standing** is one number for each club, from 0 to 1,000. The league starts between 150 and 750, in order of strength (the 16 clubs mirror real strength: [club profile](club-profile-design.md#strength)). After each season it moves a fifth of the way towards
 the place just finished: 750 for first, 150 for last, evenly spaced between. *Example:* a club at 450 that wins the league moves to 510.
 
 Standing sets income, the board's target and which players will come. Academy standing stays separate.

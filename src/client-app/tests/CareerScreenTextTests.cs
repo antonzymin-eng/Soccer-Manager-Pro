@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/CareerScreenTextTests.cs
 // Created:  2026-11-03
-// Modified: 2026-12-29 (money amounts)
+// Modified: 2026-12-30 (dates, ordinal places and the mockup wording)
+// Modified (prior): 2026-12-29 (money amounts)
 // Modified (prior): 2026-12-29 (club outlook; text sizes)
 // Modified (prior): 2026-12-29 (availability note counts injuries from the squad)
 // Modified (prior): 2026-12-28 (Continue note; availability note)
@@ -225,6 +226,16 @@ namespace TacticalDirector.ClientApp.Tests
         }
 
         [Test]
+        public void TableZonesNameTheirPlaces()
+        {
+            var text = new CareerScreenText();
+            Assert.AreEqual("Top European cup (1)", text.Zone(CareerTableZone.TopEuropeanCup, 1, 1));
+            Assert.AreEqual("Other European cups (2-4)", text.Zone(CareerTableZone.OtherEuropeanCups, 2, 4));
+            Assert.AreEqual("Relegation play-off (17-18)", text.Zone(CareerTableZone.RelegationPlayOff, 17, 18));
+            Assert.AreEqual("Relegation (19-20)", text.Zone(CareerTableZone.Relegation, 19, 20));
+        }
+
+        [Test]
         public void NeutralChangeAndSelectionCopyAreSeparateFromTheStartAction()
         {
             var text = new CareerScreenText();
@@ -242,10 +253,10 @@ namespace TacticalDirector.ClientApp.Tests
             var source = new CareerHomeSource(holder);
             var text = new CareerScreenText();
             CareerHomeViewModel home = source.Project();
-            Assert.AreEqual($"{home.ManagedClubName} | Season 1, day {home.WorldDay} | Position {home.LeaguePosition} | " +
+            Assert.AreEqual($"{home.ManagedClubName} | Season 1, 7/1/2026 | Position {home.LeaguePosition} | " +
                 $"Rounds 0/{home.RoundCount}", text.Overview(in home));
             Assert.AreEqual($"Season 1 | 0 of {home.RoundCount} played", text.SeasonPlayed(in home));
-            Assert.AreEqual($"Day {home.NextFixtureDay} | Matchday 1", text.When("next", home.NextFixtureDay, home.NextFixtureRoundIndex));
+            Assert.AreEqual("7/8/2026 | Matchday 1", text.When("next", home.NextFixtureDay, home.NextFixtureRoundIndex));
             Assert.AreEqual("Last action: Career started", text.LastAction(in home));
             var cells = new string[text.TableHeaders.Count];
             text.WriteTableRow(in home, 0, cells);
@@ -253,11 +264,11 @@ namespace TacticalDirector.ClientApp.Tests
             Assert.AreEqual("Results", text.ResultsHeading(in home));
             CareerTestSupport.ProgressUntil(holder.Require(), CareerProgressAction.PlayMatchday);
             home = source.Project();
-            Assert.AreEqual("Matchday is today.", text.Countdown(in home));
+            Assert.AreEqual("Play matchday 1", text.Progress(in home));
             holder.Require().Progress();
             home = source.Project();
             Assert.AreEqual("Matchday 1 results", text.ResultsHeading(in home));
-            Assert.AreEqual("Resolve matchday (on Career Home)", text.Progress(CareerProgressAction.PlayMatchday));
+            Assert.AreEqual("Advance one day", text.Progress(in home));
 
             int differenceColumn = text.TableHeaders.Count - 2;
             Assert.AreEqual("GD", text.TableHeaders[differenceColumn]);
@@ -265,12 +276,37 @@ namespace TacticalDirector.ClientApp.Tests
             for (int i = 0; i < home.Table.Count; i++)
             {
                 text.WriteTableRow(in home, i, cells);
-                Assert.AreEqual(home.Table[i].GoalDifference.ToString(CultureInfo.InvariantCulture), cells[differenceColumn]);
+                Assert.AreEqual(home.Table[i].GoalDifference.ToString("+0;-0;0", CultureInfo.InvariantCulture), cells[differenceColumn]);
                 Assert.AreEqual(home.Table[i].Points.ToString(CultureInfo.InvariantCulture), cells[differenceColumn + 1]);
                 hasNegative |= home.Table[i].GoalDifference < 0;
             }
             Assert.IsTrue(hasNegative, "The test must exercise a signed goal difference.");
         }
+
+        /// <summary>Day 0 is July 1, 2026. Leap days count, and the largest day a save can hold still has a date.</summary>
+        [TestCase(0u, "7/1/2026")]
+        [TestCase(98u, "10/7/2026")]
+        [TestCase(184u, "1/1/2027")]
+        [TestCase(608u, "2/29/2028")]
+        [TestCase(146097u, "7/1/2426")]
+        [TestCase(uint.MaxValue, "7/20/11761247")]
+        public void AWorldDayIsShownAsMonthDayYear(uint day, string expected) =>
+            Assert.AreEqual(expected, new CareerScreenText().Date("date", day));
+
+        /// <summary>The teens end in "th" in every hundred.</summary>
+        [TestCase(1, "1st")]
+        [TestCase(2, "2nd")]
+        [TestCase(3, "3rd")]
+        [TestCase(4, "4th")]
+        [TestCase(11, "11th")]
+        [TestCase(12, "12th")]
+        [TestCase(13, "13th")]
+        [TestCase(20, "20th")]
+        [TestCase(21, "21st")]
+        [TestCase(111, "111th")]
+        [TestCase(122, "122nd")]
+        public void APlaceIsAnOrdinal(int place, string expected) =>
+            Assert.AreEqual(expected, new CareerScreenText().Place("place", place));
 
         /// <summary>The scoreline keeps the home side first; the outcome in words is from the asked club's side.</summary>
         [TestCase(2, 1, "Won", "Lost")]
@@ -326,16 +362,16 @@ namespace TacticalDirector.ClientApp.Tests
             CareerFixtureView fixture = home.Fixtures[0];
             CareerCalendarWeek week = CareerCalendarWeek.At(in home, fixture.WorldDay);
             string expected = fixture.OpponentName + " (" + (fixture.IsHome ? "home" : "away") +
-                ") / [Upcoming] / Day " + fixture.WorldDay;
+                ") / [Upcoming] / " + text.Date("expected", fixture.WorldDay);
             StringAssert.Contains(expected, text.Calendar(home, week));
             StringAssert.Contains("No club fixture", text.Calendar(home, week));
 
             CareerTestSupport.ProgressUntil(session, CareerProgressAction.PlayMatchday);
             home = source.Project();
-            StringAssert.Contains("Today / Day " + fixture.WorldDay + " (today)", text.Calendar(home, week));
+            StringAssert.Contains("Today / " + text.Date("expected", fixture.WorldDay) + " (today)", text.Calendar(home, week));
             session.Progress();
             home = source.Project();
-            StringAssert.Contains("Played / Day " + fixture.WorldDay, text.Calendar(home, week));
+            StringAssert.Contains("Played / " + text.Date("expected", fixture.WorldDay), text.Calendar(home, week));
         }
     }
 }
@@ -353,4 +389,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.11 | 2026-12-29 | — | The all-clear is refused by an injury in the squad snapshot. |
 // | 1.16 | 2026-12-29 | — | Club outlook per strength rank; only an offered text size is read from the settings. |
 // | 1.17 | 2026-12-29 | — | Money amounts, including a debt. |
+// | 1.18 | 2026-12-30 | — | Dates, ordinal places, the numbered matchday action and the signed goal difference. |
 #endregion
