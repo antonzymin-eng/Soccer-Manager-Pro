@@ -2,7 +2,7 @@
 
 **Created:** October 3, 2026\
 **Last Updated:** December 29, 2026\
-**Version:** 0.16\
+**Version:** 0.17\
 **Status:** REVIEWED IMPLEMENTATION CONTRACT — TO BUILD; Gate I PASS (journey §14.11). W13.2 setup amendment owner-approved November 23, 2026.\
 **Purpose:** complete the S0-I-001/002/003 implementation inputs for the owner-approved directions.\
 **Journey authority:** [S0 packet §14](ux-s0-pm1-journey.md#14-gate-i--p5b-implementation-handoff)\
@@ -152,11 +152,18 @@ session. The identity landing consumes every new read surface in that same landi
 P5b/#38 owns **TO BUILD `S0PresentationConfiguration`**, passed at shell construction
 to host-free presenters/layout decisions and thin Unity bindings. Its scale is a finite
 `float` multiplier in inclusive [1.0, 2.0], default 1.0; 1.5 and 2.0 are required QA
-points, not an options menu. Reject invalid supplied configuration at composition;
+points. Reject invalid supplied configuration at composition;
 do not silently clamp or infer it from display zoom. Freeze it for the shell lifetime.
-A new value constructs a new shell; no nonexistent #49 notification or persistence is used.
 This consumes FR-LC-019's read-only boundary locally without implementing Wave-8 option
-content, contrast/input-assist settings or a settings store. Never send scale to the sim.
+content or contrast/input-assist settings. Never send scale to the sim.
+
+**Options (owner request, December 29, 2026).** The career Main Menu's Options pop-up offers 100, 125, 150,
+175 and 200%. The choice is stored as a whole percentage in PlayerPrefs, under `SystemXI.TextSize`. It is a
+client setting and never part of a save. Choosing Done with a new size stores it and reloads the scene. That
+disposes the old shell, with its views and generated sprites, and constructs a new one; the scale of a running
+shell never changes. At composition the stored percentage is used only when it is one of the five offered
+sizes. Otherwise the scene's authored scale applies, so a missing or edited setting cannot stop the client.
+No #49 notification is used.
 
 For base text size `b` (client units) and scale `s` (unitless), apply `b * s` consistently:
 e.g. 16 at 1.5 yields 24, and 16 at 2.0 yields 32. Keep text autoshrink off; do not cancel
@@ -447,3 +454,4 @@ and the remaining client/host acceptance obligations still apply. No merge is au
 | 0.14 | December 28, 2026 | Owner request of December 28: round players, a pitch that fills the window with drop-downs, and movable windows when a match is simulated without watching. Adds the match action, heading, window, formation, line-up and event roles; `pitch.marker` is the bare shirt number; `speed`, `speed_paused` and `pitch.description` are shorter; ten roles without a use are gone. Register 159 → 194 roles; the content hash changes. **Wording pending owner approval.** |
 | 0.15 | December 29, 2026 | PR #607 second review: `event.incomplete` says when the match events stopped after an observer fault. Register 194 → 195 roles; the content hash changes. **Wording pending owner approval,** with v0.14. |
 | 0.16 | December 29, 2026 | Owner approval, given by the owner on December 29: the wording added or changed in v0.14 and v0.15, and the dark blue and yellow team circles. The owner also asked that the circles later follow the uniforms of the teams that play ([open-issues.md](../tracking/open-issues.md#team-uniform-colours)). No role changes. |
+| 0.17 | December 29, 2026 | §3: the Main Menu Options pop-up, its PlayerPrefs setting and the scene reload replace "not an options menu" and "no persistence" (owner request; PR #607 fourth review). The scale stays fixed for the life of a shell. No S0 text role changed. |

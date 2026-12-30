@@ -14,7 +14,10 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 29, 2026 (Main Menu and New Career review) — **v2.306.** Client only. New: `src/match-client-unity/S0ScreensBehaviour.Menu.cs` v1.0
+> **Last Updated:** December 29, 2026 (PR #607 fourth review) — **v2.307.** Client only. `S0UiFactory.cs` v1.9 (`ReleaseSprites`) destroys the sprites it draws and their
+> textures, and `S0ScreensBehaviour.cs` v1.22 calls it from `DisposeViews`. New `tests/S0UiFactoryTests.cs` v1.0.
+
+> **Last Updated (prior):** December 29, 2026 (Main Menu and New Career review) — **v2.306.** Client only. New: `src/match-client-unity/S0ScreensBehaviour.Menu.cs` v1.0
 > (Options, Credits, Exit game) and `src/client-app/NewCareerClubDetail.cs` v1.0 (average age and starting eleven). `S0ScreensBehaviour.Career.cs` v1.17,
 > `S0ScreensBehaviour.cs` v1.21, `S0UiFactory.cs` v1.8 (`SetSuggested`), `S0ControlSkin.cs` v1.2, `S0UiConstants.cs` v1.6; `NewCareerViewModel.cs` v1.2,
 > `NewCareerSetup.cs` v1.2, `CareerScreenText.cs` v1.16, `S0PresentationConfiguration.cs` v1.1, `ClientAppConstants.cs` v1.6. Tests: `CareerScreensTests.cs` v1.10,
@@ -3163,6 +3166,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.307 | 2026-12-29 | — | PR #607 fourth review: a text-size change no longer leaves the old generated sprites in memory. |
 | 2.306 | 2026-12-29 | — | Owner review: Main Menu green highlight, Options, Credits and Exit game; New Career club details. |
 | 2.305 | 2026-12-29 | — | PR #607 third review: the home and away statistics windows say when their figures stopped. Client only. |
 | 2.304 | 2026-12-29 | — | PR #607 second review: every shirt number kept current while watching; Match events says when its list stopped. Client only. |

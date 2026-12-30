@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0UiFactory.cs
 // Created:  2026-10-08
-// Modified: 2026-12-29 (highlighted Main Menu action)
+// Modified: 2026-12-29 (generated sprites are released with the view)
+// Modified (prior): 2026-12-29 (highlighted Main Menu action)
 // Modified (prior): 2026-12-29 (scroll views pass the wheel on at their end)
 // Modified (prior): 2026-12-28 (player circles)
 // Modified (prior): 2026-12-27 (mockup shell: bars, card grid, list rows, badges and tags)
@@ -55,6 +56,7 @@ namespace TacticalDirector.MatchClientUnity
         private readonly Dictionary<Button, S0ControlSkin> _skins = new Dictionary<Button, S0ControlSkin>();
         private readonly Font _font;
         private readonly float _scale;
+        private readonly List<Sprite> _generated = new List<Sprite>();
         private Sprite _solidBorder, _dashedBorder, _ring, _disc, _outline;
         internal S0UiFactory(Font font, float scale)
         {
@@ -64,6 +66,39 @@ namespace TacticalDirector.MatchClientUnity
 
         /// <summary>The text scale every size here is multiplied by.</summary>
         internal float Scale => _scale;
+
+        /// <summary>
+        /// Destroys the sprites drawn here, with their textures. They are marked DontSave, so Unity keeps them when the
+        /// scene reloads, and a new text size reloads it. Call it once the views that use them are gone.
+        /// </summary>
+        internal void ReleaseSprites()
+        {
+            foreach (Sprite sprite in _generated)
+            {
+                if (sprite == null)
+                    continue;
+                Texture2D texture = sprite.texture;
+                Release(sprite);
+                Release(texture);
+            }
+
+            _generated.Clear();
+            _solidBorder = _dashedBorder = _ring = _disc = _outline = null;
+        }
+
+        private static void Release(UnityEngine.Object item)
+        {
+            if (Application.isPlaying)
+                UnityEngine.Object.Destroy(item);
+            else
+                UnityEngine.Object.DestroyImmediate(item);
+        }
+
+        private Sprite Keep(Sprite sprite)
+        {
+            _generated.Add(sprite);
+            return sprite;
+        }
 
         internal RectTransform Node(string name, Transform parent)
         {
@@ -603,7 +638,7 @@ namespace TacticalDirector.MatchClientUnity
         internal Image Ring(RectTransform node, Color color, int side)
         {
             if (_ring == null)
-                _ring = RingSprite(side);
+                _ring = Keep(RingSprite(side));
             Image image = Fill(node, color);
             image.sprite = _ring;
             return image;
@@ -635,8 +670,8 @@ namespace TacticalDirector.MatchClientUnity
         {
             if (_disc == null)
             {
-                _disc = CircleSprite(S0UiConstants.CIRCLE_SPRITE, S0UiConstants.CIRCLE_SPRITE);
-                _outline = CircleSprite(S0UiConstants.CIRCLE_SPRITE, S0UiConstants.CIRCLE_LINE);
+                _disc = Keep(CircleSprite(S0UiConstants.CIRCLE_SPRITE, S0UiConstants.CIRCLE_SPRITE));
+                _outline = Keep(CircleSprite(S0UiConstants.CIRCLE_SPRITE, S0UiConstants.CIRCLE_LINE));
             }
 
             Image image = Fill(node, color);
@@ -712,7 +747,7 @@ namespace TacticalDirector.MatchClientUnity
         private Sprite SolidBorder()
         {
             if (_solidBorder == null)
-                _solidBorder = BorderSprite(3, _ => true);
+                _solidBorder = Keep(BorderSprite(3, _ => true));
             return _solidBorder;
         }
 
@@ -720,7 +755,7 @@ namespace TacticalDirector.MatchClientUnity
         private Sprite DashedBorder()
         {
             if (_dashedBorder == null)
-                _dashedBorder = BorderSprite(10, i => i == 0 || i == 9 || (i - 1) % 4 < 2);
+                _dashedBorder = Keep(BorderSprite(10, i => i == 0 || i == 9 || (i - 1) % 4 < 2));
             return _dashedBorder;
         }
 
@@ -785,4 +820,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.6     | 2026-12-29 | —      | PR #606 second review: shell scroll views are S0ScrollRect, which hands the wheel to the page at its end. |
 // | 1.7     | 2026-12-28 | —      | Filled and outlined circles for the players. |
 // | 1.8     | 2026-12-29 | —      | `SetSuggested` for the highlighted Main Menu action; a reason box is only as high as its text. |
+// | 1.9     | 2026-12-29 | —      | PR #607 fourth review: `ReleaseSprites` destroys the generated sprites and their textures. |
 #endregion

@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0ScreensBehaviour.cs
 // Created:  2026-10-08
-// Modified: 2026-12-29 (Main Menu pop-ups; stored text size)
+// Modified: 2026-12-29 (generated sprites are released with the view)
+// Modified (prior): 2026-12-29 (Main Menu pop-ups; stored text size)
 // Modified (prior): 2026-12-28 (Match View moves to its own part)
 // Modified (prior): 2026-12-28 (arrow keys pass the rest of a scroll from a card's list to the page)
 // Modified (prior): 2026-12-27 (mockup career shell: focus and Escape for tabs, the career menu and nested lists)
@@ -1042,6 +1043,7 @@ namespace TacticalDirector.MatchClientUnity
                 }
 
             _owned.Clear();
+            _ui?.ReleaseSprites();
         }
 
         private void OnDestroy() => DisposeViews();
@@ -1071,4 +1073,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.19 | 2026-12-28 | — | PR #606 review: when a card's own list reaches its end, the arrow keys go on to scroll the page. |
 // | 1.20 | 2026-12-28 | — | Owner request: Match View is built in its own part; Tab follows the screen order there too; Tactics Setup can start a simulation; pitch focus is a circle. |
 // | 1.21 | 2026-12-29 | — | Owner review: focus and Escape for the Main Menu pop-ups; the text size chosen in Options. |
+// | 1.22 | 2026-12-29 | — | PR #607 fourth review: disposing the views releases their generated sprites, so a text-size change leaves none behind. |
 #endregion

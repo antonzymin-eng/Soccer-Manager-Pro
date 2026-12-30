@@ -1,8 +1,8 @@
 # System XI — S0 PM-1 Journey Packet
 
 **Created:** September 12, 2026  
-**Last Updated:** December 23, 2026\
-**Version:** 0.38\
+**Last Updated:** December 29, 2026\
+**Version:** 0.39\
 **Status:** S0 A–F COMPLETE — G PASS FOR v0.5; H PASS FOR v0.2; I PASS — IMPLEMENTATION HANDOFF (§14.11)\
 **Execution authority:** [`ux-detailed-plan.md`](ux-detailed-plan.md) v1.30 §5–§6\
 **Validation task authority:** [`ux-validation-protocol.md`](ux-validation-protocol.md) v0.37\
@@ -1422,8 +1422,8 @@ sim constant or settings screen. **Owner-approved S0 target range: 100–200% ba
 The maximum choice is settled. P5b/#38 owns application/reflow through a read-only client
 presentation configuration aligned with #49's a11y boundary; binding contracts §3 defines the
 TO BUILD fixed-shell `S0PresentationConfiguration` and per-surface reflow. Verify 150% and 200%
-with expanded pseudo text and separate display zoom. No settings
-screen or persistence is added. S0-I-002 retains application/handoff work; S0-E-004 and actual
+with expanded pseudo text and separate display zoom. S0 itself adds no settings
+screen; since December 29, 2026 the career Main Menu's Options pop-up stores the size (binding contracts §3). S0-I-002 retains application/handoff work; S0-E-004 and actual
 shipping support close only on real-client evidence at Gate J.
 
 Validate 1366×768, 1920×1080 and 2560×1440 (design cases, not a new minimum-platform promise).
@@ -1658,3 +1658,4 @@ remaining B8/B9b/B10 evidence stay open. This record authorizes no PR merge.
 | 0.36 | October 8, 2026 | Records Anton Zymin's October 8 decision to ship keyboard pitch player inspection (PR #489): §9.3 MV-L/P and §14 MV-L focus order gain one pitch Tab stop after the earlier-feedback disclosure, with arrow keys over visible markers; I-Q15 covers it. Read-only: inspection never stages or dispatches. Copy, other focus order, gates and QA unchanged. |
 | 0.37 | October 21, 2026 | Gate J owner decisions of October 20, 2026 (Anton Zymin): §14.4 greys out goalkeeper-mismatched bench choices with a reason (J-01); §14.5 point 3 names the engine-typed substitution refusal carried on the driver's refused record (J-02; Make substitution stays available). No gate, focus order or other copy changed. |
 | 0.38 | December 23, 2026 | §14.5 point 3: accepted substitutions and the cause of a Not applied one are shown separately (owner request). No gate or focus order changed. |
+| 0.39 | December 29, 2026 | Text scaling: points to the Main Menu Options setting in binding contracts §3 (owner request). No gate, range or focus order changed. |
