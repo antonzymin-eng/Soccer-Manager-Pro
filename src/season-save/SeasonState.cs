@@ -1,6 +1,7 @@
 // File:     src/season-save/SeasonState.cs
 // Created:  2026-07-25
-// Modified: 2026-07-25
+// Modified: 2026-12-30 (ERR-030-062: scores on played fixtures)
+// Modified (prior): 2026-07-25
 // Author:   —
 // Spec:     Season & Competition Loop #30 §2.2 (data structures), §3.4/§3.5, Appendix B (byte layout),
 //           FR-SN-013b/019/028/032, KD-5/KD-7; Code Standards #20
@@ -350,11 +351,12 @@ namespace TacticalDirector.SeasonSave
         }
 
         /// <summary>
-        /// Marks fixture <paramref name="index"/> played (the §3.4 <c>f.Played := true</c> step, by slot
-        /// replacement). KD-7: internal — SeasonLoop is the only production writer.
+        /// Marks fixture <paramref name="index"/> played with its score (the §3.4 <c>f.Played := true</c>
+        /// step, by slot replacement). KD-7: internal — SeasonLoop is the only production writer.
         /// </summary>
-        /// <exception cref="System.ArgumentOutOfRangeException">Index out of range.</exception>
-        internal void MarkFixturePlayed(int index)
+        /// <exception cref="System.ArgumentOutOfRangeException">Index out of range, or a negative goal count.</exception>
+        /// <exception cref="System.InvalidOperationException">The fixture is already played.</exception>
+        internal void MarkFixturePlayed(int index, int homeGoals, int awayGoals)
         {
             if (index < 0 || index >= _fixtures.Length)
             {
@@ -362,7 +364,47 @@ namespace TacticalDirector.SeasonSave
                     nameof(index), index, $"index must be in [0, {_fixtures.Length - 1}].");
             }
 
-            _fixtures[index] = _fixtures[index].MarkPlayed();
+            _fixtures[index] = _fixtures[index].MarkPlayed(homeGoals, awayGoals);
+        }
+
+        /// <summary>
+        /// Refuses a season whose played scores do not add up to its table (FR-SN-035). Points are not
+        /// compared: they follow from the configurable points for a win, draw and loss, not from the scores alone.
+        /// </summary>
+        /// <exception cref="System.InvalidOperationException">A club's matches, results or goals differ.</exception>
+        internal void RequireTableMatchesScores()
+        {
+            foreach (int clubId in _clubIds)
+            {
+                int played = 0, won = 0, drawn = 0, lost = 0;
+                // Wider than the table's int columns, so a corrupt save cannot wrap a sum into agreement.
+                long goalsFor = 0, goalsAgainst = 0;
+                foreach (Fixture fixture in _fixtures)
+                {
+                    if (!fixture.Played || !fixture.Involves(clubId))
+                    {
+                        continue;
+                    }
+
+                    bool isHome = fixture.HomeClubId == clubId;
+                    int scored = isHome ? fixture.HomeGoals : fixture.AwayGoals;
+                    int conceded = isHome ? fixture.AwayGoals : fixture.HomeGoals;
+                    played++;
+                    won += scored > conceded ? 1 : 0;
+                    drawn += scored == conceded ? 1 : 0;
+                    lost += scored < conceded ? 1 : 0;
+                    goalsFor += scored;
+                    goalsAgainst += conceded;
+                }
+
+                LeagueTableRow row = Table.Row(clubId);
+                if (played != row.Played || won != row.Won || drawn != row.Drawn || lost != row.Lost ||
+                    goalsFor != row.GoalsFor || goalsAgainst != row.GoalsAgainst)
+                {
+                    throw new System.InvalidOperationException(
+                        $"The played scores of club {clubId} do not add up to its table row.");
+                }
+            }
         }
 
         /// <summary>Advances the calendar cursor one round (§3.4 tail). KD-7: internal.</summary>
@@ -483,7 +525,8 @@ namespace TacticalDirector.SeasonSave
                 Fixture a = _fixtures[i];
                 Fixture b = other._fixtures[i];
                 if (a.RoundIndex != b.RoundIndex || a.HomeClubId != b.HomeClubId ||
-                    a.AwayClubId != b.AwayClubId || a.Played != b.Played)
+                    a.AwayClubId != b.AwayClubId || a.Played != b.Played ||
+                    a.HomeGoals != b.HomeGoals || a.AwayGoals != b.AwayGoals)
                 {
                     return false;
                 }
@@ -514,4 +557,5 @@ namespace TacticalDirector.SeasonSave
 // |         |            |        | mirrors the zero-round calendar guard — its own coverage check is  |
 // |         |            |        | vacuous at maxRound = -1, so a roll could install a state Encode   |
 // |         |            |        | writes and Decode refuses.                                         |
+// | 1.5     | 2026-12-30 | —      | ERR-030-062: scores on played fixtures, checked against the table.  |
 #endregion

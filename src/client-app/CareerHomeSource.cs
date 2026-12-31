@@ -1,6 +1,7 @@
 // File:     src/client-app/CareerHomeSource.cs
 // Created:  2026-10-18
-// Modified: 2026-12-30 (recent form for each club)
+// Modified: 2026-12-30 (scores from the saved season; form latest first)
+// Modified (prior): 2026-12-30 (recent form for each club)
 // Modified (prior): 2026-11-19
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P7 (Career Home), UI / Client Framework
@@ -98,7 +99,8 @@ namespace TacticalDirector.ClientApp
                 bool isHome = fixture.HomeClubId == managed;
                 int opponent = isHome ? fixture.AwayClubId : fixture.HomeClubId;
                 var row = new CareerFixtureView(fixture.RoundIndex, calendar.DayOfRound(fixture.RoundIndex),
-                    opponent, session.ClubName(opponent), isHome, fixture.Played);
+                    opponent, session.ClubName(opponent), isHome, fixture.Played,
+                    fixture.Played ? ResultOf(in fixture, calendar) : default);
                 fixtures.Add(row);
 
                 if (!hasNext && row.RoundIndex == calendar.NextRoundIndex && !row.IsPlayed)
@@ -111,13 +113,6 @@ namespace TacticalDirector.ClientApp
             fixtures.Sort(static (left, right) => left.RoundIndex.CompareTo(right.RoundIndex));
 
             CareerChange change = session.LastChange;
-            string lastOpponent = string.Empty;
-            if (change.HasManagedResult)
-            {
-                MatchResult r = change.ManagedResult;
-                lastOpponent = session.ClubName(r.HomeClubId == managed ? r.AwayClubId : r.HomeClubId);
-            }
-
             int position = state.PositionOf(managed);
             BoardState board = state.Board;
 
@@ -144,45 +139,43 @@ namespace TacticalDirector.ClientApp
                 CareerProgress.NextAction(loop),
                 session.IsBusy,
                 in change,
-                lastOpponent,
                 session.LastAutosaveError,
                 table,
                 new ReadOnlyCollection<string>(names),
-                ProjectForm(table, calendar, loop.MatchOutcomes),
-                ProjectRoundResults(session.League, loop),
+                ProjectForm(table, state),
+                ProjectRoundResults(session.League, state),
                 fixtures.AsReadOnly(),
                 calendar);
         }
 
-        // Results live only as long as the session, so a round played before a load is a mark without a score.
+        private static MatchResult ResultOf(in Fixture fixture, SeasonCalendar calendar) =>
+            new MatchResult(fixture.HomeClubId, fixture.AwayClubId, fixture.HomeGoals, fixture.AwayGoals,
+                fixture.RoundIndex, calendar.DayOfRound(fixture.RoundIndex));
+
+        // The latest completed round comes first. The unfinished round, if any, is not counted.
         private static ReadOnlyCollection<ReadOnlyCollection<CareerFormMark>> ProjectForm(
-            ReadOnlyCollection<LeagueTableRow> table, SeasonCalendar calendar, ReadOnlyCollection<MatchResult> outcomes)
+            ReadOnlyCollection<LeagueTableRow> table, SeasonState state)
         {
-            int rounds = Math.Min(calendar.NextRoundIndex, ClientAppConstants.FORM_MATCH_COUNT);
-            int first = calendar.NextRoundIndex - rounds;
+            int played = state.Calendar.NextRoundIndex;
+            int rounds = Math.Min(played, ClientAppConstants.FORM_MATCH_COUNT);
             var form = new Dictionary<int, CareerFormMark[]>(table.Count);
             for (int i = 0; i < table.Count; i++)
             {
                 form.Add(table[i].ClubId, new CareerFormMark[rounds]);
             }
 
-            for (int i = outcomes.Count - 1; i >= 0 && rounds > 0; i--)
+            for (int i = 0; i < state.FixtureCount; i++)
             {
-                MatchResult result = outcomes[i];
-                if (result.WorldDay < calendar.DayOfRound(first))
-                {
-                    break;
-                }
-
-                // The unfinished round, if any, is after the last one counted here.
-                if (result.RoundIndex >= first + rounds)
+                Fixture fixture = state.FixtureAt(i);
+                int age = played - 1 - fixture.RoundIndex;
+                if (!fixture.Played || age < 0 || age >= rounds)
                 {
                     continue;
                 }
 
-                int difference = result.HomeGoals.CompareTo(result.AwayGoals);
-                form[result.HomeClubId][result.RoundIndex - first] = MarkOf(difference);
-                form[result.AwayClubId][result.RoundIndex - first] = MarkOf(-difference);
+                int difference = fixture.HomeGoals.CompareTo(fixture.AwayGoals);
+                form[fixture.HomeClubId][age] = MarkOf(difference);
+                form[fixture.AwayClubId][age] = MarkOf(-difference);
             }
 
             var rows = new ReadOnlyCollection<CareerFormMark>[table.Count];
@@ -197,41 +190,26 @@ namespace TacticalDirector.ClientApp
         private static CareerFormMark MarkOf(int difference) =>
             difference > 0 ? CareerFormMark.Won : difference < 0 ? CareerFormMark.Lost : CareerFormMark.Drawn;
 
-        internal static ReadOnlyCollection<CareerFixtureResult> ProjectRoundResults(League league, SeasonLoop loop)
+        internal static ReadOnlyCollection<CareerFixtureResult> ProjectRoundResults(League league, SeasonState state)
         {
-            SeasonCalendar calendar = loop.State.Calendar;
-            int round = calendar.NextRoundIndex - 1;
+            // The cursor excludes an unfinished round.
+            int round = state.Calendar.NextRoundIndex - 1;
             if (round < 0)
             {
                 return EMPTY_RESULTS;
             }
 
-            ReadOnlyCollection<MatchResult> outcomes = loop.MatchOutcomes;
-            if (outcomes.Count == 0)
+            var results = new List<CareerFixtureResult>(state.ClubCount / 2);
+            for (int i = 0; i < state.FixtureCount; i++)
             {
-                return EMPTY_RESULTS;
-            }
-
-            uint matchday = calendar.DayOfRound(round);
-            var results = new List<CareerFixtureResult>();
-            // The cursor excludes an unfinished round. The day distinguishes repeated round indices
-            // because the outcome stream retains previous seasons and is ordered by world day.
-            for (int i = outcomes.Count - 1; i >= 0; i--)
-            {
-                MatchResult result = outcomes[i];
-                if (result.WorldDay < matchday)
+                Fixture fixture = state.FixtureAt(i);
+                if (fixture.Played && fixture.RoundIndex == round)
                 {
-                    break;
-                }
-
-                if (result.WorldDay == matchday && result.RoundIndex == round)
-                {
-                    results.Add(new CareerFixtureResult(in result,
-                        league.ClubAt(result.HomeClubId).Name, league.ClubAt(result.AwayClubId).Name));
+                    results.Add(new CareerFixtureResult(ResultOf(in fixture, state.Calendar),
+                        league.ClubAt(fixture.HomeClubId).Name, league.ClubAt(fixture.AwayClubId).Name));
                 }
             }
 
-            results.Reverse();
             return results.AsReadOnly();
         }
 
@@ -264,4 +242,5 @@ namespace TacticalDirector.ClientApp
 // | 1.1     | 2026-11-19 | —      | Project the managed club's dated fixture list and calendar.    |
 // | 1.2     | 2026-11-19 | —      | Project scores from the latest completed round.                |
 // | 1.3 | 2026-12-30 | — | Recent form from the results this session holds. |
+// | 1.4 | 2026-12-30 | — | Form (latest first), round results and fixture scores come from the saved season, so a load keeps them. |
 #endregion

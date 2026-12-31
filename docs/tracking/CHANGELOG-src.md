@@ -14,7 +14,14 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 30, 2026 (Career Home review) — **v2.309.** Client only. New: `src/client-app/CareerDate.cs` v1.0 (world day to calendar date) and `CareerFormMark.cs` v1.0,
+> **Last Updated:** December 30, 2026 (scores in career saves) — **v2.310.** ERR-030-062. `src/season-save/`: `Fixture.cs` v1.2 (`HomeGoals`, `AwayGoals`, `MarkPlayed(home, away)`; the `played` constructor
+> argument is gone), `SeasonState.cs` v1.5 (`MarkFixturePlayed` takes the score; `RequireTableMatchesScores`), `SeasonStateCodec.cs` v1.2 (format 2), `SeasonLoopConstants.cs` v1.7, `SeasonLoop.cs` v1.57.
+> `src/client-app/`: `CareerHomeSource.cs` v1.4 reads form (latest first), results and fixture scores from `SeasonState.Fixtures`; `CareerFixtureView.cs` v1.1 (`Result`), `CareerFixtureResult.cs` v1.1,
+> `CareerHomeViewModel.cs` v1.6 (`LastResultOpponentName` removed), `CareerScreenText.cs` v1.19 (`FixtureStatus` with score and outcome). `S0ScreensBehaviour.Season.cs` v1.5.
+> Tests: `SeasonStateCodecTests.cs` v1.2, `SeasonStateTests.cs` v1.6, `SeasonLoopTests.cs` v1.12, `SeasonSaveManagerTests.cs` v1.31, `SeasonCompetitionRoundRobinTests.cs` v1.2, `CareerScreensTests.cs` v1.13,
+> `CareerScreenTextTests.cs` v1.19.
+
+> **Last Updated (prior):** December 30, 2026 (Career Home review) — **v2.309.** Client only. New: `src/client-app/CareerDate.cs` v1.0 (world day to calendar date) and `CareerFormMark.cs` v1.0,
 > `CareerTableZone.cs` v1.0 (what a table place leads to).
 > `CareerHomeSource.cs` v1.3 and `CareerHomeViewModel.cs` v1.5 (`TableForm`, `TryGetZone`, `ZoneOf`), `CareerScreenText.cs` v1.18, `ClientAppConstants.cs` v1.7. `S0ScreensBehaviour.Season.cs` v1.4 builds the
 > mockup's five tabs and cards; `S0ScreensBehaviour.Career.cs` v1.19, `S0UiFactory.cs` v1.10 (`Link`, `SetBadge`, `FormMarks`, `LegendItem`), `S0TextTable.cs` v1.1 (`Mark`), `S0ControlSkin.cs` v1.3, `S0UiConstants.cs` v1.8.
@@ -3178,6 +3185,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.310 | 2026-12-30 | — | ERR-030-062: a career save keeps the current season's match scores (season state format 2); form is latest first. |
 | 2.309 | 2026-12-30 | — | Career Home and the season tabs follow the mockup; dates replace day numbers; recent form; table places coloured for Europe and relegation. |
 | 2.308 | 2026-12-29 | — | New Career club panel: a place for identity, history, facilities and money, with placeholders for what is not built. |
 | 2.307 | 2026-12-29 | — | PR #607 fourth review: a text-size change no longer leaves the old generated sprites in memory. |

@@ -1,6 +1,7 @@
 // File:     src/client-app/CareerScreenText.cs
 // Created:  2026-11-03
-// Modified: 2026-12-30 (dates instead of day numbers; Career Home wording from the mockup)
+// Modified: 2026-12-30 (scores of played fixtures)
+// Modified (prior): 2026-12-30 (dates instead of day numbers; Career Home wording from the mockup)
 // Modified (prior): 2026-12-29 (New Career sections, with placeholders for club data that is not built)
 // Modified (prior): 2026-12-29 (Options, Credits, Exit game and the club details)
 // Modified (prior): 2026-12-29 (availability read from the squad snapshot only)
@@ -116,7 +117,7 @@ namespace TacticalDirector.ClientApp
             R("table.zone.TopEuropeanCup", "Top European cup"), R("table.zone.OtherEuropeanCups", "Other European cups"),
             R("table.zone.RelegationPlayOff", "Relegation play-off"), R("table.zone.Relegation", "Relegation"),
             R("table.zone.place", "{0} ({1})", "SI"), R("table.zone.places", "{0} ({1}-{2})", "SII"),
-            R("table.zone.pending", "European cups and relegation are not available yet."), R("table.form.order", "Form: latest match on the right."),
+            R("table.zone.pending", "European cups and relegation are not available yet."), R("table.form.order", "Form: latest match on the left."),
             R("squad", "Squad"), R("squad.view", "Players"), R("availability", "Availability"),
             R("squad.back", "Back to Career Home"),
             R("squad.missing", "Squad data is unavailable."),
@@ -149,7 +150,7 @@ namespace TacticalDirector.ClientApp
             R("schedule.fixture", "{0} | {1} ({2}) | {3}", "SSSS"),
             R("schedule.free", "{0} | No club fixture", "S"),
             R("schedule.empty", "No fixtures are scheduled for your club this season."),
-            R("schedule.played", "Played"), R("schedule.matchday", "Today"), R("schedule.upcoming", "Upcoming"),
+            R("schedule.played", "{0} - {1} {2}", "IIS"), R("schedule.matchday", "Today"), R("schedule.upcoming", "Upcoming"),
             // §5-P8 Transfers / Club Finances (ux-s2-transfers-finances.md §3–§4). Money slots are L (non-negative
             // long) end to end: #31 accepts any non-negative wage, so an amount above int.MaxValue is legal data and
             // must format, never throw (H1).
@@ -400,9 +401,13 @@ namespace TacticalDirector.ClientApp
         public string ResultsHeading(in CareerHomeViewModel home) => !home.HasCareer || home.LatestRoundResults.Count == 0
             ? Label("results.title") : Text.Format("results", "results", home.RoundsPlayed);
 
-        /// <summary>A fixture's status in words.</summary>
-        public string FixtureStatus(in CareerFixtureView fixture, uint currentDay) =>
-            Label(fixture.IsPlayed ? "schedule.played" : fixture.WorldDay == currentDay ? "schedule.matchday" : "schedule.upcoming");
+        /// <summary>
+        /// A fixture's status: the score with the home side first and the outcome for <paramref name="clubId"/>
+        /// when it is played, otherwise a word.
+        /// </summary>
+        public string FixtureStatus(string cell, in CareerFixtureView fixture, int clubId, uint currentDay) => fixture.IsPlayed
+            ? Text.Format(cell, "schedule.played", fixture.Result.HomeGoals, fixture.Result.AwayGoals, Outcome(in fixture.Result, clubId))
+            : Label(fixture.WorldDay == currentDay ? "schedule.matchday" : "schedule.upcoming");
 
         /// <summary>What the squad's strength rank means, in one sentence; rank 1 is the strongest of <paramref name="clubs"/>.</summary>
         public string ClubOutlook(int rank, int clubs)
@@ -460,7 +465,7 @@ namespace TacticalDirector.ClientApp
                 while (fixtureIndex < home.Fixtures.Count && home.Fixtures[fixtureIndex].WorldDay == day)
                 {
                     CareerFixtureView fixture = home.Fixtures[fixtureIndex++];
-                    text.AppendLine().Append(FixtureLine(cell + "." + (fixtureIndex - firstFixture), label, in fixture, home.WorldDay));
+                    text.AppendLine().Append(FixtureLine(cell + "." + (fixtureIndex - firstFixture), label, in fixture, in home));
                 }
 
                 if (firstFixture == fixtureIndex)
@@ -483,10 +488,11 @@ namespace TacticalDirector.ClientApp
             return day == currentDay ? Text.Format(cell + ".today", "schedule.today", date) : date;
         }
 
-        private string FixtureLine(string cell, string day, in CareerFixtureView fixture, uint currentDay)
+        private string FixtureLine(string cell, string day, in CareerFixtureView fixture, in CareerHomeViewModel home)
         {
             string venue = Label(fixture.IsHome ? "home.venue" : "away.venue");
-            return Text.Format(cell, "schedule.fixture", day, fixture.OpponentName, venue, FixtureStatus(in fixture, currentDay));
+            return Text.Format(cell, "schedule.fixture", day, fixture.OpponentName, venue,
+                FixtureStatus(cell + ".status", in fixture, home.ManagedClubId, home.WorldDay));
         }
         /// <summary>Window line for the Transfers header (§5-P8).</summary>
         public string Window(in TransferMarketViewModel market) => market.IsWindowOpen
@@ -654,4 +660,5 @@ namespace TacticalDirector.ClientApp
 // | 1.16 | 2026-12-29 | — | Main Menu Options, Credits and Exit game; New Career outlook, average age and starting eleven; SavesNote warns only when a save exists. |
 // | 1.17 | 2026-12-29 | — | New Career club sections, a placeholder for club data that is not built, and money amounts. |
 // | 1.18 | 2026-12-30 | — | Owner review of Career Home: dates replace day numbers, ordinal places, named absences, form letters, table zones and the mockup's labels; the (you) mark, the countdown and the standings row count are gone. |
+// | 1.19 | 2026-12-30 | — | Played fixtures show their score and outcome; form is latest on the left. |
 #endregion

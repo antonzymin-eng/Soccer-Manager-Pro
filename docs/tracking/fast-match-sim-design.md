@@ -1,6 +1,6 @@
 # Fast match simulation and player match statistics
 
-**Created:** December 25, 2026 · **Version:** 0.14\
+**Created:** December 25, 2026 · **Version:** 0.15\
 **Status:** DIRECTION APPROVED. The owner approved S-1 to S-4 as recommended on December 25, 2026, and set
 S-5 to S-15 the same day. The constants and the spec amendments (phase P0) are not approved yet, and nothing here is implemented.\
 **Purpose:** Sets out how career matches should be simulated so that they are quick, score realistically and
@@ -657,6 +657,9 @@ this season's totals and last season's figures, is in the save. A missing block 
 
 The [career world design](career-world-design.md) has its own order of work. Reports start in P5; a season that ended before that has totals but no report.
 
+**Part of P1 and P4 is built (December 30, 2026, ERR-030-062):** the save keeps the current season's scores on its fixtures, and Fixtures shows them. P1 must read
+the score from there or move it into the match record, not keep a second copy. Goalscorers and past seasons remain.
+
 P1 to P5 do not depend on P6, but **S-7 is not met until P6 is done.** D-11's interactive and delegated matches also need P6's record, stakes and manager-style
 work (F-5). Finding the scoring cause can start at any time. PM-3's transfer screens need P1 to P4 and the player comparison from P5.
 
@@ -757,6 +760,7 @@ not used for tuning.
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.15 | December 30, 2026 | Section 8: the current season's scores are already saved (ERR-030-062). |
 | 0.14 | December 27, 2026 | After all PM-3 designs were read together: players out of position lose mental attributes, the owner's team and tactics come before P4, the owner's manager starts neutral, and each career has its own folder. |
 | 0.13 | December 25, 2026 | After adversarial review AR-5: old block versions stay readable once D-10 is replaced, intensity counts time on the pitch, steps run on clock time, P2's exit names its xG source and the manager check, and F-5 and F-6 are made exact. |
 | 0.12 | December 25, 2026 | After adversarial review AR-4: three stakes states, column combining rules, names in season blocks, a like-for-like live-score check and D-11's need for P6 are stated. Deadline-day staging, preset formations, one amendment row and speed figures are corrected. |

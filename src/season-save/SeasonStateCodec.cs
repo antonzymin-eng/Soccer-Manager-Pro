@@ -1,6 +1,7 @@
 // File:     src/season-save/SeasonStateCodec.cs
 // Created:  2026-07-25
-// Modified: 2026-07-25
+// Modified: 2026-12-30 (ERR-030-062: format 2, match scores)
+// Modified (prior): 2026-07-25
 // Author:   —
 // Spec:     Season & Competition Loop #30 §3.6 (season-state sub-blob codec), Appendix B (byte layout),
 //           FR-SN-019/022/023, KD-1/KD-4/KD-5; Deterministic Simulation #16 §3.2.4.1
@@ -21,8 +22,8 @@ namespace TacticalDirector.SeasonSave
     /// Encodes / decodes the season-state sub-blob (#30 §3.6 / Appendix B). The blob is one
     /// <see cref="SeasonLoopConstants.SEASON_STATE_FORMAT_VERSION"/>-gated payload carrying the whole
     /// serialized surface of a <see cref="SeasonState"/>: seed, season number, managed club, club set,
-    /// the CONCRETE schedule (KD-5 — serialized, never regenerated), the calendar cursor (KD-4), the
-    /// live table in ClubId order, and the board.
+    /// the CONCRETE schedule with the score of each played fixture (KD-5 — serialized, never regenerated),
+    /// the calendar cursor (KD-4), the live table in ClubId order, and the board.
     /// <para>
     /// <b>Fail-loud posture (FR-SN-023 / F3).</b> Every length prefix goes through the overflow-safe
     /// <c>ReadCount</c> bound, the format version gates before any field is interpreted, and trailing
@@ -43,7 +44,7 @@ namespace TacticalDirector.SeasonSave
 
         // Appendix B per-element widths, named so the size computation reads as the layout it mirrors.
         private const int BytesPerClubId = 4;                    // i32
-        private const int BytesPerFixture = 4 + 4 + 4 + 1;       // round i32, home i32, away i32, played u8
+        private const int BytesPerFixture = 4 + 4 + 4 + 1 + 4 + 4; // round, home, away i32; played u8; home, away goals i32
         private const int BytesPerRoundDay = 4;                  // u32
         private const int BytesPerTableRow = 9 * 4;              // 9 x i32 (Appendix B row 10)
 
@@ -53,12 +54,16 @@ namespace TacticalDirector.SeasonSave
         /// (kept adjacent so a layout change is edited in one place).
         /// </summary>
         /// <exception cref="ArgumentNullException"><paramref name="state"/> is null.</exception>
+        /// <exception cref="InvalidOperationException">The played scores do not add up to the table.</exception>
         public static byte[] Encode(SeasonState state)
         {
             if (state == null)
             {
                 throw new ArgumentNullException(nameof(state));
             }
+
+            // Refused here too, so a save that could not be read back is never written.
+            state.RequireTableMatchesScores();
 
             var clubIds = state.ClubIds;
             var fixtures = state.Fixtures;
@@ -98,6 +103,8 @@ namespace TacticalDirector.SeasonSave
                 CanonicalSerializer.WriteI32(buf, ref o, f.HomeClubId);
                 CanonicalSerializer.WriteI32(buf, ref o, f.AwayClubId);
                 CanonicalSerializer.WriteU8(buf, ref o, f.Played ? FixturePlayed : FixtureNotPlayed);
+                CanonicalSerializer.WriteI32(buf, ref o, f.HomeGoals);
+                CanonicalSerializer.WriteI32(buf, ref o, f.AwayGoals);
             }
 
             CanonicalSerializer.WriteI32(buf, ref o, state.Calendar.NextRoundIndex);
@@ -150,7 +157,8 @@ namespace TacticalDirector.SeasonSave
         /// <exception cref="ArgumentNullException"><paramref name="blob"/> is null.</exception>
         /// <exception cref="InvalidOperationException">Framing corruption the codec itself detects: a
         /// version mismatch, a truncated read, an out-of-bounds length prefix, a played flag other than
-        /// 0/1, a goal difference disagreeing with its goal columns, or trailing bytes.</exception>
+        /// 0/1, a score on an unplayed fixture, a goal difference disagreeing with its goal columns, played
+        /// scores that do not add up to the table, or trailing bytes.</exception>
         /// <exception cref="ArgumentOutOfRangeException">A field is individually out of range for the
         /// value type that must hold it (e.g. a negative table column at
         /// <see cref="LeagueTableRow.Create"/>).</exception>
@@ -203,8 +211,24 @@ namespace TacticalDirector.SeasonSave
                         " — neither 0 nor 1; corrupt save.");
                 }
 
-                // The Fixture constructor is the fail-loud gate for a negative round or a self-fixture.
-                fixtures[i] = new Fixture(round, home, away, played == FixturePlayed);
+                int homeGoals = CanonicalSerializer.ReadI32(blob, ref o);
+                int awayGoals = CanonicalSerializer.ReadI32(blob, ref o);
+
+                // The Fixture type is the fail-loud gate for a negative round, a self-fixture or a
+                // negative goal count.
+                var fixture = new Fixture(round, home, away);
+                if (played == FixturePlayed)
+                {
+                    fixture = fixture.MarkPlayed(homeGoals, awayGoals);
+                }
+                else if (homeGoals != 0 || awayGoals != 0)
+                {
+                    throw new InvalidOperationException(
+                        "Season state fixture " + i + " is not played but has the score " + homeGoals +
+                        "-" + awayGoals + " — corrupt save.");
+                }
+
+                fixtures[i] = fixture;
             }
 
             Require(o, 4, len, "calendar cursor");
@@ -269,8 +293,8 @@ namespace TacticalDirector.SeasonSave
 
             // The SeasonState constructor re-validates every cross-field coherence rule (club-set
             // membership of the managed club and of every fixture, calendar coverage, table/club-set
-            // agreement) — the decode path's last fail-loud gate.
-            return new SeasonState(
+            // agreement).
+            var state = new SeasonState(
                 seed,
                 seasonNumber,
                 managedClubId,
@@ -279,6 +303,8 @@ namespace TacticalDirector.SeasonSave
                 LeagueTable.FromRows(rows),
                 calendar,
                 board);
+            state.RequireTableMatchesScores();
+            return state;
         }
 
         // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -331,4 +357,6 @@ namespace TacticalDirector.SeasonSave
 // |         |            |        | and decode-through-the-validating-constructors posture.            |
 // | 1.1     | 2026-07-25 | —      | AR pass 1: Decode gains <exception> docs for all four types it     |
 // |         |            |        | throws (the fail-loud seam documented only its summary).           |
+// | 1.2     | 2026-12-30 | —      | ERR-030-062: format 2 — each fixture carries its score, and the    |
+// |         |            |        | scores must add up to the table on both encode and decode.         |
 #endregion

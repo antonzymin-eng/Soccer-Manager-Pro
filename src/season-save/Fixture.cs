@@ -1,6 +1,7 @@
 // File:     src/season-save/Fixture.cs
 // Created:  2026-07-25
-// Modified: 2026-09-08
+// Modified: 2026-12-30 (ERR-030-062: the score)
+// Modified (prior): 2026-09-08
 // Author:   —
 // Spec:     Season & Competition Loop #30 §2.2 (data structures); §3.1 (generation); §3.4 (play);
 //           Appendix B row 7 (byte layout); Code Standards #20
@@ -11,22 +12,21 @@
 namespace TacticalDirector.SeasonSave
 {
     /// <summary>
-    /// One fixture in the season schedule (#30 §2.2): a round index, the home and away clubs, and
-    /// whether it has been resolved yet.
+    /// One fixture in the season schedule (#30 §2.2): a round index, the home and away clubs, and, once
+    /// it has been resolved, its score.
     /// <para>
     /// <b>Immutability contract (§2.2).</b> The spec calls <c>Fixture</c> a readonly struct whose
     /// <c>Played</c> is "the only mutable-on-play field" — which a readonly struct cannot express
     /// directly. It is resolved here the idiomatic way: the struct stays fully readonly and
     /// <see cref="MarkPlayed"/> returns a NEW value, so the season's fixture array is updated by
-    /// slot replacement (<c>fixtures[i] = fixtures[i].MarkPlayed()</c>) rather than in-place field
+    /// slot replacement (<c>fixtures[i] = fixtures[i].MarkPlayed(home, away)</c>) rather than in-place field
     /// mutation. That keeps the §3.4 pseudocode's <c>f.Played := true</c> semantics while preserving
     /// the readonly-struct guarantee that a copy handed to a caller can never be aliased into the
     /// stored schedule (the #30 FR-SN-033 observer-neutrality posture).
     /// </para>
     /// <para>
-    /// The resolved SCORE is deliberately not carried here: §2.2 records it on the
-    /// <see cref="LeagueTable"/>, so the schedule stays a pure plan and the table stays the single
-    /// source of truth for results.
+    /// The score is saved with the fixture (ERR-030-062). <see cref="LeagueTable"/> stays the standings
+    /// of record; <see cref="SeasonStateCodec"/> refuses a season whose scores do not add up to it.
     /// </para>
     /// </summary>
     public readonly struct Fixture
@@ -44,6 +44,12 @@ namespace TacticalDirector.SeasonSave
         /// <summary>True once this fixture has been resolved and applied to the table (#30 §3.4).</summary>
         public readonly bool Played;
 
+        /// <summary>Goals scored by the home club; 0 until <see cref="Played"/>.</summary>
+        public readonly int HomeGoals;
+
+        /// <summary>Goals scored by the away club; 0 until <see cref="Played"/>.</summary>
+        public readonly int AwayGoals;
+
         /// <summary>
         /// Constructs a fixture. Fail-loud on a negative round index or a self-fixture
         /// (<c>home == away</c>) — the F2 class, gated here at construction so a malformed fixture can
@@ -51,7 +57,7 @@ namespace TacticalDirector.SeasonSave
         /// </summary>
         /// <exception cref="System.ArgumentOutOfRangeException"><paramref name="roundIndex"/> is negative.</exception>
         /// <exception cref="System.ArgumentException"><paramref name="homeClubId"/> equals <paramref name="awayClubId"/>.</exception>
-        public Fixture(int roundIndex, int homeClubId, int awayClubId, bool played = false)
+        public Fixture(int roundIndex, int homeClubId, int awayClubId)
         {
             if (roundIndex < 0)
             {
@@ -77,15 +83,45 @@ namespace TacticalDirector.SeasonSave
             RoundIndex = roundIndex;
             HomeClubId = homeClubId;
             AwayClubId = awayClubId;
-            Played = played;
+            Played = false;
+            HomeGoals = 0;
+            AwayGoals = 0;
+        }
+
+        private Fixture(in Fixture scheduled, int homeGoals, int awayGoals)
+        {
+            RoundIndex = scheduled.RoundIndex;
+            HomeClubId = scheduled.HomeClubId;
+            AwayClubId = scheduled.AwayClubId;
+            Played = true;
+            HomeGoals = homeGoals;
+            AwayGoals = awayGoals;
         }
 
         /// <summary>
-        /// Returns a copy of this fixture with <see cref="Played"/> set to <c>true</c> — the
-        /// slot-replacement form of §3.4's <c>f.Played := true</c>. Idempotent: marking an
-        /// already-played fixture returns an equal value.
+        /// Returns a copy of this fixture as played with the given score — the slot-replacement form of
+        /// §3.4's <c>f.Played := true</c>. A fixture is played once.
         /// </summary>
-        public Fixture MarkPlayed() => new Fixture(RoundIndex, HomeClubId, AwayClubId, true);
+        /// <exception cref="System.InvalidOperationException">The fixture is already played.</exception>
+        /// <exception cref="System.ArgumentOutOfRangeException">A goal count is negative.</exception>
+        public Fixture MarkPlayed(int homeGoals, int awayGoals)
+        {
+            if (Played)
+            {
+                throw new System.InvalidOperationException(
+                    $"The fixture {HomeClubId} v {AwayClubId} in round {RoundIndex} is already played.");
+            }
+
+            if (homeGoals < 0 || awayGoals < 0)
+            {
+                throw new System.ArgumentOutOfRangeException(
+                    homeGoals < 0 ? nameof(homeGoals) : nameof(awayGoals),
+                    homeGoals < 0 ? homeGoals : awayGoals,
+                    "Goal counts must be non-negative.");
+            }
+
+            return new Fixture(in this, homeGoals, awayGoals);
+        }
 
         /// <summary>True when <paramref name="clubId"/> is one of the two clubs in this fixture.</summary>
         public bool Involves(int clubId) => HomeClubId == clubId || AwayClubId == clubId;
@@ -98,4 +134,5 @@ namespace TacticalDirector.SeasonSave
 // |         |            |        | slot-replacement resolving the §2.2 readonly/mutable-Played        |
 // |         |            |        | tension; ctor fail-loud on negative round / self-fixture.          |
 // | 1.1     | 2026-09-08 | —      | Reject negative home and away club identities.                     |
+// | 1.2     | 2026-12-30 | —      | ERR-030-062: a played fixture carries its score; played only once.  |
 #endregion

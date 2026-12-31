@@ -1,6 +1,7 @@
 // File:     src/client-app/CareerHomeViewModel.cs
 // Created:  2026-10-18
-// Modified: 2026-12-30 (recent form for each club; what each place leads to)
+// Modified: 2026-12-30 (form latest first; last match from the saved season)
+// Modified (prior): 2026-12-30 (recent form for each club; what each place leads to)
 // Modified (prior): 2026-12-27 (club position lookup and last managed match)
 // Modified (prior): 2026-11-19
 // Author:   —
@@ -96,9 +97,6 @@ namespace TacticalDirector.ClientApp
         /// <summary>The most recent operation.</summary>
         public readonly CareerChange LastChange;
 
-        /// <summary>The opponent's name in <see cref="LastChange"/>'s managed result, or empty.</summary>
-        public readonly string LastResultOpponentName;
-
         /// <summary>The last autosave failure's message, or null — persistent until a save succeeds (§7 rule 5).</summary>
         public readonly string AutosaveError;
 
@@ -108,7 +106,7 @@ namespace TacticalDirector.ClientApp
         /// <summary>Display names parallel to <see cref="Table"/> (row i's club name).</summary>
         public readonly ReadOnlyCollection<string> TableClubNames;
 
-        /// <summary>Recent form parallel to <see cref="Table"/>: up to five completed rounds, oldest first.</summary>
+        /// <summary>Recent form parallel to <see cref="Table"/>: up to five completed rounds, latest first.</summary>
         public readonly ReadOnlyCollection<ReadOnlyCollection<CareerFormMark>> TableForm;
 
         /// <summary>Available scorelines from the latest completed round of the current season, in fixture order.</summary>
@@ -146,7 +144,6 @@ namespace TacticalDirector.ClientApp
             CareerProgressAction nextAction,
             bool isProgressBlocked,
             in CareerChange lastChange,
-            string lastResultOpponentName,
             string autosaveError,
             ReadOnlyCollection<LeagueTableRow> table,
             ReadOnlyCollection<string> tableClubNames,
@@ -186,7 +183,6 @@ namespace TacticalDirector.ClientApp
             NextAction = nextAction;
             IsProgressBlocked = isProgressBlocked;
             LastChange = lastChange;
-            LastResultOpponentName = lastResultOpponentName ?? string.Empty;
             AutosaveError = autosaveError;
             Table = table;
             TableClubNames = tableClubNames;
@@ -201,7 +197,7 @@ namespace TacticalDirector.ClientApp
                 ObjectiveTargetPosition, IsObjectiveOnTrack, JobSecurityPerMille, InjuredPlayerCount,
                 HasNextFixture, NextOpponentId, NextOpponentName, NextFixtureIsHome,
                 NextFixtureRoundIndex, NextFixtureDay, DaysUntilNextMatchday, NextAction,
-                blocked, LastChange, LastResultOpponentName, AutosaveError,
+                blocked, LastChange, AutosaveError,
                 Table, TableClubNames, TableForm, LatestRoundResults, Fixtures, Calendar);
 
         /// <summary>True once every round is played (the boundary roll is next).</summary>
@@ -291,8 +287,8 @@ namespace TacticalDirector.ClientApp
         }
 
         /// <summary>
-        /// The managed club's most recent available scoreline: from the latest round's results, else from
-        /// <see cref="LastChange"/>. False when neither holds one (a new season, or a loaded save).
+        /// The managed club's match in <see cref="LatestRoundResults"/>. False before the season's first round
+        /// is complete.
         /// </summary>
         public bool TryGetLastMatch(out CareerFixtureResult match)
         {
@@ -304,15 +300,6 @@ namespace TacticalDirector.ClientApp
                     match = LatestRoundResults[i];
                     return true;
                 }
-            }
-
-            if (HasCareer && LastChange.HasManagedResult)
-            {
-                MatchResult result = LastChange.ManagedResult;
-                bool isHome = result.HomeClubId == ManagedClubId;
-                match = new CareerFixtureResult(in result, isHome ? ManagedClubName : LastResultOpponentName,
-                    isHome ? LastResultOpponentName : ManagedClubName);
-                return true;
             }
 
             match = default;
@@ -329,4 +316,5 @@ namespace TacticalDirector.ClientApp
 // | 1.3     | 2026-11-19 | —      | Require round scores and retain them in the busy snapshot.     |
 // | 1.4     | 2026-12-27 | —      | Club position lookup and last managed match for the Career Home cards. |
 // | 1.5 | 2026-12-30 | — | Recent form for each club in the table, and the places that lead to Europe or relegation. |
+// | 1.6 | 2026-12-30 | — | Form is latest first; the last match comes from the saved round alone, so LastResultOpponentName is gone. |
 #endregion

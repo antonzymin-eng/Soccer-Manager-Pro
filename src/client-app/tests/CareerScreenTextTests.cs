@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/CareerScreenTextTests.cs
 // Created:  2026-11-03
-// Modified: 2026-12-30 (dates, ordinal places and the mockup wording)
+// Modified: 2026-12-30 (scores of played fixtures)
+// Modified (prior): 2026-12-30 (dates, ordinal places and the mockup wording)
 // Modified (prior): 2026-12-29 (money amounts)
 // Modified (prior): 2026-12-29 (club outlook; text sizes)
 // Modified (prior): 2026-12-29 (availability note counts injuries from the squad)
@@ -371,7 +372,11 @@ namespace TacticalDirector.ClientApp.Tests
             StringAssert.Contains("Today / " + text.Date("expected", fixture.WorldDay) + " (today)", text.Calendar(home, week));
             session.Progress();
             home = source.Project();
-            StringAssert.Contains("Played / " + text.Date("expected", fixture.WorldDay), text.Calendar(home, week));
+            fixture = home.Fixtures[0];
+            Assert.IsTrue(home.TryGetLastMatch(out CareerFixtureResult last));
+            string status = last.Result.HomeGoals + " - " + last.Result.AwayGoals + " " + text.Outcome(in last.Result, home.ManagedClubId);
+            Assert.AreEqual(status, text.FixtureStatus("status", in fixture, home.ManagedClubId, home.WorldDay));
+            StringAssert.Contains(status + " / " + text.Date("expected", fixture.WorldDay), text.Calendar(home, week));
         }
     }
 }
@@ -390,4 +395,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.16 | 2026-12-29 | — | Club outlook per strength rank; only an offered text size is read from the settings. |
 // | 1.17 | 2026-12-29 | — | Money amounts, including a debt. |
 // | 1.18 | 2026-12-30 | — | Dates, ordinal places, the numbered matchday action and the signed goal difference. |
+// | 1.19 | 2026-12-30 | — | A played fixture shows its score and outcome. |
 #endregion

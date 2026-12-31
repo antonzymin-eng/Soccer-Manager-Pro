@@ -1,12 +1,15 @@
 // File:     src/season-save/tests/SeasonStateTests.cs
 // Created:  2026-07-25
-// Modified: 2026-09-08
+// Modified: 2026-12-30 (ERR-030-062: match scores)
+// Modified (prior): 2026-09-08
 // Author:   —
 // Spec:     Season & Competition Loop #30 §2.2, §3.3, §5.4/§5.6, FR-SN-009/011/013b/033, KD-4/KD-7;
 //           Testing Strategy #19
 // Purpose:  Unit locks for the T0 season value types: the calendar cursor + KD-4 invariant, the board
 //           objective / on-track projection, the match-outcome payload, SeasonState coherence gates,
 //           and the observer-neutral SeasonViewModel.
+
+using System.Linq;
 
 using NUnit.Framework;
 using TacticalDirector.SeasonSave;
@@ -197,14 +200,39 @@ namespace TacticalDirector.SeasonSave.Tests
         public void MarkPlayed_ReturnsNewValueLeavingOriginalUnplayed()
         {
             var fixture = new Fixture(0, 10, 11);
-            Fixture played = fixture.MarkPlayed();
+            Fixture played = fixture.MarkPlayed(3, 1);
 
             Assert.That(fixture.Played, Is.False, "the readonly original must be unchanged");
             Assert.That(played.Played, Is.True);
             Assert.That(played.HomeClubId, Is.EqualTo(10));
             Assert.That(played.AwayClubId, Is.EqualTo(11));
             Assert.That(played.RoundIndex, Is.EqualTo(0));
-            Assert.That(played.MarkPlayed().Played, Is.True, "idempotent");
+            Assert.That(played.HomeGoals, Is.EqualTo(3));
+            Assert.That(played.AwayGoals, Is.EqualTo(1));
+        }
+
+        /// <summary>A fixture is played once, with a score that is possible.</summary>
+        [Test]
+        public void MarkPlayed_RejectsASecondScoreAndNegativeGoals()
+        {
+            var fixture = new Fixture(0, 10, 11);
+            Fixture played = fixture.MarkPlayed(0, 0);
+            Assert.Throws<System.InvalidOperationException>(() => played.MarkPlayed(0, 0));
+            Assert.Throws<System.ArgumentOutOfRangeException>(() => fixture.MarkPlayed(-1, 0));
+            Assert.Throws<System.ArgumentOutOfRangeException>(() => fixture.MarkPlayed(0, -1));
+        }
+
+        /// <summary>Two seasons that differ only in one score are not equal.</summary>
+        [Test]
+        public void FieldsEqual_ComparesScores()
+        {
+            SeasonState a = SeasonState.CreateNew(new[] { 10, 11 }, 10, 1UL, new BoardObjective(1), 5u, 7u);
+            SeasonState b = a.Clone(), c = a.Clone();
+            a.MarkFixturePlayed(0, 2, 1);
+            b.MarkFixturePlayed(0, 3, 1);
+            c.MarkFixturePlayed(0, 2, 0);
+            Assert.That(a.FieldsEqual(b), Is.False);
+            Assert.That(a.FieldsEqual(c), Is.False);
         }
 
         [Test]
@@ -375,7 +403,7 @@ namespace TacticalDirector.SeasonSave.Tests
             int[] round0 = state.UnplayedFixtureIndicesInRound(0);
             Assert.That(round0.Length, Is.EqualTo(2), "a 4-club round holds N/2 = 2 fixtures");
 
-            state.MarkFixturePlayed(round0[0]);
+            state.MarkFixturePlayed(round0[0], 1, 0);
 
             Assert.That(state.UnplayedFixtureIndicesInRound(0).Length, Is.EqualTo(1));
             Assert.That(state.FixtureAt(round0[0]).Played, Is.True);
@@ -388,7 +416,7 @@ namespace TacticalDirector.SeasonSave.Tests
             SeasonState state = NewSeason();
             var snapshot = state.Fixtures;
 
-            state.MarkFixturePlayed(0);
+            state.MarkFixturePlayed(0, 5, 0);
 
             Assert.That(snapshot[0].Played, Is.False,
                 "a previously handed-out fixture collection must not see later mutations");
@@ -403,7 +431,7 @@ namespace TacticalDirector.SeasonSave.Tests
 
             Assert.That(state.FieldsEqual(clone), Is.True, "a fresh clone is field-identical");
 
-            clone.MarkFixturePlayed(0);
+            clone.MarkFixturePlayed(0, 3, 0);
             clone.ApplyResult(new MatchResult(10, 11, 3, 0, 0, 0u));
 
             Assert.That(state.FixtureAt(0).Played, Is.False, "original schedule untouched");
@@ -416,7 +444,7 @@ namespace TacticalDirector.SeasonSave.Tests
         {
             SeasonState state = NewSeason();
             state.ApplyResult(new MatchResult(10, 11, 4, 0, 0, 0u));
-            state.MarkFixturePlayed(0);
+            state.MarkFixturePlayed(0, 4, 0);
             state.AdvanceCursorOneRound();
 
             ulong nextSeed = 777UL;
@@ -430,6 +458,7 @@ namespace TacticalDirector.SeasonSave.Tests
             Assert.That(state.Calendar.NextRoundIndex, Is.EqualTo(0), "cursor reset");
             Assert.That(state.TableRow(10).Played, Is.EqualTo(0), "table reset");
             Assert.That(state.FixtureAt(0).Played, Is.False, "fresh schedule is unplayed");
+            Assert.That(state.Fixtures.All(f => f.HomeGoals == 0 && f.AwayGoals == 0), Is.True, "no old score remains");
         }
 
         [Test]
@@ -575,7 +604,7 @@ namespace TacticalDirector.SeasonSave.Tests
             SeasonViewModel view = state.View();
 
             state.ApplyResult(new MatchResult(10, 11, 5, 0, 0, 0u));
-            state.MarkFixturePlayed(0);
+            state.MarkFixturePlayed(0, 5, 0);
 
             Assert.That(view.Table[0].Played, Is.EqualTo(0),
                 "the previously taken view must still show the pre-result table");
@@ -619,7 +648,7 @@ namespace TacticalDirector.SeasonSave.Tests
         // at 8, the guard stays green, FieldsEqual silently ignores the column, and the FR-SN-022
         // round-trip passes while the codec drops it. Every traversed type needs its own count.
         [TestCase(typeof(LeagueTableRow), 9)]
-        [TestCase(typeof(Fixture), 4)]
+        [TestCase(typeof(Fixture), 6)]
         [TestCase(typeof(SeasonCalendar), 2)]
         [TestCase(typeof(BoardState), 2)]
         [TestCase(typeof(BoardObjective), 1)]
@@ -656,4 +685,5 @@ namespace TacticalDirector.SeasonSave.Tests
 // |         |            |        | empty schedule, so the zero-round guard is mirrored there.|
 // | 1.4     | 2026-09-08 | —      | Regression coverage for invalid club ids and observed board positions. |
 // | 1.5     | 2026-09-08 | —      | Regression coverage for default board-objective rejection. |
+// | 1.6     | 2026-12-30 | —      | ERR-030-062: scores on played fixtures. |
 #endregion

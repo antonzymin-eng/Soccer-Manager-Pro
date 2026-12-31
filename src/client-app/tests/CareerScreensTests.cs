@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/CareerScreensTests.cs
 // Created:  2026-10-18
-// Modified: 2026-12-30 (recent form; coloured table places)
+// Modified: 2026-12-30 (scores after a load; form latest first)
+// Modified (prior): 2026-12-30 (recent form; coloured table places)
 // Modified (prior): 2026-12-29 (New Career starting finances)
 // Modified (prior): 2026-12-29 (New Career club details)
 // Modified (prior): 2026-12-27 (club positions and the last managed match; paging tests removed with the paging)
@@ -264,7 +265,7 @@ namespace TacticalDirector.ClientApp.Tests
             Assert.AreEqual(1, after.RoundsPlayed);
             Assert.AreEqual(CareerChangeKind.RoundPlayed, after.LastChange.Kind);
             Assert.IsTrue(after.LastChange.HasManagedResult);
-            Assert.AreEqual(first.NextOpponentName, after.LastResultOpponentName,
+            Assert.AreEqual(first.NextOpponentName, OpponentOf(in after),
                 "the result reported is against the opponent the previous projection announced.");
             Assert.AreEqual(1, after.ManagedRow.Played);
             Assert.IsFalse(first.Fixtures[0].IsPlayed, "previously returned fixtures remain snapshots.");
@@ -301,7 +302,8 @@ namespace TacticalDirector.ClientApp.Tests
             CollectionAssert.AreEqual(saved.Fixtures, resumed.Fixtures);
             Assert.IsTrue(resumed.Fixtures[0].IsPlayed);
             CollectionAssert.AreEqual(saved.Table, resumed.Table);
-            Assert.IsEmpty(resumed.LatestRoundResults);
+            CollectionAssert.AreEqual(saved.LatestRoundResults, resumed.LatestRoundResults, "A load keeps the scores.");
+            AssertRoundResults(in resumed, original);
             CollectionAssert.AreEqual(saved.LatestRoundResults.Select(row => row.Result),
                 later.LatestRoundResults.Select(row => row.Result), "Advancing a day leaves the latest scores visible.");
 
@@ -310,9 +312,9 @@ namespace TacticalDirector.ClientApp.Tests
             AssertRoundResults(source.Project(), holder.Current);
         }
 
-        /// <summary>Form is each club's last five results, oldest first, whichever side it played on.</summary>
+        /// <summary>Form is each club's last five results, latest first, whichever side it played on.</summary>
         [Test]
-        public void CareerHome_FormIsTheLastFiveResultsOldestFirst()
+        public void CareerHome_FormIsTheLastFiveResultsLatestFirst()
         {
             using var temp = new TempSlots();
             CareerSession session = CareerTestSupport.StartQuick(temp.Slots);
@@ -327,7 +329,7 @@ namespace TacticalDirector.ClientApp.Tests
             }
 
             Assert.AreEqual(5, source.Project().TableForm[0].Count);
-            // The new season starts without the old one's form, although the results are still held.
+            // The new season starts without the old one's form.
             CareerTestSupport.ProgressUntil(session, CareerProgressAction.StartNextSeason);
             session.Progress();
             Assert.IsTrue(source.Project().TableForm.All(form => form.Count == 0));
@@ -336,24 +338,37 @@ namespace TacticalDirector.ClientApp.Tests
             Assert.IsTrue(source.Project().TableForm.All(form => form.Count == 1 && form[0] != CareerFormMark.Unknown));
         }
 
-        /// <summary>A save holds no scores, so a resumed career marks the rounds before it as unknown.</summary>
+        /// <summary>
+        /// A load changes no score on the screen: form, the latest round, the last match and every played
+        /// fixture are the same, and the next round is added to them.
+        /// </summary>
         [Test]
-        public void CareerHome_FormBeforeALoadIsUnknown()
+        public void CareerHome_KeepsEveryScoreAfterALoad()
         {
             using var temp = new TempSlots();
             CareerSession session = CareerTestSupport.StartQuick(temp.Slots);
-            while (session.Loop.State.Calendar.NextRoundIndex < 2) session.Progress();
+            while (session.Loop.State.Calendar.NextRoundIndex < 6) session.Progress();
+            MatchResult[] before = session.Loop.MatchOutcomes.ToArray();
             var holder = new CareerSessionHolder();
-            holder.Set(CareerSession.Resume(temp.Slots, CareerSaveSlot.Autosave, RoundResolutionMode.QuickSimAll));
             var source = new CareerHomeSource(holder);
-            var unknown = new[] { CareerFormMark.Unknown, CareerFormMark.Unknown };
-            foreach (var form in source.Project().TableForm) CollectionAssert.AreEqual(unknown, form);
-            while (holder.Require().Loop.State.Calendar.NextRoundIndex < 3) holder.Require().Progress();
-            foreach (var form in source.Project().TableForm)
+            holder.Set(session);
+            CareerHomeViewModel saved = source.Project();
+            holder.Set(CareerSession.Resume(temp.Slots, CareerSaveSlot.Autosave, RoundResolutionMode.QuickSimAll));
+            CareerHomeViewModel resumed = source.Project();
+
+            Assert.AreEqual(0, holder.Current.Loop.MatchOutcomes.Count, "A load must not emit old results again.");
+            AssertForm(in resumed, before);
+            CollectionAssert.AreEqual(saved.LatestRoundResults, resumed.LatestRoundResults);
+            Assert.AreEqual(OpponentOf(in saved), OpponentOf(in resumed));
+            for (int i = 0; i < 6; i++)
             {
-                CollectionAssert.AreEqual(unknown, form.Take(2));
-                Assert.AreNotEqual(CareerFormMark.Unknown, form[2]);
+                CareerFixtureView fixture = resumed.Fixtures[i];
+                Assert.AreEqual(before.Single(result => result.RoundIndex == i &&
+                    (result.HomeClubId == resumed.ManagedClubId || result.AwayClubId == resumed.ManagedClubId)), fixture.Result);
             }
+
+            while (holder.Current.Loop.State.Calendar.NextRoundIndex < 7) holder.Current.Progress();
+            AssertForm(source.Project(), before.Concat(holder.Current.Loop.MatchOutcomes));
         }
 
         private static void AssertForm(in CareerHomeViewModel view, IEnumerable<MatchResult> outcomes)
@@ -363,11 +378,11 @@ namespace TacticalDirector.ClientApp.Tests
             {
                 int club = view.Table[i].ClubId;
                 CareerFormMark[] expected = played.Where(result => result.HomeClubId == club || result.AwayClubId == club)
-                    .OrderBy(result => result.RoundIndex)
+                    .OrderByDescending(result => result.RoundIndex)
                     .Select(result => result.HomeGoals == result.AwayGoals ? CareerFormMark.Drawn :
                         result.HomeGoals > result.AwayGoals == (result.HomeClubId == club) ? CareerFormMark.Won : CareerFormMark.Lost)
                     .ToArray();
-                CollectionAssert.AreEqual(expected.Skip(Math.Max(0, expected.Length - 5)), view.TableForm[i]);
+                CollectionAssert.AreEqual(expected.Take(5), view.TableForm[i]);
             }
         }
 
@@ -415,12 +430,18 @@ namespace TacticalDirector.ClientApp.Tests
             Assert.AreEqual(first.Length + 1, loop.MatchOutcomes.Count, "One fixture in the unfinished round emitted a result.");
             MatchResult partial = loop.MatchOutcomes[first.Length];
             Assert.AreEqual(1, partial.RoundIndex);
-            CollectionAssert.AreEqual(first, CareerHomeSource.ProjectRoundResults(league, loop).Select(row => row.Result));
+            CollectionAssert.AreEqual(first, CareerHomeSource.ProjectRoundResults(league, loop.State).Select(row => row.Result));
 
             MatchResult[] remaining = loop.AdvanceAndPlayNextRound(league);
             Assert.AreEqual(2, loop.NextRoundIndex);
             CollectionAssert.AreEqual(new[] { partial, remaining.Single() },
-                CareerHomeSource.ProjectRoundResults(league, loop).Select(row => row.Result));
+                CareerHomeSource.ProjectRoundResults(league, loop.State).Select(row => row.Result));
+        }
+
+        private static string OpponentOf(in CareerHomeViewModel home)
+        {
+            Assert.IsTrue(home.TryGetLastMatch(out CareerFixtureResult match));
+            return match.Result.HomeClubId == home.ManagedClubId ? match.AwayClubName : match.HomeClubName;
         }
 
         private static void AssertRoundResults(in CareerHomeViewModel view, CareerSession session)
@@ -669,4 +690,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.10 | 2026-12-29 | — | New Career: the details of every club match the eleven it would field. |
 // | 1.11 | 2026-12-29 | — | New Career: the money shown is the money the career starts with. |
 // | 1.12 | 2026-12-30 | — | Career Home: the last five results of every club, on both sides and across a season roll; the places that lead to Europe and relegation. |
+// | 1.13 | 2026-12-30 | — | Form is latest first, and a load keeps every score. |
 #endregion

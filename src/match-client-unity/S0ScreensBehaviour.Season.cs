@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0ScreensBehaviour.Season.cs
 // Created:  2026-12-27
-// Modified: 2026-12-30 (Career Home and the tabs follow the mockup; dates)
+// Modified: 2026-12-30 (scores of all played fixtures)
+// Modified (prior): 2026-12-30 (Career Home and the tabs follow the mockup; dates)
 // Modified (prior): 2026-12-29 (injuries and suspensions both from the squad snapshot)
 // Modified (prior): 2026-12-28 (drop-down placement shared with Match View)
 // Modified (prior): 2026-12-28 (no all-clear without squad data)
@@ -853,7 +854,8 @@ namespace TacticalDirector.MatchClientUnity
                 Text[] cells = _careerFixtureCells[i];
                 SetCells(cells, _careerText.Text.Format("fixture.round." + i, "fixtures.number", fixture.RoundIndex + 1),
                     _careerText.Date("fixture.date." + i, fixture.WorldDay), _careerText.Venue(fixture.IsHome), fixture.OpponentName,
-                    i == next && fixture.WorldDay != home.WorldDay ? C("fixtures.next") : _careerText.FixtureStatus(in fixture, home.WorldDay));
+                    i == next && fixture.WorldDay != home.WorldDay ? C("fixtures.next") :
+                        _careerText.FixtureStatus("fixture.status." + i, in fixture, home.ManagedClubId, home.WorldDay));
                 cells[4].color = i == next ? S0UiConstants.ACCENT_COLOR : S0UiConstants.SECONDARY_COLOR;
                 cells[3].color = fixture.IsPlayed ? S0UiConstants.SECONDARY_COLOR : S0UiConstants.TEXT_COLOR;
                 _careerFixtureRows[i].gameObject.SetActive(true);
@@ -868,14 +870,12 @@ namespace TacticalDirector.MatchClientUnity
 
         private void RefreshFixtureDetail(in CareerHomeViewModel home, in CareerFixtureView fixture)
         {
-            // Scores are kept for the latest round only, so an older match says that it was played and nothing more.
-            bool hasScore = home.TryGetLastMatch(out CareerFixtureResult last) && last.Result.RoundIndex == fixture.RoundIndex && fixture.IsPlayed;
-            MatchResult result = last.Result;
-            SetFixture(_careerFixture, "fixture", in home, in fixture, hasScore ? _careerText.Score("fixture.score", in result) : C("next.versus"),
+            MatchResult result = fixture.Result;
+            SetFixture(_careerFixture, "fixture", in home, in fixture, fixture.IsPlayed ? _careerText.Score("fixture.score", in result) : C("next.versus"),
                 _careerText.When("fixture.when", fixture.WorldDay, fixture.RoundIndex));
             S0UiFactory.Set(_careerFixtureHeading, _careerText.Text.Format("fixture.heading", "fixtures.heading", fixture.RoundIndex + 1));
-            S0UiFactory.Set(_careerFixtureTag, hasScore ? _careerText.Outcome(in result, home.ManagedClubId) :
-                _careerText.FixtureStatus(in fixture, home.WorldDay));
+            S0UiFactory.Set(_careerFixtureTag, fixture.IsPlayed ? _careerText.Outcome(in result, home.ManagedClubId) :
+                _careerText.FixtureStatus("fixture.tag", in fixture, home.ManagedClubId, home.WorldDay));
             int own = home.PositionOf(home.ManagedClubId), other = home.PositionOf(fixture.OpponentId);
             if (own == 0 || other == 0)
             {
@@ -983,4 +983,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.2 | 2026-12-28 | — | Menu placement is shared with the Match View drop-downs and may go above its button. |
 // | 1.3 | 2026-12-29 | — | PR #606 second review: Needs attention counts injuries from the squad snapshot, like suspensions. |
 // | 1.4 | 2026-12-30 | — | Owner review: the mockup's five tabs with Availability as a view of Squad, Transfers and Finances pages, form, named absences, badges, links, and coloured table places with a legend; dates replace day numbers. |
+// | 1.5 | 2026-12-30 | — | Every played fixture shows its score, in the list and in the detail. |
 #endregion

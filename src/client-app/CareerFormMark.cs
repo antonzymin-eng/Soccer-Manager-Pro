@@ -10,7 +10,7 @@ namespace TacticalDirector.ClientApp
     /// <summary>A club's result in one completed round.</summary>
     public enum CareerFormMark
     {
-        /// <summary>The round is played but its score is not known: a loaded save does not hold earlier results.</summary>
+        /// <summary>No match is saved for the club in this round.</summary>
         Unknown,
 
         /// <summary>The club won.</summary>
@@ -27,4 +27,5 @@ namespace TacticalDirector.ClientApp
 #region VersionHistory
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-12-30 | —      | Recent form for the league table and the next match. |
+// | 1.1     | 2026-12-30 | —      | Unknown means that no match is saved.                 |
 #endregion

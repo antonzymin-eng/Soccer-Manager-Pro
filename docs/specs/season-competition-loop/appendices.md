@@ -1,7 +1,8 @@
 # Season & Competition Loop Specification #30 — Appendices
 
 **Created:** July 22, 2026
-**Last Updated:** December 24, 2026 (v1.16 — ERR-030-061: renumbered id only)
+**Last Updated:** December 30, 2026 (v1.17 — ERR-030-062: season state format 2, with match scores)
+**Last Updated (prior):** December 24, 2026 (v1.16 — ERR-030-061: renumbered id only)
 **Last Updated (prior):** December 23, 2026 (v1.15 — ERR-030-061: result-expectation constants, due with #33 T2)
 **Last Updated (prior):** December 22, 2026 (v1.14 — Record the competition constants, required save and restore seam, and the T1 guard exemption (ERR-030-060).)
 **Last Updated (prior):** December 22, 2026 (v1.13 — Align the version catalogue and the planned #50 cutoff with the v8 reader.)
@@ -42,7 +43,7 @@ precedent — the spec's contract is the shapes/directions, the `[GT]` numbers a
 | `SEASON_SAVE_FORMAT_VERSION_LEGACY_LEAGUE` | `[FIXED]` | 8 | accepted league-only read layout (ERR-030-060 and the one-off D-10 exception) |
 | `COMPETITION_SAVE_MAGIC` | `[CROSS]` | `"COMP"` | competition block identifier owned by #43 Appendix A |
 | `COMPETITION_SAVE_FORMAT_VERSION` | `[CROSS]` | 1 | competition block version owned by #43 Appendix A |
-| `SEASON_STATE_FORMAT_VERSION` | `[FIXED]` | 1 | the season sub-blob's own version (new) |
+| `SEASON_STATE_FORMAT_VERSION` | `[FIXED]` | 2 | the season sub-blob's own version; 2 added match scores (ERR-030-062) |
 | `APPEARANCE_SAVE_MAGIC` | `[FIXED]` | `"APPR"` | the appearance sub-blob's self-identifying leading tag (Appendix B.1; the ERR-029-005/ERR-041-009 rule — a format version is not a format identifier) |
 | `APPEARANCE_SAVE_FORMAT_VERSION` | `[FIXED]` | 1 | the appearance sub-blob's own version (Appendix B.1) |
 | `DISCIPLINE_SAVE_MAGIC` | `[FIXED]` | `"DISC"` | the #44 discipline sub-blob's self-identifying leading tag (owned by `DisciplineConstants`; the ERR-029-005/ERR-041-009/ERR-044-001 rule — a format version is not a format identifier) |
@@ -82,7 +83,7 @@ The season block, in order (all via `CanonicalSerializer`; every length prefix v
 | 4 | clubCount | count | `ReadCount` |
 | 5 | clubIds[] | i32 × clubCount | the roster world |
 | 6 | fixtureCount | count | `N·(N−1)` |
-| 7 | fixtures[] | (round i32, home i32, away i32, played u8) × fixtureCount | the serialized schedule (KD-5) |
+| 7 | fixtures[] | (round i32, home i32, away i32, played u8, homeGoals i32, awayGoals i32) × fixtureCount | the serialized schedule (KD-5) with the scores of played fixtures; goals are 0 while played = 0, and must add up to rows 10 (FR-SN-035) |
 | 8 | calendar | (nextRoundIndex i32, roundCount count, roundToDay[] u32) | the cursor (KD-4); day values are `uint` to match `WorldStore.CurrentWorldTick` |
 | 9 | tableRowCount | count | = clubCount |
 | 10 | tableRows[] | (clubId, P, W, D, L, GF, GA, GD, Pts) i32 × 9 × rows | ClubId order |
@@ -454,4 +455,5 @@ is a **total order** — no two rows ever compare equal (FR-SN-007).
 | 1.14 | 2026-12-22 | — | Record the competition constants, required save and restore seam, and the T1 guard exemption (ERR-030-060). |
 | 1.15 | 2026-12-23 | — | **ERR-030-061**: `ResultExpectationGap` and `ResultExpectationHomeAdvantage` added to Appendix A, due with #33 T2. |
 | 1.16 | 2026-12-24 | — | The morale-feed back-prop is renumbered to **ERR-030-061**, because PR #600 already used its first id. No other change. |
+| 1.17 | 2026-12-30 | — | **ERR-030-062**: `SEASON_STATE_FORMAT_VERSION` 1 → 2; Appendix B row 7 gains the home and away goals. |
 #endregion

@@ -1,7 +1,8 @@
 # Season & Competition Loop Specification #30 — Section 5: Test Plan
 
 **Created:** July 22, 2026
-**Last Updated:** December 24, 2026 (v0.10 — ERR-030-061: late press effects after a sale, and queue order across a save)
+**Last Updated:** December 30, 2026 (v0.11 — ERR-030-062: match score tests)
+**Last Updated (prior):** December 24, 2026 (v0.10 — ERR-030-061: late press effects after a sale, and queue order across a save)
 **Last Updated (prior):** December 24, 2026 (v0.9 — ERR-030-061: queue-order and transfer-drop tests)
 **Last Updated (prior):** December 23, 2026 (v0.8 — ERR-030-061: morale feed tests, due with #33 T2)
 **Last Updated (prior):** November 18, 2026 (v0.7 — Add executable shutdown cancellation and serialized replay coverage.)
@@ -71,6 +72,8 @@ a Simulation-layer `#19 ScenarioRunner` capstone. No 60 Hz hot-path perf gate ap
 | T-SN-SAVE-004 | Fail-loud gates: bad `SEASON_STATE_FORMAT_VERSION`, bad `SEASON_SAVE_FORMAT_VERSION`, out-of-bounds season length prefix, trailing bytes (F3). |
 | T-SN-SAVE-005 | KD-4 restore invariant: a season blob with next-fixture-day < current-world-day is rejected (F4). |
 | T-SN-SAVE-006 | World / match blob untouched: a pre-#30 world/match blob byte-for-byte equals the block the season frame nests (no inner-version change, FR-SN-020). |
+| T-SN-SAVE-007 | FR-SN-035: every played fixture's score survives the round-trip at its own fixture; a changed, negative or missing score and a score on an unplayed fixture are refused; a season whose scores do not add up to its table is refused when written. |
+| T-SN-SAVE-008 | FR-SN-035: after a load, form, the latest round and every played fixture read the same as before it, and no match-outcome event is emitted for them. |
 
 ## 5.6 Mid-sequence & end-to-end determinism (FR-SN-024 / FR-SN-030)
 
@@ -133,4 +136,5 @@ not by an execution test — nothing ticks there yet.
 | 0.8 | 2026-12-23 | — | **ERR-030-061**: T-SN-HS-001..007 added for §3.3.3, due with #33 T2. |
 | 0.9 | 2026-12-24 | — | **ERR-030-061** (PR #601 review): T-SN-HS-008 added; T-SN-HS-004 covers undelivered deltas and T-SN-HS-005 a repeated id. |
 | 0.10 | 2026-12-24 | — | **ERR-030-061** (PR #601 second review): T-SN-HS-004 covers a conference resolved after a sale; T-SN-HS-008 repeats across a save. |
+| 0.11 | 2026-12-30 | — | **ERR-030-062**: T-SN-SAVE-007 and 008 added. |
 #endregion
