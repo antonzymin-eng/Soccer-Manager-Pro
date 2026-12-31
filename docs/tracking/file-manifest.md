@@ -1,6 +1,8 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 31, 2026 (Load career) (v2.430) — **New (with its `.meta`):** `src/match-client-unity/S0ScreensBehaviour.Load.cs` (v1.0).
+**Last Updated:** December 31, 2026 (pre-#43 save comparison) (v2.431) — No file added or removed. **Modified:** `src/client-app/tests/CareerSessionTests.cs` (v1.7); `docs/tracking/CHANGELOG.md`, `CHANGELOG-src.md` and this manifest.
+
+**Last Updated (prior):** December 31, 2026 (Load career) (v2.430) — **New (with its `.meta`):** `src/match-client-unity/S0ScreensBehaviour.Load.cs` (v1.0).
 **Modified:** `src/client-app/CareerSaveSlots.cs` (v1.13), `CareerSlotSummary.cs` (v1.1), `LoadCareerSource.cs` (v1.2), `ClientCareerCoordinator.cs` (v1.14), `CareerScreenText.cs` (v1.20) and the tests
 `CareerSaveSlotsTests.cs` (v1.11), `ClientCareerCoordinatorTests.cs` (v1.19), `CareerScreenTextTests.cs` (v1.20); `src/match-client-unity/S0ScreensBehaviour.cs` (v1.23), `S0ScreensBehaviour.Career.cs` (v1.20),
 `S0ScreensBehaviour.Menu.cs` (v1.1), `S0UiFactory.cs` (v1.11), `S0UiConstants.cs` (v1.9); `tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt` (v2.9); `docs/tracking/interactive-unity-client-design.md` (v0.55),

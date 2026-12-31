@@ -14,7 +14,9 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 31, 2026 (Load career) — **v2.311.** `src/client-app/`: `CareerSaveSlots.cs` v1.13 (`Delete`; summaries carry the saved time), `CareerSlotSummary.cs` v1.1 (`SavedAtUtc`),
+> **Last Updated:** December 31, 2026 (pre-#43 save comparison) — **v2.312.** `src/client-app/tests/CareerSessionTests.cs` v1.7: the pre-#43 digests are compared after the ERR-030-062 match scores are taken out of the season block.
+
+> **Last Updated (prior):** December 31, 2026 (Load career) — **v2.311.** `src/client-app/`: `CareerSaveSlots.cs` v1.13 (`Delete`; summaries carry the saved time), `CareerSlotSummary.cs` v1.1 (`SavedAtUtc`),
 > `LoadCareerSource.cs` v1.2 (`TryDelete`), `ClientCareerCoordinator.cs` v1.14 (`DeleteSave`), `CareerScreenText.cs` v1.20 (save card and delete wording; `Slot` removed).
 > `src/match-client-unity/`: new `S0ScreensBehaviour.Load.cs` v1.0, taken out of `S0ScreensBehaviour.Career.cs` v1.20; `S0UiFactory.cs` v1.11 (`PopUp`, `Window`, `FitFrame`), now also used by
 > `S0ScreensBehaviour.Menu.cs` v1.1; `S0ScreensBehaviour.cs` v1.23, `S0UiConstants.cs` v1.9. Tests: `CareerSaveSlotsTests.cs` v1.11, `ClientCareerCoordinatorTests.cs` v1.19, `CareerScreenTextTests.cs` v1.20.
@@ -3190,6 +3192,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.312 | 2026-12-31 | — | The pre-#43 save comparison allows for the match scores of ERR-030-062. |
 | 2.311 | 2026-12-31 | — | Load career: save cards in a centred window, and deleting a save after a confirmation. |
 | 2.310 | 2026-12-30 | — | ERR-030-062: a career save keeps the current season's match scores (season state format 2); form is latest first. |
 | 2.309 | 2026-12-30 | — | Career Home and the season tabs follow the mockup; dates replace day numbers; recent form; table places coloured for Europe and relegation. |
