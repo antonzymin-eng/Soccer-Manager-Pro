@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0ScreensBehaviour.Season.cs
 // Created:  2026-12-27
-// Modified: 2026-12-31 (Fixtures: filters, past seasons and match details)
+// Modified: 2026-12-31 (month calendar; season years; places after the matchday)
+// Modified (prior): 2026-12-31 (Fixtures: filters, past seasons and match details)
 // Modified (prior): 2026-12-30 (scores of all played fixtures)
 // Modified (prior): 2026-12-30 (Career Home and the tabs follow the mockup; dates)
 // Modified (prior): 2026-12-29 (injuries and suspensions both from the squad snapshot)
@@ -65,6 +66,17 @@ namespace TacticalDirector.MatchClientUnity
             internal Text Badge, Title, Note, Aside;
         }
 
+        /// <summary>One cell of the month calendar. A day without a listed match has no season.</summary>
+        private sealed class CalendarDay
+        {
+            internal GameObject Match;
+            internal Text Number, Badge, Name, Venue, Score;
+            internal Image Today;
+            internal Color Fill;
+            internal int? Season;
+            internal int Fixture;
+        }
+
         private static readonly float[] StandingsShares = { 1.5f, 4.6f, 0.8f, 0.8f, 0.8f, 0.8f, 0.8f, 0.8f, 0.95f, 0.95f, 2.75f };
         private static readonly float[] ResultShares = { 5f, 2f, 5f };
         private static readonly float[] FixtureShares = { 1.9f, 4f, 1.4f, 1.2f, 1.5f };
@@ -105,18 +117,17 @@ namespace TacticalDirector.MatchClientUnity
         private S0FlowRow _careerTableLegend;
         private S0ScrollArea _careerTableArea;
 
-        private Button _careerListView, _careerCalendarView, _careerPreviousWeek, _careerCurrentWeek, _careerNextWeek;
+        private Button _careerListView, _careerCalendarView, _careerOlder, _careerNewer, _careerToday;
         private RectTransform _careerFixtureList, _careerCalendarPanel;
         private readonly List<Button> _careerFixtureRows = new List<Button>();
         private readonly List<Text[]> _careerFixtureCells = new List<Text[]>();
         private S0ScrollArea _careerFixtureArea;
-        private Text _careerFixtureCount, _careerCalendarText, _careerFixtureHeading, _careerFixtureTag, _careerFixtureNone;
+        private Text _careerFixtureCount, _careerPeriod, _careerCalendarNone, _careerFixtureHeading, _careerFixtureTag, _careerFixtureNone;
         private readonly List<Text> _careerFixtureBadges = new List<Text>();
         private S0FlowRow _careerFixtureViews, _careerFixtureFilters;
         private readonly Button[] _careerVenues = new Button[(int)FixtureVenue.Away + 1];
         private FixtureVenue _careerVenue;
-        private Button _careerLeagueFilter, _careerOlderSeason, _careerNewerSeason;
-        private Text _careerFixtureSeason;
+        private Button _careerLeagueFilter;
         private bool _hasLeagueMatches = true;
         private RectTransform _careerFixtureCard, _careerFixtureReport, _careerFixtureOutlook;
         private readonly CareerLine[] _careerHeadlines = new CareerLine[CareerMatchCoverage.HEADLINE_COUNT];
@@ -128,9 +139,16 @@ namespace TacticalDirector.MatchClientUnity
         private int? _careerPastSeason;
         // Match details was chosen, so the details matter more than the list.
         private bool _isRevealingMatch;
-        private (CareerPastSeason past, FixtureVenue venue, bool hasLeague, bool isCalendar) _careerListed;
+        // The chosen match's day in the month on show, or today's, or null.
+        private RectTransform _careerShownDay;
+        private (CareerPastSeason past, FixtureVenue venue, bool hasLeague, bool isCalendar, uint month) _careerListed;
+        // A day of the month on show; null follows the career's date.
         private uint? _careerCalendarDay;
-        private CareerCalendarWeek _careerWeek;
+        private CareerCalendarMonth _careerMonth;
+        private readonly List<Button> _careerDayButtons = new List<Button>();
+        private readonly List<CalendarDay> _careerDays = new List<CalendarDay>();
+        private readonly RectTransform[] _careerWeeks = new RectTransform[CareerCalendarMonth.MAX_WEEKS];
+        private S0ScrollArea _careerCalendarArea;
 
         private Text _careerLineupNote, _careerRosterTitle, _careerRosterNone, _careerInjuriesNone, _careerSuspensionsNone;
         private S0TextTable _careerLineup, _careerRoster, _careerInjuries, _careerSuspensions;
@@ -165,12 +183,16 @@ namespace TacticalDirector.MatchClientUnity
             Tab(bar.transform, SeasonPage.Fixtures, C("schedule.list"), () => OpenLocal(SeasonPage.Fixtures));
             Tab(bar.transform, SeasonPage.Transfers, C("transfers"), () => OpenLocal(SeasonPage.Transfers));
             Tab(bar.transform, SeasonPage.Finances, C("nav.finances"), () => OpenLocal(SeasonPage.Finances));
-            RectTransform date = _ui.Column("Date", bar.transform, 0);
+            // The mockup opens its calendar from the date.
+            Button dateButton = RegisterCareerControl(_ui.ContentButton(bar.transform, () => RunCareer(OpenCalendar), S0UiFactory.ControlKind.Secondary), null);
+            var datePadding = dateButton.GetComponent<VerticalLayoutGroup>();
+            datePadding.padding = new RectOffset(S0UiConstants.PADDING, S0UiConstants.PADDING, S0UiConstants.GAP / 2, S0UiConstants.GAP / 2);
+            RectTransform date = _ui.Column("Date", dateButton.transform, 0);
             date.GetComponent<VerticalLayoutGroup>().spacing = 0;
             _careerDay = _ui.Label(date, "", S0UiFactory.TextStyle.Strong);
             _careerSeasonPlayed = _ui.Label(date, "", S0UiFactory.TextStyle.Small);
             _careerDay.alignment = _careerSeasonPlayed.alignment = TextAnchor.UpperRight;
-            bar.RightGroup = date;
+            bar.RightGroup = (RectTransform)dateButton.transform;
             _careerMenuButton = CareerControl(bar.transform, C("menu"), () => _careerMenu.gameObject.SetActive(true), null);
             _careerProgress = CareerControl(bar.transform, "", () => { GoHome(); _career.Progress(); }, null, S0UiFactory.ControlKind.Primary);
             WideAction(_careerProgress);
@@ -205,6 +227,15 @@ namespace TacticalDirector.MatchClientUnity
         {
             GoHome();
             _career.OpenCareerSquad();
+        }
+
+        // Shows today and the next match in the month calendar.
+        private void OpenCalendar()
+        {
+            OpenLocal(SeasonPage.Fixtures);
+            _isCareerCalendarSelected = true;
+            ClearFixtureFilters();
+            _careerCalendarDay = null;
         }
 
         // Shows the latest completed match in the fixture list.
@@ -516,15 +547,15 @@ namespace TacticalDirector.MatchClientUnity
             _careerFixtureViews = _ui.ShellBar("Fixture views", card, S0UiConstants.BAR_HEIGHT, true);
             Transform views = _careerFixtureViews.transform;
             _careerListView = CareerControl(views, C("schedule.view"), () => _isCareerCalendarSelected = false, page);
-            _careerCalendarView = CareerControl(views, C("schedule.calendar"), () => _isCareerCalendarSelected = true, page);
-            _careerOlderSeason = CareerControl(views, C("fixtures.older"), () => ShowSeason(-1), page);
-            _careerFixtureSeason = _ui.Label(views, "", S0UiFactory.TextStyle.Strong);
-            _careerNewerSeason = CareerControl(views, C("fixtures.newer"), () => ShowSeason(1), page);
-            _careerPreviousWeek = CareerControl(views, C("schedule.previous"),
-                () => _careerCalendarDay = _careerWeek.PreviousWeek, page);
-            _careerCurrentWeek = CareerControl(views, C("schedule.current"), () => _careerCalendarDay = null, page);
-            _careerNextWeek = CareerControl(views, C("schedule.next"),
-                () => _careerCalendarDay = _careerWeek.NextWeek, page);
+            _careerCalendarView = CareerControl(views, C("schedule.calendar"), ShowCalendar, page);
+            // The arrows change the season in the list and the month in the calendar.
+            _careerOlder = CareerControl(views, C("fixtures.older"), () => ShowPeriod(-1), page);
+            _careerPeriod = _ui.Label(views, "", S0UiFactory.TextStyle.Strong);
+            _careerPeriod.alignment = TextAnchor.MiddleCenter;
+            _careerPeriod.gameObject.AddComponent<LayoutElement>().minWidth = _ui.Px(S0UiConstants.PERIOD_WIDTH);
+            _careerNewer = CareerControl(views, C("fixtures.newer"), () => ShowPeriod(1), page);
+            _careerToday = CareerControl(views, C("schedule.today"), ShowToday, page);
+            _careerFixtureViews.RightGroup = (RectTransform)_careerOlder.transform;
             BuildFixtureFilters(card, page);
             _careerFixtureList = _ui.Column("Fixture table", card, 0);
             _careerFixtureList.GetComponent<VerticalLayoutGroup>().spacing = 0;
@@ -533,12 +564,7 @@ namespace TacticalDirector.MatchClientUnity
             titles[0].alignment = TextAnchor.MiddleCenter;
             _careerFixtureArea = CareerScroll(_careerFixtureList, grid, page, out RectTransform rows);
             _careerFixtureNone = RowLine(rows, C("fixtures.none"));
-            _careerCalendarPanel = _ui.Column("Calendar", card);
-            _careerCalendarText = _ui.Label(_careerCalendarPanel, "");
-            _careerCalendarText.lineSpacing = 1.6f;
-            var calendarSize = _careerCalendarPanel.gameObject.AddComponent<LayoutElement>();
-            calendarSize.flexibleHeight = 1;
-            CardRegion(_careerCalendarPanel, page);
+            BuildCalendar(card, grid, page);
 
             RectTransform right = _ui.GridColumn(grid, "Match column", S0UiConstants.MATCH_COLUMN_MIN, 1);
             _careerFixtureCard = _ui.Card("Fixture detail", right, "", out _careerFixtureHeading, out Text aside);
@@ -553,6 +579,81 @@ namespace TacticalDirector.MatchClientUnity
             _careerCompare = new S0TextTable(_ui, LinedColumn("Compare rows", _careerFixtureOutlook), "Compare row",
                 S0UiConstants.LIST_ROW_HEIGHT, CompareShares);
             CardRegion(_careerFixtureCard, page, area);
+        }
+
+        private void BuildCalendar(RectTransform card, S0PanelGrid grid, ScrollRect page)
+        {
+            _careerCalendarPanel = _ui.Column("Calendar", card, 0);
+            _careerCalendarPanel.GetComponent<VerticalLayoutGroup>().spacing = 0;
+            RectTransform titles = _ui.ListRow("Weekdays", _careerCalendarPanel, S0UiConstants.TABLE_ROW_HEIGHT);
+            var titleRow = titles.GetComponent<HorizontalLayoutGroup>();
+            titleRow.padding = new RectOffset();
+            titleRow.spacing = 1;
+            var shares = new float[CareerCalendarMonth.DAYS_PER_WEEK];
+            for (int i = 0; i < shares.Length; i++) shares[i] = 1f;
+            Text[] weekdays = _ui.Cells(titles, shares, S0UiFactory.TextStyle.Small);
+            _careerCalendarArea = CareerScroll(_careerCalendarPanel, grid, page, out RectTransform weeks);
+            _careerCalendarArea.FillsWithRows = true;
+            for (int i = 0; i < _careerWeeks.Length; i++)
+            {
+                RectTransform week = _ui.Row("Week", weeks, TextAnchor.UpperLeft);
+                var layout = week.GetComponent<HorizontalLayoutGroup>();
+                layout.spacing = 1;
+                layout.childForceExpandHeight = true;
+                var size = week.gameObject.AddComponent<LayoutElement>();
+                size.minHeight = _ui.Px(S0UiConstants.CALENDAR_ROW_HEIGHT);
+                // As in ListRow: the taller of this and the content applies.
+                size.layoutPriority = 0;
+                _careerWeeks[i] = week;
+                for (int day = 0; day < weekdays.Length; day++) AddCalendarDay(week);
+            }
+
+            for (int i = 0; i < weekdays.Length; i++)
+            {
+                weekdays[i].alignment = TextAnchor.MiddleCenter;
+                S0UiFactory.Set(weekdays[i], C("weekday." + i));
+            }
+
+            _careerCalendarNone = RowLine(_careerCalendarPanel, C("fixtures.none"));
+        }
+
+        private void AddCalendarDay(RectTransform week)
+        {
+            var day = new CalendarDay();
+            Button button = RegisterCareerControl(_ui.ContentButton(week, () => RunCareer(() =>
+            {
+                _careerPastSeason = day.Season == _career.Home.SeasonNumber ? null : day.Season;
+                _careerFixtureIndex = day.Fixture;
+            }), S0UiFactory.ControlKind.Row), _careerCalendarArea.Scroll);
+            button.name = "Day";
+            var width = button.gameObject.AddComponent<LayoutElement>();
+            width.minWidth = width.preferredWidth = 0;
+            width.flexibleWidth = 1;
+            int side = S0UiConstants.CALENDAR_DAY_PADDING;
+            var layout = button.GetComponent<VerticalLayoutGroup>();
+            layout.padding = new RectOffset(side, side, side, side);
+            layout.childAlignment = TextAnchor.UpperLeft;
+            layout.childForceExpandWidth = true;
+            RectTransform head = _ui.Row("Day heading", button.transform, TextAnchor.UpperLeft);
+            head.gameObject.AddComponent<LayoutElement>().minHeight = _ui.Px(S0UiConstants.BADGE_SMALL);
+            day.Number = _ui.Label(head, "", S0UiFactory.TextStyle.Small);
+            Flexible(day.Number, 1);
+            day.Badge = _ui.Badge(head, S0UiConstants.BADGE_SMALL);
+            RectTransform match = _ui.Column("Day match", button.transform, 0);
+            match.GetComponent<VerticalLayoutGroup>().spacing = 0;
+            day.Match = match.gameObject;
+            day.Name = _ui.Label(match, "", S0UiFactory.TextStyle.Small);
+            day.Name.color = S0UiConstants.TEXT_COLOR;
+            day.Name.fontStyle = FontStyle.Bold;
+            day.Name.gameObject.AddComponent<LayoutElement>().minHeight = _ui.Px(S0UiConstants.CALENDAR_NAME_HEIGHT);
+            RectTransform foot = _ui.Row("Day result", match);
+            day.Venue = _ui.Label(foot, "", S0UiFactory.TextStyle.Small);
+            Flexible(day.Venue, 1);
+            day.Score = _ui.Label(foot, "", S0UiFactory.TextStyle.Small);
+            day.Score.fontStyle = FontStyle.Bold;
+            day.Today = _ui.Border((RectTransform)button.transform, S0UiConstants.FOCUS_COLOR, false);
+            _careerDayButtons.Add(button);
+            _careerDays.Add(day);
         }
 
         private void BuildFixtureFilters(RectTransform card, ScrollRect page)
@@ -616,6 +717,34 @@ namespace TacticalDirector.MatchClientUnity
             _careerPastSeason = null;
             _careerVenue = FixtureVenue.All;
             _hasLeagueMatches = true;
+        }
+
+        // The calendar opens on the match that the user chose in the list, or on today.
+        private void ShowCalendar()
+        {
+            if (_isCareerCalendarSelected) return;
+            _isCareerCalendarSelected = true;
+            CareerHomeViewModel home = _career.Home;
+            int shown = ShownSeason(in home);
+            bool isPast = shown < home.PastSeasons.Count;
+            IReadOnlyList<CareerFixtureView> fixtures = isPast ? home.PastSeasons[shown].Fixtures : home.Fixtures;
+            int selected = isPast || _careerFixtureIndex != null ? SelectedFixture(fixtures, isPast ? -1 : home.NextFixtureIndex) : -1;
+            _careerCalendarDay = selected < 0 ? (uint?)null : fixtures[selected].WorldDay;
+        }
+
+        private void ShowToday()
+        {
+            _careerCalendarDay = null;
+            _careerPastSeason = null;
+            _careerFixtureIndex = null;
+        }
+
+        private void ShowPeriod(int step)
+        {
+            if (_isCareerCalendarSelected)
+                _careerCalendarDay = step < 0 ? _careerMonth.PreviousMonth : _careerMonth.NextMonth;
+            else
+                ShowSeason(step);
         }
 
         // Moves through the finished seasons, oldest first, and then the current one.
@@ -775,20 +904,31 @@ namespace TacticalDirector.MatchClientUnity
                 Reveal(_careerTableArea.Scroll, _careerTable.RowRoot(_career.Home.LeaguePosition - 1));
             if (_careerPage != SeasonPage.Fixtures) return;
             // An earlier Match details may have left the stacked page at the details.
-            if (!_isRevealingMatch && !_careerFixtureArea.Scroll.enabled)
+            if (!_isRevealingMatch && !IsFixturesInColumns)
                 _outerScrolls[_careerFixtureArea.Scroll].verticalNormalizedPosition = 1f;
             RevealFixture();
             _isRevealingMatch = false;
         }
 
+        private bool IsFixturesInColumns => _careerPages[(int)SeasonPage.Fixtures].IsColumns;
+
         private void RevealFixture()
         {
             // Stacked columns put the details below the whole list, and only the page scrolls.
-            if (_isRevealingMatch && !_careerFixtureArea.Scroll.enabled)
+            if (_isRevealingMatch && !IsFixturesInColumns)
                 Reveal(_outerScrolls[_careerFixtureArea.Scroll], _careerFixtureCard, true);
-            for (int i = 0; _careerFixtureArea.Scroll.enabled && i < _careerFixtureRows.Count; i++)
-                if (_focusRoles[_careerFixtureRows[i]] == S0FocusNavigation.Role.Action && _careerFixtureRows[i].gameObject.activeSelf)
-                    Reveal(_careerFixtureArea.Scroll, (RectTransform)_careerFixtureRows[i].transform);
+            if (!IsFixturesInColumns) return;
+            if (_isCareerCalendarSelected)
+            {
+                // A month starts at its first week, unless the chosen match or today is further down.
+                _careerCalendarArea.Scroll.verticalNormalizedPosition = 1f;
+                Reveal(_careerCalendarArea.Scroll, _careerShownDay);
+                return;
+            }
+
+            foreach (Button row in _careerFixtureRows)
+                if (_focusRoles[row] == S0FocusNavigation.Role.Action && row.gameObject.activeInHierarchy)
+                    Reveal(_careerFixtureArea.Scroll, (RectTransform)row.transform);
         }
 
         // The places are the clubs' league places, or 0 when they mean nothing yet.
@@ -904,9 +1044,11 @@ namespace TacticalDirector.MatchClientUnity
         private void SetOutcome(Text tag, in MatchResult result, int clubId)
         {
             int difference = OwnDifference(in result, clubId);
-            S0UiFactory.SetTag(tag, _careerText.Outcome(in result, clubId), OutcomeColor(difference),
-                difference > 0 ? S0UiConstants.POSITIVE_FILL_COLOR : difference < 0 ? S0UiConstants.NEGATIVE_FILL_COLOR : S0UiConstants.NEUTRAL_FILL_COLOR);
+            S0UiFactory.SetTag(tag, _careerText.Outcome(in result, clubId), OutcomeColor(difference), OutcomeFill(difference));
         }
+
+        private static Color OutcomeFill(int difference) => difference > 0 ? S0UiConstants.POSITIVE_FILL_COLOR :
+            difference < 0 ? S0UiConstants.NEGATIVE_FILL_COLOR : S0UiConstants.NEUTRAL_FILL_COLOR;
 
         // The badge hangs in the gap to the left of a name, so a row still has one child per column.
         private Text HangingBadge(Text name)
@@ -971,30 +1113,27 @@ namespace TacticalDirector.MatchClientUnity
             _ui.SetSelected(_careerListView, !_isCareerCalendarSelected);
             _ui.SetSelected(_careerCalendarView, _isCareerCalendarSelected);
             _careerFixtureList.gameObject.SetActive(!_isCareerCalendarSelected);
-            _careerFixtureFilters.gameObject.SetActive(!_isCareerCalendarSelected);
             _careerCalendarPanel.gameObject.SetActive(_isCareerCalendarSelected);
-            foreach (Component control in new Component[] { _careerOlderSeason, _careerFixtureSeason, _careerNewerSeason })
-                control.gameObject.SetActive(!_isCareerCalendarSelected);
-            foreach (Button control in new[] { _careerPreviousWeek, _careerCurrentWeek, _careerNextWeek })
-                control.gameObject.SetActive(_isCareerCalendarSelected);
-            _careerFixtureViews.RightGroup = (RectTransform)(_isCareerCalendarSelected ? _careerPreviousWeek : _careerOlderSeason).transform;
-            // The calendar is always the current season's.
-            int shown = _isCareerCalendarSelected ? home.PastSeasons.Count : ShownSeason(in home);
+            _careerToday.gameObject.SetActive(_isCareerCalendarSelected);
+            int shown = ShownSeason(in home);
             CareerPastSeason past = shown < home.PastSeasons.Count ? home.PastSeasons[shown] : null;
             IReadOnlyList<CareerFixtureView> fixtures = past?.Fixtures ?? home.Fixtures;
-            S0UiFactory.Set(_careerFixtureCount, past == null
+            // A month can lie in another season than the selected match, so the calendar has no season summary.
+            S0UiFactory.Set(_careerFixtureCount, _isCareerCalendarSelected ? "" : past == null
                 ? _careerText.Text.Format("fixtures.count", "fixtures.count", home.RoundsPlayed, home.RoundCount)
                 : _careerText.Text.Format("fixtures.finished", "fixtures.finished", _careerText.Place("fixtures.place", past.FinalPlaceOf(home.ManagedClubId))));
-            S0UiFactory.Set(_careerFixtureSeason, _careerText.Text.Format("fixtures.season", "fixtures.season", (past?.SeasonNumber ?? home.SeasonNumber) + 1));
+            _careerMonth = CareerCalendarMonth.At(in home, _careerCalendarDay ?? home.WorldDay);
             if (_isCareerCalendarSelected)
             {
-                _careerWeek = CareerCalendarWeek.At(in home, _careerCalendarDay ?? home.WorldDay);
-                S0UiFactory.Set(_careerCalendarText, _careerText.Calendar(in home, in _careerWeek));
-                RefreshPaging(_careerPreviousWeek, _careerWeek.PreviousWeek != _careerWeek.FirstDay,
-                    _careerNextWeek, _careerWeek.NextWeek != _careerWeek.FirstDay, _careerCurrentWeek);
+                S0UiFactory.Set(_careerPeriod, _careerText.Month(in _careerMonth));
+                RefreshPaging(_careerOlder, _careerMonth.HasPrevious, _careerNewer, _careerMonth.HasNext, _careerToday);
             }
             else
-                RefreshPaging(_careerOlderSeason, shown > 0, _careerNewerSeason, shown < home.PastSeasons.Count, _careerListView);
+            {
+                S0UiFactory.Set(_careerPeriod, past == null ? _careerText.SeasonName("fixtures.season", in home) :
+                    _careerText.SeasonName("fixtures.season", past.FirstDay, past.LastDay));
+                RefreshPaging(_careerOlder, shown > 0, _careerNewer, shown < home.PastSeasons.Count, _careerListView);
+            }
 
             for (int i = 0; i < _careerVenues.Length; i++)
                 _ui.SetSelected(_careerVenues[i], i == (int)_careerVenue);
@@ -1015,14 +1154,86 @@ namespace TacticalDirector.MatchClientUnity
             RovingTabStop(_careerFixtureRows, selected);
             ShowBox(_careerFixtureNone, selected < 0);
             _careerFixtureCard.gameObject.SetActive(selected >= 0);
-            if (selected >= 0) RefreshFixtureDetail(in home, past, fixtures, selected);
+            if (selected >= 0) RefreshFixtureDetail(in home, fixtures, selected);
+            if (_isCareerCalendarSelected)
+            {
+                RefreshCalendar(in home, past?.SeasonNumber ?? home.SeasonNumber, selected);
+                ShowBox(_careerCalendarNone, selected < 0);
+            }
 
             // Another season or filter is another list, so it opens on its own selected match.
-            var list = (past, _careerVenue, _hasLeagueMatches, _isCareerCalendarSelected);
+            var list = (past, _careerVenue, _hasLeagueMatches, _isCareerCalendarSelected, _isCareerCalendarSelected ? _careerMonth.FirstDay : 0U);
             if (_careerListed == list) return;
             _careerListed = list;
             SettleCareerLayout();
             RevealFixture();
+        }
+
+        private void RefreshCalendar(in CareerHomeViewModel home, int selectedSeason, int selectedFixture)
+        {
+            for (int i = 0; i < _careerDays.Count; i++)
+            {
+                CalendarDay day = _careerDays[i];
+                int number = _careerMonth.DayOfMonthAt(i);
+                day.Season = null;
+                bool isToday = number > 0 && _careerMonth.CellOf(home.WorldDay) == i;
+                S0UiFactory.Set(day.Number, number == 0 ? "" : _careerText.Text.Format("day." + i, "fixtures.number", number));
+                day.Number.color = isToday ? S0UiConstants.FOCUS_COLOR : S0UiConstants.SECONDARY_COLOR;
+                day.Number.fontStyle = isToday ? FontStyle.Bold : FontStyle.Normal;
+                day.Today.enabled = isToday;
+            }
+
+            for (int i = 0; i < _careerWeeks.Length; i++)
+                _careerWeeks[i].gameObject.SetActive(i < _careerMonth.WeekCount);
+            // A month between two seasons may hold matches of both.
+            foreach (CareerPastSeason past in home.PastSeasons)
+                if (past.LastDay >= _careerMonth.FirstDay && past.FirstDay <= _careerMonth.LastDay)
+                    SetCalendarMatches(in home, past.SeasonNumber, past.Fixtures, -1);
+            SetCalendarMatches(in home, home.SeasonNumber, home.Fixtures, home.NextFixtureIndex);
+            int stop = -1, shown = _careerMonth.CellOf(home.WorldDay);
+            for (int i = 0; i < _careerDays.Count; i++)
+            {
+                CalendarDay day = _careerDays[i];
+                bool hasMatch = day.Season != null;
+                bool isSelected = hasMatch && day.Season == selectedSeason && day.Fixture == selectedFixture;
+                if (isSelected) shown = i;
+                if (isSelected || (hasMatch && stop < 0)) stop = i;
+                day.Match.SetActive(hasMatch);
+                day.Badge.transform.parent.gameObject.SetActive(hasMatch);
+                _careerDayButtons[i].interactable = hasMatch && !_career.IsBusy;
+                if (hasMatch)
+                {
+                    _ui.SetSelectedFill(_careerDayButtons[i], isSelected, day.Fill, S0UiConstants.PRESSED_COLOR);
+                    continue;
+                }
+
+                Color fill = _careerMonth.DayOfMonthAt(i) == 0 ? S0UiConstants.SUNKEN_COLOR : S0UiConstants.SURFACE_COLOR;
+                _ui.SetSelectedFill(_careerDayButtons[i], false, fill, fill);
+            }
+
+            _careerShownDay = shown < 0 ? null : (RectTransform)_careerDayButtons[shown].transform;
+            RovingTabStop(_careerDayButtons, stop);
+        }
+
+        private void SetCalendarMatches(in CareerHomeViewModel home, int season, IReadOnlyList<CareerFixtureView> fixtures, int next)
+        {
+            for (int i = 0; i < fixtures.Count; i++)
+            {
+                CareerFixtureView fixture = fixtures[i];
+                int cell = _careerMonth.CellOf(fixture.WorldDay);
+                if (cell < 0 || !IsListed(in fixture)) continue;
+                CalendarDay day = _careerDays[cell];
+                day.Season = season;
+                day.Fixture = i;
+                MatchResult result = fixture.Result;
+                int difference = OwnDifference(in result, home.ManagedClubId);
+                S0UiFactory.SetBadge(day.Badge, fixture.OpponentName, fixture.OpponentId);
+                S0UiFactory.Set(day.Name, fixture.OpponentName);
+                S0UiFactory.Set(day.Venue, _careerText.Venue(fixture.IsHome));
+                S0UiFactory.Set(day.Score, ScoreCell("day.score." + cell, in fixture, in home, i == next));
+                day.Score.color = ScoreColor(in fixture, in home, i == next);
+                day.Fill = fixture.IsPlayed ? OutcomeFill(difference) : S0UiConstants.RAISED_COLOR;
+            }
         }
 
         // The user's choice if the filters show it; otherwise the next match, or the last one shown when none is left.
@@ -1062,17 +1273,29 @@ namespace TacticalDirector.MatchClientUnity
         private void SetFixtureRow(int index, in CareerFixtureView fixture, in CareerHomeViewModel home, bool isNext)
         {
             Text[] cells = _careerFixtureCells[index];
-            MatchResult result = fixture.Result;
-            SetCells(cells, fixture.IsPlayed ? _careerText.Score("fixture.score." + index, in result) :
-                    C(!isNext ? "club.blank" : fixture.WorldDay == home.WorldDay ? "schedule.matchday" : "fixtures.next"),
+            SetCells(cells, ScoreCell("fixture.score." + index, in fixture, in home, isNext),
                 fixture.OpponentName, _careerText.Venue(fixture.IsHome),
                 _careerText.Text.Format("fixture.round." + index, "fixtures.number", fixture.RoundIndex + 1),
                 _careerText.Date("fixture.date." + index, fixture.WorldDay));
             S0UiFactory.SetBadge(_careerFixtureBadges[index], fixture.OpponentName, fixture.OpponentId);
             for (int column = OPPONENT_COLUMN + 1; column < cells.Length; column++)
                 cells[column].color = S0UiConstants.SECONDARY_COLOR;
-            cells[0].color = !fixture.IsPlayed ? isNext ? S0UiConstants.ACCENT_COLOR : S0UiConstants.SECONDARY_COLOR :
-                OutcomeColor(OwnDifference(in result, home.ManagedClubId));
+            cells[0].color = ScoreColor(in fixture, in home, isNext);
+        }
+
+        // The score, or what stands in its place before the match.
+        private string ScoreCell(string cell, in CareerFixtureView fixture, in CareerHomeViewModel home, bool isNext)
+        {
+            MatchResult result = fixture.Result;
+            return fixture.IsPlayed ? _careerText.Score(cell, in result) :
+                C(!isNext ? "club.blank" : fixture.WorldDay == home.WorldDay ? "schedule.matchday" : "fixtures.next");
+        }
+
+        private static Color ScoreColor(in CareerFixtureView fixture, in CareerHomeViewModel home, bool isNext)
+        {
+            MatchResult result = fixture.Result;
+            return fixture.IsPlayed ? OutcomeColor(OwnDifference(in result, home.ManagedClubId)) :
+                isNext ? S0UiConstants.ACCENT_COLOR : S0UiConstants.SECONDARY_COLOR;
         }
 
         private static int OwnDifference(in MatchResult result, int clubId) =>
@@ -1081,16 +1304,17 @@ namespace TacticalDirector.MatchClientUnity
         private static Color OutcomeColor(int difference) => difference > 0 ? S0UiConstants.SUCCESS_COLOR :
             difference < 0 ? S0UiConstants.FAILURE_COLOR : S0UiConstants.NEUTRAL_COLOR;
 
-        private void RefreshFixtureDetail(in CareerHomeViewModel home, CareerPastSeason past, IReadOnlyList<CareerFixtureView> fixtures, int index)
+        private void RefreshFixtureDetail(in CareerHomeViewModel home, IReadOnlyList<CareerFixtureView> fixtures, int index)
         {
             CareerFixtureView fixture = fixtures[index];
             MatchResult result = fixture.Result;
+            // A played match shows the places it left the clubs in, as its headline does; an upcoming one shows today's.
             // Before the first round the table is in club order, so a place would mean nothing.
-            bool hasPlaces = past != null || home.RoundsPlayed > 0;
+            bool hasPlaces = home.RoundsPlayed > 0;
             SetFixture(_careerFixture, "fixture", in home, in fixture, fixture.IsPlayed ? _careerText.Score("fixture.score", in result) : C("next.versus"),
                 _careerText.Date("fixture.when", fixture.WorldDay),
-                !hasPlaces ? 0 : past?.FinalPlaceOf(home.ManagedClubId) ?? home.LeaguePosition,
-                !hasPlaces ? 0 : past?.FinalPlaceOf(fixture.OpponentId) ?? home.PositionOf(fixture.OpponentId));
+                fixture.IsPlayed ? fixture.PlaceAfter : hasPlaces ? home.LeaguePosition : 0,
+                fixture.IsPlayed ? fixture.OpponentPlaceAfter : hasPlaces ? home.PositionOf(fixture.OpponentId) : 0);
             _careerFixture.Centre.color = fixture.IsPlayed ? OutcomeColor(OwnDifference(in result, home.ManagedClubId)) : S0UiConstants.TEXT_COLOR;
             S0UiFactory.Set(_careerFixtureHeading, _careerText.Text.Format("fixture.heading", "fixtures.heading", fixture.RoundIndex + 1));
             if (fixture.IsPlayed)
@@ -1223,4 +1447,6 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.4 | 2026-12-30 | — | Owner review: the mockup's five tabs with Availability as a view of Squad, Transfers and Finances pages, form, named absences, badges, links, and coloured table places with a legend; dates replace day numbers. |
 // | 1.5 | 2026-12-30 | — | Every played fixture shows its score, in the list and in the detail. |
 // | 1.6 | 2026-12-31 | — | Fixtures, owner review: score first and coloured, badges, venue and competition filters, past seasons, a wider detail card with headlines, and placeholders for data that career matches do not record. |
+// | 1.7 | 2026-12-31 | — | Owner request: a month calendar with match days, filters and finished seasons replaces the week list; the date in the bar opens it; seasons are named by their years. |
+// | 1.8 | 2026-12-31 | — | PR #607 review: a played match shows both clubs' places after that matchday. |
 #endregion

@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/CareerScreensTests.cs
 // Created:  2026-10-18
-// Modified: 2026-12-31 (finished seasons)
+// Modified: 2026-12-31 (month calendar; places after a match)
+// Modified (prior): 2026-12-31 (finished seasons)
 // Modified (prior): 2026-12-30 (scores after a load; form latest first)
 // Modified (prior): 2026-12-30 (recent form; coloured table places)
 // Modified (prior): 2026-12-29 (New Career starting finances)
@@ -88,36 +89,90 @@ namespace TacticalDirector.ClientApp.Tests
             Assert.AreEqual(found, vm.Fixtures.Count);
         }
 
-        /// <summary>Verifies that the calendar can reach the last fixture and stops at the season bounds.</summary>
+        /// <summary>The calendar pages month by month from the first round to the last, and every match has a cell.</summary>
         [Test]
-        public void CareerCalendar_PagesThroughTheCurrentSeasonOnWorldDays()
+        public void CareerCalendar_PagesThroughEveryMonthOfTheSeason()
         {
             using var temp = new TempSlots();
             var holder = new CareerSessionHolder();
             holder.Set(CareerTestSupport.StartQuick(temp.Slots));
             CareerHomeViewModel home = new CareerHomeSource(holder).Project();
-            CareerCalendarWeek first = CareerCalendarWeek.At(in home, home.WorldDay);
-            Assert.AreEqual(first.FirstDay, first.PreviousWeek);
-            Assert.AreEqual(0U, first.FirstDay % CareerCalendarWeek.DAYS_PER_WEEK);
-            Assert.LessOrEqual(first.FirstDay, home.WorldDay);
-            Assert.GreaterOrEqual(first.LastDay, home.WorldDay);
+            CareerCalendarMonth month = CareerCalendarMonth.At(in home, home.WorldDay);
+            Assert.AreEqual((2026, 7, 0U, 30U), (month.Year, month.Month, month.FirstDay, month.LastDay));
+            Assert.AreEqual(3, month.FirstCell, "July 1, 2026 is a Wednesday.");
+            Assert.AreEqual(5, month.WeekCount);
+            Assert.IsFalse(month.HasPrevious);
+            Assert.AreEqual(month.FirstDay, month.PreviousMonth);
 
-            CareerCalendarWeek second = CareerCalendarWeek.At(in home, first.NextWeek);
-            Assert.AreEqual(first.LastDay + 1, second.FirstDay);
-            Assert.AreEqual(first.FirstDay, second.PreviousWeek);
+            int shown = 0, months = 1;
+            for (; ; months++)
+            {
+                foreach (CareerFixtureView fixture in home.Fixtures)
+                {
+                    int cell = month.CellOf(fixture.WorldDay);
+                    if (cell < 0) continue;
+                    shown++;
+                    Assert.AreEqual(CareerDate.FromWorldDay(fixture.WorldDay).DayOfMonth, month.DayOfMonthAt(cell));
+                }
 
-            uint lastFixture = home.Fixtures[home.Fixtures.Count - 1].WorldDay;
-            CareerCalendarWeek last = CareerCalendarWeek.At(in home, uint.MaxValue);
-            Assert.LessOrEqual(last.FirstDay, lastFixture);
-            Assert.GreaterOrEqual(last.LastDay, lastFixture);
-            Assert.AreEqual(last.FirstDay, last.NextWeek);
+                if (!month.HasNext) break;
+                CareerCalendarMonth next = CareerCalendarMonth.At(in home, month.NextMonth);
+                Assert.AreEqual(month.LastDay + 1, next.FirstDay);
+                Assert.AreEqual(month.FirstDay, CareerCalendarMonth.At(in home, next.PreviousMonth).FirstDay);
+                month = next;
+            }
+
+            Assert.AreEqual(home.Fixtures.Count, shown);
+            Assert.AreEqual((2027, 3, 9), (month.Year, month.Month, months));
+            Assert.AreEqual(month.FirstDay, month.NextMonth);
+            Assert.AreEqual(month.FirstDay, CareerCalendarMonth.At(in home, uint.MaxValue).FirstDay, "a later day shows the last month.");
         }
 
-        /// <summary>Verifies that a calendar week cannot be requested before a career is published.</summary>
+        /// <summary>Cells outside the month are empty, and a month can touch four, five or six weeks.</summary>
+        [TestCase(2026, 8, 6, 6)]   // August 2026 starts on a Saturday
+        [TestCase(2026, 11, 0, 5)]  // November 2026 starts on a Sunday
+        [TestCase(2027, 2, 1, 5)]
+        public void CareerCalendar_PlacesTheDaysUnderTheirWeekdays(int year, int monthOfYear, int firstCell, int weeks)
+        {
+            using var temp = new TempSlots();
+            var holder = new CareerSessionHolder();
+            holder.Set(CareerTestSupport.StartQuick(temp.Slots));
+            CareerHomeViewModel home = new CareerHomeSource(holder).Project();
+            uint day = (uint)(new DateTime(year, monthOfYear, 15) - new DateTime(2026, 7, 1)).Days;
+            CareerCalendarMonth month = CareerCalendarMonth.At(in home, day);
+            Assert.AreEqual((year, monthOfYear, firstCell, weeks), (month.Year, month.Month, month.FirstCell, month.WeekCount));
+            Assert.AreEqual(1, month.DayOfMonthAt(firstCell));
+            Assert.AreEqual(month.DayCount, month.DayOfMonthAt(firstCell + month.DayCount - 1));
+            Assert.AreEqual(0, month.DayOfMonthAt(firstCell + month.DayCount));
+            Assert.AreEqual(0, month.DayOfMonthAt(firstCell - 1));
+            Assert.AreEqual(-1, month.CellOf(month.LastDay + 1));
+        }
+
+        /// <summary>Going back past the season's start reaches the finished seasons.</summary>
+        [Test]
+        public void CareerCalendar_ReachesFinishedSeasons()
+        {
+            using var temp = new TempSlots();
+            var holder = new CareerSessionHolder();
+            CareerSession session = CareerTestSupport.StartQuick(temp.Slots);
+            holder.Set(session);
+            CareerTestSupport.ProgressUntil(session, CareerProgressAction.StartNextSeason);
+            session.Progress();
+            CareerHomeViewModel home = new CareerHomeSource(holder).Project();
+            CareerPastSeason past = home.PastSeasons[0];
+            Assert.AreEqual(past.Fixtures[0].WorldDay, past.FirstDay);
+            Assert.AreEqual(past.Fixtures[past.Fixtures.Count - 1].WorldDay, past.LastDay);
+
+            CareerCalendarMonth month = CareerCalendarMonth.At(in home, home.Calendar.DayOfRound(0));
+            while (month.HasPrevious) month = CareerCalendarMonth.At(in home, month.PreviousMonth);
+            Assert.GreaterOrEqual(month.CellOf(past.FirstDay), 0);
+        }
+
+        /// <summary>Verifies that a calendar month cannot be requested before a career is published.</summary>
         [Test]
         public void CareerCalendar_RequiresAnActiveCareer()
         {
-            Assert.Throws<ArgumentException>(() => CareerCalendarWeek.At(default, 0));
+            Assert.Throws<ArgumentException>(() => CareerCalendarMonth.At(default, 0));
         }
 
         /// <summary>Positions follow the table order; an unlisted club has none, and neither does an empty model.</summary>
@@ -401,9 +456,29 @@ namespace TacticalDirector.ClientApp.Tests
             for (int i = 0; i < past.Fixtures.Count; i++)
                 Assert.AreEqual(finished.Fixtures[i], past.Fixtures[i]);
             Assert.AreEqual(0, home.Fixtures[0].PlaceAfter, "no place before the match is played.");
+            Assert.AreEqual(0, home.Fixtures[0].OpponentPlaceAfter);
+            AssertPlacesAfterEveryRound(session.Loop.State.PastSeasons[0], past);
 
             session.Progress();
             Assert.AreSame(home.PastSeasons, source.Project().PastSeasons, "an ordinary day does not project them again.");
+        }
+
+        // Both clubs' places come from a table of the rounds up to the match, not from the final one.
+        private static void AssertPlacesAfterEveryRound(SeasonRecord record, CareerPastSeason past)
+        {
+            int[] clubs = record.Fixtures.SelectMany(fixture => new[] { fixture.HomeClubId, fixture.AwayClubId }).Distinct().ToArray();
+            int managed = CareerTestSupport.MANAGED_CLUB, differences = 0;
+            foreach (CareerFixtureView match in past.Fixtures)
+            {
+                LeagueTable table = LeagueTable.Empty(clubs);
+                foreach (Fixture fixture in record.Fixtures.Where(fixture => fixture.RoundIndex <= match.RoundIndex))
+                    table.ApplyResult(fixture.HomeClubId, fixture.AwayClubId, fixture.HomeGoals, fixture.AwayGoals);
+                Assert.AreEqual(table.PositionOf(managed), match.PlaceAfter);
+                Assert.AreEqual(table.PositionOf(match.OpponentId), match.OpponentPlaceAfter);
+                if (match.OpponentPlaceAfter != past.FinalPlaceOf(match.OpponentId)) differences++;
+            }
+
+            Assert.Greater(differences, 0, "precondition: some opponent moved after the match.");
         }
 
         private static void AssertForm(in CareerHomeViewModel view, IEnumerable<MatchResult> outcomes)
@@ -727,4 +802,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.12 | 2026-12-30 | — | Career Home: the last five results of every club, on both sides and across a season roll; the places that lead to Europe and relegation. |
 // | 1.13 | 2026-12-30 | — | Form is latest first, and a load keeps every score. |
 // | 1.14 | 2026-12-31 | — | Finished seasons and the league place after each match. |
+// | 1.15 | 2026-12-31 | — | Month calendar, and both clubs' places after each match. |
 #endregion

@@ -1,6 +1,7 @@
 // File:     src/season-save/tests/SeasonStateCodecTests.cs
 // Created:  2026-07-25
-// Modified: 2026-12-31 (FR-SN-036: finished seasons)
+// Modified: 2026-12-31 (ERR-030-064)
+// Modified (prior): 2026-12-31 (FR-SN-036: finished seasons)
 // Modified (prior): 2026-12-30 (ERR-030-062: match scores)
 // Modified (prior): 2026-07-25
 // Author:   —
@@ -434,6 +435,7 @@ namespace TacticalDirector.SeasonSave
         [TestCase(0, -1, TestName = "Decode_NegativePastSeasonNumber_FailsLoud")]
         [TestCase(4, 0x7FFFFFFF, TestName = "Decode_OversizePastFixtureCount_FailsLoud")]
         [TestCase(8, 99, TestName = "Decode_PastFixtureInARoundWithoutADay_FailsLoud")]
+        [TestCase(12, 9999, TestName = "Decode_PastFixtureOfAnUnknownClub_FailsLoud")]
         public void Decode_CorruptFinishedSeason_FailsLoud(int field, int value)
         {
             SeasonState s = RolledSeason(rolls: 1);
@@ -445,6 +447,21 @@ namespace TacticalDirector.SeasonSave
             o += field;
             CanonicalSerializer.WriteI32(blob, ref o, value);
             Assert.Catch<Exception>(() => SeasonStateCodec.Decode(blob));
+        }
+
+        /// <summary>A finished season whose first fixture is marked unplayed, without a score, is refused.</summary>
+        [Test]
+        public void Decode_PastFixtureWithoutAResult_FailsLoud()
+        {
+            SeasonState s = RolledSeason(rolls: 1);
+            byte[] blob = SeasonStateCodec.Encode(s);
+            SeasonRecord past = s.PastSeasons[0];
+            int o = blob.Length - (4 + 4 + past.Fixtures.Count * BytesPerFixture + 4 + past.Calendar.RoundCount * BytesPerRoundDay);
+            o += 4 + 4 + 4 + 4 + 4;   // season number, fixture count, then the first fixture's round, home and away
+            Assert.AreEqual(1, blob[o], "The played flag is here.");
+            blob[o] = 0;
+            for (int i = 1; i <= 8; i++) blob[o + i] = 0;
+            Assert.Throws<ArgumentException>(() => SeasonStateCodec.Decode(blob));
         }
 
         /// <summary>A season with <paramref name="rolls"/> finished seasons before it and its first round played.</summary>
@@ -577,4 +594,5 @@ namespace TacticalDirector.SeasonSave
 // |         |            |        | loudly instead of walking every probe to the wrong bytes.       |
 // | 1.2     | 2026-12-30 | —      | ERR-030-062: scores round-trip and corrupt scores are refused.  |
 // | 1.3     | 2026-12-31 | —      | FR-SN-036: finished seasons round-trip and corrupt ones are refused. |
+// | 1.4     | 2026-12-31 | —      | ERR-030-064: a finished season with an unknown club or without a result is refused. |
 #endregion

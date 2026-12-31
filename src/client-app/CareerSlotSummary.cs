@@ -1,6 +1,7 @@
 // File:     src/client-app/CareerSlotSummary.cs
 // Created:  2026-10-18
-// Modified: 2026-12-31 (PR #607 review: delete only the confirmed save)
+// Modified: 2026-12-31 (seasons named by their years)
+// Modified (prior): 2026-12-31 (PR #607 review: delete only the confirmed save)
 // Modified (prior): 2026-12-31
 // Modified (prior): 2026-10-18
 // Author:   —
@@ -65,6 +66,15 @@ namespace TacticalDirector.ClientApp
         /// </summary>
         public readonly DateTime SavedAtUtc;
 
+        /// <summary>The world day of that season's first round (meaningful only when <see cref="HasSeasonDays"/>).</summary>
+        public readonly uint SeasonFirstDay;
+
+        /// <summary>The world day of that season's last round (meaningful only when <see cref="HasSeasonDays"/>).</summary>
+        public readonly uint SeasonLastDay;
+
+        // The SHA-256 of the save file, or null when there is none or it cannot be read.
+        internal readonly string FileDigest;
+
         /// <summary>Constructs a summary row.</summary>
         public CareerSlotSummary(
             CareerSaveSlot slot,
@@ -79,7 +89,10 @@ namespace TacticalDirector.ClientApp
             int roundsPlayed,
             int roundCount,
             int leaguePosition,
-            DateTime savedAtUtc = default)
+            DateTime savedAtUtc = default,
+            uint seasonFirstDay = 0,
+            uint seasonLastDay = 0,
+            string fileDigest = null)
         {
             Slot = slot;
             State = state;
@@ -94,23 +107,33 @@ namespace TacticalDirector.ClientApp
             RoundCount = roundCount;
             LeaguePosition = leaguePosition;
             SavedAtUtc = savedAtUtc;
+            SeasonFirstDay = seasonFirstDay;
+            SeasonLastDay = seasonLastDay;
+            FileDigest = fileDigest;
         }
+
+        /// <summary>
+        /// True when the save records its season's days, which name the season by its years. A save written before
+        /// December 31, 2026 does not. A season never ends on day 0.
+        /// </summary>
+        public bool HasSeasonDays => SeasonLastDay > 0;
 
         /// <summary>A row for a slot with no readable sidecar.</summary>
         public static CareerSlotSummary Without(CareerSaveSlot slot, CareerSlotState state) =>
             new CareerSlotSummary(slot, state, 0, 0, 0, 0, string.Empty, 0, 0, 0, 0, 0);
 
-        internal CareerSlotSummary WithSavedAt(DateTime savedAtUtc) =>
+        internal CareerSlotSummary WithFile(DateTime savedAtUtc, string fileDigest) =>
             new CareerSlotSummary(Slot, State, Sequence, SeasonSaveFormatVersion, WorldSeed, ManagedClubId,
-                ManagedClubName, SeasonNumber, WorldDay, RoundsPlayed, RoundCount, LeaguePosition, savedAtUtc);
+                ManagedClubName, SeasonNumber, WorldDay, RoundsPlayed, RoundCount, LeaguePosition, savedAtUtc,
+                SeasonFirstDay, SeasonLastDay, fileDigest);
 
         /// <summary>
-        /// Whether <paramref name="other"/> describes the same write of the same slot. A damaged slot has no recorded
-        /// facts, so only its file time tells two saves apart.
+        /// Whether <paramref name="other"/> describes the same save in the same slot, byte for byte. A file time can be
+        /// copied with a file, so it proves nothing.
         /// </summary>
         internal bool IsSameSave(in CareerSlotSummary other) => Slot == other.Slot && State == other.State &&
             Sequence == other.Sequence && WorldSeed == other.WorldSeed && ManagedClubId == other.ManagedClubId &&
-            SavedAtUtc == other.SavedAtUtc;
+            FileDigest == other.FileDigest;
 
         /// <summary>True when the slot can be loaded.</summary>
         public bool IsLoadable => State == CareerSlotState.Ready;
@@ -122,4 +145,6 @@ namespace TacticalDirector.ClientApp
 // | 1.0     | 2026-10-18 | —      | Initial creation (§5-P7): the picker row.                      |
 // | 1.1     | 2026-12-31 | —      | The time the save was written, for display.                    |
 // | 1.2     | 2026-12-31 | —      | PR #607 review: compare two reads of a slot.                   |
+// | 1.3     | 2026-12-31 | —      | The season's first and last round day, absent in older saves. |
+// | 1.4     | 2026-12-31 | —      | PR #607 review: two reads of a slot are compared by the save file's digest, not its time. |
 #endregion

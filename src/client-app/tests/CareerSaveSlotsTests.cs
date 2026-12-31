@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/CareerSaveSlotsTests.cs
 // Created:  2026-10-18
-// Modified: 2026-12-31 (PR #607 review: delete only the confirmed save)
+// Modified: 2026-12-31 (PR #607 review: delete by content, lock, leftovers)
+// Modified (prior): 2026-12-31 (PR #607 review: delete only the confirmed save)
 // Modified (prior): 2026-12-31
 // Modified (prior): 2026-12-22 (#43 T1)
 // Prior-Modified: 2026-11-25
@@ -711,7 +712,7 @@ namespace TacticalDirector.ClientApp.Tests
             CareerTestSupport.StartQuick(temp.Slots);
             Assert.IsTrue(temp.Slots.MarkDamaged(CareerSaveSlot.Autosave));
             temp.Slots.Delete(temp.Slots.Describe(CareerSaveSlot.Autosave));
-            Assert.IsEmpty(Directory.GetFiles(temp.Directory));
+            Assert.IsEmpty(Directory.GetFiles(temp.Directory, "autosave*"));
         }
 
         [Test]
@@ -734,8 +735,6 @@ namespace TacticalDirector.ClientApp.Tests
             using var temp = new TempSlots();
             CareerTestSupport.StartQuick(temp.Slots);
             if (isDamaged) Assert.IsTrue(temp.Slots.MarkDamaged(CareerSaveSlot.Autosave));
-            // An older time than any new write, however coarse the file system's clock is.
-            File.SetLastWriteTimeUtc(temp.Slots.SavePath(CareerSaveSlot.Autosave), new System.DateTime(2020, 1, 1, 0, 0, 0, System.DateTimeKind.Utc));
             CareerSlotSummary shown = temp.Slots.Describe(CareerSaveSlot.Autosave);
 
             var other = new CareerSaveSlots(temp.Directory);
@@ -747,6 +746,112 @@ namespace TacticalDirector.ClientApp.Tests
             CareerSlotSummary now = temp.Slots.Describe(CareerSaveSlot.Autosave);
             Assert.AreEqual(CareerDeleteOutcome.Deleted, temp.Slots.Delete(in now), "The new save goes once it is confirmed itself.");
             Assert.AreEqual(CareerSlotState.Empty, temp.Slots.Describe(CareerSaveSlot.Autosave).State);
+        }
+
+        /// <summary>A copy can keep the time of the file it replaces, so only the contents tell two saves apart.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Delete_OfASaveReplacedWithTheSameFileTime_DeletesNothing(bool isDamaged)
+        {
+            using var temp = new TempSlots();
+            CareerSession session = CareerTestSupport.StartQuick(temp.Slots);
+            session.SaveTo(CareerSaveSlot.Manual1);
+            session.Progress();
+            session.SaveTo(CareerSaveSlot.Manual2);
+            if (isDamaged) Assert.IsTrue(temp.Slots.MarkDamaged(CareerSaveSlot.Manual1));
+            string save = temp.Slots.SavePath(CareerSaveSlot.Manual1);
+            CareerSlotSummary shown = temp.Slots.Describe(CareerSaveSlot.Manual1);
+            System.DateTime time = File.GetLastWriteTimeUtc(save);
+            File.Copy(temp.Slots.SavePath(CareerSaveSlot.Manual2), save, overwrite: true);
+            File.SetLastWriteTimeUtc(save, time);
+
+            CareerSlotSummary now = temp.Slots.Describe(CareerSaveSlot.Manual1);
+            Assert.AreEqual((shown.State, shown.SavedAtUtc), (now.State, now.SavedAtUtc), "precondition: only the contents differ.");
+            Assert.AreEqual(CareerDeleteOutcome.SlotChanged, temp.Slots.Delete(in shown));
+            Assert.IsTrue(File.Exists(save));
+            Assert.AreEqual(CareerDeleteOutcome.Deleted, temp.Slots.Delete(in now));
+        }
+
+        /// <summary>Another running game that is writing holds the lock file, so nothing here changes a file meanwhile.</summary>
+        [Test]
+        public void AnotherGamesWrite_KeepsEveryChangeOut()
+        {
+            using var temp = new TempSlots();
+            CareerSession session = CareerTestSupport.StartQuick(temp.Slots);
+            CareerSlotSummary shown = temp.Slots.Describe(CareerSaveSlot.Autosave);
+            string save = temp.Slots.SavePath(CareerSaveSlot.Autosave);
+            string unfinished = temp.Slots.SavePath(CareerSaveSlot.Manual1) + ".tmp";
+            File.WriteAllBytes(unfinished, new byte[] { 1 });
+            using (new FileStream(Path.Combine(temp.Directory, "careers.lock"), FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                Assert.Throws<IOException>(() => temp.Slots.Delete(in shown));
+                Assert.Throws<IOException>(() => session.SaveTo(CareerSaveSlot.Manual2));
+                Assert.IsFalse(temp.Slots.MarkDamaged(CareerSaveSlot.Autosave));
+                Assert.AreEqual(CareerSlotState.Ready, new CareerSaveSlots(temp.Directory).Describe(CareerSaveSlot.Autosave).State,
+                    "a second game still reads the saves.");
+                Assert.IsTrue(File.Exists(unfinished), "what the other game is writing is not a leftover.");
+            }
+
+            Assert.IsTrue(File.Exists(save));
+            Assert.AreEqual(CareerDeleteOutcome.Deleted, temp.Slots.Delete(in shown), "the lock is free again.");
+            _ = new CareerSaveSlots(temp.Directory);
+            Assert.IsFalse(File.Exists(unfinished));
+        }
+
+        /// <summary>A write waits for the other game instead of failing at once.</summary>
+        [Test]
+        public void AWriteWaitsForAnotherGamesWrite()
+        {
+            using var temp = new TempSlots();
+            CareerSession session = CareerTestSupport.StartQuick(temp.Slots);
+            var held = new FileStream(Path.Combine(temp.Directory, "careers.lock"), FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+            using var release = new System.Threading.Timer(_ => held.Dispose(), null, 200, System.Threading.Timeout.Infinite);
+            Assert.DoesNotThrow(() => session.SaveTo(CareerSaveSlot.Manual1));
+        }
+
+        /// <summary>Only the set-aside description of a damaged save is left: the slot stays listed until it can go too.</summary>
+        [Test]
+        public void ALeftoverOfADeletedDamagedSave_CanBeDeletedAgain()
+        {
+            using var temp = new TempSlots();
+            CareerTestSupport.StartQuick(temp.Slots);
+            Assert.IsTrue(temp.Slots.MarkDamaged(CareerSaveSlot.Autosave));
+            string save = temp.Slots.SavePath(CareerSaveSlot.Autosave), leftover = Path.ChangeExtension(save, ".slot.damaged");
+            if (Path.DirectorySeparatorChar == '\\')
+            {
+                using (File.Open(leftover, FileMode.Open, FileAccess.Read, FileShare.Read))
+                    Assert.AreEqual(CareerDeleteOutcome.DeletedWithLeftovers, temp.Slots.Delete(temp.Slots.Describe(CareerSaveSlot.Autosave)));
+            }
+            else
+            {
+                File.Delete(save);
+            }
+
+            Assert.IsFalse(File.Exists(save));
+            CareerSlotSummary row = temp.Slots.Describe(CareerSaveSlot.Autosave);
+            Assert.AreEqual(CareerSlotState.Damaged, row.State);
+            Assert.AreEqual(CareerDeleteOutcome.Deleted, temp.Slots.Delete(in row));
+            Assert.IsFalse(File.Exists(leftover));
+            Assert.AreEqual(CareerSlotState.Empty, temp.Slots.Describe(CareerSaveSlot.Autosave).State);
+        }
+
+        /// <summary>The season's days name it in the picker. A save written before they were recorded loads without them.</summary>
+        [Test]
+        public void TheSeasonsDays_AreRecorded_AndOptional()
+        {
+            using var temp = new TempSlots();
+            CareerSession session = CareerTestSupport.StartQuick(temp.Slots);
+            SeasonCalendar calendar = session.Loop.State.Calendar;
+            CareerSlotSummary row = temp.Slots.Describe(CareerSaveSlot.Autosave);
+            Assert.IsTrue(row.HasSeasonDays);
+            Assert.AreEqual((calendar.DayOfRound(0), calendar.DayOfRound(calendar.RoundCount - 1)), (row.SeasonFirstDay, row.SeasonLastDay));
+
+            string sidecar = Path.ChangeExtension(temp.Slots.SavePath(CareerSaveSlot.Autosave), ".slot");
+            File.WriteAllLines(sidecar, System.Array.FindAll(File.ReadAllLines(sidecar), line => !line.StartsWith("season") || line.StartsWith("seasonNumber") || line.StartsWith("seasonSaveFormat")));
+            row = temp.Slots.Describe(CareerSaveSlot.Autosave);
+            Assert.AreEqual(CareerSlotState.Ready, row.State);
+            Assert.IsFalse(row.HasSeasonDays);
+            Assert.DoesNotThrow(() => temp.Slots.Load(CareerSaveSlot.Autosave));
         }
 
         [Test]
@@ -761,7 +866,7 @@ namespace TacticalDirector.ClientApp.Tests
             Assert.IsFalse(File.Exists(save));
             Assert.AreEqual(CareerDeleteOutcome.Deleted, temp.Slots.Delete(temp.Slots.Describe(CareerSaveSlot.Autosave)),
                 "The leftover goes with the next delete.");
-            Assert.IsEmpty(Directory.GetFiles(temp.Directory));
+            Assert.IsEmpty(Directory.GetFiles(temp.Directory, "autosave*"));
         }
 
         [Test]
@@ -816,4 +921,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.10 | 2026-12-22 | — | Cover client resume and upgrade from a version 8 career. |
 // | 1.11 | 2026-12-31 | — | Deleting a slot and the time a save was written. |
 // | 1.12 | 2026-12-31 | — | PR #607 review: a replaced save is not deleted, and a leftover file is reported. |
+// | 1.13 | 2026-12-31 | — | PR #607 review: delete by content, the lock between running games, and leftovers; the season's days in the sidecar. |
 #endregion

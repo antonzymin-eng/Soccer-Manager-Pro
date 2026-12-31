@@ -1,6 +1,7 @@
 // File:     src/season-save/SeasonState.cs
 // Created:  2026-07-25
-// Modified: 2026-12-31 (FR-SN-036: finished seasons)
+// Modified: 2026-12-31 (ERR-030-064: finished seasons name the career's clubs)
+// Modified (prior): 2026-12-31 (FR-SN-036: finished seasons)
 // Modified (prior): 2026-12-30 (ERR-030-062: scores on played fixtures)
 // Modified (prior): 2026-07-25
 // Author:   —
@@ -95,7 +96,8 @@ namespace TacticalDirector.SeasonSave
         /// fewer rounds than the schedule spans; a table disagreeing with the club set; or a fixture
         /// naming a club outside the club set (each an incoherent-state gate — the fail-loud posture of
         /// F2/F3). Also when <paramref name="pastSeasons"/> is longer than the limit, holds a null, or is not in
-        /// ascending order of season before <paramref name="seasonNumber"/>.
+        /// ascending order of season before <paramref name="seasonNumber"/>; or a finished season that was not played by
+        /// this season's clubs, or whose goals do not fit a league table.
         /// </exception>
         public SeasonState(
             ulong seed,
@@ -259,6 +261,7 @@ namespace TacticalDirector.SeasonSave
                         "Finished seasons must be in ascending order and before the current season.", nameof(pastSeasons));
                 }
 
+                RequireSeasonClubs(record);
                 _pastSeasons.Add(record);
             }
 
@@ -441,6 +444,40 @@ namespace TacticalDirector.SeasonSave
             }
         }
 
+        // FR-SN-036: a finished season's table is replayed from its scores, so a club that does not exist or a goal count
+        // that a table cannot hold is refused here. The club set is fixed for a career until #43 moves clubs between leagues.
+        private void RequireSeasonClubs(SeasonRecord record)
+        {
+            var goals = new long[_clubIds.Length];
+            var hasPlayed = new bool[_clubIds.Length];
+            foreach (Fixture fixture in record.Fixtures)
+            {
+                int home = System.Array.BinarySearch(_clubIds, fixture.HomeClubId);
+                int away = System.Array.BinarySearch(_clubIds, fixture.AwayClubId);
+                if (home < 0 || away < 0)
+                {
+                    throw new System.ArgumentException(
+                        $"Finished season {record.SeasonNumber} has a fixture ({fixture.HomeClubId} v {fixture.AwayClubId}) " +
+                        "with a club outside the career's club set.", "pastSeasons");
+                }
+
+                hasPlayed[home] = hasPlayed[away] = true;
+                long total = (long)fixture.HomeGoals + fixture.AwayGoals;
+                goals[home] += total;
+                goals[away] += total;
+            }
+
+            for (int i = 0; i < _clubIds.Length; i++)
+            {
+                // The sum of goals for and against bounds both columns.
+                if (!hasPlayed[i] || goals[i] > int.MaxValue)
+                {
+                    throw new System.ArgumentException(
+                        $"Finished season {record.SeasonNumber} has no usable results for club {_clubIds[i]}.", "pastSeasons");
+                }
+            }
+        }
+
         /// <summary>Advances the calendar cursor one round (§3.4 tail). KD-7: internal.</summary>
         internal void AdvanceCursorOneRound() => Calendar = Calendar.AdvancedOneRound();
 
@@ -606,4 +643,5 @@ namespace TacticalDirector.SeasonSave
 // |         |            |        | writes and Decode refuses.                                         |
 // | 1.5     | 2026-12-30 | —      | ERR-030-062: scores on played fixtures, checked against the table.  |
 // | 1.6     | 2026-12-31 | —      | FR-SN-036: finished seasons, added at the roll and kept by the constructor, Clone and FieldsEqual. |
+// | 1.7     | 2026-12-31 | —      | ERR-030-064 (PR #607 review): finished seasons are checked against the club set and the table's goal range. |
 #endregion

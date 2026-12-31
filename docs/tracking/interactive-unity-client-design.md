@@ -1,6 +1,7 @@
 # Interactive Unity Client — High-Level Implementation Plan
 
-**Last Updated:** December 31, 2026 (v0.56 — §5-P7: Fixtures has filters, past seasons and match details; Delete removes only the save that was confirmed.)
+**Last Updated:** December 31, 2026 (v0.57 — §5-P7: a month calendar opened from the date; seasons named by years; Delete compares the save's contents.)
+**Last Updated (prior):** December 31, 2026 (v0.56 — §5-P7: Fixtures has filters, past seasons and match details; Delete removes only the save that was confirmed.)
 **Last Updated (prior):** December 31, 2026 (v0.55 — §5-P7: Load career shows save cards in a window, and a save can be deleted.)
 
 **Last Updated (prior):** December 30, 2026 (v0.54 — §5-P7: scores of the whole season, kept after a load; form latest on the left.)
@@ -777,10 +778,15 @@ and a footer line. It is still UGUI; the UI Toolkit release order above is uncha
 - **Dates (owner, December 30, 2026).** World day 0 is July 1, 2026 and every screen shows month/day/year. `CareerDate`
   converts by whole-number arithmetic, never from the computer's clock. Rounds are still seven days apart, so matches fall
   on Wednesdays until PM-3's calendar.
+- **Season names (owner, December 31, 2026).** A season is named by the years of its first and last round: "2026/27", or "2028" when both are in one
+  year. The top bar, status line, Menu, Load career and Fixtures use the name. The saved season number does not change. A save written before the
+  sidecar recorded these days shows its date without a season name.
+- **Season length.** A season is 37 weeks plus a 56-day break (`SeasonBreakDays`), 315 days, so each one starts about seven weeks earlier in the year:
+  2026/27, 2027/28, then "2028". PM-3's calendar has to settle this.
 - **Form** is a club's last five results of the season, latest on the left (owner, December 30, 2026), which the legend says.
   The letters carry the meaning; their colours repeat it.
 - **Scores** come from the saved season (#30 FR-SN-035), so a load changes nothing on Career Home. In Fixtures and Calendar every
-  played match shows its score, home side first. Calendar adds the outcome in words; the Fixtures list colours the score.
+  played match shows its score, home side first, in the colour of the result.
 - **Coloured places (owner, December 30, 2026).** Rows are coloured by what a place leads to: first the top European cup, 2nd to
   4th the other European cups, then from the bottom two relegated clubs and two in a play-off above them. The legend under the
   table names each colour with its places, so colour is never the only cue. The counts follow the real league and are
@@ -790,7 +796,7 @@ and a footer line. It is still UGUI; the UI Toolkit release order above is uncha
 - **Badges** are placeholders for crests: initials on the mockup's colour for that club id
   ([club profile design](club-profile-design.md#crests)). The screens do not follow the club's colours yet (step CP2a there).
 - Needs attention names up to three absent players and counts the rest.
-- Left out because the career does not have the data or feature: club crests, goalscorers ("Not available yet"), weekdays, and the season as years ("Season 1" instead of "2026/27").
+- Left out because the career does not have the data or feature: club crests, and goalscorers ("Not available yet").
 - The mockup's typefaces (PT Sans Narrow, IBM Plex Sans) are not in the project; the client uses its built-in font.
 
 **Fixtures (owner review, December 31, 2026).** This replaces the mockup's list; the mockup's opponent card stays on the right.
@@ -799,8 +805,12 @@ and a footer line. It is still UGUI; the UI Toolkit release order above is uncha
   matchday, date. The score is green when won, yellow when drawn and red when lost, and the details name the outcome in words, so colour is not the only cue.
   The next match says "Next". The list opens on it.
 - Home, Away and All filter by venue. One checkbox per competition filters by competition. National cup and European cups are disabled until #43 has them.
-- The arrows page through up to ten finished seasons (#30 FR-SN-036), and the heading gives the final place. The other clubs' places in the details are
-  the ones after that matchday. Calendar always shows the current season.
+- The arrows page through the seasons, with up to ten finished ones (#30 FR-SN-036), and the heading gives the final place. Both clubs' places in the
+  details of a played match are the ones after that matchday, as in its headline; an upcoming match shows today's.
+- **Calendar** is a month, Sunday to Saturday, in the same panel. A match day shows the opponent's badge and name, home or away, and the score on a
+  tint of its result; the details name the outcome in words. "Next" marks the next match and an outline marks today. Choosing a match day opens its details.
+- Its arrows move by month, from the first month of the oldest finished season to the last month of the current one, and Today returns to the current date.
+  The venue and competition filters apply here too. The date in the top bar opens the calendar on today from every season tab.
 - **A played match** shows goalscorers, best performers (player, rating, highlights), media coverage and match statistics. Everything but the
   headlines says "Not available yet" and depends on the [fast match simulation design](fast-match-sim-design.md), section 8.
 - **Media coverage** is up to three headlines that `CareerMatchCoverage` writes from the saved scores: the result, the move in the table and the current run of
@@ -819,10 +829,12 @@ and a footer line. It is still UGUI; the UI Toolkit release order above is uncha
 - **Saved** is the save file's last-write time in the computer's own time zone. It is only shown: a copied file has a new time, so the
   write sequence still decides which save is the latest (D-P7-2).
 - **Delete** opens a question that names the save, with the focus on Cancel. It is permanent and works for every slot, including
-  the autosave and saves that cannot be loaded. It deletes only the save that the question named: if another copy of the game has
-  replaced it meanwhile, nothing is deleted and the screen asks the player to look again. `CareerSaveSlots.Delete` removes the leftovers of interrupted writes first, because the
+  the autosave and saves that cannot be loaded. It deletes only the save that the question named, compared by the SHA-256 of
+  the file: if another copy of the game has replaced it meanwhile, nothing is deleted and the screen asks the player to look again. Every write and delete holds
+  `careers.lock` in the save folder, so two running games take turns. `CareerSaveSlots.Delete` removes the leftovers of interrupted writes first, because the
   next start would restore the save from them. If the save file is in use, the save stays loadable and the screen says why.
-  If only the small file that describes the save is in use, the save is gone, and the screen says so and how to remove the rest.
+  If only the small file that describes the save is in use, the save is gone and the screen says so. The slot stays listed as damaged, with its Delete button, until
+  that file is gone too.
 
 **Main Menu and club details (owner review, December 29, 2026).**
 
@@ -1345,6 +1357,7 @@ is built to avoid.
 ## Version History
 
 | Version | Date | Notes |
+| 0.57 | 2026-12-31 | §5-P7: the owner replaced the week list with a month calendar and season numbers with years. Codex review of `bbf728ce`: places in the details are the ones after the matchday, Delete compares the save's contents under a lock, and a leftover file can be deleted from the picker. |
 | 0.56 | 2026-12-31 | §5-P7: Fixtures rebuilt after the owner's review: column order, coloured scores, competition checkboxes, past seasons, best performers and media coverage. Delete checks the save again before it removes it. |
 | 0.55 | 2026-12-31 | §5-P7, D-P7-2: Load career is a centred window with one card per save, the reason a save cannot be loaded, and Delete with a confirmation (owner). |
 | 0.54 | 2026-12-30 | §5-P7: every played fixture shows its score, also after a load; form is latest on the left (owner). |

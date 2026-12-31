@@ -1,6 +1,7 @@
 // File:     src/client-app/CareerScreenText.cs
 // Created:  2026-11-03
-// Modified: 2026-12-31 (past seasons, league places and headlines on Fixtures)
+// Modified: 2026-12-31 (seasons named by their years; month calendar)
+// Modified (prior): 2026-12-31 (past seasons, league places and headlines on Fixtures)
 // Modified (prior): 2026-12-31 (save cards and delete confirmation)
 // Modified (prior): 2026-12-30 (scores of played fixtures)
 // Modified (prior): 2026-12-30 (dates instead of day numbers; Career Home wording from the mockup)
@@ -73,9 +74,10 @@ namespace TacticalDirector.ClientApp
             R("slot.auto", "Autosave"), R("slot.manual", "Manual slot {0}", "I"),
             R("empty", "Empty"), R("damaged", "Damaged or unreadable - cannot load"),
             R("incompatible", "Incompatible with this build - cannot load"),
-            R("slot.brief", "Season {0}, round {1}/{2}, position {3}", "IIII"),
-            R("overview", "{0} | Season {1}, {2} | Position {3} | Rounds {4}/{5}", "SISIII"),
+            R("slot.brief", "{0} | Round {1}/{2} | Position {3}", "SIII"),
+            R("overview", "{0} | {1} | Position {2} | Rounds {3}/{4}", "SSIII"),
             R("date", "{1}/{2}/{0}", "III"),
+            R("season.year", "{0}", "I"), R("season.years", "{0}/{1}", "IS"), R("season.when", "Season {0}, {1}", "SS"),
             R("menu", "Menu"), R("nav.home", "Home"), R("menu.title", "Career menu"),
             R("hint", "Tab moves between controls. Enter selects. Arrow keys scroll or move within a list."),
             R("brand.title", "SYSTEM XI"), R("brand.badge", "XI"), R("brand.subtitle", "Football management simulation"),
@@ -83,8 +85,8 @@ namespace TacticalDirector.ClientApp
             R("note.load", "Browse saves"), R("note.demo", "One match"),
             R("load.action", "Load"), R("load.saved", "{0} | Saved {1}, {2}", "SSS"),
             R("time.am", "{0}:{1} AM", "IS"), R("time.pm", "{0}:{1} PM", "IS"),
-            R("load.facts", "Season {0}, {1} | {2} of {3} played | {4}", "ISIIS"),
-            R("load.facts.start", "Season {0}, {1} | {2} of {3} played", "ISII"),
+            R("load.facts", "{0} | {1} of {2} played | {3}", "SIIS"),
+            R("load.facts.start", "{0} | {1} of {2} played", "SII"),
             R("load.blocked", "Cannot be loaded"),
             R("load.incompatible", "It was saved by a different version of the game."),
             R("load.damaged", "The save file is damaged or cannot be read."),
@@ -96,7 +98,7 @@ namespace TacticalDirector.ClientApp
             R("options.reload", "A new text size reloads the Main Menu when you choose Done."),
             R("credits", "Credits"), R("credits.engine", "Made with Unity."), R("close", "Close"),
             R("exit", "Exit game"), R("exit.title", "Exit game?"), R("exit.note", "The game will close."), R("cancel", "Cancel"),
-            R("season.played", "Season {0} | {1} of {2} played", "III"),
+            R("season.played", "{0} | {1} of {2} played", "SII"),
             R("place.st", "{0}st", "I"), R("place.nd", "{0}nd", "I"), R("place.rd", "{0}rd", "I"), R("place.th", "{0}th", "I"),
             R("attention", "Needs attention"), R("attention.target", "Board target: {0} or better", "S"),
             R("attention.before", "The season has not started"), R("attention.place", "You are {0}", "S"),
@@ -109,7 +111,7 @@ namespace TacticalDirector.ClientApp
             R("next", "Next match"), R("next.when", "{0} | Matchday {1}", "SI"), R("next.versus", "v"),
             R("next.home", "Home league match"), R("next.away", "Away league match"),
             R("link.fixtures", "All fixtures"), R("link.details", "Match details"),
-            R("home.venue", "home"), R("away.venue", "away"), R("home.label", "Home"), R("away.label", "Away"),
+            R("home.label", "Home"), R("away.label", "Away"),
             R("complete", "No remaining fixture this season."),
             R("soon", "Coming up"), R("soon.count", "Next {0}", "I"), R("soon.none", "No further matches this season."),
             R("last", "Last match"), R("last.scorers", "Goalscorers"), R("last.none", "The score appears here after your next match."),
@@ -148,12 +150,16 @@ namespace TacticalDirector.ClientApp
             R("ban.matches", "Suspended (league matches left: {0})", "I"),
             R("autosave.error", "Autosave failed: {0}", "S"),
             R("schedule.list", "Fixtures"), R("schedule.view", "List"), R("schedule.calendar", "Calendar"),
-            R("schedule.previous", "Previous week"), R("schedule.current", "Current week"), R("schedule.next", "Next week"),
-            R("schedule.week", "{0} to {1}", "SS"),
+            R("schedule.today", "Today"), R("month.title", "{0} {1}", "SI"),
+            R("month.1", "January"), R("month.2", "February"), R("month.3", "March"), R("month.4", "April"),
+            R("month.5", "May"), R("month.6", "June"), R("month.7", "July"), R("month.8", "August"),
+            R("month.9", "September"), R("month.10", "October"), R("month.11", "November"), R("month.12", "December"),
+            R("weekday.0", "Sun"), R("weekday.1", "Mon"), R("weekday.2", "Tue"), R("weekday.3", "Wed"),
+            R("weekday.4", "Thu"), R("weekday.5", "Fri"), R("weekday.6", "Sat"),
             R("fixtures.number", "{0}", "I"), R("fixtures.heading", "Matchday {0}", "I"), R("fixtures.next", "Next"),
             R("fixtures.matchday", "Matchday"), R("fixtures.date", "Date"), R("fixtures.venue", "Home / Away"),
             R("fixtures.opponent", "Opponent"), R("fixtures.score", "Score"), R("fixtures.count", "{0} of {1} played", "II"),
-            R("fixtures.finished", "Season finished: {0}", "S"), R("fixtures.season", "Season {0}", "I"),
+            R("fixtures.finished", "Season finished: {0}", "S"),
             R("fixtures.older", "<"), R("fixtures.newer", ">"), R("fixtures.all", "All"),
             R("fixtures.league", "League"), R("fixtures.cup", "National cup"), R("fixtures.europe", "European cups"),
             R("fixtures.none", "No matches for these filters."),
@@ -176,10 +182,6 @@ namespace TacticalDirector.ClientApp
             R("media.drew.home", "{0} draw in front of their own fans", "S"), R("media.drew.away", "{0} draw away from home", "S"),
             R("compare", "Season so far"), R("compare.points", "Points"), R("compare.goals_for", "Goals scored per match"),
             R("compare.goals_against", "Goals conceded per match"), R("compare.rate", "{0}.{1}", "II"),
-            R("schedule.today", "{0} (today)", "S"),
-            R("schedule.fixture", "{0} | {1} ({2}) | {3}", "SSSS"),
-            R("schedule.free", "{0} | No club fixture", "S"),
-            R("schedule.empty", "No fixtures are scheduled for your club this season."),
             R("schedule.played", "{0} - {1} {2}", "IIS"), R("schedule.matchday", "Today"), R("schedule.upcoming", "Upcoming"),
             // §5-P8 Transfers / Club Finances (ux-s2-transfers-finances.md §3–§4). Money slots are L (non-negative
             // long) end to end: #31 accepts any non-negative wage, so an amount above int.MaxValue is legal data and
@@ -345,10 +347,10 @@ namespace TacticalDirector.ClientApp
         {
             if (!HasFacts(in row)) return "";
             string cell = SaveCell(in row);
-            string date = Date(cell + ".date", row.WorldDay);
+            string when = SaveWhen(cell, in row);
             return row.RoundsPlayed == 0
-                ? Text.Format(cell + ".facts", "load.facts.start", row.SeasonNumber + 1, date, row.RoundsPlayed, row.RoundCount)
-                : Text.Format(cell + ".facts", "load.facts", row.SeasonNumber + 1, date, row.RoundsPlayed, row.RoundCount,
+                ? Text.Format(cell + ".facts", "load.facts.start", when, row.RoundsPlayed, row.RoundCount)
+                : Text.Format(cell + ".facts", "load.facts", when, row.RoundsPlayed, row.RoundCount,
                     Place(cell + ".place", row.LeaguePosition));
         }
 
@@ -373,14 +375,15 @@ namespace TacticalDirector.ClientApp
             if (row.State != CareerSlotState.Ready)
                 return Label(row.State == CareerSlotState.Empty ? "empty" :
                     row.State == CareerSlotState.Incompatible ? "incompatible" : "damaged");
-            return Text.Format("slot." + (int)row.Slot + ".brief", "slot.brief",
-                row.SeasonNumber + 1, row.RoundsPlayed, row.RoundCount, row.LeaguePosition);
+            string cell = "slot." + (int)row.Slot;
+            return Text.Format(cell + ".brief", "slot.brief", SaveWhen(cell, in row),
+                row.RoundsPlayed, row.RoundCount, row.LeaguePosition);
         }
 
         /// <summary>One line of career context for the status strip.</summary>
         public string Overview(in CareerHomeViewModel home) => !home.HasCareer ? "" :
-            Text.Format("overview", "overview", home.ManagedClubName, home.SeasonNumber + 1,
-                Date("overview.date", home.WorldDay), home.LeaguePosition, home.RoundsPlayed, home.RoundCount);
+            Text.Format("overview", "overview", home.ManagedClubName,
+                SeasonWhen("overview", SeasonName("overview.season", in home), home.WorldDay), home.LeaguePosition, home.RoundsPlayed, home.RoundCount);
 
         /// <summary>The most recent career operation, for the status strip.</summary>
         public string LastAction(in CareerHomeViewModel home) => !home.HasCareer ? "" :
@@ -388,7 +391,32 @@ namespace TacticalDirector.ClientApp
 
         /// <summary>The season and how much of it is played, for the top bar.</summary>
         public string SeasonPlayed(in CareerHomeViewModel home) =>
-            Text.Format("season.played", "season.played", home.SeasonNumber + 1, home.RoundsPlayed, home.RoundCount);
+            Text.Format("season.played", "season.played", SeasonName("bar.season", in home), home.RoundsPlayed, home.RoundCount);
+
+        /// <summary>
+        /// A season's name from the years its rounds fall in: "2026/27", or "2028" when the first and the last round are
+        /// in one calendar year.
+        /// </summary>
+        public string SeasonName(string cell, uint firstDay, uint lastDay)
+        {
+            const int CENTURY = 100;
+            int first = CareerDate.FromWorldDay(firstDay).Year, last = CareerDate.FromWorldDay(lastDay).Year;
+            return first == last
+                ? Text.Format(cell, "season.year", first)
+                : Text.Format(cell, "season.years", first, (last % CENTURY).ToString("00", CultureInfo.InvariantCulture));
+        }
+
+        /// <summary>The name of the season being played.</summary>
+        public string SeasonName(string cell, in CareerHomeViewModel home) =>
+            SeasonName(cell, home.Calendar.DayOfRound(0), home.Calendar.DayOfRound(home.Calendar.RoundCount - 1));
+
+        private string SeasonWhen(string cell, string season, uint worldDay) =>
+            Text.Format(cell + ".when", "season.when", season, Date(cell + ".date", worldDay));
+
+        // A save written before the season's days were recorded shows only its date.
+        private string SaveWhen(string cell, in CareerSlotSummary row) => row.HasSeasonDays
+            ? SeasonWhen(cell, SeasonName(cell + ".season", row.SeasonFirstDay, row.SeasonLastDay), row.WorldDay)
+            : Date(cell + ".date", row.WorldDay);
 
         /// <summary>The calendar date of a world day, as month/day/year.</summary>
         public string Date(string cell, uint worldDay)
@@ -514,59 +542,10 @@ namespace TacticalDirector.ClientApp
             return initials.ToString();
         }
 
-        /// <summary>One calendar week with all club fixtures and dates without a club fixture.</summary>
-        public string Calendar(in CareerHomeViewModel home, in CareerCalendarWeek week)
-        {
-            if (!home.HasCareer)
-            {
-                return "";
-            }
+        /// <summary>A month's name and year, above the calendar.</summary>
+        public string Month(in CareerCalendarMonth month) =>
+            Text.Format("month.title", "month.title", Label("month." + month.Month), month.Year);
 
-            var text = new StringBuilder(Text.Format("schedule.week", "schedule.week",
-                Date("schedule.week.first", week.FirstDay), Date("schedule.week.last", week.LastDay)));
-            int fixtureIndex = 0;
-            while (fixtureIndex < home.Fixtures.Count && home.Fixtures[fixtureIndex].WorldDay < week.FirstDay)
-            {
-                fixtureIndex++;
-            }
-
-            for (uint day = week.FirstDay; ; day++)
-            {
-                string cell = "schedule.calendar." + (day - week.FirstDay);
-                string label = ScheduleDay(cell, day, home.WorldDay);
-                int firstFixture = fixtureIndex;
-                while (fixtureIndex < home.Fixtures.Count && home.Fixtures[fixtureIndex].WorldDay == day)
-                {
-                    CareerFixtureView fixture = home.Fixtures[fixtureIndex++];
-                    text.AppendLine().Append(FixtureLine(cell + "." + (fixtureIndex - firstFixture), label, in fixture, in home));
-                }
-
-                if (firstFixture == fixtureIndex)
-                {
-                    text.AppendLine().Append(Text.Format(cell, "schedule.free", label));
-                }
-
-                if (day == week.LastDay)
-                {
-                    break;
-                }
-            }
-
-            return text.ToString();
-        }
-
-        private string ScheduleDay(string cell, uint day, uint currentDay)
-        {
-            string date = Date(cell + ".date", day);
-            return day == currentDay ? Text.Format(cell + ".today", "schedule.today", date) : date;
-        }
-
-        private string FixtureLine(string cell, string day, in CareerFixtureView fixture, in CareerHomeViewModel home)
-        {
-            string venue = Label(fixture.IsHome ? "home.venue" : "away.venue");
-            return Text.Format(cell, "schedule.fixture", day, fixture.OpponentName, venue,
-                FixtureStatus(cell + ".status", in fixture, home.ManagedClubId, home.WorldDay));
-        }
         /// <summary>Window line for the Transfers header (§5-P8).</summary>
         public string Window(in TransferMarketViewModel market) => market.IsWindowOpen
             ? Text.Format("transfer.window", "transfer.window.open", Date("transfer.window.date", market.WindowCloseDay))
@@ -736,4 +715,5 @@ namespace TacticalDirector.ClientApp
 // | 1.19 | 2026-12-30 | — | Played fixtures show their score and outcome; form is latest on the left. |
 // | 1.20 | 2026-12-31 | — | Save cards on Load Career: club, slot, time saved, career facts, why a save cannot be loaded, and the delete confirmation. |
 // | 1.21 | 2026-12-31 | — | Fixtures: score column, filters, past seasons, match detail sections, headlines and goals per match. |
+// | 1.22 | 2026-12-31 | — | Seasons are named by their years; month and weekday names replace the week list. |
 #endregion

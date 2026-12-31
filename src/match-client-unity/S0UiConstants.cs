@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0UiConstants.cs
 // Created:  2026-10-08
-// Modified: 2026-12-31 (Fixtures: filters, past seasons and match details)
+// Modified: 2026-12-31 (month calendar)
+// Modified (prior): 2026-12-31 (Fixtures: filters, past seasons and match details)
 // Modified (prior): 2026-12-30 (Career Home form, named absences and club badge colours)
 // Modified (prior): 2026-12-29 (uniform placeholders)
 // Modified (prior): 2026-12-29 (Main Menu green, emblem and pop-ups)
@@ -215,6 +216,15 @@ namespace TacticalDirector.MatchClientUnity
         internal const int MATCH_COLUMN_MIN = 480;
         /// <summary>[EST] Width of the fixture list at 100% text: its filters fit on one line, and the details get the rest.</summary>
         internal const int FIXTURE_COLUMN_WIDTH = 728;
+        /// <summary>[GT] Lowest height of a week in the calendar: a day, a two-line name and a score, in client pixels.</summary>
+        internal const int CALENDAR_ROW_HEIGHT = 88;
+
+        /// <summary>Two lines of small text, so the score sits at one height whether or not an opponent's name wraps.</summary>
+        internal const int CALENDAR_NAME_HEIGHT = 34;
+        /// <summary>[GT] Room around a calendar day's content, in client pixels.</summary>
+        internal const int CALENDAR_DAY_PADDING = 4;
+        /// <summary>[GT] Width of the month or season name between its arrows, so that the arrows stay in place.</summary>
+        internal const int PERIOD_WIDTH = 140;
         /// <summary>[FIXED] Bar, footer and column heading surface (#071a2b, mockup --bg-1).</summary>
         internal static readonly Color BAR_COLOR = Hex(0x071a2b);
         /// <summary>[FIXED] Card and bar borders: white at 10% (mockup --line-2) over the card surface.</summary>
@@ -292,4 +302,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.8 | 2026-12-30 | — | Career Home: form marks, named absences, the league table's zone colours and legend, and club badge hues. |
 // | 1.9 | 2026-12-31 | — | Load career window width and save card badge. |
 // | 1.19 | 2026-12-31 | — | Check boxes and the Fixtures column widths. |
+// | 1.20 | 2026-12-31 | — | Month calendar sizes. |
 #endregion

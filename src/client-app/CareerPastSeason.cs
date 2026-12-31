@@ -15,15 +15,24 @@ namespace TacticalDirector.ClientApp
     {
         private readonly int[] _finalOrder;
 
-        /// <summary>#30's season counter (0 = the career's first season); a display adds 1.</summary>
+        /// <summary>#30's season counter (0 = the career's first season).</summary>
         public int SeasonNumber { get; }
 
         /// <summary>The managed club's matches in chronological order.</summary>
         public ReadOnlyCollection<CareerFixtureView> Fixtures { get; }
 
-        internal CareerPastSeason(int seasonNumber, ReadOnlyCollection<CareerFixtureView> fixtures, int[] finalOrder)
+        /// <summary>The world day of the season's first round.</summary>
+        public uint FirstDay { get; }
+
+        /// <summary>The world day of the season's last round.</summary>
+        public uint LastDay { get; }
+
+        internal CareerPastSeason(int seasonNumber, uint firstDay, uint lastDay,
+            ReadOnlyCollection<CareerFixtureView> fixtures, int[] finalOrder)
         {
             SeasonNumber = seasonNumber;
+            FirstDay = firstDay;
+            LastDay = lastDay;
             Fixtures = fixtures;
             _finalOrder = finalOrder;
         }
@@ -36,4 +45,5 @@ namespace TacticalDirector.ClientApp
 #region VersionHistory
 // | Version | Date | Author | Notes |
 // | 1.0 | 2026-12-31 | — | Finished seasons for the Fixtures page (owner request). |
+// | 1.1 | 2026-12-31 | — | The season's first and last round day, which name it by its years. |
 #endregion

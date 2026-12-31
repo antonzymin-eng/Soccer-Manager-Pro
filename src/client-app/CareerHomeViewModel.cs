@@ -38,7 +38,7 @@ namespace TacticalDirector.ClientApp
         /// <summary>The managed club's display name.</summary>
         public readonly string ManagedClubName;
 
-        /// <summary>#30's season counter (0 = the career's first season); a display adds 1.</summary>
+        /// <summary>#30's season counter (0 = the career's first season). A display names the season by its years.</summary>
         public readonly int SeasonNumber;
 
         /// <summary>The current world day.</summary>
@@ -324,4 +324,5 @@ namespace TacticalDirector.ClientApp
 // | 1.5 | 2026-12-30 | — | Recent form for each club in the table, and the places that lead to Europe or relegation. |
 // | 1.6 | 2026-12-30 | — | Form is latest first; the last match comes from the saved round alone, so LastResultOpponentName is gone. |
 // | 1.7 | 2026-12-31 | — | Finished seasons for the Fixtures page. |
+// | 1.8 | 2026-12-31 | — | Comment: the month calendar reads the season calendar. |
 #endregion

@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0ScreensBehaviour.cs
 // Created:  2026-10-08
-// Modified: 2026-12-31 (Load career window and delete question)
+// Modified: 2026-12-31 (arrow keys in the calendar)
+// Modified (prior): 2026-12-31 (Load career window and delete question)
 // Modified (prior): 2026-12-29 (generated sprites are released with the view)
 // Modified (prior): 2026-12-29 (Main Menu pop-ups; stored text size)
 // Modified (prior): 2026-12-28 (Match View moves to its own part)
@@ -998,6 +999,9 @@ namespace TacticalDirector.MatchClientUnity
             foreach (Button b in _careerFixtureRows)
                 if (b.gameObject == selected)
                     group = _careerFixtureRows;
+            foreach (Button b in _careerDayButtons)
+                if (b.gameObject == selected)
+                    group = _careerDayButtons;
             if (group == null)
                 return;
             int index = 0;
@@ -1084,4 +1088,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.21 | 2026-12-29 | — | Owner review: focus and Escape for the Main Menu pop-ups; the text size chosen in Options. |
 // | 1.22 | 2026-12-29 | — | PR #607 fourth review: disposing the views releases their generated sprites, so a text-size change leaves none behind. |
 // | 1.23 | 2026-12-31 | — | Focus, Escape and layout for the Load career window and its delete question. |
+// | 1.24 | 2026-12-31 | — | The arrow keys move between the match days of the calendar as they do in a list. |
 #endregion

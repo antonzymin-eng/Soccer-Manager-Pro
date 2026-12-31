@@ -1,6 +1,7 @@
 // File:     src/season-save/SeasonRecord.cs
 // Created:  2026-12-31
-// Modified: 2026-12-31
+// Modified: 2026-12-31 (every fixture has a result)
+// Modified (prior): 2026-12-31
 // Author:   —
 // Spec:     Season & Competition Loop #30 §2.2 (FR-SN-036), Appendix B, Code Standards #20
 // Purpose:  One finished season of a career: its fixtures with their scores and the day of each round.
@@ -29,7 +30,7 @@ namespace TacticalDirector.SeasonSave
         /// <exception cref="ArgumentNullException">An array is null.</exception>
         /// <exception cref="ArgumentOutOfRangeException"><paramref name="seasonNumber"/> is negative.</exception>
         /// <exception cref="ArgumentException">
-        /// There is no fixture, a fixture's round has no day, or the days are not in ascending order.
+        /// There is no fixture, a fixture has no result or its round has no day, or the days are not in ascending order.
         /// </exception>
         public SeasonRecord(int seasonNumber, Fixture[] fixtures, uint[] roundDays)
         {
@@ -43,6 +44,9 @@ namespace TacticalDirector.SeasonSave
             {
                 if (fixture.RoundIndex >= roundDays.Length)
                     throw new ArgumentException($"Round {fixture.RoundIndex} of season {seasonNumber} has no day.", nameof(roundDays));
+                if (!fixture.Played)
+                    throw new ArgumentException(
+                        $"Finished season {seasonNumber} has no result for {fixture.HomeClubId} v {fixture.AwayClubId}.", nameof(fixtures));
             }
 
             SeasonNumber = seasonNumber;
@@ -67,4 +71,5 @@ namespace TacticalDirector.SeasonSave
 #region VersionHistory
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-12-31 | —      | FR-SN-036 (owner request): finished seasons stay in the career. |
+// | 1.1     | 2026-12-31 | —      | ERR-030-064 (PR #607 review): every fixture of a finished season has a result. |
 #endregion

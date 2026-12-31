@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/CareerScreenTextTests.cs
 // Created:  2026-11-03
-// Modified: 2026-12-31 (match headlines)
+// Modified: 2026-12-31 (season names; month calendar)
+// Modified (prior): 2026-12-31 (match headlines)
 // Modified (prior): 2026-12-31
 // Modified (prior): 2026-12-30 (scores of played fixtures)
 // Modified (prior): 2026-12-30 (dates, ordinal places and the mockup wording)
@@ -211,9 +212,9 @@ namespace TacticalDirector.ClientApp.Tests
         {
             var text = new CareerScreenText();
             var row = new CareerSlotSummary(CareerSaveSlot.Manual2, state, 1, 8, 42, 0, "Test Club", 0, 91, 12, 38, 15,
-                new DateTime(2026, 12, 31, 21, 5, 0, DateTimeKind.Local).ToUniversalTime());
+                new DateTime(2026, 12, 31, 21, 5, 0, DateTimeKind.Local).ToUniversalTime(), 7, 266);
             Assert.AreEqual("Test Club", text.SaveTitle(in row));
-            Assert.AreEqual("Season 1, 9/30/2026 | 12 of 38 played | 15th", text.SaveFacts(in row));
+            Assert.AreEqual("Season 2026/27, 9/30/2026 | 12 of 38 played | 15th", text.SaveFacts(in row));
             Assert.AreEqual("Manual slot 2 | Saved 12/31/2026, 9:05 PM", text.SaveSlotLine(in row));
             Assert.AreEqual("Test Club | Manual slot 2 | Saved 12/31/2026, 9:05 PM", text.SaveToDelete(in row));
             Assert.AreEqual(problem, text.SaveProblem(in row));
@@ -229,7 +230,8 @@ namespace TacticalDirector.ClientApp.Tests
                 new DateTime(2027, 1, 5, hour, 0, 0, DateTimeKind.Local).ToUniversalTime());
             var text = new CareerScreenText();
             Assert.AreEqual("Autosave | Saved 1/5/2027, " + expected, text.SaveSlotLine(in row));
-            Assert.AreEqual("Season 1, 7/1/2026 | 0 of 38 played", text.SaveFacts(in row), "Nobody has a place before the first match.");
+            Assert.AreEqual("7/1/2026 | 0 of 38 played", text.SaveFacts(in row),
+                "Nobody has a place before the first match, and an older save does not record its season's days.");
         }
 
         [Test]
@@ -271,9 +273,9 @@ namespace TacticalDirector.ClientApp.Tests
             var source = new CareerHomeSource(holder);
             var text = new CareerScreenText();
             CareerHomeViewModel home = source.Project();
-            Assert.AreEqual($"{home.ManagedClubName} | Season 1, 7/1/2026 | Position {home.LeaguePosition} | " +
+            Assert.AreEqual($"{home.ManagedClubName} | Season 2026/27, 7/1/2026 | Position {home.LeaguePosition} | " +
                 $"Rounds 0/{home.RoundCount}", text.Overview(in home));
-            Assert.AreEqual($"Season 1 | 0 of {home.RoundCount} played", text.SeasonPlayed(in home));
+            Assert.AreEqual($"2026/27 | 0 of {home.RoundCount} played", text.SeasonPlayed(in home));
             Assert.AreEqual("7/8/2026 | Matchday 1", text.When("next", home.NextFixtureDay, home.NextFixtureRoundIndex));
             Assert.AreEqual("Last action: Career started", text.LastAction(in home));
             var cells = new string[text.TableHeaders.Count];
@@ -357,43 +359,62 @@ namespace TacticalDirector.ClientApp.Tests
             StringAssert.Contains("cannot load",
                 text.SlotContents(CareerSlotSummary.Without(CareerSaveSlot.Manual1, CareerSlotState.Damaged)));
             var row = new CareerSlotSummary(CareerSaveSlot.Manual2, CareerSlotState.Ready, 1, 8, 42, 0,
-                "Test Club", 0, 35, 5, 38, 15);
-            Assert.AreEqual("Season 1, round 5/38, position 15", text.SlotContents(in row));
+                "Test Club", 0, 35, 5, 38, 15, seasonFirstDay: 7, seasonLastDay: 266);
+            Assert.AreEqual("Season 2026/27, 8/5/2026 | Round 5/38 | Position 15", text.SlotContents(in row));
         }
 
-        /// <summary>The calendar formats fixture data through the authored locale and follows its status.</summary>
         [Test]
-        public void CalendarUsesLocalizedRowsAndRefreshesFixtureStatus()
+        public void AFixtureStatusFollowsTheMatch()
         {
             using var temp = new TempSlots();
             var holder = new CareerSessionHolder();
             CareerSession session = CareerTestSupport.StartQuick(temp.Slots);
             holder.Set(session);
             var source = new CareerHomeSource(holder);
-            var text = new CareerScreenText(new[]
-            {
-                new TemplateCatalogue.StaticRow(new LocalizationKey("ui.career.schedule.fixture"), "{1} ({2}) / {3} / {0}"),
-                new TemplateCatalogue.StaticRow(new LocalizationKey("ui.career.schedule.upcoming"), "[Upcoming]")
-            }, new LocaleId("qps-ploc"));
-
+            var text = new CareerScreenText();
             CareerHomeViewModel home = source.Project();
             CareerFixtureView fixture = home.Fixtures[0];
-            CareerCalendarWeek week = CareerCalendarWeek.At(in home, fixture.WorldDay);
-            string expected = fixture.OpponentName + " (" + (fixture.IsHome ? "home" : "away") +
-                ") / [Upcoming] / " + text.Date("expected", fixture.WorldDay);
-            StringAssert.Contains(expected, text.Calendar(home, week));
-            StringAssert.Contains("No club fixture", text.Calendar(home, week));
-
+            Assert.AreEqual("Upcoming", text.FixtureStatus("status", in fixture, home.ManagedClubId, home.WorldDay));
             CareerTestSupport.ProgressUntil(session, CareerProgressAction.PlayMatchday);
             home = source.Project();
-            StringAssert.Contains("Today / " + text.Date("expected", fixture.WorldDay) + " (today)", text.Calendar(home, week));
+            Assert.AreEqual("Today", text.FixtureStatus("status", in fixture, home.ManagedClubId, home.WorldDay));
             session.Progress();
             home = source.Project();
             fixture = home.Fixtures[0];
             Assert.IsTrue(home.TryGetLastMatch(out CareerFixtureResult last));
-            string status = last.Result.HomeGoals + " - " + last.Result.AwayGoals + " " + text.Outcome(in last.Result, home.ManagedClubId);
-            Assert.AreEqual(status, text.FixtureStatus("status", in fixture, home.ManagedClubId, home.WorldDay));
-            StringAssert.Contains(status + " / " + text.Date("expected", fixture.WorldDay), text.Calendar(home, week));
+            Assert.AreEqual(last.Result.HomeGoals + " - " + last.Result.AwayGoals + " " + text.Outcome(in last.Result, home.ManagedClubId),
+                text.FixtureStatus("status", in fixture, home.ManagedClubId, home.WorldDay));
+        }
+
+        /// <summary>A season is named by the years its first and last round fall in.</summary>
+        [TestCase(2026, 7, 8, 2027, 3, 24, "2026/27")]
+        [TestCase(2028, 3, 29, 2028, 12, 13, "2028")]
+        [TestCase(2028, 1, 1, 2028, 12, 31, "2028")]
+        [TestCase(2099, 8, 1, 2100, 5, 1, "2099/00")]
+        public void ASeasonIsNamedByItsYears(int year, int month, int day, int lastYear, int lastMonth, int lastDay, string expected)
+        {
+            var start = new DateTime(2026, 7, 1);
+            Assert.AreEqual(expected, new CareerScreenText().SeasonName("season",
+                (uint)(new DateTime(year, month, day) - start).Days, (uint)(new DateTime(lastYear, lastMonth, lastDay) - start).Days));
+        }
+
+        [Test]
+        public void TheCalendarNamesItsMonthInTheAuthoredLocale()
+        {
+            using var temp = new TempSlots();
+            var holder = new CareerSessionHolder();
+            holder.Set(CareerTestSupport.StartQuick(temp.Slots));
+            CareerHomeViewModel home = new CareerHomeSource(holder).Project();
+            CareerCalendarMonth july = CareerCalendarMonth.At(in home, 0), march = CareerCalendarMonth.At(in home, uint.MaxValue);
+            var text = new CareerScreenText();
+            Assert.AreEqual("July 2026", text.Month(in july));
+            Assert.AreEqual("March 2027", text.Month(in march));
+            var localized = new CareerScreenText(new[]
+            {
+                new TemplateCatalogue.StaticRow(new LocalizationKey("ui.career.month.title"), "{1} - {0}"),
+                new TemplateCatalogue.StaticRow(new LocalizationKey("ui.career.month.7"), "[July]")
+            }, new LocaleId("qps-ploc"));
+            Assert.AreEqual("2026 - [July]", localized.Month(in july));
         }
 
         [TestCase(7, 3, "2.3")]
@@ -425,7 +446,7 @@ namespace TacticalDirector.ClientApp.Tests
                 int[] parts = isPlayed ? Array.ConvertAll(matches[i].Split('-', '@'), int.Parse) : new int[3];
                 MatchResult score = !isPlayed ? default : isHome ? new MatchResult(1, 2, parts[0], parts[1], i, (uint)i)
                     : new MatchResult(2, 1, parts[1], parts[0], i, (uint)i);
-                fixtures[i] = new CareerFixtureView(i, (uint)i, 2, "Rival", isHome, isPlayed, in score, parts[2]);
+                fixtures[i] = new CareerFixtureView(i, (uint)i, 2, "Rival", isHome, isPlayed, in score, parts[2], 0);
             }
 
             var headlines = new string[CareerMatchCoverage.HEADLINE_COUNT];
@@ -455,4 +476,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.19 | 2026-12-30 | — | A played fixture shows its score and outcome. |
 // | 1.20 | 2026-12-31 | — | Save cards: career facts, time saved, why a save cannot be loaded, and the delete question. |
 // | 1.21 | 2026-12-31 | — | Goals per match, and headlines from the score, the table and the run of results. |
+// | 1.22 | 2026-12-31 | — | Seasons named by years, and the calendar's month title. |
 #endregion

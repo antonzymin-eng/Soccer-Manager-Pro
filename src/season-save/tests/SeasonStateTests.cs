@@ -1,6 +1,7 @@
 // File:     src/season-save/tests/SeasonStateTests.cs
 // Created:  2026-07-25
-// Modified: 2026-12-31 (FR-SN-036: finished seasons)
+// Modified: 2026-12-31 (ERR-030-064)
+// Modified (prior): 2026-12-31 (FR-SN-036: finished seasons)
 // Modified (prior): 2026-12-30 (ERR-030-062: match scores)
 // Modified (prior): 2026-09-08
 // Author:   —
@@ -452,6 +453,7 @@ namespace TacticalDirector.SeasonSave.Tests
             Fixture[] nextFixtures = FixtureScheduler.Generate(FourClubs, nextSeed);
             SeasonCalendar nextCalendar = SeasonCalendar.Linear(FixtureScheduler.RoundCount(4), 400, 7);
 
+            PlayRest(state);
             state.BeginNextSeason(nextSeed, nextFixtures, nextCalendar);
 
             Assert.That(state.SeasonNumber, Is.EqualTo(1));
@@ -489,6 +491,37 @@ namespace TacticalDirector.SeasonSave.Tests
         }
 
         [Test]
+        public void BeginNextSeason_WithAMissingResult_ChangesNothing()
+        {
+            SeasonState state = NewSeason();
+            SeasonState before = state.Clone();
+            Assert.Throws<System.ArgumentException>(() => state.BeginNextSeason(
+                state.Seed + 1, FixtureScheduler.Generate(FourClubs, state.Seed + 1), state.Calendar.ShiftedToNextSeason(30u)));
+            Assert.That(state.FieldsEqual(before), Is.True);
+        }
+
+        /// <summary>A finished season's table is replayed from its scores, so every club and goal count must fit one.</summary>
+        [Test]
+        public void Constructor_RejectsAFinishedSeasonThatNoTableCanHold()
+        {
+            SeasonState state = NewSeason();
+            Fixture[] results = state.Fixtures.Select(fixture => fixture.MarkPlayed(1, 0)).ToArray();
+            void Build(params Fixture[] past) => _ = new SeasonState(1UL, 20, 10, FourClubs, state.Fixtures.ToArray(),
+                LeagueTable.Empty(FourClubs), state.Calendar, state.Board,
+                new[] { new SeasonRecord(3, past, state.Calendar.RoundDaysCopy()) });
+
+            Assert.DoesNotThrow(() => Build(results));
+            Fixture first = results[0];
+            Fixture[] unknown = results.ToArray();
+            unknown[0] = new Fixture(first.RoundIndex, first.HomeClubId, 9999).MarkPlayed(1, 0);
+            Assert.Throws<System.ArgumentException>(() => Build(unknown), "an unknown club");
+            Assert.Throws<System.ArgumentException>(() => Build(first), "clubs without a match");
+            Fixture[] huge = state.Fixtures.Select(fixture => fixture.MarkPlayed(int.MaxValue / 2, 0)).ToArray();
+            Assert.Throws<System.ArgumentException>(() => Build(huge), "goals beyond a table column");
+            Assert.Throws<System.ArgumentException>(() => Build(state.Fixtures.ToArray()), "fixtures without a result");
+        }
+
+        [Test]
         public void BeginNextSeason_DropsTheOldestSeasonAtTheLimit()
         {
             SeasonState state = NewSeason();
@@ -503,7 +536,8 @@ namespace TacticalDirector.SeasonSave.Tests
         public void Constructor_RejectsTooManyOrUnorderedFinishedSeasons()
         {
             SeasonState state = NewSeason();
-            SeasonRecord Record(int number) => new SeasonRecord(number, state.Fixtures.ToArray(), state.Calendar.RoundDaysCopy());
+            Fixture[] results = state.Fixtures.Select(fixture => fixture.MarkPlayed(1, 0)).ToArray();
+            SeasonRecord Record(int number) => new SeasonRecord(number, results, state.Calendar.RoundDaysCopy());
             void Build(params SeasonRecord[] past) => _ = new SeasonState(1UL, 20, 10, FourClubs, state.Fixtures.ToArray(),
                 LeagueTable.Empty(FourClubs), state.Calendar, state.Board, past);
 
@@ -516,8 +550,24 @@ namespace TacticalDirector.SeasonSave.Tests
                 () => Build(Enumerable.Range(0, SeasonLoopConstants.PAST_SEASON_LIMIT + 1).Select(Record).ToArray()));
         }
 
-        private static void Roll(SeasonState state) => state.BeginNextSeason(
-            state.Seed + 1, FixtureScheduler.Generate(FourClubs, state.Seed + 1), state.Calendar.ShiftedToNextSeason(30u));
+        private static void Roll(SeasonState state)
+        {
+            PlayRest(state);
+            state.BeginNextSeason(
+                state.Seed + 1, FixtureScheduler.Generate(FourClubs, state.Seed + 1), state.Calendar.ShiftedToNextSeason(30u));
+        }
+
+        // Only a season with every result can be kept as a finished one.
+        private static void PlayRest(SeasonState state)
+        {
+            for (int i = 0; i < state.FixtureCount; i++)
+            {
+                Fixture fixture = state.FixtureAt(i);
+                if (fixture.Played) continue;
+                state.ApplyResult(new MatchResult(fixture.HomeClubId, fixture.AwayClubId, 1, 0, fixture.RoundIndex, 1u));
+                state.MarkFixturePlayed(i, 1, 0);
+            }
+        }
 
         [Test]
         public void BeginNextSeason_RejectsMismatchedFixtureCount()
@@ -746,4 +796,5 @@ namespace TacticalDirector.SeasonSave.Tests
 // | 1.5     | 2026-09-08 | —      | Regression coverage for default board-objective rejection. |
 // | 1.6     | 2026-12-30 | —      | ERR-030-062: scores on played fixtures. |
 // | 1.7     | 2026-12-31 | —      | FR-SN-036: finished seasons are kept, limited, ordered and copied. |
+// | 1.8     | 2026-12-31 | —      | ERR-030-064: finished seasons need every result and the career's clubs. |
 #endregion

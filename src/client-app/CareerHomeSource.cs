@@ -1,6 +1,7 @@
 // File:     src/client-app/CareerHomeSource.cs
 // Created:  2026-10-18
-// Modified: 2026-12-31 (past seasons, league places and headlines on Fixtures)
+// Modified: 2026-12-31 (season days; both clubs' places after a match)
+// Modified (prior): 2026-12-31 (past seasons, league places and headlines on Fixtures)
 // Modified (prior): 2026-12-30 (scores from the saved season; form latest first)
 // Modified (prior): 2026-12-30 (recent form for each club)
 // Modified (prior): 2026-11-19
@@ -161,7 +162,9 @@ namespace TacticalDirector.ClientApp
                     order[row] = rows[row].ClubId;
                 }
 
-                seasons[i] = new CareerPastSeason(records[i].SeasonNumber, fixtures, order);
+                SeasonCalendar calendar = records[i].Calendar;
+                seasons[i] = new CareerPastSeason(records[i].SeasonNumber, calendar.DayOfRound(0),
+                    calendar.DayOfRound(calendar.RoundCount - 1), fixtures, order);
             }
 
             return Array.AsReadOnly(seasons);
@@ -209,7 +212,8 @@ namespace TacticalDirector.ClientApp
                     fixtures.Add(new CareerFixtureView(fixture.RoundIndex, calendar.DayOfRound(fixture.RoundIndex),
                         opponent, session.ClubName(opponent), isHome, fixture.Played,
                         fixture.Played ? ResultOf(in fixture, calendar) : default,
-                        fixture.Played ? table.PositionOf(managed) : 0));
+                        fixture.Played ? table.PositionOf(managed) : 0,
+                        fixture.Played ? table.PositionOf(opponent) : 0));
                 }
             }
 
@@ -312,4 +316,6 @@ namespace TacticalDirector.ClientApp
 // | 1.3 | 2026-12-30 | — | Recent form from the results this session holds. |
 // | 1.4 | 2026-12-30 | — | Form (latest first), round results and fixture scores come from the saved season, so a load keeps them. |
 // | 1.5 | 2026-12-31 | — | Finished seasons, and the league place after each match. |
+// | 1.6 | 2026-12-31 | — | The first and last round day of finished seasons. |
+// | 1.7 | 2026-12-31 | — | PR #607 review: the opponent's place after each match. |
 #endregion

@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0UiFactory.cs
 // Created:  2026-10-08
-// Modified: 2026-12-31 (Fixtures: filters, past seasons and match details)
+// Modified: 2026-12-31 (month calendar)
+// Modified (prior): 2026-12-31 (Fixtures: filters, past seasons and match details)
 // Modified (prior): 2026-12-30 (text links, form marks, legend items and club badge colours)
 // Modified (prior): 2026-12-29 (generated sprites are released with the view)
 // Modified (prior): 2026-12-29 (highlighted Main Menu action)
@@ -635,11 +636,18 @@ namespace TacticalDirector.MatchClientUnity
             return cells;
         }
 
+        /// <summary>A button whose content the caller builds instead of one label.</summary>
+        internal Button ContentButton(Transform parent, UnityAction action, ControlKind kind)
+        {
+            Button button = Button(parent, "", action, kind);
+            _buttonText[button].gameObject.SetActive(false);
+            return button;
+        }
+
         /// <summary>A list-row button whose content is table cells instead of one label.</summary>
         internal Button RowButton(Transform parent, float[] shares, UnityAction action, out Text[] cells)
         {
-            Button button = Button(parent, "", action, ControlKind.Row);
-            _buttonText[button].gameObject.SetActive(false);
+            Button button = ContentButton(parent, action, ControlKind.Row);
             RectTransform row = Row("Cells", button.transform);
             row.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
             cells = Cells(row, shares, TextStyle.Body);
@@ -784,11 +792,17 @@ namespace TacticalDirector.MatchClientUnity
         /// <summary>Marks a list row selected with its gold edge and a lighter background.</summary>
         internal void SetSelectedRow(Button row, bool isSelected)
         {
+            // Weaker than the selection, so the row under the pointer does not look selected as well.
+            SetSelectedFill(row, isSelected, S0UiConstants.SURFACE_COLOR, S0UiConstants.RAISED_COLOR);
+        }
+
+        /// <summary>As <see cref="SetSelectedRow"/>, for a control with its own colours while it is not selected.</summary>
+        internal void SetSelectedFill(Button row, bool isSelected, Color fill, Color hover)
+        {
             SetSelected(row, isSelected);
             ColorBlock colors = row.colors;
-            colors.normalColor = colors.selectedColor = colors.disabledColor = isSelected ? S0UiConstants.HOVER_COLOR : S0UiConstants.SURFACE_COLOR;
-            // Weaker than the selection, so the row under the pointer does not look selected as well.
-            colors.highlightedColor = isSelected ? S0UiConstants.HOVER_COLOR : S0UiConstants.RAISED_COLOR;
+            colors.normalColor = colors.selectedColor = colors.disabledColor = isSelected ? S0UiConstants.HOVER_COLOR : fill;
+            colors.highlightedColor = isSelected ? S0UiConstants.HOVER_COLOR : hover;
             if (row.colors != colors) row.colors = colors;
         }
 
@@ -982,4 +996,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.10 | 2026-12-30 | — | Text links, form marks, legend items and club badge colours for Career Home. |
 // | 1.11 | 2026-12-31 | — | Pop-ups and centred windows sized to their content, shared by the Main Menu and Load career. |
 // | 1.21 | 2026-12-31 | — | Check boxes, and a list row whose selection also tints it. |
+// | 1.22 | 2026-12-31 | — | Buttons with their own content, and selection for a control with its own fill (month calendar). |
 #endregion

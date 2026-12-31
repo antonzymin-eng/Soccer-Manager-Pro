@@ -1,6 +1,8 @@
 // File:     src/client-app/CareerSaveSlots.cs
 // Created:  2026-10-18
-// Modified: 2026-12-31 (PR #607 review: delete only the confirmed save)
+// Modified: 2026-12-31 (delete by content, under a lock shared by all running games)
+// Modified (prior): 2026-12-31 (the season's first and last round day)
+// Modified (prior): 2026-12-31 (PR #607 review: delete only the confirmed save)
 // Modified (prior): 2026-12-31 (delete a save; when it was written)
 // Modified (prior): 2026-12-22 (#43 T1)
 // Prior-Modified: 2026-11-25
@@ -17,6 +19,7 @@ using System.Globalization;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading;
 
 using Unity.Profiling;
 
@@ -65,6 +68,10 @@ namespace TacticalDirector.ClientApp
     /// sidecar is set aside rather than deleted, and <see cref="RestoreDamaged"/> puts it back while it
     /// still describes the save.
     /// </para>
+    /// <para>
+    /// <b>Two running games.</b> Every write, delete and invalidation holds a lock file in the directory, so a second
+    /// running game waits for it. Reads do not take the lock.
+    /// </para>
     /// Not thread-safe; the client drives one store from one thread.
     /// </summary>
     public sealed class CareerSaveSlots
@@ -74,6 +81,27 @@ namespace TacticalDirector.ClientApp
         private const string TEMP_SUFFIX = ".tmp";
         private const string BACKUP_SUFFIX = ".bak";
         private const string DAMAGED_SUFFIX = ".damaged";
+        private const string LOCK_FILE = "careers.lock";
+        // Two seconds in all: a write takes a fraction of a second.
+        private const int LOCK_ATTEMPTS = 101;
+        private const int LOCK_RETRY_MS = 20;
+
+        private sealed class WriteScope : IDisposable
+        {
+            private readonly IDisposable _lease, _fileLock;
+
+            internal WriteScope(IDisposable lease, IDisposable fileLock)
+            {
+                _lease = lease;
+                _fileLock = fileLock;
+            }
+
+            public void Dispose()
+            {
+                _fileLock.Dispose();
+                _lease?.Dispose();
+            }
+        }
 
         // The nested formats are recorded alongside the outer version. The v8 compatibility
         // check uses the pre-competition stamp. The client saves between matches.
@@ -119,11 +147,23 @@ namespace TacticalDirector.ClientApp
 
             _directory = directory;
             _acquireWrite = acquireWrite;
-            using var write = _acquireWrite?.Invoke();
+            using var lease = _acquireWrite?.Invoke();
             Directory.CreateDirectory(_directory);
-            for (int i = 0; i < SlotCount; i++)
+            try
             {
-                RecoverInterruptedWrite((CareerSaveSlot)i);
+                using var fileLock = LockDirectory();
+                for (int i = 0; i < SlotCount; i++)
+                {
+                    RecoverInterruptedWrite((CareerSaveSlot)i);
+                }
+            }
+            catch (IOException)
+            {
+                // Another running game is writing, so its unfinished files are not leftovers. The saves can still be read.
+            }
+            catch (UnauthorizedAccessException)
+            {
+                // A read-only directory: nothing to recover, and the saves can still be read.
             }
         }
 
@@ -156,19 +196,39 @@ namespace TacticalDirector.ClientApp
 
             if (!hasSave && !hasSidecar)
             {
-                return CareerSlotSummary.Without(slot, CareerSlotState.Empty);
+                // A set-aside sidecar that a delete could not remove keeps the slot listed, so that it can be deleted again.
+                return CareerSlotSummary.Without(slot,
+                    File.Exists(DamagedSidecarPath(slot)) ? CareerSlotState.Damaged : CareerSlotState.Empty);
             }
 
             if (!hasSave || !hasSidecar || !TryReadSidecar(slot, sidecarPath, out CareerSlotSummary summary))
             {
                 CareerSlotSummary damaged = CareerSlotSummary.Without(slot, CareerSlotState.Damaged);
-                return hasSave ? damaged.WithSavedAt(WrittenAt(savePath)) : damaged;
+                return hasSave ? WithFile(in damaged, savePath) : damaged;
             }
 
-            return summary.WithSavedAt(WrittenAt(savePath));
+            return WithFile(in summary, savePath);
         }
 
-        // For display, and to notice a changed save before deleting it. The write sequence, never this time, decides which save is the latest.
+        // The digest is what a delete compares. A save is about 140 KB, so four of them take a few milliseconds.
+        private static CareerSlotSummary WithFile(in CareerSlotSummary summary, string savePath)
+        {
+            string digest = null;
+            try
+            {
+                digest = DigestOf(savePath);
+            }
+            catch (IOException)
+            {
+            }
+            catch (UnauthorizedAccessException)
+            {
+            }
+
+            return summary.WithFile(WrittenAt(savePath), digest);
+        }
+
+        // For display only. The write sequence, never this time, decides which save is the latest.
         private static DateTime WrittenAt(string savePath)
         {
             try
@@ -224,7 +284,7 @@ namespace TacticalDirector.ClientApp
                 throw new ArgumentNullException(nameof(loop));
             }
 
-            using var write = _acquireWrite?.Invoke();
+            using var write = BeginWrite();
             using var profile = WriteMarker.Auto();
             long sequence = NextSequence();
             SeasonState season = loop.State;
@@ -240,7 +300,9 @@ namespace TacticalDirector.ClientApp
                 loop.CurrentWorldDay,
                 season.Calendar.NextRoundIndex,
                 season.Calendar.RoundCount,
-                season.PositionOf(season.ManagedClubId));
+                season.PositionOf(season.ManagedClubId),
+                seasonFirstDay: season.Calendar.DayOfRound(0),
+                seasonLastDay: season.Calendar.DayOfRound(season.Calendar.RoundCount - 1));
 
             string savePath = SavePath(slot);
             string saveTemp = savePath + TEMP_SUFFIX;
@@ -284,7 +346,7 @@ namespace TacticalDirector.ClientApp
                 DeleteIfPresent(sidecarTemp);
             }
 
-            return summary.WithSavedAt(WrittenAt(savePath));
+            return WithFile(in summary, savePath);
         }
 
         /// <summary>
@@ -298,13 +360,20 @@ namespace TacticalDirector.ClientApp
         {
             CareerSaveSlot slot = confirmed.Slot;
             RequireSlot(slot);
-            using var write = _acquireWrite?.Invoke();
-            if (!Describe(slot).IsSameSave(in confirmed))
+            // The slot is read, compared and deleted under one lock, which every write of every running game takes.
+            using var write = BeginWrite();
+            string savePath = SavePath(slot);
+            CareerSlotSummary current = Describe(slot);
+            if (current.FileDigest == null && File.Exists(savePath))
+            {
+                throw new IOException("The save cannot be read, so it cannot be compared with the confirmed one.");
+            }
+
+            if (!current.IsSameSave(in confirmed))
             {
                 return CareerDeleteOutcome.SlotChanged;
             }
 
-            string savePath = SavePath(slot);
             string sidecarPath = SidecarPath(slot);
             // Leftovers of an interrupted write go first: with the save gone, the next open would put a backup back.
             foreach (string path in new[] { savePath, sidecarPath })
@@ -335,9 +404,9 @@ namespace TacticalDirector.ClientApp
         public bool MarkDamaged(CareerSaveSlot slot)
         {
             RequireSlot(slot);
-            using var write = _acquireWrite?.Invoke();
             try
             {
+                using var write = BeginWrite();
                 string sidecarPath = SidecarPath(slot);
                 if (File.Exists(sidecarPath))
                 {
@@ -370,12 +439,12 @@ namespace TacticalDirector.ClientApp
         public bool RestoreDamaged(CareerSaveSlot slot)
         {
             RequireSlot(slot);
-            using var write = _acquireWrite?.Invoke();
             string savePath = SavePath(slot);
             string sidecarPath = SidecarPath(slot);
             string damagedPath = DamagedSidecarPath(slot);
             try
             {
+                using var write = BeginWrite();
                 if (File.Exists(sidecarPath) || !File.Exists(savePath)
                     || !SidecarDescribes(slot, damagedPath, DigestOf(savePath)))
                 {
@@ -431,6 +500,38 @@ namespace TacticalDirector.ClientApp
 
         /// <summary>The season-save path of <paramref name="slot"/>.</summary>
         public string SavePath(CareerSaveSlot slot) => Path.Combine(_directory, FileStem(slot) + SAVE_EXTENSION);
+
+        // Admission by the owner (which waits for a write at shutdown), then the lock that other running games respect.
+        private IDisposable BeginWrite()
+        {
+            IDisposable lease = _acquireWrite?.Invoke();
+            try
+            {
+                return new WriteScope(lease, LockDirectory());
+            }
+            catch
+            {
+                lease?.Dispose();
+                throw;
+            }
+        }
+
+        // One file that only one process can hold open. The system releases it when a process ends, however it ends.
+        private FileStream LockDirectory()
+        {
+            string path = Path.Combine(_directory, LOCK_FILE);
+            for (int attempt = 1; ; attempt++)
+            {
+                try
+                {
+                    return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+                }
+                catch (IOException e) when (attempt < LOCK_ATTEMPTS && !(e is DirectoryNotFoundException))
+                {
+                    Thread.Sleep(LOCK_RETRY_MS);
+                }
+            }
+        }
 
         private string SidecarPath(CareerSaveSlot slot) => Path.Combine(_directory, FileStem(slot) + SIDECAR_EXTENSION);
 
@@ -697,6 +798,9 @@ namespace TacticalDirector.ClientApp
             b.Append("roundsPlayed=").Append(s.RoundsPlayed.ToString(CultureInfo.InvariantCulture)).Append('\n');
             b.Append("roundCount=").Append(s.RoundCount.ToString(CultureInfo.InvariantCulture)).Append('\n');
             b.Append("leaguePosition=").Append(s.LeaguePosition.ToString(CultureInfo.InvariantCulture)).Append('\n');
+            // Optional: an older build ignores them, and an older save lacks them.
+            b.Append("seasonFirstDay=").Append(s.SeasonFirstDay.ToString(CultureInfo.InvariantCulture)).Append('\n');
+            b.Append("seasonLastDay=").Append(s.SeasonLastDay.ToString(CultureInfo.InvariantCulture)).Append('\n');
             b.Append("nestedFormats=").Append(NestedFormatStamp).Append('\n');
             b.Append("saveDigest=").Append(saveDigest).Append('\n');
             // Last, so a name containing '=' is still read whole (the parser splits on the FIRST '=').
@@ -731,6 +835,7 @@ namespace TacticalDirector.ClientApp
             saveDigest = null;
             long format = -1, sequence = -1, seasonSaveFormat = -1, managedClubId = -1, seasonNumber = -1;
             long worldDay = -1, roundsPlayed = -1, roundCount = -1, leaguePosition = -1;
+            long seasonFirstDay = -1, seasonLastDay = -1;
             ulong worldSeed = 0;
             bool hasSeed = false;
             string name = null;
@@ -759,6 +864,8 @@ namespace TacticalDirector.ClientApp
                     case "roundsPlayed": roundsPlayed = ParseLong(value); break;
                     case "roundCount": roundCount = ParseLong(value); break;
                     case "leaguePosition": leaguePosition = ParseLong(value); break;
+                    case "seasonFirstDay": seasonFirstDay = ParseLong(value); break;
+                    case "seasonLastDay": seasonLastDay = ParseLong(value); break;
                     case "nestedFormats": nestedFormats = value; break;
                     case "saveDigest": digest = value; break;
                     case "managedClubName": name = value; break;
@@ -788,6 +895,8 @@ namespace TacticalDirector.ClientApp
                     || (seasonSaveFormat == SeasonSaveConstants.SEASON_SAVE_FORMAT_VERSION_LEGACY_LEAGUE
                         && nestedFormats == LegacyLeagueNestedFormatStamp));
 
+            // The season's days only name it, so a save without usable ones still loads.
+            bool hasSeasonDays = seasonFirstDay >= 0 && seasonLastDay >= seasonFirstDay && seasonLastDay <= uint.MaxValue;
             summary = new CareerSlotSummary(
                 slot,
                 compatible ? CareerSlotState.Ready : CareerSlotState.Incompatible,
@@ -800,7 +909,9 @@ namespace TacticalDirector.ClientApp
                 (uint)worldDay,
                 (int)roundsPlayed,
                 (int)roundCount,
-                (int)leaguePosition);
+                (int)leaguePosition,
+                seasonFirstDay: hasSeasonDays ? (uint)seasonFirstDay : 0,
+                seasonLastDay: hasSeasonDays ? (uint)seasonLastDay : 0);
             saveDigest = digest;
             return true;
         }
@@ -846,4 +957,6 @@ namespace TacticalDirector.ClientApp
 // | 1.12 | 2026-12-22 | — | Document compatible v8 slots and v9 writes. |
 // | 1.13 | 2026-12-31 | — | Delete a slot; report when each save was written. |
 // | 1.14 | 2026-12-31 | — | PR #607 review: Delete takes the confirmed summary, refuses a changed slot and reports leftovers. |
+// | 1.15 | 2026-12-31 | — | The sidecar records the season's first and last round day, optional for older saves. |
+// | 1.16 | 2026-12-31 | — | PR #607 review: writes and deletes of all running games take one lock, a delete compares the save's digest, and a leftover set-aside sidecar keeps its slot deletable. |
 #endregion

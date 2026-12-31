@@ -33,7 +33,7 @@ public static class Harness2
 public static class HarnessRoll
 {
     // v2.2 (Codex review of 5f0be99): a Start next season that the client catches must not pass.
-    private static int Failures(string name, int shownBefore, int savedBefore, string overviewAfter, int savedAfter, int playedAfter, bool stillOffered)
+    private static int Failures(string name, string shownBefore, int savedBefore, string overviewAfter, int savedAfter, int playedAfter, bool stillOffered)
     {
         UnityEngine.Object.All.Clear();
         var probe = new GameObject("p").AddComponent<CareerAcceptanceProbe>();
@@ -47,9 +47,11 @@ public static class HarnessRoll
     }
 
     public static bool Cases() =>
-        Failures("roll happened", 1, 0, "Club | Season 2, day 1 | Position 13 | Rounds 0/38", 1, 0, false) == 0
-        & Failures("roll failed (nothing changed)", 1, 0, "Club | Season 1, day 300 | Position 13 | Rounds 38/38", 0, 38, true) > 0
-        & Failures("screen moved but save did not", 1, 0, "Club | Season 2, day 1 | Position 13 | Rounds 0/38", 0, 38, false) > 0;
+        Failures("roll happened", "2026/27", 0, "Club | Season 2027/28, 5/12/2027 | Position 13 | Rounds 0/38", 1, 0, false) == 0
+        & Failures("roll failed (nothing changed)", "2026/27", 0, "Club | Season 2026/27, 3/25/2027 | Position 13 | Rounds 38/38", 0, 38, true) > 0
+        & Failures("screen moved but save did not", "2026/27", 0, "Club | Season 2027/28, 5/12/2027 | Position 13 | Rounds 0/38", 0, 38, false) > 0
+        & Failures("save moved but screen did not", "2026/27", 0, "Club | Season 2026/27, 5/12/2027 | Position 13 | Rounds 0/38", 1, 0, false) > 0
+        & Failures("a season of one year follows", "2027/28", 1, "Club | Season 2028, 3/22/2028 | Position 13 | Rounds 0/38", 2, 0, false) == 0;
 }
 
 public static class HarnessV24

@@ -1,7 +1,8 @@
 # Season & Competition Loop Specification #30 — Section 3: Algorithms
 
 **Created:** July 22, 2026
-**Last Updated:** December 31, 2026 (v2.33 — ERR-030-063: the roll keeps the finished season, and §3.6 saves it)
+**Last Updated:** December 31, 2026 (v2.34 — ERR-030-064: the codec checks clubs and results of finished seasons)
+**Last Updated (prior):** December 31, 2026 (v2.33 — ERR-030-063: the roll keeps the finished season, and §3.6 saves it)
 **Last Updated (prior):** December 30, 2026 (v2.32 — ERR-030-062: a fixture is marked played with its score)
 **Last Updated (prior):** December 24, 2026 (v2.31 — ERR-030-061: a transfer also closes conferences about the player; queue order survives a save)
 **Last Updated (prior):** December 24, 2026 (v2.30 — ERR-030-061: slot 3 empties each morale queue; a transfer drops undelivered deltas)
@@ -1172,6 +1173,7 @@ publishes the #40 copy only on `Accepted`. Once #31 is wired, a raw `TransferFee
 **Step (e) also keeps the finished season (FR-SN-036, ERR-030-063).** After its checks pass, `BeginNextSeason` copies the
 season number, the fixtures and the round days into a `SeasonRecord`, drops the oldest record when `PAST_SEASON_LIMIT` is
 reached, and only then replaces the schedule. The record is a function of the season that ends, so KD-6 still holds.
+A season with an unplayed fixture cannot become a record: the roll throws and changes nothing (ERR-030-064).
 
 Each boundary step is first **computed/staged** from the prior state. The supported public operation is the
 single synchronous `RollToNextSeason()` call; there is no externally observable save point between its
@@ -1235,6 +1237,8 @@ DecodeSeason(bytes) -> state:
     ... symmetric reads, each length via ReadCount (0 <= n <= remaining, overflow-safe) ...
     if a fixture is not played and has a score other than 0-0: throw       # FR-SN-035
     if a finished season is out of order, too many, or has a fixture in a round without a day: throw   # FR-SN-036
+    if a finished season has a fixture without a result or with a club outside state.clubIds, a club without a match,
+       or a club whose goals for + against exceed int.MaxValue: throw                                  # FR-SN-036
     if bytesRead != bytes.Length: throw   # trailing-byte guard (F3)
     RequireTableMatchesScores(state)      # FR-SN-035: per club, P/W/D/L/GF/GA from the scores == its table row
     validate Calendar.nextDay >= 0 and internal coherence          # F4 checked at SeasonLoop.Restore
@@ -1355,4 +1359,5 @@ formula inputs and tuning remain T3b2; this back-prop grants no amount-productio
 | 2.31 | 2026-12-24 | — | **ERR-030-061** (PR #601 second review): §3.3.3 calls `OnPlayerDeparted`, which replaces `DropPendingDeltas` and also closes anything that could still create an old-club effect; queue order holds across a save. |
 | 2.32 | 2026-12-30 | — | **ERR-030-062**: §3.4 stores the score with the played mark; §3.6 checks scores against the table when writing and reading. |
 | 2.33 | 2026-12-31 | — | **ERR-030-063**: §3.5 step (e) adds the finished season to `PastSeasons`; §3.6 writes and checks it, with a worked size. |
+| 2.34 | 2026-12-31 | — | **ERR-030-064**: §3.6 refuses a finished season whose table cannot be replayed; §3.5 step (e) refuses to keep a season with an unplayed fixture. |
 #endregion

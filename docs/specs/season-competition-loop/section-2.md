@@ -1,7 +1,8 @@
 # Season & Competition Loop Specification #30 — Section 2: Functional Requirements, Data Structures, Failure Modes
 
 **Created:** July 22, 2026
-**Last Updated:** December 31, 2026 (v2.10 — ERR-030-063: finished seasons stay in the career (FR-SN-036))
+**Last Updated:** December 31, 2026 (v2.11 — ERR-030-064: what a finished season must contain (FR-SN-036))
+**Last Updated (prior):** December 31, 2026 (v2.10 — ERR-030-063: finished seasons stay in the career (FR-SN-036))
 **Last Updated (prior):** December 30, 2026 (v2.9 — ERR-030-062: the season keeps the score of each played fixture (FR-SN-035))
 **Last Updated (prior):** December 22, 2026 (v2.8 — Update the normative save and load signatures for transfers and the required competition registry (ERR-030-060).)
 **Last Updated (prior):** December 22, 2026 (v2.7 — Align FR-SN-023 with the supported v8 and v9 read layouts.)
@@ -115,7 +116,7 @@ the outline's pass-13 L4 class, in the FR preamble).
 | FR-SN-024 | A save may land **mid-sequence** in the KD-2 day-advance; a restore MUST equal an uninterrupted advance (`save@day-N mid-advance → restore → advance to N+K == an uninterrupted run`). | MUST | KD-2 |
 
 | FR-SN-035 | A played fixture MUST keep its home and away goals in `SeasonState`, and both MUST be saved. For every club the saved scores MUST add up to its table row (P, W, D, L, GF, GA); the codec MUST refuse a season where they do not, both when writing and when reading, and MUST refuse a score on an unplayed fixture. Points are not part of this check, because they depend on the `[GT]` points values. The boundary roll replaces the fixtures; FR-SN-036 keeps the finished ones. A load MUST NOT emit match-outcome events for them (FR-SN-016). *(Added December 30, 2026 by ERR-030-062.)* | MUST | KD-5 |
-| FR-SN-036 | The boundary roll MUST add the season that ends to `SeasonState.PastSeasons` as an immutable `SeasonRecord`: its season number, every club's fixtures with their scores, and the world day of each round. At most `PAST_SEASON_LIMIT` records are kept and the oldest makes room. Records MUST be in ascending order of season number, all before the current season, and MUST be saved; the codec MUST refuse a record that breaks a rule, including a fixture in a round without a day. A finished table is not stored, because it follows from the scores. *(Added December 31, 2026 by ERR-030-063.)* | MUST | KD-5 / KD-6 |
+| FR-SN-036 | The boundary roll MUST add the season that ends to `SeasonState.PastSeasons` as an immutable `SeasonRecord`: its season number, every club's fixtures with their scores, and the world day of each round. At most `PAST_SEASON_LIMIT` records are kept and the oldest makes room. Records MUST be in ascending order of season number, all before the current season, and MUST be saved; the codec MUST refuse a record that breaks a rule, including a fixture in a round without a day, a fixture without a result, a club outside the career's club set, a club without a match, or more goals than a table row can hold. A finished table is not stored, because it follows from the scores. *(Added December 31, 2026 by ERR-030-063; the last four rules by ERR-030-064.)* | MUST | KD-5 / KD-6 |
 
 ### Determinism & neutrality
 
@@ -282,4 +283,5 @@ the outline's pass-13 L4 class, in the FR preamble).
 | 2.8 | 2026-12-22 | — | Update the normative save and load signatures for transfers and the required competition registry (ERR-030-060). |
 | 2.9 | 2026-12-30 | — | **ERR-030-062** (owner request): FR-SN-035 added; `Fixture` carries its score. |
 | 2.10 | 2026-12-31 | — | **ERR-030-063** (owner request): FR-SN-036 and `SeasonRecord` added; FR-SN-035 points to it. |
+| 2.11 | 2026-12-31 | — | **ERR-030-064**: FR-SN-036 names four more broken records that are refused: a missing result, an unknown club, a club without a match, and a goal count no table can hold. |
 #endregion

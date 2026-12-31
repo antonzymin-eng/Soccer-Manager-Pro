@@ -1,7 +1,8 @@
 # Season & Competition Loop Specification #30 — Section 5: Test Plan
 
 **Created:** July 22, 2026
-**Last Updated:** December 31, 2026 (v0.12 — ERR-030-063: finished-season tests)
+**Last Updated:** December 31, 2026 (v0.13 — ERR-030-064: refusal tests for finished seasons)
+**Last Updated (prior):** December 31, 2026 (v0.12 — ERR-030-063: finished-season tests)
 **Last Updated (prior):** December 30, 2026 (v0.11 — ERR-030-062: match score tests)
 **Last Updated (prior):** December 24, 2026 (v0.10 — ERR-030-061: late press effects after a sale, and queue order across a save)
 **Last Updated (prior):** December 24, 2026 (v0.9 — ERR-030-061: queue-order and transfer-drop tests)
@@ -75,7 +76,7 @@ a Simulation-layer `#19 ScenarioRunner` capstone. No 60 Hz hot-path perf gate ap
 | T-SN-SAVE-006 | World / match blob untouched: a pre-#30 world/match blob byte-for-byte equals the block the season frame nests (no inner-version change, FR-SN-020). |
 | T-SN-SAVE-007 | FR-SN-035: every played fixture's score survives the round-trip at its own fixture; a changed, negative or missing score and a score on an unplayed fixture are refused; a season whose scores do not add up to its table is refused when written. |
 | T-SN-SAVE-008 | FR-SN-035: after a load, form, the latest round and every played fixture read the same as before it, and no match-outcome event is emitted for them. |
-| T-SN-SAVE-009 | FR-SN-036: a roll keeps the finished season with every score and date, later play does not change it, and the eleventh roll drops the oldest. Finished seasons survive the round-trip; one that is out of order, has an impossible count or has a fixture in a round without a day is refused. |
+| T-SN-SAVE-009 | FR-SN-036: a roll keeps the finished season with every score and date, later play does not change it, and the eleventh roll drops the oldest. Finished seasons survive the round-trip; one that is out of order, has an impossible count or has a fixture in a round without a day is refused. So is one with a fixture without a result, an unknown club, a club without a match, or goals beyond a table row (ERR-030-064). |
 
 ## 5.6 Mid-sequence & end-to-end determinism (FR-SN-024 / FR-SN-030)
 
@@ -140,4 +141,5 @@ not by an execution test — nothing ticks there yet.
 | 0.10 | 2026-12-24 | — | **ERR-030-061** (PR #601 second review): T-SN-HS-004 covers a conference resolved after a sale; T-SN-HS-008 repeats across a save. |
 | 0.11 | 2026-12-30 | — | **ERR-030-062**: T-SN-SAVE-007 and 008 added. |
 | 0.12 | 2026-12-31 | — | **ERR-030-063**: T-SN-SAVE-009 added. |
+| 0.13 | 2026-12-31 | — | **ERR-030-064**: T-SN-SAVE-009 covers four more refused records. |
 #endregion

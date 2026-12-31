@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/ClientCareerCoordinatorTests.cs
 // Created:  2026-11-03
-// Modified: 2026-12-31 (PR #607 review: delete only the confirmed save)
+// Modified: 2026-12-31 (lock file)
+// Modified (prior): 2026-12-31 (PR #607 review: delete only the confirmed save)
 // Modified (prior): 2026-12-31
 // Modified (prior): 2026-12-27 (availability read from the squad snapshot, not a text block)
 // Modified (prior): 2026-12-21
@@ -1277,7 +1278,7 @@ namespace TacticalDirector.ClientApp.Tests
 
                 CollectionAssert.AreEqual(oldSave, File.ReadAllBytes(save));
                 CollectionAssert.AreEqual(oldSidecar, File.ReadAllBytes(sidecar));
-                CollectionAssert.AreEquivalent(new[] { save, sidecar }, Directory.GetFiles(h.Temp.Directory));
+                CollectionAssert.AreEquivalent(new[] { save, sidecar, Path.Combine(h.Temp.Directory, "careers.lock") }, Directory.GetFiles(h.Temp.Directory));
                 var replacement = new CareerSaveSlots(h.Temp.Directory);
                 Assert.IsTrue(replacement.TryGetLatest(out CareerSlotSummary latest));
                 Assert.AreEqual(CareerSaveSlot.Autosave, latest.Slot);
@@ -1304,7 +1305,7 @@ namespace TacticalDirector.ClientApp.Tests
             CollectionAssert.AreEqual(File.ReadAllBytes(Path.ChangeExtension(expectedSave, ".slot")), replayedSidecar);
             CollectionAssert.AreEqual(replayedSave, File.ReadAllBytes(save), "The old writer must not change the replacement save.");
             CollectionAssert.AreEqual(replayedSidecar, File.ReadAllBytes(sidecar));
-            CollectionAssert.AreEquivalent(new[] { save, sidecar }, Directory.GetFiles(h.Temp.Directory));
+            CollectionAssert.AreEquivalent(new[] { save, sidecar, Path.Combine(h.Temp.Directory, "careers.lock") }, Directory.GetFiles(h.Temp.Directory));
             h.Career.Refresh();
             Assert.IsNull(h.Career.LastError);
             Assert.AreEqual(CareerProgressAction.PlayMatchday, h.Career.Home.NextAction, "No completed round may publish after shutdown.");
@@ -1365,7 +1366,7 @@ namespace TacticalDirector.ClientApp.Tests
             var reopened = new CareerSaveSlots(h.Temp.Directory);
             Assert.AreEqual(failSwap ? 0 : 1, reopened.Describe(CareerSaveSlot.Autosave).RoundsPlayed);
             Assert.AreEqual(failSwap ? 0 : 1, reopened.Load(CareerSaveSlot.Autosave).Season.Calendar.NextRoundIndex);
-            CollectionAssert.AreEquivalent(new[] { save, sidecar }, Directory.GetFiles(h.Temp.Directory));
+            CollectionAssert.AreEquivalent(new[] { save, sidecar, Path.Combine(h.Temp.Directory, "careers.lock") }, Directory.GetFiles(h.Temp.Directory));
         }
 
         [Test]
@@ -1520,4 +1521,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.18 | 2026-12-27 | — | Read injuries and bans from the squad snapshot and its per-player text. |
 // | 1.19 | 2026-12-31 | — | Deleting a save from the picker, and a delete that fails. |
 // | 1.20 | 2026-12-31 | — | PR #607 review: a delete of a replaced save, and a leftover file. |
+// | 1.21 | 2026-12-31 | — | The save folder also holds the lock file. |
 #endregion

@@ -38,9 +38,12 @@ namespace TacticalDirector.ClientApp
         /// <summary>The managed club's 1-based league place after this round; 0 until the match is played.</summary>
         public readonly int PlaceAfter;
 
+        /// <summary>The opponent's 1-based league place after this round; 0 until the match is played.</summary>
+        public readonly int OpponentPlaceAfter;
+
         internal CareerFixtureView(
             int roundIndex, uint worldDay, int opponentId, string opponentName, bool isHome, bool isPlayed,
-            in MatchResult result, int placeAfter)
+            in MatchResult result, int placeAfter, int opponentPlaceAfter)
         {
             RoundIndex = roundIndex;
             WorldDay = worldDay;
@@ -50,6 +53,7 @@ namespace TacticalDirector.ClientApp
             IsPlayed = isPlayed;
             Result = result;
             PlaceAfter = placeAfter;
+            OpponentPlaceAfter = opponentPlaceAfter;
         }
     }
 }
@@ -59,4 +63,5 @@ namespace TacticalDirector.ClientApp
 // | 1.0     | 2026-11-19 | —      | Initial managed-club fixture projection.        |
 // | 1.1     | 2026-12-30 | —      | A played match carries its result.              |
 // | 1.2     | 2026-12-31 | —      | The managed club's league place after the match. |
+// | 1.3     | 2026-12-31 | —      | PR #607 review: the opponent's place after the match. |
 #endregion
