@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/CareerSessionTests.cs
 // Created:  2026-10-18
-// Modified: 2026-12-31 (match scores in the season block, ERR-030-062)
+// Modified: 2026-12-31 (the save-byte lock leaves out finished seasons)
+// Modified (prior): 2026-12-31 (match scores in the season block, ERR-030-062)
 // Modified (prior): 2026-12-22 (#43 T1 review, ERR-030-060)
 // Prior-Modified: 2026-12-22 (#43 T1 full-season neutrality regression)
 // Prior-Modified: 2026-11-25
@@ -184,17 +185,19 @@ namespace TacticalDirector.ClientApp.Tests
             }
         }
 
-        // Rewrites a format 2 season block as format 1, walking the layout independently of the production codec.
-        // Format 2 only adds the home and away goals after each fixture's played flag.
+        // Rewrites a format 3 season block as format 1, walking the layout independently of the production codec.
+        // Format 2 added the home and away goals after each fixture's played flag, and format 3 added the finished
+        // seasons after the board.
         private static byte[] SeasonBlockWithoutScores(byte[] block, string label)
         {
             const int seedSeasonAndManagedClub = 8 + 4 + 4;
             const int fixtureWithoutScore = 4 + 4 + 4 + 1;
+            const int tableRow = 9 * 4, board = 4 + 4;
             using var reader = new BinaryReader(new MemoryStream(block));
             using var legacy = new MemoryStream();
             using var writer = new BinaryWriter(legacy);
 
-            Assert.AreEqual(2u, reader.ReadUInt32(), label);
+            Assert.AreEqual(3u, reader.ReadUInt32(), label);
             writer.Write(1u);
             writer.Write(reader.ReadBytes(seedSeasonAndManagedClub));
             int clubs = reader.ReadInt32();
@@ -209,7 +212,13 @@ namespace TacticalDirector.ClientApp.Tests
                 reader.ReadInt32();
             }
 
-            writer.Write(reader.ReadBytes(block.Length));
+            writer.Write(reader.ReadBytes(sizeof(int)));
+            int rounds = reader.ReadInt32();
+            writer.Write(rounds);
+            writer.Write(reader.ReadBytes(rounds * sizeof(uint)));
+            int rows = reader.ReadInt32();
+            writer.Write(rows);
+            writer.Write(reader.ReadBytes(rows * tableRow + board));
             return legacy.ToArray();
         }
 #endif
@@ -358,4 +367,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.5 | 2026-12-22 | — | Pin full-season save bytes against the pre-#43 baseline. |
 // | 1.6 | 2026-12-22 | — | Use the season-save identity test for the registry contract. |
 // | 1.7 | 2026-12-31 | — | The pre-#43 comparison takes the match scores of ERR-030-062 out of the season block. |
+// | 1.8     | 2026-12-31 | —      | The save-byte lock also leaves out finished seasons (format 3). |
 #endregion

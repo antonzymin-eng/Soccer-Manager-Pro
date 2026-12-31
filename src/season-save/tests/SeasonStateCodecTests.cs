@@ -1,6 +1,7 @@
 // File:     src/season-save/tests/SeasonStateCodecTests.cs
 // Created:  2026-07-25
-// Modified: 2026-12-30 (ERR-030-062: match scores)
+// Modified: 2026-12-31 (FR-SN-036: finished seasons)
+// Modified (prior): 2026-12-30 (ERR-030-062: match scores)
 // Modified (prior): 2026-07-25
 // Author:   —
 // Spec:     Season & Competition Loop #30 §3.6, Appendix B, FR-SN-019/022/023, §5.2 (T-SN-SAVE-*);
@@ -406,6 +407,73 @@ namespace TacticalDirector.SeasonSave
             Assert.Throws<InvalidOperationException>(() => SeasonStateCodec.Encode(different));
         }
 
+        // ── Finished seasons (FR-SN-036) ───────────────────────────────────────────
+
+        /// <summary>Finished seasons come back with every score and date, before a part-played current season.</summary>
+        [Test]
+        public void RoundTrip_PreservesFinishedSeasons()
+        {
+            SeasonState s = RolledSeason(rolls: 2);
+            SeasonState got = RoundTrip(s);
+
+            Assert.IsTrue(s.FieldsEqual(got));
+            Assert.AreEqual(2, got.PastSeasons.Count);
+            for (int p = 0; p < 2; p++)
+            {
+                SeasonRecord a = s.PastSeasons[p], b = got.PastSeasons[p];
+                Assert.AreEqual(3 + p, b.SeasonNumber);
+                CollectionAssert.AreEqual(a.Calendar.RoundDaysCopy(), b.Calendar.RoundDaysCopy());
+                Assert.AreEqual(a.Fixtures.Count, b.Fixtures.Count);
+                for (int i = 0; i < a.Fixtures.Count; i++) Assert.IsTrue(a.Fixtures[i].FieldsEqual(b.Fixtures[i]));
+                Assert.AreEqual(1 + p, b.Fixtures[0].HomeGoals, "Each season keeps its own scores.");
+            }
+        }
+
+        /// <summary>A changed season number, round or count of a finished season is refused.</summary>
+        [TestCase(0, 9, TestName = "Decode_PastSeasonNotBeforeTheCurrentOne_FailsLoud")]
+        [TestCase(0, -1, TestName = "Decode_NegativePastSeasonNumber_FailsLoud")]
+        [TestCase(4, 0x7FFFFFFF, TestName = "Decode_OversizePastFixtureCount_FailsLoud")]
+        [TestCase(8, 99, TestName = "Decode_PastFixtureInARoundWithoutADay_FailsLoud")]
+        public void Decode_CorruptFinishedSeason_FailsLoud(int field, int value)
+        {
+            SeasonState s = RolledSeason(rolls: 1);
+            byte[] blob = SeasonStateCodec.Encode(s);
+            SeasonRecord past = s.PastSeasons[0];
+            int o = blob.Length - (4 + 4 + past.Fixtures.Count * BytesPerFixture + 4 + past.Calendar.RoundCount * BytesPerRoundDay);
+            int number = o;
+            Assert.AreEqual(past.SeasonNumber, CanonicalSerializer.ReadI32(blob, ref number), "The record starts here.");
+            o += field;
+            CanonicalSerializer.WriteI32(blob, ref o, value);
+            Assert.Catch<Exception>(() => SeasonStateCodec.Decode(blob));
+        }
+
+        /// <summary>A season with <paramref name="rolls"/> finished seasons before it and its first round played.</summary>
+        private static SeasonState RolledSeason(int rolls)
+        {
+            SeasonState s = FreshSeason();
+            for (int roll = 0; roll <= rolls; roll++)
+            {
+                int rounds = roll == rolls ? 1 : s.Calendar.RoundCount;
+                for (int r = 0; r < rounds; r++)
+                {
+                    foreach (int i in s.UnplayedFixtureIndicesInRound(r))
+                    {
+                        Fixture f = s.FixtureAt(i);
+                        s.ApplyResult(new MatchResult(f.HomeClubId, f.AwayClubId, 1 + roll, r, r, s.Calendar.DayOfRound(r)));
+                        s.MarkFixturePlayed(i, 1 + roll, r);
+                    }
+
+                    s.AdvanceCursorOneRound();
+                }
+
+                if (roll < rolls)
+                    s.BeginNextSeason((ulong)(roll + 1), FixtureScheduler.Generate(Clubs, (ulong)(roll + 1)),
+                        s.Calendar.ShiftedToNextSeason(30u));
+            }
+
+            return s;
+        }
+
         [Test]
         public void Decode_SeedAndSeasonNumberSitAtTheirPinnedOffsets()
         {
@@ -508,4 +576,5 @@ namespace TacticalDirector.SeasonSave
 // |         |            |        | (TableRowOffset_LandsOnTheFirstRow) so a layout change fails    |
 // |         |            |        | loudly instead of walking every probe to the wrong bytes.       |
 // | 1.2     | 2026-12-30 | —      | ERR-030-062: scores round-trip and corrupt scores are refused.  |
+// | 1.3     | 2026-12-31 | —      | FR-SN-036: finished seasons round-trip and corrupt ones are refused. |
 #endregion

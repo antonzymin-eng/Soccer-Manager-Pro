@@ -14,7 +14,13 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 31, 2026 (pre-#43 save comparison) — **v2.312.** `src/client-app/tests/CareerSessionTests.cs` v1.7: the pre-#43 digests are compared after the ERR-030-062 match scores are taken out of the season block.
+> **Last Updated:** December 31, 2026 (Fixtures) — **v2.313.** ERR-030-063. `src/season-save/`: new `SeasonRecord.cs`; `SeasonState.cs` v1.6 (`PastSeasons`), `SeasonStateCodec.cs` v1.3 (format 3), `Fixture.cs` v1.3, `SeasonLoopConstants.cs` v1.8.
+> `src/client-app/`: new `CareerPastSeason.cs`, `CareerMatchCoverage.cs` and `CareerDeleteOutcome.cs`; `CareerFixtureView.cs` v1.2, `CareerHomeViewModel.cs` v1.7, `CareerHomeSource.cs` v1.5, `CareerScreenText.cs` v1.21, `ClientAppConstants.cs` v1.8;
+> `CareerSaveSlots.cs` v1.14, `CareerSlotSummary.cs` v1.2, `LoadCareerSource.cs` v1.3 and `ClientCareerCoordinator.cs` v1.15 delete only the save that was confirmed.
+> `src/match-client-unity/`: `S0ScreensBehaviour.Season.cs` v1.6, `S0ScreensBehaviour.Load.cs` v1.1, `S0UiFactory.cs` v1.21, `S0UiConstants.cs` v1.19. Tests: `SeasonStateCodecTests.cs` v1.3, `SeasonStateTests.cs` v1.7, `CareerScreensTests.cs` v1.14,
+> `CareerScreenTextTests.cs` v1.21, `CareerSaveSlotsTests.cs` v1.12, `ClientCareerCoordinatorTests.cs` v1.20, `CareerSessionTests.cs` v1.8.
+
+> **Last Updated (prior):** December 31, 2026 (pre-#43 save comparison) — **v2.312.** `src/client-app/tests/CareerSessionTests.cs` v1.7: the pre-#43 digests are compared after the ERR-030-062 match scores are taken out of the season block.
 
 > **Last Updated (prior):** December 31, 2026 (Load career) — **v2.311.** `src/client-app/`: `CareerSaveSlots.cs` v1.13 (`Delete`; summaries carry the saved time), `CareerSlotSummary.cs` v1.1 (`SavedAtUtc`),
 > `LoadCareerSource.cs` v1.2 (`TryDelete`), `ClientCareerCoordinator.cs` v1.14 (`DeleteSave`), `CareerScreenText.cs` v1.20 (save card and delete wording; `Slot` removed).
@@ -3192,6 +3198,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.313 | 2026-12-31 | — | ERR-030-063: a career keeps its finished seasons (season state format 3). Fixtures is rebuilt with filters, past seasons and match details, and Delete removes only the confirmed save. |
 | 2.312 | 2026-12-31 | — | The pre-#43 save comparison allows for the match scores of ERR-030-062. |
 | 2.311 | 2026-12-31 | — | Load career: save cards in a centred window, and deleting a save after a confirmation. |
 | 2.310 | 2026-12-30 | — | ERR-030-062: a career save keeps the current season's match scores (season state format 2); form is latest first. |

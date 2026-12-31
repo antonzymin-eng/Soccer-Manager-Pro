@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/CareerSaveSlotsTests.cs
 // Created:  2026-10-18
-// Modified: 2026-12-31
+// Modified: 2026-12-31 (PR #607 review: delete only the confirmed save)
+// Modified (prior): 2026-12-31
 // Modified (prior): 2026-12-22 (#43 T1)
 // Prior-Modified: 2026-11-25
 // Author:   —
@@ -691,7 +692,7 @@ namespace TacticalDirector.ClientApp.Tests
             string sidecar = Path.ChangeExtension(save, ".slot");
             foreach (string leftover in new[] { ".tmp", ".bak", ".damaged" }) File.Copy(sidecar, sidecar + leftover);
 
-            temp.Slots.Delete(CareerSaveSlot.Manual1);
+            Assert.AreEqual(CareerDeleteOutcome.Deleted, temp.Slots.Delete(temp.Slots.Describe(CareerSaveSlot.Manual1)));
 
             Assert.IsEmpty(Directory.GetFiles(temp.Directory, "manual-1*"));
             Assert.AreEqual(2, Directory.GetFiles(temp.Directory, "autosave*").Length, "Other saves are untouched.");
@@ -699,7 +700,8 @@ namespace TacticalDirector.ClientApp.Tests
             Assert.AreEqual(CareerSlotState.Empty, reopened.Describe(CareerSaveSlot.Manual1).State);
             Assert.IsTrue(reopened.TryGetLatest(out CareerSlotSummary latest));
             Assert.AreEqual(CareerSaveSlot.Autosave, latest.Slot);
-            Assert.DoesNotThrow(() => reopened.Delete(CareerSaveSlot.Manual1), "An empty slot stays empty.");
+            Assert.AreEqual(CareerDeleteOutcome.Deleted, reopened.Delete(reopened.Describe(CareerSaveSlot.Manual1)),
+                "An empty slot stays empty.");
         }
 
         [Test]
@@ -708,7 +710,7 @@ namespace TacticalDirector.ClientApp.Tests
             using var temp = new TempSlots();
             CareerTestSupport.StartQuick(temp.Slots);
             Assert.IsTrue(temp.Slots.MarkDamaged(CareerSaveSlot.Autosave));
-            temp.Slots.Delete(CareerSaveSlot.Autosave);
+            temp.Slots.Delete(temp.Slots.Describe(CareerSaveSlot.Autosave));
             Assert.IsEmpty(Directory.GetFiles(temp.Directory));
         }
 
@@ -719,9 +721,47 @@ namespace TacticalDirector.ClientApp.Tests
             using var temp = new TempSlots();
             CareerTestSupport.StartQuick(temp.Slots);
             using (File.Open(temp.Slots.SavePath(CareerSaveSlot.Autosave), FileMode.Open, FileAccess.Read, FileShare.Read))
-                Assert.Throws<IOException>(() => temp.Slots.Delete(CareerSaveSlot.Autosave));
+                Assert.Throws<IOException>(() => temp.Slots.Delete(temp.Slots.Describe(CareerSaveSlot.Autosave)));
             Assert.AreEqual(CareerSlotState.Ready, temp.Slots.Describe(CareerSaveSlot.Autosave).State);
             Assert.DoesNotThrow(() => temp.Slots.Load(CareerSaveSlot.Autosave));
+        }
+
+        /// <summary>Two running games share the folder; the second one writes between the question and the answer.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Delete_OfASaveThatWasReplacedSinceItWasShown_DeletesNothing(bool isDamaged)
+        {
+            using var temp = new TempSlots();
+            CareerTestSupport.StartQuick(temp.Slots);
+            if (isDamaged) Assert.IsTrue(temp.Slots.MarkDamaged(CareerSaveSlot.Autosave));
+            // An older time than any new write, however coarse the file system's clock is.
+            File.SetLastWriteTimeUtc(temp.Slots.SavePath(CareerSaveSlot.Autosave), new System.DateTime(2020, 1, 1, 0, 0, 0, System.DateTimeKind.Utc));
+            CareerSlotSummary shown = temp.Slots.Describe(CareerSaveSlot.Autosave);
+
+            var other = new CareerSaveSlots(temp.Directory);
+            CareerSession.StartNew(CareerTestSupport.WORLD_SEED + 1, CareerTestSupport.MANAGED_CLUB + 1, other, RoundResolutionMode.QuickSimAll);
+            if (isDamaged) Assert.IsTrue(other.MarkDamaged(CareerSaveSlot.Autosave));
+
+            Assert.AreEqual(CareerDeleteOutcome.SlotChanged, temp.Slots.Delete(in shown));
+            Assert.IsTrue(File.Exists(temp.Slots.SavePath(CareerSaveSlot.Autosave)));
+            CareerSlotSummary now = temp.Slots.Describe(CareerSaveSlot.Autosave);
+            Assert.AreEqual(CareerDeleteOutcome.Deleted, temp.Slots.Delete(in now), "The new save goes once it is confirmed itself.");
+            Assert.AreEqual(CareerSlotState.Empty, temp.Slots.Describe(CareerSaveSlot.Autosave).State);
+        }
+
+        [Test]
+        public void Delete_WithTheDescriptionInUse_SaysThatTheSaveIsGone()
+        {
+            if (Path.DirectorySeparatorChar != '\\') Assert.Ignore("Only Windows refuses to delete a file in use.");
+            using var temp = new TempSlots();
+            CareerTestSupport.StartQuick(temp.Slots);
+            string save = temp.Slots.SavePath(CareerSaveSlot.Autosave);
+            using (File.Open(Path.ChangeExtension(save, ".slot"), FileMode.Open, FileAccess.Read, FileShare.Read))
+                Assert.AreEqual(CareerDeleteOutcome.DeletedWithLeftovers, temp.Slots.Delete(temp.Slots.Describe(CareerSaveSlot.Autosave)));
+            Assert.IsFalse(File.Exists(save));
+            Assert.AreEqual(CareerDeleteOutcome.Deleted, temp.Slots.Delete(temp.Slots.Describe(CareerSaveSlot.Autosave)),
+                "The leftover goes with the next delete.");
+            Assert.IsEmpty(Directory.GetFiles(temp.Directory));
         }
 
         [Test]
@@ -775,4 +815,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.9 | 2026-12-22 | — | Use an unsupported future frame for the incompatibility test. |
 // | 1.10 | 2026-12-22 | — | Cover client resume and upgrade from a version 8 career. |
 // | 1.11 | 2026-12-31 | — | Deleting a slot and the time a save was written. |
+// | 1.12 | 2026-12-31 | — | PR #607 review: a replaced save is not deleted, and a leftover file is reported. |
 #endregion

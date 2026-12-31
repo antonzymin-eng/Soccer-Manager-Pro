@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0UiFactory.cs
 // Created:  2026-10-08
-// Modified: 2026-12-30 (text links, form marks, legend items and club badge colours)
+// Modified: 2026-12-31 (Fixtures: filters, past seasons and match details)
+// Modified (prior): 2026-12-30 (text links, form marks, legend items and club badge colours)
 // Modified (prior): 2026-12-29 (generated sprites are released with the view)
 // Modified (prior): 2026-12-29 (highlighted Main Menu action)
 // Modified (prior): 2026-12-29 (scroll views pass the wheel on at their end)
@@ -60,6 +61,7 @@ namespace TacticalDirector.MatchClientUnity
 
         private readonly Dictionary<Button, Text> _buttonText = new Dictionary<Button, Text>();
         private readonly Dictionary<Button, S0ControlSkin> _skins = new Dictionary<Button, S0ControlSkin>();
+        private readonly Dictionary<Button, GameObject> _checks = new Dictionary<Button, GameObject>();
         private readonly Font _font;
         private readonly float _scale;
         private readonly List<Sprite> _generated = new List<Sprite>();
@@ -752,6 +754,44 @@ namespace TacticalDirector.MatchClientUnity
             return initials;
         }
 
+        /// <summary>A button that switches one choice on and off, with a box at its left end. <see cref="SetChecked"/> marks it.</summary>
+        internal Button CheckBox(Transform parent, string label, UnityAction action)
+        {
+            Button button = Button(parent, label, action);
+            var layout = button.GetComponent<VerticalLayoutGroup>();
+            float side = Px(S0UiConstants.CHECK_SIZE);
+            layout.padding = new RectOffset(Mathf.RoundToInt(side) + S0UiConstants.PADDING + S0UiConstants.GAP, layout.padding.right,
+                layout.padding.top, layout.padding.bottom);
+            RectTransform box = Node("Check box", button.transform);
+            box.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            box.anchorMin = box.anchorMax = box.pivot = new Vector2(0, 0.5f);
+            box.anchoredPosition = new Vector2(S0UiConstants.PADDING, 0);
+            box.sizeDelta = new Vector2(side, side);
+            Fill(box, S0UiConstants.PAGE_COLOR);
+            Border(box, S0UiConstants.LINE_COLOR, false);
+            RectTransform mark = Node("Mark", box);
+            Fill(mark, S0UiConstants.ACCENT_COLOR);
+            Stretch(mark);
+            mark.offsetMin = Vector2.one * S0UiConstants.CHECK_INSET;
+            mark.offsetMax = -mark.offsetMin;
+            _checks.Add(button, mark.gameObject);
+            return button;
+        }
+
+        /// <summary>Shows whether a <see cref="CheckBox"/> is on.</summary>
+        internal void SetChecked(Button button, bool isChecked) => _checks[button].SetActive(isChecked);
+
+        /// <summary>Marks a list row selected with its gold edge and a lighter background.</summary>
+        internal void SetSelectedRow(Button row, bool isSelected)
+        {
+            SetSelected(row, isSelected);
+            ColorBlock colors = row.colors;
+            colors.normalColor = colors.selectedColor = colors.disabledColor = isSelected ? S0UiConstants.HOVER_COLOR : S0UiConstants.SURFACE_COLOR;
+            // Weaker than the selection, so the row under the pointer does not look selected as well.
+            colors.highlightedColor = isSelected ? S0UiConstants.HOVER_COLOR : S0UiConstants.RAISED_COLOR;
+            if (row.colors != colors) row.colors = colors;
+        }
+
         /// <summary>A circle outline of <paramref name="side"/> pixels for the Main Menu emblem.</summary>
         internal Image Ring(RectTransform node, Color color, int side)
         {
@@ -941,4 +981,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.9     | 2026-12-29 | —      | PR #607 fourth review: `ReleaseSprites` destroys the generated sprites and their textures. |
 // | 1.10 | 2026-12-30 | — | Text links, form marks, legend items and club badge colours for Career Home. |
 // | 1.11 | 2026-12-31 | — | Pop-ups and centred windows sized to their content, shared by the Main Menu and Load career. |
+// | 1.21 | 2026-12-31 | — | Check boxes, and a list row whose selection also tints it. |
 #endregion

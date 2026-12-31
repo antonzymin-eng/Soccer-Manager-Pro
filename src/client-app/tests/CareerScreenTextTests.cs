@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/CareerScreenTextTests.cs
 // Created:  2026-11-03
-// Modified: 2026-12-31
+// Modified: 2026-12-31 (match headlines)
+// Modified (prior): 2026-12-31
 // Modified (prior): 2026-12-30 (scores of played fixtures)
 // Modified (prior): 2026-12-30 (dates, ordinal places and the mockup wording)
 // Modified (prior): 2026-12-29 (money amounts)
@@ -394,6 +395,46 @@ namespace TacticalDirector.ClientApp.Tests
             Assert.AreEqual(status, text.FixtureStatus("status", in fixture, home.ManagedClubId, home.WorldDay));
             StringAssert.Contains(status + " / " + text.Date("expected", fixture.WorldDay), text.Calendar(home, week));
         }
+
+        [TestCase(7, 3, "2.3")]
+        [TestCase(5, 2, "2.5")]
+        [TestCase(0, 4, "0.0")]
+        [TestCase(39, 20, "2.0")]
+        [TestCase(0, 0, "-")]
+        public void PerMatchRoundsToOneDecimal(int goals, int played, string expected) =>
+            Assert.AreEqual(expected, new CareerScreenText().PerMatch("rate", goals, played));
+
+        /// <summary>Each match is own goals, other goals and the place after it; the last one gets the headlines.</summary>
+        [TestCase("2-1@4", "Own FC beat Rival 2-1", "Own FC start the season in 4th place", "Own FC win in front of their own fans")]
+        [TestCase("0-0@4 1-4@9", "Heavy defeat: Rival beat Own FC 4-1", "Own FC drop to 9th place", "Own FC lose away from home")]
+        [TestCase("1-0@2 4-1@1", "Big win: Own FC beat Rival 4-1", "Own FC go top of the table", "Own FC: 2 wins in a row")]
+        [TestCase("1-0@1 0-0@1", "No goals between Own FC and Rival", "Own FC stay top of the table", "Own FC draw away from home")]
+        [TestCase("1-0@3 0-0@3 2-2@3", "Own FC and Rival draw 2-2", "Own FC stay in 3rd place", "Own FC: 3 matches without a defeat")]
+        [TestCase("0-1@8 0-0@8 1-1@8", "Own FC and Rival draw 1-1", "Own FC stay in 8th place", "Own FC: 3 matches without a win")]
+        [TestCase("0-1@9 0-1@9 0-0@9 1-0@7", "Own FC beat Rival 1-0", "Own FC climb to 7th place", "Own FC win after 3 matches without a victory")]
+        [TestCase("1-0@2 1-0@2 0-0@2 0-2@5", "Rival beat Own FC 2-0", "Own FC drop to 5th place", "Own FC lose after 3 matches without a defeat")]
+        [TestCase("0-1@9 0-1@9", "Rival beat Own FC 1-0", "Own FC stay in 9th place", "Own FC: 2 defeats in a row")]
+        public void HeadlinesFollowTheScoreTheTableAndTheRun(string season, string result, string table, string run)
+        {
+            string[] matches = season.Split(' ');
+            var fixtures = new CareerFixtureView[matches.Length + 1];
+            for (int i = 0; i < fixtures.Length; i++)
+            {
+                // Home and away matches alternate, so both sides of a score are read.
+                bool isHome = i % 2 == 0, isPlayed = i < matches.Length;
+                int[] parts = isPlayed ? Array.ConvertAll(matches[i].Split('-', '@'), int.Parse) : new int[3];
+                MatchResult score = !isPlayed ? default : isHome ? new MatchResult(1, 2, parts[0], parts[1], i, (uint)i)
+                    : new MatchResult(2, 1, parts[1], parts[0], i, (uint)i);
+                fixtures[i] = new CareerFixtureView(i, (uint)i, 2, "Rival", isHome, isPlayed, in score, parts[2]);
+            }
+
+            var headlines = new string[CareerMatchCoverage.HEADLINE_COUNT];
+            var text = new CareerScreenText();
+            CareerMatchCoverage.Write(text, "Own FC", fixtures, matches.Length - 1, headlines);
+            Assert.AreEqual(new[] { result, table, run }, headlines);
+            Assert.Throws<ArgumentException>(() => CareerMatchCoverage.Write(text, "Own FC", fixtures, matches.Length, headlines),
+                "a match that is not played has no headlines.");
+        }
     }
 }
 #region VersionHistory
@@ -413,4 +454,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.18 | 2026-12-30 | — | Dates, ordinal places, the numbered matchday action and the signed goal difference. |
 // | 1.19 | 2026-12-30 | — | A played fixture shows its score and outcome. |
 // | 1.20 | 2026-12-31 | — | Save cards: career facts, time saved, why a save cannot be loaded, and the delete question. |
+// | 1.21 | 2026-12-31 | — | Goals per match, and headlines from the score, the table and the run of results. |
 #endregion

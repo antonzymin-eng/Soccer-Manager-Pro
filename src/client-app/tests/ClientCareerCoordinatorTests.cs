@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/ClientCareerCoordinatorTests.cs
 // Created:  2026-11-03
-// Modified: 2026-12-31
+// Modified: 2026-12-31 (PR #607 review: delete only the confirmed save)
+// Modified (prior): 2026-12-31
 // Modified (prior): 2026-12-27 (availability read from the squad snapshot, not a text block)
 // Modified (prior): 2026-12-21
 // Modified (prior): 2026-11-19
@@ -1015,14 +1016,14 @@ namespace TacticalDirector.ClientApp.Tests
         {
             using var h = new Harness();
             h.Start();
-            Assert.Throws<InvalidOperationException>(() => h.Career.DeleteSave(CareerSaveSlot.Autosave), "Only the picker deletes.");
+            Assert.Throws<InvalidOperationException>(() => h.Career.DeleteSave(Row(h, CareerSaveSlot.Autosave)), "Only the picker deletes.");
             h.Career.QuitToMainMenu();
             h.Career.OpenLoadCareer();
             h.Finish();
-            Assert.Throws<InvalidOperationException>(() => h.Career.DeleteSave(CareerSaveSlot.Manual3), "Nothing to delete.");
-            Assert.Throws<ArgumentOutOfRangeException>(() => h.Career.DeleteSave((CareerSaveSlot)9));
+            Assert.Throws<InvalidOperationException>(() => h.Career.DeleteSave(Row(h, CareerSaveSlot.Manual3)), "Nothing to delete.");
+            Assert.Throws<ArgumentOutOfRangeException>(() => h.Career.DeleteSave(CareerSlotSummary.Without((CareerSaveSlot)9, CareerSlotState.Ready)));
             Assert.IsFalse(h.Career.IsBusy);
-            h.Career.DeleteSave(CareerSaveSlot.Autosave);
+            h.Career.DeleteSave(Row(h, CareerSaveSlot.Autosave));
             Assert.IsTrue(h.Career.IsBusy);
             h.Finish();
             Assert.IsNull(h.Career.LastError);
@@ -1042,13 +1043,45 @@ namespace TacticalDirector.ClientApp.Tests
             h.Finish();
             using (File.Open(Path.Combine(h.Temp.Directory, "autosave.tdsave"), FileMode.Open, FileAccess.Read, FileShare.Read))
             {
-                h.Career.DeleteSave(CareerSaveSlot.Autosave);
+                h.Career.DeleteSave(Row(h, CareerSaveSlot.Autosave));
                 h.Finish();
             }
 
             StringAssert.Contains("Could not delete", h.Career.LastError);
             Assert.IsTrue(h.Career.Load.CanContinue);
+
+            using (File.Open(Path.Combine(h.Temp.Directory, "autosave.slot"), FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                h.Career.DeleteSave(Row(h, CareerSaveSlot.Autosave));
+                h.Finish();
+            }
+
+            StringAssert.StartsWith("The save was deleted, but", h.Career.LastError);
+            Assert.IsFalse(h.Career.Load.CanContinue);
         }
+
+        [Test]
+        public void DeleteSave_OfASlotAnotherGameReplaced_KeepsTheNewSaveAndShowsIt()
+        {
+            using var h = new Harness();
+            h.Start();
+            h.Career.QuitToMainMenu();
+            h.Career.OpenLoadCareer();
+            h.Finish();
+            CareerSlotSummary confirmed = Row(h, CareerSaveSlot.Autosave);
+            CareerSession other = CareerSession.StartNew(CareerTestSupport.WORLD_SEED + 1, CareerTestSupport.MANAGED_CLUB + 1,
+                new CareerSaveSlots(h.Temp.Directory), RoundResolutionMode.QuickSimAll);
+
+            h.Career.DeleteSave(confirmed);
+            h.Finish();
+            StringAssert.StartsWith("Nothing was deleted", h.Career.LastError);
+            Assert.AreNotEqual(confirmed.ManagedClubName, other.ManagedClubName);
+            Assert.AreEqual(other.ManagedClubName, Row(h, CareerSaveSlot.Autosave).ManagedClubName, "The picker names the new save.");
+            Assert.IsTrue(h.Career.Load.CanContinue);
+        }
+
+        private static CareerSlotSummary Row(Harness h, CareerSaveSlot slot) =>
+            h.Career.Load.Slots == null ? CareerSlotSummary.Without(slot, CareerSlotState.Ready) : h.Career.Load.Slots[(int)slot];
 
         [Test]
         public void CancelReturnsToMenu_AndReentryRequiresFreshClubSelection()
@@ -1486,4 +1519,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.17 | 2026-12-21 | — | Exercise resumed careers with a populated or empty discipline tally. |
 // | 1.18 | 2026-12-27 | — | Read injuries and bans from the squad snapshot and its per-player text. |
 // | 1.19 | 2026-12-31 | — | Deleting a save from the picker, and a delete that fails. |
+// | 1.20 | 2026-12-31 | — | PR #607 review: a delete of a replaced save, and a leftover file. |
 #endregion

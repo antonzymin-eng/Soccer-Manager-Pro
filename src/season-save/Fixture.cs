@@ -1,6 +1,7 @@
 // File:     src/season-save/Fixture.cs
 // Created:  2026-07-25
-// Modified: 2026-12-30 (ERR-030-062: the score)
+// Modified: 2026-12-31 (FR-SN-036: finished seasons)
+// Modified (prior): 2026-12-30 (ERR-030-062: the score)
 // Modified (prior): 2026-09-08
 // Author:   —
 // Spec:     Season & Competition Loop #30 §2.2 (data structures); §3.1 (generation); §3.4 (play);
@@ -123,6 +124,11 @@ namespace TacticalDirector.SeasonSave
             return new Fixture(in this, homeGoals, awayGoals);
         }
 
+        /// <summary>Whether every field equals <paramref name="other"/>'s.</summary>
+        internal bool FieldsEqual(in Fixture other) =>
+            RoundIndex == other.RoundIndex && HomeClubId == other.HomeClubId && AwayClubId == other.AwayClubId &&
+            Played == other.Played && HomeGoals == other.HomeGoals && AwayGoals == other.AwayGoals;
+
         /// <summary>True when <paramref name="clubId"/> is one of the two clubs in this fixture.</summary>
         public bool Involves(int clubId) => HomeClubId == clubId || AwayClubId == clubId;
     }
@@ -135,4 +141,5 @@ namespace TacticalDirector.SeasonSave
 // |         |            |        | tension; ctor fail-loud on negative round / self-fixture.          |
 // | 1.1     | 2026-09-08 | —      | Reject negative home and away club identities.                     |
 // | 1.2     | 2026-12-30 | —      | ERR-030-062: a played fixture carries its score; played only once.  |
+// | 1.3     | 2026-12-31 | —      | Field comparison shared by the season state and finished seasons.   |
 #endregion

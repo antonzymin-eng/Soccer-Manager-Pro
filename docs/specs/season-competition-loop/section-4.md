@@ -1,7 +1,8 @@
 # Season & Competition Loop Specification #30 — Section 4: Architecture
 
 **Created:** July 22, 2026
-**Last Updated:** December 30, 2026 (v1.9 — ERR-030-062: §4.6 the saved score is on the fixture; the event list stays on the loop)
+**Last Updated:** December 31, 2026 (v1.10 — ERR-030-063: `SeasonRecord.cs` in the file layout)
+**Last Updated (prior):** December 30, 2026 (v1.9 — ERR-030-062: §4.6 the saved score is on the fixture; the event list stays on the loop)
 **Last Updated (prior):** December 22, 2026 (v1.8 — Record the v9 competition block and season-save composition (ERR-030-060).)
 **Last Updated (prior):** November 5, 2026 (v1.7 — ERR-030-059 / DOC-L4: complete optional transfer ownership, restore/persistence and mutation API inventory.)
 **Last Updated (prior):** November 5, 2026 (v1.6 — ERR-030-059: list live owner transfer diagnosis and headroom observer wrappers.)
@@ -69,6 +70,7 @@ src/season-save/
 ├── SeasonSaveContents.cs         ← reconstructed season and competition registry
 ├── SeasonSaveManager.cs          ← existing; Save/Load gain the season parameter (§4.4)
 ├── SeasonState.cs                ← NEW: the serialized season surface (§2.2)
+├── SeasonRecord.cs               ← one finished season (FR-SN-036, ERR-030-063)
 ├── Fixture.cs                    ← NEW
 ├── FixtureScheduler.cs           ← NEW: static, pure Generate(clubIds, seed) → Fixture[]
 ├── LeagueTableRow.cs             ← NEW
@@ -281,4 +283,5 @@ fully-qualify `MatchEngine` and any `player-database` type that shares a bare na
 | 1.7 | 2026-11-05 | — | ERR-030-059 / DOC-L4: complete optional transfer ownership, restore/persistence and mutation API inventory. |
 | 1.8 | 2026-12-22 | — | Record the v9 competition block and season-save composition (ERR-030-060). |
 | 1.9 | 2026-12-30 | — | **ERR-030-062**: §4.6 separates the saved score (`SeasonState.Fixtures`) from the session's event list (`SeasonLoop.MatchOutcomes`). |
+| 1.10 | 2026-12-31 | — | **ERR-030-063**: §4.2 lists `SeasonRecord.cs`. |
 #endregion

@@ -1,6 +1,7 @@
 // File:     src/client-app/CareerHomeViewModel.cs
 // Created:  2026-10-18
-// Modified: 2026-12-30 (form latest first; last match from the saved season)
+// Modified: 2026-12-31 (past seasons, league places and headlines on Fixtures)
+// Modified (prior): 2026-12-30 (form latest first; last match from the saved season)
 // Modified (prior): 2026-12-30 (recent form for each club; what each place leads to)
 // Modified (prior): 2026-12-27 (club position lookup and last managed match)
 // Modified (prior): 2026-11-19
@@ -115,11 +116,14 @@ namespace TacticalDirector.ClientApp
         /// <summary>The managed club's dated fixtures in chronological order.</summary>
         public readonly ReadOnlyCollection<CareerFixtureView> Fixtures;
 
+        /// <summary>The career's finished seasons, oldest first (FR-SN-036).</summary>
+        public readonly ReadOnlyCollection<CareerPastSeason> PastSeasons;
+
         /// <summary>The season's world-day schedule, including league rounds when the managed club has a bye.</summary>
         public readonly SeasonCalendar Calendar;
 
         /// <summary>Constructs a populated view model.</summary>
-        /// <exception cref="ArgumentNullException"><paramref name="fixtures"/> or <paramref name="latestRoundResults"/> is null.</exception>
+        /// <exception cref="ArgumentNullException"><paramref name="fixtures"/>, <paramref name="pastSeasons"/> or <paramref name="latestRoundResults"/> is null.</exception>
         /// <exception cref="ArgumentException"><paramref name="calendar"/> has no rounds.</exception>
         public CareerHomeViewModel(
             int managedClubId,
@@ -150,10 +154,12 @@ namespace TacticalDirector.ClientApp
             ReadOnlyCollection<ReadOnlyCollection<CareerFormMark>> tableForm,
             ReadOnlyCollection<CareerFixtureResult> latestRoundResults,
             ReadOnlyCollection<CareerFixtureView> fixtures,
+            ReadOnlyCollection<CareerPastSeason> pastSeasons,
             SeasonCalendar calendar)
         {
             LatestRoundResults = latestRoundResults ?? throw new ArgumentNullException(nameof(latestRoundResults));
             Fixtures = fixtures ?? throw new ArgumentNullException(nameof(fixtures));
+            PastSeasons = pastSeasons ?? throw new ArgumentNullException(nameof(pastSeasons));
             if (calendar.RoundCount == 0)
             {
                 throw new ArgumentException("A career schedule requires a round calendar.", nameof(calendar));
@@ -198,7 +204,7 @@ namespace TacticalDirector.ClientApp
                 HasNextFixture, NextOpponentId, NextOpponentName, NextFixtureIsHome,
                 NextFixtureRoundIndex, NextFixtureDay, DaysUntilNextMatchday, NextAction,
                 blocked, LastChange, AutosaveError,
-                Table, TableClubNames, TableForm, LatestRoundResults, Fixtures, Calendar);
+                Table, TableClubNames, TableForm, LatestRoundResults, Fixtures, PastSeasons, Calendar);
 
         /// <summary>True once every round is played (the boundary roll is next).</summary>
         public bool IsSeasonComplete => HasCareer && RoundsPlayed >= RoundCount;
@@ -317,4 +323,5 @@ namespace TacticalDirector.ClientApp
 // | 1.4     | 2026-12-27 | —      | Club position lookup and last managed match for the Career Home cards. |
 // | 1.5 | 2026-12-30 | — | Recent form for each club in the table, and the places that lead to Europe or relegation. |
 // | 1.6 | 2026-12-30 | — | Form is latest first; the last match comes from the saved round alone, so LastResultOpponentName is gone. |
+// | 1.7 | 2026-12-31 | — | Finished seasons for the Fixtures page. |
 #endregion

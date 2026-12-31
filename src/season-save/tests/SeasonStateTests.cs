@@ -1,6 +1,7 @@
 // File:     src/season-save/tests/SeasonStateTests.cs
 // Created:  2026-07-25
-// Modified: 2026-12-30 (ERR-030-062: match scores)
+// Modified: 2026-12-31 (FR-SN-036: finished seasons)
+// Modified (prior): 2026-12-30 (ERR-030-062: match scores)
 // Modified (prior): 2026-09-08
 // Author:   —
 // Spec:     Season & Competition Loop #30 §2.2, §3.3, §5.4/§5.6, FR-SN-009/011/013b/033, KD-4/KD-7;
@@ -462,6 +463,63 @@ namespace TacticalDirector.SeasonSave.Tests
         }
 
         [Test]
+        public void BeginNextSeason_KeepsTheFinishedSeasonAndItsFinalTable()
+        {
+            SeasonState state = NewSeason();
+            Fixture played = state.FixtureAt(0);
+            state.ApplyResult(new MatchResult(played.HomeClubId, played.AwayClubId, 4, 1, 0, 1u));
+            state.MarkFixturePlayed(0, 4, 1);
+            uint[] days = state.Calendar.RoundDaysCopy();
+
+            Roll(state);
+
+            Assert.That(state.PastSeasons.Count, Is.EqualTo(1));
+            SeasonRecord past = state.PastSeasons[0];
+            Assert.That(past.SeasonNumber, Is.EqualTo(0));
+            Assert.That(past.Fixtures.Count, Is.EqualTo(state.FixtureCount));
+            Assert.That(past.Fixtures[0].HomeGoals, Is.EqualTo(4));
+            Assert.That(past.Fixtures[0].AwayGoals, Is.EqualTo(1));
+            Assert.That(past.Calendar.RoundDaysCopy(), Is.EqualTo(days));
+            Assert.That(past.Calendar.IsSeasonComplete, Is.True);
+
+            // Playing on must not change the finished season.
+            state.MarkFixturePlayed(0, 2, 2);
+            Assert.That(past.Fixtures[0].HomeGoals, Is.EqualTo(4));
+            Assert.That(state.Clone().FieldsEqual(state), Is.True, "a copy keeps finished seasons");
+        }
+
+        [Test]
+        public void BeginNextSeason_DropsTheOldestSeasonAtTheLimit()
+        {
+            SeasonState state = NewSeason();
+            for (int i = 0; i <= SeasonLoopConstants.PAST_SEASON_LIMIT; i++) Roll(state);
+
+            Assert.That(state.PastSeasons.Count, Is.EqualTo(SeasonLoopConstants.PAST_SEASON_LIMIT));
+            Assert.That(state.PastSeasons[0].SeasonNumber, Is.EqualTo(1), "season 0 made room");
+            Assert.That(state.PastSeasons.Last().SeasonNumber, Is.EqualTo(state.SeasonNumber - 1));
+        }
+
+        [Test]
+        public void Constructor_RejectsTooManyOrUnorderedFinishedSeasons()
+        {
+            SeasonState state = NewSeason();
+            SeasonRecord Record(int number) => new SeasonRecord(number, state.Fixtures.ToArray(), state.Calendar.RoundDaysCopy());
+            void Build(params SeasonRecord[] past) => _ = new SeasonState(1UL, 20, 10, FourClubs, state.Fixtures.ToArray(),
+                LeagueTable.Empty(FourClubs), state.Calendar, state.Board, past);
+
+            Assert.DoesNotThrow(() => Build(Record(3), Record(4)));
+            Assert.Throws<System.ArgumentException>(() => Build(Record(4), Record(3)));
+            Assert.Throws<System.ArgumentException>(() => Build(Record(4), Record(4)));
+            Assert.Throws<System.ArgumentException>(() => Build(Record(20)), "a finished season is before the current one");
+            Assert.Throws<System.ArgumentException>(() => Build(Record(3), null));
+            Assert.Throws<System.ArgumentException>(
+                () => Build(Enumerable.Range(0, SeasonLoopConstants.PAST_SEASON_LIMIT + 1).Select(Record).ToArray()));
+        }
+
+        private static void Roll(SeasonState state) => state.BeginNextSeason(
+            state.Seed + 1, FixtureScheduler.Generate(FourClubs, state.Seed + 1), state.Calendar.ShiftedToNextSeason(30u));
+
+        [Test]
         public void BeginNextSeason_RejectsMismatchedFixtureCount()
         {
             SeasonState state = NewSeason();
@@ -629,13 +687,13 @@ namespace TacticalDirector.SeasonSave.Tests
             // two-run determinism lock (FR-SN-030) assert against. A field added here but omitted from
             // BOTH the codec and FieldsEqual makes the round-trip pass while the save silently drops it —
             // invisible in-process, surfacing only as a corrupted season after a reload. This count trips
-            // first. (8 = _clubIds + _fixtures + the six auto-property backing fields: Seed, SeasonNumber,
-            // ManagedClubId, Table, Calendar, Board.)
+            // first. (10 = _clubIds + _fixtures + _pastSeasons + the seven auto-property backing fields: Seed,
+            // SeasonNumber, ManagedClubId, Table, Calendar, Board and PastSeasons, the read-only view of _pastSeasons.)
             int fieldCount = typeof(SeasonState)
                 .GetFields(System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
                 .Length;
 
-            Assert.AreEqual(8, fieldCount,
+            Assert.AreEqual(10, fieldCount,
                 "SeasonState instance field count changed. If you added serialized season state, extend " +
                 "FieldsEqual + Clone + the T1 SeasonStateCodec, then update this count.");
         }
@@ -645,10 +703,11 @@ namespace TacticalDirector.SeasonSave.Tests
         // four Fixture columns inline) and delegates to SeasonCalendar.FieldsEqual and
         // LeagueTable.FieldsEqual (which hand-enumerates nine LeagueTableRow columns). So the guard above
         // is necessary but NOT sufficient: a column added to any aggregate leaves SeasonState's own count
-        // at 8, the guard stays green, FieldsEqual silently ignores the column, and the FR-SN-022
+        // unchanged, the guard stays green, FieldsEqual silently ignores the column, and the FR-SN-022
         // round-trip passes while the codec drops it. Every traversed type needs its own count.
         [TestCase(typeof(LeagueTableRow), 9)]
         [TestCase(typeof(Fixture), 6)]
+        [TestCase(typeof(SeasonRecord), 3)]
         [TestCase(typeof(SeasonCalendar), 2)]
         [TestCase(typeof(BoardState), 2)]
         [TestCase(typeof(BoardObjective), 1)]
@@ -686,4 +745,5 @@ namespace TacticalDirector.SeasonSave.Tests
 // | 1.4     | 2026-09-08 | —      | Regression coverage for invalid club ids and observed board positions. |
 // | 1.5     | 2026-09-08 | —      | Regression coverage for default board-objective rejection. |
 // | 1.6     | 2026-12-30 | —      | ERR-030-062: scores on played fixtures. |
+// | 1.7     | 2026-12-31 | —      | FR-SN-036: finished seasons are kept, limited, ordered and copied. |
 #endregion

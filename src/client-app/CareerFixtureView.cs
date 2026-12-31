@@ -1,6 +1,7 @@
 // File:     src/client-app/CareerFixtureView.cs
 // Created:  2026-11-19
-// Modified: 2026-12-30 (the result of a played match)
+// Modified: 2026-12-31 (past seasons, league places and headlines on Fixtures)
+// Modified (prior): 2026-12-30 (the result of a played match)
 // Modified (prior): 2026-11-19
 // Author:   —
 // Spec:     Season & Competition Loop #30 §2.2, UI / Client Framework #38 §3.1, Code Standards #20
@@ -34,9 +35,12 @@ namespace TacticalDirector.ClientApp
         /// <summary>The full-time result (valid when <see cref="IsPlayed"/>).</summary>
         public readonly MatchResult Result;
 
+        /// <summary>The managed club's 1-based league place after this round; 0 until the match is played.</summary>
+        public readonly int PlaceAfter;
+
         internal CareerFixtureView(
             int roundIndex, uint worldDay, int opponentId, string opponentName, bool isHome, bool isPlayed,
-            in MatchResult result)
+            in MatchResult result, int placeAfter)
         {
             RoundIndex = roundIndex;
             WorldDay = worldDay;
@@ -45,6 +49,7 @@ namespace TacticalDirector.ClientApp
             IsHome = isHome;
             IsPlayed = isPlayed;
             Result = result;
+            PlaceAfter = placeAfter;
         }
     }
 }
@@ -53,4 +58,5 @@ namespace TacticalDirector.ClientApp
 // | Version | Date       | Author | Notes                                          |
 // | 1.0     | 2026-11-19 | —      | Initial managed-club fixture projection.        |
 // | 1.1     | 2026-12-30 | —      | A played match carries its result.              |
+// | 1.2     | 2026-12-31 | —      | The managed club's league place after the match. |
 #endregion

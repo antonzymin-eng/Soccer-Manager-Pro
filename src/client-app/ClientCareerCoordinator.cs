@@ -1,6 +1,7 @@
 // File:     src/client-app/ClientCareerCoordinator.cs
 // Created:  2026-11-03
-// Modified: 2026-12-31
+// Modified: 2026-12-31 (PR #607 review: delete only the confirmed save)
+// Modified (prior): 2026-12-31
 // Modified (prior): 2026-12-21
 // Modified (prior): 2026-11-18
 // Author:   —
@@ -307,15 +308,18 @@ namespace TacticalDirector.ClientApp
             Begin(() => _loadSource.TryLoad(slot), _flow.EnterLoadedCareer);
         }
 
-        /// <summary>Permanently deletes one save off-thread. The binding asks the player to confirm first.</summary>
+        /// <summary>
+        /// Permanently deletes one save off-thread. <paramref name="confirmed"/> is the picker row that the player
+        /// confirmed; a slot that holds another save by then is left alone, with the reason.
+        /// </summary>
         /// <exception cref="InvalidOperationException">The slot is empty, or the picker is not open and idle.</exception>
-        public void DeleteSave(CareerSaveSlot slot)
+        public void DeleteSave(CareerSlotSummary confirmed)
         {
             RequireScreen(ClientScreens.LoadCareer);
-            if (!Enum.IsDefined(typeof(CareerSaveSlot), slot)) throw new ArgumentOutOfRangeException(nameof(slot));
-            if (Load.Slots[(int)slot].State == CareerSlotState.Empty)
+            if (!Enum.IsDefined(typeof(CareerSaveSlot), confirmed.Slot)) throw new ArgumentOutOfRangeException(nameof(confirmed));
+            if (confirmed.State == CareerSlotState.Empty)
                 throw new InvalidOperationException("There is no save to delete.");
-            Begin(() => _loadSource.TryDelete(slot));
+            Begin(() => _loadSource.TryDelete(in confirmed));
         }
 
         /// <summary>Loads the latest loadable slot directly; does not route through the picker.</summary>
@@ -701,4 +705,5 @@ namespace TacticalDirector.ClientApp
 // | 1.12 | 2026-12-21 | — | Publish the career squad snapshot and route both read-only screens. |
 // | 1.13 | 2026-12-21 | — | Expose read-only registrations and require a complete flow at attachment. |
 // | 1.14 | 2026-12-31 | — | Delete a save from the Load Career picker. |
+// | 1.15 | 2026-12-31 | — | PR #607 review: DeleteSave takes the confirmed picker row. |
 #endregion

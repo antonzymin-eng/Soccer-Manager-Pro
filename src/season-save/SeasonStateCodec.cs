@@ -1,6 +1,7 @@
 // File:     src/season-save/SeasonStateCodec.cs
 // Created:  2026-07-25
-// Modified: 2026-12-30 (ERR-030-062: format 2, match scores)
+// Modified: 2026-12-31 (FR-SN-036: finished seasons)
+// Modified (prior): 2026-12-30 (ERR-030-062: format 2, match scores)
 // Modified (prior): 2026-07-25
 // Author:   —
 // Spec:     Season & Competition Loop #30 §3.6 (season-state sub-blob codec), Appendix B (byte layout),
@@ -13,6 +14,7 @@
 //           so the codec is exhaustively unit-testable in memory.
 
 using System;
+using System.Collections.Generic;
 
 using TacticalDirector.DeterministicSim;
 
@@ -79,7 +81,12 @@ namespace TacticalDirector.SeasonSave
                      + 4                                     // 8  calendar.nextRoundIndex
                      + 4 + roundDays.Length * BytesPerRoundDay // 8 calendar.roundCount + roundToDay[]
                      + 4 + rows.Count * BytesPerTableRow      // 9  tableRowCount + 10 tableRows[]
-                     + 4 + 4;                                 // 11 board (targetPosition, jobSecurity)
+                     + 4 + 4                                  // 11 board (targetPosition, jobSecurity)
+                     + 4;                                     // 12 pastSeasonCount
+            foreach (SeasonRecord past in state.PastSeasons)  // 13 pastSeasons[]
+            {
+                size += 4 + 4 + past.Fixtures.Count * BytesPerFixture + 4 + past.Calendar.RoundCount * BytesPerRoundDay;
+            }
 
             byte[] buf = new byte[size];
             int o = 0;
@@ -95,24 +102,10 @@ namespace TacticalDirector.SeasonSave
                 CanonicalSerializer.WriteI32(buf, ref o, clubIds[i]);
             }
 
-            CanonicalSerializer.WriteU32(buf, ref o, (uint)fixtures.Count);
-            for (int i = 0; i < fixtures.Count; i++)
-            {
-                Fixture f = fixtures[i];
-                CanonicalSerializer.WriteI32(buf, ref o, f.RoundIndex);
-                CanonicalSerializer.WriteI32(buf, ref o, f.HomeClubId);
-                CanonicalSerializer.WriteI32(buf, ref o, f.AwayClubId);
-                CanonicalSerializer.WriteU8(buf, ref o, f.Played ? FixturePlayed : FixtureNotPlayed);
-                CanonicalSerializer.WriteI32(buf, ref o, f.HomeGoals);
-                CanonicalSerializer.WriteI32(buf, ref o, f.AwayGoals);
-            }
+            WriteFixtures(buf, ref o, fixtures);
 
             CanonicalSerializer.WriteI32(buf, ref o, state.Calendar.NextRoundIndex);
-            CanonicalSerializer.WriteU32(buf, ref o, (uint)roundDays.Length);
-            for (int i = 0; i < roundDays.Length; i++)
-            {
-                CanonicalSerializer.WriteU32(buf, ref o, roundDays[i]);
-            }
+            WriteRoundDays(buf, ref o, roundDays);
 
             CanonicalSerializer.WriteU32(buf, ref o, (uint)rows.Count);
             for (int i = 0; i < rows.Count; i++)
@@ -131,6 +124,14 @@ namespace TacticalDirector.SeasonSave
 
             CanonicalSerializer.WriteI32(buf, ref o, state.Board.Objective.TargetPositionOrBetter);
             CanonicalSerializer.WriteI32(buf, ref o, state.Board.JobSecurityPerMille);
+
+            CanonicalSerializer.WriteU32(buf, ref o, (uint)state.PastSeasons.Count);
+            foreach (SeasonRecord past in state.PastSeasons)
+            {
+                CanonicalSerializer.WriteI32(buf, ref o, past.SeasonNumber);
+                WriteFixtures(buf, ref o, past.Fixtures);
+                WriteRoundDays(buf, ref o, past.Calendar.RoundDaysCopy());
+            }
 
             if (o != buf.Length)
             {
@@ -196,49 +197,11 @@ namespace TacticalDirector.SeasonSave
                 clubIds[i] = CanonicalSerializer.ReadI32(blob, ref o);
             }
 
-            int fixtureCount = ReadCount(blob, ref o, len, BytesPerFixture, "fixture");
-            var fixtures = new Fixture[fixtureCount];
-            for (int i = 0; i < fixtureCount; i++)
-            {
-                int round = CanonicalSerializer.ReadI32(blob, ref o);
-                int home = CanonicalSerializer.ReadI32(blob, ref o);
-                int away = CanonicalSerializer.ReadI32(blob, ref o);
-                byte played = CanonicalSerializer.ReadU8(blob, ref o);
-                if (played != FixtureNotPlayed && played != FixturePlayed)
-                {
-                    throw new InvalidOperationException(
-                        "Season state fixture " + i + " has played flag " + played +
-                        " — neither 0 nor 1; corrupt save.");
-                }
-
-                int homeGoals = CanonicalSerializer.ReadI32(blob, ref o);
-                int awayGoals = CanonicalSerializer.ReadI32(blob, ref o);
-
-                // The Fixture type is the fail-loud gate for a negative round, a self-fixture or a
-                // negative goal count.
-                var fixture = new Fixture(round, home, away);
-                if (played == FixturePlayed)
-                {
-                    fixture = fixture.MarkPlayed(homeGoals, awayGoals);
-                }
-                else if (homeGoals != 0 || awayGoals != 0)
-                {
-                    throw new InvalidOperationException(
-                        "Season state fixture " + i + " is not played but has the score " + homeGoals +
-                        "-" + awayGoals + " — corrupt save.");
-                }
-
-                fixtures[i] = fixture;
-            }
+            Fixture[] fixtures = ReadFixtures(blob, ref o, len);
 
             Require(o, 4, len, "calendar cursor");
             int nextRoundIndex = CanonicalSerializer.ReadI32(blob, ref o);
-            int roundCount = ReadCount(blob, ref o, len, BytesPerRoundDay, "calendar round");
-            var roundDays = new uint[roundCount];
-            for (int i = 0; i < roundCount; i++)
-            {
-                roundDays[i] = CanonicalSerializer.ReadU32(blob, ref o);
-            }
+            uint[] roundDays = ReadRoundDays(blob, ref o, len);
 
             // SeasonCalendar.Create is the fail-loud gate for an empty / non-ascending day mapping and
             // an out-of-range cursor.
@@ -279,6 +242,18 @@ namespace TacticalDirector.SeasonSave
             int targetPosition = CanonicalSerializer.ReadI32(blob, ref o);
             int jobSecurity = CanonicalSerializer.ReadI32(blob, ref o);
 
+            // SeasonRecord and the SeasonState constructor are the fail-loud gates for the finished seasons' rounds,
+            // order and number.
+            int pastCount = ReadCount(blob, ref o, len, 4 + 4 + BytesPerFixture + 4 + BytesPerRoundDay, "past season");
+            var pastSeasons = new SeasonRecord[pastCount];
+            for (int i = 0; i < pastCount; i++)
+            {
+                Require(o, 4, len, "past season number");
+                int pastNumber = CanonicalSerializer.ReadI32(blob, ref o);
+                Fixture[] pastFixtures = ReadFixtures(blob, ref o, len);
+                pastSeasons[i] = new SeasonRecord(pastNumber, pastFixtures, ReadRoundDays(blob, ref o, len));
+            }
+
             // ── Trailing-byte guard (FR-SN-023 / F3) ──────────────────────────────────
             if (o != len)
             {
@@ -302,12 +277,89 @@ namespace TacticalDirector.SeasonSave
                 fixtures,
                 LeagueTable.FromRows(rows),
                 calendar,
-                board);
+                board,
+                pastSeasons);
             state.RequireTableMatchesScores();
             return state;
         }
 
         // ── Helpers ───────────────────────────────────────────────────────────────────
+
+        private static void WriteFixtures(byte[] buf, ref int o, IReadOnlyList<Fixture> fixtures)
+        {
+            CanonicalSerializer.WriteU32(buf, ref o, (uint)fixtures.Count);
+            for (int i = 0; i < fixtures.Count; i++)
+            {
+                Fixture f = fixtures[i];
+                CanonicalSerializer.WriteI32(buf, ref o, f.RoundIndex);
+                CanonicalSerializer.WriteI32(buf, ref o, f.HomeClubId);
+                CanonicalSerializer.WriteI32(buf, ref o, f.AwayClubId);
+                CanonicalSerializer.WriteU8(buf, ref o, f.Played ? FixturePlayed : FixtureNotPlayed);
+                CanonicalSerializer.WriteI32(buf, ref o, f.HomeGoals);
+                CanonicalSerializer.WriteI32(buf, ref o, f.AwayGoals);
+            }
+        }
+
+        private static Fixture[] ReadFixtures(byte[] blob, ref int o, int total)
+        {
+            int fixtureCount = ReadCount(blob, ref o, total, BytesPerFixture, "fixture");
+            var fixtures = new Fixture[fixtureCount];
+            for (int i = 0; i < fixtureCount; i++)
+            {
+                int round = CanonicalSerializer.ReadI32(blob, ref o);
+                int home = CanonicalSerializer.ReadI32(blob, ref o);
+                int away = CanonicalSerializer.ReadI32(blob, ref o);
+                byte played = CanonicalSerializer.ReadU8(blob, ref o);
+                if (played != FixtureNotPlayed && played != FixturePlayed)
+                {
+                    throw new InvalidOperationException(
+                        "Season state fixture " + i + " has played flag " + played +
+                        " — neither 0 nor 1; corrupt save.");
+                }
+
+                int homeGoals = CanonicalSerializer.ReadI32(blob, ref o);
+                int awayGoals = CanonicalSerializer.ReadI32(blob, ref o);
+
+                // The Fixture type is the fail-loud gate for a negative round, a self-fixture or a
+                // negative goal count.
+                var fixture = new Fixture(round, home, away);
+                if (played == FixturePlayed)
+                {
+                    fixture = fixture.MarkPlayed(homeGoals, awayGoals);
+                }
+                else if (homeGoals != 0 || awayGoals != 0)
+                {
+                    throw new InvalidOperationException(
+                        "Season state fixture " + i + " is not played but has the score " + homeGoals +
+                        "-" + awayGoals + " — corrupt save.");
+                }
+
+                fixtures[i] = fixture;
+            }
+
+            return fixtures;
+        }
+
+        private static void WriteRoundDays(byte[] buf, ref int o, uint[] roundDays)
+        {
+            CanonicalSerializer.WriteU32(buf, ref o, (uint)roundDays.Length);
+            for (int i = 0; i < roundDays.Length; i++)
+            {
+                CanonicalSerializer.WriteU32(buf, ref o, roundDays[i]);
+            }
+        }
+
+        private static uint[] ReadRoundDays(byte[] blob, ref int o, int total)
+        {
+            int roundCount = ReadCount(blob, ref o, total, BytesPerRoundDay, "calendar round");
+            var roundDays = new uint[roundCount];
+            for (int i = 0; i < roundCount; i++)
+            {
+                roundDays[i] = CanonicalSerializer.ReadU32(blob, ref o);
+            }
+
+            return roundDays;
+        }
 
         // Reads a u32 length prefix and refuses a count whose elements could not possibly be backed by
         // the bytes that remain. The bound is expressed in ELEMENTS (`remaining / bytesPerElement`)
@@ -359,4 +411,5 @@ namespace TacticalDirector.SeasonSave
 // |         |            |        | throws (the fail-loud seam documented only its summary).           |
 // | 1.2     | 2026-12-30 | —      | ERR-030-062: format 2 — each fixture carries its score, and the    |
 // |         |            |        | scores must add up to the table on both encode and decode.         |
+// | 1.3     | 2026-12-31 | —      | Format 3 (FR-SN-036): finished seasons after the board; fixture and round-day blocks share helpers. |
 #endregion

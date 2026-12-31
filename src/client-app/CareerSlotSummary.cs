@@ -1,6 +1,7 @@
 // File:     src/client-app/CareerSlotSummary.cs
 // Created:  2026-10-18
-// Modified: 2026-12-31
+// Modified: 2026-12-31 (PR #607 review: delete only the confirmed save)
+// Modified (prior): 2026-12-31
 // Modified (prior): 2026-10-18
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P7 (D-P7-2), Code Standards #20
@@ -103,6 +104,14 @@ namespace TacticalDirector.ClientApp
             new CareerSlotSummary(Slot, State, Sequence, SeasonSaveFormatVersion, WorldSeed, ManagedClubId,
                 ManagedClubName, SeasonNumber, WorldDay, RoundsPlayed, RoundCount, LeaguePosition, savedAtUtc);
 
+        /// <summary>
+        /// Whether <paramref name="other"/> describes the same write of the same slot. A damaged slot has no recorded
+        /// facts, so only its file time tells two saves apart.
+        /// </summary>
+        internal bool IsSameSave(in CareerSlotSummary other) => Slot == other.Slot && State == other.State &&
+            Sequence == other.Sequence && WorldSeed == other.WorldSeed && ManagedClubId == other.ManagedClubId &&
+            SavedAtUtc == other.SavedAtUtc;
+
         /// <summary>True when the slot can be loaded.</summary>
         public bool IsLoadable => State == CareerSlotState.Ready;
     }
@@ -112,4 +121,5 @@ namespace TacticalDirector.ClientApp
 // | Version | Date       | Author | Notes                                                          |
 // | 1.0     | 2026-10-18 | —      | Initial creation (§5-P7): the picker row.                      |
 // | 1.1     | 2026-12-31 | —      | The time the save was written, for display.                    |
+// | 1.2     | 2026-12-31 | —      | PR #607 review: compare two reads of a slot.                   |
 #endregion

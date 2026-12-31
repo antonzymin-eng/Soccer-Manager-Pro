@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0UiConstants.cs
 // Created:  2026-10-08
-// Modified: 2026-12-30 (Career Home form, named absences and club badge colours)
+// Modified: 2026-12-31 (Fixtures: filters, past seasons and match details)
+// Modified (prior): 2026-12-30 (Career Home form, named absences and club badge colours)
 // Modified (prior): 2026-12-29 (uniform placeholders)
 // Modified (prior): 2026-12-29 (Main Menu green, emblem and pop-ups)
 // Modified (prior): 2026-12-29 (ball size on the match pitch)
@@ -206,6 +207,14 @@ namespace TacticalDirector.MatchClientUnity
         internal const float BADGE_BRIGHTNESS = 0.474f;
         /// <summary>[FIXED] Upcoming fixtures listed on Career Home after the next match (mockup 5).</summary>
         internal const int COMING_UP_COUNT = 5;
+        /// <summary>[EST] Side of a check box at 100% text.</summary>
+        internal const int CHECK_SIZE = 18;
+        /// <summary>[EST] Space between a check box's outline and its mark.</summary>
+        internal const int CHECK_INSET = 4;
+        /// <summary>[EST] Minimum width of the match details on Fixtures.</summary>
+        internal const int MATCH_COLUMN_MIN = 480;
+        /// <summary>[EST] Width of the fixture list at 100% text: its filters fit on one line, and the details get the rest.</summary>
+        internal const int FIXTURE_COLUMN_WIDTH = 728;
         /// <summary>[FIXED] Bar, footer and column heading surface (#071a2b, mockup --bg-1).</summary>
         internal static readonly Color BAR_COLOR = Hex(0x071a2b);
         /// <summary>[FIXED] Card and bar borders: white at 10% (mockup --line-2) over the card surface.</summary>
@@ -282,4 +291,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.7     | 2026-12-29 | —      | Uniform size on New Career. |
 // | 1.8 | 2026-12-30 | — | Career Home: form marks, named absences, the league table's zone colours and legend, and club badge hues. |
 // | 1.9 | 2026-12-31 | — | Load career window width and save card badge. |
+// | 1.19 | 2026-12-31 | — | Check boxes and the Fixtures column widths. |
 #endregion

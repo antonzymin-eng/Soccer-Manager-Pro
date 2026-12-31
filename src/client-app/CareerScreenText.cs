@@ -1,6 +1,7 @@
 // File:     src/client-app/CareerScreenText.cs
 // Created:  2026-11-03
-// Modified: 2026-12-31 (save cards and delete confirmation)
+// Modified: 2026-12-31 (past seasons, league places and headlines on Fixtures)
+// Modified (prior): 2026-12-31 (save cards and delete confirmation)
 // Modified (prior): 2026-12-30 (scores of played fixtures)
 // Modified (prior): 2026-12-30 (dates instead of day numbers; Career Home wording from the mockup)
 // Modified (prior): 2026-12-29 (New Career sections, with placeholders for club data that is not built)
@@ -150,10 +151,31 @@ namespace TacticalDirector.ClientApp
             R("schedule.previous", "Previous week"), R("schedule.current", "Current week"), R("schedule.next", "Next week"),
             R("schedule.week", "{0} to {1}", "SS"),
             R("fixtures.number", "{0}", "I"), R("fixtures.heading", "Matchday {0}", "I"), R("fixtures.next", "Next"),
-            R("fixtures.matchday", "Matchday"), R("fixtures.date", "Date"), R("fixtures.venue", "Venue"),
-            R("fixtures.opponent", "Opponent"), R("fixtures.status", "Status"), R("fixtures.count", "{0} of {1} played", "II"),
-            R("compare.position", "Position"), R("compare.points", "Points"), R("compare.goals_for", "Goals for"),
-            R("compare.goals_against", "Goals against"),
+            R("fixtures.matchday", "Matchday"), R("fixtures.date", "Date"), R("fixtures.venue", "Home / Away"),
+            R("fixtures.opponent", "Opponent"), R("fixtures.score", "Score"), R("fixtures.count", "{0} of {1} played", "II"),
+            R("fixtures.finished", "Season finished: {0}", "S"), R("fixtures.season", "Season {0}", "I"),
+            R("fixtures.older", "<"), R("fixtures.newer", ">"), R("fixtures.all", "All"),
+            R("fixtures.league", "League"), R("fixtures.cup", "National cup"), R("fixtures.europe", "European cups"),
+            R("fixtures.none", "No matches for these filters."),
+            R("fixtures.scorers", "Goalscorers"), R("fixtures.performers", "Best performers"),
+            R("fixtures.statistics", "Match statistics"), R("fixtures.media", "Media coverage"),
+            R("performer.player", "Player"), R("performer.rating", "Rating"), R("performer.highlights", "Highlights"),
+            R("media.national", "National press"), R("media.local", "Local press"), R("media.club", "Club news"),
+            R("media.goalless", "No goals between {0} and {1}", "SS"), R("media.draw", "{0} and {1} draw {2}-{3}", "SSII"),
+            R("media.win", "{0} beat {1} {2}-{3}", "SSII"), R("media.win.big", "Big win: {0} beat {1} {2}-{3}", "SSII"),
+            R("media.loss", "{1} beat {0} {2}-{3}", "SSII"), R("media.loss.big", "Heavy defeat: {1} beat {0} {2}-{3}", "SSII"),
+            R("media.table.top", "{0} go top of the table", "S"), R("media.table.stay_top", "{0} stay top of the table", "S"),
+            R("media.table.first", "{0} start the season in {1} place", "SS"), R("media.table.up", "{0} climb to {1} place", "SS"),
+            R("media.table.down", "{0} drop to {1} place", "SS"), R("media.table.same", "{0} stay in {1} place", "SS"),
+            R("media.run.wins", "{0}: {1} wins in a row", "SI"), R("media.run.losses", "{0}: {1} defeats in a row", "SI"),
+            R("media.run.first_win", "{0} win after {1} matches without a victory", "SI"),
+            R("media.run.first_loss", "{0} lose after {1} matches without a defeat", "SI"),
+            R("media.run.unbeaten", "{0}: {1} matches without a defeat", "SI"), R("media.run.winless", "{0}: {1} matches without a win", "SI"),
+            R("media.won.home", "{0} win in front of their own fans", "S"), R("media.won.away", "{0} win away from home", "S"),
+            R("media.lost.home", "{0} lose in front of their own fans", "S"), R("media.lost.away", "{0} lose away from home", "S"),
+            R("media.drew.home", "{0} draw in front of their own fans", "S"), R("media.drew.away", "{0} draw away from home", "S"),
+            R("compare", "Season so far"), R("compare.points", "Points"), R("compare.goals_for", "Goals scored per match"),
+            R("compare.goals_against", "Goals conceded per match"), R("compare.rate", "{0}.{1}", "II"),
             R("schedule.today", "{0} (today)", "S"),
             R("schedule.fixture", "{0} | {1} ({2}) | {3}", "SSSS"),
             R("schedule.free", "{0} | No club fixture", "S"),
@@ -439,6 +461,15 @@ namespace TacticalDirector.ClientApp
             return Label(difference > 0 ? "outcome.won" : difference < 0 ? "outcome.lost" : "outcome.drawn");
         }
 
+        /// <summary>Goals per match to one decimal place; a dash before the first match.</summary>
+        public string PerMatch(string cell, int goals, int played)
+        {
+            if (played == 0) return Label("club.blank");
+            const int TENTHS = 10;
+            int rate = (goals * TENTHS + played / 2) / played;
+            return Text.Format(cell, "compare.rate", rate / TENTHS, rate % TENTHS);
+        }
+
         /// <summary>Heading for the latest completed round, or the plain title until scores are available.</summary>
         public string ResultsHeading(in CareerHomeViewModel home) => !home.HasCareer || home.LatestRoundResults.Count == 0
             ? Label("results.title") : Text.Format("results", "results", home.RoundsPlayed);
@@ -704,4 +735,5 @@ namespace TacticalDirector.ClientApp
 // | 1.18 | 2026-12-30 | — | Owner review of Career Home: dates replace day numbers, ordinal places, named absences, form letters, table zones and the mockup's labels; the (you) mark, the countdown and the standings row count are gone. |
 // | 1.19 | 2026-12-30 | — | Played fixtures show their score and outcome; form is latest on the left. |
 // | 1.20 | 2026-12-31 | — | Save cards on Load Career: club, slot, time saved, career facts, why a save cannot be loaded, and the delete confirmation. |
+// | 1.21 | 2026-12-31 | — | Fixtures: score column, filters, past seasons, match detail sections, headlines and goals per match. |
 #endregion

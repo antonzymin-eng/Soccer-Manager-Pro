@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/CareerScreensTests.cs
 // Created:  2026-10-18
-// Modified: 2026-12-30 (scores after a load; form latest first)
+// Modified: 2026-12-31 (finished seasons)
+// Modified (prior): 2026-12-30 (scores after a load; form latest first)
 // Modified (prior): 2026-12-30 (recent form; coloured table places)
 // Modified (prior): 2026-12-29 (New Career starting finances)
 // Modified (prior): 2026-12-29 (New Career club details)
@@ -371,6 +372,40 @@ namespace TacticalDirector.ClientApp.Tests
             AssertForm(source.Project(), before.Concat(holder.Current.Loop.MatchOutcomes));
         }
 
+        [Test]
+        public void CareerHome_KeepsFinishedSeasonsWithTheirPlaces()
+        {
+            using var temp = new TempSlots();
+            var holder = new CareerSessionHolder();
+            CareerSession session = CareerTestSupport.StartQuick(temp.Slots);
+            holder.Set(session);
+            var source = new CareerHomeSource(holder);
+            Assert.AreEqual(0, source.Project().PastSeasons.Count);
+
+            CareerTestSupport.ProgressUntil(session, CareerProgressAction.StartNextSeason);
+            CareerHomeViewModel finished = source.Project();
+            for (int i = 0; i < finished.Fixtures.Count; i++)
+                Assert.That(finished.Fixtures[i].PlaceAfter, Is.InRange(1, finished.Table.Count));
+            Assert.AreEqual(finished.LeaguePosition, finished.Fixtures[finished.Fixtures.Count - 1].PlaceAfter,
+                "the last match leaves the club where the table has it.");
+
+            session.Progress();
+            CareerHomeViewModel home = source.Project();
+            Assert.AreEqual(1, home.PastSeasons.Count);
+            CareerPastSeason past = home.PastSeasons[0];
+            Assert.AreEqual(finished.SeasonNumber, past.SeasonNumber);
+            for (int place = 1; place <= finished.Table.Count; place++)
+                Assert.AreEqual(place, past.FinalPlaceOf(finished.Table[place - 1].ClubId));
+            Assert.AreEqual(0, past.FinalPlaceOf(-1), "an unknown club has no place.");
+            Assert.AreEqual(finished.Fixtures.Count, past.Fixtures.Count);
+            for (int i = 0; i < past.Fixtures.Count; i++)
+                Assert.AreEqual(finished.Fixtures[i], past.Fixtures[i]);
+            Assert.AreEqual(0, home.Fixtures[0].PlaceAfter, "no place before the match is played.");
+
+            session.Progress();
+            Assert.AreSame(home.PastSeasons, source.Project().PastSeasons, "an ordinary day does not project them again.");
+        }
+
         private static void AssertForm(in CareerHomeViewModel view, IEnumerable<MatchResult> outcomes)
         {
             MatchResult[] played = outcomes.ToArray();
@@ -691,4 +726,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.11 | 2026-12-29 | — | New Career: the money shown is the money the career starts with. |
 // | 1.12 | 2026-12-30 | — | Career Home: the last five results of every club, on both sides and across a season roll; the places that lead to Europe and relegation. |
 // | 1.13 | 2026-12-30 | — | Form is latest first, and a load keeps every score. |
+// | 1.14 | 2026-12-31 | — | Finished seasons and the league place after each match. |
 #endregion

@@ -1,7 +1,8 @@
 # Season & Competition Loop Specification #30 — Section 6: Performance
 
 **Created:** July 22, 2026
-**Last Updated:** December 30, 2026 (v0.3 — ERR-030-062: fixture size with scores)
+**Last Updated:** December 31, 2026 (v0.4 — ERR-030-063: size of finished seasons)
+**Last Updated (prior):** December 30, 2026 (v0.3 — ERR-030-062: fixture size with scores)
 **Last Updated (prior):** July 22, 2026 (v0.2 — section-file PASS-1 fixes, §9.3)
 **Version:** 0.3
 **Status:** APPROVED
@@ -31,6 +32,8 @@ budget; the season loop's own per-fixture work (`ApplyResult`, one event record)
 - **Fixtures:** `N·(N−1)` for `N` clubs — a 20-club league is 380 fixtures of 21 bytes, about 8 KB serialized (scores are 3 KB of it). The
   fixture list is generated once per season and serialized (KD-5), read on load; no per-day
   regeneration.
+- **Finished seasons:** the same fixtures plus the round days, 8,144 bytes each for 20 clubs and at most ten, so about
+  81 KB in a career of ten or more seasons (FR-SN-036).
 - **Table:** `N` rows; `OrderedView()` is an `O(N log N)` sort of a copied `N`-row array per call —
   called on demand (a view request), not per tick. For `N ≤ 32` (a comfortable Stage-2 ceiling) this
   is immaterial.
@@ -53,4 +56,5 @@ determinism lock, not a perf gate).
 | 0.1 | 2026-07-22 | — | Initial performance analysis: world-tick cadence, sizing, no per-tick perf gate. |
 | 0.2 | 2026-07-22 | — | Section-file PASS-1: whole-round resolution (KD-9 / FR-SN-012/013a/013b / §3.4 / ManagedClubId), API-name corrections (`RunTick`→`MatchEnded`, `ResolveByClubId`), `uint` world-day, KD-collision + label reconciliation. See section-9 §9.3. |
 | 0.3 | 2026-12-30 | — | **ERR-030-062**: a fixture is 21 bytes in the save, about 8 KB for 380. |
+| 0.4 | 2026-12-31 | — | **ERR-030-063**: finished seasons take at most about 81 KB in a save. |
 #endregion

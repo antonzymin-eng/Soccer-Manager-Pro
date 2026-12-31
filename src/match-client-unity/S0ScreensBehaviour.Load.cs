@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0ScreensBehaviour.Load.cs
 // Created:  2026-12-31
-// Modified: 2026-12-31
+// Modified: 2026-12-31 (PR #607 review: delete only the confirmed save)
+// Modified (prior): 2026-12-31
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P7 (D-P7-2 save promise, D-10), Code Standards #20
 // Purpose:  Load career: a window with one card per save, and the question before a save is deleted.
@@ -29,7 +30,7 @@ namespace TacticalDirector.MatchClientUnity
         private Selectable _careerLoadHeading;
         private Button _loadBack, _deleteCancel;
         private Text _deleteTarget;
-        private CareerSaveSlot _deleteSlot;
+        private CareerSlotSummary _deleteRow;
 
         private bool IsDeleteOpen => _deletePopUp != null && _deletePopUp.gameObject.activeInHierarchy;
 
@@ -91,15 +92,15 @@ namespace TacticalDirector.MatchClientUnity
             CareerControl(actions, C("delete"), () =>
             {
                 CloseDelete();
-                _career.DeleteSave(_deleteSlot);
+                _career.DeleteSave(_deleteRow);
             }, _deleteScroll, S0UiFactory.ControlKind.Primary);
             _deletePopUp.gameObject.SetActive(false);
         }
 
         private void OpenDelete(CareerSaveSlot slot)
         {
-            _deleteSlot = slot;
-            S0UiFactory.Set(_deleteTarget, _careerText.SaveToDelete(_career.Load.Slots[(int)slot]));
+            _deleteRow = _career.Load.Slots[(int)slot];
+            S0UiFactory.Set(_deleteTarget, _careerText.SaveToDelete(in _deleteRow));
             _deletePopUp.gameObject.SetActive(true);
             // The first pass gives the text its width and the second its wrapped height.
             for (int pass = 0; pass < 2; pass++)
@@ -114,7 +115,7 @@ namespace TacticalDirector.MatchClientUnity
         private void CloseDelete()
         {
             _deletePopUp.gameObject.SetActive(false);
-            Focus(_saveCards[(int)_deleteSlot].Delete);
+            Focus(_saveCards[(int)_deleteRow.Slot].Delete);
         }
 
         private void LayoutLoadCareer()
@@ -162,4 +163,5 @@ namespace TacticalDirector.MatchClientUnity
 #region VersionHistory
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-12-31 | —      | Owner review: save cards in a window smaller than the screen, the reason a save cannot be loaded, and delete with a confirmation. |
+// | 1.1     | 2026-12-31 | —      | PR #607 review: a delete names the save it was confirmed for. |
 #endregion

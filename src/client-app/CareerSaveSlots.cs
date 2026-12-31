@@ -1,6 +1,7 @@
 // File:     src/client-app/CareerSaveSlots.cs
 // Created:  2026-10-18
-// Modified: 2026-12-31 (delete a save; when it was written)
+// Modified: 2026-12-31 (PR #607 review: delete only the confirmed save)
+// Modified (prior): 2026-12-31 (delete a save; when it was written)
 // Modified (prior): 2026-12-22 (#43 T1)
 // Prior-Modified: 2026-11-25
 // Author:   —
@@ -160,13 +161,14 @@ namespace TacticalDirector.ClientApp
 
             if (!hasSave || !hasSidecar || !TryReadSidecar(slot, sidecarPath, out CareerSlotSummary summary))
             {
-                return CareerSlotSummary.Without(slot, CareerSlotState.Damaged);
+                CareerSlotSummary damaged = CareerSlotSummary.Without(slot, CareerSlotState.Damaged);
+                return hasSave ? damaged.WithSavedAt(WrittenAt(savePath)) : damaged;
             }
 
             return summary.WithSavedAt(WrittenAt(savePath));
         }
 
-        // For display only. The write sequence, never this time, decides which save is the latest.
+        // For display, and to notice a changed save before deleting it. The write sequence, never this time, decides which save is the latest.
         private static DateTime WrittenAt(string savePath)
         {
             try
@@ -286,15 +288,22 @@ namespace TacticalDirector.ClientApp
         }
 
         /// <summary>
-        /// Permanently deletes <paramref name="slot"/>'s save and everything recorded about it, so the slot reads as
-        /// <see cref="CareerSlotState.Empty"/>. An empty slot is left as it is.
+        /// Permanently deletes the save that <paramref name="confirmed"/> describes and everything recorded about it, so
+        /// the slot reads as <see cref="CareerSlotState.Empty"/>. Another running game can write the same slot, so the slot
+        /// is read again first and nothing is deleted when it holds something else.
         /// </summary>
-        /// <exception cref="IOException">A file is in use. The save is still there unless it was already deleted.</exception>
-        /// <exception cref="UnauthorizedAccessException">A file may not be deleted.</exception>
-        public void Delete(CareerSaveSlot slot)
+        /// <exception cref="IOException">A file is in use, and the save is still there.</exception>
+        /// <exception cref="UnauthorizedAccessException">A file may not be deleted, and the save is still there.</exception>
+        public CareerDeleteOutcome Delete(in CareerSlotSummary confirmed)
         {
+            CareerSaveSlot slot = confirmed.Slot;
             RequireSlot(slot);
             using var write = _acquireWrite?.Invoke();
+            if (!Describe(slot).IsSameSave(in confirmed))
+            {
+                return CareerDeleteOutcome.SlotChanged;
+            }
+
             string savePath = SavePath(slot);
             string sidecarPath = SidecarPath(slot);
             // Leftovers of an interrupted write go first: with the save gone, the next open would put a backup back.
@@ -308,8 +317,11 @@ namespace TacticalDirector.ClientApp
             // The save is the file most likely to be in use, so it goes before the files that describe it: if it cannot
             // be deleted, the slot still loads. If only the sidecar stays, the slot reads Damaged and can be deleted again.
             DeleteIfPresent(savePath);
-            DeleteIfPresent(sidecarPath);
-            DeleteIfPresent(DamagedSidecarPath(slot));
+            TryDeleteIfPresent(sidecarPath);
+            TryDeleteIfPresent(DamagedSidecarPath(slot));
+            return File.Exists(sidecarPath) || File.Exists(DamagedSidecarPath(slot))
+                ? CareerDeleteOutcome.DeletedWithLeftovers
+                : CareerDeleteOutcome.Deleted;
         }
 
         /// <summary>
@@ -833,4 +845,5 @@ namespace TacticalDirector.ClientApp
 // | 1.11 | 2026-12-22 | — | Carry the competition registry across career save and resume. |
 // | 1.12 | 2026-12-22 | — | Document compatible v8 slots and v9 writes. |
 // | 1.13 | 2026-12-31 | — | Delete a slot; report when each save was written. |
+// | 1.14 | 2026-12-31 | — | PR #607 review: Delete takes the confirmed summary, refuses a changed slot and reports leftovers. |
 #endregion

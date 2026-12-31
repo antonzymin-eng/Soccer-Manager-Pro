@@ -1,6 +1,7 @@
 // File:     src/client-app/ClientAppConstants.cs
 // Created:  2026-08-07
-// Modified: 2026-12-30 (career dates, form and coloured table places)
+// Modified: 2026-12-31 (past seasons, league places and headlines on Fixtures)
+// Modified (prior): 2026-12-30 (career dates, form and coloured table places)
 // Modified (prior): 2026-12-29 (New Career club details)
 // Modified (prior): 2026-12-21
 // Modified (prior): 2026-11-05 (H1: [CROSS] client wage guard)
@@ -41,6 +42,10 @@ namespace TacticalDirector.ClientApp
         public const uint CALENDAR_CYCLE_DAYS = 146097;
         /// <summary>[FIXED] Most recent matches shown as a club's form (mockup 5).</summary>
         public const int FORM_MATCH_COUNT = 5;
+        /// <summary>[EST] Goal difference from which a headline calls a result big.</summary>
+        public const int BIG_WIN_GOALS = 3;
+        /// <summary>[EST] Matches from which a headline mentions a run without a defeat or without a win.</summary>
+        public const int MEDIA_RUN_MATCHES = 3;
         // Shown in the league table only, until #43 owns what a place leads to. Counted from each end of the table, so
         // they fit today's 20 clubs and the planned 16.
         /// <summary>[EST] Places, from first, that lead to the first European cup (Ukraine 2026/27: the champion).</summary>
@@ -150,4 +155,5 @@ namespace TacticalDirector.ClientApp
 // | 1.5 | 2026-12-21 | — | Allocate the two PM-2 squad screen identities. |
 // | 1.6 | 2026-12-29 | — | AGE_TENTHS and CLUB_OUTLOOK_BANDS for the New Career club details. |
 // | 1.7 | 2026-12-30 | — | The date of world day 0, the calendar cycle, FORM_MATCH_COUNT and the coloured places of the league table. |
+// | 1.8 | 2026-12-31 | — | BIG_WIN_GOALS and MEDIA_RUN_MATCHES for match headlines. |
 #endregion
