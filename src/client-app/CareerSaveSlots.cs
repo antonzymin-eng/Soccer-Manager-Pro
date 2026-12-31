@@ -1,6 +1,7 @@
 // File:     src/client-app/CareerSaveSlots.cs
 // Created:  2026-10-18
-// Modified: 2026-12-22 (#43 T1)
+// Modified: 2026-12-31 (delete a save; when it was written)
+// Modified (prior): 2026-12-22 (#43 T1)
 // Prior-Modified: 2026-11-25
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P7 (D-P7-2 save promise, D-10 breakable
@@ -162,7 +163,24 @@ namespace TacticalDirector.ClientApp
                 return CareerSlotSummary.Without(slot, CareerSlotState.Damaged);
             }
 
-            return summary;
+            return summary.WithSavedAt(WrittenAt(savePath));
+        }
+
+        // For display only. The write sequence, never this time, decides which save is the latest.
+        private static DateTime WrittenAt(string savePath)
+        {
+            try
+            {
+                return File.GetLastWriteTimeUtc(savePath);
+            }
+            catch (IOException)
+            {
+                return default;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return default;
+            }
         }
 
         /// <summary>
@@ -264,7 +282,34 @@ namespace TacticalDirector.ClientApp
                 DeleteIfPresent(sidecarTemp);
             }
 
-            return summary;
+            return summary.WithSavedAt(WrittenAt(savePath));
+        }
+
+        /// <summary>
+        /// Permanently deletes <paramref name="slot"/>'s save and everything recorded about it, so the slot reads as
+        /// <see cref="CareerSlotState.Empty"/>. An empty slot is left as it is.
+        /// </summary>
+        /// <exception cref="IOException">A file is in use. The save is still there unless it was already deleted.</exception>
+        /// <exception cref="UnauthorizedAccessException">A file may not be deleted.</exception>
+        public void Delete(CareerSaveSlot slot)
+        {
+            RequireSlot(slot);
+            using var write = _acquireWrite?.Invoke();
+            string savePath = SavePath(slot);
+            string sidecarPath = SidecarPath(slot);
+            // Leftovers of an interrupted write go first: with the save gone, the next open would put a backup back.
+            foreach (string path in new[] { savePath, sidecarPath })
+            {
+                DeleteIfPresent(path + TEMP_SUFFIX + TEMP_SUFFIX);
+                DeleteIfPresent(path + TEMP_SUFFIX);
+                DeleteIfPresent(path + BACKUP_SUFFIX);
+            }
+
+            // The save is the file most likely to be in use, so it goes before the files that describe it: if it cannot
+            // be deleted, the slot still loads. If only the sidecar stays, the slot reads Damaged and can be deleted again.
+            DeleteIfPresent(savePath);
+            DeleteIfPresent(sidecarPath);
+            DeleteIfPresent(DamagedSidecarPath(slot));
         }
 
         /// <summary>
@@ -787,4 +832,5 @@ namespace TacticalDirector.ClientApp
 // | 1.10 | 2026-11-25 | — | Load refuses a save whose bytes no longer match its sidecar's recorded digest (InvalidDataException; the caller marks the slot Damaged). Pinned-host finding at cd3c7b99. |
 // | 1.11 | 2026-12-22 | — | Carry the competition registry across career save and resume. |
 // | 1.12 | 2026-12-22 | — | Document compatible v8 slots and v9 writes. |
+// | 1.13 | 2026-12-31 | — | Delete a slot; report when each save was written. |
 #endregion

@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/CareerSaveSlotsTests.cs
 // Created:  2026-10-18
-// Modified: 2026-12-22 (#43 T1)
+// Modified: 2026-12-31
+// Modified (prior): 2026-12-22 (#43 T1)
 // Prior-Modified: 2026-11-25
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P7 (D-P7-2, D-10), Code Standards #20
@@ -679,6 +680,68 @@ namespace TacticalDirector.ClientApp.Tests
         }
 
         [Test]
+        public void Delete_RemovesEveryFileOfTheSlot_AndContinueMovesOn()
+        {
+            using var temp = new TempSlots();
+            CareerSession session = CareerTestSupport.StartQuick(temp.Slots);
+            session.SaveTo(CareerSaveSlot.Manual1);
+            string save = temp.Slots.SavePath(CareerSaveSlot.Manual1);
+            // Leftovers of an interrupted write: a reopened store would restore the save from its backup.
+            foreach (string leftover in new[] { ".tmp", ".tmp.tmp", ".bak" }) File.Copy(save, save + leftover);
+            string sidecar = Path.ChangeExtension(save, ".slot");
+            foreach (string leftover in new[] { ".tmp", ".bak", ".damaged" }) File.Copy(sidecar, sidecar + leftover);
+
+            temp.Slots.Delete(CareerSaveSlot.Manual1);
+
+            Assert.IsEmpty(Directory.GetFiles(temp.Directory, "manual-1*"));
+            Assert.AreEqual(2, Directory.GetFiles(temp.Directory, "autosave*").Length, "Other saves are untouched.");
+            var reopened = new CareerSaveSlots(temp.Directory);
+            Assert.AreEqual(CareerSlotState.Empty, reopened.Describe(CareerSaveSlot.Manual1).State);
+            Assert.IsTrue(reopened.TryGetLatest(out CareerSlotSummary latest));
+            Assert.AreEqual(CareerSaveSlot.Autosave, latest.Slot);
+            Assert.DoesNotThrow(() => reopened.Delete(CareerSaveSlot.Manual1), "An empty slot stays empty.");
+        }
+
+        [Test]
+        public void Delete_RemovesASaveThatCannotBeLoaded()
+        {
+            using var temp = new TempSlots();
+            CareerTestSupport.StartQuick(temp.Slots);
+            Assert.IsTrue(temp.Slots.MarkDamaged(CareerSaveSlot.Autosave));
+            temp.Slots.Delete(CareerSaveSlot.Autosave);
+            Assert.IsEmpty(Directory.GetFiles(temp.Directory));
+        }
+
+        [Test]
+        public void Delete_OfASaveInUse_FailsAndTheSaveStillLoads()
+        {
+            if (Path.DirectorySeparatorChar != '\\') Assert.Ignore("Only Windows refuses to delete a file in use.");
+            using var temp = new TempSlots();
+            CareerTestSupport.StartQuick(temp.Slots);
+            using (File.Open(temp.Slots.SavePath(CareerSaveSlot.Autosave), FileMode.Open, FileAccess.Read, FileShare.Read))
+                Assert.Throws<IOException>(() => temp.Slots.Delete(CareerSaveSlot.Autosave));
+            Assert.AreEqual(CareerSlotState.Ready, temp.Slots.Describe(CareerSaveSlot.Autosave).State);
+            Assert.DoesNotThrow(() => temp.Slots.Load(CareerSaveSlot.Autosave));
+        }
+
+        [Test]
+        public void TheSaveTime_IsTheLastWrite_AndNeverDecidesTheLatest()
+        {
+            using var temp = new TempSlots();
+            CareerSession session = CareerTestSupport.StartQuick(temp.Slots);
+            var old = new System.DateTime(2020, 2, 3, 4, 5, 6, System.DateTimeKind.Utc);
+            session.SaveTo(CareerSaveSlot.Manual1);
+            File.SetLastWriteTimeUtc(temp.Slots.SavePath(CareerSaveSlot.Manual1), old);
+            Assert.AreEqual(old, temp.Slots.Describe(CareerSaveSlot.Manual1).SavedAtUtc);
+            Assert.IsTrue(temp.Slots.TryGetLatest(out CareerSlotSummary latest));
+            Assert.AreEqual(CareerSaveSlot.Manual1, latest.Slot, "The write sequence decides, not the file's time.");
+
+            CareerSlotSummary written = session.SaveTo(CareerSaveSlot.Manual1);
+            Assert.Greater(written.SavedAtUtc, old, "Overwriting a save renews its time.");
+            Assert.AreEqual(written.SavedAtUtc, temp.Slots.Describe(CareerSaveSlot.Manual1).SavedAtUtc);
+        }
+
+        [Test]
         public void Constructor_RefusesAnEmptyDirectory()
         {
             Assert.Throws<ArgumentException>(() => new CareerSaveSlots(""));
@@ -711,4 +774,5 @@ namespace TacticalDirector.ClientApp.Tests
 // |         |            |        | its sidecar's digest; an intact slot still loads.              |
 // | 1.9 | 2026-12-22 | — | Use an unsupported future frame for the incompatibility test. |
 // | 1.10 | 2026-12-22 | — | Cover client resume and upgrade from a version 8 career. |
+// | 1.11 | 2026-12-31 | — | Deleting a slot and the time a save was written. |
 #endregion

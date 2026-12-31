@@ -1,6 +1,7 @@
 // File:     src/client-app/CareerScreenText.cs
 // Created:  2026-11-03
-// Modified: 2026-12-30 (scores of played fixtures)
+// Modified: 2026-12-31 (save cards and delete confirmation)
+// Modified (prior): 2026-12-30 (scores of played fixtures)
 // Modified (prior): 2026-12-30 (dates instead of day numbers; Career Home wording from the mockup)
 // Modified (prior): 2026-12-29 (New Career sections, with placeholders for club data that is not built)
 // Modified (prior): 2026-12-29 (Options, Credits, Exit game and the club details)
@@ -69,10 +70,9 @@ namespace TacticalDirector.ClientApp
             R("day", "Advance one day"), R("matchday", "Play matchday {0}", "I"), R("season", "Start next season"),
             R("none", "No progress action available"), R("table", "League table"), R("save", "Save to manual slot {0}", "I"),
             R("slot.auto", "Autosave"), R("slot.manual", "Manual slot {0}", "I"),
-            R("empty", "Empty"), R("ready", "Ready"), R("damaged", "Damaged or unreadable - cannot load"),
+            R("empty", "Empty"), R("damaged", "Damaged or unreadable - cannot load"),
             R("incompatible", "Incompatible with this build - cannot load"),
             R("slot.brief", "Season {0}, round {1}/{2}, position {3}", "IIII"),
-            R("slot", "{0}: {1}", "SS"), R("slot.facts", "{0} | {1} | Season {2}, {3}, round {4}/{5}, position {6}", "SSISIII"),
             R("overview", "{0} | Season {1}, {2} | Position {3} | Rounds {4}/{5}", "SISIII"),
             R("date", "{1}/{2}/{0}", "III"),
             R("menu", "Menu"), R("nav.home", "Home"), R("menu.title", "Career menu"),
@@ -80,7 +80,15 @@ namespace TacticalDirector.ClientApp
             R("brand.title", "SYSTEM XI"), R("brand.badge", "XI"), R("brand.subtitle", "Football management simulation"),
             R("note.new", "Choose a club"), R("note.none", "No career save"),
             R("note.load", "Browse saves"), R("note.demo", "One match"),
-            R("load.saves", "Saves"),
+            R("load.action", "Load"), R("load.saved", "{0} | Saved {1}, {2}", "SSS"),
+            R("time.am", "{0}:{1} AM", "IS"), R("time.pm", "{0}:{1} PM", "IS"),
+            R("load.facts", "Season {0}, {1} | {2} of {3} played | {4}", "ISIIS"),
+            R("load.facts.start", "Season {0}, {1} | {2} of {3} played", "ISII"),
+            R("load.blocked", "Cannot be loaded"),
+            R("load.incompatible", "It was saved by a different version of the game."),
+            R("load.damaged", "The save file is damaged or cannot be read."),
+            R("delete", "Delete"), R("delete.title", "Delete this save?"), R("delete.save", "{0} | {1}", "SS"),
+            R("delete.note", "The save is removed permanently. You cannot undo this."),
             R("options", "Options"), R("options.done", "Done"),
             R("options.screen", "Full screen: {0}", "S"), R("options.on", "On"), R("options.off", "Off"),
             R("options.text", "Text size: {0}%", "I"), R("options.percent", "{0}%", "I"),
@@ -290,19 +298,53 @@ namespace TacticalDirector.ClientApp
         public string AvailabilityNote(in CareerSquadViewModel squad) =>
             !squad.HasSquad ? Label("squad.missing") : squad.InjuredCount == 0 && squad.SuspendedCount == 0 ? Label("attention.fit") : "";
 
-        /// <summary>Visible save state; incompatible/damaged slots remain listed.</summary>
-        public string Slot(in CareerSlotSummary row)
+        /// <summary>The heading of a save's card: the club, or the slot when there is no career to name.</summary>
+        public string SaveTitle(in CareerSlotSummary row) =>
+            HasFacts(in row) ? row.ManagedClubName : SlotName(row.Slot, SaveCell(in row) + ".name");
+
+        /// <summary>Which slot a save is in and when it was written, in the computer's own time.</summary>
+        public string SaveSlotLine(in CareerSlotSummary row)
         {
-            string cell = "slot." + (int)row.Slot;
-            string name = SlotName(row.Slot, cell + ".name");
-            string state = Label(row.State == CareerSlotState.Empty ? "empty" : row.State == CareerSlotState.Ready ? "ready" :
-                row.State == CareerSlotState.Incompatible ? "incompatible" : "damaged");
-            string status = Text.Format(cell + ".state", "slot", name, state);
-            if (row.State == CareerSlotState.Empty || row.State == CareerSlotState.Damaged)
-                return status;
-            return Text.Format(cell + ".row", "slot.facts", status, row.ManagedClubName,
-                row.SeasonNumber + 1, Date(cell + ".date", row.WorldDay), row.RoundsPlayed, row.RoundCount, row.LeaguePosition);
+            if (row.State == CareerSlotState.Empty) return Label("empty");
+            if (!HasFacts(in row)) return "";
+            string cell = SaveCell(in row);
+            string slot = SlotName(row.Slot, cell + ".name");
+            if (row.SavedAtUtc == default) return slot;
+            DateTime at = row.SavedAtUtc.ToLocalTime();
+            int hour = at.Hour % 12 == 0 ? 12 : at.Hour % 12;
+            return Text.Format(cell + ".saved", "load.saved", slot,
+                Text.Format(cell + ".saved.date", "date", at.Year, at.Month, at.Day),
+                Text.Format(cell + ".saved.time", at.Hour < 12 ? "time.am" : "time.pm", hour,
+                    at.Minute.ToString("00", CultureInfo.InvariantCulture)));
         }
+
+        /// <summary>Where the career stands: season, date, matches played and, once one is played, the place in the table.</summary>
+        public string SaveFacts(in CareerSlotSummary row)
+        {
+            if (!HasFacts(in row)) return "";
+            string cell = SaveCell(in row);
+            string date = Date(cell + ".date", row.WorldDay);
+            return row.RoundsPlayed == 0
+                ? Text.Format(cell + ".facts", "load.facts.start", row.SeasonNumber + 1, date, row.RoundsPlayed, row.RoundCount)
+                : Text.Format(cell + ".facts", "load.facts", row.SeasonNumber + 1, date, row.RoundsPlayed, row.RoundCount,
+                    Place(cell + ".place", row.LeaguePosition));
+        }
+
+        /// <summary>Why a save cannot be loaded, or nothing when it can or when the slot is empty.</summary>
+        public string SaveProblem(in CareerSlotSummary row) =>
+            row.State == CareerSlotState.Incompatible ? Label("load.incompatible") :
+            row.State == CareerSlotState.Damaged ? Label("load.damaged") : "";
+
+        /// <summary>The save that a delete would remove, for the confirmation.</summary>
+        public string SaveToDelete(in CareerSlotSummary row) => HasFacts(in row)
+            ? Text.Format("delete.save", "delete.save", row.ManagedClubName, SaveSlotLine(in row))
+            : SaveTitle(in row);
+
+        private static bool HasFacts(in CareerSlotSummary row) =>
+            row.State == CareerSlotState.Ready || row.State == CareerSlotState.Incompatible;
+
+        private static string SaveCell(in CareerSlotSummary row) => "save." + (int)row.Slot;
+
         /// <summary>What saving to a manual slot would replace: its career facts, or its state in words.</summary>
         public string SlotContents(in CareerSlotSummary row)
         {
@@ -661,4 +703,5 @@ namespace TacticalDirector.ClientApp
 // | 1.17 | 2026-12-29 | — | New Career club sections, a placeholder for club data that is not built, and money amounts. |
 // | 1.18 | 2026-12-30 | — | Owner review of Career Home: dates replace day numbers, ordinal places, named absences, form letters, table zones and the mockup's labels; the (you) mark, the countdown and the standings row count are gone. |
 // | 1.19 | 2026-12-30 | — | Played fixtures show their score and outcome; form is latest on the left. |
+// | 1.20 | 2026-12-31 | — | Save cards on Load Career: club, slot, time saved, career facts, why a save cannot be loaded, and the delete confirmation. |
 #endregion

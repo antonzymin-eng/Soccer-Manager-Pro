@@ -14,7 +14,12 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 30, 2026 (scores in career saves) — **v2.310.** ERR-030-062. `src/season-save/`: `Fixture.cs` v1.2 (`HomeGoals`, `AwayGoals`, `MarkPlayed(home, away)`; the `played` constructor
+> **Last Updated:** December 31, 2026 (Load career) — **v2.311.** `src/client-app/`: `CareerSaveSlots.cs` v1.13 (`Delete`; summaries carry the saved time), `CareerSlotSummary.cs` v1.1 (`SavedAtUtc`),
+> `LoadCareerSource.cs` v1.2 (`TryDelete`), `ClientCareerCoordinator.cs` v1.14 (`DeleteSave`), `CareerScreenText.cs` v1.20 (save card and delete wording; `Slot` removed).
+> `src/match-client-unity/`: new `S0ScreensBehaviour.Load.cs` v1.0, taken out of `S0ScreensBehaviour.Career.cs` v1.20; `S0UiFactory.cs` v1.11 (`PopUp`, `Window`, `FitFrame`), now also used by
+> `S0ScreensBehaviour.Menu.cs` v1.1; `S0ScreensBehaviour.cs` v1.23, `S0UiConstants.cs` v1.9. Tests: `CareerSaveSlotsTests.cs` v1.11, `ClientCareerCoordinatorTests.cs` v1.19, `CareerScreenTextTests.cs` v1.20.
+
+> **Last Updated (prior):** December 30, 2026 (scores in career saves) — **v2.310.** ERR-030-062. `src/season-save/`: `Fixture.cs` v1.2 (`HomeGoals`, `AwayGoals`, `MarkPlayed(home, away)`; the `played` constructor
 > argument is gone), `SeasonState.cs` v1.5 (`MarkFixturePlayed` takes the score; `RequireTableMatchesScores`), `SeasonStateCodec.cs` v1.2 (format 2), `SeasonLoopConstants.cs` v1.7, `SeasonLoop.cs` v1.57.
 > `src/client-app/`: `CareerHomeSource.cs` v1.4 reads form (latest first), results and fixture scores from `SeasonState.Fixtures`; `CareerFixtureView.cs` v1.1 (`Result`), `CareerFixtureResult.cs` v1.1,
 > `CareerHomeViewModel.cs` v1.6 (`LastResultOpponentName` removed), `CareerScreenText.cs` v1.19 (`FixtureStatus` with score and outcome). `S0ScreensBehaviour.Season.cs` v1.5.
@@ -3185,6 +3190,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.311 | 2026-12-31 | — | Load career: save cards in a centred window, and deleting a save after a confirmation. |
 | 2.310 | 2026-12-30 | — | ERR-030-062: a career save keeps the current season's match scores (season state format 2); form is latest first. |
 | 2.309 | 2026-12-30 | — | Career Home and the season tabs follow the mockup; dates replace day numbers; recent form; table places coloured for Europe and relegation. |
 | 2.308 | 2026-12-29 | — | New Career club panel: a place for identity, history, facilities and money, with placeholders for what is not built. |

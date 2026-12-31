@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/CareerScreenTextTests.cs
 // Created:  2026-11-03
-// Modified: 2026-12-30 (scores of played fixtures)
+// Modified: 2026-12-31
+// Modified (prior): 2026-12-30 (scores of played fixtures)
 // Modified (prior): 2026-12-30 (dates, ordinal places and the mockup wording)
 // Modified (prior): 2026-12-29 (money amounts)
 // Modified (prior): 2026-12-29 (club outlook; text sizes)
@@ -191,39 +192,54 @@ namespace TacticalDirector.ClientApp.Tests
                 new TemplateCatalogue.StaticRow(new LocalizationKey("ui.s0.action.demo"), "Wrong catalogue") }));
         }
 
-        [TestCase(CareerSlotState.Empty, "Empty")]
-        [TestCase(CareerSlotState.Damaged, "cannot load")]
-        [TestCase(CareerSlotState.Incompatible, "cannot load")]
-        public void NonLoadableSlotsStayVisibleWithReasons(CareerSlotState state, string expected)
+        [TestCase(CareerSlotState.Empty, "Empty", "")]
+        [TestCase(CareerSlotState.Damaged, "", "The save file is damaged or cannot be read.")]
+        public void ASlotWithoutCareerFacts_IsNamedAndExplained(CareerSlotState state, string line, string problem)
         {
             var text = new CareerScreenText();
-            StringAssert.Contains(expected, text.Slot(CareerSlotSummary.Without(CareerSaveSlot.Manual1, state)));
+            CareerSlotSummary row = CareerSlotSummary.Without(CareerSaveSlot.Manual1, state);
+            Assert.AreEqual("Manual slot 1", text.SaveTitle(in row));
+            Assert.AreEqual(line, text.SaveSlotLine(in row));
+            Assert.AreEqual("", text.SaveFacts(in row));
+            Assert.AreEqual(problem, text.SaveProblem(in row));
         }
 
-        [TestCase(CareerSlotState.Ready)]
-        [TestCase(CareerSlotState.Incompatible)]
-        public void SlotsWithFactsUseTheLocalizedNameAndStatePattern(CareerSlotState state)
+        [TestCase(CareerSlotState.Ready, "")]
+        [TestCase(CareerSlotState.Incompatible, "It was saved by a different version of the game.")]
+        public void ASaveCardShowsTheCareer_AndWhyItCannotBeLoaded(CareerSlotState state, string problem)
         {
-            var text = new CareerScreenText(new[] {
-                new TemplateCatalogue.StaticRow(new LocalizationKey("ui.career.slot"), "{1} < {0} >") },
-                new LocaleId("qps-ploc"));
-            var row = new CareerSlotSummary(CareerSaveSlot.Manual2, state, 1, 8, 42, 0,
-                "Test Club", 0, 0, 0, 38, 1);
-            string rendered = text.Slot(row);
-            StringAssert.StartsWith(text.Label(state == CareerSlotState.Ready ? "ready" : "incompatible") +
-                " < Manual slot 2 >", rendered);
-            StringAssert.Contains("Test Club", rendered);
+            var text = new CareerScreenText();
+            var row = new CareerSlotSummary(CareerSaveSlot.Manual2, state, 1, 8, 42, 0, "Test Club", 0, 91, 12, 38, 15,
+                new DateTime(2026, 12, 31, 21, 5, 0, DateTimeKind.Local).ToUniversalTime());
+            Assert.AreEqual("Test Club", text.SaveTitle(in row));
+            Assert.AreEqual("Season 1, 9/30/2026 | 12 of 38 played | 15th", text.SaveFacts(in row));
+            Assert.AreEqual("Manual slot 2 | Saved 12/31/2026, 9:05 PM", text.SaveSlotLine(in row));
+            Assert.AreEqual("Test Club | Manual slot 2 | Saved 12/31/2026, 9:05 PM", text.SaveToDelete(in row));
+            Assert.AreEqual(problem, text.SaveProblem(in row));
+        }
+
+        [TestCase(0, "12:00 AM")]
+        [TestCase(11, "11:00 AM")]
+        [TestCase(12, "12:00 PM")]
+        [TestCase(13, "1:00 PM")]
+        public void TheSaveTimeUsesATwelveHourClock(int hour, string expected)
+        {
+            var row = new CareerSlotSummary(CareerSaveSlot.Autosave, CareerSlotState.Ready, 1, 8, 42, 0, "Test Club", 0, 0, 0, 38, 4,
+                new DateTime(2027, 1, 5, hour, 0, 0, DateTimeKind.Local).ToUniversalTime());
+            var text = new CareerScreenText();
+            Assert.AreEqual("Autosave | Saved 1/5/2027, " + expected, text.SaveSlotLine(in row));
+            Assert.AreEqual("Season 1, 7/1/2026 | 0 of 38 played", text.SaveFacts(in row), "Nobody has a place before the first match.");
         }
 
         [Test]
-        public void SlotCachesKeepEachRowsTextAcrossARefresh()
+        public void SaveTextCachesKeepEachCardsTextAcrossARefresh()
         {
             var text = new CareerScreenText();
-            var first = CareerSlotSummary.Without(CareerSaveSlot.Manual1, CareerSlotState.Empty);
-            var second = CareerSlotSummary.Without(CareerSaveSlot.Manual2, CareerSlotState.Damaged);
-            string before = text.Slot(first);
-            text.Slot(second);
-            Assert.AreSame(before, text.Slot(first));
+            var first = new CareerSlotSummary(CareerSaveSlot.Manual1, CareerSlotState.Ready, 1, 8, 42, 0, "Test Club", 0, 91, 12, 38, 15);
+            var second = new CareerSlotSummary(CareerSaveSlot.Manual2, CareerSlotState.Ready, 2, 8, 42, 0, "Test Club", 0, 98, 13, 38, 14);
+            string before = text.SaveFacts(in first);
+            text.SaveFacts(in second);
+            Assert.AreSame(before, text.SaveFacts(in first));
         }
 
         [Test]
@@ -396,4 +412,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.17 | 2026-12-29 | — | Money amounts, including a debt. |
 // | 1.18 | 2026-12-30 | — | Dates, ordinal places, the numbered matchday action and the signed goal difference. |
 // | 1.19 | 2026-12-30 | — | A played fixture shows its score and outcome. |
+// | 1.20 | 2026-12-31 | — | Save cards: career facts, time saved, why a save cannot be loaded, and the delete question. |
 #endregion

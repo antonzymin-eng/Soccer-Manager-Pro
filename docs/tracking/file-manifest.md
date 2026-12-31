@@ -1,6 +1,12 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 30, 2026 (scores in career saves) (v2.429) — No file added or removed. **Modified:** `src/season-save/Fixture.cs` (v1.2), `SeasonState.cs` (v1.5), `SeasonStateCodec.cs` (v1.2),
+**Last Updated:** December 31, 2026 (Load career) (v2.430) — **New (with its `.meta`):** `src/match-client-unity/S0ScreensBehaviour.Load.cs` (v1.0).
+**Modified:** `src/client-app/CareerSaveSlots.cs` (v1.13), `CareerSlotSummary.cs` (v1.1), `LoadCareerSource.cs` (v1.2), `ClientCareerCoordinator.cs` (v1.14), `CareerScreenText.cs` (v1.20) and the tests
+`CareerSaveSlotsTests.cs` (v1.11), `ClientCareerCoordinatorTests.cs` (v1.19), `CareerScreenTextTests.cs` (v1.20); `src/match-client-unity/S0ScreensBehaviour.cs` (v1.23), `S0ScreensBehaviour.Career.cs` (v1.20),
+`S0ScreensBehaviour.Menu.cs` (v1.1), `S0UiFactory.cs` (v1.11), `S0UiConstants.cs` (v1.9); `tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt` (v2.9); `docs/tracking/interactive-unity-client-design.md` (v0.55),
+`pm2-acceptance-host-runbook.md` (v0.17), `path-to-playable-roadmap.md`, `open-issues.md`, `CHANGELOG.md`, `CHANGELOG-src.md` and this manifest.
+
+**Last Updated (prior):** December 30, 2026 (scores in career saves) (v2.429) — No file added or removed. **Modified:** `src/season-save/Fixture.cs` (v1.2), `SeasonState.cs` (v1.5), `SeasonStateCodec.cs` (v1.2),
 `SeasonLoopConstants.cs` (v1.7), `SeasonLoop.cs` (v1.57) and the tests `SeasonStateCodecTests.cs` (v1.2), `SeasonStateTests.cs` (v1.6), `SeasonLoopTests.cs` (v1.12), `SeasonSaveManagerTests.cs` (v1.31),
 `SeasonCompetitionRoundRobinTests.cs` (v1.2); `src/client-app/CareerHomeSource.cs` (v1.4), `CareerHomeViewModel.cs` (v1.6), `CareerScreenText.cs` (v1.19), `CareerFixtureView.cs` (v1.1), `CareerFixtureResult.cs` (v1.1),
 `CareerFormMark.cs` (v1.1) and the tests `CareerScreensTests.cs` (v1.13), `CareerScreenTextTests.cs` (v1.19); `src/match-client-unity/S0ScreensBehaviour.Season.cs` (v1.5);
@@ -4509,7 +4515,7 @@ above BOTH `ui-framework` and `match-analytics`; host-free and CI-gated. Deliber
 
 ### `src/client-app/` — the client composition layer (roadmap B9c, August 7, 2026)
 
-Not a numbered spec. Governed by `docs/tracking/interactive-unity-client-design.md` (§5-P5a/P5b/P7/P8; current v0.54). The home of the four screens' `ScreenId` catalogue and navigation graph —
+Not a numbered spec. Governed by `docs/tracking/interactive-unity-client-design.md` (§5-P5a/P5b/P7/P8; current v0.55). The home of the four screens' `ScreenId` catalogue and navigation graph —
 above `ui-framework` because FR-UI-010 forbids the framework hard-coding a screen and composition
 lives above what it wires (the `match-engine` precedent). Host-free and CI-gated; the P5b binding
 navigates only through `ClientScreenFlow`'s five moves.

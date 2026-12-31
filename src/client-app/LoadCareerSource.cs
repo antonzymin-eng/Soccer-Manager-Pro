@@ -1,6 +1,7 @@
 // File:     src/client-app/LoadCareerSource.cs
 // Created:  2026-10-18
-// Modified: 2026-11-18
+// Modified: 2026-12-31
+// Modified (prior): 2026-11-18
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P7 (D-P7-2, D-10),
 //           ux-experience-architecture.md §7, UI / Client Framework #38 §3.1, Code Standards #20
@@ -57,6 +58,27 @@ namespace TacticalDirector.ClientApp
         /// </summary>
         public bool TryLoad(CareerSaveSlot slot) => TryResume(slot);
 
+        /// <summary>
+        /// Permanently deletes <paramref name="slot"/>'s save. False, with the reason in
+        /// <see cref="LoadCareerViewModel.LastError"/>, when a file is in use or may not be deleted.
+        /// </summary>
+        public bool TryDelete(CareerSaveSlot slot)
+        {
+            try
+            {
+                _slots.Delete(slot);
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                // The system's own message would show the player a file path.
+                Rebuild("Could not delete the save. Its file is protected or in use by another program.");
+                return false;
+            }
+
+            Rebuild(null);
+            return true;
+        }
+
         /// <summary>Loads the latest loadable slot (Continue). False with a reason when there is none or it fails.</summary>
         public bool TryContinue()
         {
@@ -106,4 +128,5 @@ namespace TacticalDirector.ClientApp
 // | Version | Date       | Author | Notes                                                          |
 // | 1.0     | 2026-10-18 | —      | Initial creation (§5-P7).                                      |
 // | 1.1 | 2026-11-18 | — | Publish the picker rows and Continue target from a single scan. |
+// | 1.2 | 2026-12-31 | — | Delete a save from the picker. |
 #endregion

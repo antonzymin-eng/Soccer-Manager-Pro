@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0ScreensBehaviour.cs
 // Created:  2026-10-08
-// Modified: 2026-12-29 (generated sprites are released with the view)
+// Modified: 2026-12-31 (Load career window and delete question)
+// Modified (prior): 2026-12-29 (generated sprites are released with the view)
 // Modified (prior): 2026-12-29 (Main Menu pop-ups; stored text size)
 // Modified (prior): 2026-12-28 (Match View moves to its own part)
 // Modified (prior): 2026-12-28 (arrow keys pass the rest of a scroll from a card's list to the page)
@@ -779,6 +780,7 @@ namespace TacticalDirector.MatchClientUnity
                     LayoutDialogFrame();
                     LayoutCareerMenu();
                     LayoutSheet();
+                    LayoutLoadCareer();
                     LayoutMatchMenu();
                     BindPitch();
                     // Marker visibility is applied in LateUpdate, after structural binding/focus recovery.
@@ -798,6 +800,7 @@ namespace TacticalDirector.MatchClientUnity
         private bool IsAllowed(Selectable item) => item != null && item.gameObject.activeInHierarchy && item.IsInteractable() && (!_dialog.activeSelf || item.transform.IsChildOf(_dialog.transform)) &&
             (!IsCareerMenuOpen || item.transform.IsChildOf(_careerMenu)) &&
             (!IsSheetOpen || item.transform.IsChildOf(_sheet)) &&
+            (!IsDeleteOpen || item.transform.IsChildOf(_deletePopUp)) &&
             (_dialog.activeSelf || !IsMatchMenuOpen || item.transform.IsChildOf(_matchMenuRoot) || item.transform.IsChildOf(_matchBar));
         private bool IsTabStop(Selectable item)
         {
@@ -877,7 +880,7 @@ namespace TacticalDirector.MatchClientUnity
                         return;
                     }
                 }
-                Focus(IsSheetOpen ? _sheetEntries[(int)_openSheet] : IsCareerMenuOpen ? _careerSaves[0] : CareerHeading(_view.Screen) ?? (_dialog.activeSelf ? DialogInitialFocus() : _view.Screen == ClientScreens.MainMenu ? _menuHeading : _view.Screen == ClientScreens.TacticsSetup ? _setupHeading : _view.Screen == ClientScreens.PostMatchReport ? _reportHeading : _view.IsFullTime ? _report : _pause.IsInteractable() ? _pause : _matchHeading));
+                Focus(IsSheetOpen ? _sheetEntries[(int)_openSheet] : IsDeleteOpen ? _deleteCancel : IsCareerMenuOpen ? _careerSaves[0] : CareerHeading(_view.Screen) ?? (_dialog.activeSelf ? DialogInitialFocus() : _view.Screen == ClientScreens.MainMenu ? _menuHeading : _view.Screen == ClientScreens.TacticsSetup ? _setupHeading : _view.Screen == ClientScreens.PostMatchReport ? _reportHeading : _view.IsFullTime ? _report : _pause.IsInteractable() ? _pause : _matchHeading));
             }
         }
 
@@ -921,6 +924,11 @@ namespace TacticalDirector.MatchClientUnity
                     _keyboardFocus = true;
                     CloseSheet();
                 }
+                else if (IsDeleteOpen)
+                {
+                    _keyboardFocus = true;
+                    CloseDelete();
+                }
                 else if (IsCareerMenuOpen)
                 {
                     _keyboardFocus = true;
@@ -933,7 +941,8 @@ namespace TacticalDirector.MatchClientUnity
                 }
                 else
                 {
-                    Button back = IsCareerSeason(_view.Screen) && _careerPage != SeasonPage.Home ? _careerTabs[(int)SeasonPage.Home] : null;
+                    Button back = _view.Screen == ClientScreens.LoadCareer ? _loadBack :
+                        IsCareerSeason(_view.Screen) && _careerPage != SeasonPage.Home ? _careerTabs[(int)SeasonPage.Home] : null;
                     if (IsAllowed(back))
                     {
                         _keyboardFocus = true;
@@ -1074,4 +1083,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.20 | 2026-12-28 | — | Owner request: Match View is built in its own part; Tab follows the screen order there too; Tactics Setup can start a simulation; pitch focus is a circle. |
 // | 1.21 | 2026-12-29 | — | Owner review: focus and Escape for the Main Menu pop-ups; the text size chosen in Options. |
 // | 1.22 | 2026-12-29 | — | PR #607 fourth review: disposing the views releases their generated sprites, so a text-size change leaves none behind. |
+// | 1.23 | 2026-12-31 | — | Focus, Escape and layout for the Load career window and its delete question. |
 #endregion

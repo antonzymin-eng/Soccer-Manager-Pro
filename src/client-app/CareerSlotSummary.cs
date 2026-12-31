@@ -1,10 +1,13 @@
 // File:     src/client-app/CareerSlotSummary.cs
 // Created:  2026-10-18
-// Modified: 2026-10-18
+// Modified: 2026-12-31
+// Modified (prior): 2026-10-18
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P7 (D-P7-2), Code Standards #20
 // Purpose:  One row of the Load Career picker: the slot, its state, and the career facts recorded in its
 //           sidecar when it was written — enough to choose a save without decoding it.
+
+using System;
 
 namespace TacticalDirector.ClientApp
 {
@@ -55,6 +58,12 @@ namespace TacticalDirector.ClientApp
         /// <summary>The managed club's league position (1-based) when the save was taken.</summary>
         public readonly int LeaguePosition;
 
+        /// <summary>
+        /// When the save file was last written, in UTC, from the file itself. <c>default</c> when unknown. For display
+        /// only: <see cref="Sequence"/> decides which save is the latest.
+        /// </summary>
+        public readonly DateTime SavedAtUtc;
+
         /// <summary>Constructs a summary row.</summary>
         public CareerSlotSummary(
             CareerSaveSlot slot,
@@ -68,7 +77,8 @@ namespace TacticalDirector.ClientApp
             uint worldDay,
             int roundsPlayed,
             int roundCount,
-            int leaguePosition)
+            int leaguePosition,
+            DateTime savedAtUtc = default)
         {
             Slot = slot;
             State = state;
@@ -82,11 +92,16 @@ namespace TacticalDirector.ClientApp
             RoundsPlayed = roundsPlayed;
             RoundCount = roundCount;
             LeaguePosition = leaguePosition;
+            SavedAtUtc = savedAtUtc;
         }
 
         /// <summary>A row for a slot with no readable sidecar.</summary>
         public static CareerSlotSummary Without(CareerSaveSlot slot, CareerSlotState state) =>
             new CareerSlotSummary(slot, state, 0, 0, 0, 0, string.Empty, 0, 0, 0, 0, 0);
+
+        internal CareerSlotSummary WithSavedAt(DateTime savedAtUtc) =>
+            new CareerSlotSummary(Slot, State, Sequence, SeasonSaveFormatVersion, WorldSeed, ManagedClubId,
+                ManagedClubName, SeasonNumber, WorldDay, RoundsPlayed, RoundCount, LeaguePosition, savedAtUtc);
 
         /// <summary>True when the slot can be loaded.</summary>
         public bool IsLoadable => State == CareerSlotState.Ready;
@@ -96,4 +111,5 @@ namespace TacticalDirector.ClientApp
 #region VersionHistory
 // | Version | Date       | Author | Notes                                                          |
 // | 1.0     | 2026-10-18 | —      | Initial creation (§5-P7): the picker row.                      |
+// | 1.1     | 2026-12-31 | —      | The time the save was written, for display.                    |
 #endregion

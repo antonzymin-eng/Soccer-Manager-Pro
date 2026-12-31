@@ -1,6 +1,7 @@
 // File:     src/client-app/ClientCareerCoordinator.cs
 // Created:  2026-11-03
-// Modified: 2026-12-21
+// Modified: 2026-12-31
+// Modified (prior): 2026-12-21
 // Modified (prior): 2026-11-18
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P7 (P7b), §5-P8,
@@ -304,6 +305,17 @@ namespace TacticalDirector.ClientApp
             RequireScreen(ClientScreens.LoadCareer);
             if (!Enum.IsDefined(typeof(CareerSaveSlot), slot)) throw new ArgumentOutOfRangeException(nameof(slot));
             Begin(() => _loadSource.TryLoad(slot), _flow.EnterLoadedCareer);
+        }
+
+        /// <summary>Permanently deletes one save off-thread. The binding asks the player to confirm first.</summary>
+        /// <exception cref="InvalidOperationException">The slot is empty, or the picker is not open and idle.</exception>
+        public void DeleteSave(CareerSaveSlot slot)
+        {
+            RequireScreen(ClientScreens.LoadCareer);
+            if (!Enum.IsDefined(typeof(CareerSaveSlot), slot)) throw new ArgumentOutOfRangeException(nameof(slot));
+            if (Load.Slots[(int)slot].State == CareerSlotState.Empty)
+                throw new InvalidOperationException("There is no save to delete.");
+            Begin(() => _loadSource.TryDelete(slot));
         }
 
         /// <summary>Loads the latest loadable slot directly; does not route through the picker.</summary>
@@ -688,4 +700,5 @@ namespace TacticalDirector.ClientApp
 // | 1.11 | 2026-11-18 | — | Restore the completion error boundary and expose the writer drain checkpoint to tests. |
 // | 1.12 | 2026-12-21 | — | Publish the career squad snapshot and route both read-only screens. |
 // | 1.13 | 2026-12-21 | — | Expose read-only registrations and require a complete flow at attachment. |
+// | 1.14 | 2026-12-31 | — | Delete a save from the Load Career picker. |
 #endregion

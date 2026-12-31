@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0ScreensBehaviour.Menu.cs
 // Created:  2026-12-29
-// Modified: 2026-12-29
+// Modified: 2026-12-31 (shared pop-up)
+// Modified (prior): 2026-12-29
 // Author:   —
 // Spec:     Interactive Unity client §5-P7 (owner request December 29, 2026), Main Menu mockup, Code Standards #20
 // Purpose:  Main Menu pop-ups: Options, Credits and Exit game.
@@ -8,7 +9,6 @@
 using System;
 
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -67,20 +67,7 @@ namespace TacticalDirector.MatchClientUnity
 
         private void BuildSheets(Transform canvas)
         {
-            _sheet = _ui.Overlay("Menu pop-up", canvas);
-            S0UiFactory.Stretch(_sheet);
-            RectTransform backdrop = _ui.Node("Backdrop", _sheet);
-            S0UiFactory.Stretch(backdrop);
-            backdrop.gameObject.AddComponent<Image>().color = S0UiConstants.BACKDROP_COLOR;
-            var outside = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
-            outside.callback.AddListener(_ => CloseSheet());
-            backdrop.gameObject.AddComponent<EventTrigger>().triggers.Add(outside);
-            _sheetFrame = _ui.Node("Pop-up frame", _sheet);
-            _sheetFrame.anchorMin = _sheetFrame.anchorMax = _sheetFrame.pivot = new Vector2(0.5f, 0.5f);
-            _sheetFrame.gameObject.AddComponent<Image>().color = S0UiConstants.SURFACE_COLOR;
-            RectTransform content = _ui.ScrollColumn(_sheetFrame, _sheetFrame, out _sheetScroll);
-            _ui.Border(_sheetFrame, S0UiConstants.LINE_COLOR, false);
-
+            _sheet = _ui.PopUp("Menu pop-up", canvas, CloseSheet, out _sheetFrame, out _sheetScroll, out RectTransform content);
             RectTransform options = SheetPage(content, MenuSheet.Options, C("options"));
             _fullScreenOn = _careerText.Text.Format("options.screen.on", "options.screen", C("options.on"));
             _fullScreenOff = _careerText.Text.Format("options.screen.off", "options.screen", C("options.off"));
@@ -144,12 +131,7 @@ namespace TacticalDirector.MatchClientUnity
         {
             if (!IsSheetOpen)
                 return;
-            Vector2 window = _sheet.rect.size;
-            float width = Mathf.Min(_ui.Px(S0UiConstants.SHEET_WIDTH), window.x - S0UiConstants.GAP * 2);
-            float height = Mathf.Min(LayoutUtility.GetPreferredHeight(_sheetScroll.content), window.y - S0UiConstants.GAP * 2);
-            var size = new Vector2(Mathf.Round(width), Mathf.Round(height));
-            if (_sheetFrame.sizeDelta != size)
-                _sheetFrame.sizeDelta = size;
+            _ui.FitFrame(_sheet, _sheetFrame, _sheetScroll, S0UiConstants.SHEET_WIDTH);
             // The window can also change by Alt+Enter, and a change shows only on a later frame.
             _ui.SetButton(_sheetEntries[(int)MenuSheet.Options], FullScreenLabel());
         }
@@ -192,4 +174,5 @@ namespace TacticalDirector.MatchClientUnity
 #region VersionHistory
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-12-29 | —      | Owner review of the Main Menu: Options (full screen, text size), Credits and Exit game from the mockup. |
+// | 1.1     | 2026-12-31 | —      | The pop-up is built and sized by S0UiFactory, because Load career uses one too. |
 #endregion

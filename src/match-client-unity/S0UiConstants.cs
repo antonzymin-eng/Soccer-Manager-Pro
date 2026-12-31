@@ -150,6 +150,10 @@ namespace TacticalDirector.MatchClientUnity
         internal const int EMBLEM_STRIPES = 9;
         /// <summary>[FIXED] Widest Main Menu pop-up, pixels at 100% text (mockup 520px).</summary>
         internal const int SHEET_WIDTH = 520;
+        /// <summary>[FIXED] Widest Load career window, pixels at 100% text.</summary>
+        internal const int LOAD_WINDOW_WIDTH = 760;
+        /// <summary>[FIXED] Club badge side on a save's card at 100% text.</summary>
+        internal const int BADGE_MEDIUM = 56;
         /// <summary>[FIXED] Width of one uniform on New Career, pixels at 100% text.</summary>
         internal const int UNIFORM_WIDTH = 58;
         /// <summary>[FIXED] Height of one uniform on New Career, pixels at 100% text.</summary>
@@ -277,4 +281,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.6     | 2026-12-29 | —      | Owner review: Main Menu green highlight and emblem colours from the mockup; pop-up sizes. |
 // | 1.7     | 2026-12-29 | —      | Uniform size on New Career. |
 // | 1.8 | 2026-12-30 | — | Career Home: form marks, named absences, the league table's zone colours and legend, and club badge hues. |
+// | 1.9 | 2026-12-31 | — | Load career window width and save card badge. |
 #endregion

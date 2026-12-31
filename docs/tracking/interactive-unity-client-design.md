@@ -1,6 +1,8 @@
 # Interactive Unity Client — High-Level Implementation Plan
 
-**Last Updated:** December 30, 2026 (v0.54 — §5-P7: scores of the whole season, kept after a load; form latest on the left.)
+**Last Updated:** December 31, 2026 (v0.55 — §5-P7: Load career shows save cards in a window, and a save can be deleted.)
+
+**Last Updated (prior):** December 30, 2026 (v0.54 — §5-P7: scores of the whole season, kept after a load; form latest on the left.)
 
 **Last Updated (prior):** December 30, 2026 (v0.53 — §5-P7: the mockup's five season tabs, dates and Career Home cards.)
 
@@ -790,6 +792,20 @@ and a footer line. It is still UGUI; the UI Toolkit release order above is uncha
 - Left out because the career does not have the data or feature: club crests, goalscorers ("Not available yet"), weekdays, and the season as years ("Season 1" instead of "2026/27").
 - The mockup's typefaces (PT Sans Narrow, IBM Plex Sans) are not in the project; the client uses its built-in font.
 
+**Load career (owner review, December 31, 2026).**
+
+- Load career is still its own screen, but its content is a window in the middle of it: up to 760 px wide at 100% text and as
+  tall as its cards. It scrolls when it does not fit. Escape and Back return to the Main Menu.
+- Each slot has one card: club badge and name, season, date, matches played, place in the table (none before the first match),
+  slot name and when it was saved. An empty slot has no buttons.
+- A save that cannot be loaded has a "Cannot be loaded" mark, the reason and no Load button. Its career facts still show when they
+  can be read.
+- **Saved** is the save file's last-write time in the computer's own time zone. It is only shown: a copied file has a new time, so the
+  write sequence still decides which save is the latest (D-P7-2).
+- **Delete** opens a question that names the save, with the focus on Cancel. It is permanent and works for every slot, including
+  the autosave and saves that cannot be loaded. `CareerSaveSlots.Delete` removes the leftovers of interrupted writes first, because the
+  next start would restore the save from them. If the save file is in use, the save stays loadable and the screen says why.
+
 **Main Menu and club details (owner review, December 29, 2026).**
 
 - One action is highlighted in the mockup's green: Continue career when a save can be loaded, otherwise New
@@ -826,7 +842,7 @@ authority the code below implements:
 | ID | Decision | Implementation consequence |
 |---|---|---|
 | **D-P7-1** new-game options | The world seed is generated; the player picks a club from the generated league; the board objective is the bootstrap default (top half). No seed entry in Early Access. | `NewCareerSetup.Prepare(seed)` / `Select(club)` / `Start()`. The seed is a parameter: the host binding supplies entropy, this assembly reads no clock and no `System.Random`. |
-| **D-P7-2** save promise | One autosave slot, written when a career is created and after every played round and every season roll, plus three manual slots. **Continue** loads the most recently written loadable slot directly; **Load** opens a picker. | `CareerSaveSlots` (four slots; `.tdsave` + client-owned `.slot` sidecar; store-wide monotonic write sequence decides "latest" without clock or file timestamps; since v0.45 a load refuses a save that no longer matches its sidecar's recorded digest, and the slot is marked Damaged). `CareerSession` autosaves; `LoadCareerSource.TryContinue/TryLoad`. |
+| **D-P7-2** save promise | One autosave slot, written when a career is created and after every played round and every season roll, plus three manual slots. **Continue** loads the most recently written loadable slot directly; **Load** opens a picker, where a save can also be deleted (owner, December 31, 2026). | `CareerSaveSlots` (four slots; `.tdsave` + client-owned `.slot` sidecar; store-wide monotonic write sequence decides "latest" without clock or file timestamps; since v0.45 a load refuses a save that no longer matches its sidecar's recorded digest, and the slot is marked Damaged). `CareerSession` autosaves; `LoadCareerSource.TryContinue/TryLoad`. |
 | **D-P7-3** progress semantics | **Day-granular.** The primary action advances one day; the match appears when its day arrives. | `CareerProgress.NextAction` — exactly one legal action, derived from #30's own guards (table below). |
 | **D-P7-4** mandatory blockers before progress | **None.** The lineup is the existing auto-selection (`LineupSelector` behind #30's availability filter). Progress is disabled only while an operation is running. | `CareerSession.IsBusy` / `CareerHomeViewModel.IsProgressBlocked`. |
 | **D-P7-5 = D-10** incompatible-save promise | **Saves are breakable through PM-3** (roadmap C4 / D6 / D-10, decided October 18, 2026). *Extended November 3, 2026 (roadmap D-10, v0.86): breakable until the owner's release-readiness checkpoint (D-14; no Early Access planned).* A format-version bump rejects older saves under D-10. General migration remains parked under #50. | For the one-off #43 T1 exception approved by the owner, a slot is `Ready` when its sidecar records the current v9 frame and matching nested versions, or the supported v8 league frame and matching v8 nested versions. Loading v8 supplies the implicit league binding, and the next save writes v9. Unsupported frame or nested versions are `Incompatible`. Those slots are listed and can be overwritten. Load and Continue skip them. A Ready slot whose save fails to decode is marked `Damaged` and no longer qualifies for Continue. [Season save compatibility](../specs/season-competition-loop/appendices.md) |
@@ -1311,6 +1327,7 @@ is built to avoid.
 ## Version History
 
 | Version | Date | Notes |
+| 0.55 | 2026-12-31 | §5-P7, D-P7-2: Load career is a centred window with one card per save, the reason a save cannot be loaded, and Delete with a confirmation (owner). |
 | 0.54 | 2026-12-30 | §5-P7: every played fixture shows its score, also after a load; form is latest on the left (owner). |
 | 0.53 | 2026-12-30 | §5-P7: owner review of Career Home — the mockup's tabs with Availability as a view of Squad, Transfers and Finances pages, dates, form, named absences, links, and table places coloured for Europe and relegation instead of the board target line. |
 | 0.52 | 2026-12-29 | §5-P7: New Career club panel gains sections for club data, with placeholders until the [club profile design](club-profile-design.md) is built. |

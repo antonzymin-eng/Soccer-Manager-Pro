@@ -19,6 +19,7 @@ using System.Collections.Generic;
 
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 using TacticalDirector.ClientApp;
@@ -489,6 +490,68 @@ namespace TacticalDirector.MatchClientUnity
             return area;
         }
 
+        /// <summary>
+        /// A dimmed layer over <paramref name="canvas"/> with a bordered frame in its middle. A click outside the frame
+        /// calls <paramref name="onOutside"/>. The caller sizes the frame to <paramref name="content"/>.
+        /// </summary>
+        internal RectTransform PopUp(string name, Transform canvas, Action onOutside, out RectTransform frame,
+            out ScrollRect scroll, out RectTransform content)
+        {
+            RectTransform layer = Overlay(name, canvas);
+            Stretch(layer);
+            RectTransform backdrop = Node("Backdrop", layer);
+            Stretch(backdrop);
+            backdrop.gameObject.AddComponent<Image>().color = S0UiConstants.BACKDROP_COLOR;
+            var outside = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
+            outside.callback.AddListener(_ => onOutside());
+            backdrop.gameObject.AddComponent<EventTrigger>().triggers.Add(outside);
+            frame = Frame("Pop-up frame", layer);
+            content = ScrollColumn(frame, frame, out scroll);
+            Border(frame, S0UiConstants.LINE_COLOR, false);
+            return layer;
+        }
+
+        /// <summary>
+        /// A bordered window in the middle of <paramref name="area"/>, with a slim scroll thumb while its content does
+        /// not fit. The caller sizes the frame to <paramref name="content"/>.
+        /// </summary>
+        internal RectTransform Window(string name, RectTransform area, out ScrollRect scroll, out RectTransform content)
+        {
+            RectTransform frame = Frame(name, area);
+            RectTransform viewport = Viewport(frame, out scroll);
+            content = Content(viewport, scroll);
+            var layout = content.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.spacing = S0UiConstants.PADDING;
+            layout.padding = new RectOffset(S0UiConstants.PADDING, S0UiConstants.PADDING, S0UiConstants.PADDING, S0UiConstants.PADDING);
+            layout.childControlWidth = layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            Border(frame, S0UiConstants.LINE_COLOR, false);
+            return frame;
+        }
+
+        private RectTransform Frame(string name, Transform parent)
+        {
+            RectTransform frame = Node(name, parent);
+            frame.anchorMin = frame.anchorMax = frame.pivot = new Vector2(0.5f, 0.5f);
+            frame.gameObject.AddComponent<Image>().color = S0UiConstants.SURFACE_COLOR;
+            return frame;
+        }
+
+        /// <summary>
+        /// Sizes a centred frame to its content, up to <paramref name="maxWidth"/> client pixels at 100% text and never
+        /// beyond <paramref name="area"/>.
+        /// </summary>
+        internal void FitFrame(RectTransform area, RectTransform frame, ScrollRect scroll, int maxWidth)
+        {
+            Vector2 room = area.rect.size;
+            float width = Mathf.Min(Px(maxWidth), room.x - S0UiConstants.GAP * 2);
+            float height = Mathf.Min(LayoutUtility.GetPreferredHeight(scroll.content), room.y - S0UiConstants.GAP * 2);
+            var size = new Vector2(Mathf.Round(width), Mathf.Round(height));
+            if (frame.sizeDelta != size)
+                frame.sizeDelta = size;
+        }
+
         // A scroll view with a slim thumb, shown only while there is more content than fits.
         private RectTransform Viewport(RectTransform host, out ScrollRect scroll)
         {
@@ -877,4 +940,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.8     | 2026-12-29 | —      | `SetSuggested` for the highlighted Main Menu action; a reason box is only as high as its text. |
 // | 1.9     | 2026-12-29 | —      | PR #607 fourth review: `ReleaseSprites` destroys the generated sprites and their textures. |
 // | 1.10 | 2026-12-30 | — | Text links, form marks, legend items and club badge colours for Career Home. |
+// | 1.11 | 2026-12-31 | — | Pop-ups and centred windows sized to their content, shared by the Main Menu and Load career. |
 #endregion

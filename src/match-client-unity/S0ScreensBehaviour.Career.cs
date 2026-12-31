@@ -35,13 +35,12 @@ namespace TacticalDirector.MatchClientUnity
         private ScreenId _careerLastScreen;
         private bool _wasCareerSeason;
         private string _careerUiError;
-        private Selectable _careerFocusReturn, _careerNewHeading, _careerLoadHeading;
+        private Selectable _careerFocusReturn, _careerNewHeading;
         private readonly List<Text> _careerNotices = new List<Text>();
         private readonly List<Text> _careerStatuses = new List<Text>();
         private readonly List<Button> _careerIdleButtons = new List<Button>();
         private readonly List<Button> _careerClubButtons = new List<Button>();
         private readonly List<Text> _careerClubBadges = new List<Text>(), _careerClubNotes = new List<Text>();
-        private readonly List<Button> _careerLoadButtons = new List<Button>();
         private Button _careerContinue, _careerNew, _careerStart, _careerRetry, _demoButton;
         private Text _careerContinueNote, _careerNewNote, _careerClubCount, _careerChoice, _careerClubEmpty;
         private Text _careerClubBadge, _careerClubName, _careerClubTarget, _careerClubStrength, _careerClubOutlook, _careerClubAge;
@@ -378,29 +377,6 @@ namespace TacticalDirector.MatchClientUnity
             return _ui.Label(fact, "", style);
         }
 
-        private void BuildLoadCareer(GameObject root)
-        {
-            RectTransform shell = CareerShell(root);
-            _careerLoadHeading = Heading(_ui.ShellBar("Top bar", shell, S0UiConstants.BAR_HEIGHT, true).transform, C("load"), null,
-                S0UiFactory.TextStyle.Identity);
-            AddCareerNotice(shell);
-            S0PanelGrid grid = _ui.Grid("Load career", shell, out ScrollRect page);
-            RectTransform column = _ui.GridColumn(grid, "Saves column", S0UiConstants.SIDE_COLUMN_MIN, 1);
-            RectTransform card = _ui.Card("Saves card", column, C("load.saves"), out _, out _);
-            S0ScrollArea area = CareerScroll(card, grid, page, out RectTransform slots);
-            for (int i = 0; i < CareerSaveSlots.SlotCount; i++)
-            {
-                CareerSaveSlot slot = (CareerSaveSlot)i;
-                Button button = CareerControl(slots, "", () => _career.LoadCareer(slot), area.Scroll, S0UiFactory.ControlKind.Row);
-                button.gameObject.AddComponent<LayoutElement>().minHeight = _ui.Px(S0UiConstants.BAR_HEIGHT);
-                _careerLoadButtons.Add(button);
-            }
-
-            CareerControl(_ui.ShellBar("Action bar", shell, S0UiConstants.ACTION_BAR_HEIGHT, false).transform, C("back"),
-                _career.CancelLoadCareer, null);
-            AddCareerFooter(shell);
-        }
-
         private Selectable CareerHeading(ScreenId screen) => IsCareerSeason(screen) ? _careerClubHeading :
             screen == ClientScreens.NewCareer ? _careerNewHeading : screen == ClientScreens.LoadCareer ? _careerLoadHeading : null;
 
@@ -534,18 +510,6 @@ namespace TacticalDirector.MatchClientUnity
             _careerClubEleven.Trim(eleven.Count);
         }
 
-        private void RefreshLoadCareer(bool canAct)
-        {
-            var slots = _career.Load.Slots;
-            for (int i = 0; i < _careerLoadButtons.Count; i++)
-            {
-                Button button = _careerLoadButtons[i];
-                button.gameObject.SetActive(slots != null);
-                button.interactable = slots != null && canAct && slots[i].IsLoadable;
-                if (slots != null) _ui.SetButton(button, _careerText.Slot(slots[i]));
-            }
-        }
-
         // A long list is one Tab stop; arrow keys move within it (see ChoiceArrow).
         private void RovingTabStop(List<Button> rows, int stop)
         {
@@ -560,6 +524,7 @@ namespace TacticalDirector.MatchClientUnity
             for (int pass = 0; pass < 3; pass++)
             {
                 Canvas.ForceUpdateCanvases();
+                LayoutLoadCareer();
                 bool changed = false;
                 foreach (S0ScrollArea area in GetComponentsInChildren<S0ScrollArea>(false))
                     changed |= area.Sync();
@@ -592,4 +557,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.17 | 2026-12-29 | — | Owner review: Main Menu in the mockup's green with Continue highlighted when a save can be loaded, and Options, Credits and Exit game; New Career shows the club's outlook, average age and starting eleven. A first start shows no save warning. |
 // | 1.18 | 2026-12-29 | — | Owner request: the club panel gains uniforms, media prediction, rivals, last season, trophies, facilities and finances, with placeholders where no data is built; the panel scrolls on its own. |
 // | 1.19 | 2026-12-30 | — | Club badges take their own colour; a season page change focuses the tab or view button that opened it. |
+// | 1.20 | 2026-12-31 | — | Load career moves to S0ScreensBehaviour.Load.cs. |
 #endregion

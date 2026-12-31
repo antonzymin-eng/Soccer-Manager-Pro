@@ -1,6 +1,6 @@
 // tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt
 // Created: December 12, 2026
-// Purpose: PM-2 final-head acceptance driver (v2.7) for the pinned host. It extends the December 10 scratch
+// Purpose: PM-2 final-head acceptance driver (v2.9) for the pinned host. It extends the December 10 scratch
 //          driver (docs/tracking/evidence/host-pm2-239fdead-20261210/career-probe-driver.cs.txt) with two
 //          checks from the roadmap's PM-2 acceptance checklist: visible tie-break ordering, and quit-and-resume
 //          through the Unity client.
@@ -83,6 +83,8 @@
 // |         |                   | table" and no longer states a row range, so the rows themselves must be       |
 // |         |                   | numbered without a gap from 1 to 20; the managed club has no "(you)"; a row   |
 // |         |                   | has an eleventh cell for form, which is not read. The status line has a date. |
+// | 2.9     | December 31, 2026 | Load career shows one card per save, so resume-b clicks Load on manual slot   |
+// |         |                   | 1's card.                                                                     |
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -281,6 +283,15 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
         return null;
     }
 
+    /// <summary>v2.9: the Load button on one save's card. It is hidden when the save cannot be loaded.</summary>
+    private static Button FirstLoadIn(string card)
+    {
+        foreach (var b in FindObjectsByType<Button>(FindObjectsSortMode.InstanceID))
+            if (b.isActiveAndEnabled && b.interactable && b.transform.parent.name == card &&
+                b.GetComponentInChildren<Text>().text == "Load") return b;
+        return null;
+    }
+
     private static Button FirstIn(string container)
     {
         foreach (var b in FindObjectsByType<Button>(FindObjectsSortMode.InstanceID))
@@ -427,7 +438,7 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
                 break;
             case 40:
                 Dump("load career");
-                if (ClickButton(FindPrefix("Manual slot 1: Ready"))) _phase = 41;
+                if (ClickButton(FirstLoadIn("Save Manual1"))) _phase = 41;
                 break;
             case 41:
                 Dump("career home after loading Manual slot 1");
