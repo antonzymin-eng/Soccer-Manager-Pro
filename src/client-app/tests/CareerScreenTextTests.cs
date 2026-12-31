@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/CareerScreenTextTests.cs
 // Created:  2026-11-03
-// Modified: 2026-12-31 (season names; month calendar)
+// Modified: 2026-12-31 (absences name the expected return date)
+// Modified (prior): 2026-12-31 (season names; month calendar)
 // Modified (prior): 2026-12-31 (match headlines)
 // Modified (prior): 2026-12-31
 // Modified (prior): 2026-12-30 (scores of played fixtures)
@@ -75,14 +76,16 @@ namespace TacticalDirector.ClientApp.Tests
             }));
             Assert.That(text.LineupNote(in emergency), Does.Contain("includes an unavailable player"));
             CareerSquadViewModel.Player absent = emergency.Players[0];
-            string status = text.PlayerStatus(in absent);
-            Assert.That(status, Does.Contain("recovery days left: 2"));
-            Assert.That(status, Does.Contain("league matches left: 5"));
+            Assert.AreEqual("Injured, back about 7/3/2026; Banned, 5 matches", text.PlayerStatus(in emergency, in absent));
+            Assert.AreEqual("Moderate injury, back about 7/3/2026; Banned, 5 matches", text.StatusDetail(in emergency, in absent));
 
             var healthy = new MedicalViewModel(InjurySeverity.None, 0, 0, true);
             var available = new CareerSquadViewModel.Player(in player, 1, in healthy, 0);
-            Assert.AreEqual("Available", text.PlayerStatus(in available));
             var full = new CareerSquadViewModel("Club", true, Array.AsReadOnly(new[] { available }));
+            Assert.AreEqual("", text.PlayerStatus(in full, in available));
+            Assert.AreEqual("Available", text.StatusDetail(in full, in available));
+            var banned = new CareerSquadViewModel.Player(in player, 1, in healthy, 1);
+            Assert.AreEqual("Banned, 1 match", text.PlayerStatus(in full, in banned));
             Assert.That(text.LineupNote(in full), Does.Not.Contain("includes an unavailable player"));
 
             var incomplete = new CareerSquadViewModel("Club", true, Array.AsReadOnly(new[]
@@ -159,14 +162,15 @@ namespace TacticalDirector.ClientApp.Tests
         {
             var text = new CareerScreenText(new[]
             {
-                new TemplateCatalogue.StaticRow(new LocalizationKey("ui.career.injury.days"), "Recovery [{1}] — {0}"),
-                new TemplateCatalogue.StaticRow(new LocalizationKey("ui.career.ban.matches"), "League ban [{0}]")
+                new TemplateCatalogue.StaticRow(new LocalizationKey("ui.career.injury.until"), "Recovery [{1}] — {0}"),
+                new TemplateCatalogue.StaticRow(new LocalizationKey("ui.career.squad.banned"), "League ban [{0}]")
             }, new LocaleId("qps-ploc"));
             PlayerRecord player = PlayerRecord.CreateDefault(7);
             var injured = new MedicalViewModel(InjurySeverity.Moderate, count, 1, false);
             var absent = new CareerSquadViewModel.Player(in player, 0, in injured, count);
-            Assert.AreEqual($"Recovery [{count}] — Moderate injury", text.InjuryText(in absent));
-            Assert.AreEqual($"League ban [{count}]", text.BanText(in absent));
+            var squad = new CareerSquadViewModel("Club", true, Array.AsReadOnly(new[] { absent }));
+            Assert.AreEqual($"Recovery [7/{1 + count}/2026] — Moderate injury", text.InjuryText(in squad, in absent));
+            Assert.That(text.StatusDetail(in squad, in absent), Does.EndWith(count == 1 ? "Banned, 1 match" : $"League ban [{count}]"));
         }
 
         [Test]
@@ -477,4 +481,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.20 | 2026-12-31 | — | Save cards: career facts, time saved, why a save cannot be loaded, and the delete question. |
 // | 1.21 | 2026-12-31 | — | Goals per match, and headlines from the score, the table and the run of results. |
 // | 1.22 | 2026-12-31 | — | Seasons named by years, and the calendar's month title. |
+// | 1.23 | 2026-12-31 | — | Absences name the expected return date. |
 #endregion

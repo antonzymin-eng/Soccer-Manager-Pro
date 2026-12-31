@@ -1,6 +1,7 @@
 // File:     src/client-app/ClientScreenVisibility.cs
 // Created:  2026-09-04
-// Modified: 2026-12-21
+// Modified: 2026-12-31 (Career Availability removed)
+// Modified (prior): 2026-12-21
 // Modified (prior): 2026-11-05
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P5a / §5-P5b,
@@ -50,16 +51,13 @@ namespace TacticalDirector.ClientApp
         /// <summary>Whether the Career Squad page is visible.</summary>
         public readonly bool CareerSquad;
 
-        /// <summary>Whether the Career Availability page is visible.</summary>
-        public readonly bool CareerAvailability;
-
         /// <summary>Whether the authored Career Home root should host one of its runtime pages.</summary>
-        public bool CareerSeasonRoot => CareerHome || CareerSquad || CareerAvailability;
+        public bool CareerSeasonRoot => CareerHome || CareerSquad;
 
         private ClientScreenVisibility(bool mainMenu, bool tacticsSetup, bool matchView, bool postMatchReport,
             bool careerHome = false, bool newCareer = false, bool loadCareer = false,
             bool transfers = false, bool clubFinances = false,
-            bool careerSquad = false, bool careerAvailability = false)
+            bool careerSquad = false)
         {
             MainMenu = mainMenu;
             TacticsSetup = tacticsSetup;
@@ -71,7 +69,6 @@ namespace TacticalDirector.ClientApp
             Transfers = transfers;
             ClubFinances = clubFinances;
             CareerSquad = careerSquad;
-            CareerAvailability = careerAvailability;
         }
 
         /// <summary>Maps a catalogue screen to exactly one visible root and refuses unknown ids.</summary>
@@ -128,11 +125,6 @@ namespace TacticalDirector.ClientApp
                 return new ClientScreenVisibility(false, false, false, false, careerSquad: true);
             }
 
-            if (screen == ClientScreens.CareerAvailability)
-            {
-                return new ClientScreenVisibility(false, false, false, false, careerAvailability: true);
-            }
-
             throw new ArgumentOutOfRangeException(
                 nameof(screen), screen.Value,
                 "ScreenId is not a ClientScreens catalogue entry.");
@@ -146,4 +138,5 @@ namespace TacticalDirector.ClientApp
 // | 1.1     | 2026-11-03 | —      | P7b foundation: three career roots; PM-1 mapping unchanged.    |
 // | 1.2     | 2026-11-05 | —      | §5-P8: Transfers and Club Finances flags; earlier mappings unchanged. |
 // | 1.3 | 2026-12-21 | — | Map the two career inspection pages separately from Career Home. |
+// | 1.4 | 2026-12-31 | — | Remove Career Availability. |
 #endregion

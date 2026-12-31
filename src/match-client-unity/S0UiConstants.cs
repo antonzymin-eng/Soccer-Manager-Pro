@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0UiConstants.cs
 // Created:  2026-10-08
-// Modified: 2026-12-31 (month calendar)
+// Modified: 2026-12-31 (squad table sizes)
+// Modified (prior): 2026-12-31 (month calendar)
 // Modified (prior): 2026-12-31 (Fixtures: filters, past seasons and match details)
 // Modified (prior): 2026-12-30 (Career Home form, named absences and club badge colours)
 // Modified (prior): 2026-12-29 (uniform placeholders)
@@ -225,6 +226,39 @@ namespace TacticalDirector.MatchClientUnity
         internal const int CALENDAR_DAY_PADDING = 4;
         /// <summary>[GT] Width of the month or season name between its arrows, so that the arrows stay in place.</summary>
         internal const int PERIOD_WIDTH = 140;
+        /// <summary>[GT] Smallest width of the squad table's card beside the player details.</summary>
+        internal const int SQUAD_COLUMN_MIN = 800;
+
+        /// <summary>[GT] Height of a squad table row, so that a full squad fits a 1080-pixel window.</summary>
+        internal const int SQUAD_ROW_HEIGHT = 30;
+
+        /// <summary>[GT] Padding above and below a squad table row's text.</summary>
+        internal const int SQUAD_ROW_PADDING = 2;
+
+        /// <summary>[GT] Width of a position tag.</summary>
+        internal const int POSITION_TAG_WIDTH = 34;
+
+        /// <summary>[GT] Height of a position tag.</summary>
+        internal const int POSITION_TAG_HEIGHT = 20;
+
+        /// <summary>[FIXED] Stars in a full rating.</summary>
+        internal const int STAR_COUNT = 5;
+
+        /// <summary>[GT] Side of one rating star.</summary>
+        internal const int STAR_SIZE = 14;
+
+        /// <summary>[GT] Texture side of one generated star; larger than any drawn star.</summary>
+        internal const int STAR_SPRITE = 32;
+
+        /// <summary>[DERIVED] Inner radius of a regular five-pointed star as a share of the outer radius.</summary>
+        internal const float STAR_INNER_SHARE = 0.382f;
+
+        /// <summary>[GT] Room for the words before the stars in the player details.</summary>
+        internal const int STAR_TEXT_WIDTH = 76;
+
+        /// <summary>[GT] Height of an attribute row in the player details.</summary>
+        internal const int ATTRIBUTE_ROW_HEIGHT = 24;
+
         /// <summary>[FIXED] Bar, footer and column heading surface (#071a2b, mockup --bg-1).</summary>
         internal static readonly Color BAR_COLOR = Hex(0x071a2b);
         /// <summary>[FIXED] Card and bar borders: white at 10% (mockup --line-2) over the card surface.</summary>
@@ -303,4 +337,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.9 | 2026-12-31 | — | Load career window width and save card badge. |
 // | 1.19 | 2026-12-31 | — | Check boxes and the Fixtures column widths. |
 // | 1.20 | 2026-12-31 | — | Month calendar sizes. |
+// | 1.21 | 2026-12-31 | — | Squad table, position tag, rating star and attribute row sizes. |
 #endregion

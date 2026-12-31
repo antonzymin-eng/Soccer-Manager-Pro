@@ -14,7 +14,12 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 31, 2026 (Calendar) — **v2.314.** ERR-030-064. `src/season-save/`: `SeasonRecord.cs` v1.1 and `SeasonState.cs` v1.7 check the results and clubs of finished seasons.
+> **Last Updated:** December 31, 2026 (Squad) — **v2.315.** `src/client-app/`: new `CareerSquadList.cs` v1.0 (filters and order) and `CareerAttributeGroup.cs` v1.0; `CareerSquadViewModel.cs` v1.3, `CareerSquadSource.cs` v1.2, `CareerScreenText.cs` v1.23, `ClientAppConstants.cs` v1.9;
+> Career Availability removed from `ClientScreens.cs` v1.4, `ClientScreenVisibility.cs` v1.4, `ClientScreenFlow.cs` v1.6, `ClientCareerCoordinator.cs` v1.16 and `ClientMatchCoordinator.cs` v1.6. `src/match-client-unity/`: `S0ScreensBehaviour.Season.cs` v1.9,
+> `S0ScreensBehaviour.cs` v1.25, `S0ScreensBehaviour.Career.cs` v1.21, `S0UiFactory.cs` v1.23 (stars, cell tags, heading buttons), `S0UiConstants.cs` v1.21. Tests: new `CareerSquadListTests.cs` v1.0; `CareerScreenTextTests.cs` v1.23, `ClientCareerCoordinatorTests.cs` v1.22,
+> `ClientScreenFlowCareerTests.cs` v1.2, `ClientScreenVisibilityTests.cs` v1.6, `ClientScreensTests.cs` v1.3, `S0UiFactoryTests.cs` v1.1.
+
+> **Last Updated (prior):** December 31, 2026 (Calendar) — **v2.314.** ERR-030-064. `src/season-save/`: `SeasonRecord.cs` v1.1 and `SeasonState.cs` v1.7 check the results and clubs of finished seasons.
 > `src/client-app/`: `CareerCalendarMonth.cs` replaces `CareerCalendarWeek.cs`; `CareerDate.cs` v1.1 (weekday, days in the month), `CareerPastSeason.cs` v1.1, `CareerFixtureView.cs` v1.3 (`OpponentPlaceAfter`), `CareerHomeSource.cs` v1.7, `CareerScreenText.cs` v1.22;
 > `CareerSaveSlots.cs` v1.16 (one lock for all writes, delete by digest, leftovers stay listed), `CareerSlotSummary.cs` v1.4; comments in `CareerHomeViewModel.cs` v1.8 and `CareerSlotState.cs` v1.2. `src/match-client-unity/`: `S0ScreensBehaviour.Season.cs` v1.8, `S0ScreensBehaviour.cs` v1.24, `S0UiFactory.cs` v1.22,
 > `S0UiConstants.cs` v1.20. Tests: `SeasonStateTests.cs` v1.8, `SeasonStateCodecTests.cs` v1.4, `CareerScreensTests.cs` v1.15, `CareerScreenTextTests.cs` v1.22, `CareerSaveSlotsTests.cs` v1.13, `ClientCareerCoordinatorTests.cs` v1.21.
@@ -3204,6 +3209,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.315 | 2026-12-31 | — | Squad is one table with filters, sorting, stars and player details; Career Availability (screen id 11) is retired; absences show the expected return date. |
 | 2.314 | 2026-12-31 | — | ERR-030-064: finished seasons are checked against the career's clubs. Month calendar, seasons named by years, and Delete by content under a lock shared by all running games. |
 | 2.313 | 2026-12-31 | — | ERR-030-063: a career keeps its finished seasons (season state format 3). Fixtures is rebuilt with filters, past seasons and match details, and Delete removes only the confirmed save. |
 | 2.312 | 2026-12-31 | — | The pre-#43 save comparison allows for the match scores of ERR-030-062. |

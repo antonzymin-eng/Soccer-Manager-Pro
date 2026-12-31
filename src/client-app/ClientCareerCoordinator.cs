@@ -1,6 +1,7 @@
 // File:     src/client-app/ClientCareerCoordinator.cs
 // Created:  2026-11-03
-// Modified: 2026-12-31 (PR #607 review: delete only the confirmed save)
+// Modified: 2026-12-31 (Career Availability removed)
+// Modified (prior): 2026-12-31 (PR #607 review: delete only the confirmed save)
 // Modified (prior): 2026-12-31
 // Modified (prior): 2026-12-21
 // Modified (prior): 2026-11-18
@@ -160,7 +161,7 @@ namespace TacticalDirector.ClientApp
         /// <summary>Cached Club Finances snapshot (§5-P8), refreshed after every career operation.</summary>
         public ClubFinancesViewModel Finances { get; private set; }
 
-        /// <summary>Latest immutable snapshot for the Squad and Availability screens.</summary>
+        /// <summary>Latest immutable snapshot for the Squad screen and Career Home's absences.</summary>
         public CareerSquadViewModel Squad { get; private set; }
         /// <summary>
         /// The result line of the last <see cref="SubmitTransfer"/> (M3): the submitted offer plus #31's typed
@@ -210,15 +211,13 @@ namespace TacticalDirector.ClientApp
 
         /// <summary>Lifetime-stable read-only Squad registration.</summary>
         public ScreenRegistration SquadRegistration => new ScreenRegistration(ClientScreens.CareerSquad, this, null);
-        /// <summary>Lifetime-stable read-only Availability registration.</summary>
-        public ScreenRegistration AvailabilityRegistration => new ScreenRegistration(ClientScreens.CareerAvailability, this, null);
 
         internal void AttachFlow(ClientScreenFlow flow)
         {
             if (_disposed) throw new ObjectDisposedException(nameof(ClientCareerCoordinator));
             if (_flow != null) throw new InvalidOperationException("Career coordinator already belongs to a shell.");
-            if (flow == null || !flow.HasSeasonInspectionScreens)
-                throw new ArgumentException("A complete career flow with Squad and Availability is required.", nameof(flow));
+            if (flow == null || !flow.HasSquadScreen)
+                throw new ArgumentException("A complete career flow with Squad is required.", nameof(flow));
             _flow = flow;
         }
 
@@ -356,7 +355,7 @@ namespace TacticalDirector.ClientApp
             Begin(() => { _holder.Require().SaveTo(slot); RefreshSlots(); return true; });
         }
 
-        /// <summary>Opens the managed roster and automatic lineup preview from Career Home.</summary>
+        /// <summary>Opens the managed roster, with its injuries, league bans and automatic lineup, from Career Home.</summary>
         public void OpenCareerSquad()
         {
             RequireScreen(ClientScreens.CareerHome);
@@ -369,22 +368,6 @@ namespace TacticalDirector.ClientApp
         {
             RequireScreen(ClientScreens.CareerSquad);
             _flow.CloseCareerSquad();
-            Revision++;
-        }
-
-        /// <summary>Opens the current injuries and league bans from Career Home.</summary>
-        public void OpenCareerAvailability()
-        {
-            RequireScreen(ClientScreens.CareerHome);
-            _flow.OpenCareerAvailability();
-            Revision++;
-        }
-
-        /// <summary>Returns from Availability to Career Home.</summary>
-        public void CloseCareerAvailability()
-        {
-            RequireScreen(ClientScreens.CareerAvailability);
-            _flow.CloseCareerAvailability();
             Revision++;
         }
 
@@ -706,4 +689,5 @@ namespace TacticalDirector.ClientApp
 // | 1.13 | 2026-12-21 | — | Expose read-only registrations and require a complete flow at attachment. |
 // | 1.14 | 2026-12-31 | — | Delete a save from the Load Career picker. |
 // | 1.15 | 2026-12-31 | — | PR #607 review: DeleteSave takes the confirmed picker row. |
+// | 1.16 | 2026-12-31 | — | Remove Career Availability; Squad shows injuries and bans. |
 #endregion

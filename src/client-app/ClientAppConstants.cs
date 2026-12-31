@@ -1,6 +1,7 @@
 // File:     src/client-app/ClientAppConstants.cs
 // Created:  2026-08-07
-// Modified: 2026-12-31 (past seasons, league places and headlines on Fixtures)
+// Modified: 2026-12-31 (Squad: ability stars; Career Availability id retired)
+// Modified (prior): 2026-12-31 (past seasons, league places and headlines on Fixtures)
 // Modified (prior): 2026-12-30 (career dates, form and coloured table places)
 // Modified (prior): 2026-12-29 (New Career club details)
 // Modified (prior): 2026-12-21
@@ -92,8 +93,10 @@ namespace TacticalDirector.ClientApp
         /// <summary>[FIXED] Career Squad screen identity.</summary>
         public const int SCREEN_ID_CAREER_SQUAD = 10;
 
-        /// <summary>[FIXED] Career Availability screen identity.</summary>
-        public const int SCREEN_ID_CAREER_AVAILABILITY = 11;
+        // 11 was Career Availability, which Squad's filters and status column replaced. It is not used again.
+
+        /// <summary>[GT] Half stars in the full ability scale: five stars.</summary>
+        public const int ABILITY_HALF_STARS = 10;
 
         /// <summary>
         /// [FIXED] Number of manual career save slots, beside the one autosave slot (owner product
@@ -156,4 +159,5 @@ namespace TacticalDirector.ClientApp
 // | 1.6 | 2026-12-29 | — | AGE_TENTHS and CLUB_OUTLOOK_BANDS for the New Career club details. |
 // | 1.7 | 2026-12-30 | — | The date of world day 0, the calendar cycle, FORM_MATCH_COUNT and the coloured places of the league table. |
 // | 1.8 | 2026-12-31 | — | BIG_WIN_GOALS and MEDIA_RUN_MATCHES for match headlines. |
+// | 1.9 | 2026-12-31 | — | ABILITY_HALF_STARS for the squad table; screen id 11 (Career Availability) retired. |
 #endregion

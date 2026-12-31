@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/tests/S0UiFactoryTests.cs
 // Created:  2026-12-29
-// Modified: 2026-12-29
+// Modified: 2026-12-31 (rating stars)
+// Modified (prior): 2026-12-29
 // Author:   —
 // Spec:     S0 binding contracts §3, Code Standards #20
 // Purpose:  Lock the release of the sprites the factory draws: a text-size change rebuilds the client, and Unity keeps
@@ -31,7 +32,7 @@ namespace TacticalDirector.MatchClientUnity.Tests
             _root = new GameObject("Root", typeof(RectTransform));
             var ui = new S0UiFactory(Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"), 1f);
             List<Object> drawn = DrawAll(ui);
-            Assert.That(drawn.Count, Is.EqualTo(10), "Five sprites, each with its own texture");
+            Assert.That(drawn.Count, Is.EqualTo(12), "Six sprites, each with its own texture");
             Assert.That(drawn.All(item => item != null), Is.True);
 
             ui.ReleaseSprites();
@@ -44,7 +45,7 @@ namespace TacticalDirector.MatchClientUnity.Tests
             Assert.That(again.Count(item => item != null), Is.EqualTo(0));
         }
 
-        // The emblem ring, both player circles and both borders.
+        // The emblem ring, both player circles, both borders and the rating stars.
         private List<Object> DrawAll(S0UiFactory ui)
         {
             ui.Ring(Node(ui), Color.white, 64);
@@ -52,6 +53,7 @@ namespace TacticalDirector.MatchClientUnity.Tests
             ui.Circle(Node(ui), Color.white, true);
             ui.Border(Node(ui), Color.white, false);
             ui.Border(Node(ui), Color.white, true);
+            ui.Stars(_root.transform, out _);
             var items = new HashSet<Object>();
             foreach (Image image in _root.GetComponentsInChildren<Image>(true))
             {
@@ -70,4 +72,5 @@ namespace TacticalDirector.MatchClientUnity.Tests
 #region VersionHistory
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-12-29 | —      | PR #607 fourth review: generated sprites and textures are released. |
+// | 1.1 | 2026-12-31 | — | The rating stars are released too. |
 #endregion

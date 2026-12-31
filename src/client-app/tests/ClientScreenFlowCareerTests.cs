@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/ClientScreenFlowCareerTests.cs
 // Created:  2026-10-18
-// Modified: 2026-12-21
+// Modified: 2026-12-31 (Squad is the only inspection page)
+// Modified (prior): 2026-12-21
 // Modified (prior): 2026-10-18
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P7 (career moves), UI / Client
@@ -32,45 +33,37 @@ namespace TacticalDirector.ClientApp.Tests
             Reg(ClientScreens.NewCareer),
             Reg(ClientScreens.LoadCareer));
 
-        private static ClientScreenFlow NewInspectionFlow(ScreenId squad, ScreenId availability) =>
+        private static ClientScreenFlow NewSquadFlow(ScreenId squad) =>
             new ClientScreenFlow(
                 Reg(ClientScreens.MainMenu), Reg(ClientScreens.TacticsSetup), Reg(ClientScreens.MatchView),
                 Reg(ClientScreens.PostMatchReport), Reg(ClientScreens.CareerHome), Reg(ClientScreens.NewCareer),
                 Reg(ClientScreens.LoadCareer), Reg(ClientScreens.Transfers), Reg(ClientScreens.ClubFinances),
-                Reg(squad), Reg(availability));
+                Reg(squad));
 
         [Test]
-        public void InspectionRegistrationRejectsWrongIdsAndOlderFlowsRefuseTheMoves()
+        public void SquadRegistrationRejectsAWrongIdAndOlderFlowsRefuseTheMove()
         {
-            ArgumentException wrongSquad = Assert.Throws<ArgumentException>(() =>
-                NewInspectionFlow(ClientScreens.CareerAvailability, ClientScreens.CareerAvailability));
+            ArgumentException wrongSquad = Assert.Throws<ArgumentException>(() => NewSquadFlow(ClientScreens.CareerHome));
             Assert.AreEqual("squad", wrongSquad.ParamName);
-            ArgumentException wrongAvailability = Assert.Throws<ArgumentException>(() =>
-                NewInspectionFlow(ClientScreens.CareerSquad, ClientScreens.CareerSquad));
-            Assert.AreEqual("availability", wrongAvailability.ParamName);
 
             ClientScreenFlow legacy = NewCareerFlow();
             legacy.ContinueCareer();
+            Assert.IsFalse(legacy.HasSquadScreen);
             Assert.Throws<InvalidOperationException>(legacy.OpenCareerSquad);
-            Assert.Throws<InvalidOperationException>(legacy.OpenCareerAvailability);
             Assert.AreEqual(ClientScreens.CareerHome, legacy.Current);
         }
 
         [Test]
-        public void InspectionMovesPushFromCareerHomeAndOnlyTheirOwnBackCanPop()
+        public void SquadPushesFromCareerHomeAndOnlyItsOwnBackCanPop()
         {
-            ClientScreenFlow flow = NewInspectionFlow(ClientScreens.CareerSquad, ClientScreens.CareerAvailability);
+            ClientScreenFlow flow = NewSquadFlow(ClientScreens.CareerSquad);
             Assert.Throws<InvalidOperationException>(flow.OpenCareerSquad);
-            Assert.Throws<InvalidOperationException>(flow.OpenCareerAvailability);
             flow.ContinueCareer();
+            Assert.Throws<InvalidOperationException>(flow.CloseCareerSquad);
             flow.OpenCareerSquad();
             Assert.AreEqual(ClientScreens.CareerSquad, flow.CurrentRegistration.Id);
-            Assert.Throws<InvalidOperationException>(flow.CloseCareerAvailability);
+            Assert.Throws<InvalidOperationException>(flow.OpenCareerSquad);
             flow.CloseCareerSquad();
-            flow.OpenCareerAvailability();
-            Assert.AreEqual(ClientScreens.CareerAvailability, flow.CurrentRegistration.Id);
-            Assert.Throws<InvalidOperationException>(flow.CloseCareerSquad);
-            flow.CloseCareerAvailability();
             Assert.AreEqual(ClientScreens.CareerHome, flow.Current);
         }
 
@@ -184,4 +177,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | Version | Date       | Author | Notes                                                          |
 // | 1.0     | 2026-10-18 | —      | Initial creation (§5-P7): 6 career-flow locks.                 |
 // | 1.1 | 2026-12-21 | — | Check inspection registration guards, legacy construction and guarded Back. |
+// | 1.2 | 2026-12-31 | — | Squad is the only inspection page. |
 #endregion

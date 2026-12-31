@@ -1,6 +1,7 @@
 # Interactive Unity Client — High-Level Implementation Plan
 
-**Last Updated:** December 31, 2026 (v0.57 — §5-P7: a month calendar opened from the date; seasons named by years; Delete compares the save's contents.)
+**Last Updated:** December 31, 2026 (v0.58 — §5-P7: Squad is one table with filters, sorting and player details; the Availability screen is retired.)
+**Last Updated (prior):** December 31, 2026 (v0.57 — §5-P7: a month calendar opened from the date; seasons named by years; Delete compares the save's contents.)
 **Last Updated (prior):** December 31, 2026 (v0.56 — §5-P7: Fixtures has filters, past seasons and match details; Delete removes only the save that was confirmed.)
 **Last Updated (prior):** December 31, 2026 (v0.55 — §5-P7: Load career shows save cards in a window, and a save can be deleted.)
 
@@ -751,16 +752,16 @@ These pages follow the [PM-2 UGUI release recorded by T1](ui-toolkit-presentatio
 
 | Screen id | Screen | Navigation and data |
 | --- | --- | --- |
-| 10 | Career Squad | The Squad tab opens the managed roster and the automatic starting XI preview. The Home tab or Escape returns to Career Home. |
-| 11 | Career Availability | The Availability button on the Squad tab opens the active injuries and league suspensions, with their remaining days or matches. The Home tab or Escape returns to Career Home. |
+| 10 | Career Squad | The Squad tab opens the managed roster with its injuries, league suspensions and automatic starting XI. The Home tab or Escape returns to Career Home. |
+| 11 | Retired | Career Availability until December 31, 2026. Squad's filters and status column replace it. The id is not used again. |
 
-Both screens register a read-only `CareerSquadViewModel` with a null dispatcher. The worker
+Squad registers a read-only `CareerSquadViewModel` with a null dispatcher. The worker
 projects the career's progression roster and current medical and league discipline state.
 The automatic XI reflects the availability and attributes at the time of inspection.
 #30 applies its day steps before kickoff, including on the current fixture day, so recovery,
 new injuries or progression can change who starts. When the filtered roster requires an emergency
 selection, the preview identifies the absence and explains why that player appears in the XI.
-The availability view uses localized quantity labels with typed integer values.
+Absence labels are localized, with typed quantities and dates.
 
 **Mockup layout (December 27, 2026).** Main Menu, New Career, Load Career and the four season pages use
 the shell in `docs/design/ui-mockups/`: a fixed top bar, a grid of cards that each scroll on their own,
@@ -768,7 +769,27 @@ and a footer line. It is still UGUI; the UI Toolkit release order above is uncha
 
 - The season bar holds the club, the Home, Squad, Fixtures, Transfers and Finances tabs, the date, the Menu button
   and the progress action. Fixtures, Transfers and Finances are states of Career Home (screen id 5), not new screen ids.
-- The Squad tab has two views, Players (id 10) and Availability (id 11), chosen in a second bar.
+- **Squad (owner, December 31, 2026)** is one table with the player's details beside it. The columns are XI (the automatic starting XI), position, name,
+  age, current and potential ability in stars, condition, wage per period, contract length and status. The starters come first, in selection order.
+  - A column heading sorts by that column and a second click reverses it. Abilities, condition, wages and absences start with the highest.
+  - One position filter and one of Available, Injured and Suspended can be on together. Each button shows its count in the whole squad, a second
+    click switches it off, and All clears both. A career starts with everyone listed.
+  - Status is blank for an available player. Otherwise it reads "Injured, back about 12/21/2026" or "Banned, 1 match". The date is today plus the
+    recovery days left. Career Home's Needs attention uses the same date.
+  - The stars are a fixed scale: `half stars = round(ability × 10 / 10000)`, at least one. *Worked example:* ability 6066 gives 6 half stars, 3.0 of 5.
+    The details repeat the rating in words. Potential is the exact value; scouting may later turn it into an estimate.
+  - The details list the attributes by group. Goalkeeping appears only for goalkeepers.
+- **Player data still to build.** The details name these as "Not available yet". They are not columns until they exist.
+
+  | Data | What it needs |
+  | --- | --- |
+  | Shirt number, height | New fields in the player record (#27) and in the save |
+  | Nationality | A field in the player record and in the save, set when a player is created, with a nation from #36 |
+  | Preferred foot | The record has a weak-foot rating but not which foot is stronger |
+  | Appearances, goals, ratings, form | Per-player match records, which career matches do not keep today (#37 is the statistics specification) |
+  | Morale | #33 Personalities, Morale & Squad Dynamics is approved but not built |
+  | Market value | A per-player value on this screen from #31's valuation, once transfers are open |
+  | Wages by player | #31 gives every player the same starting wage and length, so these columns are equal until contracts are negotiated |
 - Transfers says that buying and selling is not available yet. Finances shows the career's money and contracts as
   read-only text; the full pages of §5-P8 replace both.
 - The coordinator accepts save, progress and quit only on Career Home, so using one from another tab
@@ -851,9 +872,9 @@ and a footer line. It is still UGUI; the UI Toolkit release order above is uncha
   starting eleven. The eleven is the one `SquadRating` says the club would field, strongest player first.
 
 **Pinned-host checks.** Compile in Unity 6000.4.9f1. From the tracked career scene
-at 100% and 200% text scale, use Tab and Shift+Tab to reach the Squad tab and its Availability button, Enter to open each page,
-and arrow keys to read the complete lists. Exercise the Home tab and Escape separately and check visible
-focus is on the Home tab afterwards. Reopen each page and verify the title, readable rows, current
+at 100% and 200% text scale, use Tab and Shift+Tab to reach the Squad tab, its filters and its column headings, Enter to use them,
+and arrow keys to move through the players. Exercise the Home tab and Escape separately and check visible
+focus is on the Home tab afterwards. Reopen the page and verify the title, readable rows, current
 data and Career Home visibility. Check entry focus on New Career, Load Career and Career Home and
 record the editor log and observed results before closing checklist item 1.
 
@@ -1357,6 +1378,7 @@ is built to avoid.
 ## Version History
 
 | Version | Date | Notes |
+| 0.58 | 2026-12-31 | §5-P7: owner review of Squad — one sortable table with filters, stars, status and player details replaces the Players and Availability views; screen id 11 is retired; absences show the expected return date. Table of player data still to build. |
 | 0.57 | 2026-12-31 | §5-P7: the owner replaced the week list with a month calendar and season numbers with years. Codex review of `bbf728ce`: places in the details are the ones after the matchday, Delete compares the save's contents under a lock, and a leftover file can be deleted from the picker. |
 | 0.56 | 2026-12-31 | §5-P7: Fixtures rebuilt after the owner's review: column order, coloured scores, competition checkboxes, past seasons, best performers and media coverage. Delete checks the save again before it removes it. |
 | 0.55 | 2026-12-31 | §5-P7, D-P7-2: Load career is a centred window with one card per save, the reason a save cannot be loaded, and Delete with a confirmation (owner). |

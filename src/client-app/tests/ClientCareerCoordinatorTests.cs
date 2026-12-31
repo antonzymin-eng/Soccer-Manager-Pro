@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/ClientCareerCoordinatorTests.cs
 // Created:  2026-11-03
-// Modified: 2026-12-31 (lock file)
+// Modified: 2026-12-31 (Squad carries the injuries and bans)
+// Modified (prior): 2026-12-31 (lock file)
 // Modified (prior): 2026-12-31 (PR #607 review: delete only the confirmed save)
 // Modified (prior): 2026-12-31
 // Modified (prior): 2026-12-27 (availability read from the squad snapshot, not a text block)
@@ -90,7 +91,7 @@ namespace TacticalDirector.ClientApp.Tests
                 new ScreenRegistration(ClientScreens.PostMatchReport, null, null),
                 career.HomeRegistration, career.NewRegistration, career.LoadRegistration,
                 career.TransfersRegistration, career.FinancesRegistration,
-                career.SquadRegistration, career.AvailabilityRegistration);
+                career.SquadRegistration);
             career.AttachFlow(flow);
             return flow;
         }
@@ -336,21 +337,16 @@ namespace TacticalDirector.ClientApp.Tests
             Assert.AreEqual(0, resumed.Players.Single(player => player.Id == missing.Id).StartingSlot);
             Assert.AreEqual(missing.Name, resumed.Players.Single(player => player.Id == missing.Id).Name);
             Assert.Throws<InvalidOperationException>(h.Career.Progress);
-            h.Career.CloseCareerSquad();
-
-            h.Career.OpenCareerAvailability();
-            Assert.AreEqual(ClientScreens.CareerAvailability, h.Flow.Current);
-            Assert.IsNull(h.Flow.CurrentRegistration.Dispatcher);
+            Assert.AreEqual(day, resumed.WorldDay);
             CareerSquadViewModel.Player absent = resumed.Players.Single(player => player.Id == missing.Id);
             Assert.AreEqual(1, resumed.InjuredCount);
-            Assert.AreEqual("Moderate injury (recovery days left: 4)", h.Career.ScreenText.InjuryText(in absent));
+            string returns = h.Career.ScreenText.Date("expected", day + 4);
+            Assert.AreEqual("Moderate injury, back about " + returns, h.Career.ScreenText.InjuryText(in resumed, in absent));
             Assert.AreEqual(hasSavedBan ? 1 : 0, resumed.SuspendedCount,
                 "an empty discipline tally must not list a suspension");
-            if (hasSavedBan)
-            {
-                Assert.That(h.Career.ScreenText.BanText(in absent), Does.Contain("league matches left: 2"));
-            }
-            h.Career.CloseCareerAvailability();
+            Assert.AreEqual("Injured, back about " + returns + (hasSavedBan ? "; Banned, 2 matches" : ""),
+                h.Career.ScreenText.PlayerStatus(in resumed, in absent));
+            h.Career.CloseCareerSquad();
             Assert.AreEqual(ClientScreens.CareerHome, h.Flow.Current);
             Assert.AreEqual(day, h.Career.Home.WorldDay);
             Assert.IsEmpty(h.Work);
@@ -1522,4 +1518,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.19 | 2026-12-31 | — | Deleting a save from the picker, and a delete that fails. |
 // | 1.20 | 2026-12-31 | — | PR #607 review: a delete of a replaced save, and a leftover file. |
 // | 1.21 | 2026-12-31 | — | The save folder also holds the lock file. |
+// | 1.22 | 2026-12-31 | — | Squad carries the injuries and bans; Availability is gone. |
 #endregion

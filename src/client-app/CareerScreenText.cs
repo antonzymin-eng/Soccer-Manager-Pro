@@ -1,6 +1,7 @@
 // File:     src/client-app/CareerScreenText.cs
 // Created:  2026-11-03
-// Modified: 2026-12-31 (seasons named by their years; month calendar)
+// Modified: 2026-12-31 (squad table and player details; return dates)
+// Modified (prior): 2026-12-31 (seasons named by their years; month calendar)
 // Modified (prior): 2026-12-31 (past seasons, league places and headlines on Fixtures)
 // Modified (prior): 2026-12-31 (save cards and delete confirmation)
 // Modified (prior): 2026-12-30 (scores of played fixtures)
@@ -24,6 +25,7 @@ using System.Text;
 
 using TacticalDirector.Localization;
 using TacticalDirector.SeasonSave;
+using TacticalDirector.TrainingSystem;
 using TacticalDirector.Transfers;
 
 namespace TacticalDirector.ClientApp
@@ -129,25 +131,44 @@ namespace TacticalDirector.ClientApp
             R("table.zone.RelegationPlayOff", "Relegation play-off"), R("table.zone.Relegation", "Relegation"),
             R("table.zone.place", "{0} ({1})", "SI"), R("table.zone.places", "{0} ({1}-{2})", "SII"),
             R("table.zone.pending", "European cups and relegation are not available yet."), R("table.form.order", "Form: latest match on the left."),
-            R("squad", "Squad"), R("squad.view", "Players"), R("availability", "Availability"),
-            R("squad.back", "Back to Career Home"),
+            R("squad", "Squad"),
             R("squad.missing", "Squad data is unavailable."),
-            R("squad.lineup", "Automatic starting XI"),
-            R("squad.preview", "Based on current availability. Recovery and new injuries can change the lineup before kickoff."),
+            R("squad.preview", "XI: the automatic starting XI. Recovery and new injuries can change it before kickoff."),
             R("squad.no_fixture", "Your club has no remaining fixture this season."),
             R("squad.no_lineup", "The squad cannot field a complete starting XI today."),
             R("squad.backfill", "The automatic selection includes an unavailable player so the club can field a full XI."),
-            R("squad.others", "Other squad players"), R("squad.roster", "Squad players"),
-            R("squad.no_others", "No other squad players."),
-            R("squad.column.slot", "No."), R("squad.column.position", "Position"), R("squad.column.name", "Name"),
-            R("squad.column.status", "Status"), R("squad.available", "Available"),
-            R("squad.player.status", "{0}, {1}", "SS"),
-            R("availability.injuries", "Injuries"), R("availability.suspensions", "League suspensions"),
-            R("availability.no_injuries", "No current injuries."), R("availability.no_suspensions", "No current league suspensions."),
+            R("squad.none", "No players match these filters."), R("squad.filter", "{0} ({1})", "SI"),
+            R("squad.all", "All"), R("squad.filter.Goalkeeper", "Goalkeepers"), R("squad.filter.Defender", "Defenders"),
+            R("squad.filter.Midfielder", "Midfielders"), R("squad.filter.Forward", "Forwards"),
+            R("squad.filter.Available", "Available"), R("squad.filter.Injured", "Injured"), R("squad.filter.Suspended", "Suspended"),
+            R("squad.players", "Players"), R("squad.xi", "XI"), R("squad.column.name", "Name"), R("squad.column.position", "Position"), R("squad.column.short_position", "Pos."), R("squad.column.age", "Age"),
+            R("squad.column.ability", "Ability"), R("squad.column.potential", "Potential"), R("squad.column.condition", "Condition"),
+            R("squad.column.wage", "Wage"), R("squad.column.contract", "Contract"), R("squad.column.status", "Status"),
+            R("squad.condition", "{0}%", "I"),
+            R("squad.contract.one", "1 season"), R("squad.contract", "{0} seasons", "I"),
+            R("squad.summary", "{0} players | Average age {1} | Injured: {2} | Suspended: {3} | Wages: {4} per period", "ISIIL"),
+            R("squad.available", "Available"), R("squad.both", "{0}; {1}", "SS"),
+            R("squad.injured", "Injured, back about {0}", "S"), R("squad.banned.one", "Banned, 1 match"), R("squad.banned", "Banned, {0} matches", "I"),
+            R("player.position", "Position"), R("player.age", "Age"), R("player.ability", "Current ability"), R("player.potential", "Potential ability"),
+            R("player.stars", "{0}.{1} of 5", "II"), R("player.condition", "Condition"), R("player.contract", "Contract"),
+            R("player.contract.left.one", "1 season left"), R("player.contract.left", "{0} seasons left", "I"),
+            R("player.wage", "Wage per period"), R("player.status", "Status"),
+            R("player.pending", "Shirt number, nationality, preferred foot, height, form, morale, market value, appearances, goals and ratings."),
+            R("position.short.Goalkeeper", "GK"), R("position.short.Defender", "DF"), R("position.short.Midfielder", "MF"), R("position.short.Forward", "FW"),
+            R("attributes.technical", "Technical"), R("attributes.mental", "Mental"), R("attributes.physical", "Physical"), R("attributes.goalkeeping", "Goalkeeping"),
+            R("attribute.passing", "Passing"), R("attribute.technique", "Technique"), R("attribute.first_touch", "First touch"),
+            R("attribute.dribbling", "Dribbling"), R("attribute.crossing", "Crossing"), R("attribute.finishing", "Finishing"),
+            R("attribute.long_shots", "Long shots"), R("attribute.heading", "Heading"), R("attribute.tackling", "Tackling"), R("attribute.marking", "Marking"),
+            R("attribute.decisions", "Decisions"), R("attribute.vision", "Vision"), R("attribute.composure", "Composure"),
+            R("attribute.anticipation", "Anticipation"), R("attribute.positioning", "Positioning"), R("attribute.concentration", "Concentration"),
+            R("attribute.teamwork", "Teamwork"), R("attribute.work_rate", "Work rate"), R("attribute.aggression", "Aggression"),
+            R("attribute.pace", "Pace"), R("attribute.acceleration", "Acceleration"), R("attribute.agility", "Agility"),
+            R("attribute.balance", "Balance"), R("attribute.strength", "Strength"), R("attribute.stamina", "Stamina"),
+            R("attribute.reflexes", "Reflexes"), R("attribute.handling", "Handling"), R("attribute.aerial", "Aerial ability"),
+            R("attribute.one_on_one", "One on ones"), R("attribute.throwing", "Throwing"), R("attribute.kicking", "Kicking"),
             R("injury.Minor", "Minor injury"), R("injury.Moderate", "Moderate injury"),
             R("injury.Serious", "Serious injury"),
-            R("injury.days", "{0} (recovery days left: {1})", "SI"),
-            R("ban.matches", "Suspended (league matches left: {0})", "I"),
+            R("injury.until", "{0}, back about {1}", "SS"),
             R("autosave.error", "Autosave failed: {0}", "S"),
             R("schedule.list", "Fixtures"), R("schedule.view", "List"), R("schedule.calendar", "Calendar"),
             R("schedule.today", "Today"), R("month.title", "{0} {1}", "SI"),
@@ -251,7 +272,7 @@ namespace TacticalDirector.ClientApp
             ? Text.Format("matchday", "matchday", home.RoundsPlayed + 1)
             : Label(home.NextAction == CareerProgressAction.AdvanceDay ? "day" :
                 home.NextAction == CareerProgressAction.StartNextSeason ? "season" : "none");
-        /// <summary>The note above the lineup: what the preview is based on, or why there is none.</summary>
+        /// <summary>The note under the squad table: what its starting XI is, or why there is none.</summary>
         public string LineupNote(in CareerSquadViewModel squad)
         {
             if (!squad.HasSquad) return Label("squad.missing");
@@ -266,31 +287,79 @@ namespace TacticalDirector.ClientApp
             return Label("squad.preview");
         }
 
-        /// <summary>A player's availability: the injury, the league ban, both, or that the player is available.</summary>
-        public string PlayerStatus(in CareerSquadViewModel.Player player)
+        /// <summary>The table's status: nothing for an available player, or each reason with the expected return.</summary>
+        public string PlayerStatus(in CareerSquadViewModel squad, in CareerSquadViewModel.Player player) =>
+            !player.HasAbsence ? "" : Reasons("squad.player." + player.Id, in player,
+                Text.Format("squad.player." + player.Id + ".injury", "squad.injured", ReturnDate(in squad, in player)));
+
+        /// <summary>As <see cref="PlayerStatus"/>, with the injury's severity, and in words when the player is available.</summary>
+        public string StatusDetail(in CareerSquadViewModel squad, in CareerSquadViewModel.Player player) =>
+            player.HasAbsence ? Reasons("player.status", in player, InjuryText(in squad, in player)) : Label("squad.available");
+
+        /// <summary>The injury with its severity and expected return.</summary>
+        public string InjuryText(in CareerSquadViewModel squad, in CareerSquadViewModel.Player player) =>
+            Text.Format("availability.injury." + player.Id, "injury.until", Label("injury." + player.Injury), ReturnDate(in squad, in player));
+
+        private string Reasons(string cell, in CareerSquadViewModel.Player player, string injury)
         {
-            string cell = "squad.player." + player.Id;
-            if (!player.HasAbsence) return Label("squad.available");
-            if (!player.IsSuspended) return InjuryStatus(in player, cell);
-            if (!player.IsInjured) return BanStatus(in player, cell);
-            return Text.Format(cell + ".both", "squad.player.status", InjuryStatus(in player, cell), BanStatus(in player, cell));
+            if (!player.IsSuspended) return injury;
+            string ban = player.BanMatches == 1 ? Label("squad.banned.one") : Text.Format(cell + ".ban", "squad.banned", player.BanMatches);
+            return player.IsInjured ? Text.Format(cell + ".both", "squad.both", injury, ban) : ban;
         }
 
-        /// <summary>The injury alone, for the injuries list.</summary>
-        public string InjuryText(in CareerSquadViewModel.Player player) => InjuryStatus(in player, "availability.injury." + player.Id);
-
-        /// <summary>The league ban alone, for the suspensions list.</summary>
-        public string BanText(in CareerSquadViewModel.Player player) => BanStatus(in player, "availability.ban." + player.Id);
+        private string ReturnDate(in CareerSquadViewModel squad, in CareerSquadViewModel.Player player) =>
+            Date("squad.return." + player.Id, squad.WorldDay + (uint)player.RecoveryDays);
 
         /// <summary>Localized playing position.</summary>
         public string Position(in CareerSquadViewModel.Player player) => Label("position." + player.Position);
 
-        private string InjuryStatus(in CareerSquadViewModel.Player player, string cell) =>
-            Text.Format(cell + ".injury", "injury.days",
-                Label("injury." + player.Injury), player.RecoveryDays);
+        /// <summary>The position in two letters, for a table tag.</summary>
+        public string ShortPosition(in CareerSquadViewModel.Player player) => Label("position.short." + player.Position);
 
-        private string BanStatus(in CareerSquadViewModel.Player player, string cell) =>
-            Text.Format(cell + ".ban", "ban.matches", player.BanMatches);
+        /// <summary>A filter button's label with the number of players it lists.</summary>
+        public string SquadFilter(string role, int count) => Text.Format(role + ".count", "squad.filter", Label(role), count);
+
+        /// <summary>The name of a filter's button.</summary>
+        public static string FilterRole(CareerSquadList.Filter filter) => "squad.filter." + filter;
+
+        /// <summary>One attribute's value.</summary>
+        public string Attribute(in CareerSquadViewModel.Player player, int index) =>
+            Text.Format("attribute.value." + index, "fixtures.number", player.Attributes.ToArray()[index]);
+
+        /// <summary>Physical condition as a whole percentage, rounded down so that only full condition shows 100%.</summary>
+        public string Condition(string cell, in CareerSquadViewModel.Player player)
+        {
+            const int PERCENT = 100;
+            return Text.Format(cell, "squad.condition", (int)((long)player.Condition * PERCENT / TrainingSystemConstants.ConditionMax));
+        }
+
+        /// <summary>The seasons left on a contract, or a dash without one.</summary>
+        public string ContractLength(string cell, in CareerSquadViewModel.Player player, bool isDetail = false)
+        {
+            if (!player.Contract.HasValue) return Label(isDetail ? "transfer.nocontract" : "club.blank");
+            string role = isDetail ? "player.contract.left" : "squad.contract";
+            int seasons = player.Contract.Value.LengthSeasons;
+            return seasons == 1 ? Label(role + ".one") : Text.Format(cell, role, seasons);
+        }
+
+        /// <summary>The contracted wage, or a dash without a contract.</summary>
+        public string Wage(string cell, in CareerSquadViewModel.Player player) =>
+            player.Contract.HasValue ? Text.Format(cell, "club.amount", player.Contract.Value.WagePerPeriod) : Label("club.blank");
+
+        /// <summary>An ability in words, so that the stars are never the only cue.</summary>
+        public string Stars(string cell, int ability)
+        {
+            const int HALF_IN_TENTHS = 5;
+            int halves = CareerSquadViewModel.HalfStars(ability);
+            return Text.Format(cell, "player.stars", halves / 2, halves % 2 * HALF_IN_TENTHS);
+        }
+
+        /// <summary>The line under the squad table: size, average age, absences and wages.</summary>
+        public string SquadSummary(in CareerSquadViewModel squad) => !squad.HasSquad ? "" : Text.Format("squad.summary", "squad.summary",
+            squad.Players.Count, Tenths("squad.age", squad.AverageAgeTenths), squad.InjuredCount, squad.SuspendedCount, squad.TotalWages);
+
+        private string Tenths(string cell, int tenths) =>
+            Text.Format(cell, "club.age", tenths / ClientAppConstants.AGE_TENTHS, tenths % ClientAppConstants.AGE_TENTHS);
 
         private string SlotName(CareerSaveSlot slot, string cell) =>
             slot == CareerSaveSlot.Autosave ? Label("slot.auto") : Text.Format(cell, "slot.manual", (int)slot);
@@ -453,12 +522,12 @@ namespace TacticalDirector.ClientApp
         }
 
         /// <summary>Why a player is absent, after the player's position, for the attention card.</summary>
-        public string AbsenceNote(in CareerSquadViewModel.Player player)
+        public string AbsenceNote(in CareerSquadViewModel squad, in CareerSquadViewModel.Player player)
         {
             string cell = "attention.player." + player.Id;
             string ban = player.BanMatches == 1 ? Label("attention.ban.one") : Text.Format(cell + ".ban", "attention.ban", player.BanMatches);
-            string reason = !player.IsInjured ? ban : !player.IsSuspended ? InjuryText(in player) :
-                Text.Format(cell + ".both", "squad.player.status", InjuryText(in player), ban);
+            string reason = !player.IsInjured ? ban : !player.IsSuspended ? InjuryText(in squad, in player) :
+                Text.Format(cell + ".both", "squad.both", InjuryText(in squad, in player), ban);
             return Text.Format(cell, "attention.player", Position(in player), reason);
         }
 
@@ -527,8 +596,7 @@ namespace TacticalDirector.ClientApp
         public string Position(NewCareerClubDetail.Player player) => Label("position." + player.Position);
 
         /// <summary>The squad's average age, to one decimal place.</summary>
-        public string AverageAge(NewCareerClubDetail club) => Text.Format("club.age", "club.age",
-            club.AverageAgeTenths / ClientAppConstants.AGE_TENTHS, club.AverageAgeTenths % ClientAppConstants.AGE_TENTHS);
+        public string AverageAge(NewCareerClubDetail club) => Tenths("club.age", club.AverageAgeTenths);
 
         /// <summary>Up to two initials for a club's neutral placeholder badge; "FC" is not an initial.</summary>
         public static string Initials(string clubName)
@@ -716,4 +784,5 @@ namespace TacticalDirector.ClientApp
 // | 1.20 | 2026-12-31 | — | Save cards on Load Career: club, slot, time saved, career facts, why a save cannot be loaded, and the delete confirmation. |
 // | 1.21 | 2026-12-31 | — | Fixtures: score column, filters, past seasons, match detail sections, headlines and goals per match. |
 // | 1.22 | 2026-12-31 | — | Seasons are named by their years; month and weekday names replace the week list. |
+// | 1.23 | 2026-12-31 | — | Squad table, filters, summary and player details; absences name the expected return date instead of days. |
 #endregion

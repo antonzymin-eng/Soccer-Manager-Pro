@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0UiFactory.cs
 // Created:  2026-10-08
-// Modified: 2026-12-31 (month calendar)
+// Modified: 2026-12-31 (rating stars, cell tags and clickable table headings)
+// Modified (prior): 2026-12-31 (month calendar)
 // Modified (prior): 2026-12-31 (Fixtures: filters, past seasons and match details)
 // Modified (prior): 2026-12-30 (text links, form marks, legend items and club badge colours)
 // Modified (prior): 2026-12-29 (generated sprites are released with the view)
@@ -66,7 +67,7 @@ namespace TacticalDirector.MatchClientUnity
         private readonly Font _font;
         private readonly float _scale;
         private readonly List<Sprite> _generated = new List<Sprite>();
-        private Sprite _solidBorder, _dashedBorder, _ring, _disc, _outline;
+        private Sprite _solidBorder, _dashedBorder, _ring, _disc, _outline, _stars;
         internal S0UiFactory(Font font, float scale)
         {
             _font = font;
@@ -851,6 +852,120 @@ namespace TacticalDirector.MatchClientUnity
             return image;
         }
 
+        /// <summary>
+        /// Five stars side by side, of which <see cref="SetStars"/> lights a part. The dim ones show the full scale. The
+        /// caller places <paramref name="row"/>, which already has its size.
+        /// </summary>
+        internal Image Stars(Transform parent, out RectTransform row)
+        {
+            if (_stars == null)
+                _stars = Keep(StarsSprite(S0UiConstants.STAR_SPRITE, S0UiConstants.STAR_COUNT));
+            row = Node("Stars", parent);
+            row.sizeDelta = new Vector2(Px(S0UiConstants.STAR_SIZE * S0UiConstants.STAR_COUNT), Px(S0UiConstants.STAR_SIZE));
+            Fill(row, S0UiConstants.LINE_COLOR * new Color(1f, 1f, 1f, 0.45f)).sprite = _stars;
+            RectTransform lit = Node("Lit", row);
+            Stretch(lit);
+            Image image = Fill(lit, S0UiConstants.ACCENT_COLOR);
+            image.sprite = _stars;
+            image.type = Image.Type.Filled;
+            image.fillMethod = Image.FillMethod.Horizontal;
+            return image;
+        }
+
+        /// <summary>Lights <paramref name="halves"/> half stars.</summary>
+        internal static void SetStars(Image stars, int halves) => stars.fillAmount = halves * 0.5f / S0UiConstants.STAR_COUNT;
+
+        // Regular five-pointed stars in a row, with smooth edges from a grid of samples in every pixel.
+        private static Sprite StarsSprite(int side, int count)
+        {
+            const int SAMPLES = 4;
+            var texture = new Texture2D(side * count, side, TextureFormat.RGBA32, true)
+            {
+                filterMode = FilterMode.Trilinear,
+                wrapMode = TextureWrapMode.Clamp,
+                hideFlags = HideFlags.DontSave
+            };
+            var pixels = new Color32[side * count * side];
+            float centre = side * 0.5f, radius = centre - 1f;
+            for (int y = 0; y < side; y++)
+                for (int x = 0; x < side; x++)
+                {
+                    int inside = 0;
+                    for (int sample = 0; sample < SAMPLES * SAMPLES; sample++)
+                        if (IsInStar(x + (sample % SAMPLES + 0.5f) / SAMPLES - centre, y + (sample / SAMPLES + 0.5f) / SAMPLES - centre, radius))
+                            inside++;
+                    var pixel = new Color32(255, 255, 255, (byte)(inside * 255 / (SAMPLES * SAMPLES)));
+                    for (int star = 0; star < count; star++)
+                        pixels[y * side * count + star * side + x] = pixel;
+                }
+
+            texture.SetPixels32(pixels);
+            texture.Apply(true, true);
+            Sprite sprite = Sprite.Create(texture, new Rect(0, 0, side * count, side), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
+            sprite.hideFlags = HideFlags.DontSave;
+            return sprite;
+        }
+
+        // Folds the point into the half point beside the top one, then compares it with that half's straight edge.
+        private static bool IsInStar(float x, float y, float radius)
+        {
+            const float POINT = 2f * Mathf.PI / S0UiConstants.STAR_COUNT;
+            float angle = Mathf.Abs(Mathf.Repeat(Mathf.Atan2(x, y) + POINT * 0.5f, POINT) - POINT * 0.5f);
+            float distance = Mathf.Sqrt(x * x + y * y);
+            var point = new Vector2(Mathf.Sin(angle), Mathf.Cos(angle)) * distance;
+            var tip = new Vector2(0f, radius);
+            Vector2 notch = new Vector2(Mathf.Sin(POINT * 0.5f), Mathf.Cos(POINT * 0.5f)) * (radius * S0UiConstants.STAR_INNER_SHARE);
+            Vector2 edge = notch - tip, offset = point - tip;
+            return edge.x * offset.y - edge.y * offset.x <= 0f;
+        }
+
+        /// <summary>A small filled box of fixed size with a short word, for a table cell. Returns the word's label.</summary>
+        internal Text CellTag(Transform cell, int width, int height)
+        {
+            RectTransform tag = Node("Cell tag", cell);
+            tag.anchorMin = tag.anchorMax = tag.pivot = new Vector2(0, 0.5f);
+            tag.sizeDelta = new Vector2(Px(width), Px(height));
+            Fill(tag, S0UiConstants.BADGE_COLOR);
+            Text text = Label(tag, "", TextStyle.Chip);
+            text.alignment = TextAnchor.MiddleCenter;
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            Stretch(text.rectTransform);
+            return text;
+        }
+
+        /// <summary>
+        /// A quiet table heading whose cells are buttons, in the same column shares as the rows below. The caller adds
+        /// each column's action; <see cref="SetSelected"/> underlines the sorted column.
+        /// </summary>
+        internal Button[] HeadingButtons(Transform card, float[] shares, Func<int, UnityAction> action)
+        {
+            RectTransform row = ListRow("Column headings", card, S0UiConstants.TABLE_ROW_HEIGHT + S0UiConstants.GAP);
+            row.GetComponent<Image>().color = S0UiConstants.BAR_COLOR;
+            // Each heading starts a little before its column, so that the focus ring stays clear of the word.
+            const int LEAD = S0UiConstants.GAP / 2;
+            row.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(S0UiConstants.PADDING - LEAD, S0UiConstants.PADDING + LEAD, 0, 0);
+            var buttons = new Button[shares.Length];
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                Button button = Button(row, "", action(i), ControlKind.Tab);
+                var layout = button.GetComponent<VerticalLayoutGroup>();
+                layout.padding = new RectOffset(LEAD, 0, 0, 0);
+                layout.childAlignment = TextAnchor.MiddleLeft;
+                var size = button.gameObject.AddComponent<LayoutElement>();
+                size.minWidth = size.preferredWidth = 0;
+                size.flexibleWidth = shares[i];
+                size.minHeight = Px(S0UiConstants.TABLE_ROW_HEIGHT + S0UiConstants.GAP);
+                Text text = _buttonText[button];
+                // A word with an arrow may use the gap to the next column, but never breaks.
+                text.horizontalOverflow = HorizontalWrapMode.Overflow;
+                text.fontSize = Mathf.RoundToInt(S0UiConstants.SMALL_SIZE * _scale);
+                text.fontStyle = FontStyle.Normal;
+                buttons[i] = button;
+            }
+
+            return buttons;
+        }
+
         // White inside a circle, down to a line of the given width, with one pixel of falloff. Mipmaps keep the edge
         // smooth when a marker is much smaller than the sprite.
         private static Sprite CircleSprite(int side, float line)
@@ -997,4 +1112,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.11 | 2026-12-31 | — | Pop-ups and centred windows sized to their content, shared by the Main Menu and Load career. |
 // | 1.21 | 2026-12-31 | — | Check boxes, and a list row whose selection also tints it. |
 // | 1.22 | 2026-12-31 | — | Buttons with their own content, and selection for a control with its own fill (month calendar). |
+// | 1.23 | 2026-12-31 | — | Rating stars, cell tags and clickable table headings for the squad table. |
 #endregion

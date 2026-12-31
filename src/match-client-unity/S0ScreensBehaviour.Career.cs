@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0ScreensBehaviour.Career.cs
 // Created:  2026-11-03
-// Modified: 2026-12-30 (club badge colours; focus on the control that opened a page)
+// Modified: 2026-12-31 (one Tab stop for any button group)
+// Modified (prior): 2026-12-30 (club badge colours; focus on the control that opened a page)
 // Modified (prior): 2026-12-29 (New Career club sections, with placeholders)
 // Modified (prior): 2026-12-29 (Main Menu green, highlight and more actions; New Career club details)
 // Modified (prior): 2026-12-28 (card region helper shared with Match View)
@@ -511,7 +512,7 @@ namespace TacticalDirector.MatchClientUnity
         }
 
         // A long list is one Tab stop; arrow keys move within it (see ChoiceArrow).
-        private void RovingTabStop(List<Button> rows, int stop)
+        private void RovingTabStop(IReadOnlyList<Button> rows, int stop)
         {
             for (int i = 0; i < rows.Count; i++)
                 _focusRoles[rows[i]] = i == stop ? S0FocusNavigation.Role.Action : S0FocusNavigation.Role.Anchor;
@@ -558,4 +559,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.18 | 2026-12-29 | — | Owner request: the club panel gains uniforms, media prediction, rivals, last season, trophies, facilities and finances, with placeholders where no data is built; the panel scrolls on its own. |
 // | 1.19 | 2026-12-30 | — | Club badges take their own colour; a season page change focuses the tab or view button that opened it. |
 // | 1.20 | 2026-12-31 | — | Load career moves to S0ScreensBehaviour.Load.cs. |
+// | 1.21 | 2026-12-31 | — | One Tab stop for any button group. |
 #endregion

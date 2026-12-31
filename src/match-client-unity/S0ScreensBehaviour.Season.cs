@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0ScreensBehaviour.Season.cs
 // Created:  2026-12-27
-// Modified: 2026-12-31 (month calendar; season years; places after the matchday)
+// Modified: 2026-12-31 (Squad: one table with filters, sorting and player details)
+// Modified (prior): 2026-12-31 (month calendar; season years; places after the matchday)
 // Modified (prior): 2026-12-31 (Fixtures: filters, past seasons and match details)
 // Modified (prior): 2026-12-30 (scores of all played fixtures)
 // Modified (prior): 2026-12-30 (Career Home and the tabs follow the mockup; dates)
@@ -9,10 +10,10 @@
 // Modified (prior): 2026-12-28 (no all-clear without squad data)
 // Modified (prior): 2026-12-27
 // Author:   —
-// Spec:     Interactive Unity client §5-P7 (Career Home, Squad, Availability); docs/design/ui-mockups Career Home
-//           and Fixtures; Code Standards #20 §12 rule 1
+// Spec:     Interactive Unity client §5-P7 (Career Home, Squad); docs/design/ui-mockups Career Home, Fixtures and Squad;
+//           Code Standards #20 §12 rule 1
 // Purpose:  The season shell of the mockups: one bar with tabs, date, menu and progress, and card pages for Home,
-//           Fixtures, Squad and Availability. Reads cached coordinator snapshots only.
+//           Fixtures and Squad. Reads cached coordinator snapshots only.
 
 using System;
 using System.Collections.Generic;
@@ -30,8 +31,8 @@ namespace TacticalDirector.MatchClientUnity
     public sealed partial class S0ScreensBehaviour
     {
         /// <summary>
-        /// The bar's tabs in the mockup's order, then Availability, which is a view of the Squad tab. Fixtures, Transfers
-        /// and Finances are binding-local states of Career Home, not catalogue screens.
+        /// The bar's tabs in the mockup's order. Fixtures, Transfers and Finances are binding-local states of Career Home,
+        /// not catalogue screens.
         /// </summary>
         private enum SeasonPage
         {
@@ -39,8 +40,7 @@ namespace TacticalDirector.MatchClientUnity
             Squad,
             Fixtures,
             Transfers,
-            Finances,
-            Availability
+            Finances
         }
 
         /// <summary>Which matches the fixture list shows by venue.</summary>
@@ -66,6 +66,14 @@ namespace TacticalDirector.MatchClientUnity
             internal Text Badge, Title, Note, Aside;
         }
 
+        /// <summary>One row of the squad table.</summary>
+        private sealed class SquadRow
+        {
+            internal Text[] Cells;
+            internal Text Position;
+            internal Image Ability, Potential;
+        }
+
         /// <summary>One cell of the month calendar. A day without a listed match has no season.</summary>
         private sealed class CalendarDay
         {
@@ -82,16 +90,22 @@ namespace TacticalDirector.MatchClientUnity
         private static readonly float[] FixtureShares = { 1.9f, 4f, 1.4f, 1.2f, 1.5f };
         private static readonly float[] CompareShares = { 2f, 3f, 2f };
         private static readonly float[] PerformerShares = { 3f, 1f, 5f };
-        private static readonly float[] LineupShares = { 0.6f, 1.6f, 2.8f, 2.8f };
-        private static readonly float[] RosterShares = { 1.6f, 2.8f, 2.8f };
+        // The columns of CareerSquadList.Column.
+        private static readonly float[] SquadShares = { 0.45f, 0.7f, 2.5f, 0.55f, 1.55f, 1.55f, 1.2f, 0.95f, 1.35f, 2.5f };
+        private static readonly string[] SquadColumns =
+        {
+            "squad.xi", "squad.column.short_position", "squad.column.name", "squad.column.age", "squad.column.ability",
+            "squad.column.potential", "squad.column.condition", "squad.column.wage", "squad.column.contract", "squad.column.status"
+        };
+        private static readonly float[] FactShares = { 2f, 3f };
+        private static readonly float[] AttributeShares = { 4f, 1f };
         private const int CLUB_COLUMN = 1, POINTS_COLUMN = 9, FORM_COLUMN = 10, OPPONENT_COLUMN = 1;
 
-        private readonly Button[] _careerTabs = new Button[(int)SeasonPage.Availability];
-        private readonly S0PanelGrid[] _careerPages = new S0PanelGrid[(int)SeasonPage.Availability + 1];
+        private readonly Button[] _careerTabs = new Button[(int)SeasonPage.Finances + 1];
+        private readonly S0PanelGrid[] _careerPages = new S0PanelGrid[(int)SeasonPage.Finances + 1];
         private SeasonPage _careerPage, _careerLocalPage;
         private Selectable _careerPageControl;
-        private S0FlowRow _careerSquadViews;
-        private Button _careerPlayersView, _careerAvailabilityView, _careerDetailsLink;
+        private Button _careerDetailsLink;
         private bool _isCareerCalendarSelected;
         private int _careerSeasonNumber = -1;
         private RectTransform _careerShell;
@@ -150,9 +164,24 @@ namespace TacticalDirector.MatchClientUnity
         private readonly RectTransform[] _careerWeeks = new RectTransform[CareerCalendarMonth.MAX_WEEKS];
         private S0ScrollArea _careerCalendarArea;
 
-        private Text _careerLineupNote, _careerRosterTitle, _careerRosterNone, _careerInjuriesNone, _careerSuspensionsNone;
-        private S0TextTable _careerLineup, _careerRoster, _careerInjuries, _careerSuspensions;
-        private RectTransform _careerLineupColumns, _careerRosterColumns, _careerRosterCard, _careerInjuryColumns, _careerSuspensionColumns;
+        private CareerSquadList _careerSquadList;
+        // The chosen player; the first listed one is on show while this one is not listed.
+        private int? _careerPlayerId;
+        // Another order or filter starts at the top of the list.
+        private bool _isSquadRelisted;
+        private readonly List<int> _careerListedPlayers = new List<int>();
+        private Button _careerSquadAll;
+        private readonly Button[] _careerSquadFilters = new Button[(int)CareerSquadList.Filter.Suspended + 1];
+        private Button[] _careerSquadHeadings = Array.Empty<Button>();
+        private readonly List<Button> _careerSquadRows = new List<Button>();
+        private readonly List<SquadRow> _careerSquadCells = new List<SquadRow>();
+        private S0FlowRow _careerSquadFilterBar;
+        private RectTransform _careerSquadTable, _careerPlayerCard;
+        private S0ScrollArea _careerSquadArea;
+        private Text _careerLineupNote, _careerSquadSummary, _careerSquadNone, _careerPlayerName, _careerPlayerTag;
+        private S0TextTable _careerPlayerFacts;
+        private Image _careerPlayerAbility, _careerPlayerPotential;
+        private readonly S0TextTable[] _careerPlayerAttributes = new S0TextTable[CareerAttributeGroup.All.Count];
 
         private bool IsCareerMenuOpen => _careerMenu != null && _careerMenu.gameObject.activeInHierarchy;
 
@@ -161,14 +190,12 @@ namespace TacticalDirector.MatchClientUnity
             _careerShell = CareerShell(root);
             BuildSeasonBar();
             AddCareerNotice(_careerShell);
-            BuildSquadViews();
             BuildCareerHome();
             BuildCareerSquad();
             BuildCareerFixtures();
             BuildTextPage(SeasonPage.Transfers, C("transfers"), C("transfers.pending"));
             _careerFinances = BuildTextPage(SeasonPage.Finances, C("finances"), "");
             _careerFinances.lineSpacing = 1.6f;
-            BuildCareerAvailability();
             _careerOverview = AddCareerFooter(_careerShell);
             BuildSeasonMenu();
         }
@@ -214,7 +241,6 @@ namespace TacticalDirector.MatchClientUnity
             _careerMenu.gameObject.SetActive(false);
             _careerLocalPage = SeasonPage.Home;
             if (_view.Screen == ClientScreens.CareerSquad) _career.CloseCareerSquad();
-            else if (_view.Screen == ClientScreens.CareerAvailability) _career.CloseCareerAvailability();
         }
 
         private void OpenLocal(SeasonPage page)
@@ -247,15 +273,6 @@ namespace TacticalDirector.MatchClientUnity
             ClearFixtureFilters();
             _isRevealingMatch = true;
             _careerFixtureIndex = Mathf.Max(0, (home.NextFixtureIndex < 0 ? home.Fixtures.Count : home.NextFixtureIndex) - 1);
-        }
-
-        /// <summary>The Squad tab's two views. The mockup's bar has no Availability tab.</summary>
-        private void BuildSquadViews()
-        {
-            _careerSquadViews = _ui.ShellBar("Squad views", _careerShell, S0UiConstants.BAR_HEIGHT, true);
-            _careerPlayersView = CareerControl(_careerSquadViews.transform, C("squad.view"), OpenSquad, null);
-            _careerAvailabilityView = CareerControl(_careerSquadViews.transform, C("availability"),
-                () => { GoHome(); _career.OpenCareerAvailability(); }, null);
         }
 
         /// <summary>A season page with one card of text.</summary>
@@ -778,43 +795,80 @@ namespace TacticalDirector.MatchClientUnity
         private void BuildCareerSquad()
         {
             S0PanelGrid grid = SeasonGrid(SeasonPage.Squad, "Squad", out ScrollRect page);
-            RectTransform left = _ui.GridColumn(grid, "Lineup column", S0UiConstants.MENU_COLUMN_WIDTH, 1);
-            RectTransform lineup = _ui.Card("Starting XI", left, C("squad.lineup"), out _, out _);
-            _careerLineupNote = EmptyLine(lineup, "");
-            _careerLineup = SquadTable(lineup, grid, page, LineupShares, out _careerLineupColumns,
-                C("squad.column.slot"), C("squad.column.position"), C("squad.column.name"), C("squad.column.status"));
-            RectTransform right = _ui.GridColumn(grid, "Roster column", S0UiConstants.MENU_COLUMN_WIDTH, 1);
-            _careerRosterCard = _ui.Card("Squad players", right, "", out _careerRosterTitle, out _);
-            _careerRosterNone = EmptyLine(_careerRosterCard, C("squad.no_others"));
-            _careerRoster = SquadTable(_careerRosterCard, grid, page, RosterShares, out _careerRosterColumns,
-                C("squad.column.position"), C("squad.column.name"), C("squad.column.status"));
+            RectTransform left = _ui.GridColumn(grid, "Squad column", S0UiConstants.SQUAD_COLUMN_MIN, 1);
+            RectTransform card = _ui.Card("Squad players", left, C("squad.players"), out _, out _careerLineupNote);
+            BuildSquadFilters(card, page);
+            _careerSquadTable = _ui.Column("Squad table", card, 0);
+            _careerSquadTable.GetComponent<VerticalLayoutGroup>().spacing = 0;
+            _careerSquadHeadings = _ui.HeadingButtons(_careerSquadTable, SquadShares,
+                column => () => RunCareer(() => ListSquad(_careerSquadList.SortBy((CareerSquadList.Column)column))));
+            foreach (Button heading in _careerSquadHeadings) RegisterCareerControl(heading, page);
+            _careerSquadArea = CareerScroll(_careerSquadTable, grid, page, out RectTransform rows);
+            _careerSquadNone = RowLine(rows, "");
+            S0FlowRow foot = _ui.ShellBar("Squad summary", card, S0UiConstants.LEGEND_HEIGHT, false);
+            _careerSquadSummary = _ui.Label(foot.transform, "", S0UiFactory.TextStyle.Small);
+            CardRegion(card, page, _careerSquadArea);
+
+            RectTransform right = _ui.GridColumn(grid, "Player column", S0UiConstants.MATCH_COLUMN_MIN, 0);
+            _careerPlayerCard = _ui.Card("Player detail", right, "", out _careerPlayerName, out Text aside);
+            _careerPlayerTag = _ui.Tag(aside.transform.parent);
+            aside.transform.parent.GetComponent<S0FlowRow>().RightGroup = (RectTransform)_careerPlayerTag.transform.parent;
+            S0ScrollArea area = CareerScroll(_careerPlayerCard, grid, page, out RectTransform details);
+            BuildPlayerDetails(details);
+            CardRegion(_careerPlayerCard, page, area);
         }
 
-        private void BuildCareerAvailability()
+        private void BuildSquadFilters(RectTransform card, ScrollRect page)
         {
-            S0PanelGrid grid = SeasonGrid(SeasonPage.Availability, "Availability", out ScrollRect page);
-            RectTransform left = _ui.GridColumn(grid, "Injury column", S0UiConstants.MENU_COLUMN_WIDTH, 1);
-            RectTransform injuries = _ui.Card("Injuries", left, C("availability.injuries"), out _, out _);
-            _careerInjuriesNone = EmptyLine(injuries, C("availability.no_injuries"));
-            _careerInjuries = SquadTable(injuries, grid, page, RosterShares, out _careerInjuryColumns,
-                C("squad.column.position"), C("squad.column.name"), C("squad.column.status"));
-            RectTransform right = _ui.GridColumn(grid, "Suspension column", S0UiConstants.MENU_COLUMN_WIDTH, 1);
-            RectTransform suspensions = _ui.Card("League suspensions", right, C("availability.suspensions"), out _, out _);
-            _careerSuspensionsNone = EmptyLine(suspensions, C("availability.no_suspensions"));
-            _careerSuspensions = SquadTable(suspensions, grid, page, RosterShares, out _careerSuspensionColumns,
-                C("squad.column.position"), C("squad.column.name"), C("squad.column.status"));
+            _careerSquadFilterBar = _ui.ShellBar("Squad filters", card, S0UiConstants.BAR_HEIGHT, true);
+            Transform bar = _careerSquadFilterBar.transform;
+            _careerSquadAll = CareerControl(bar, "", () => ListSquad(_careerSquadList.Everyone()), page);
+            for (int i = 0; i < _careerSquadFilters.Length; i++)
+            {
+                var filter = (CareerSquadList.Filter)i;
+                _careerSquadFilters[i] = CareerControl(bar, "", () => ListSquad(_careerSquadList.Toggle(filter)), page);
+            }
+
+            _careerSquadFilterBar.RightGroup = (RectTransform)_careerSquadFilters[(int)CareerSquadList.Filter.Available].transform;
         }
 
-        private S0TextTable SquadTable(RectTransform card, S0PanelGrid grid, ScrollRect page, float[] shares,
-            out RectTransform columns, params string[] titles)
+        private void ListSquad(CareerSquadList list)
         {
-            columns = _ui.Column("Player table", card, 0);
-            columns.GetComponent<VerticalLayoutGroup>().spacing = 0;
-            SetCells(S0TextTable.Heading(_ui, columns, shares), titles);
-            S0ScrollArea area = CareerScroll(columns, grid, page, out RectTransform rows);
-            var table = new S0TextTable(_ui, rows, "Player row", S0UiConstants.LIST_ROW_HEIGHT - S0UiConstants.GAP, shares);
-            CardRegion(card, page, area);
-            return table;
+            _careerSquadList = list;
+            _isSquadRelisted = true;
+        }
+
+        private void BuildPlayerDetails(RectTransform details)
+        {
+            _careerPlayerFacts = new S0TextTable(_ui, LinedColumn("Player facts", details), "Player fact", S0UiConstants.SQUAD_ROW_HEIGHT, FactShares);
+            for (int pair = 0; pair < _careerPlayerAttributes.Length; pair += 2)
+            {
+                RectTransform row = _ui.Row("Attributes", details, TextAnchor.UpperLeft);
+                row.GetComponent<HorizontalLayoutGroup>().spacing = 0;
+                S0UiFactory.Fill(row, S0UiConstants.SURFACE_COLOR);
+                for (int i = pair; i < pair + 2; i++)
+                {
+                    RectTransform column = _ui.Column("Attribute group", row, 0);
+                    column.GetComponent<VerticalLayoutGroup>().spacing = 0;
+                    var width = column.gameObject.AddComponent<LayoutElement>();
+                    width.minWidth = width.preferredWidth = 0;
+                    width.flexibleWidth = 1;
+                    CareerAttributeGroup group = CareerAttributeGroup.All[i];
+                    SectionTitle(column, C(group.TitleRole));
+                    _careerPlayerAttributes[i] = new S0TextTable(_ui, column, "Attribute", S0UiConstants.ATTRIBUTE_ROW_HEIGHT, AttributeShares);
+                    for (int line = 0; line < group.Attributes.Count; line++)
+                    {
+                        Text[] cells = _careerPlayerAttributes[i].Row(line);
+                        S0UiFactory.Set(cells[0], C(group.Attributes[line].role));
+                        cells[0].color = S0UiConstants.SECONDARY_COLOR;
+                        cells[1].alignment = TextAnchor.MiddleRight;
+                        cells[1].fontStyle = FontStyle.Bold;
+                    }
+                }
+            }
+
+            SectionTitle(details, C("club.pending"));
+            RowLine(details, C("player.pending"));
         }
 
         /// <summary>Binds every season page and returns whether the visible page changed.</summary>
@@ -825,6 +879,8 @@ namespace TacticalDirector.MatchClientUnity
             {
                 _isCareerCalendarSelected = false;
                 _careerLocalPage = SeasonPage.Home;
+                _careerSquadList = default;
+                _careerPlayerId = null;
                 _careerSeasonNumber = -1;
                 _careerMenu.gameObject.SetActive(false);
                 if (!isSeason) return false;
@@ -837,22 +893,12 @@ namespace TacticalDirector.MatchClientUnity
                 _careerCalendarDay = null;
             }
 
-            SeasonPage page = screen == ClientScreens.CareerSquad ? SeasonPage.Squad :
-                screen == ClientScreens.CareerAvailability ? SeasonPage.Availability :
-                _careerLocalPage;
+            SeasonPage page = screen == ClientScreens.CareerSquad ? SeasonPage.Squad : _careerLocalPage;
             bool changed = page != _careerPage || !_wasCareerSeason;
-            bool isSquad = page == SeasonPage.Squad || page == SeasonPage.Availability;
-            SeasonPage tab = isSquad ? SeasonPage.Squad : page;
-            // Moving between the Squad tab's views keeps focus on the view buttons, not on the tab.
-            if (changed)
-                _careerPageControl = page == SeasonPage.Availability ? _careerAvailabilityView :
-                    page == SeasonPage.Squad && _careerPage == SeasonPage.Availability ? _careerPlayersView : _careerTabs[(int)tab];
+            if (changed) _careerPageControl = _careerTabs[(int)page];
             _careerPage = page;
-            _careerSquadViews.gameObject.SetActive(isSquad);
-            _ui.SetSelected(_careerPlayersView, page == SeasonPage.Squad);
-            _ui.SetSelected(_careerAvailabilityView, page == SeasonPage.Availability);
             for (int i = 0; i < _careerTabs.Length; i++)
-                _ui.SetSelected(_careerTabs[i], i == (int)tab);
+                _ui.SetSelected(_careerTabs[i], i == (int)page);
             for (int i = 0; i < _careerPages.Length; i++)
             {
                 // The grid is the scroll content: its page is the host two levels up.
@@ -885,12 +931,9 @@ namespace TacticalDirector.MatchClientUnity
                     break;
                 case SeasonPage.Transfers:
                     break;
-                case SeasonPage.Finances:
+                default:
                     ClubFinancesViewModel finances = _career.Finances;
                     S0UiFactory.Set(_careerFinances, _careerText.Finances(in finances));
-                    break;
-                default:
-                    RefreshCareerAvailability(in squad);
                     break;
             }
 
@@ -977,7 +1020,7 @@ namespace TacticalDirector.MatchClientUnity
                 if (!player.HasAbsence || absent++ >= _careerAbsent.Length) continue;
                 CareerLine line = _careerAbsent[absent - 1];
                 S0UiFactory.Set(line.Title, player.Name);
-                S0UiFactory.Set(line.Note, _careerText.AbsenceNote(in player));
+                S0UiFactory.Set(line.Note, _careerText.AbsenceNote(in squad, in player));
                 S0UiFactory.SetTag(line.Aside, C(player.IsInjured ? "attention.injured" : "attention.suspended"),
                     S0UiConstants.FAILURE_COLOR, S0UiConstants.NEGATIVE_FILL_COLOR);
             }
@@ -1375,66 +1418,152 @@ namespace TacticalDirector.MatchClientUnity
 
         private void RefreshCareerSquad(in CareerSquadViewModel squad)
         {
+            _careerSquadList.Write(in squad, _careerListedPlayers);
             S0UiFactory.Set(_careerLineupNote, _careerText.LineupNote(in squad));
-            int starters = 0, others = 0;
-            for (int i = 0; squad.HasSquad && i < squad.Players.Count; i++)
+            S0UiFactory.Set(_careerSquadSummary, _careerText.SquadSummary(in squad));
+            RefreshSquadControls(in squad);
+            int shown = 0;
+            for (int i = 0; i < _careerListedPlayers.Count; i++)
+                if (squad.Players[_careerListedPlayers[i]].Id == _careerPlayerId)
+                    shown = i;
+            for (int i = 0; i < _careerListedPlayers.Count; i++)
             {
-                CareerSquadViewModel.Player player = squad.Players[i];
-                bool isStarter = player.StartingSlot > 0;
-                Text[] cells = isStarter ? _careerLineup.Row(starters++) : _careerRoster.Row(others++);
-                if (isStarter)
-                    SetCells(cells, _careerText.Text.Format("lineup." + i, "fixtures.number", player.StartingSlot),
-                        _careerText.Position(in player), player.Name, _careerText.PlayerStatus(in player));
-                else
-                    SetCells(cells, _careerText.Position(in player), player.Name, _careerText.PlayerStatus(in player));
-                StylePlayer(cells, player.HasAbsence);
+                if (_careerSquadRows.Count <= i) AddSquadRow(i);
+                CareerSquadViewModel.Player player = squad.Players[_careerListedPlayers[i]];
+                SetSquadRow(i, in squad, in player);
+                _careerSquadRows[i].gameObject.SetActive(true);
+                _ui.SetSelectedRow(_careerSquadRows[i], i == shown);
             }
 
-            _careerLineup.Trim(starters);
-            _careerRoster.Trim(others);
-            _careerRosterColumns.gameObject.SetActive(others > 0);
-            _careerLineupColumns.gameObject.SetActive(starters > 0);
-            _careerRosterCard.gameObject.SetActive(squad.HasSquad);
-            ShowBox(_careerRosterNone, others == 0);
-            S0UiFactory.Set(_careerRosterTitle, C(squad.HasStartingEleven ? "squad.others" : "squad.roster"));
-        }
-
-        private static void StylePlayer(Text[] cells, bool isAbsent)
-        {
-            for (int i = 0; i < cells.Length; i++)
-                cells[i].color = S0UiConstants.SECONDARY_COLOR;
-            cells[cells.Length - 2].color = S0UiConstants.TEXT_COLOR;
-            if (isAbsent) cells[cells.Length - 1].color = S0UiConstants.FAILURE_COLOR;
-        }
-
-        private void RefreshCareerAvailability(in CareerSquadViewModel squad)
-        {
-            int injured = 0, suspended = 0;
-            for (int i = 0; squad.HasSquad && i < squad.Players.Count; i++)
+            for (int i = _careerListedPlayers.Count; i < _careerSquadRows.Count; i++)
+                _careerSquadRows[i].gameObject.SetActive(false);
+            RovingTabStop(_careerSquadRows, shown);
+            bool hasPlayers = _careerListedPlayers.Count > 0;
+            ShowBox(_careerSquadNone, !hasPlayers);
+            S0UiFactory.Set(_careerSquadNone, C(squad.HasSquad ? "squad.none" : "squad.missing"));
+            _careerPlayerCard.gameObject.SetActive(hasPlayers);
+            if (hasPlayers)
             {
-                CareerSquadViewModel.Player player = squad.Players[i];
-                if (player.IsInjured)
-                {
-                    Text[] cells = _careerInjuries.Row(injured++);
-                    SetCells(cells, _careerText.Position(in player), player.Name, _careerText.InjuryText(in player));
-                    StylePlayer(cells, true);
-                }
-
-                if (player.IsSuspended)
-                {
-                    Text[] cells = _careerSuspensions.Row(suspended++);
-                    SetCells(cells, _careerText.Position(in player), player.Name, _careerText.BanText(in player));
-                    StylePlayer(cells, true);
-                }
+                CareerSquadViewModel.Player player = squad.Players[_careerListedPlayers[shown]];
+                RefreshPlayerDetails(in squad, in player);
             }
 
-            _careerInjuries.Trim(injured);
-            _careerInjuryColumns.gameObject.SetActive(injured > 0);
-            _careerSuspensionColumns.gameObject.SetActive(suspended > 0);
-            _careerSuspensions.Trim(suspended);
-            S0UiFactory.Set(_careerInjuriesNone, C(squad.HasSquad ? "availability.no_injuries" : "squad.missing"));
-            ShowBox(_careerInjuriesNone, injured == 0);
-            ShowBox(_careerSuspensionsNone, suspended == 0 && squad.HasSquad);
+            if (!_isSquadRelisted) return;
+            _isSquadRelisted = false;
+            SettleCareerLayout();
+            if (_careerSquadArea.Scroll.enabled) _careerSquadArea.Scroll.verticalNormalizedPosition = 1f;
+        }
+
+        private void RefreshSquadControls(in CareerSquadViewModel squad)
+        {
+            _careerSquadFilterBar.gameObject.SetActive(squad.HasSquad);
+            _ui.SetButton(_careerSquadAll, _careerText.SquadFilter("squad.all", squad.HasSquad ? squad.Players.Count : 0));
+            _ui.SetSelected(_careerSquadAll, _careerSquadList.IsEveryone);
+            for (int i = 0; i < _careerSquadFilters.Length; i++)
+            {
+                var filter = (CareerSquadList.Filter)i;
+                _ui.SetButton(_careerSquadFilters[i], _careerText.SquadFilter(CareerScreenText.FilterRole(filter), CareerSquadList.Count(in squad, filter)));
+                _ui.SetSelected(_careerSquadFilters[i], _careerSquadList.IsOn(filter));
+            }
+
+            int sorted = (int)_careerSquadList.SortedBy;
+            string arrow = _careerSquadList.IsAscending ? Glyph('▲', '^') : Glyph('▼', 'v');
+            for (int i = 0; i < _careerSquadHeadings.Length; i++)
+            {
+                _ui.SetSelected(_careerSquadHeadings[i], i == sorted);
+                // The first column has no room for an arrow, and its underline already marks it.
+                _ui.SetButton(_careerSquadHeadings[i], i == sorted && i > 0 ? C(SquadColumns[i]) + " " + arrow : C(SquadColumns[i]));
+            }
+
+            RovingTabStop(_careerSquadHeadings, sorted);
+        }
+
+        private void AddSquadRow(int index)
+        {
+            Button button = RegisterCareerControl(_ui.RowButton(_careerSquadArea.Scroll.content, SquadShares,
+                () => RunCareer(() => _careerPlayerId = _career.Squad.Players[_careerListedPlayers[index]].Id), out Text[] cells), _careerSquadArea.Scroll);
+            button.interactable = !_career.IsBusy;
+            button.gameObject.AddComponent<LayoutElement>().minHeight = _ui.Px(S0UiConstants.SQUAD_ROW_HEIGHT);
+            button.GetComponent<VerticalLayoutGroup>().padding = new RectOffset(S0UiConstants.PADDING, S0UiConstants.PADDING,
+                S0UiConstants.SQUAD_ROW_PADDING, S0UiConstants.SQUAD_ROW_PADDING);
+            foreach (Text cell in cells) cell.color = S0UiConstants.SECONDARY_COLOR;
+            cells[(int)CareerSquadList.Column.Lineup].fontStyle = FontStyle.Bold;
+            cells[(int)CareerSquadList.Column.Lineup].color = S0UiConstants.SUCCESS_COLOR;
+            cells[(int)CareerSquadList.Column.Name].color = S0UiConstants.TEXT_COLOR;
+            cells[(int)CareerSquadList.Column.Status].color = S0UiConstants.FAILURE_COLOR;
+            _careerSquadRows.Add(button);
+            _careerSquadCells.Add(new SquadRow
+            {
+                Cells = cells,
+                Position = _ui.CellTag(cells[(int)CareerSquadList.Column.Position].transform, S0UiConstants.POSITION_TAG_WIDTH, S0UiConstants.POSITION_TAG_HEIGHT),
+                Ability = CellStars(cells[(int)CareerSquadList.Column.Ability], 0),
+                Potential = CellStars(cells[(int)CareerSquadList.Column.Potential], 0)
+            });
+        }
+
+        private Image CellStars(Text cell, int indent)
+        {
+            Image stars = _ui.Stars(cell.transform, out RectTransform row);
+            row.anchorMin = row.anchorMax = row.pivot = new Vector2(0, 0.5f);
+            row.anchoredPosition = new Vector2(_ui.Px(indent), 0);
+            return stars;
+        }
+
+        private void SetSquadRow(int index, in CareerSquadViewModel squad, in CareerSquadViewModel.Player player)
+        {
+            SquadRow row = _careerSquadCells[index];
+            string cell = "squad.row." + index;
+            SetCells(row.Cells, player.StartingSlot > 0 ? C("squad.xi") : "", "", player.Name,
+                _careerText.Text.Format(cell + ".age", "fixtures.number", player.Age), "", "",
+                _careerText.Condition(cell + ".condition", in player), _careerText.Wage(cell + ".wage", in player),
+                _careerText.ContractLength(cell + ".contract", in player), _careerText.PlayerStatus(in squad, in player));
+            S0UiFactory.Set(row.Position, _careerText.ShortPosition(in player));
+            S0UiFactory.SetStars(row.Ability, CareerSquadViewModel.HalfStars(player.CurrentAbility));
+            S0UiFactory.SetStars(row.Potential, CareerSquadViewModel.HalfStars(player.PotentialAbility));
+        }
+
+        private void RefreshPlayerDetails(in CareerSquadViewModel squad, in CareerSquadViewModel.Player player)
+        {
+            S0UiFactory.Set(_careerPlayerName, player.Name);
+            S0UiFactory.SetTag(_careerPlayerTag,
+                C(player.IsInjured ? "attention.injured" : player.IsSuspended ? "attention.suspended" : "squad.available"),
+                player.HasAbsence ? S0UiConstants.FAILURE_COLOR : S0UiConstants.SUCCESS_COLOR,
+                player.HasAbsence ? S0UiConstants.NEGATIVE_FILL_COLOR : S0UiConstants.POSITIVE_FILL_COLOR);
+            int row = 0;
+            Fact(row++, "player.position", _careerText.Position(in player));
+            Fact(row++, "player.age", _careerText.Text.Format("player.age.value", "fixtures.number", player.Age));
+            Text ability = Fact(row++, "player.ability", _careerText.Stars("player.ability.value", player.CurrentAbility));
+            Text potential = Fact(row++, "player.potential", _careerText.Stars("player.potential.value", player.PotentialAbility));
+            Fact(row++, "player.condition", _careerText.Condition("player.condition.value", in player));
+            Fact(row++, "player.contract", _careerText.ContractLength("player.contract.value", in player, true));
+            Fact(row++, "player.wage", _careerText.Wage("player.wage.value", in player));
+            Fact(row, "player.status", _careerText.StatusDetail(in squad, in player));
+            if (_careerPlayerAbility == null)
+            {
+                _careerPlayerAbility = CellStars(ability, S0UiConstants.STAR_TEXT_WIDTH);
+                _careerPlayerPotential = CellStars(potential, S0UiConstants.STAR_TEXT_WIDTH);
+            }
+
+            S0UiFactory.SetStars(_careerPlayerAbility, CareerSquadViewModel.HalfStars(player.CurrentAbility));
+            S0UiFactory.SetStars(_careerPlayerPotential, CareerSquadViewModel.HalfStars(player.PotentialAbility));
+            for (int i = 0; i < _careerPlayerAttributes.Length; i++)
+            {
+                CareerAttributeGroup group = CareerAttributeGroup.All[i];
+                // Outfield players' goalkeeping values say nothing useful. The empty column keeps its half of the card.
+                if (group.IsGoalkeeping)
+                    foreach (Transform item in _careerPlayerAttributes[i].Content) item.gameObject.SetActive(player.IsGoalkeeper);
+                if (group.IsGoalkeeping && !player.IsGoalkeeper) continue;
+                for (int attribute = 0; attribute < group.Attributes.Count; attribute++)
+                    S0UiFactory.Set(_careerPlayerAttributes[i].Row(attribute)[1], _careerText.Attribute(in player, group.Attributes[attribute].index));
+            }
+        }
+
+        private Text Fact(int row, string role, string value)
+        {
+            Text[] cells = _careerPlayerFacts.Row(row);
+            SetCells(cells, C(role), value);
+            cells[0].color = S0UiConstants.SECONDARY_COLOR;
+            return cells[1];
         }
     }
 }
@@ -1449,4 +1578,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.6 | 2026-12-31 | — | Fixtures, owner review: score first and coloured, badges, venue and competition filters, past seasons, a wider detail card with headlines, and placeholders for data that career matches do not record. |
 // | 1.7 | 2026-12-31 | — | Owner request: a month calendar with match days, filters and finished seasons replaces the week list; the date in the bar opens it; seasons are named by their years. |
 // | 1.8 | 2026-12-31 | — | PR #607 review: a played match shows both clubs' places after that matchday. |
+// | 1.9 | 2026-12-31 | — | Squad: one sortable table with filters, stars and a status column beside the player details; the Availability view is gone. |
 #endregion
