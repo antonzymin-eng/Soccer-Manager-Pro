@@ -1,6 +1,7 @@
 // File:     src/client-app/CareerSquadViewModel.cs
 // Created:  2026-12-21
-// Modified: 2026-12-31 (facts for the squad table)
+// Modified: 2026-12-31 (facts for optional columns)
+// Modified (prior): 2026-12-31 (facts for the squad table)
 // Modified (prior): 2026-12-27 (injured and suspended counts)
 // Modified (prior): 2026-12-21
 // Author:   —
@@ -13,6 +14,7 @@ using System.Collections.ObjectModel;
 using TacticalDirector.InjuriesMedical;
 using TacticalDirector.PlayerDatabase;
 using TacticalDirector.PlayerProgression;
+using TacticalDirector.TrainingSystem;
 using TacticalDirector.Transfers;
 
 namespace TacticalDirector.ClientApp
@@ -56,6 +58,21 @@ namespace TacticalDirector.ClientApp
             /// <summary>Physical condition, from 0 to <c>TrainingSystemConstants.ConditionMax</c>.</summary>
             public readonly int Condition;
 
+            /// <summary>Training fatigue, from 0 to <c>TrainingSystemConstants.TrainingFatigueMax</c>.</summary>
+            public readonly int Fatigue;
+
+            /// <summary>What the player trains.</summary>
+            public readonly TrainingFocus TrainingFocus;
+
+            /// <summary>Injuries since the career began, with the current one.</summary>
+            public readonly int InjuryCount;
+
+            /// <summary>League yellow cards that count towards the next ban.</summary>
+            public readonly int YellowCards;
+
+            /// <summary>The value from attributes and age that transfer offers start from.</summary>
+            public readonly long Value;
+
             /// <summary>The contract, or null when the career records none.</summary>
             public readonly Contract? Contract;
 
@@ -75,7 +92,8 @@ namespace TacticalDirector.ClientApp
             public bool HasAbsence => IsInjured || IsSuspended;
 
             internal Player(in PlayerRecord player, int startingSlot, in MedicalViewModel medical, int banMatches,
-                int currentAbility = 0, int potentialAbility = 0, int condition = 0, Contract? contract = null)
+                int currentAbility = 0, int potentialAbility = 0, int condition = 0, Contract? contract = null,
+                int fatigue = 0, TrainingFocus trainingFocus = TrainingFocus.Balanced, int yellowCards = 0, long value = 0)
             {
                 Id = player.PlayerId;
                 Name = (player.FirstName + " " + player.LastName).Trim();
@@ -89,6 +107,11 @@ namespace TacticalDirector.ClientApp
                 PotentialAbility = potentialAbility;
                 Condition = condition;
                 Contract = contract;
+                Fatigue = fatigue;
+                TrainingFocus = trainingFocus;
+                InjuryCount = medical.InjuryCount;
+                YellowCards = yellowCards;
+                Value = value;
                 Attributes = player.Attributes;
             }
         }
@@ -182,4 +205,5 @@ namespace TacticalDirector.ClientApp
 // | 1.1 | 2026-12-21 | — | Reflect the medical and discipline data supplied by every playable career. |
 // | 1.2 | 2026-12-27 | — | Count injured and suspended players for the availability and attention cards. |
 // | 1.3 | 2026-12-31 | — | Age, abilities, condition, contract and attributes per player; average age, wages and half stars for the squad table. |
+// | 1.4 | 2026-12-31 | — | Training fatigue and focus, injuries, yellow cards and value for optional columns. |
 #endregion

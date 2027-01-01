@@ -1,6 +1,7 @@
 # Interactive Unity Client — High-Level Implementation Plan
 
-**Last Updated:** December 31, 2026 (v0.58 — §5-P7: Squad is one table with filters, sorting and player details; the Availability screen is retired.)
+**Last Updated:** December 31, 2026 (v0.59 — §5-P7: the squad, league and fixture tables take the player's own columns; Squad shows each starter's place in the tactic.)
+**Last Updated (prior):** December 31, 2026 (v0.58 — §5-P7: Squad is one table with filters, sorting and player details; the Availability screen is retired.)
 **Last Updated (prior):** December 31, 2026 (v0.57 — §5-P7: a month calendar opened from the date; seasons named by years; Delete compares the save's contents.)
 **Last Updated (prior):** December 31, 2026 (v0.56 — §5-P7: Fixtures has filters, past seasons and match details; Delete removes only the save that was confirmed.)
 **Last Updated (prior):** December 31, 2026 (v0.55 — §5-P7: Load career shows save cards in a window, and a save can be deleted.)
@@ -769,9 +770,15 @@ and a footer line. It is still UGUI; the UI Toolkit release order above is uncha
 
 - The season bar holds the club, the Home, Squad, Fixtures, Transfers and Finances tabs, the date, the Menu button
   and the progress action. Fixtures, Transfers and Finances are states of Career Home (screen id 5), not new screen ids.
-- **Squad (owner, December 31, 2026)** is one table with the player's details beside it. The columns are XI (the automatic starting XI), position, name,
-  age, current and potential ability in stars, condition, wage per period, contract length and status. The starters come first, in selection order.
-  - A column heading sorts by that column and a second click reverses it. Abilities, condition, wages and absences start with the highest.
+- **Squad (owner, December 31, 2026)** is one table with the player's details beside it. The first columns are the place in the tactic, position, name,
+  age, current and potential ability in stars, condition, wage per period, contract length and status. The starters come first, in the formation's order.
+  - The place in the tactic is a role of the automatic lineup's formation, such as LB. When two starters have one role, their side tells them apart:
+    LCB and RCB, LCM and RCM, LST and RST. It is blank for a player who is not picked. A career has no tactic of the player's own yet, so the formation
+    is always `STAGE0_FORMATION` (4-4-2). When careers get Tactics Setup, the column has to read that tactic, with substitutes' places as well.
+  - Optional columns: estimated value (#31's `ValuePlayer`), training fatigue, training focus, injuries in this career, league yellow cards towards
+    the next ban, weaker foot (1 to 5) and each of the 31 attributes.
+  - A column heading sorts by that column and a second click reverses it. Place, position, name, age, contract and training focus start with the lowest, the other columns with
+    the highest. When the sorted column is removed, the list returns to its first order.
   - One position filter and one of Available, Injured and Suspended can be on together. Each button shows its count in the whole squad, a second
     click switches it off, and All clears both. A career starts with everyone listed.
   - Status is blank for an available player. Otherwise it reads "Injured, back about 12/21/2026" or "Banned, 1 match". The date is today plus the
@@ -779,17 +786,31 @@ and a footer line. It is still UGUI; the UI Toolkit release order above is uncha
   - The stars are a fixed scale: `half stars = round(ability × 10 / 10000)`, at least one. *Worked example:* ability 6066 gives 6 half stars, 3.0 of 5.
     The details repeat the rating in words. Potential is the exact value; scouting may later turn it into an estimate.
   - The details list the attributes by group. Goalkeeping appears only for goalkeepers.
-- **Player data still to build.** The details name these as "Not available yet". They are not columns until they exist.
+- **Player data still to build.** The details name these as "Not available yet". They become columns when they exist. The Columns window repeats the list.
 
   | Data | What it needs |
   | --- | --- |
-  | Shirt number, height | New fields in the player record (#27) and in the save |
+  | Shirt number, height, personality | New fields in the player record (#27) and in the save; personality belongs to #33 |
   | Nationality | A field in the player record and in the save, set when a player is created, with a nation from #36 |
   | Preferred foot | The record has a weak-foot rating but not which foot is stronger |
-  | Appearances, goals, ratings, form | Per-player match records, which career matches do not keep today (#37 is the statistics specification) |
+  | Appearances, goals, assists, average rating, form | Per-player match records, which career matches do not keep today (#37 is the statistics specification) |
+  | Match sharpness | No owner yet; the career has condition and training fatigue |
   | Morale | #33 Personalities, Morale & Squad Dynamics is approved but not built |
-  | Market value | A per-player value on this screen from #31's valuation, once transfers are open |
   | Wages by player | #31 gives every player the same starting wage and length, so these columns are equal until contracts are negotiated |
+- **Tables with the player's own columns (owner, December 31, 2026).** This covers the squad table, the league table and the fixture list.
+  - By mouse: drag a heading to move its column, drag its right edge to resize it, double-click that edge for the automatic width, and right-click a
+    heading for the Columns window. A click still sorts the squad.
+  - The Columns link in the card's heading opens the same window. It does everything without a mouse: add, remove, move left or right, narrower,
+    wider, automatic width, and reset the table.
+  - The column that names the row (player, club or opponent) can be moved but not removed.
+  - A column has an automatic width until the player sets one. Automatic columns share spare room in proportion to their usual widths, or shrink to
+    their smallest. When that is not enough, the table scrolls sideways: by its thumb, a sideways wheel, Shift with the wheel, or the Left and Right
+    arrow keys while a row or the card has focus. *Worked example:* columns of 100, 200 and 100 in 800 pixels become 200, 400 and 200.
+  - The arrangement is kept per table in the computer's settings (`PlayerPrefs`, `SystemXI.Columns.*`), not in the save. It applies to every career.
+    A saved column that a later version no longer has is left out.
+  - `ColumnLayout` and `CareerTables` (client-app) hold the rules and the columns. `S0ColumnTable` and `S0TableView` draw them.
+  - Not covered yet: the Match View line-ups, which have three columns, and New Career's preview of the starting eleven. The line-ups are to be decided
+    with the Match View review.
 - Transfers says that buying and selling is not available yet. Finances shows the career's money and contracts as
   read-only text; the full pages of §5-P8 replace both.
 - The coordinator accepts save, progress and quit only on Career Home, so using one from another tab
@@ -1378,6 +1399,7 @@ is built to avoid.
 ## Version History
 
 | Version | Date | Notes |
+| 0.59 | 2026-12-31 | §5-P7: owner request — columns can be added, removed, moved and resized in the squad table, the league table and the fixture list; Squad's first column is the place in the tactic, and value, fatigue, training focus, injuries, yellow cards, weaker foot and all attributes become optional columns. |
 | 0.58 | 2026-12-31 | §5-P7: owner review of Squad — one sortable table with filters, stars, status and player details replaces the Players and Availability views; screen id 11 is retired; absences show the expected return date. Table of player data still to build. |
 | 0.57 | 2026-12-31 | §5-P7: the owner replaced the week list with a month calendar and season numbers with years. Codex review of `bbf728ce`: places in the details are the ones after the matchday, Delete compares the save's contents under a lock, and a leftover file can be deleted from the picker. |
 | 0.56 | 2026-12-31 | §5-P7: Fixtures rebuilt after the owner's review: column order, coloured scores, competition checkboxes, past seasons, best performers and media coverage. Delete checks the save again before it removes it. |

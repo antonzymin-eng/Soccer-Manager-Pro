@@ -1,6 +1,7 @@
 // File:     src/client-app/ClientAppConstants.cs
 // Created:  2026-08-07
-// Modified: 2026-12-31 (Squad: ability stars; Career Availability id retired)
+// Modified: 2026-12-31 (widest table column)
+// Modified (prior): 2026-12-31 (Squad: ability stars; Career Availability id retired)
 // Modified (prior): 2026-12-31 (past seasons, league places and headlines on Fixtures)
 // Modified (prior): 2026-12-30 (career dates, form and coloured table places)
 // Modified (prior): 2026-12-29 (New Career club details)
@@ -98,6 +99,9 @@ namespace TacticalDirector.ClientApp
         /// <summary>[GT] Half stars in the full ability scale: five stars.</summary>
         public const int ABILITY_HALF_STARS = 10;
 
+        /// <summary>[FIXED] The widest table column a player can set, in client pixels at 100% text.</summary>
+        public const int COLUMN_MAX_WIDTH = 600;
+
         /// <summary>
         /// [FIXED] Number of manual career save slots, beside the one autosave slot (owner product
         /// decision D-P7-2, October 18, 2026). A product promise, not a balance dial.
@@ -160,4 +164,5 @@ namespace TacticalDirector.ClientApp
 // | 1.7 | 2026-12-30 | — | The date of world day 0, the calendar cycle, FORM_MATCH_COUNT and the coloured places of the league table. |
 // | 1.8 | 2026-12-31 | — | BIG_WIN_GOALS and MEDIA_RUN_MATCHES for match headlines. |
 // | 1.9 | 2026-12-31 | — | ABILITY_HALF_STARS for the squad table; screen id 11 (Career Availability) retired. |
+// | 1.10 | 2026-12-31 | — | COLUMN_MAX_WIDTH for tables that the player can arrange. |
 #endregion

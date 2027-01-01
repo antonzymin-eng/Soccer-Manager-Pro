@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0UiConstants.cs
 // Created:  2026-10-08
-// Modified: 2026-12-31 (squad table sizes)
+// Modified: 2026-12-31 (column arrangement)
+// Modified (prior): 2026-12-31 (squad table sizes)
 // Modified (prior): 2026-12-31 (month calendar)
 // Modified (prior): 2026-12-31 (Fixtures: filters, past seasons and match details)
 // Modified (prior): 2026-12-30 (Career Home form, named absences and club badge colours)
@@ -259,6 +260,13 @@ namespace TacticalDirector.MatchClientUnity
         /// <summary>[GT] Height of an attribute row in the player details.</summary>
         internal const int ATTRIBUTE_ROW_HEIGHT = 24;
 
+        /// <summary>[FIXED] Width of the strip at a column's right edge that the mouse can drag, client pixels.</summary>
+        internal const int COLUMN_EDGE_WIDTH = 10;
+        /// <summary>[FIXED] How much Narrower and Wider change a column, client pixels at 100% text.</summary>
+        internal const int COLUMN_WIDTH_STEP = 16;
+        /// <summary>[FIXED] Width of the window that arranges columns, client pixels at 100% text.</summary>
+        internal const int COLUMNS_WINDOW_WIDTH = 920;
+
         /// <summary>[FIXED] Bar, footer and column heading surface (#071a2b, mockup --bg-1).</summary>
         internal static readonly Color BAR_COLOR = Hex(0x071a2b);
         /// <summary>[FIXED] Card and bar borders: white at 10% (mockup --line-2) over the card surface.</summary>
@@ -338,4 +346,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.19 | 2026-12-31 | — | Check boxes and the Fixtures column widths. |
 // | 1.20 | 2026-12-31 | — | Month calendar sizes. |
 // | 1.21 | 2026-12-31 | — | Squad table, position tag, rating star and attribute row sizes. |
+// | 1.22 | 2026-12-31 | — | Column edge, width step and the window that arranges columns. |
 #endregion

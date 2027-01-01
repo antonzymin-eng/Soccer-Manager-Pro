@@ -1,6 +1,7 @@
 // File:     src/client-app/CareerScreenText.cs
 // Created:  2026-11-03
-// Modified: 2026-12-31 (squad table and player details; return dates)
+// Modified: 2026-12-31 (places in the tactic; table columns)
+// Modified (prior): 2026-12-31 (squad table and player details; return dates)
 // Modified (prior): 2026-12-31 (seasons named by their years; month calendar)
 // Modified (prior): 2026-12-31 (past seasons, league places and headlines on Fixtures)
 // Modified (prior): 2026-12-31 (save cards and delete confirmation)
@@ -24,6 +25,8 @@ using System.Globalization;
 using System.Text;
 
 using TacticalDirector.Localization;
+using TacticalDirector.MatchEngine;
+using TacticalDirector.PositioningAI;
 using TacticalDirector.SeasonSave;
 using TacticalDirector.TrainingSystem;
 using TacticalDirector.Transfers;
@@ -127,13 +130,16 @@ namespace TacticalDirector.ClientApp
             R("table.won", "W"), R("table.drawn", "D"), R("table.lost", "L"),
             R("table.goals_for", "GF"), R("table.goals_against", "GA"),
             R("table.goal_difference", "GD"), R("table.points", "Pts"), R("table.form", "Form"),
+            R("table.position.name", "Position"), R("table.played.name", "Played"), R("table.won.name", "Won"),
+            R("table.drawn.name", "Drawn"), R("table.lost.name", "Lost"), R("table.goals_for.name", "Goals for"),
+            R("table.goals_against.name", "Goals against"), R("table.goal_difference.name", "Goal difference"), R("table.points.name", "Points"),
             R("table.zone.TopEuropeanCup", "Top European cup"), R("table.zone.OtherEuropeanCups", "Other European cups"),
             R("table.zone.RelegationPlayOff", "Relegation play-off"), R("table.zone.Relegation", "Relegation"),
             R("table.zone.place", "{0} ({1})", "SI"), R("table.zone.places", "{0} ({1}-{2})", "SII"),
             R("table.zone.pending", "European cups and relegation are not available yet."), R("table.form.order", "Form: latest match on the left."),
             R("squad", "Squad"),
             R("squad.missing", "Squad data is unavailable."),
-            R("squad.preview", "XI: the automatic starting XI. Recovery and new injuries can change it before kickoff."),
+            R("squad.preview", "Picked: the automatic {0}. It can change before kickoff.", "S"),
             R("squad.no_fixture", "Your club has no remaining fixture this season."),
             R("squad.no_lineup", "The squad cannot field a complete starting XI today."),
             R("squad.backfill", "The automatic selection includes an unavailable player so the club can field a full XI."),
@@ -141,19 +147,39 @@ namespace TacticalDirector.ClientApp
             R("squad.all", "All"), R("squad.filter.Goalkeeper", "Goalkeepers"), R("squad.filter.Defender", "Defenders"),
             R("squad.filter.Midfielder", "Midfielders"), R("squad.filter.Forward", "Forwards"),
             R("squad.filter.Available", "Available"), R("squad.filter.Injured", "Injured"), R("squad.filter.Suspended", "Suspended"),
-            R("squad.players", "Players"), R("squad.xi", "XI"), R("squad.column.name", "Name"), R("squad.column.position", "Position"), R("squad.column.short_position", "Pos."), R("squad.column.age", "Age"),
+            R("squad.players", "Players"), R("squad.column.lineup", "Picked"), R("squad.column.name", "Name"), R("squad.column.position", "Position"), R("squad.column.short_position", "Pos."), R("squad.column.age", "Age"),
             R("squad.column.ability", "Ability"), R("squad.column.potential", "Potential"), R("squad.column.condition", "Condition"),
             R("squad.column.wage", "Wage"), R("squad.column.contract", "Contract"), R("squad.column.status", "Status"),
+            R("squad.column.value", "Value"), R("squad.column.fatigue", "Fatigue"), R("squad.column.training", "Training"),
+            R("squad.column.injuries", "Injuries"), R("squad.column.yellow_cards", "Yellows"), R("squad.column.weak_foot", "Weak foot"),
             R("squad.condition", "{0}%", "I"),
             R("squad.contract.one", "1 season"), R("squad.contract", "{0} seasons", "I"),
             R("squad.summary", "{0} players | Average age {1} | Injured: {2} | Suspended: {3} | Wages: {4} per period", "ISIIL"),
             R("squad.available", "Available"), R("squad.both", "{0}; {1}", "SS"),
             R("squad.injured", "Injured, back about {0}", "S"), R("squad.banned.one", "Banned, 1 match"), R("squad.banned", "Banned, {0} matches", "I"),
-            R("player.position", "Position"), R("player.age", "Age"), R("player.ability", "Current ability"), R("player.potential", "Potential ability"),
+            R("player.position", "Position"), R("player.name", "Name"), R("player.age", "Age"), R("player.ability", "Current ability"), R("player.potential", "Potential ability"),
+            R("player.lineup", "Place in tactic"), R("player.lineup.value", "{0} ({1})", "SS"), R("player.lineup.none", "Not picked"),
+            R("player.value", "Estimated value"), R("player.fatigue", "Training fatigue"), R("player.training", "Training focus"),
+            R("player.injuries", "Career injuries"), R("player.yellow_cards", "League yellow cards"), R("player.weak_foot", "Weaker foot (1-5)"),
+            R("training.Balanced", "Balanced"), R("training.Rest", "Rest"), R("training.Fitness", "Fitness"),
+            R("training.Technical", "Technical"), R("training.Physical", "Physical"), R("training.Tactical", "Tactical"),
+            R("formation.F442", "4-4-2"), R("formation.F433", "4-3-3"), R("formation.F4231", "4-2-3-1"),
+            R("tactic.left", "L{0}", "S"), R("tactic.right", "R{0}", "S"),
+            R("tactic.role.GK", "GK"), R("tactic.role.LB", "LB"), R("tactic.role.CB", "CB"), R("tactic.role.RB", "RB"), R("tactic.role.LM", "LM"),
+            R("tactic.role.CM", "CM"), R("tactic.role.RM", "RM"), R("tactic.role.DM", "DM"), R("tactic.role.LW", "LW"), R("tactic.role.CF", "CF"),
+            R("tactic.role.RW", "RW"), R("tactic.role.AM", "AM"), R("tactic.role.ST", "ST"),
             R("player.stars", "{0}.{1} of 5", "II"), R("player.condition", "Condition"), R("player.contract", "Contract"),
             R("player.contract.left.one", "1 season left"), R("player.contract.left", "{0} seasons left", "I"),
             R("player.wage", "Wage per period"), R("player.status", "Status"),
-            R("player.pending", "Shirt number, nationality, preferred foot, height, form, morale, market value, appearances, goals and ratings."),
+            R("player.pending", "Shirt number, nationality, preferred foot, height, personality, morale, form, match sharpness, appearances, goals, assists and average rating."),
+            R("columns", "Columns"), R("columns.title", "Columns: {0}", "S"),
+            R("columns.hint", "You can also drag a heading to move it, drag its right edge to resize it, or right-click it."),
+            R("columns.shown", "Shown, from left to right"), R("columns.add", "Add a column"), R("columns.all", "Every column is shown."),
+            R("columns.move_left", "Move left"), R("columns.move_right", "Move right"), R("columns.narrower", "Narrower"),
+            R("columns.wider", "Wider"), R("columns.automatic", "Automatic width"), R("columns.remove", "Remove"),
+            R("columns.reset", "Reset this table"), R("columns.done", "Done"), R("columns.pending", "Not available yet: {0}", "S"),
+            R("columns.player", "Player"), R("columns.contract", "Contract and value"), R("columns.fitness", "Fitness and availability"),
+            R("columns.table", "League table"), R("columns.match", "Match"),
             R("position.short.Goalkeeper", "GK"), R("position.short.Defender", "DF"), R("position.short.Midfielder", "MF"), R("position.short.Forward", "FW"),
             R("attributes.technical", "Technical"), R("attributes.mental", "Mental"), R("attributes.physical", "Physical"), R("attributes.goalkeeping", "Goalkeeping"),
             R("attribute.passing", "Passing"), R("attribute.technique", "Technique"), R("attribute.first_touch", "First touch"),
@@ -164,6 +190,14 @@ namespace TacticalDirector.ClientApp
             R("attribute.teamwork", "Teamwork"), R("attribute.work_rate", "Work rate"), R("attribute.aggression", "Aggression"),
             R("attribute.pace", "Pace"), R("attribute.acceleration", "Acceleration"), R("attribute.agility", "Agility"),
             R("attribute.balance", "Balance"), R("attribute.strength", "Strength"), R("attribute.stamina", "Stamina"),
+            R("attribute.passing.short", "Pas"), R("attribute.technique.short", "Tec"), R("attribute.first_touch.short", "Fir"), R("attribute.dribbling.short", "Dri"),
+            R("attribute.crossing.short", "Cro"), R("attribute.finishing.short", "Fin"), R("attribute.long_shots.short", "Lon"), R("attribute.heading.short", "Hea"),
+            R("attribute.tackling.short", "Tck"), R("attribute.marking.short", "Mar"), R("attribute.decisions.short", "Dec"), R("attribute.vision.short", "Vis"),
+            R("attribute.composure.short", "Cmp"), R("attribute.anticipation.short", "Ant"), R("attribute.positioning.short", "Pos"), R("attribute.concentration.short", "Cnt"),
+            R("attribute.teamwork.short", "Tea"), R("attribute.work_rate.short", "Wor"), R("attribute.aggression.short", "Agg"), R("attribute.pace.short", "Pac"),
+            R("attribute.acceleration.short", "Acc"), R("attribute.agility.short", "Agi"), R("attribute.balance.short", "Bal"), R("attribute.strength.short", "Str"),
+            R("attribute.stamina.short", "Sta"), R("attribute.reflexes.short", "Ref"), R("attribute.handling.short", "Han"), R("attribute.aerial.short", "Aer"),
+            R("attribute.one_on_one.short", "1v1"), R("attribute.throwing.short", "Thr"), R("attribute.kicking.short", "Kic"),
             R("attribute.reflexes", "Reflexes"), R("attribute.handling", "Handling"), R("attribute.aerial", "Aerial ability"),
             R("attribute.one_on_one", "One on ones"), R("attribute.throwing", "Throwing"), R("attribute.kicking", "Kicking"),
             R("injury.Minor", "Minor injury"), R("injury.Moderate", "Moderate injury"),
@@ -183,7 +217,8 @@ namespace TacticalDirector.ClientApp
             R("fixtures.finished", "Season finished: {0}", "S"),
             R("fixtures.older", "<"), R("fixtures.newer", ">"), R("fixtures.all", "All"),
             R("fixtures.league", "League"), R("fixtures.cup", "National cup"), R("fixtures.europe", "European cups"),
-            R("fixtures.none", "No matches for these filters."),
+            R("fixtures.none", "No matches for these filters."), R("fixtures.weekday", "Day"), R("fixtures.competition", "Competition"),
+            R("fixtures.place", "Place"), R("fixtures.place.name", "Opponent's league place"),
             R("fixtures.scorers", "Goalscorers"), R("fixtures.performers", "Best performers"),
             R("fixtures.statistics", "Match statistics"), R("fixtures.media", "Media coverage"),
             R("performer.player", "Player"), R("performer.rating", "Rating"), R("performer.highlights", "Highlights"),
@@ -254,17 +289,9 @@ namespace TacticalDirector.ClientApp
             var rows = new TemplateCatalogue.StaticRow[Roles.Length];
             for (int i = 0; i < rows.Length; i++) rows[i] = new TemplateCatalogue.StaticRow(Roles[i].Key, Roles[i].BasePattern);
             Text = new S0TextFormatter(Roles, "ui.career.", new TemplateCatalogue(LocaleId.BaseLocale, rows), selectedRows, locale);
-            TableHeaders = Array.AsReadOnly(new[]
-            {
-                Label("table.position"), Label("table.club"), Label("table.played"), Label("table.won"),
-                Label("table.drawn"), Label("table.lost"), Label("table.goals_for"), Label("table.goals_against"),
-                Label("table.goal_difference"), Label("table.points")
-            });
         }
         /// <summary>The admitted typed formatter, sharing the S0 formatting rules but no S0 content.</summary>
         public S0TextFormatter Text { get; }
-        /// <summary>Localized column headers in the order used by <see cref="WriteTableRow"/>.</summary>
-        public IReadOnlyList<string> TableHeaders { get; }
         /// <summary>Static localized career label.</summary>
         public string Label(string role) => Text.Label(role);
         /// <summary>Current primary action label.</summary>
@@ -281,10 +308,66 @@ namespace TacticalDirector.ClientApp
             for (int i = 0; i < squad.Players.Count && squad.Players[i].StartingSlot > 0; i++)
             {
                 if (squad.Players[i].HasAbsence)
-                    return Label("squad.preview") + Environment.NewLine + Label("squad.backfill");
+                    return Preview() + Environment.NewLine + Label("squad.backfill");
             }
 
-            return Label("squad.preview");
+            return Preview();
+        }
+
+        private string Preview() => Text.Format("squad.preview", "squad.preview", Label("formation." + MatchEngineConstants.STAGE0_FORMATION));
+
+        /// <summary>
+        /// The player's place in the automatic lineup, such as LB. Two players in one role are told apart by their side,
+        /// such as LCB and RCB. Empty for a player who is not picked.
+        /// </summary>
+        public string PickedPlace(in CareerSquadViewModel.Player player)
+        {
+            if (player.StartingSlot == 0) return "";
+            FormationSlotRecord[] slots = PositioningAIConstants.GetFormationSlots(MatchEngineConstants.STAGE0_FORMATION);
+            FormationSlotRecord own = slots[player.StartingSlot - 1];
+            string role = Label("tactic.role." + own.Role);
+            foreach (FormationSlotRecord other in slots)
+            {
+                // The left back's side has the lower share.
+                if (other.Role == own.Role && other.LateralPct != own.LateralPct)
+                    return Text.Format("tactic.place." + player.StartingSlot, own.LateralPct < other.LateralPct ? "tactic.left" : "tactic.right", role);
+            }
+
+            return role;
+        }
+
+        /// <summary><see cref="PickedPlace"/> with the formation, or in words when the player is not picked.</summary>
+        public string PickedDetail(in CareerSquadViewModel.Player player) => player.StartingSlot == 0 ? Label("player.lineup.none") :
+            Text.Format("player.lineup.value", "player.lineup.value", PickedPlace(in player), Label("formation." + MatchEngineConstants.STAGE0_FORMATION));
+
+        /// <summary>
+        /// The text of one squad table cell. The position and both abilities are empty, because the table draws a tag
+        /// and stars for them.
+        /// </summary>
+        public string SquadCell(string cell, in CareerSquadViewModel squad, in CareerSquadViewModel.Player player, CareerSquadList.Column column)
+        {
+            cell += "." + column;
+            switch (column)
+            {
+                case CareerSquadList.Column.Lineup: return PickedPlace(in player);
+                case CareerSquadList.Column.Position:
+                case CareerSquadList.Column.Ability:
+                case CareerSquadList.Column.Potential: return "";
+                case CareerSquadList.Column.Name: return player.Name;
+                case CareerSquadList.Column.Age: return Text.Format(cell, "fixtures.number", player.Age);
+                case CareerSquadList.Column.Condition: return Condition(cell, in player);
+                case CareerSquadList.Column.Wage: return Wage(cell, in player);
+                case CareerSquadList.Column.Contract: return ContractLength(cell, in player);
+                case CareerSquadList.Column.Status: return PlayerStatus(in squad, in player);
+                case CareerSquadList.Column.Value: return Amount(cell, player.Value);
+                case CareerSquadList.Column.Fatigue: return Share(cell, player.Fatigue, TrainingSystemConstants.TrainingFatigueMax);
+                case CareerSquadList.Column.TrainingFocus: return Label("training." + player.TrainingFocus);
+                case CareerSquadList.Column.Injuries: return Text.Format(cell, "fixtures.number", player.InjuryCount);
+                case CareerSquadList.Column.YellowCards: return Text.Format(cell, "fixtures.number", player.YellowCards);
+                case CareerSquadList.Column.WeakFoot: return Text.Format(cell, "fixtures.number", player.Attributes.WeakFootRating);
+                default:
+                    return Text.Format(cell, "fixtures.number", player.Attributes.ToArray()[column - CareerSquadList.Column.FirstAttribute]);
+            }
         }
 
         /// <summary>The table's status: nothing for an available player, or each reason with the expected return.</summary>
@@ -327,10 +410,13 @@ namespace TacticalDirector.ClientApp
             Text.Format("attribute.value." + index, "fixtures.number", player.Attributes.ToArray()[index]);
 
         /// <summary>Physical condition as a whole percentage, rounded down so that only full condition shows 100%.</summary>
-        public string Condition(string cell, in CareerSquadViewModel.Player player)
+        public string Condition(string cell, in CareerSquadViewModel.Player player) =>
+            Share(cell, player.Condition, TrainingSystemConstants.ConditionMax);
+
+        private string Share(string cell, int value, int full)
         {
             const int PERCENT = 100;
-            return Text.Format(cell, "squad.condition", (int)((long)player.Condition * PERCENT / TrainingSystemConstants.ConditionMax));
+            return Text.Format(cell, "squad.condition", (int)((long)value * PERCENT / full));
         }
 
         /// <summary>The seasons left on a contract, or a dash without one.</summary>
@@ -740,7 +826,7 @@ namespace TacticalDirector.ClientApp
             throw new ArgumentException("Club " + clubId + " is not in the market's club rows.", nameof(clubId));
         }
 
-        /// <summary>Writes one standings row to a buffer sized for <see cref="TableHeaders"/>.</summary>
+        /// <summary>Writes the text of one standings row by <see cref="CareerTables.LeagueColumn"/>; the form has none.</summary>
         public void WriteTableRow(in CareerHomeViewModel home, int index, string[] cells)
         {
             LeagueTableRow row = home.Table[index];
@@ -785,4 +871,5 @@ namespace TacticalDirector.ClientApp
 // | 1.21 | 2026-12-31 | — | Fixtures: score column, filters, past seasons, match detail sections, headlines and goals per match. |
 // | 1.22 | 2026-12-31 | — | Seasons are named by their years; month and weekday names replace the week list. |
 // | 1.23 | 2026-12-31 | — | Squad table, filters, summary and player details; absences name the expected return date instead of days. |
+// | 1.24 | 2026-12-31 | — | Places in the tactic, optional squad columns and the window that arranges columns; `TableHeaders` gives way to `CareerTables.League`. |
 #endregion

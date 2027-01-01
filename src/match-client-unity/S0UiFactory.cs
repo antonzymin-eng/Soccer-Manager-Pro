@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0UiFactory.cs
 // Created:  2026-10-08
-// Modified: 2026-12-31 (rating stars, cell tags and clickable table headings)
+// Modified: 2026-12-31 (tables with columns that can be arranged)
+// Modified (prior): 2026-12-31 (rating stars, cell tags and clickable table headings)
 // Modified (prior): 2026-12-31 (month calendar)
 // Modified (prior): 2026-12-31 (Fixtures: filters, past seasons and match details)
 // Modified (prior): 2026-12-30 (text links, form marks, legend items and club badge colours)
@@ -433,6 +434,14 @@ namespace TacticalDirector.MatchClientUnity
             return row;
         }
 
+        /// <summary>A group of controls that wraps onto more lines when they do not fit on one.</summary>
+        internal S0FlowRow FlowRow(string name, Transform parent)
+        {
+            var row = Node(name, parent).gameObject.AddComponent<S0FlowRow>();
+            row.Gap = row.LineGap = Px(S0UiConstants.GAP);
+            return row;
+        }
+
         /// <summary>The shell's body: card columns in a page that scrolls only when they stack or do not fit.</summary>
         internal S0PanelGrid Grid(string name, Transform shell, out ScrollRect scroll)
         {
@@ -571,15 +580,7 @@ namespace TacticalDirector.MatchClientUnity
             bar.pivot = new Vector2(1, 0.5f);
             bar.sizeDelta = new Vector2(S0UiConstants.SCROLLBAR_WIDTH, -S0UiConstants.GAP);
             bar.anchoredPosition = new Vector2(-S0UiConstants.ACCENT_BAR_WIDTH, 0);
-            RectTransform thumb = Node("Thumb", bar);
-            Stretch(thumb);
-            var image = thumb.gameObject.AddComponent<Image>();
-            image.color = S0UiConstants.LINE_COLOR;
-            var scrollbar = bar.gameObject.AddComponent<Scrollbar>();
-            scrollbar.handleRect = thumb;
-            scrollbar.targetGraphic = image;
-            scrollbar.direction = Scrollbar.Direction.BottomToTop;
-            scrollbar.navigation = new Navigation { mode = Navigation.Mode.None };
+            Scrollbar scrollbar = Thumb(bar, Scrollbar.Direction.BottomToTop);
             scroll = host.gameObject.AddComponent<S0ScrollRect>();
             scroll.viewport = viewport;
             scroll.horizontal = false;
@@ -603,7 +604,7 @@ namespace TacticalDirector.MatchClientUnity
         }
 
         /// <summary>A list row: children side by side on the card's surface, at least one list row high.</summary>
-        internal RectTransform ListRow(string name, Transform parent, int minimumHeight, bool isStretching = false)
+        internal RectTransform ListRow(string name, Transform parent, int minimumHeight)
         {
             RectTransform row = Row(name, parent);
             var layout = row.GetComponent<HorizontalLayoutGroup>();
@@ -612,7 +613,6 @@ namespace TacticalDirector.MatchClientUnity
             size.minHeight = Px(minimumHeight);
             // Same priority as the layout group, so the taller of the two applies and wrapped text is never cut.
             size.layoutPriority = 0;
-            size.flexibleHeight = isStretching ? 1f : -1f;
             Fill(row, S0UiConstants.SURFACE_COLOR);
             return row;
         }
@@ -645,14 +645,86 @@ namespace TacticalDirector.MatchClientUnity
             return button;
         }
 
-        /// <summary>A list-row button whose content is table cells instead of one label.</summary>
-        internal Button RowButton(Transform parent, float[] shares, UnityAction action, out Text[] cells)
+        /// <summary>A list-row button whose content is a row of <paramref name="table"/>.</summary>
+        internal Button ColumnRowButton(Transform parent, S0ColumnTable table, UnityAction action, out S0ColumnRow cells)
         {
             Button button = ContentButton(parent, action, ControlKind.Row);
-            RectTransform row = Row("Cells", button.transform);
+            RectTransform row = Node("Cells", button.transform);
             row.gameObject.AddComponent<LayoutElement>().flexibleWidth = 1;
-            cells = Cells(row, shares, TextStyle.Body);
+            cells = row.gameObject.AddComponent<S0ColumnRow>();
+            cells.Table = table;
             return button;
+        }
+
+        /// <summary>As <see cref="ListRow"/>, for a row of <paramref name="table"/>.</summary>
+        internal S0ColumnRow ColumnListRow(string name, Transform parent, S0ColumnTable table, int minimumHeight, bool isStretching = false)
+        {
+            RectTransform node = Node(name, parent);
+            var row = node.gameObject.AddComponent<S0ColumnRow>();
+            row.Table = table;
+            row.padding = new RectOffset(S0UiConstants.PADDING, S0UiConstants.PADDING, 2, 2);
+            var size = node.gameObject.AddComponent<LayoutElement>();
+            size.minHeight = Px(minimumHeight);
+            // Same priority as the layout group, so the taller of the two applies and wrapped text is never cut.
+            size.layoutPriority = 0;
+            size.flexibleHeight = isStretching ? 1f : -1f;
+            Fill(node, S0UiConstants.SURFACE_COLOR);
+            return row;
+        }
+
+        /// <summary>
+        /// The window for <paramref name="table"/> at the end of <paramref name="card"/>, with a thumb along its bottom
+        /// and an empty heading row. Returns the column that holds the heading and takes the rows.
+        /// </summary>
+        internal RectTransform TableView(Transform card, S0ColumnTable table, out S0TableView view, out S0ColumnRow heading)
+        {
+            RectTransform node = Node("Table view", card);
+            node.gameObject.AddComponent<RectMask2D>();
+            view = node.gameObject.AddComponent<S0TableView>();
+            view.Table = table;
+            view.WheelStep = S0UiConstants.TEXT_SIZE * 4 * _scale;
+            RectTransform body = Column("Table", node, 0);
+            body.GetComponent<VerticalLayoutGroup>().spacing = 0;
+            heading = ColumnListRow("Column headings", body, table, S0UiConstants.TABLE_ROW_HEIGHT + S0UiConstants.GAP);
+            heading.padding = new RectOffset(S0UiConstants.PADDING, S0UiConstants.PADDING, 0, 0);
+            heading.Inset = S0UiConstants.GAP / 2;
+            heading.GetComponent<Image>().color = S0UiConstants.BAR_COLOR;
+            RectTransform bar = Overlay("Sideways scroll bar", node);
+            bar.anchorMin = Vector2.zero;
+            bar.anchorMax = new Vector2(1, 0);
+            bar.pivot = new Vector2(0.5f, 0);
+            bar.sizeDelta = new Vector2(-S0UiConstants.GAP, S0UiConstants.SCROLLBAR_WIDTH);
+            bar.anchoredPosition = new Vector2(0, S0UiConstants.GAP / 4);
+            view.Bar = Thumb(bar, Scrollbar.Direction.LeftToRight);
+            view.Bar.onValueChanged.AddListener(view.ScrollToShare);
+            bar.gameObject.SetActive(false);
+            return body;
+        }
+
+        /// <summary>Keeps a list's scroll thumb at the right edge of <paramref name="view"/> while the table moves sideways.</summary>
+        internal void PinThumb(S0TableView view, ScrollRect scroll)
+        {
+            var bar = (RectTransform)scroll.verticalScrollbar.transform;
+            bar.SetParent(view.transform, false);
+            bar.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            float top = Px(S0UiConstants.TABLE_ROW_HEIGHT + S0UiConstants.GAP) + S0UiConstants.GAP / 2, bottom = S0UiConstants.GAP + S0UiConstants.GAP / 2;
+            bar.offsetMin = new Vector2(bar.offsetMin.x, bottom);
+            bar.offsetMax = new Vector2(bar.offsetMax.x, -top);
+        }
+
+        // A slim thumb without a visible track.
+        private Scrollbar Thumb(RectTransform bar, Scrollbar.Direction direction)
+        {
+            RectTransform thumb = Node("Thumb", bar);
+            Stretch(thumb);
+            var image = thumb.gameObject.AddComponent<Image>();
+            image.color = S0UiConstants.LINE_COLOR;
+            var scrollbar = bar.gameObject.AddComponent<Scrollbar>();
+            scrollbar.handleRect = thumb;
+            scrollbar.targetGraphic = image;
+            scrollbar.direction = direction;
+            scrollbar.navigation = new Navigation { mode = Navigation.Mode.None };
+            return scrollbar;
         }
 
         /// <summary>A neutral square with a club's initials, standing in for a crest. Returns the initials' label.</summary>
@@ -934,36 +1006,65 @@ namespace TacticalDirector.MatchClientUnity
         }
 
         /// <summary>
-        /// A quiet table heading whose cells are buttons, in the same column shares as the rows below. The caller adds
-        /// each column's action; <see cref="SetSelected"/> underlines the sorted column.
+        /// One column heading: a button that sorts when there is an <paramref name="action"/>, and a plain label
+        /// otherwise. Dragging it moves the column (<paramref name="mover"/>) and dragging its right edge resizes the
+        /// column (<paramref name="edge"/>). Returns the button or the label.
         /// </summary>
-        internal Button[] HeadingButtons(Transform card, float[] shares, Func<int, UnityAction> action)
+        internal Component ColumnHeading(Transform row, UnityAction action, bool isCentred, out S0DragHandle mover, out S0DragHandle edge)
         {
-            RectTransform row = ListRow("Column headings", card, S0UiConstants.TABLE_ROW_HEIGHT + S0UiConstants.GAP);
-            row.GetComponent<Image>().color = S0UiConstants.BAR_COLOR;
             // Each heading starts a little before its column, so that the focus ring stays clear of the word.
             const int LEAD = S0UiConstants.GAP / 2;
-            row.GetComponent<HorizontalLayoutGroup>().padding = new RectOffset(S0UiConstants.PADDING - LEAD, S0UiConstants.PADDING + LEAD, 0, 0);
-            var buttons = new Button[shares.Length];
-            for (int i = 0; i < buttons.Length; i++)
+            TextAnchor alignment = isCentred ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
+            Component heading;
+            Text text;
+            if (action != null)
             {
-                Button button = Button(row, "", action(i), ControlKind.Tab);
+                Button button = Button(row, "", action, ControlKind.Tab);
                 var layout = button.GetComponent<VerticalLayoutGroup>();
                 layout.padding = new RectOffset(LEAD, 0, 0, 0);
-                layout.childAlignment = TextAnchor.MiddleLeft;
-                var size = button.gameObject.AddComponent<LayoutElement>();
-                size.minWidth = size.preferredWidth = 0;
-                size.flexibleWidth = shares[i];
-                size.minHeight = Px(S0UiConstants.TABLE_ROW_HEIGHT + S0UiConstants.GAP);
-                Text text = _buttonText[button];
-                // A word with an arrow may use the gap to the next column, but never breaks.
-                text.horizontalOverflow = HorizontalWrapMode.Overflow;
+                layout.childAlignment = alignment;
+                text = _buttonText[button];
                 text.fontSize = Mathf.RoundToInt(S0UiConstants.SMALL_SIZE * _scale);
                 text.fontStyle = FontStyle.Normal;
-                buttons[i] = button;
+                heading = button;
+            }
+            else
+            {
+                RectTransform box = Node("Heading", row);
+                box.gameObject.AddComponent<Image>().color = Color.clear;
+                heading = text = Label(box, "", TextStyle.Small);
+                text.alignment = alignment;
+                Stretch(text.rectTransform);
+                text.rectTransform.offsetMin = new Vector2(LEAD, 0);
             }
 
-            return buttons;
+            // A word with an arrow may use the gap to the next column, but never breaks.
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            GameObject target = action != null ? heading.gameObject : heading.transform.parent.gameObject;
+            mover = target.AddComponent<S0DragHandle>();
+            RectTransform grip = Overlay("Column edge", target.transform);
+            grip.anchorMin = new Vector2(1, 0);
+            grip.anchorMax = Vector2.one;
+            // It ends where the next heading begins, because that one is drawn, and hit, on top.
+            grip.pivot = new Vector2(1, 0.5f);
+            grip.sizeDelta = new Vector2(S0UiConstants.COLUMN_EDGE_WIDTH, 0);
+            grip.anchoredPosition = new Vector2(S0UiConstants.GAP / 2, 0);
+            grip.gameObject.AddComponent<Image>().color = Color.clear;
+            RectTransform divider = Node("Divider", grip);
+            divider.anchorMin = new Vector2(0.5f, 0.25f);
+            divider.anchorMax = new Vector2(0.5f, 0.75f);
+            divider.sizeDelta = new Vector2(1, 0);
+            Fill(divider, S0UiConstants.LINE_COLOR);
+            RectTransform lit = Node("Lit", grip);
+            lit.anchorMin = new Vector2(0.5f, 0);
+            lit.anchorMax = new Vector2(0.5f, 1);
+            lit.sizeDelta = new Vector2(S0UiConstants.ACCENT_BAR_WIDTH, 0);
+            Image light = Fill(lit, S0UiConstants.FOCUS_COLOR);
+            light.enabled = false;
+            edge = grip.gameObject.AddComponent<S0DragHandle>();
+            edge.Highlight = light;
+            edge.IsImmediate = true;
+            return heading;
         }
 
         // White inside a circle, down to a line of the given width, with one pixel of falloff. Mipmaps keep the edge
@@ -1113,4 +1214,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.21 | 2026-12-31 | — | Check boxes, and a list row whose selection also tints it. |
 // | 1.22 | 2026-12-31 | — | Buttons with their own content, and selection for a control with its own fill (month calendar). |
 // | 1.23 | 2026-12-31 | — | Rating stars, cell tags and clickable table headings for the squad table. |
+// | 1.24 | 2026-12-31 | — | Tables whose columns can be arranged: their window, rows and draggable headings replace the fixed-share row button and heading buttons. |
 #endregion

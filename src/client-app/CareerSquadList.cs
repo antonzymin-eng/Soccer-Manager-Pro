@@ -1,6 +1,7 @@
 // File:     src/client-app/CareerSquadList.cs
 // Created:  2026-12-31
-// Modified: 2026-12-31
+// Modified: 2026-12-31 (optional columns)
+// Modified (prior): 2026-12-31
 // Author:   —
 // Spec:     Interactive Unity client §5-P7, Code Standards #20
 // Purpose:  Which players the squad table lists and in which order: position and status filters, and the sorted column.
@@ -15,10 +16,13 @@ namespace TacticalDirector.ClientApp
     /// <summary>The squad table's filters and sorted column. The default lists everyone, starting eleven first.</summary>
     public readonly struct CareerSquadList
     {
-        /// <summary>The table's columns, left to right.</summary>
+        /// <summary>
+        /// Every column the table offers. The ones up to <see cref="Status"/> are shown at first, in this order. The
+        /// attributes follow <see cref="FirstAttribute"/> by their <see cref="AttrIdx"/>.
+        /// </summary>
         public enum Column
         {
-            /// <summary>Automatic starters in selection order, then the rest by position.</summary>
+            /// <summary>The place in the tactic: starters in the formation's order, then the rest by position.</summary>
             Lineup,
             /// <summary>Playing position, goalkeepers first.</summary>
             Position,
@@ -37,7 +41,21 @@ namespace TacticalDirector.ClientApp
             /// <summary>Seasons left on the contract.</summary>
             Contract,
             /// <summary>Availability: the longest absence.</summary>
-            Status
+            Status,
+            /// <summary>Value from attributes and age.</summary>
+            Value,
+            /// <summary>Training fatigue.</summary>
+            Fatigue,
+            /// <summary>What the player trains.</summary>
+            TrainingFocus,
+            /// <summary>Injuries since the career began.</summary>
+            Injuries,
+            /// <summary>League yellow cards towards the next ban.</summary>
+            YellowCards,
+            /// <summary>Skill with the weaker foot.</summary>
+            WeakFoot,
+            /// <summary>The attribute with index 0; the others follow it.</summary>
+            FirstAttribute
         }
 
         /// <summary>The filters: at most one position and one availability are on at a time.</summary>
@@ -82,8 +100,8 @@ namespace TacticalDirector.ClientApp
         public bool IsOn(Filter filter) => _position == filter || _availability == filter;
 
         /// <summary>
-        /// Whether the values go up from the first row to the last. Abilities, condition, wages and absences start with
-        /// the highest, the other columns with the lowest.
+        /// Whether the values go up from the first row to the last. Name, age, contract, place, position and training
+        /// focus start with the lowest, the other columns with the highest.
         /// </summary>
         public bool IsAscending => StartsHigh(SortedBy) == IsReversed;
 
@@ -171,7 +189,7 @@ namespace TacticalDirector.ClientApp
         private int Directed(int order) => IsAscending ? order : -order;
 
         private static bool StartsHigh(Column column) =>
-            column >= Column.Ability && column <= Column.Wage || column == Column.Status;
+            column >= Column.Ability && column != Column.Contract && column != Column.TrainingFocus;
 
         private long Value(in CareerSquadViewModel.Player player)
         {
@@ -186,8 +204,14 @@ namespace TacticalDirector.ClientApp
                 case Column.Wage: return player.Contract?.WagePerPeriod ?? -1;
                 case Column.Contract: return player.Contract?.LengthSeasons ?? 0;
                 // Injuries by their length, then bans, then available players.
-                default:
-                    return player.IsInjured ? (long)int.MaxValue + player.RecoveryDays : player.BanMatches;
+                case Column.Status: return player.IsInjured ? (long)int.MaxValue + player.RecoveryDays : player.BanMatches;
+                case Column.Value: return player.Value;
+                case Column.Fatigue: return player.Fatigue;
+                case Column.TrainingFocus: return (long)player.TrainingFocus;
+                case Column.Injuries: return player.InjuryCount;
+                case Column.YellowCards: return player.YellowCards;
+                case Column.WeakFoot: return player.Attributes.WeakFootRating;
+                default: return player.Attributes.ToArray()[SortedBy - Column.FirstAttribute];
             }
         }
     }
@@ -196,4 +220,5 @@ namespace TacticalDirector.ClientApp
 #region VersionHistory
 // | Version | Date | Author | Notes |
 // | 1.0 | 2026-12-31 | — | Position and status filters and column sorting for the squad table. |
+// | 1.1 | 2026-12-31 | — | Optional columns: value, fatigue, training focus, injuries, yellow cards, weaker foot and every attribute. |
 #endregion

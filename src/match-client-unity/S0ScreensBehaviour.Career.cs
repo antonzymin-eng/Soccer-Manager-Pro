@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0ScreensBehaviour.Career.cs
 // Created:  2026-11-03
-// Modified: 2026-12-31 (one Tab stop for any button group)
+// Modified: 2026-12-31 (Columns window)
+// Modified (prior): 2026-12-31 (one Tab stop for any button group)
 // Modified (prior): 2026-12-30 (club badge colours; focus on the control that opened a page)
 // Modified (prior): 2026-12-29 (New Career club sections, with placeholders)
 // Modified (prior): 2026-12-29 (Main Menu green, highlight and more actions; New Career club details)
@@ -405,6 +406,7 @@ namespace TacticalDirector.MatchClientUnity
             foreach (Text label in _careerNotices) S0UiFactory.SetBoxed(label, notice);
             string status = _career.IsBusy ? C("busy") : isSeason ? _careerText.LastAction(in home) : C("hint");
             foreach (Text label in _careerStatuses) S0UiFactory.Set(label, status);
+            RefreshColumns();
             if (changedScreen || changedPage)
                 SettleCareerLayout();
             if (changedPage)
@@ -560,4 +562,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.19 | 2026-12-30 | — | Club badges take their own colour; a season page change focuses the tab or view button that opened it. |
 // | 1.20 | 2026-12-31 | — | Load career moves to S0ScreensBehaviour.Load.cs. |
 // | 1.21 | 2026-12-31 | — | One Tab stop for any button group. |
+// | 1.22 | 2026-12-31 | — | Refresh the Columns window. |
 #endregion

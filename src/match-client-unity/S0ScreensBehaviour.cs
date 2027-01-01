@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0ScreensBehaviour.cs
 // Created:  2026-10-08
-// Modified: 2026-12-31 (arrow keys in the squad table)
+// Modified: 2026-12-31 (tables with columns the player arranges)
+// Modified (prior): 2026-12-31 (arrow keys in the squad table)
 // Modified (prior): 2026-12-31 (arrow keys in the calendar)
 // Modified (prior): 2026-12-31 (Load career window and delete question)
 // Modified (prior): 2026-12-29 (generated sprites are released with the view)
@@ -783,6 +784,7 @@ namespace TacticalDirector.MatchClientUnity
                     LayoutCareerMenu();
                     LayoutSheet();
                     LayoutLoadCareer();
+                    LayoutColumns();
                     LayoutMatchMenu();
                     BindPitch();
                     // Marker visibility is applied in LateUpdate, after structural binding/focus recovery.
@@ -803,6 +805,7 @@ namespace TacticalDirector.MatchClientUnity
             (!IsCareerMenuOpen || item.transform.IsChildOf(_careerMenu)) &&
             (!IsSheetOpen || item.transform.IsChildOf(_sheet)) &&
             (!IsDeleteOpen || item.transform.IsChildOf(_deletePopUp)) &&
+            (!IsColumnsOpen || item.transform.IsChildOf(_columnsPopUp)) &&
             (_dialog.activeSelf || !IsMatchMenuOpen || item.transform.IsChildOf(_matchMenuRoot) || item.transform.IsChildOf(_matchBar));
         private bool IsTabStop(Selectable item)
         {
@@ -831,6 +834,10 @@ namespace TacticalDirector.MatchClientUnity
                     if (scroll.enabled)
                         Reveal(scroll, item.transform as RectTransform, true);
             }
+
+            var table = item.GetComponentInParent<S0TableView>();
+            if (table != null)
+                table.Reveal((RectTransform)item.transform);
         }
 
         // A focused content region taller than its viewport scrolls by arrow key, never past its own edges.
@@ -882,7 +889,7 @@ namespace TacticalDirector.MatchClientUnity
                         return;
                     }
                 }
-                Focus(IsSheetOpen ? _sheetEntries[(int)_openSheet] : IsDeleteOpen ? _deleteCancel : IsCareerMenuOpen ? _careerSaves[0] : CareerHeading(_view.Screen) ?? (_dialog.activeSelf ? DialogInitialFocus() : _view.Screen == ClientScreens.MainMenu ? _menuHeading : _view.Screen == ClientScreens.TacticsSetup ? _setupHeading : _view.Screen == ClientScreens.PostMatchReport ? _reportHeading : _view.IsFullTime ? _report : _pause.IsInteractable() ? _pause : _matchHeading));
+                Focus(IsSheetOpen ? _sheetEntries[(int)_openSheet] : IsDeleteOpen ? _deleteCancel : IsColumnsOpen ? _columnChips[PlaceOfArranged()] : IsCareerMenuOpen ? _careerSaves[0] : CareerHeading(_view.Screen) ?? (_dialog.activeSelf ? DialogInitialFocus() : _view.Screen == ClientScreens.MainMenu ? _menuHeading : _view.Screen == ClientScreens.TacticsSetup ? _setupHeading : _view.Screen == ClientScreens.PostMatchReport ? _reportHeading : _view.IsFullTime ? _report : _pause.IsInteractable() ? _pause : _matchHeading));
             }
         }
 
@@ -931,6 +938,11 @@ namespace TacticalDirector.MatchClientUnity
                     _keyboardFocus = true;
                     CloseDelete();
                 }
+                else if (IsColumnsOpen)
+                {
+                    _keyboardFocus = true;
+                    CloseColumns();
+                }
                 else if (IsCareerMenuOpen)
                 {
                     _keyboardFocus = true;
@@ -953,9 +965,14 @@ namespace TacticalDirector.MatchClientUnity
                 }
             }
 
-            if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.RightArrow))
+            bool isRight = Input.GetKeyDown(KeyCode.RightArrow), isLeft = Input.GetKeyDown(KeyCode.LeftArrow);
+            // Left and right belong to a table with more columns than fit before they move between choices.
+            if ((isRight || isLeft) && ScrollTable(isRight ? 1 : -1))
+            {
+            }
+            else if (isRight || Input.GetKeyDown(KeyCode.DownArrow))
                 ChoiceArrow(1);
-            else if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.LeftArrow))
+            else if (isLeft || Input.GetKeyDown(KeyCode.UpArrow))
                 ChoiceArrow(-1);
             GameObject focused = EventSystem.current?.currentSelectedGameObject;
             foreach (var pair in _focusRings)
@@ -1006,9 +1023,13 @@ namespace TacticalDirector.MatchClientUnity
             foreach (Button b in _careerSquadRows)
                 if (b.gameObject == selected)
                     group = _careerSquadRows;
-            foreach (Button b in _careerSquadHeadings)
+            foreach (ArrangedTable arranged in _arrangedTables)
+                foreach (Button b in arranged.Table.Headings)
+                    if (b.gameObject == selected)
+                        group = arranged.Table.Headings;
+            foreach (Button b in _columnChips)
                 if (b.gameObject == selected)
-                    group = _careerSquadHeadings;
+                    group = _columnChips;
             if (group == null)
                 return;
             int index = 0;
@@ -1097,4 +1118,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.23 | 2026-12-31 | — | Focus, Escape and layout for the Load career window and its delete question. |
 // | 1.24 | 2026-12-31 | — | The arrow keys move between the match days of the calendar as they do in a list. |
 // | 1.25 | 2026-12-31 | — | Arrow keys move through the squad table and its column headings. |
+// | 1.26    | 2026-12-31 | —      | Keyboard and layout for tables whose columns the player arranges. |
 #endregion

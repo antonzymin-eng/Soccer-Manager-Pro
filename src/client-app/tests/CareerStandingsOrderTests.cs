@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/CareerStandingsOrderTests.cs
 // Created:  2026-12-12
-// Modified: 2026-12-30 (v1.3: the row-count heading and the (you) mark are gone)
+// Modified: 2026-12-31 (v1.4: the columns come from CareerTables)
+// Modified (prior): 2026-12-30 (v1.3: the row-count heading and the (you) mark are gone)
 // Modified (prior): 2026-12-27 (v1.2: the screen shows the whole table, so it is read as one block)
 // Modified (prior): 2026-12-12 (v1.1: every tie-break key must be exercised; page headings and boundaries checked — Codex review)
 // Modified: 2026-12-12
@@ -44,9 +45,9 @@ namespace TacticalDirector.ClientApp.Tests
             holder.Set(session);
             var source = new CareerHomeSource(holder);
             var text = new CareerScreenText();
-            Assert.AreEqual("GF", text.TableHeaders[GOALS_FOR_COLUMN]);
-            Assert.AreEqual("GD", text.TableHeaders[GOAL_DIFFERENCE_COLUMN]);
-            Assert.AreEqual("Pts", text.TableHeaders[POINTS_COLUMN]);
+            Assert.AreEqual("GF", text.Label(CareerTables.League[GOALS_FOR_COLUMN].HeadingRole));
+            Assert.AreEqual("GD", text.Label(CareerTables.League[GOAL_DIFFERENCE_COLUMN].HeadingRole));
+            Assert.AreEqual("Pts", text.Label(CareerTables.League[POINTS_COLUMN].HeadingRole));
 
             var clubIdByRenderedName = new Dictionary<string, int>(StringComparer.Ordinal);
             foreach (var club in session.League.Clubs)
@@ -122,7 +123,7 @@ namespace TacticalDirector.ClientApp.Tests
             in CareerHomeViewModel home, CareerScreenText text, Dictionary<string, int> clubIdByRenderedName)
         {
             var rows = new List<RenderedRow>();
-            var cells = new string[text.TableHeaders.Count];
+            var cells = new string[CareerTables.League.Count];
             for (int i = 0; i < home.Table.Count; i++)
             {
                 text.WriteTableRow(in home, i, cells);
@@ -168,4 +169,5 @@ namespace TacticalDirector.ClientApp.Tests
 // |         |            |        | rows and that pages are contiguous.                            |
 // | 1.2 | 2026-12-27 | — | Read the whole table; the screen no longer pages it. |
 // | 1.3 | 2026-12-30 | — | Career Home no longer states the row count or marks the managed club with (you). |
+// | 1.4 | 2026-12-31 | — | The table's columns are read from CareerTables. |
 #endregion

@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/CareerSquadListTests.cs
 // Created:  2026-12-31
-// Modified: 2026-12-31
+// Modified: 2026-12-31 (optional columns; places in the formation)
+// Modified (prior): 2026-12-31
 // Author:   —
 // Spec:     Interactive Unity client §5-P7, Code Standards #20
 // Purpose:  The squad table's filters, column order, totals, star scale and text, and the facts read from a career.
@@ -11,6 +12,7 @@ using System.Linq;
 
 using NUnit.Framework;
 
+using TacticalDirector.Discipline;
 using TacticalDirector.InjuriesMedical;
 using TacticalDirector.PlayerDatabase;
 using TacticalDirector.PlayerProgression;
@@ -131,6 +133,66 @@ namespace TacticalDirector.ClientApp.Tests
             Assert.AreEqual(long.MaxValue, rich.TotalWages, "A legal wage may not overflow the sum.");
         }
 
+        [Test]
+        public void EveryOptionalColumnSortsAndReadsAsText()
+        {
+            PlayerRecord first = PlayerRecord.CreateDefault(1), second = PlayerRecord.CreateDefault(2);
+            first.LastName = "A";
+            second.LastName = "B";
+            first.Attributes.WeakFootRating = 2;
+            second.Attributes.WeakFootRating = 4;
+            int[] low = first.Attributes.ToArray(), high = second.Attributes.ToArray();
+            for (int i = 0; i < low.Length; i++)
+            {
+                low[i] = 3;
+                high[i] = 17;
+            }
+
+            first.Attributes.FromArray(low);
+            second.Attributes.FromArray(high);
+            var once = new MedicalViewModel(InjurySeverity.None, 0, 1, true);
+            var often = new MedicalViewModel(InjurySeverity.None, 0, 4, true);
+            var squad = new CareerSquadViewModel("Club", true, Array.AsReadOnly(new[]
+            {
+                new CareerSquadViewModel.Player(in first, 0, in once, 0, fatigue: 100, trainingFocus: TrainingFocus.Rest, yellowCards: 1, value: 50),
+                new CareerSquadViewModel.Player(in second, 0, in often, 0, fatigue: 2599, trainingFocus: TrainingFocus.Tactical, yellowCards: 3, value: 7000)
+            }));
+            var expected = new Dictionary<CareerSquadList.Column, string>
+            {
+                [CareerSquadList.Column.Value] = "7000", [CareerSquadList.Column.Fatigue] = "25%",
+                [CareerSquadList.Column.TrainingFocus] = "Tactical", [CareerSquadList.Column.Injuries] = "4",
+                [CareerSquadList.Column.YellowCards] = "3", [CareerSquadList.Column.WeakFoot] = "4"
+            };
+            var text = new CareerScreenText();
+            var listed = new List<int>();
+            CareerSquadViewModel.Player shown = squad.Players[1];
+            for (int i = (int)CareerSquadList.Column.Value; i < CareerTables.Squad.Count; i++)
+            {
+                var column = (CareerSquadList.Column)i;
+                Assert.AreEqual(expected.TryGetValue(column, out string words) ? words : "17", text.SquadCell("cell", in squad, in shown, column), CareerTables.Squad[i].Key);
+                CareerSquadList list = default(CareerSquadList).SortBy(column);
+                list.Write(in squad, listed);
+                CollectionAssert.AreEqual(column == CareerSquadList.Column.TrainingFocus ? new[] { 0, 1 } : new[] { 1, 0 }, listed, CareerTables.Squad[i].Key);
+                list.SortBy(column).Write(in squad, listed);
+                CollectionAssert.AreEqual(column == CareerSquadList.Column.TrainingFocus ? new[] { 1, 0 } : new[] { 0, 1 }, listed, CareerTables.Squad[i].Key);
+            }
+        }
+
+        [Test]
+        public void EveryPlaceInTheFormationHasItsOwnName()
+        {
+            var text = new CareerScreenText();
+            string[] places = Enumerable.Range(0, 12).Select(slot =>
+            {
+                CareerSquadViewModel.Player player = Player(1, "A", PlayerPosition.Forward, 20, slot);
+                return text.PickedPlace(in player);
+            }).ToArray();
+            CollectionAssert.AreEqual(new[] { "", "GK", "LB", "LCB", "RCB", "RB", "LM", "LCM", "RCM", "RM", "LST", "RST" }, places);
+            CareerSquadViewModel.Player back = Player(1, "A", PlayerPosition.Defender, 20, 2), reserve = Player(1, "A", PlayerPosition.Defender, 20);
+            Assert.AreEqual("LB (4-4-2)", text.PickedDetail(in back));
+            Assert.AreEqual("Not picked", text.PickedDetail(in reserve));
+        }
+
         [TestCase(0, 1, "0.5 of 5")]
         [TestCase(1499, 1, "0.5 of 5")]
         [TestCase(1500, 2, "1.0 of 5")]
@@ -199,6 +261,11 @@ namespace TacticalDirector.ClientApp.Tests
                 Assert.IsTrue(transfers.TryGetContract(player.Id, out Contract contract));
                 Assert.AreEqual(contract.WagePerPeriod, player.Contract?.WagePerPeriod);
                 Assert.AreEqual(contract.LengthSeasons, player.Contract?.LengthSeasons);
+                Assert.AreEqual(loop.Career.TrainingView(club, player.Id).TrainingFatigue, player.Fatigue);
+                Assert.AreEqual(loop.Career.TrainingView(club, player.Id).Focus, player.TrainingFocus);
+                Assert.AreEqual(loop.Career.MedicalView(club, player.Id).InjuryCount, player.InjuryCount);
+                Assert.AreEqual(loop.Discipline.EntryFor(player.Id, DisciplineConstants.LeagueCompetitionKey).Yellows, player.YellowCards);
+                Assert.AreEqual(PlayerValuation.ValuePlayer(in player.Attributes, player.Age), player.Value);
                 CareerSquadViewModel.Player shown = player;
                 Assert.AreEqual(player.Attributes.Pace.ToString(), text.Attribute(in shown, AttrIdx.Pace));
             }
@@ -211,4 +278,5 @@ namespace TacticalDirector.ClientApp.Tests
 #region VersionHistory
 // | Version | Date | Author | Notes |
 // | 1.0 | 2026-12-31 | — | Filters, sorting, totals, stars, texts and the values read from a career. |
+// | 1.1 | 2026-12-31 | — | Optional columns and the places in the formation. |
 #endregion

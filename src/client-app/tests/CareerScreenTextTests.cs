@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/CareerScreenTextTests.cs
 // Created:  2026-11-03
-// Modified: 2026-12-31 (absences name the expected return date)
+// Modified: 2026-12-31 (league headings come from CareerTables)
+// Modified (prior): 2026-12-31 (absences name the expected return date)
 // Modified (prior): 2026-12-31 (season names; month calendar)
 // Modified (prior): 2026-12-31 (match headlines)
 // Modified (prior): 2026-12-31
@@ -282,7 +283,7 @@ namespace TacticalDirector.ClientApp.Tests
             Assert.AreEqual($"2026/27 | 0 of {home.RoundCount} played", text.SeasonPlayed(in home));
             Assert.AreEqual("7/8/2026 | Matchday 1", text.When("next", home.NextFixtureDay, home.NextFixtureRoundIndex));
             Assert.AreEqual("Last action: Career started", text.LastAction(in home));
-            var cells = new string[text.TableHeaders.Count];
+            var cells = new string[CareerTables.League.Count];
             text.WriteTableRow(in home, 0, cells);
             StringAssert.Contains(home.TableClubNames[0], cells[1]);
             Assert.AreEqual("Results", text.ResultsHeading(in home));
@@ -294,8 +295,8 @@ namespace TacticalDirector.ClientApp.Tests
             Assert.AreEqual("Matchday 1 results", text.ResultsHeading(in home));
             Assert.AreEqual("Advance one day", text.Progress(in home));
 
-            int differenceColumn = text.TableHeaders.Count - 2;
-            Assert.AreEqual("GD", text.TableHeaders[differenceColumn]);
+            const int differenceColumn = (int)CareerTables.LeagueColumn.GoalDifference;
+            Assert.AreEqual("GD", text.Label(CareerTables.League[differenceColumn].HeadingRole));
             bool hasNegative = false;
             for (int i = 0; i < home.Table.Count; i++)
             {
@@ -482,4 +483,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.21 | 2026-12-31 | — | Goals per match, and headlines from the score, the table and the run of results. |
 // | 1.22 | 2026-12-31 | — | Seasons named by years, and the calendar's month title. |
 // | 1.23 | 2026-12-31 | — | Absences name the expected return date. |
+// | 1.24 | 2026-12-31 | — | League headings are read from CareerTables. |
 #endregion
