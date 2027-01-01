@@ -1,6 +1,7 @@
 # Interactive Unity Client — High-Level Implementation Plan
 
-**Last Updated:** December 31, 2026 (v0.59 — §5-P7: the squad, league and fixture tables take the player's own columns; Squad shows each starter's place in the tactic.)
+**Last Updated:** December 31, 2026 (v0.60 — §5-P7: Delete refuses a save whose description belongs to another save; arrow keys on column headings do not sort.)
+**Last Updated (prior):** December 31, 2026 (v0.59 — §5-P7: the squad, league and fixture tables take the player's own columns; Squad shows each starter's place in the tactic.)
 **Last Updated (prior):** December 31, 2026 (v0.58 — §5-P7: Squad is one table with filters, sorting and player details; the Availability screen is retired.)
 **Last Updated (prior):** December 31, 2026 (v0.57 — §5-P7: a month calendar opened from the date; seasons named by years; Delete compares the save's contents.)
 **Last Updated (prior):** December 31, 2026 (v0.56 — §5-P7: Fixtures has filters, past seasons and match details; Delete removes only the save that was confirmed.)
@@ -799,7 +800,8 @@ and a footer line. It is still UGUI; the UI Toolkit release order above is uncha
   | Wages by player | #31 gives every player the same starting wage and length, so these columns are equal until contracts are negotiated |
 - **Tables with the player's own columns (owner, December 31, 2026).** This covers the squad table, the league table and the fixture list.
   - By mouse: drag a heading to move its column, drag its right edge to resize it, double-click that edge for the automatic width, and right-click a
-    heading for the Columns window. A click still sorts the squad.
+    heading for the Columns window. A click still sorts the squad. By keyboard the
+    arrow keys move between the headings and only Enter or Space sorts.
   - The Columns link in the card's heading opens the same window. It does everything without a mouse: add, remove, move left or right, narrower,
     wider, automatic width, and reset the table.
   - The column that names the row (player, club or opponent) can be moved but not removed.
@@ -877,6 +879,9 @@ and a footer line. It is still UGUI; the UI Toolkit release order above is uncha
   next start would restore the save from them. If the save file is in use, the save stays loadable and the screen says why.
   If only the small file that describes the save is in use, the save is gone and the screen says so. The slot stays listed as damaged, with its Delete button, until
   that file is gone too.
+  An overwrite that stopped halfway, because another running game died, can leave the previous career's description beside the new save. A delete confirmed
+  on that description removes nothing: it finishes or undoes the overwrite, lists the slot again and waits for a new confirmation. A description that
+  fits no save is set aside, so the slot reads damaged and can then be deleted.
 
 **Main Menu and club details (owner review, December 29, 2026).**
 
@@ -1399,6 +1404,7 @@ is built to avoid.
 ## Version History
 
 | Version | Date | Notes |
+| 0.60 | 2026-12-31 | §5-P7: Codex review of `c6db8cd5` — Delete refuses a save whose description belongs to another save and repairs the slot; arrow keys move between column headings without sorting. |
 | 0.59 | 2026-12-31 | §5-P7: owner request — columns can be added, removed, moved and resized in the squad table, the league table and the fixture list; Squad's first column is the place in the tactic, and value, fatigue, training focus, injuries, yellow cards, weaker foot and all attributes become optional columns. |
 | 0.58 | 2026-12-31 | §5-P7: owner review of Squad — one sortable table with filters, stars, status and player details replaces the Players and Availability views; screen id 11 is retired; absences show the expected return date. Table of player data still to build. |
 | 0.57 | 2026-12-31 | §5-P7: the owner replaced the week list with a month calendar and season numbers with years. Codex review of `bbf728ce`: places in the details are the ones after the matchday, Delete compares the save's contents under a lock, and a leftover file can be deleted from the picker. |

@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/CareerSquadListTests.cs
 // Created:  2026-12-31
-// Modified: 2026-12-31 (optional columns; places in the formation)
+// Modified: 2026-12-31 (PR #607 review: status in the details)
+// Modified (prior): 2026-12-31 (optional columns; places in the formation)
 // Modified (prior): 2026-12-31
 // Author:   —
 // Spec:     Interactive Unity client §5-P7, Code Standards #20
@@ -178,6 +179,18 @@ namespace TacticalDirector.ClientApp.Tests
             }
         }
 
+        /// <summary>Ben is suspended and healthy, Dan only injured, Ari both, and Kai available.</summary>
+        [Test]
+        public void TheDetailsNameEveryReasonForAnAbsence()
+        {
+            CareerSquadViewModel squad = Squad();
+            var text = new CareerScreenText();
+            Assert.AreEqual(new[]
+            {
+                "Available", "Banned, 2 matches", "Available", "Minor injury, back about 7/14/2026", "Minor injury, back about 7/31/2026; Banned, 1 match"
+            }, squad.Players.Select(player => text.StatusDetail(in squad, in player)).ToArray());
+        }
+
         [Test]
         public void EveryPlaceInTheFormationHasItsOwnName()
         {
@@ -279,4 +292,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | Version | Date | Author | Notes |
 // | 1.0 | 2026-12-31 | — | Filters, sorting, totals, stars, texts and the values read from a career. |
 // | 1.1 | 2026-12-31 | — | Optional columns and the places in the formation. |
+// | 1.2 | 2026-12-31 | — | PR #607 review: the status in the details of suspended and injured players. |
 #endregion

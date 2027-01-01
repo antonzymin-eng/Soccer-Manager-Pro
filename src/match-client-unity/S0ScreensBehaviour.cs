@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0ScreensBehaviour.cs
 // Created:  2026-10-08
-// Modified: 2026-12-31 (tables with columns the player arranges)
+// Modified: 2026-12-31 (PR #607 review: arrow keys on column headings)
+// Modified (prior): 2026-12-31 (tables with columns the player arranges)
 // Modified (prior): 2026-12-31 (arrow keys in the squad table)
 // Modified (prior): 2026-12-31 (arrow keys in the calendar)
 // Modified (prior): 2026-12-31 (Load career window and delete question)
@@ -1023,10 +1024,15 @@ namespace TacticalDirector.MatchClientUnity
             foreach (Button b in _careerSquadRows)
                 if (b.gameObject == selected)
                     group = _careerSquadRows;
+            // A heading's click sorts the table, so the arrows only move the focus between headings.
+            bool isHeading = false;
             foreach (ArrangedTable arranged in _arrangedTables)
                 foreach (Button b in arranged.Table.Headings)
                     if (b.gameObject == selected)
+                    {
                         group = arranged.Table.Headings;
+                        isHeading = true;
+                    }
             foreach (Button b in _columnChips)
                 if (b.gameObject == selected)
                     group = _columnChips;
@@ -1040,7 +1046,8 @@ namespace TacticalDirector.MatchClientUnity
             if (choice >= 0)
             {
                 _keyboardFocus = true;
-                group[choice].onClick.Invoke();
+                if (!isHeading)
+                    group[choice].onClick.Invoke();
                 Focus(group[choice]);
             }
         }
@@ -1119,4 +1126,5 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.24 | 2026-12-31 | — | The arrow keys move between the match days of the calendar as they do in a list. |
 // | 1.25 | 2026-12-31 | — | Arrow keys move through the squad table and its column headings. |
 // | 1.26    | 2026-12-31 | —      | Keyboard and layout for tables whose columns the player arranges. |
+// | 1.27    | 2026-12-31 | —      | PR #607 review: the arrow keys move between column headings without sorting. |
 #endregion

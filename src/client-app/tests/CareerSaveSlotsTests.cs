@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/CareerSaveSlotsTests.cs
 // Created:  2026-10-18
-// Modified: 2026-12-31 (PR #607 review: delete by content, lock, leftovers)
+// Modified: 2026-12-31 (PR #607 review: delete after an interrupted overwrite)
+// Modified (prior): 2026-12-31 (PR #607 review: delete by content, lock, leftovers)
 // Modified (prior): 2026-12-31 (PR #607 review: delete only the confirmed save)
 // Modified (prior): 2026-12-31
 // Modified (prior): 2026-12-22 (#43 T1)
@@ -769,7 +770,38 @@ namespace TacticalDirector.ClientApp.Tests
             Assert.AreEqual((shown.State, shown.SavedAtUtc), (now.State, now.SavedAtUtc), "precondition: only the contents differ.");
             Assert.AreEqual(CareerDeleteOutcome.SlotChanged, temp.Slots.Delete(in shown));
             Assert.IsTrue(File.Exists(save));
+            now = temp.Slots.Describe(CareerSaveSlot.Manual1);
+            Assert.AreEqual(CareerSlotState.Damaged, now.State, "the description fits no save, so it is set aside.");
             Assert.AreEqual(CareerDeleteOutcome.Deleted, temp.Slots.Delete(in now));
+        }
+
+        /// <summary>
+        /// Another game died between the two swaps of an overwrite: the slot lists the old career over the new save. The
+        /// player who confirms the old career must not lose the new one.
+        /// </summary>
+        [Test]
+        public void Delete_AfterAnInterruptedOverwrite_KeepsTheNewSave_AndShowsIt()
+        {
+            using var temp = new TempSlots();
+            CareerSession session = CareerTestSupport.StartQuick(temp.Slots);
+            session.SaveTo(CareerSaveSlot.Manual1);
+            session.Progress();
+            session.SaveTo(CareerSaveSlot.Manual2);
+            string save = temp.Slots.SavePath(CareerSaveSlot.Manual1);
+            File.Copy(save, save + ".bak");
+            File.Copy(temp.Slots.SavePath(CareerSaveSlot.Manual2), save, overwrite: true);
+            File.Copy(Path.Combine(temp.Directory, "manual-2.slot"), Path.Combine(temp.Directory, "manual-1.slot.tmp"));
+            byte[] written = File.ReadAllBytes(save);
+            CareerSlotSummary shown = temp.Slots.Describe(CareerSaveSlot.Manual1), newer = temp.Slots.Describe(CareerSaveSlot.Manual2);
+            Assert.AreEqual(CareerSlotState.Ready, shown.State, "precondition");
+            Assert.AreNotEqual(newer.Sequence, shown.Sequence, "precondition: the old career is listed.");
+
+            Assert.AreEqual(CareerDeleteOutcome.SlotChanged, temp.Slots.Delete(in shown));
+            Assert.AreEqual(written, File.ReadAllBytes(save));
+            CareerSlotSummary now = temp.Slots.Describe(CareerSaveSlot.Manual1);
+            Assert.AreEqual((CareerSlotState.Ready, newer.Sequence, newer.WorldDay), (now.State, now.Sequence, now.WorldDay));
+            Assert.DoesNotThrow(() => temp.Slots.Load(CareerSaveSlot.Manual1));
+            Assert.AreEqual(CareerDeleteOutcome.Deleted, temp.Slots.Delete(in now), "It goes once it is confirmed itself.");
         }
 
         /// <summary>Another running game that is writing holds the lock file, so nothing here changes a file meanwhile.</summary>
@@ -922,4 +954,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.11 | 2026-12-31 | — | Deleting a slot and the time a save was written. |
 // | 1.12 | 2026-12-31 | — | PR #607 review: a replaced save is not deleted, and a leftover file is reported. |
 // | 1.13 | 2026-12-31 | — | PR #607 review: delete by content, the lock between running games, and leftovers; the season's days in the sidecar. |
+// | 1.14 | 2026-12-31 | — | PR #607 review: an interrupted overwrite is not deleted through the old description. |
 #endregion

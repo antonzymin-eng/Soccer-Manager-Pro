@@ -14,7 +14,10 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 31, 2026 (table columns) — **v2.316.** `src/client-app/`: new `TableColumn.cs` v1.0, `ColumnLayout.cs` v1.0 (shown columns, order, widths, saved text) and `CareerTables.cs` v1.0 (the columns of the squad, league and fixture tables); `CareerSquadList.cs` v1.1, `CareerSquadViewModel.cs` v1.4,
+> **Last Updated:** December 31, 2026 (Codex review of `c6db8cd5`) — **v2.317.** `src/client-app/`: `CareerSaveSlots.cs` v1.17 (`Delete` checks that the description fits the save), `CareerScreenText.cs` v1.25, `CareerDeleteOutcome.cs` v1.1. `src/match-client-unity/`: `S0ScreensBehaviour.cs` v1.27.
+> Tests: `CareerSaveSlotsTests.cs` v1.14, `CareerSquadListTests.cs` v1.2. Tools: `CareerAcceptanceProbe.cs.txt` v2.11 with its harness and stubs.
+
+> **Last Updated (prior):** December 31, 2026 (table columns) — **v2.316.** `src/client-app/`: new `TableColumn.cs` v1.0, `ColumnLayout.cs` v1.0 (shown columns, order, widths, saved text) and `CareerTables.cs` v1.0 (the columns of the squad, league and fixture tables); `CareerSquadList.cs` v1.1, `CareerSquadViewModel.cs` v1.4,
 > `CareerSquadSource.cs` v1.3, `CareerScreenText.cs` v1.24 (`PickedPlace`, `SquadCell`; `TableHeaders` is gone), `ClientAppConstants.cs` v1.10. `src/match-client-unity/`: new `S0ColumnTable.cs`, `S0ColumnRow.cs`, `S0TableView.cs`, `S0DragHandle.cs` and `S0ScreensBehaviour.Columns.cs`, each v1.0;
 > `S0ScreensBehaviour.Season.cs` v1.10, `S0ScreensBehaviour.cs` v1.26, `S0ScreensBehaviour.Career.cs` v1.22, `S0UiFactory.cs` v1.24, `S0UiConstants.cs` v1.22, `S0TextTable.cs` v1.2, `S0FlowRow.cs` v1.1, `S0ScrollRect.cs` v1.2. Tests: new `ColumnLayoutTests.cs` v1.0 and `S0ColumnTableTests.cs` v1.0;
 > `CareerSquadListTests.cs` v1.1, `CareerScreenTextTests.cs` v1.24, `CareerStandingsOrderTests.cs` v1.4.
@@ -3214,6 +3217,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.317 | 2026-12-31 | — | Codex review: Delete refuses a description of another save; status of suspended players; arrow keys do not sort; acceptance driver v2.11. |
 | 2.316 | 2026-12-31 | — | Columns can be added, removed, moved and resized in the squad, league and fixture tables; Squad shows places in the tactic. |
 | 2.315 | 2026-12-31 | — | Squad is one table with filters, sorting, stars and player details; Career Availability (screen id 11) is retired; absences show the expected return date. |
 | 2.314 | 2026-12-31 | — | ERR-030-064: finished seasons are checked against the career's clubs. Month calendar, seasons named by years, and Delete by content under a lock shared by all running games. |

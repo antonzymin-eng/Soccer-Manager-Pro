@@ -14,6 +14,8 @@
 //          v2.7: a table that scrolls in its own list, with the heading outside that list, passes at any page position;
 //          a table whose own list cannot reach its last rows fails; and the club list and Menu popup clicks work.
 //          v2.8: the heading states no range, so a gap in the row numbers must fail; rows have an eleventh cell for form.
+//          v2.11: a table whose first column is the club, and one with a column removed, must each fail on every row; and the
+//          player's own column arrangement is out of the settings while the client builds its tables and back afterwards.
 //          Compiled only by tools/pm2-acceptance/check-driver.sh; the .txt extension keeps Unity and the gate away.
 using System;
 using System.Collections.Generic;
@@ -145,6 +147,9 @@ public static class Harness
             & Run("own list that cannot reach the last rows", "League table", inOrder, rowHeight: 60f, listRange: 100f) > 0
             & Run("own list, truncated cell captured", "League table", inOrder, rowHeight: 60f, listRange: 280f,
                   mutate: c => c[7][1].cachedTextGenerator = new TextGenerator { characterCountVisible = 2 }, viaUpdate: true) >= 0;
+        ok &= Run("club column moved first", "League table", inOrder, mutate: c => { foreach (var row in c) (row[0].text, row[1].text) = (row[1].text, row[0].text); }) >= inOrder.Length
+            & Run("a column is removed", "League table", inOrder, mutate: c => { foreach (var row in c) row[10].transform.parent.RemoveLastChild(); }) >= inOrder.Length;
+        ok &= HarnessColumns.PlayersArrangementIsSetAsideAndRestored();
         ok &= HarnessV27.Cases();
         ScreenCapture.Reset(); ScreenCapture.WriteDelayFrames = int.MaxValue;   // the file never arrives
         Run("screenshot never written", "League table", inOrder, rowHeight: 60f, scrollRange: 200f,
@@ -159,6 +164,33 @@ public static class Harness
         ok &= HarnessRoll.Cases();
         Console.WriteLine(ok ? "HARNESS OK" : "HARNESS MISMATCH");
         return ok ? 0 : 1;
+    }
+}
+
+/// <summary>v2.11: the run reads the client's own columns, whatever the player has arranged.</summary>
+public static class HarnessColumns
+{
+    public static bool PlayersArrangementIsSetAsideAndRestored()
+    {
+        const string Key = "SystemXI.Columns.League", Arranged = "the player's arrangement";
+        const BindingFlags S = BindingFlags.NonPublic | BindingFlags.Static, F = BindingFlags.NonPublic | BindingFlags.Instance;
+        var T = typeof(CareerAcceptanceProbe);
+        PlayerPrefs.SetString(Key, Arranged);
+        T.GetMethod("SetColumnsAside", S).Invoke(null, null);
+        bool untouched = PlayerPrefs.GetString(Key, "") == Arranged;   // no -careerProbe argument: an ordinary start of the game
+        T.GetMethod("TakeColumns", S).Invoke(null, null);
+        bool aside = !PlayerPrefs.HasKey(Key);
+        var probe = new GameObject("p").AddComponent<CareerAcceptanceProbe>();
+        string dir = Path.Combine(Path.GetTempPath(), "probe-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(dir);
+        T.GetField("_dir", F).SetValue(probe, dir);
+        T.GetMethod("RestoreColumns", F).Invoke(probe, null);
+        bool back = PlayerPrefs.GetString(Key, "") == Arranged;
+        PlayerPrefs.DeleteKey(Key);
+        T.GetMethod("TakeColumns", S).Invoke(null, null);
+        T.GetMethod("RestoreColumns", F).Invoke(probe, null);
+        bool none = !PlayerPrefs.HasKey(Key);   // a player without an arrangement gets none
+        Console.WriteLine($"ordinary start untouched={untouched} set aside={aside} restored={back} none stays none={none}");
+        return untouched && aside && back && none;
     }
 }
 

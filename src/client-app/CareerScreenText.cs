@@ -1,6 +1,7 @@
 // File:     src/client-app/CareerScreenText.cs
 // Created:  2026-11-03
-// Modified: 2026-12-31 (places in the tactic; table columns)
+// Modified: 2026-12-31 (PR #607 review: status of a suspended, healthy player)
+// Modified (prior): 2026-12-31 (places in the tactic; table columns)
 // Modified (prior): 2026-12-31 (squad table and player details; return dates)
 // Modified (prior): 2026-12-31 (seasons named by their years; month calendar)
 // Modified (prior): 2026-12-31 (past seasons, league places and headlines on Fixtures)
@@ -372,17 +373,18 @@ namespace TacticalDirector.ClientApp
 
         /// <summary>The table's status: nothing for an available player, or each reason with the expected return.</summary>
         public string PlayerStatus(in CareerSquadViewModel squad, in CareerSquadViewModel.Player player) =>
-            !player.HasAbsence ? "" : Reasons("squad.player." + player.Id, in player,
+            !player.HasAbsence ? "" : Reasons("squad.player." + player.Id, in player, !player.IsInjured ? "" :
                 Text.Format("squad.player." + player.Id + ".injury", "squad.injured", ReturnDate(in squad, in player)));
 
         /// <summary>As <see cref="PlayerStatus"/>, with the injury's severity, and in words when the player is available.</summary>
         public string StatusDetail(in CareerSquadViewModel squad, in CareerSquadViewModel.Player player) =>
-            player.HasAbsence ? Reasons("player.status", in player, InjuryText(in squad, in player)) : Label("squad.available");
+            player.HasAbsence ? Reasons("player.status", in player, player.IsInjured ? InjuryText(in squad, in player) : "") : Label("squad.available");
 
-        /// <summary>The injury with its severity and expected return.</summary>
+        /// <summary>The injury with its severity and expected return. The player must be injured.</summary>
         public string InjuryText(in CareerSquadViewModel squad, in CareerSquadViewModel.Player player) =>
             Text.Format("availability.injury." + player.Id, "injury.until", Label("injury." + player.Injury), ReturnDate(in squad, in player));
 
+        // The injury text is empty for a player who is only suspended: no severity has a label then.
         private string Reasons(string cell, in CareerSquadViewModel.Player player, string injury)
         {
             if (!player.IsSuspended) return injury;
@@ -872,4 +874,5 @@ namespace TacticalDirector.ClientApp
 // | 1.22 | 2026-12-31 | — | Seasons are named by their years; month and weekday names replace the week list. |
 // | 1.23 | 2026-12-31 | — | Squad table, filters, summary and player details; absences name the expected return date instead of days. |
 // | 1.24 | 2026-12-31 | — | Places in the tactic, optional squad columns and the window that arranges columns; `TableHeaders` gives way to `CareerTables.League`. |
+// | 1.25 | 2026-12-31 | — | PR #607 review: a player who is suspended but not injured has a status in the details. |
 #endregion

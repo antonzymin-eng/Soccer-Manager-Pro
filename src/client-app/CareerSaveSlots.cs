@@ -1,6 +1,7 @@
 // File:     src/client-app/CareerSaveSlots.cs
 // Created:  2026-10-18
-// Modified: 2026-12-31 (delete by content, under a lock shared by all running games)
+// Modified: 2026-12-31 (PR #607 review: no delete through another save's description)
+// Modified (prior): 2026-12-31 (delete by content, under a lock shared by all running games)
 // Modified (prior): 2026-12-31 (the season's first and last round day)
 // Modified (prior): 2026-12-31 (PR #607 review: delete only the confirmed save)
 // Modified (prior): 2026-12-31 (delete a save; when it was written)
@@ -352,7 +353,8 @@ namespace TacticalDirector.ClientApp
         /// <summary>
         /// Permanently deletes the save that <paramref name="confirmed"/> describes and everything recorded about it, so
         /// the slot reads as <see cref="CareerSlotState.Empty"/>. Another running game can write the same slot, so the slot
-        /// is read again first and nothing is deleted when it holds something else.
+        /// is read again first and nothing is deleted when it holds something else, or when its description belongs to
+        /// another save. In that last case the slot is repaired, so that it can be confirmed again for what it holds.
         /// </summary>
         /// <exception cref="IOException">A file is in use, and the save is still there.</exception>
         /// <exception cref="UnauthorizedAccessException">A file may not be deleted, and the save is still there.</exception>
@@ -369,12 +371,26 @@ namespace TacticalDirector.ClientApp
                 throw new IOException("The save cannot be read, so it cannot be compared with the confirmed one.");
             }
 
+            string sidecarPath = SidecarPath(slot);
+            if (current.State == CareerSlotState.Ready && !SidecarDescribes(slot, sidecarPath, current.FileDigest))
+            {
+                // An overwrite that stopped halfway leaves the previous career's description beside the new save, so the
+                // player confirmed a career that is not in the file. The lock rules out a write in progress: finish or
+                // undo the interrupted one. What still does not pair reads Damaged, which can be deleted once confirmed.
+                RecoverInterruptedWrite(slot);
+                if (File.Exists(sidecarPath) && !SidecarDescribes(slot, sidecarPath, DigestOf(savePath)))
+                {
+                    SwapIn(sidecarPath, DamagedSidecarPath(slot), null);
+                }
+
+                return CareerDeleteOutcome.SlotChanged;
+            }
+
             if (!current.IsSameSave(in confirmed))
             {
                 return CareerDeleteOutcome.SlotChanged;
             }
 
-            string sidecarPath = SidecarPath(slot);
             // Leftovers of an interrupted write go first: with the save gone, the next open would put a backup back.
             foreach (string path in new[] { savePath, sidecarPath })
             {
@@ -589,7 +605,8 @@ namespace TacticalDirector.ClientApp
             }
         }
 
-        // Runs once per slot when the store opens. Only a process death leaves these files behind:
+        // Runs once per slot when the store opens, and when a delete finds a save that its description does not fit. The
+        // caller holds the lock, so no write is in progress. Only a process death leaves these files behind:
         // Write removes its temps on any exception. Pairs by content (each sidecar records its save's
         // digest), so it never needs to know which step was interrupted. Best effort: on an IO failure
         // the files stay as they are and the slot reads as whatever Describe makes of them.
@@ -959,4 +976,5 @@ namespace TacticalDirector.ClientApp
 // | 1.14 | 2026-12-31 | — | PR #607 review: Delete takes the confirmed summary, refuses a changed slot and reports leftovers. |
 // | 1.15 | 2026-12-31 | — | The sidecar records the season's first and last round day, optional for older saves. |
 // | 1.16 | 2026-12-31 | — | PR #607 review: writes and deletes of all running games take one lock, a delete compares the save's digest, and a leftover set-aside sidecar keeps its slot deletable. |
+// | 1.17 | 2026-12-31 | — | PR #607 review: a delete is refused when the description belongs to another save, and the slot is repaired. |
 #endregion
