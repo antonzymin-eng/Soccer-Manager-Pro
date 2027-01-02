@@ -14,7 +14,10 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 31, 2026 (Codex review of `c6db8cd5`) — **v2.317.** `src/client-app/`: `CareerSaveSlots.cs` v1.17 (`Delete` checks that the description fits the save), `CareerScreenText.cs` v1.25, `CareerDeleteOutcome.cs` v1.1. `src/match-client-unity/`: `S0ScreensBehaviour.cs` v1.27.
+> **Last Updated:** January 1, 2027 (Codex review of `8a42cb96`) — **v2.318.** `src/client-app/`: `CareerSaveSlots.cs` v1.18 (`Delete` finishes an interrupted overwrite before it compares the slot, whatever state the slot reads).
+> Tests: `CareerSaveSlotsTests.cs` v1.15. Tools: `CareerAcceptanceProbe.cs.txt` v2.12 with its harness and stubs.
+
+> **Last Updated (prior):** December 31, 2026 (Codex review of `c6db8cd5`) — **v2.317.** `src/client-app/`: `CareerSaveSlots.cs` v1.17 (`Delete` checks that the description fits the save), `CareerScreenText.cs` v1.25, `CareerDeleteOutcome.cs` v1.1. `src/match-client-unity/`: `S0ScreensBehaviour.cs` v1.27.
 > Tests: `CareerSaveSlotsTests.cs` v1.14, `CareerSquadListTests.cs` v1.2. Tools: `CareerAcceptanceProbe.cs.txt` v2.11 with its harness and stubs.
 
 > **Last Updated (prior):** December 31, 2026 (table columns) — **v2.316.** `src/client-app/`: new `TableColumn.cs` v1.0, `ColumnLayout.cs` v1.0 (shown columns, order, widths, saved text) and `CareerTables.cs` v1.0 (the columns of the squad, league and fixture tables); `CareerSquadList.cs` v1.1, `CareerSquadViewModel.cs` v1.4,
@@ -3217,6 +3220,7 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.318 | 2027-01-01 | — | Codex review: Delete finishes an interrupted overwrite of an incompatible or damaged slot first; acceptance driver v2.12. |
 | 2.317 | 2026-12-31 | — | Codex review: Delete refuses a description of another save; status of suspended players; arrow keys do not sort; acceptance driver v2.11. |
 | 2.316 | 2026-12-31 | — | Columns can be added, removed, moved and resized in the squad, league and fixture tables; Squad shows places in the tactic. |
 | 2.315 | 2026-12-31 | — | Squad is one table with filters, sorting, stars and player details; Career Availability (screen id 11) is retired; absences show the expected return date. |

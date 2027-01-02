@@ -1,6 +1,8 @@
 # File Manifest (Post-Migration Baseline)
 
-**Last Updated:** December 31, 2026 (Codex review of `c6db8cd5`) (v2.436) — **Modified:** the source, test and tool files listed under v2.317 in `CHANGELOG-src.md`; `docs/tracking/` interactive-unity-client-design, pm2-acceptance-host-runbook, CHANGELOG, CHANGELOG-src and this manifest. No file was added or removed.
+**Last Updated:** January 1, 2027 (Codex review of `8a42cb96`) (v2.437) — **Modified:** the source, test and tool files listed under v2.318 in `CHANGELOG-src.md`; `docs/tracking/` interactive-unity-client-design, pm2-acceptance-host-runbook, open-issues, path-to-playable-roadmap, CHANGELOG, CHANGELOG-src and this manifest. No file was added or removed.
+
+**Last Updated (prior):** December 31, 2026 (Codex review of `c6db8cd5`) (v2.436) — **Modified:** the source, test and tool files listed under v2.317 in `CHANGELOG-src.md`; `docs/tracking/` interactive-unity-client-design, pm2-acceptance-host-runbook, CHANGELOG, CHANGELOG-src and this manifest. No file was added or removed.
 
 **Last Updated (prior):** December 31, 2026 (table columns) (v2.435) — **Added:** `src/client-app/TableColumn.cs`, `ColumnLayout.cs`, `CareerTables.cs` and `tests/ColumnLayoutTests.cs`; `src/match-client-unity/S0ColumnTable.cs`, `S0ColumnRow.cs`, `S0TableView.cs`, `S0DragHandle.cs`, `S0ScreensBehaviour.Columns.cs` and `tests/S0ColumnTableTests.cs`, each with its `.meta`. **Modified:** the source and test files listed under v2.316 in `CHANGELOG-src.md`; `docs/tracking/` interactive-unity-client-design, CHANGELOG, CHANGELOG-src and this manifest.
 
@@ -4527,7 +4529,7 @@ above BOTH `ui-framework` and `match-analytics`; host-free and CI-gated. Deliber
 
 ### `src/client-app/` — the client composition layer (roadmap B9c, August 7, 2026)
 
-Not a numbered spec. Governed by `docs/tracking/interactive-unity-client-design.md` (§5-P5a/P5b/P7/P8; current v0.60). The home of the four screens' `ScreenId` catalogue and navigation graph —
+Not a numbered spec. Governed by `docs/tracking/interactive-unity-client-design.md` (§5-P5a/P5b/P7/P8; current v0.61). The home of the four screens' `ScreenId` catalogue and navigation graph —
 above `ui-framework` because FR-UI-010 forbids the framework hard-coding a screen and composition
 lives above what it wires (the `match-engine` precedent). Host-free and CI-gated; the P5b binding
 navigates only through `ClientScreenFlow`'s five moves.

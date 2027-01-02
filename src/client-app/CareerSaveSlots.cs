@@ -1,6 +1,7 @@
 // File:     src/client-app/CareerSaveSlots.cs
 // Created:  2026-10-18
-// Modified: 2026-12-31 (PR #607 review: no delete through another save's description)
+// Modified: 2027-01-01 (PR #607 review: a delete first finishes an interrupted overwrite)
+// Modified (prior): 2026-12-31 (PR #607 review: no delete through another save's description)
 // Modified (prior): 2026-12-31 (delete by content, under a lock shared by all running games)
 // Modified (prior): 2026-12-31 (the season's first and last round day)
 // Modified (prior): 2026-12-31 (PR #607 review: delete only the confirmed save)
@@ -365,6 +366,10 @@ namespace TacticalDirector.ClientApp
             // The slot is read, compared and deleted under one lock, which every write of every running game takes.
             using var write = BeginWrite();
             string savePath = SavePath(slot);
+            // An overwrite that stopped halfway leaves the new save beside the previous career's description, or beside
+            // none, whatever state the slot reads. The lock rules out a write in progress, so that overwrite is finished
+            // or undone before the slot is compared. If a file is in use here, nothing has been deleted.
+            FinishInterruptedWrite(slot);
             CareerSlotSummary current = Describe(slot);
             if (current.FileDigest == null && File.Exists(savePath))
             {
@@ -372,17 +377,11 @@ namespace TacticalDirector.ClientApp
             }
 
             string sidecarPath = SidecarPath(slot);
-            if (current.State == CareerSlotState.Ready && !SidecarDescribes(slot, sidecarPath, current.FileDigest))
+            if (current.State != CareerSlotState.Damaged && DescribesAnotherSave(slot, current.FileDigest))
             {
-                // An overwrite that stopped halfway leaves the previous career's description beside the new save, so the
-                // player confirmed a career that is not in the file. The lock rules out a write in progress: finish or
-                // undo the interrupted one. What still does not pair reads Damaged, which can be deleted once confirmed.
-                RecoverInterruptedWrite(slot);
-                if (File.Exists(sidecarPath) && !SidecarDescribes(slot, sidecarPath, DigestOf(savePath)))
-                {
-                    SwapIn(sidecarPath, DamagedSidecarPath(slot), null);
-                }
-
+                // The player confirmed a career that is not in the file, and nothing is left to repair the slot with. It
+                // reads Damaged from here, which can be deleted once that is confirmed.
+                SwapIn(sidecarPath, DamagedSidecarPath(slot), null);
                 return CareerDeleteOutcome.SlotChanged;
             }
 
@@ -605,12 +604,26 @@ namespace TacticalDirector.ClientApp
             }
         }
 
-        // Runs once per slot when the store opens, and when a delete finds a save that its description does not fit. The
-        // caller holds the lock, so no write is in progress. Only a process death leaves these files behind:
-        // Write removes its temps on any exception. Pairs by content (each sidecar records its save's
-        // digest), so it never needs to know which step was interrupted. Best effort: on an IO failure
-        // the files stay as they are and the slot reads as whatever Describe makes of them.
+        // Runs once per slot when the store opens. Best effort: on an IO failure the files stay as they are and the slot
+        // reads as whatever Describe makes of them.
         private void RecoverInterruptedWrite(CareerSaveSlot slot)
+        {
+            try
+            {
+                FinishInterruptedWrite(slot);
+            }
+            catch (IOException)
+            {
+            }
+            catch (UnauthorizedAccessException)
+            {
+            }
+        }
+
+        // The caller holds the lock, so no write is in progress. Only a process death leaves these files behind: Write
+        // removes its temps on any exception. Pairs by content (each sidecar records its save's digest), so it never
+        // needs to know which step was interrupted. An IO failure propagates, with both saves still on disk.
+        private void FinishInterruptedWrite(CareerSaveSlot slot)
         {
             string savePath = SavePath(slot);
             string saveTemp = savePath + TEMP_SUFFIX;
@@ -627,76 +640,81 @@ namespace TacticalDirector.ClientApp
                 return;
             }
 
-            try
+            // A save temp never became the slot's save: the write stopped before its first swap.
+            DeleteIfPresent(managerTemp);
+            DeleteIfPresent(saveTemp);
+
+            // A save swap that stopped after moving the previous save aside left it only as the
+            // backup (and the set-aside sidecar of a Damaged slot may describe it).
+            MoveBackIfMissing(savePath, saveBackup);
+
+            string liveDigest = File.Exists(savePath) ? DigestOf(savePath) : null;
+            if (liveDigest != null && SidecarDescribes(slot, sidecarTemp, liveDigest))
             {
-                // A save temp never became the slot's save: the write stopped before its first swap.
-                DeleteIfPresent(managerTemp);
-                DeleteIfPresent(saveTemp);
-
-                // A save swap that stopped after moving the previous save aside left it only as the
-                // backup (and the set-aside sidecar of a Damaged slot may describe it).
-                MoveBackIfMissing(savePath, saveBackup);
-
-                string liveDigest = File.Exists(savePath) ? DigestOf(savePath) : null;
-                if (liveDigest != null && SidecarDescribes(slot, sidecarTemp, liveDigest))
-                {
-                    // The save swap landed and the sidecar swap did not: finish the write, as Write does.
-                    SwapIn(sidecarTemp, sidecarPath, null);
-                    DeleteIfPresent(saveBackup);
-                    DeleteIfPresent(sidecarBackup);
-                    DeleteIfPresent(damagedPath);
-                    return;
-                }
-
-                // A staged sidecar read in full that does not describe the live save is never needed again.
-                DeleteIfPresent(sidecarTemp);
-
-                // The live save's write committed: its sidecar is in place, or MarkDamaged has set it
-                // aside since. The backups belong to the pair that write replaced, so they go, and a
-                // set-aside slot is never revived from them.
-                if (liveDigest != null && (SidecarDescribes(slot, sidecarPath, liveDigest)
-                    || (!File.Exists(sidecarPath) && SidecarDescribes(slot, damagedPath, liveDigest))))
-                {
-                    DeleteIfPresent(saveBackup);
-                    DeleteIfPresent(sidecarBackup);
-                    return;
-                }
-
-                // A sidecar swap that stopped after moving the previous sidecar aside, with the save
-                // already put back, left that sidecar only as the backup.
-                if (liveDigest != null && !File.Exists(sidecarPath) && SidecarDescribes(slot, sidecarBackup, liveDigest))
-                {
-                    MoveBackIfMissing(sidecarPath, sidecarBackup);
-                    DeleteIfPresent(saveBackup);
-                    return;
-                }
-
-                if (File.Exists(saveBackup))
-                {
-                    // The new save swapped in but its sidecar was lost: put the previous pair back, its
-                    // sidecar either still in place or left only as the backup.
-                    string backupDigest = DigestOf(saveBackup);
-                    if (SidecarDescribes(slot, sidecarPath, backupDigest)
-                        || (!File.Exists(sidecarPath) && SidecarDescribes(slot, sidecarBackup, backupDigest)))
-                    {
-                        SwapIn(saveBackup, savePath, null);
-                        MoveBackIfMissing(sidecarPath, sidecarBackup);
-                        DeleteIfPresent(sidecarBackup);
-                        return;
-                    }
-                }
-
-                // Otherwise nothing pairs and the slot reads as Damaged. A sidecar backup describing
-                // neither save is useless on its own and would re-run this recovery at every open; a
-                // save backup is save data and stays until the slot is next written.
+                // The save swap landed and the sidecar swap did not: finish the write, as Write does.
+                SwapIn(sidecarTemp, sidecarPath, null);
+                DeleteIfPresent(saveBackup);
                 DeleteIfPresent(sidecarBackup);
+                DeleteIfPresent(damagedPath);
+                return;
             }
-            catch (IOException)
+
+            // A staged sidecar read in full that does not describe the live save is never needed again.
+            DeleteIfPresent(sidecarTemp);
+
+            // The live save's write committed: its sidecar is in place, or MarkDamaged has set it
+            // aside since. The backups belong to the pair that write replaced, so they go, and a
+            // set-aside slot is never revived from them.
+            if (liveDigest != null && (SidecarDescribes(slot, sidecarPath, liveDigest)
+                || (!File.Exists(sidecarPath) && SidecarDescribes(slot, damagedPath, liveDigest))))
             {
+                DeleteIfPresent(saveBackup);
+                DeleteIfPresent(sidecarBackup);
+                return;
             }
-            catch (UnauthorizedAccessException)
+
+            // A sidecar swap that stopped after moving the previous sidecar aside, with the save
+            // already put back, left that sidecar only as the backup.
+            if (liveDigest != null && !File.Exists(sidecarPath) && SidecarDescribes(slot, sidecarBackup, liveDigest))
             {
+                MoveBackIfMissing(sidecarPath, sidecarBackup);
+                DeleteIfPresent(saveBackup);
+                return;
             }
+
+            if (File.Exists(saveBackup))
+            {
+                // The new save swapped in but its sidecar was lost: put the previous pair back, its
+                // sidecar either still in place or left only as the backup.
+                string backupDigest = DigestOf(saveBackup);
+                if (SidecarDescribes(slot, sidecarPath, backupDigest)
+                    || (!File.Exists(sidecarPath) && SidecarDescribes(slot, sidecarBackup, backupDigest)))
+                {
+                    SwapIn(saveBackup, savePath, null);
+                    MoveBackIfMissing(sidecarPath, sidecarBackup);
+                    DeleteIfPresent(sidecarBackup);
+                    return;
+                }
+            }
+
+            // Otherwise nothing pairs and the slot reads as Damaged. A sidecar backup describing
+            // neither save is useless on its own and would re-run this recovery at every open; a
+            // save backup is save data and stays until the slot is next written.
+            DeleteIfPresent(sidecarBackup);
+        }
+
+        // A sidecar of the first layout records no digest. It is believed unless the backup of a replaced save is still
+        // there: a write that completed would have replaced that sidecar too.
+        private bool DescribesAnotherSave(CareerSaveSlot slot, string saveDigest)
+        {
+            string sidecarPath = SidecarPath(slot);
+            if (!File.Exists(sidecarPath)
+                || !TryParseSidecar(slot, File.ReadAllLines(sidecarPath, SidecarEncoding), out _, out string recorded))
+            {
+                return false;
+            }
+
+            return recorded == null ? File.Exists(SavePath(slot) + BACKUP_SUFFIX) : recorded != saveDigest;
         }
 
         // Recovery's read: unlike TryReadSidecar it lets an IO failure propagate, so a sidecar that is
@@ -977,4 +995,5 @@ namespace TacticalDirector.ClientApp
 // | 1.15 | 2026-12-31 | — | The sidecar records the season's first and last round day, optional for older saves. |
 // | 1.16 | 2026-12-31 | — | PR #607 review: writes and deletes of all running games take one lock, a delete compares the save's digest, and a leftover set-aside sidecar keeps its slot deletable. |
 // | 1.17 | 2026-12-31 | — | PR #607 review: a delete is refused when the description belongs to another save, and the slot is repaired. |
+// | 1.18 | 2027-01-01 | — | PR #607 review: a delete first finishes an interrupted overwrite, whatever state the slot reads. |
 #endregion

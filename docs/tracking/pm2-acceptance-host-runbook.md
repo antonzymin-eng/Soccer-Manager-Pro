@@ -1,6 +1,6 @@
 # PM-2 Acceptance — Pinned-Host Runbook
 
-**Created:** December 12, 2026 · **Version:** 0.19\
+**Created:** December 12, 2026 · **Version:** 0.20\
 **Purpose:** One host booking that covers PM-2 acceptance checklist items 2 and 3
 ([roadmap §5.1a](path-to-playable-roadmap.md#51a-working-sequence-to-early-access--november-2-2026), *PM-2 acceptance
 checklist*): the final-head Career Home season with visible tie-break ordering, and quit-and-resume through the Unity
@@ -9,7 +9,7 @@ client. It records how to run them and what counts as a pass. It decides nothing
 the first attempt, and the whole EditMode suite had 0 failures ([receipt](evidence/host-pm2-accept-f87c1915-20261222/README.md)).
 Checklist items 2 and 3 are done for that head. Repeat this runbook only if the owner chooses a later acceptance head.
 The mockup layout of the career screens (December 27 to 31, 2026) is newer than that head, so its receipt does not show the
-new screens. Driver v2.11 follows the new layout; no acceptance run with it has been made.
+new screens. Driver v2.12 follows the new layout; no acceptance run with it has been made.
 Unity compiles the driver only with the module that §4.3 step 1 adds; `check-driver.sh` stubs `ScreenCapture`, so its
 `HARNESS OK` does not show that gap.
 
@@ -45,7 +45,7 @@ The host run adds what those cannot show: UGUI shows those cells, and a resume s
 
 - **Acceptance head:** the commit to accept, chosen by the owner (normally `main` after the last PM-2 landing).
   Record its full SHA. A run on any other commit is evidence for that commit only.
-- **Driver:** [`tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt`](../../tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt) v2.11.
+- **Driver:** [`tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt`](../../tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt) v2.12.
   Run `bash tools/pm2-acceptance/check-driver.sh` at the acceptance head before booking (exit 0, `HARNESS OK`).
   It rebuilds the client assemblies on every run and prints the commit it checked; record that line.
 - **Probe directories:** every player run gets a **new, empty** `-probeDir`, including a retry. The driver refuses a
@@ -256,6 +256,7 @@ the mid-season save; process 2 is a fresh player process that loads that save.
 | Version | Date | Change |
 | --- | --- | --- |
 | 0.19 | December 31, 2026 | Driver v2.11 reads the league table in the client's own column arrangement, whatever the player has saved, and puts the player's arrangement back. Pass conditions unchanged. |
+| 0.20 | January 1, 2027 | Driver v2.12 puts the player's column arrangement back on every quit, also when a run is refused. Pass conditions unchanged. |
 | 0.17 | December 31, 2026 | Driver v2.9 loads manual slot 1 with the Load button on its card. Pass conditions unchanged. |
 | 0.18 | December 31, 2026 | Driver v2.10 reads the season by its years ("2026/27"). After the roll Career Home must name a later season; the saved season number must still rise by exactly one. |
 | 0.16 | December 30, 2026 | Driver v2.8 follows the owner's review of Career Home: the matchday button has a number, the standings state no row range, the managed club has no "(you)" and rows have a form cell. Instead of the heading, the row numbers must run from 1 to 20. |

@@ -11,6 +11,7 @@
 #          v2.5 adds: rows laid out bottom to top fail; a truncated heading gives INCOMPLETE; a flagged cell is
 #          captured where it renders; and a matchday that does not advance a real autosave ends the run.
 #          v2.11 adds: a table in another column arrangement fails, and the player's arrangement is set aside and restored.
+#          v2.12 adds: a refused run, a game closed early and a start without -probeDir all leave that arrangement in place.
 #          The client assemblies are rebuilt incrementally on every run, and the commit is printed.
 #          Not a Unity compile: Unity API signatures and the real screen layout are checked only on the host.
 # Usage:   bash tools/pm2-acceptance/check-driver.sh      (exit 0 = HARNESS OK)

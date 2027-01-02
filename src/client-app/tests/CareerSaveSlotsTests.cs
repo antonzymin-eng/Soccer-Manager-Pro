@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/CareerSaveSlotsTests.cs
 // Created:  2026-10-18
-// Modified: 2026-12-31 (PR #607 review: delete after an interrupted overwrite)
+// Modified: 2027-01-01 (PR #607 review: interrupted overwrites in every state)
+// Modified (prior): 2026-12-31 (PR #607 review: delete after an interrupted overwrite)
 // Modified (prior): 2026-12-31 (PR #607 review: delete by content, lock, leftovers)
 // Modified (prior): 2026-12-31 (PR #607 review: delete only the confirmed save)
 // Modified (prior): 2026-12-31
@@ -779,21 +780,23 @@ namespace TacticalDirector.ClientApp.Tests
         /// Another game died between the two swaps of an overwrite: the slot lists the old career over the new save. The
         /// player who confirms the old career must not lose the new one.
         /// </summary>
-        [Test]
-        public void Delete_AfterAnInterruptedOverwrite_KeepsTheNewSave_AndShowsIt()
+        [TestCase(CareerSlotState.Ready, true)]
+        [TestCase(CareerSlotState.Incompatible, true)]
+        [TestCase(CareerSlotState.Incompatible, false)]
+        [TestCase(CareerSlotState.Damaged, true)]
+        public void Delete_AfterAnInterruptedOverwrite_KeepsTheNewSave_AndShowsIt(CareerSlotState old, bool hasDigest)
         {
             using var temp = new TempSlots();
             CareerSession session = CareerTestSupport.StartQuick(temp.Slots);
             session.SaveTo(CareerSaveSlot.Manual1);
             session.Progress();
             session.SaveTo(CareerSaveSlot.Manual2);
-            string save = temp.Slots.SavePath(CareerSaveSlot.Manual1);
-            File.Copy(save, save + ".bak");
-            File.Copy(temp.Slots.SavePath(CareerSaveSlot.Manual2), save, overwrite: true);
-            File.Copy(Path.Combine(temp.Directory, "manual-2.slot"), Path.Combine(temp.Directory, "manual-1.slot.tmp"));
+            if (old == CareerSlotState.Damaged) Assert.IsTrue(temp.Slots.MarkDamaged(CareerSaveSlot.Manual1));
+            if (old == CareerSlotState.Incompatible) MakeIncompatible(temp, hasDigest);
+            string save = InterruptAnOverwrite(temp);
             byte[] written = File.ReadAllBytes(save);
             CareerSlotSummary shown = temp.Slots.Describe(CareerSaveSlot.Manual1), newer = temp.Slots.Describe(CareerSaveSlot.Manual2);
-            Assert.AreEqual(CareerSlotState.Ready, shown.State, "precondition");
+            Assert.AreEqual(old, shown.State, "precondition");
             Assert.AreNotEqual(newer.Sequence, shown.Sequence, "precondition: the old career is listed.");
 
             Assert.AreEqual(CareerDeleteOutcome.SlotChanged, temp.Slots.Delete(in shown));
@@ -802,6 +805,85 @@ namespace TacticalDirector.ClientApp.Tests
             Assert.AreEqual((CareerSlotState.Ready, newer.Sequence, newer.WorldDay), (now.State, now.Sequence, now.WorldDay));
             Assert.DoesNotThrow(() => temp.Slots.Load(CareerSaveSlot.Manual1));
             Assert.AreEqual(CareerDeleteOutcome.Deleted, temp.Slots.Delete(in now), "It goes once it is confirmed itself.");
+        }
+
+        /// <summary>The first sidecar layout records no digest, so only the replaced save's backup shows the interruption.</summary>
+        [Test]
+        public void Delete_ThroughAnOldLayout_WithTheNewDescriptionLost_KeepsTheNewSave()
+        {
+            using var temp = new TempSlots();
+            CareerSession session = CareerTestSupport.StartQuick(temp.Slots);
+            session.SaveTo(CareerSaveSlot.Manual1);
+            session.Progress();
+            session.SaveTo(CareerSaveSlot.Manual2);
+            MakeIncompatible(temp, hasDigest: false);
+            string save = InterruptAnOverwrite(temp);
+            File.Delete(Path.Combine(temp.Directory, "manual-1.slot.tmp"));
+            CareerSlotSummary shown = temp.Slots.Describe(CareerSaveSlot.Manual1);
+            Assert.AreEqual(CareerSlotState.Incompatible, shown.State, "precondition");
+
+            Assert.AreEqual(CareerDeleteOutcome.SlotChanged, temp.Slots.Delete(in shown));
+            Assert.IsTrue(File.Exists(save));
+            CareerSlotSummary now = temp.Slots.Describe(CareerSaveSlot.Manual1);
+            Assert.AreEqual(CareerSlotState.Damaged, now.State);
+            Assert.AreEqual(CareerDeleteOutcome.Deleted, temp.Slots.Delete(in now));
+        }
+
+        /// <summary>A repair that a file in use prevents must not be skipped: the player would delete the new save.</summary>
+        [Test]
+        public void Delete_WhenTheInterruptedOverwriteCannotBeRepaired_Fails()
+        {
+            if (Path.DirectorySeparatorChar != '\\') Assert.Ignore("Only Windows refuses to move a file in use.");
+            using var temp = new TempSlots();
+            CareerSession session = CareerTestSupport.StartQuick(temp.Slots);
+            session.SaveTo(CareerSaveSlot.Manual1);
+            session.Progress();
+            session.SaveTo(CareerSaveSlot.Manual2);
+            Assert.IsTrue(temp.Slots.MarkDamaged(CareerSaveSlot.Manual1));
+            string save = InterruptAnOverwrite(temp);
+            CareerSlotSummary shown = temp.Slots.Describe(CareerSaveSlot.Manual1);
+            using (File.Open(Path.Combine(temp.Directory, "manual-1.slot.tmp"), FileMode.Open, FileAccess.Read, FileShare.None))
+                Assert.Throws<IOException>(() => temp.Slots.Delete(in shown));
+            Assert.IsTrue(File.Exists(save));
+            Assert.AreEqual(CareerDeleteOutcome.SlotChanged, temp.Slots.Delete(in shown), "the file is free again, so the slot is repaired.");
+            Assert.AreEqual(CareerSlotState.Ready, temp.Slots.Describe(CareerSaveSlot.Manual1).State);
+        }
+
+        /// <summary>An incompatible save that no write interrupted goes at the first confirmation.</summary>
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Delete_RemovesAnIncompatibleSave(bool hasDigest)
+        {
+            using var temp = new TempSlots();
+            CareerTestSupport.StartQuick(temp.Slots).SaveTo(CareerSaveSlot.Manual1);
+            MakeIncompatible(temp, hasDigest);
+            CareerSlotSummary shown = temp.Slots.Describe(CareerSaveSlot.Manual1);
+            Assert.AreEqual(CareerSlotState.Incompatible, shown.State, "precondition");
+            Assert.AreEqual(CareerDeleteOutcome.Deleted, temp.Slots.Delete(in shown));
+            Assert.IsEmpty(Directory.GetFiles(temp.Directory, "manual-1*"));
+        }
+
+        // Manual slot 1 as another build wrote it: a later save version, or the first sidecar layout without a digest.
+        private static void MakeIncompatible(TempSlots temp, bool hasDigest)
+        {
+            string sidecar = Path.Combine(temp.Directory, "manual-1.slot");
+            string[] lines = File.ReadAllLines(sidecar);
+            string version = "seasonSaveFormat=" + SeasonSaveConstants.SEASON_SAVE_FORMAT_VERSION;
+            Assert.Contains(version, lines, "precondition: the sidecar records the format version.");
+            File.WriteAllLines(sidecar, hasDigest
+                ? System.Array.ConvertAll(lines, line => line == version ? "seasonSaveFormat=" + (SeasonSaveConstants.SEASON_SAVE_FORMAT_VERSION + 1) : line)
+                : System.Array.ConvertAll(System.Array.FindAll(lines, line => !line.StartsWith("saveDigest=") && !line.StartsWith("nestedFormats=")),
+                    line => line.StartsWith("format=") ? "format=1" : line));
+        }
+
+        // Manual slot 2's save is written over manual slot 1, and the game dies before the description follows.
+        private static string InterruptAnOverwrite(TempSlots temp)
+        {
+            string save = temp.Slots.SavePath(CareerSaveSlot.Manual1);
+            File.Copy(save, save + ".bak");
+            File.Copy(temp.Slots.SavePath(CareerSaveSlot.Manual2), save, overwrite: true);
+            File.Copy(Path.Combine(temp.Directory, "manual-2.slot"), Path.Combine(temp.Directory, "manual-1.slot.tmp"));
+            return save;
         }
 
         /// <summary>Another running game that is writing holds the lock file, so nothing here changes a file meanwhile.</summary>
@@ -955,4 +1037,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.12 | 2026-12-31 | — | PR #607 review: a replaced save is not deleted, and a leftover file is reported. |
 // | 1.13 | 2026-12-31 | — | PR #607 review: delete by content, the lock between running games, and leftovers; the season's days in the sidecar. |
 // | 1.14 | 2026-12-31 | — | PR #607 review: an interrupted overwrite is not deleted through the old description. |
+// | 1.15 | 2027-01-01 | — | PR #607 review: an interrupted overwrite of an incompatible or damaged slot; a repair that fails; deleting an incompatible save. |
 #endregion

@@ -1,6 +1,6 @@
 // tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt
 // Created: December 12, 2026
-// Purpose: PM-2 final-head acceptance driver (v2.11) for the pinned host. It extends the December 10 scratch
+// Purpose: PM-2 final-head acceptance driver (v2.12) for the pinned host. It extends the December 10 scratch
 //          driver (docs/tracking/evidence/host-pm2-239fdead-20261210/career-probe-driver.cs.txt) with two
 //          checks from the roadmap's PM-2 acceptance checklist: visible tie-break ordering, and quit-and-resume
 //          through the Unity client.
@@ -90,6 +90,9 @@
 // |         |                   | columns, and the arrangement stays on the computer. The run now starts from   |
 // |         |                   | the client's own arrangement and gives the player's back once the client has  |
 // |         |                   | built its tables; a row in another arrangement fails instead of being skipped.|
+// | 2.12    | January 1, 2027   | Codex review of 8a42cb96 (PR #607, P3): every normal exit gives the player's    |
+// |         |                   | arrangement back, also when the run is refused or the window is closed early; |
+// |         |                   | a start without -probeDir, which runs no driver, leaves it alone.             |
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -168,12 +171,20 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
 
     /// <summary>
     /// v2.11: runs before the client reads its settings, so the league table has the client's own columns. Nothing is
-    /// written to disk here, so a crash before <see cref="RestoreColumns"/> loses no arrangement either.
+    /// written to disk here, so a crash before <see cref="PutColumnsBack"/> loses no arrangement either. v2.12: Unity
+    /// does write the settings when it quits, so any quit puts the arrangement back first.
     /// </summary>
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void SetColumnsAside()
     {
-        if (Array.IndexOf(Environment.GetCommandLineArgs(), "-careerProbe") >= 0) TakeColumns();
+        string[] args = Environment.GetCommandLineArgs();
+        if (Argument(args, "-careerProbe") != null && Argument(args, "-probeDir") != null) TakeColumns();
+    }
+
+    private static string Argument(string[] args, string name)
+    {
+        int i = Array.IndexOf(args, name);
+        return i >= 0 && i < args.Length - 1 ? args[i + 1] : null;
     }
 
     private static void TakeColumns()
@@ -181,14 +192,23 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
         if (!PlayerPrefs.HasKey(ColumnsKey)) return;
         _playersColumns = PlayerPrefs.GetString(ColumnsKey, "");
         PlayerPrefs.DeleteKey(ColumnsKey);
+        Application.quitting += PutColumnsBack;
+    }
+
+    private static void PutColumnsBack()
+    {
+        if (_playersColumns == null) return;
+        PlayerPrefs.SetString(ColumnsKey, _playersColumns);
+        PlayerPrefs.Save();
+        _playersColumns = null;
+        Application.quitting -= PutColumnsBack;
     }
 
     /// <summary>v2.11: gives the player's arrangement back. The tables that are already built do not read it again.</summary>
     private void RestoreColumns()
     {
         if (_playersColumns == null) return;
-        PlayerPrefs.SetString(ColumnsKey, _playersColumns);
-        _playersColumns = null;
+        PutColumnsBack();
         Mark("COLUMNS the player's own league table arrangement was set aside for this run and is back in the settings");
     }
 
@@ -196,16 +216,8 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
     private static void Boot()
     {
         string[] args = Environment.GetCommandLineArgs();
-        string mode = null, dir = null, baseline = null, at = null, to = null, stall = null;
-        for (int i = 0; i < args.Length - 1; i++)
-        {
-            if (args[i] == "-careerProbe") mode = args[i + 1];
-            if (args[i] == "-probeDir") dir = args[i + 1];
-            if (args[i] == "-baselineDir") baseline = args[i + 1];
-            if (args[i] == "-resumeAt") at = args[i + 1];
-            if (args[i] == "-resumeTo") to = args[i + 1];
-            if (args[i] == "-stallMinutes") stall = args[i + 1];
-        }
+        string mode = Argument(args, "-careerProbe"), dir = Argument(args, "-probeDir"), baseline = Argument(args, "-baselineDir");
+        string at = Argument(args, "-resumeAt"), to = Argument(args, "-resumeTo"), stall = Argument(args, "-stallMinutes");
         if (mode == null || dir == null) return;
         Application.runInBackground = true;
 
@@ -229,7 +241,7 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
         if (to != null) probe._resumeTo = int.Parse(to, CultureInfo.InvariantCulture);
         if (stall != null) probe._stallSeconds = 60f * int.Parse(stall, CultureInfo.InvariantCulture);
         probe._lastProgress = Time.realtimeSinceStartup;
-        probe.Mark($"boot v2.11 mode={mode} saveDir={probe._saveDir} baselineDir={baseline} resumeAt={probe._resumeAt} " +
+        probe.Mark($"boot v2.12 mode={mode} saveDir={probe._saveDir} baselineDir={baseline} resumeAt={probe._resumeAt} " +
                    $"resumeTo={probe._resumeTo} stallSeconds={probe._stallSeconds}");
         probe.Validate();
     }

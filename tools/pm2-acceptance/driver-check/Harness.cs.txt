@@ -16,6 +16,8 @@
 //          v2.8: the heading states no range, so a gap in the row numbers must fail; rows have an eleventh cell for form.
 //          v2.11: a table whose first column is the club, and one with a column removed, must each fail on every row; and the
 //          player's own column arrangement is out of the settings while the client builds its tables and back afterwards.
+//          v2.12: the same holds when the driver is started with real arguments, in a process of its own, and the run is
+//          refused or the game is closed before the driver begins; a start without -probeDir never takes the arrangement.
 //          Compiled only by tools/pm2-acceptance/check-driver.sh; the .txt extension keeps Unity and the gate away.
 using System;
 using System.Collections.Generic;
@@ -114,8 +116,9 @@ public static class Harness
         return failures;
     }
 
-    public static int Main()
+    public static int Main(string[] args)
     {
+        if (args.Length > 0) return HarnessColumns.Start();   // started by StartsGiveItBack, as the player would be
         // v2.6: run every case under a comma-decimal culture, so no check depends on the host's locale.
         ScreenCapture.Reset();
         var german = new System.Globalization.CultureInfo("de-DE");
@@ -150,6 +153,7 @@ public static class Harness
         ok &= Run("club column moved first", "League table", inOrder, mutate: c => { foreach (var row in c) (row[0].text, row[1].text) = (row[1].text, row[0].text); }) >= inOrder.Length
             & Run("a column is removed", "League table", inOrder, mutate: c => { foreach (var row in c) row[10].transform.parent.RemoveLastChild(); }) >= inOrder.Length;
         ok &= HarnessColumns.PlayersArrangementIsSetAsideAndRestored();
+        ok &= HarnessColumns.StartsGiveItBack();
         ok &= HarnessV27.Cases();
         ScreenCapture.Reset(); ScreenCapture.WriteDelayFrames = int.MaxValue;   // the file never arrives
         Run("screenshot never written", "League table", inOrder, rowHeight: 60f, scrollRange: 200f,
@@ -191,6 +195,42 @@ public static class HarnessColumns
         bool none = !PlayerPrefs.HasKey(Key);   // a player without an arrangement gets none
         Console.WriteLine($"ordinary start untouched={untouched} set aside={aside} restored={back} none stays none={none}");
         return untouched && aside && back && none;
+    }
+
+    private const int Kept = 10, Lost = 20;
+
+    /// <summary>v2.12: one start of the game with this process's arguments, closed right after the driver's own start.</summary>
+    public static int Start()
+    {
+        const string Key = "SystemXI.Columns.League", Arranged = "the player's arrangement";
+        const BindingFlags S = BindingFlags.NonPublic | BindingFlags.Static;
+        var T = typeof(CareerAcceptanceProbe);
+        PlayerPrefs.SetString(Key, Arranged);
+        T.GetMethod("SetColumnsAside", S).Invoke(null, null);
+        bool taken = !PlayerPrefs.HasKey(Key);
+        T.GetMethod("Boot", S).Invoke(null, null);
+        bool refused = Application.QuitCode == 2;
+        if (!refused) Application.Quit();
+        bool kept = PlayerPrefs.GetString(Key, "") == Arranged;
+        return (kept ? Kept : Lost) + (taken ? 1 : 0) + (refused ? 2 : 0);
+    }
+
+    public static bool StartsGiveItBack()
+    {
+        string used = Path.Combine(Path.GetTempPath(), "probe-" + Guid.NewGuid().ToString("N")), fresh = used + "-new";
+        Directory.CreateDirectory(used); File.WriteAllText(Path.Combine(used, "season.result"), "PASS");
+        int refused = StartWith("-careerProbe", "season", "-probeDir", used), closed = StartWith("-careerProbe", "season", "-probeDir", fresh);
+        int noDirectory = StartWith("-careerProbe", "season");
+        Directory.Delete(used, true); Directory.Delete(fresh, true);
+        Console.WriteLine($"used directory={refused} closed early={closed} no directory={noDirectory}");
+        return refused == Kept + 1 + 2 && closed == Kept + 1 && noDirectory == Kept;
+    }
+
+    private static int StartWith(params string[] args)
+    {
+        var start = new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath);
+        foreach (string a in args) start.ArgumentList.Add(a);
+        using (var p = System.Diagnostics.Process.Start(start)) { p.WaitForExit(); return p.ExitCode; }
     }
 }
 

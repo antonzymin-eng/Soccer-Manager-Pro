@@ -9,6 +9,7 @@
 //          after the driver's first file check (ten frames after the capture).
 //          v2.7: Behaviour.enabled, and nested scroll views whose offsets add up.
 //          v2.11: PlayerPrefs, in memory.
+//          v2.12: Application.quitting, raised by Quit, and the exit code.
 //          Compiled only by tools/pm2-acceptance/check-driver.sh; the .txt extension keeps Unity and the gate away.
 using System;
 using System.Collections.Generic;
@@ -94,7 +95,7 @@ namespace UnityEngine
     public class CanvasGroup : Component { public float alpha = 1f; }
     public class Canvas : Behaviour { public static void ForceUpdateCanvases() { } }
     public class TextGenerator { public int characterCountVisible; }
-    public static class Application { public static bool runInBackground; public static string persistentDataPath = ""; public static void Quit() { } public static void Quit(int c) { } }
+    public static class Application { public static bool runInBackground; public static string persistentDataPath = ""; public static event System.Action quitting; public static int? QuitCode; public static void Quit() { Quit(0); } public static void Quit(int c) { QuitCode = c; quitting?.Invoke(); } }
     public static class Time { public static int frameCount; public static float unscaledDeltaTime; public static float realtimeSinceStartup; }
     public static class PlayerPrefs
     {
@@ -103,6 +104,7 @@ namespace UnityEngine
         public static string GetString(string key, string fallback) => Values.TryGetValue(key, out string value) ? value : fallback;
         public static void SetString(string key, string value) => Values[key] = value;
         public static void DeleteKey(string key) => Values.Remove(key);
+        public static void Save() { }
     }
     public static class Debug { public static void LogError(object m) { } }
     /// <summary>
