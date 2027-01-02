@@ -1,6 +1,8 @@
 // File:     src/client-app/LoadCareerSource.cs
 // Created:  2026-10-18
-// Modified: 2026-11-18
+// Modified: 2026-12-31 (PR #607 review: delete only the confirmed save)
+// Modified (prior): 2026-12-31
+// Modified (prior): 2026-11-18
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P7 (D-P7-2, D-10),
 //           ux-experience-architecture.md §7, UI / Client Framework #38 §3.1, Code Standards #20
@@ -57,6 +59,33 @@ namespace TacticalDirector.ClientApp
         /// </summary>
         public bool TryLoad(CareerSaveSlot slot) => TryResume(slot);
 
+        /// <summary>
+        /// Permanently deletes the save that <paramref name="confirmed"/> describes. False, with the reason in
+        /// <see cref="LoadCareerViewModel.LastError"/>, when a file is in use or may not be deleted, or when the slot
+        /// changed after the player confirmed. The rows are read again in every case.
+        /// </summary>
+        public bool TryDelete(in CareerSlotSummary confirmed)
+        {
+            CareerDeleteOutcome outcome;
+            try
+            {
+                outcome = _slots.Delete(in confirmed);
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+            {
+                // The system's own message would show the player a file path.
+                Rebuild("Could not delete the save. Its file is protected or in use by another program.");
+                return false;
+            }
+
+            Rebuild(outcome == CareerDeleteOutcome.SlotChanged
+                ? "Nothing was deleted, because this save has changed. Check the slot, then delete it again if you still want to."
+                : outcome == CareerDeleteOutcome.DeletedWithLeftovers
+                    ? "The save was deleted, but a small file that describes it is protected or in use by another program. Delete the slot again to remove that file."
+                    : null);
+            return outcome == CareerDeleteOutcome.Deleted;
+        }
+
         /// <summary>Loads the latest loadable slot (Continue). False with a reason when there is none or it fails.</summary>
         public bool TryContinue()
         {
@@ -106,4 +135,6 @@ namespace TacticalDirector.ClientApp
 // | Version | Date       | Author | Notes                                                          |
 // | 1.0     | 2026-10-18 | —      | Initial creation (§5-P7).                                      |
 // | 1.1 | 2026-11-18 | — | Publish the picker rows and Continue target from a single scan. |
+// | 1.2 | 2026-12-31 | — | Delete a save from the picker. |
+// | 1.3 | 2026-12-31 | — | PR #607 review: say when the slot changed or only a leftover file remains. |
 #endregion

@@ -1,6 +1,14 @@
 // File:     src/match-client-unity/S0ScreensBehaviour.cs
 // Created:  2026-10-08
-// Modified: 2026-12-28 (arrow keys pass the rest of a scroll from a card's list to the page)
+// Modified: 2026-12-31 (PR #607 review: arrow keys on column headings)
+// Modified (prior): 2026-12-31 (tables with columns the player arranges)
+// Modified (prior): 2026-12-31 (arrow keys in the squad table)
+// Modified (prior): 2026-12-31 (arrow keys in the calendar)
+// Modified (prior): 2026-12-31 (Load career window and delete question)
+// Modified (prior): 2026-12-29 (generated sprites are released with the view)
+// Modified (prior): 2026-12-29 (Main Menu pop-ups; stored text size)
+// Modified (prior): 2026-12-28 (Match View moves to its own part)
+// Modified (prior): 2026-12-28 (arrow keys pass the rest of a scroll from a card's list to the page)
 // Modified (prior): 2026-12-27 (mockup career shell: focus and Escape for tabs, the career menu and nested lists)
 // Modified (prior): 2026-12-21
 // Modified (prior): 2026-11-20 (focus reveals tall regions from the top; arrow keys scroll a focused region)
@@ -42,8 +50,6 @@ namespace TacticalDirector.MatchClientUnity
         private readonly Dictionary<Selectable, S0FocusNavigation.Role> _focusRoles = new Dictionary<Selectable, S0FocusNavigation.Role>();
         private readonly Selectable[] _pitchControls = new Selectable[MatchEngineConstants.SQUAD_SIZE];
         private Predicate<Selectable> _isAllowed, _isTabStop;
-        // Journey §9.3 MV-L/P order, then the report action and the single pitch inspection entry.
-        private Selectable[] _matchTabOrder;
         private int _pitchEntryIndex = -1;
         private readonly Button[] _setupChoices = new Button[7];
         private readonly Button[] _markingChoices = new Button[3];
@@ -59,60 +65,40 @@ namespace TacticalDirector.MatchClientUnity
         private readonly Dictionary<RectTransform, Text[]> _statText = new Dictionary<RectTransform, Text[]>();
         private readonly Dictionary<Selectable, Text> _feedbackText = new Dictionary<Selectable, Text>();
         private readonly Dictionary<Button, Text> _selectionText = new Dictionary<Button, Text>();
-        private readonly List<Text> _pitchLabels = new List<Text>();
-        private readonly RectTransform[] _pitchChips = new RectTransform[MatchEngineConstants.SQUAD_SIZE];
-        private readonly Image[] _chipFill = new Image[MatchEngineConstants.SQUAD_SIZE];
-        private readonly Image[] _chipBorder = new Image[MatchEngineConstants.SQUAD_SIZE];
         private readonly Text[] _incomingReason = new Text[MatchEngineConstants.SUBSTITUTES_PER_TEAM];
         private readonly Dictionary<Selectable, Image> _feedbackBar = new Dictionary<Selectable, Image>();
         private readonly Dictionary<Selectable, Image> _feedbackBadge = new Dictionary<Selectable, Image>();
         private readonly Dictionary<Selectable, Text> _feedbackGlyph = new Dictionary<Selectable, Text>();
         private RectTransform _dialogFrame, _dialogCanvas;
-        private Text _scoreMentality, _matchLooseBall, _reportLooseBall;
-        private ScrollRect _menuScroll, _setupScroll, _matchScroll, _reportScroll, _dialogScroll;
+        private Text _reportLooseBall;
+        private ScrollRect _menuScroll, _setupScroll, _reportScroll, _dialogScroll;
         private Selectable _menuHeading, _setupHeading, _matchHeading, _reportHeading, _dialogHeading;
-        private Button _pause, _slower, _faster, _mentality, _substitution, _statisticsToggle, _report, _partialToggle, _earlierToggle;
+        private Button _pause, _slower, _faster, _mentality, _substitution, _report, _partialToggle, _earlierToggle;
         private Text _setupReady, _matchScore, _matchClock, _matchPeriod, _speed, _current, _used, _mentalityReason, _substitutionReason;
-        private Text _notice, _caption, _reportScore, _reportResult, _reportNotice, _reportCaption, _dialogCurrent, _choiceNotice;
+        private Text _notice, _reportScore, _reportResult, _reportNotice, _reportCaption, _dialogCurrent, _choiceNotice;
         private RectTransform _reportFeedback, _matchFeedback;
-        private RectTransform _matchStatistics, _reportStatistics, _feedbackRoot, _earlierRoot, _statisticsPanel;
-        private bool _revealStatistics;
-        private Selectable _statisticsHeading;
+        private RectTransform _reportStatistics, _feedbackRoot, _earlierRoot;
         private Button _compareToggle;
-        private string _statisticsOpenLabel, _statisticsClosedLabel, _compareOpenLabel, _compareClosedLabel, _partialOpenLabel, _partialClosedLabel, _earlierLabel;
+        private string _compareOpenLabel, _compareClosedLabel, _partialOpenLabel, _partialClosedLabel, _earlierLabel;
         private int _earlierLabelCount = -1;
         private bool _earlierLabelOpen;
         private GameObject _dialog, _mentalityDraft, _substitutionDraft, _compare;
         private Button _submit, _cancel;
         private Selectable _invoker;
         private RawImage _pitch;
-        private RectTransform _pitchBounds;
-        private S0PitchLayout _pitchLayout;
-        private S0ReservedReason _playbackReason;
-        private bool _pitchLayoutDirty = true;
+        private bool _isPitchDirty = true;
         private int _screenWidth, _screenHeight;
-        private float _measuredWidth;
-        private readonly string[] _measuredText = new string[MatchEngineConstants.SQUAD_SIZE];
-        private readonly bool[] _labelReserved = new bool[MatchEngineConstants.SQUAD_SIZE];
-        private bool _layoutFailureReported;
         private RenderTexture _pitchTexture;
         private ScreenId _lastScreen;
         private bool _wasFullTime;
         private bool _keyboardFocus;
         private int _keyboardFrame = -1;
-        private readonly Vector2[] _markerPoints = new Vector2[MatchEngineConstants.SQUAD_SIZE];
-        private readonly Vector2[] _labelSizes = new Vector2[MatchEngineConstants.SQUAD_SIZE];
-        private readonly Vector2[] _labelCentres = new Vector2[MatchEngineConstants.SQUAD_SIZE];
-        private readonly bool[] _labelVisible = new bool[MatchEngineConstants.SQUAD_SIZE];
-        private readonly RectTransform[] _leaderLines = new RectTransform[MatchEngineConstants.SQUAD_SIZE];
-        private Text _pitchDescription, _pitchWaiting;
+        private Text _pitchDescription, _pitchWaiting, _playbackReason;
         private MatchClientBehaviour _renderer;
         private int _revision = -1;
         private bool _disposed;
         /// <summary>Actual admitted compiled role identity for host evidence; not a separately constructed fixture.</summary>
         public string LoadedContentSha256 => _view?.Text.ContentSha256;
-        /// <summary>Host QA must treat a nonzero count as failed label-layout acceptance, without stopping play.</summary>
-        public int PitchLayoutFailureCount { get; private set; }
 
         /// <summary>Called explicitly after the shell admits roots and creates its coordinator, before playback.</summary>
         public void Initialize(ClientMatchCoordinator coordinator, GameObject menu, GameObject setup, GameObject match, GameObject report, MatchClientBehaviour renderer, Action applyVisibility,
@@ -126,7 +112,7 @@ namespace TacticalDirector.MatchClientUnity
                 _font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (_font == null)
                 throw new InvalidOperationException("S0 fallback font is unavailable.");
-            _view = new S0ScreenPresenter(coordinator, S0TextFormatter.WithGlyphCoverage(_font.HasCharacter), new S0PresentationConfiguration(_textScale));
+            _view = new S0ScreenPresenter(coordinator, S0TextFormatter.WithGlyphCoverage(_font.HasCharacter), new S0PresentationConfiguration(StoredTextScale()));
             _renderer = renderer ?? throw new ArgumentNullException(nameof(renderer));
             _applyVisibility = applyVisibility ?? throw new ArgumentNullException(nameof(applyVisibility));
             _isAllowed = IsAllowed;
@@ -168,19 +154,10 @@ namespace TacticalDirector.MatchClientUnity
             _setupReady = _ui.Label(s, "");
             RectTransform setupActions = _ui.Row("Setup actions", s);
             Control(setupActions, L("action.start"), _view.StartMatch, _setupScroll, S0UiFactory.ControlKind.Primary);
+            Control(setupActions, L("action.simulate"), _view.StartSimulation, _setupScroll);
             Control(setupActions, L("action.back"), _view.CancelSetup, _setupScroll);
-            BuildMatch(Page(match, out _matchScroll));
+            BuildMatch(match);
             BuildReport(Page(report, out _reportScroll, S0UiConstants.ENTRY_MAX_WIDTH));
-            _matchTabOrder = new Selectable[8 + _pitchControls.Length];
-            _matchTabOrder[0] = _slower;
-            _matchTabOrder[1] = _pause;
-            _matchTabOrder[2] = _faster;
-            _matchTabOrder[3] = _mentality;
-            _matchTabOrder[4] = _substitution;
-            _matchTabOrder[5] = _statisticsToggle;
-            _matchTabOrder[6] = _earlierToggle;
-            _matchTabOrder[7] = _report;
-            Array.Copy(_pitchControls, 0, _matchTabOrder, 8, _pitchControls.Length);
             BuildDialog();
             var eventSystem = new GameObject("S0 EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
             eventSystem.transform.SetParent(transform, false);
@@ -200,7 +177,7 @@ namespace TacticalDirector.MatchClientUnity
         }
 
         private string L(string role) => _view.Text.Label(role);
-        private RectTransform Page(GameObject root, out ScrollRect scroll, int maxWidth = S0UiConstants.MATCH_MAX_WIDTH)
+        private RectTransform Page(GameObject root, out ScrollRect scroll, int maxWidth)
         {
             RectTransform content = _ui.Page(root.transform, out scroll, maxWidth);
             _owned.Add(scroll.gameObject);
@@ -247,6 +224,15 @@ namespace TacticalDirector.MatchClientUnity
             // An overlay must not become content in the button's VerticalLayoutGroup.
             ring.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
             S0UiFactory.Stretch(ring);
+            ring.gameObject.SetActive(false);
+            _focusRings.Add(control, ring.gameObject);
+            if (role == S0FocusNavigation.Role.PitchMarker)
+            {
+                ring.localScale = Vector3.one * S0UiConstants.FOCUS_RING_SCALE;
+                _ui.Circle(ring, S0UiConstants.FOCUS_COLOR, true);
+                return;
+            }
+
             // Four geometry strips: focus surrounds the control, never outlines individual text glyphs.
             for (int i = 0; i < 4; i++)
             {
@@ -269,167 +255,6 @@ namespace TacticalDirector.MatchClientUnity
 
                 edge.anchoredPosition = Vector2.zero;
             }
-
-            ring.gameObject.SetActive(false);
-            _focusRings.Add(control, ring.gameObject);
-        }
-
-        private void BuildMatch(RectTransform parent)
-        {
-            _matchHeading = Heading(parent, L("heading.match"), _matchScroll);
-            // Scoreboard (H v0.2): Home | score, period and minute, speed and Mentality | Away.
-            RectTransform board = _ui.Panel("Scoreboard", parent);
-            RectTransform sides = _ui.Row("Scoreboard row", board, TextAnchor.MiddleCenter);
-            sides.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = true;
-            Text home = _ui.Label(sides, L("team.home"), S0UiFactory.TextStyle.Subheading);
-            home.alignment = TextAnchor.MiddleLeft;
-            Flexible(home, 1);
-            RectTransform centre = _ui.Column("Score block", sides, 0);
-            Flexible(centre, 2);
-            Text away = _ui.Label(sides, L("team.away"), S0UiFactory.TextStyle.Subheading);
-            away.alignment = TextAnchor.MiddleRight;
-            Flexible(away, 1);
-            // A team identity never breaks mid-word: its column keeps at least its own width (narrow, 200%).
-            home.GetComponent<LayoutElement>().minWidth = home.preferredWidth;
-            away.GetComponent<LayoutElement>().minWidth = away.preferredWidth;
-            _matchScore = _ui.Label(centre, "", S0UiFactory.TextStyle.Score);
-            _matchScore.alignment = TextAnchor.UpperCenter;
-            Pair(centre, out _matchPeriod, out _matchClock, S0UiFactory.TextStyle.Subheading);
-            Pair(centre, out _speed, out _scoreMentality, S0UiFactory.TextStyle.Secondary);
-            _speed.fontStyle = _scoreMentality.fontStyle = FontStyle.Bold;
-            RectTransform playback = _ui.Row("Playback", parent);
-            _slower = Control(playback, L("action.slower"), () =>
-            {
-                _view.Slower();
-                if (!_view.CanSlower)
-                    Focus(_pause);
-            }, _matchScroll);
-            _pause = Control(playback, L("action.pause"), _view.TogglePause, _matchScroll);
-            _faster = Control(playback, L("action.faster"), () =>
-            {
-                _view.Faster();
-                if (!_view.CanFaster)
-                    Focus(_pause);
-            }, _matchScroll);
-            // One box for the four playback reasons, which never apply together. It keeps the tallest one's height
-            // even while empty: the pitch is sized from the height left on the page, so a reason appearing at
-            // real time or top speed must not move it.
-            _playbackReason = _ui.ReservedReason(parent, L("reason.waiting"), L("reason.ended"), L("reason.slowest"), L("reason.fastest"));
-            _ui.Label(parent, L("context.speed_steps"), S0UiFactory.TextStyle.Secondary);
-            RectTransform body = _ui.Node("Match body", parent);
-            var bodyLayout = body.gameObject.AddComponent<S0BodyLayout>();
-            bodyLayout.PageScroll = _matchScroll;
-            RectTransform pitchColumn = _ui.Column("Pitch column", body, 0);
-            RectTransform rail = _ui.Column("Changes rail", body, 0);
-            Text direction = _ui.Label(pitchColumn, L("pitch.direction"), S0UiFactory.TextStyle.Secondary);
-            direction.fontStyle = FontStyle.Bold;
-            direction.alignment = TextAnchor.UpperRight;
-            bodyLayout.PitchMeasure = direction;
-            RectTransform pitch = _ui.Node("Pitch", pitchColumn);
-            _pitchBounds = pitch;
-            _pitchLayout = pitch.gameObject.AddComponent<S0PitchLayout>();
-            RectTransform imageRect = _ui.Node("Pitch image", pitch);
-            imageRect.anchorMin = imageRect.anchorMax = new Vector2(0.5f, 1);
-            imageRect.pivot = new Vector2(0.5f, 1);
-            imageRect.anchoredPosition = Vector2.zero;
-            _pitchLayout.Image = imageRect;
-            _pitch = imageRect.gameObject.AddComponent<RawImage>();
-            _pitch.color = Color.white;
-            _pitch.raycastTarget = false;
-            _ui.Border(imageRect, S0UiConstants.LINE_COLOR, false);
-            _pitchWaiting = _ui.Reason(pitchColumn);
-            S0UiFactory.SetBoxed(_pitchWaiting, L("pitch.waiting"));
-            _ui.Label(pitchColumn, L("pitch.legend"), S0UiFactory.TextStyle.Secondary);
-            _pitchDescription = _ui.Label(pitchColumn, L("pitch.description"), S0UiFactory.TextStyle.Secondary);
-            for (int i = 0; i < MatchEngineConstants.SQUAD_SIZE; i++)
-            {
-                // A shirt chip (H v0.2 .agent): filled tag, legible text, tethered to its marker.
-                RectTransform chip = _ui.Node("Shirt chip", pitch);
-                chip.sizeDelta = new Vector2(S0UiConstants.CHIP_SIZE * _textScale * 4, S0UiConstants.CHIP_SIZE * _textScale * 2);
-                _pitchChips[i] = chip;
-                _chipFill[i] = chip.gameObject.AddComponent<Image>();
-                _chipFill[i].raycastTarget = true;
-                _chipBorder[i] = _ui.Border(chip, S0UiConstants.FOCUS_COLOR, false);
-                Text label = _ui.Label(chip, "", S0UiFactory.TextStyle.Chip);
-                label.alignment = TextAnchor.MiddleCenter;
-                S0UiFactory.Stretch(label.rectTransform);
-                label.rectTransform.offsetMin = new Vector2(S0UiConstants.GAP / 2, 0);
-                label.rectTransform.offsetMax = new Vector2(-S0UiConstants.GAP / 2, 0);
-                _pitchLabels.Add(label);
-                _labelReserved[i] = true;
-                RectTransform line = _ui.Node("Marker tether", pitch);
-                var image = line.gameObject.AddComponent<Image>();
-                image.color = S0UiConstants.SECONDARY_COLOR;
-                image.raycastTarget = false;
-                line.pivot = new Vector2(0, 0.5f);
-                _leaderLines[i] = line;
-                int index = i;
-                var hover = chip.gameObject.AddComponent<EventTrigger>();
-                var entry = new EventTrigger.Entry
-                {
-                    eventID = EventTriggerType.PointerEnter
-                };
-                entry.callback.AddListener(_ => S0UiFactory.Set(_pitchDescription, _view.PitchPlayerDescription(index)));
-                hover.triggers.Add(entry);
-                Selectable markerControl = chip.gameObject.AddComponent<Selectable>();
-                markerControl.targetGraphic = _chipFill[i];
-                markerControl.transition = Selectable.Transition.None;
-                markerControl.navigation = new Navigation
-                {
-                    mode = Navigation.Mode.None
-                };
-                _pitchControls[i] = markerControl;
-                Register(markerControl, _matchScroll, S0FocusNavigation.Role.PitchMarker);
-                var selected = new EventTrigger.Entry
-                {
-                    eventID = EventTriggerType.Select
-                };
-                selected.callback.AddListener(_ => S0UiFactory.Set(_pitchDescription, _view.PitchPlayerDescription(index)));
-                hover.triggers.Add(selected);
-                var clicked = new EventTrigger.Entry
-                {
-                    eventID = EventTriggerType.PointerClick
-                };
-                clicked.callback.AddListener(_ => FocusPitch(index));
-                hover.triggers.Add(clicked);
-            }
-
-            for (int i = 0; i < _leaderLines.Length; i++)
-                _leaderLines[i].SetSiblingIndex(i + 1); // image, tethers, chips: tethers remain visible over the pitch.
-
-            RectTransform changes = _ui.Panel("Home team changes", rail);
-            Heading(changes, L("heading.changes"), _matchScroll, S0UiFactory.TextStyle.Subheading);
-            _current = _ui.Label(changes, "");
-            bodyLayout.RailMeasure = _current;
-            _mentality = Control(changes, L("action.mentality"), () => OpenDialog(_mentality, _view.OpenMentality), _matchScroll);
-            _mentalityReason = _ui.Reason(changes);
-            _substitution = Control(changes, L("action.substitution"), () => OpenDialog(_substitution, _view.OpenSubstitution), _matchScroll);
-            _used = _ui.Label(changes, "");
-            _substitutionReason = _ui.Reason(changes);
-            _matchFeedback = _ui.Column("Feedback region", changes, 0);
-            Heading(_matchFeedback, L("heading.feedback"), _matchScroll, S0UiFactory.TextStyle.Subheading);
-            _feedbackRoot = _ui.Column("Latest feedback", parent, 0);
-            _earlierToggle = Control(_matchFeedback, "", _view.ToggleEarlierFeedback, _matchScroll);
-            _earlierRoot = _ui.Column("Earlier feedback", parent, 0);
-            _notice = _ui.Reason(rail, true);
-            _statisticsPanel = _ui.Panel("Match statistics", rail);
-            // Owner decision (October 28): the panel title is itself the open/close control; the plain
-            // heading remains only at full time, when the toggle is gone.
-            _statisticsHeading = Heading(_statisticsPanel, L("heading.statistics"), _matchScroll, S0UiFactory.TextStyle.Subheading);
-            _statisticsOpenLabel = Disclosure(true, L("heading.statistics"));
-            _statisticsClosedLabel = Disclosure(false, L("heading.statistics"));
-            _statisticsToggle = Control(_statisticsPanel, _statisticsClosedLabel, () =>
-            {
-                _view.ToggleStatistics();
-                _revealStatistics = _view.IsStatisticsOpen;
-            }, _matchScroll);
-            _matchStatistics = _ui.Column("Statistics", _statisticsPanel, 0);
-            // Rail rows abut, separated by their rules, so the table fits beside the pitch at 1920×1080.
-            _matchStatistics.GetComponent<VerticalLayoutGroup>().spacing = 0;
-            _caption = _ui.Label(_matchStatistics, "", S0UiFactory.TextStyle.Secondary);
-            _caption.fontStyle = FontStyle.Bold;
-            _matchLooseBall = _ui.Label(_matchStatistics, L("statistics.loose_ball"));
-            _report = Control(rail, L("action.report"), _view.ShowReport, _matchScroll, S0UiFactory.ControlKind.Primary);
         }
 
         private static void Flexible(Component item, float weight)
@@ -439,21 +264,6 @@ namespace TacticalDirector.MatchClientUnity
                 size = item.gameObject.AddComponent<LayoutElement>();
             size.flexibleWidth = weight;
             size.minWidth = 0;
-        }
-
-        // Two centred values sharing one line where width allows; each wraps within its half.
-        private void Pair(Transform parent, out Text first, out Text second, S0UiFactory.TextStyle style)
-        {
-            RectTransform row = _ui.Row("Pair", parent, TextAnchor.UpperCenter);
-            var layout = row.GetComponent<HorizontalLayoutGroup>();
-            layout.childForceExpandWidth = true;
-            layout.spacing = S0UiConstants.PADDING + S0UiConstants.GAP / 2;
-            first = _ui.Label(row, "", style);
-            first.alignment = TextAnchor.UpperRight;
-            Flexible(first, 1);
-            second = _ui.Label(row, "", style);
-            second.alignment = TextAnchor.UpperLeft;
-            Flexible(second, 1);
         }
 
         private void BuildReport(RectTransform page)
@@ -664,7 +474,7 @@ namespace TacticalDirector.MatchClientUnity
 
         private void Bind()
         {
-            _pitchLayoutDirty = true;
+            _isPitchDirty = true;
             for (int i = 0; i < S0ScreenPresenter.Mentalities.Count; i++)
             {
                 Mentality value = S0ScreenPresenter.Mentalities[i];
@@ -675,33 +485,7 @@ namespace TacticalDirector.MatchClientUnity
             for (int i = 0; i < SetupMarkingSchemes.Length; i++)
                 MarkChoice(_markingChoices[i], SetupMarkingSchemes[i] == _view.SetupMarkingScheme, L("tag.current"));
             S0UiFactory.Set(_setupReady, _view.Text.Format("setup.ready", "setup.ready", _view.MentalityLabel(_view.CurrentMentality)));
-            S0UiFactory.Set(_matchScore, _view.Score);
-            S0UiFactory.Set(_matchClock, _view.Clock);
-            S0UiFactory.Set(_matchPeriod, _view.Period);
-            S0UiFactory.Set(_speed, _view.Speed);
-            string current = _view.Text.Format("current", "mentality.current", _view.MentalityLabel(_view.CurrentMentality));
-            S0UiFactory.Set(_current, current);
-            S0UiFactory.Set(_scoreMentality, _view.Frame.IsEmpty ? "" : current);
-            S0UiFactory.Set(_used, _view.SubstitutionsUsed);
-            _playbackReason.Set(_view.ControlReason.Length > 0 ? _view.ControlReason : _view.SlowerReason.Length > 0 ? _view.SlowerReason : _view.FasterReason);
-            S0UiFactory.SetBoxed(_mentalityReason, _view.MentalityReason);
-            S0UiFactory.SetBoxed(_substitutionReason, _view.SubstitutionReasonText);
-            _slower.interactable = _view.CanSlower;
-            _faster.interactable = _view.CanFaster;
-            _pause.interactable = _view.CanPause;
-            _ui.SetButton(_pause, L(_view.IsPaused ? "action.resume" : "action.pause"));
-            _mentality.interactable = _view.CanChangeMentality;
-            _substitution.interactable = _view.CanSubstitute;
-            _report.gameObject.SetActive(_view.CanReport);
-            _statisticsToggle.gameObject.SetActive(!_view.IsFullTime);
-            _statisticsToggle.interactable = !_view.Frame.IsEmpty;
-            _statisticsHeading.gameObject.SetActive(_view.IsFullTime);
-            _ui.SetButton(_statisticsToggle, _view.IsStatisticsOpen ? _statisticsOpenLabel : _statisticsClosedLabel);
-            _matchStatistics.gameObject.SetActive(_view.IsStatisticsOpen && _view.HasStatistics);
-            S0UiFactory.SetBoxed(_notice, _view.StatisticsNotice);
-            // The panel heading already names complete statistics; only a partial cutoff caption adds to it.
-            _caption.gameObject.SetActive(_view.IsStatisticsIncomplete);
-            S0UiFactory.Set(_caption, _view.StatisticsCaption);
+            BindMatch();
             S0UiFactory.Set(_reportScore, _view.Score);
             S0UiFactory.Set(_reportResult, _view.Result);
             S0UiFactory.SetBoxed(_reportNotice, _view.StatisticsNotice);
@@ -712,30 +496,12 @@ namespace TacticalDirector.MatchClientUnity
             BindStatistics();
             BindFeedback();
             BindDialog();
-            _matchCamera.enabled = _view.Screen == ClientScreens.MatchView && !_view.Frame.IsEmpty;
-            _pitchWaiting.transform.parent.gameObject.SetActive(_view.Frame.IsEmpty);
-            _pitchBounds.gameObject.SetActive(!_view.Frame.IsEmpty);
             if (_view.Screen == ClientScreens.MainMenu)
             {
-                _pitchEntryIndex = -1;
-                foreach (Text label in _pitchLabels)
-                    S0UiFactory.Set(label, "");
-                Array.Clear(_measuredText, 0, _measuredText.Length);
-                _measuredWidth = 0;
-                _pitchLayout.LabelHeight = 0;
                 foreach (Button button in _outgoing)
                     _ui.SetButton(button, "");
                 foreach (Button button in _incoming)
                     _ui.SetButton(button, "");
-                S0UiFactory.Set(_pitchDescription, L("pitch.description"));
-            }
-
-            if (_revealStatistics)
-            {
-                // Opening statistics scrolls just far enough to show the whole table, never past its toggle.
-                _revealStatistics = false;
-                Reveal(_matchScroll, _statisticsPanel);
-                Reveal(_matchScroll, (RectTransform)_statisticsToggle.transform);
             }
 
             RecoverFocus();
@@ -808,7 +574,7 @@ namespace TacticalDirector.MatchClientUnity
         {
             bool report = _view.Screen == ClientScreens.PostMatchReport;
             RectTransform target = report ? _reportFeedback : _matchFeedback;
-            ScrollRect scroll = report ? _reportScroll : _matchScroll;
+            ScrollRect scroll = report ? _reportScroll : _changesScroll;
             if (_feedbackRoot.parent != target)
                 _feedbackRoot.SetParent(target, false);
             if (_earlierToggle.transform.parent != target)
@@ -883,7 +649,7 @@ namespace TacticalDirector.MatchClientUnity
                 mode = Navigation.Mode.None
             };
             anchor.transition = Selectable.Transition.None;
-            Register(anchor, _matchScroll);
+            Register(anchor, _changesScroll);
             _feedbackRows.Add(anchor);
             _feedbackText.Add(anchor, body);
             _feedbackBar.Add(anchor, bar);
@@ -940,10 +706,9 @@ namespace TacticalDirector.MatchClientUnity
 
         private void BindStatistics()
         {
-            RectTransform parent = _view.Screen == ClientScreens.PostMatchReport ? _reportStatistics : _matchStatistics;
             while (_statRows.Count < _view.Statistics.Count + 1)
             {
-                RectTransform row = _ui.Node("Statistic row", parent);
+                RectTransform row = _ui.Node("Statistic row", _reportStatistics);
                 var fill = row.gameObject.AddComponent<Image>();
                 fill.raycastTarget = false;
                 RectTransform rule = _ui.Overlay("Rule", row);
@@ -978,8 +743,6 @@ namespace TacticalDirector.MatchClientUnity
             for (int i = 0; i < _statRows.Count; i++)
             {
                 RectTransform row = _statRows[i];
-                if (row.parent != parent)
-                    row.SetParent(parent, false);
                 row.gameObject.SetActive(i <= _view.Statistics.Count);
                 if (i > _view.Statistics.Count)
                     continue;
@@ -1007,141 +770,7 @@ namespace TacticalDirector.MatchClientUnity
                 row.GetComponent<Image>().color = i > 0 && i % 2 == 1 ? S0UiConstants.ZEBRA_COLOR : Color.clear;
             }
 
-            (_view.Screen == ClientScreens.PostMatchReport ? _reportLooseBall : _matchLooseBall).transform.SetAsLastSibling();
-        }
-
-        private void BindPitch()
-        {
-            if (_view.Screen != ClientScreens.MatchView || _view.Frame.IsEmpty)
-                return;
-            if (!PreparePitchLayout())
-                return;
-            MatchFrameView frame = _view.Frame;
-            int width = Mathf.Clamp(Mathf.RoundToInt(_pitch.rectTransform.rect.width), 1, S0UiConstants.MAX_TEXTURE_SIDE);
-            int height = Mathf.Max(1, Mathf.RoundToInt(width * MatchEngineConstants.PITCH_WIDTH_M / MatchEngineConstants.PITCH_LENGTH_M));
-            if (_pitchTexture == null || _pitchTexture.width != width)
-            {
-                _matchCamera.targetTexture = null;
-                if (_pitchTexture != null)
-                {
-                    _pitchTexture.Release();
-                    Destroy(_pitchTexture);
-                }
-
-                _pitchTexture = new RenderTexture(width, height, S0UiConstants.TEXTURE_DEPTH_BITS);
-                _pitchTexture.Create();
-                _pitch.texture = _pitchTexture;
-                _matchCamera.targetTexture = _pitchTexture;
-            }
-
-            Vector2 viewportSize = _pitchBounds.rect.size;
-            float imageBottom = viewportSize.y - _pitch.rectTransform.rect.height;
-            for (int i = 0; i < _pitchLabels.Count; i++)
-            {
-                var cue = frame.AgentCues[i];
-                Vector3 world = default;
-                _labelVisible[i] = !cue.IsSentOff && _renderer.TryGetRenderedAgentPosition(i, cue.PlayerId, out world);
-                if (!_labelVisible[i])
-                    continue;
-                Vector3 projected = _matchCamera.WorldToViewportPoint(world);
-                _labelVisible[i] = projected.z > 0 && projected.x >= 0 && projected.x <= 1 && projected.y >= 0 && projected.y <= 1;
-                _markerPoints[i] = new Vector2(projected.x * viewportSize.x,
-                    imageBottom + projected.y * _pitch.rectTransform.rect.height);
-            }
-
-            if (viewportSize.x <= 0 || viewportSize.y <= 0)
-                return;
-            if (!S0ScreenLayout.TryPlacePitchLabels(viewportSize, _markerPoints, _labelSizes, _labelVisible, _labelCentres, S0UiConstants.GAP))
-            {
-                RecordLayoutFailure();
-                return;
-            }
-            _layoutFailureReported = false;
-            for (int i = 0; i < _pitchLabels.Count; i++)
-            {
-                RectTransform rect = _pitchChips[i];
-                rect.gameObject.SetActive(_labelVisible[i]);
-                _leaderLines[i].gameObject.SetActive(_labelVisible[i]);
-                if (!_labelVisible[i])
-                    continue;
-                StyleChip(i, frame.AgentCues[i].IsSubstitute);
-                rect.anchorMin = rect.anchorMax = Vector2.zero;
-                rect.sizeDelta = _labelSizes[i];
-                rect.anchoredPosition = _labelCentres[i];
-                RectTransform line = _leaderLines[i];
-                line.anchorMin = line.anchorMax = Vector2.zero;
-                line.anchoredPosition = _markerPoints[i];
-                Vector2 delta = _labelCentres[i] - _markerPoints[i];
-                line.sizeDelta = new Vector2(delta.magnitude, 1);
-                line.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg);
-            }
-        }
-
-        // H v0.2 .agent: home navy chip with white text, away gold chip with dark ink; an applied
-        // substitute keeps a white outline.
-        private void StyleChip(int agent, bool substitute)
-        {
-            bool home = _view.PitchMarkerIsHome(agent);
-            _chipFill[agent].color = home ? S0UiConstants.PRIMARY_HOVER_COLOR : S0UiConstants.ACCENT_COLOR;
-            _pitchLabels[agent].color = home ? Color.white : S0UiConstants.INK_COLOR;
-            _chipBorder[agent].color = substitute ? Color.white : home ? S0UiConstants.FOCUS_COLOR : S0UiConstants.ACCENT_COLOR;
-        }
-
-        private bool PreparePitchLayout()
-        {
-            if (_screenWidth != Screen.width || _screenHeight != Screen.height)
-            {
-                _screenWidth = Screen.width;
-                _screenHeight = Screen.height;
-                _pitchLayoutDirty = true;
-            }
-            // UGUI normally lays out at render, after LateUpdate. Activation/geometry changes must
-            // complete that pass before we read the rect, never the default first-frame 100x100.
-            if (_pitchLayoutDirty)
-                Canvas.ForceUpdateCanvases();
-            float width = _pitchBounds.rect.width;
-            if (width <= S0UiConstants.GAP)
-                return false;
-            bool changed = _measuredWidth != width;
-            for (int i = 0; i < _pitchLabels.Count; i++)
-            {
-                Text label = _pitchLabels[i];
-                string text = _view.PitchMarker(i);
-                if (_measuredText[i] == text && _measuredWidth == width)
-                    continue;
-                S0UiFactory.Set(label, text);
-                // Constrain the wrapping rectangle, never the string; then measure full text at that width.
-                // The text is inset by GAP/2 on each side of its chip.
-                float textWidth = Mathf.Min(width - S0UiConstants.GAP * 2, label.preferredWidth);
-                _pitchChips[i].SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, textWidth + S0UiConstants.GAP);
-                _labelSizes[i] = new Vector2(textWidth + S0UiConstants.GAP, label.preferredHeight + S0UiConstants.GAP / 2);
-                _measuredText[i] = text;
-                changed = true;
-            }
-            _measuredWidth = width;
-            if (changed)
-            {
-                float height = S0ScreenLayout.RequiredPitchLabelHeight(width, _labelSizes, _labelReserved, S0UiConstants.GAP);
-                if (float.IsPositiveInfinity(height))
-                {
-                    RecordLayoutFailure();
-                    return false;
-                }
-                _pitchLayout.LabelHeight = height;
-                LayoutRebuilder.MarkLayoutForRebuild(_pitchBounds);
-                Canvas.ForceUpdateCanvases();
-            }
-            _pitchLayoutDirty = false;
-            return _pitchBounds.rect.height > 0;
-        }
-
-        private void RecordLayoutFailure()
-        {
-            if (_layoutFailureReported)
-                return;
-            _layoutFailureReported = true;
-            PitchLayoutFailureCount++;
-            Debug.LogWarning("S0 pitch label layout is incomplete; record I-Q01/I-Q16 as failed. Playback remains available.");
+            _reportLooseBall.transform.SetAsLastSibling();
         }
 
         private void LateUpdate()
@@ -1154,6 +783,10 @@ namespace TacticalDirector.MatchClientUnity
                 {
                     LayoutDialogFrame();
                     LayoutCareerMenu();
+                    LayoutSheet();
+                    LayoutLoadCareer();
+                    LayoutColumns();
+                    LayoutMatchMenu();
                     BindPitch();
                     // Marker visibility is applied in LateUpdate, after structural binding/focus recovery.
                     RecoverFocus();
@@ -1170,7 +803,11 @@ namespace TacticalDirector.MatchClientUnity
         }
 
         private bool IsAllowed(Selectable item) => item != null && item.gameObject.activeInHierarchy && item.IsInteractable() && (!_dialog.activeSelf || item.transform.IsChildOf(_dialog.transform)) &&
-            (!IsCareerMenuOpen || item.transform.IsChildOf(_careerMenu));
+            (!IsCareerMenuOpen || item.transform.IsChildOf(_careerMenu)) &&
+            (!IsSheetOpen || item.transform.IsChildOf(_sheet)) &&
+            (!IsDeleteOpen || item.transform.IsChildOf(_deletePopUp)) &&
+            (!IsColumnsOpen || item.transform.IsChildOf(_columnsPopUp)) &&
+            (_dialog.activeSelf || !IsMatchMenuOpen || item.transform.IsChildOf(_matchMenuRoot) || item.transform.IsChildOf(_matchBar));
         private bool IsTabStop(Selectable item)
         {
             if (!IsAllowed(item) || !_focusRoles.TryGetValue(item, out S0FocusNavigation.Role role))
@@ -1198,6 +835,10 @@ namespace TacticalDirector.MatchClientUnity
                     if (scroll.enabled)
                         Reveal(scroll, item.transform as RectTransform, true);
             }
+
+            var table = item.GetComponentInParent<S0TableView>();
+            if (table != null)
+                table.Reveal((RectTransform)item.transform);
         }
 
         // A focused content region taller than its viewport scrolls by arrow key, never past its own edges.
@@ -1249,7 +890,7 @@ namespace TacticalDirector.MatchClientUnity
                         return;
                     }
                 }
-                Focus(IsCareerMenuOpen ? _careerSaves[0] : CareerHeading(_view.Screen) ?? (_dialog.activeSelf ? DialogInitialFocus() : _view.Screen == ClientScreens.MainMenu ? _menuHeading : _view.Screen == ClientScreens.TacticsSetup ? _setupHeading : _view.Screen == ClientScreens.PostMatchReport ? _reportHeading : _view.IsFullTime ? _report : _pause.IsInteractable() ? _pause : _matchHeading));
+                Focus(IsSheetOpen ? _sheetEntries[(int)_openSheet] : IsDeleteOpen ? _deleteCancel : IsColumnsOpen ? _columnChips[PlaceOfArranged()] : IsCareerMenuOpen ? _careerSaves[0] : CareerHeading(_view.Screen) ?? (_dialog.activeSelf ? DialogInitialFocus() : _view.Screen == ClientScreens.MainMenu ? _menuHeading : _view.Screen == ClientScreens.TacticsSetup ? _setupHeading : _view.Screen == ClientScreens.PostMatchReport ? _reportHeading : _view.IsFullTime ? _report : _pause.IsInteractable() ? _pause : _matchHeading));
             }
         }
 
@@ -1276,19 +917,9 @@ namespace TacticalDirector.MatchClientUnity
                     if (order[i].gameObject == selected)
                         current = i;
                 int step = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift) ? -1 : 1;
-                if (!_dialog.activeSelf && _view.Screen == ClientScreens.MatchView)
-                {
-                    // Hierarchy places the history disclosure before statistics; §9.3 orders statistics first.
-                    int next = S0FocusNavigation.MoveInLogicalOrder(_matchTabOrder, order, current, step, _isTabStop);
-                    if (next >= 0)
-                        Focus(_matchTabOrder[next]);
-                }
-                else
-                {
-                    int next = S0FocusNavigation.Move(order, current, step, _isTabStop);
-                    if (next >= 0)
-                        Focus(order[next]);
-                }
+                int next = S0FocusNavigation.Move(order, current, step, _isTabStop);
+                if (next >= 0)
+                    Focus(order[next]);
             }
 
             if (Input.GetKeyDown(KeyCode.Escape))
@@ -1298,14 +929,35 @@ namespace TacticalDirector.MatchClientUnity
                     _keyboardFocus = true;
                     CancelDialog();
                 }
+                else if (IsSheetOpen)
+                {
+                    _keyboardFocus = true;
+                    CloseSheet();
+                }
+                else if (IsDeleteOpen)
+                {
+                    _keyboardFocus = true;
+                    CloseDelete();
+                }
+                else if (IsColumnsOpen)
+                {
+                    _keyboardFocus = true;
+                    CloseColumns();
+                }
                 else if (IsCareerMenuOpen)
                 {
                     _keyboardFocus = true;
                     CloseCareerMenu();
                 }
+                else if (IsMatchMenuOpen)
+                {
+                    _keyboardFocus = true;
+                    CloseMatchMenu(true);
+                }
                 else
                 {
-                    Button back = IsCareerSeason(_view.Screen) && _careerPage != SeasonPage.Home ? _careerTabs[(int)SeasonPage.Home] : null;
+                    Button back = _view.Screen == ClientScreens.LoadCareer ? _loadBack :
+                        IsCareerSeason(_view.Screen) && _careerPage != SeasonPage.Home ? _careerTabs[(int)SeasonPage.Home] : null;
                     if (IsAllowed(back))
                     {
                         _keyboardFocus = true;
@@ -1314,9 +966,14 @@ namespace TacticalDirector.MatchClientUnity
                 }
             }
 
-            if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.RightArrow))
+            bool isRight = Input.GetKeyDown(KeyCode.RightArrow), isLeft = Input.GetKeyDown(KeyCode.LeftArrow);
+            // Left and right belong to a table with more columns than fit before they move between choices.
+            if ((isRight || isLeft) && ScrollTable(isRight ? 1 : -1))
+            {
+            }
+            else if (isRight || Input.GetKeyDown(KeyCode.DownArrow))
                 ChoiceArrow(1);
-            else if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.LeftArrow))
+            else if (isLeft || Input.GetKeyDown(KeyCode.UpArrow))
                 ChoiceArrow(-1);
             GameObject focused = EventSystem.current?.currentSelectedGameObject;
             foreach (var pair in _focusRings)
@@ -1361,6 +1018,24 @@ namespace TacticalDirector.MatchClientUnity
             foreach (Button b in _careerFixtureRows)
                 if (b.gameObject == selected)
                     group = _careerFixtureRows;
+            foreach (Button b in _careerDayButtons)
+                if (b.gameObject == selected)
+                    group = _careerDayButtons;
+            foreach (Button b in _careerSquadRows)
+                if (b.gameObject == selected)
+                    group = _careerSquadRows;
+            // A heading's click sorts the table, so the arrows only move the focus between headings.
+            bool isHeading = false;
+            foreach (ArrangedTable arranged in _arrangedTables)
+                foreach (Button b in arranged.Table.Headings)
+                    if (b.gameObject == selected)
+                    {
+                        group = arranged.Table.Headings;
+                        isHeading = true;
+                    }
+            foreach (Button b in _columnChips)
+                if (b.gameObject == selected)
+                    group = _columnChips;
             if (group == null)
                 return;
             int index = 0;
@@ -1371,7 +1046,8 @@ namespace TacticalDirector.MatchClientUnity
             if (choice >= 0)
             {
                 _keyboardFocus = true;
-                group[choice].onClick.Invoke();
+                if (!isHeading)
+                    group[choice].onClick.Invoke();
                 Focus(group[choice]);
             }
         }
@@ -1415,6 +1091,7 @@ namespace TacticalDirector.MatchClientUnity
                 }
 
             _owned.Clear();
+            _ui?.ReleaseSprites();
         }
 
         private void OnDestroy() => DisposeViews();
@@ -1442,4 +1119,12 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.17 | 2026-12-21 | — | Restore the pre-existing generic heading focus route. |
 // | 1.18 | 2026-12-27 | — | Mockup career shell: the career Main Menu moves to the career part; focus reveals through nested scroll areas; Escape closes the career menu or returns to Home; arrow keys move within the club and fixture lists. |
 // | 1.19 | 2026-12-28 | — | PR #606 review: when a card's own list reaches its end, the arrow keys go on to scroll the page. |
+// | 1.20 | 2026-12-28 | — | Owner request: Match View is built in its own part; Tab follows the screen order there too; Tactics Setup can start a simulation; pitch focus is a circle. |
+// | 1.21 | 2026-12-29 | — | Owner review: focus and Escape for the Main Menu pop-ups; the text size chosen in Options. |
+// | 1.22 | 2026-12-29 | — | PR #607 fourth review: disposing the views releases their generated sprites, so a text-size change leaves none behind. |
+// | 1.23 | 2026-12-31 | — | Focus, Escape and layout for the Load career window and its delete question. |
+// | 1.24 | 2026-12-31 | — | The arrow keys move between the match days of the calendar as they do in a list. |
+// | 1.25 | 2026-12-31 | — | Arrow keys move through the squad table and its column headings. |
+// | 1.26    | 2026-12-31 | —      | Keyboard and layout for tables whose columns the player arranges. |
+// | 1.27    | 2026-12-31 | —      | PR #607 review: the arrow keys move between column headings without sorting. |
 #endregion

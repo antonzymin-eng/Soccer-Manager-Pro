@@ -72,7 +72,8 @@ file inventory. This file adds only the entity → (spec §, assembly) hop those
 |---|---|---|---|
 | Club | `league-bootstrap-design.md` KD-2/KD-3 | `season-save` | `Club` |
 | League (also the default squad provider) | `league-bootstrap-design.md` KD-9 | `season-save` | `League : ISquadProvider`, `LeagueBootstrap`, `ClubNameCatalogue` |
-| Fixture | #30 §2.2 | `season-save` | `Fixture` |
+| Fixture, with its score once played (FR-SN-035) | #30 §2.2 | `season-save` | `Fixture` |
+| Finished season: every club's scores and dates, at most ten (FR-SN-036) | #30 §2.2 | `season-save` | `SeasonRecord` |
 | League table | #30 §2.2 | `season-save` | `LeagueTable`, `LeagueTableRow` |
 | Competition registry and league binding | #43 §4.3, §7.1 T0 | `competition` | `CompetitionSet`, `Competition`, `CompetitionConstants` |
 | Additional round-robin division | #43 §2.2, §3.1, §3.4 | `competition` (records), `season-save` (composition) | `RoundRobinDivision`, `RoundRobinFixtureRecord`, `RoundRobinStandingRecord`, `PromotionRelegation`, `SeasonCompetitionRoundRobin` |

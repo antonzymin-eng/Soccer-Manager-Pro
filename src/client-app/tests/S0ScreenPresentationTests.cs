@@ -1,6 +1,9 @@
 // File:     src/client-app/tests/S0ScreenPresentationTests.cs
 // Created:  2026-10-08
-// Modified: 2026-10-29 (cancel/reopen substitution availability regression)
+// Modified: 2026-12-29 (events notice after an observer fault)
+// Modified (prior): 2026-12-29 (match events after a late refresh)
+// Modified (prior): 2026-12-28 (simulation start; bare shirt numbers)
+// Modified (prior): 2026-10-29 (cancel/reopen substitution availability regression)
 // Modified (prior): 2026-10-21
 // Author:   —
 // Spec:     S0 I-Q01–14/16/18, Code Standards #20
@@ -8,6 +11,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
@@ -304,28 +308,41 @@ namespace TacticalDirector.ClientApp.Tests
         }
 
         [Test]
-        public void FullTimeSettlesOnlyUnmatchedRequestsRetainsStatisticsAndRequiresExplicitReport()
+        public void ASimulationStartsWithoutThePitchAtTheFastestSpeedAndCanBeWatched()
+        {
+            _view.OpenSetup();
+            _view.StartSimulation();
+            _shell.Session.Streamer.Pause();
+            Assert.AreEqual(ClientScreens.MatchView, _view.Screen);
+            Assert.IsFalse(_view.IsWatching);
+            Assert.AreEqual(PlaybackSpeedLadder.MultiplierAt(PlaybackSpeedLadder.FastestIndex), _shell.Session.Streamer.SpeedMultiplier);
+            _view.SetWatching(true);
+            Assert.IsTrue(_view.IsWatching);
+            Assert.AreEqual(PlaybackSpeedLadder.MultiplierAt(PlaybackSpeedLadder.FastestIndex), _shell.Session.Streamer.SpeedMultiplier, "watching does not change the speed");
+        }
+
+        [Test]
+        public void FullTimeSettlesOnlyUnmatchedRequestsKeepsTheViewAndRequiresExplicitReport()
         {
             Start();
             Tick();
-            _view.ToggleStatistics();
+            _view.SetWatching(false);
             _view.OpenMentality();
             ClientChangeRecord pending = _view.SubmitMentality();
             End();
             Assert.AreEqual(ClientChangeStatus.NotApplied, pending.Status);
-            Assert.IsTrue(_view.IsStatisticsOpen);
+            Assert.IsFalse(_view.IsWatching, "full time does not bring the pitch back");
+            Assert.AreEqual("", _view.StatisticsNotice);
             Assert.IsFalse(_view.CanPause);
             Assert.IsFalse(_view.CanChangeMentality);
             Assert.IsTrue(_view.CanReport);
             Assert.AreEqual(ClientScreens.MatchView, _view.Screen);
-            _view.ToggleStatistics();
-            Assert.IsTrue(_view.IsStatisticsOpen);
             _view.ShowReport();
             Assert.AreEqual(ClientScreens.PostMatchReport, _view.Screen);
             _view.ReturnToMenu();
             Assert.IsFalse(_shell.HasMatch);
             Assert.AreEqual(0, _view.Feedback.Count);
-            Assert.IsFalse(_view.IsStatisticsOpen);
+            Assert.IsTrue(_view.IsWatching, "each match starts on the pitch");
             Start();
             Tick();
             Assert.AreEqual(0, _view.Feedback.Count);
@@ -407,8 +424,8 @@ namespace TacticalDirector.ClientApp.Tests
 
             Assert.IsTrue(substitutions);
             ulong tick = _shell.Session.CurrentTick;
-            _view.ToggleStatistics();
-            _view.ToggleStatistics();
+            _view.SetWatching(false);
+            _view.SetWatching(true);
             Assert.AreEqual(tick, _shell.Session.CurrentTick);
         }
 
@@ -441,7 +458,6 @@ namespace TacticalDirector.ClientApp.Tests
             Tick();
             Assert.IsTrue(_view.IsStatisticsIncomplete);
             StringAssert.Contains("incomplete", _view.StatisticsNotice);
-            Assert.IsFalse(_view.IsStatisticsOpen);
             Assert.IsTrue(_view.CanPause);
             ulong previous = _view.Frame.Tick;
             Tick();
@@ -455,6 +471,37 @@ namespace TacticalDirector.ClientApp.Tests
             Assert.AreEqual(!beforeFirst, _view.IsPartialReportOpen);
             _view.ReturnToMenu();
             Assert.AreEqual(ClientScreens.MainMenu, _view.Screen);
+        }
+
+        [Test]
+        public void MatchEventsSayWhenTheyStoppedAfterAnObserverFault()
+        {
+            Start();
+            while (S0ScreenPresenter.Minute(_shell.Session.CurrentTick) < 1)
+                _shell.Session.TickOnce();
+            Tick();
+            Assert.AreEqual("", _view.EventsNotice, "a healthy list needs no notice.");
+            SessionMatchAnalytics analytics = _shell.Context.Analytics;
+            FieldInfo sample = typeof(SessionMatchAnalytics).GetField("_sample", BindingFlags.Instance | BindingFlags.NonPublic);
+            sample.SetValue(analytics, new FaultingSample((IWorldStateSample)sample.GetValue(analytics)));
+            Tick();
+            int listed = _view.Sheets.Events.Count;
+            const string expected = "Match events stopped at minute 1. Later goals, cards and substitutions are not listed.";
+            Assert.AreEqual(expected, _view.EventsNotice);
+
+            int slot = HomeOutfieldSlot(HomeKeeperSlot());
+            _shell.Session.TestOnly_Engine.SubstitutePlayer(0, slot, 2, SubstitutionReason.Tactical);
+            while (S0ScreenPresenter.Minute(_shell.Session.CurrentTick) < 2)
+                _shell.Session.TickOnce();
+            Tick();
+            Assert.IsTrue(_view.Frame.AgentCues[slot].IsSubstitute, "precondition: the change is on the pitch.");
+            Assert.AreEqual(listed, _view.Sheets.Events.Count, "precondition: the list has stopped.");
+            Assert.AreEqual(expected, _view.EventsNotice, "the cutoff stays where the list ended.");
+            End();
+            Assert.AreEqual(expected, _view.EventsNotice);
+            _view.ShowReport();
+            _view.ReturnToMenu();
+            Assert.AreEqual("", _view.EventsNotice, "the next match starts without it.");
         }
 
         private int HomeKeeperSlot()
@@ -587,6 +634,27 @@ namespace TacticalDirector.ClientApp.Tests
             StringAssert.Contains(request.Outgoing.FirstName, _view.Feedback[0]);
         }
 
+        [Test]
+        public void MatchEventsKeepTheirOwnMinuteWhenTheScreenRefreshesLate()
+        {
+            Start();
+            Tick();
+            int slot = 0;
+            while (_shell.Context.Identity.Roster.TeamId(slot) != 0 || _view.Frame.AgentCues[slot].IsGoalkeeper)
+                slot++;
+            string off = _view.Sheets.Lineup(0)[slot].Name;
+            _shell.Session.TestOnly_Engine.SubstitutePlayer(0, slot, 2, SubstitutionReason.Tactical);
+            // Over a minute of match before the next look at it.
+            while (S0ScreenPresenter.Minute(_shell.Session.CurrentTick) < 1)
+                _shell.Session.TickOnce();
+            Tick();
+            Assert.AreEqual("1", new string(_view.Clock.Where(char.IsDigit).ToArray()), "precondition: the screen is a minute on.");
+            MatchPlayerIdentity on = _shell.Context.Identity.Bench(0, 2);
+            string expected = "Home: " + on.FirstName + " " + on.LastName + " on for " + off;
+            S0MatchSheets.EventRow row = _view.Sheets.Events.Single(e => e.Text == expected);
+            Assert.AreEqual("0", row.Minute);
+        }
+
         private ClientChangeRecord SubmitFirstLegalSubstitution()
         {
             _view.OpenSubstitution();
@@ -687,4 +755,7 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.7     | 2026-10-21 | —      | Gate J J-01: goalkeeper-mismatched bench choices are listed but unavailable with a reason, and the keeper fallback after a sent-off keeper is offered and accepted. J-02: a real-drain refusal names its engine-typed reason. |
 // | 1.8     | 2026-10-29 | —      | PR #518 review (P2): after a goalkeeper outgoing pick is cancelled, the reopened dialog greys out no bench choice. Failed before the fix. |
 // | 1.9     | 2026-12-23 | —      | substitution-outcome-copy: a composed match shows pending, accepted (running and paused), applied, ended at full time and cancelled by a dismissal as different text. |
+// | 1.10 | 2026-12-28 | — | A simulation starts without the pitch at the fastest speed and can be watched; statistics open state removed. |
+// | 1.11 | 2026-12-29 | — | PR #607 review: a substitution keeps its own minute when the screen refreshes a minute later. |
+// | 1.12 | 2026-12-29 | — | PR #607 second review: after an observer fault the events notice names the cutoff and the next match starts without it. |
 #endregion

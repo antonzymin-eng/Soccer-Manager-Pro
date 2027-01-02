@@ -22,8 +22,8 @@ function table(n = played) {
   return t.sort((x, y) => y.pts - x.pts || (y.f - y.a) - (x.f - x.a) || y.f - x.f || x.i - y.i);
 }
 const place = (c, n) => table(n).findIndex(r => r.i === c) + 1;
-const formOf = (c, n = played) => FX.filter(f => f[0] < n && (f[1] === c || f[2] === c)).sort((a, b) => a[0] - b[0]).slice(-5).map(f => res(f, c));
-const formHtml = a => a.length ? `<span class="form" aria-label="Form, oldest first: ${a.map(x => word[x]).join(', ')}">${a.map(x => `<b class="${x}" aria-hidden="true">${x}</b>`).join('')}</span>` : '<span class="muted">No matches yet</span>';
+const formOf = (c, n = played) => FX.filter(f => f[0] < n && (f[1] === c || f[2] === c)).sort((a, b) => a[0] - b[0]).slice(-5).reverse().map(f => res(f, c));
+const formHtml = a => a.length ? `<span class="form" aria-label="Form, latest first: ${a.map(x => word[x]).join(', ')}">${a.map(x => `<b class="${x}" aria-hidden="true">${x}</b>`).join('')}</span>` : '<span class="muted">No matches yet</span>';
 // Illustrative scorers and match figures, repeatable for each fixture.
 const rng = s => () => { s = Math.imul(s ^ s >>> 15, 2246822519) + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 13, 3266489917); return ((t ^ t >>> 16) >>> 0) / 4294967296; };
 function facts(f) {

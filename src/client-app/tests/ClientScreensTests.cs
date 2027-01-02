@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/ClientScreensTests.cs
 // Created:  2026-08-07
-// Modified: 2026-12-21
+// Modified: 2026-12-31 (retired Career Availability id)
+// Modified (prior): 2026-12-21
 // Modified (prior): 2026-10-18
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P5a (screen catalogue), Code
@@ -30,7 +31,6 @@ namespace TacticalDirector.ClientApp.Tests
             ClientScreens.Transfers,
             ClientScreens.ClubFinances,
             ClientScreens.CareerSquad,
-            ClientScreens.CareerAvailability,
         };
 
         [Test]
@@ -74,7 +74,15 @@ namespace TacticalDirector.ClientApp.Tests
             Assert.AreEqual(ClientAppConstants.SCREEN_ID_TRANSFERS, ClientScreens.Transfers.Value);
             Assert.AreEqual(ClientAppConstants.SCREEN_ID_CLUB_FINANCES, ClientScreens.ClubFinances.Value);
             Assert.AreEqual(ClientAppConstants.SCREEN_ID_CAREER_SQUAD, ClientScreens.CareerSquad.Value);
-            Assert.AreEqual(ClientAppConstants.SCREEN_ID_CAREER_AVAILABILITY, ClientScreens.CareerAvailability.Value);
+        }
+
+        // 11 was Career Availability. An old note or save that names it must not open another screen.
+        [Test]
+        public void TheRetiredAvailabilityIdIsNotReused()
+        {
+            const int RETIRED = 11;
+            foreach (ScreenId screen in AllScreens()) Assert.AreNotEqual(RETIRED, screen.Value);
+            Assert.Throws<System.ArgumentOutOfRangeException>(() => ClientScreenVisibility.From(new ScreenId(RETIRED)));
         }
     }
 }
@@ -85,4 +93,5 @@ namespace TacticalDirector.ClientApp.Tests
 // |         |            |        | wiring.                                                        |
 // | 1.1     | 2026-10-18 | —      | §5-P7: the three career screens join all three locks.          |
 // | 1.2 | 2026-12-21 | — | Include every allocated screen in the catalogue tests. |
+// | 1.3 | 2026-12-31 | — | The retired Career Availability id is not reused. |
 #endregion

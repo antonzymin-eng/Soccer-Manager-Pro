@@ -1,6 +1,22 @@
 # Interactive Unity Client — High-Level Implementation Plan
 
-**Last Updated:** December 27, 2026 (v0.49 — §5-P7: the career screens follow the mockups' shell and card grid.)
+**Last Updated:** January 1, 2027 (v0.61 — §5-P7: Delete finishes an interrupted overwrite first, whatever state the slot reads.)
+**Last Updated (prior):** December 31, 2026 (v0.60 — §5-P7: Delete refuses a save whose description belongs to another save; arrow keys on column headings do not sort.)
+**Last Updated (prior):** December 31, 2026 (v0.59 — §5-P7: the squad, league and fixture tables take the player's own columns; Squad shows each starter's place in the tactic.)
+**Last Updated (prior):** December 31, 2026 (v0.58 — §5-P7: Squad is one table with filters, sorting and player details; the Availability screen is retired.)
+**Last Updated (prior):** December 31, 2026 (v0.57 — §5-P7: a month calendar opened from the date; seasons named by years; Delete compares the save's contents.)
+**Last Updated (prior):** December 31, 2026 (v0.56 — §5-P7: Fixtures has filters, past seasons and match details; Delete removes only the save that was confirmed.)
+**Last Updated (prior):** December 31, 2026 (v0.55 — §5-P7: Load career shows save cards in a window, and a save can be deleted.)
+
+**Last Updated (prior):** December 30, 2026 (v0.54 — §5-P7: scores of the whole season, kept after a load; form latest on the left.)
+
+**Last Updated (prior):** December 30, 2026 (v0.53 — §5-P7: the mockup's five season tabs, dates and Career Home cards.)
+
+**Last Updated (prior):** December 29, 2026 (v0.52 — §5-P7: New Career places for club identity, history, facilities and money.)
+
+**Last Updated (prior):** December 29, 2026 (v0.51 — §5-P7: Main Menu highlight, Options, Credits and Exit game; New Career club details.)
+
+**Last Updated (prior):** December 28, 2026 (v0.50 — §5-P5b: Match View fills the window, or shows movable windows without a pitch.)
 
 **Last Updated (prior):** December 21, 2026 (v0.48 — The PM-2 Squad and Availability pinned-host checks pass at `1b7c8810`.)
 
@@ -684,6 +700,32 @@ shell cases 10 → 11. Unity 6000.4.9f1 compile 0 errors; ClientApp.Tests 26/26 
   authority. Inverting those two leaves the best-effort half holding the invariant.
 - **Budget a cert-host run for this landing** (§7 / C2).
 
+##### Match View layout — owner direction, December 28, 2026
+
+The owner's request, in short: players are circles, not rectangles; the pitch takes the whole screen and menus are
+drop-downs when a match is viewed in full or highlights are playing; when a match is simulated without viewing, there
+are customizable windows in the middle, left and right, by default detailed match statistics in the middle, the home
+team's formation, line-up and statistics on the left, and the same for the away team on the right. This replaces the
+pitch-and-rail layout of H v0.2.
+
+| Case | What fills the window | Everything else |
+|---|---|---|
+| Watching in full | The pitch, between one bar and a one-line strip | Drop-downs under the bar: Team changes, Line-ups, Statistics |
+| Highlights | The same layout, when that mode is built ([ux-match-highlights.md](../design/ux-match-highlights.md)) | — |
+| Simulating | Three columns of windows; no pitch is drawn | Each window's Arrange menu moves it up, down, to another column or hides it; Windows shows hidden ones and resets |
+
+- The windows are: formation, line-up, statistics and substitutes for each side, match statistics, match events and
+  home team changes. The two substitutes windows are hidden by default. The layout is saved for the next match.
+- Tactics Setup can start a match either way. A simulation starts at the fastest speed. The bar switches between the
+  two at any time without changing the match, its speed or its pause state.
+- Formations are the ones the engine fixes at kick-off (`LiveMatchFrame.Formations`), drawn at the slot places of
+  Positioning AI #12 §3.1.1, home from the left and away from the right.
+- **Not available:** goal scorers, because the engine records the last player in control, who need not be the scorer; and
+  per-player match figures beyond cards and substitutions, because no producer publishes them. Career fixtures are resolved without a live match feed, so this screen serves the demo match only
+  until interactive career matches exist (roadmap D-11).
+- **Approved by the owner on December 29, 2026:** the new wording and the present team colours. The colours will later follow the uniforms that the teams wear ([open-issues.md](open-issues.md#team-uniform-colours)).
+- **Due:** B8/B10 frame times on the pinned host.
+
 ### P6 — Integration, cert & closed-loop scenario
 - A `#19 ScenarioRunner` cross-spec scenario: boot via `MatchSession`, inject a scripted
   tick-stamped command sequence through the queue, assert (a) two runs with the same `MatchSetup` + same
@@ -713,34 +755,154 @@ These pages follow the [PM-2 UGUI release recorded by T1](ui-toolkit-presentatio
 
 | Screen id | Screen | Navigation and data |
 | --- | --- | --- |
-| 10 | Career Squad | The Squad tab opens the managed roster and the automatic starting XI preview. The Home tab or Escape returns to Career Home. |
-| 11 | Career Availability | The Availability tab opens the active injuries and league suspensions, with their remaining days or matches. The Home tab or Escape returns to Career Home. |
+| 10 | Career Squad | The Squad tab opens the managed roster with its injuries, league suspensions and automatic starting XI. The Home tab or Escape returns to Career Home. |
+| 11 | Retired | Career Availability until December 31, 2026. Squad's filters and status column replace it. The id is not used again. |
 
-Both screens register a read-only `CareerSquadViewModel` with a null dispatcher. The worker
+Squad registers a read-only `CareerSquadViewModel` with a null dispatcher. The worker
 projects the career's progression roster and current medical and league discipline state.
 The automatic XI reflects the availability and attributes at the time of inspection.
 #30 applies its day steps before kickoff, including on the current fixture day, so recovery,
 new injuries or progression can change who starts. When the filtered roster requires an emergency
 selection, the preview identifies the absence and explains why that player appears in the XI.
-The availability view uses localized quantity labels with typed integer values.
+Absence labels are localized, with typed quantities and dates.
 
 **Mockup layout (December 27, 2026).** Main Menu, New Career, Load Career and the four season pages use
 the shell in `docs/design/ui-mockups/`: a fixed top bar, a grid of cards that each scroll on their own,
 and a footer line. It is still UGUI; the UI Toolkit release order above is unchanged.
 
-- The season bar holds the club, the Home, Fixtures, Squad and Availability tabs, the day, the Menu button
-  and the progress action. Fixtures is a state of Career Home (screen id 5), not a new screen id.
+- The season bar holds the club, the Home, Squad, Fixtures, Transfers and Finances tabs, the date, the Menu button
+  and the progress action. Fixtures, Transfers and Finances are states of Career Home (screen id 5), not new screen ids.
+- **Squad (owner, December 31, 2026)** is one table with the player's details beside it. The first columns are the place in the tactic, position, name,
+  age, current and potential ability in stars, condition, wage per period, contract length and status. The starters come first, in the formation's order.
+  - The place in the tactic is a role of the automatic lineup's formation, such as LB. When two starters have one role, their side tells them apart:
+    LCB and RCB, LCM and RCM, LST and RST. It is blank for a player who is not picked. A career has no tactic of the player's own yet, so the formation
+    is always `STAGE0_FORMATION` (4-4-2). When careers get Tactics Setup, the column has to read that tactic, with substitutes' places as well.
+  - Optional columns: estimated value (#31's `ValuePlayer`), training fatigue, training focus, injuries in this career, league yellow cards towards
+    the next ban, weaker foot (1 to 5) and each of the 31 attributes.
+  - A column heading sorts by that column and a second click reverses it. Place, position, name, age, contract and training focus start with the lowest, the other columns with
+    the highest. When the sorted column is removed, the list returns to its first order.
+  - One position filter and one of Available, Injured and Suspended can be on together. Each button shows its count in the whole squad, a second
+    click switches it off, and All clears both. A career starts with everyone listed.
+  - Status is blank for an available player. Otherwise it reads "Injured, back about 12/21/2026" or "Banned, 1 match". The date is today plus the
+    recovery days left. Career Home's Needs attention uses the same date.
+  - The stars are a fixed scale: `half stars = round(ability × 10 / 10000)`, at least one. *Worked example:* ability 6066 gives 6 half stars, 3.0 of 5.
+    The details repeat the rating in words. Potential is the exact value; scouting may later turn it into an estimate.
+  - The details list the attributes by group. Goalkeeping appears only for goalkeepers.
+- **Player data still to build.** The details name these as "Not available yet". They become columns when they exist. The Columns window repeats the list.
+
+  | Data | What it needs |
+  | --- | --- |
+  | Shirt number, height, personality | New fields in the player record (#27) and in the save; personality belongs to #33 |
+  | Nationality | A field in the player record and in the save, set when a player is created, with a nation from #36 |
+  | Preferred foot | The record has a weak-foot rating but not which foot is stronger |
+  | Appearances, goals, assists, average rating, form | Per-player match records, which career matches do not keep today (#37 is the statistics specification) |
+  | Match sharpness | No owner yet; the career has condition and training fatigue |
+  | Morale | #33 Personalities, Morale & Squad Dynamics is approved but not built |
+  | Wages by player | #31 gives every player the same starting wage and length, so these columns are equal until contracts are negotiated |
+- **Tables with the player's own columns (owner, December 31, 2026).** This covers the squad table, the league table and the fixture list.
+  - By mouse: drag a heading to move its column, drag its right edge to resize it, double-click that edge for the automatic width, and right-click a
+    heading for the Columns window. A click still sorts the squad. By keyboard the
+    arrow keys move between the headings and only Enter or Space sorts.
+  - The Columns link in the card's heading opens the same window. It does everything without a mouse: add, remove, move left or right, narrower,
+    wider, automatic width, and reset the table.
+  - The column that names the row (player, club or opponent) can be moved but not removed.
+  - A column has an automatic width until the player sets one. Automatic columns share spare room in proportion to their usual widths, or shrink to
+    their smallest. When that is not enough, the table scrolls sideways: by its thumb, a sideways wheel, Shift with the wheel, or the Left and Right
+    arrow keys while a row or the card has focus. *Worked example:* columns of 100, 200 and 100 in 800 pixels become 200, 400 and 200.
+  - The arrangement is kept per table in the computer's settings (`PlayerPrefs`, `SystemXI.Columns.*`), not in the save. It applies to every career.
+    A saved column that a later version no longer has is left out.
+  - `ColumnLayout` and `CareerTables` (client-app) hold the rules and the columns. `S0ColumnTable` and `S0TableView` draw them.
+  - Not covered yet: the Match View line-ups, which have three columns, and New Career's preview of the starting eleven. The line-ups are to be decided
+    with the Match View review.
+- Transfers says that buying and selling is not available yet. Finances shows the career's money and contracts as
+  read-only text; the full pages of §5-P8 replace both.
 - The coordinator accepts save, progress and quit only on Career Home, so using one from another tab
   returns to Home first.
 - Menu holds the three manual saves and the return to Main Menu. Escape or a click outside closes it.
 - When the columns do not fit (a narrow window or 200% text), the cards stack and the page scrolls.
-- Left out because the career does not have the data or feature: calendar dates, form, club crests
-  (initials instead), scores before the latest round, Options, Transfers and Finances.
+- **Dates (owner, December 30, 2026).** World day 0 is July 1, 2026 and every screen shows month/day/year. `CareerDate`
+  converts by whole-number arithmetic, never from the computer's clock. Rounds are still seven days apart, so matches fall
+  on Wednesdays until PM-3's calendar.
+- **Season names (owner, December 31, 2026).** A season is named by the years of its first and last round: "2026/27", or "2028" when both are in one
+  year. The top bar, status line, Menu, Load career and Fixtures use the name. The saved season number does not change. A save written before the
+  sidecar recorded these days shows its date without a season name.
+- **Season length.** A season is 37 weeks plus a 56-day break (`SeasonBreakDays`), 315 days, so each one starts about seven weeks earlier in the year:
+  2026/27, 2027/28, then "2028". PM-3's calendar has to settle this.
+- **Form** is a club's last five results of the season, latest on the left (owner, December 30, 2026), which the legend says.
+  The letters carry the meaning; their colours repeat it.
+- **Scores** come from the saved season (#30 FR-SN-035), so a load changes nothing on Career Home. In Fixtures and Calendar every
+  played match shows its score, home side first, in the colour of the result.
+- **Coloured places (owner, December 30, 2026).** Rows are coloured by what a place leads to: first the top European cup, 2nd to
+  4th the other European cups, then from the bottom two relegated clubs and two in a play-off above them. The legend under the
+  table names each colour with its places, so colour is never the only cue. The counts follow the real league and are
+  provisional (`[EST]`, `ClientAppConstants`). No competition acts on them yet, and the legend says so. #43 will own them.
+- **The board's target has no line in the table,** because a line could be read as the split of the league into two phases. It
+  stays in Needs attention. For the same reason the managed club's row is lighter and bold, without an outline.
+- **Badges** are placeholders for crests: initials on the mockup's colour for that club id
+  ([club profile design](club-profile-design.md#crests)). The screens do not follow the club's colours yet (step CP2a there).
+- Needs attention names up to three absent players and counts the rest.
+- Left out because the career does not have the data or feature: club crests, and goalscorers ("Not available yet").
+- The mockup's typefaces (PT Sans Narrow, IBM Plex Sans) are not in the project; the client uses its built-in font.
+
+**Fixtures (owner review, December 31, 2026).** This replaces the mockup's list; the mockup's opponent card stays on the right.
+
+- The list is 728 px wide at 100% text, and the match details take the rest of the window. Columns: score, opponent with its badge, home or away,
+  matchday, date. The score is green when won, yellow when drawn and red when lost, and the details name the outcome in words, so colour is not the only cue.
+  The next match says "Next". The list opens on it.
+- Home, Away and All filter by venue. One checkbox per competition filters by competition. National cup and European cups are disabled until #43 has them.
+- The arrows page through the seasons, with up to ten finished ones (#30 FR-SN-036), and the heading gives the final place. Both clubs' places in the
+  details of a played match are the ones after that matchday, as in its headline; an upcoming match shows today's.
+- **Calendar** is a month, Sunday to Saturday, in the same panel. A match day shows the opponent's badge and name, home or away, and the score on a
+  tint of its result; the details name the outcome in words. "Next" marks the next match and an outline marks today. Choosing a match day opens its details.
+- Its arrows move by month, from the first month of the oldest finished season to the last month of the current one, and Today returns to the current date.
+  The venue and competition filters apply here too. The date in the top bar opens the calendar on today from every season tab.
+- **A played match** shows goalscorers, best performers (player, rating, highlights), media coverage and match statistics. Everything but the
+  headlines says "Not available yet" and depends on the [fast match simulation design](fast-match-sim-design.md), section 8.
+- **Media coverage** is up to three headlines that `CareerMatchCoverage` writes from the saved scores: the result, the move in the table and the current run of
+  results. They are not saved and change nothing in the career. The media system (#35) replaces them.
+- **An upcoming match** compares the two clubs' places, form, points and goals scored and conceded per match.
+- "Match details" on Home opens the latest match here. When the page is stacked it scrolls to the details, because the list is above them. The Fixtures tab opens a stacked page at the top.
+
+**Load career (owner review, December 31, 2026).**
+
+- Load career is still its own screen, but its content is a window in the middle of it: up to 760 px wide at 100% text and as
+  tall as its cards. It scrolls when it does not fit. Escape and Back return to the Main Menu.
+- Each slot has one card: club badge and name, season, date, matches played, place in the table (none before the first match),
+  slot name and when it was saved. An empty slot has no buttons.
+- A save that cannot be loaded has a "Cannot be loaded" mark, the reason and no Load button. Its career facts still show when they
+  can be read.
+- **Saved** is the save file's last-write time in the computer's own time zone. It is only shown: a copied file has a new time, so the
+  write sequence still decides which save is the latest (D-P7-2).
+- **Delete** opens a question that names the save, with the focus on Cancel. It is permanent and works for every slot, including
+  the autosave and saves that cannot be loaded. It deletes only the save that the question named, compared by the SHA-256 of
+  the file: if another copy of the game has replaced it meanwhile, nothing is deleted and the screen asks the player to look again. Every write and delete holds
+  `careers.lock` in the save folder, so two running games take turns. `CareerSaveSlots.Delete` removes the leftovers of interrupted writes first, because the
+  next start would restore the save from them. If the save file is in use, the save stays loadable and the screen says why.
+  If only the small file that describes the save is in use, the save is gone and the screen says so. The slot stays listed as damaged, with its Delete button, until
+  that file is gone too.
+  An overwrite that stopped halfway, because another running game died, can leave the previous career's description, or none, beside the new save.
+  Delete therefore finishes or undoes such an overwrite before anything else, whether the slot reads loadable, incompatible or damaged. If that
+  changes what the slot holds, nothing is deleted: the slot is listed again and waits for a new confirmation. If a file in use prevents the repair,
+  the delete fails. A description that fits no save is set aside, so the slot reads damaged and can then be deleted.
+
+**Main Menu and club details (owner review, December 29, 2026).**
+
+- One action is highlighted in the mockup's green: Continue career when a save can be loaded, otherwise New
+  career. Nothing is highlighted until the saves are read. The emblem uses the same green.
+- Options, Credits and Exit game open a pop-up. Escape or a click outside closes it. Exit game asks first,
+  and its focus starts on Cancel. All three are disabled while a career operation runs.
+- Options has full screen and text size (100, 125, 150, 175 or 200%). The size is a client setting, not part
+  of a save. The text scale is fixed for the life of the shell, so a new size reloads the scene. High contrast
+  and Colour-blind-safe colours are left out: the client has no such palettes.
+- The New Career club panel also has places for division, founding date, uniforms, rivals, last season, trophies, facilities and media prediction. They say
+  "Not available yet" until the [club profile design](club-profile-design.md) is built. The starting money is real.
+- New Career shows the selected club's outlook in words, board target, squad strength, average age and
+  starting eleven. The eleven is the one `SquadRating` says the club would field, strongest player first.
 
 **Pinned-host checks.** Compile in Unity 6000.4.9f1. From the tracked career scene
-at 100% and 200% text scale, use Tab and Shift+Tab to reach both tabs, Enter to open each page,
-and arrow keys to read the complete lists. Exercise the Home tab and Escape separately and check visible
-focus is on the Home tab afterwards. Reopen each page and verify the title, readable rows, current
+at 100% and 200% text scale, use Tab and Shift+Tab to reach the Squad tab, its filters and its column headings, Enter to use them,
+and arrow keys to move through the players. Exercise the Home tab and Escape separately and check visible
+focus is on the Home tab afterwards. Reopen the page and verify the title, readable rows, current
 data and Career Home visibility. Check entry focus on New Career, Load Career and Career Home and
 record the editor log and observed results before closing checklist item 1.
 
@@ -759,7 +921,7 @@ authority the code below implements:
 | ID | Decision | Implementation consequence |
 |---|---|---|
 | **D-P7-1** new-game options | The world seed is generated; the player picks a club from the generated league; the board objective is the bootstrap default (top half). No seed entry in Early Access. | `NewCareerSetup.Prepare(seed)` / `Select(club)` / `Start()`. The seed is a parameter: the host binding supplies entropy, this assembly reads no clock and no `System.Random`. |
-| **D-P7-2** save promise | One autosave slot, written when a career is created and after every played round and every season roll, plus three manual slots. **Continue** loads the most recently written loadable slot directly; **Load** opens a picker. | `CareerSaveSlots` (four slots; `.tdsave` + client-owned `.slot` sidecar; store-wide monotonic write sequence decides "latest" without clock or file timestamps; since v0.45 a load refuses a save that no longer matches its sidecar's recorded digest, and the slot is marked Damaged). `CareerSession` autosaves; `LoadCareerSource.TryContinue/TryLoad`. |
+| **D-P7-2** save promise | One autosave slot, written when a career is created and after every played round and every season roll, plus three manual slots. **Continue** loads the most recently written loadable slot directly; **Load** opens a picker, where a save can also be deleted (owner, December 31, 2026). | `CareerSaveSlots` (four slots; `.tdsave` + client-owned `.slot` sidecar; store-wide monotonic write sequence decides "latest" without clock or file timestamps; since v0.45 a load refuses a save that no longer matches its sidecar's recorded digest, and the slot is marked Damaged). `CareerSession` autosaves; `LoadCareerSource.TryContinue/TryLoad`. |
 | **D-P7-3** progress semantics | **Day-granular.** The primary action advances one day; the match appears when its day arrives. | `CareerProgress.NextAction` — exactly one legal action, derived from #30's own guards (table below). |
 | **D-P7-4** mandatory blockers before progress | **None.** The lineup is the existing auto-selection (`LineupSelector` behind #30's availability filter). Progress is disabled only while an operation is running. | `CareerSession.IsBusy` / `CareerHomeViewModel.IsProgressBlocked`. |
 | **D-P7-5 = D-10** incompatible-save promise | **Saves are breakable through PM-3** (roadmap C4 / D6 / D-10, decided October 18, 2026). *Extended November 3, 2026 (roadmap D-10, v0.86): breakable until the owner's release-readiness checkpoint (D-14; no Early Access planned).* A format-version bump rejects older saves under D-10. General migration remains parked under #50. | For the one-off #43 T1 exception approved by the owner, a slot is `Ready` when its sidecar records the current v9 frame and matching nested versions, or the supported v8 league frame and matching v8 nested versions. Loading v8 supplies the implicit league binding, and the next save writes v9. Unsupported frame or nested versions are `Incompatible`. Those slots are listed and can be overwritten. Load and Continue skip them. A Ready slot whose save fails to decode is marked `Damaged` and no longer qualifies for Continue. [Season save compatibility](../specs/season-competition-loop/appendices.md) |
@@ -1244,6 +1406,18 @@ is built to avoid.
 ## Version History
 
 | Version | Date | Notes |
+| 0.60 | 2026-12-31 | §5-P7: Codex review of `c6db8cd5` — Delete refuses a save whose description belongs to another save and repairs the slot; arrow keys move between column headings without sorting. |
+| 0.61 | 2027-01-01 | §5-P7: Codex review of `8a42cb96` — Delete finishes an interrupted overwrite before it compares the slot, also for incompatible and damaged slots. |
+| 0.59 | 2026-12-31 | §5-P7: owner request — columns can be added, removed, moved and resized in the squad table, the league table and the fixture list; Squad's first column is the place in the tactic, and value, fatigue, training focus, injuries, yellow cards, weaker foot and all attributes become optional columns. |
+| 0.58 | 2026-12-31 | §5-P7: owner review of Squad — one sortable table with filters, stars, status and player details replaces the Players and Availability views; screen id 11 is retired; absences show the expected return date. Table of player data still to build. |
+| 0.57 | 2026-12-31 | §5-P7: the owner replaced the week list with a month calendar and season numbers with years. Codex review of `bbf728ce`: places in the details are the ones after the matchday, Delete compares the save's contents under a lock, and a leftover file can be deleted from the picker. |
+| 0.56 | 2026-12-31 | §5-P7: Fixtures rebuilt after the owner's review: column order, coloured scores, competition checkboxes, past seasons, best performers and media coverage. Delete checks the save again before it removes it. |
+| 0.55 | 2026-12-31 | §5-P7, D-P7-2: Load career is a centred window with one card per save, the reason a save cannot be loaded, and Delete with a confirmation (owner). |
+| 0.54 | 2026-12-30 | §5-P7: every played fixture shows its score, also after a load; form is latest on the left (owner). |
+| 0.53 | 2026-12-30 | §5-P7: owner review of Career Home — the mockup's tabs with Availability as a view of Squad, Transfers and Finances pages, dates, form, named absences, links, and table places coloured for Europe and relegation instead of the board target line. |
+| 0.52 | 2026-12-29 | §5-P7: New Career club panel gains sections for club data, with placeholders until the [club profile design](club-profile-design.md) is built. |
+| 0.51 | 2026-12-29 | §5-P7: owner review of Main Menu and New Career — green highlight, Options, Credits, Exit game and the club details. |
+| 0.50 | 2026-12-28 | §5-P5b: owner direction for Match View — full-window pitch with round players and drop-downs, or movable windows while simulating. |
 | 0.49 | 2026-12-27 | §5-P7: the career screens follow the mockups' shell and card grid; record what differs from the mockups and which receipts are for the older layout. |
 | 0.48 | 2026-12-21 | §5-P7: record the passing pinned-host checks for the Squad and Availability screens at `1b7c8810`. |
 | 0.47 | 2026-12-21 | §5-P7: allocate screen ids 10 and 11, record the merged UGUI release and define the pinned-host smoke checks. |

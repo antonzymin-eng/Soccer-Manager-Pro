@@ -13,6 +13,11 @@
 //          5 s deadline; and every case runs under de-DE (v2.6).
 //          v2.7: a table that scrolls in its own list, with the heading outside that list, passes at any page position;
 //          a table whose own list cannot reach its last rows fails; and the club list and Menu popup clicks work.
+//          v2.8: the heading states no range, so a gap in the row numbers must fail; rows have an eleventh cell for form.
+//          v2.11: a table whose first column is the club, and one with a column removed, must each fail on every row; and the
+//          player's own column arrangement is out of the settings while the client builds its tables and back afterwards.
+//          v2.12: the same holds when the driver is started with real arguments, in a process of its own, and the run is
+//          refused or the game is closed before the driver begins; a start without -probeDir never takes the arrangement.
 //          Compiled only by tools/pm2-acceptance/check-driver.sh; the .txt extension keeps Unity and the gate away.
 using System;
 using System.Collections.Generic;
@@ -70,12 +75,12 @@ public static class Harness
             rows.transform.parent = window.transform;
             list.viewport = wrt; list.content = (RectTransform)rows.transform; list.Range = listRange.Value;
         }
-        Row(rows.transform, 360, 20, "Pos", "Club", "P", "W", "D", "L", "GF", "GA", "GD", "Pts");
+        Row(rows.transform, 360, 20, "Pos", "Club", "P", "W", "D", "L", "GF", "GA", "GD", "Pts", "Form");
         var cells = new List<List<Text>>();
         var ys = new List<float>();
         for (int i = 0; i < order.Length; i++) ys.Add(330 - rowHeight * i);
         if (reverseY) ys.Reverse();
-        for (int i = 0; i < order.Length; i++) { int p = order[i]; cells.Add(Row(rows.transform, ys[i], rowHeight - 5, p.ToString(), "Club " + p, "1", "0", "0", "1", "0", "1", "-1", (30 - p).ToString())); }
+        for (int i = 0; i < order.Length; i++) { int p = order[i]; cells.Add(Row(rows.transform, ys[i], rowHeight - 5, p.ToString(), "Club " + p, "1", "0", "0", "1", "0", "1", "-1", (30 - p).ToString(), "")); }
         mutate?.Invoke(cells);
         mutateHeading?.Invoke(headingText);
 
@@ -111,42 +116,47 @@ public static class Harness
         return failures;
     }
 
-    public static int Main()
+    public static int Main(string[] args)
     {
+        if (args.Length > 0) return HarnessColumns.Start();   // started by StartsGiveItBack, as the player would be
         // v2.6: run every case under a comma-decimal culture, so no check depends on the host's locale.
         ScreenCapture.Reset();
         var german = new System.Globalization.CultureInfo("de-DE");
         System.Globalization.CultureInfo.CurrentCulture = german;
         System.Globalization.CultureInfo.DefaultThreadCurrentCulture = german;
         int[] inOrder = { 1, 2, 3, 4, 5, 6, 7, 8 };
-        bool ok = Run("in order", "Positions 1 to 8 of 20", inOrder) == 0
-            & Run("rows 1 and 2 swapped", "Positions 1 to 8 of 20", new[] { 2, 1, 3, 4, 5, 6, 7, 8 }) > 0
-            & Run("heading names 9 rows", "Positions 1 to 9 of 20", inOrder) > 0
-            & Run("page starts at 9", "Positions 9 to 16 of 20", new[] { 9, 10, 11, 12, 13, 14, 15, 16 }) > 0
-            & Run("first club cell hidden", "Positions 1 to 8 of 20", inOrder, mutate: c => c[0][1].gameObject.activeInHierarchy = false) > 0
-            & Run("first club cell transparent", "Positions 1 to 8 of 20", inOrder, mutate: c => c[0][1].color = new Color(0, 0, 0, 0)) > 0
-            & Run("tall page, scrolling reveals every row", "Positions 1 to 8 of 20", inOrder, rowHeight: 60f, scrollRange: 200f) == 0
-            & Run("tall page, last rows never reachable", "Positions 1 to 8 of 20", inOrder, rowHeight: 60f, scrollRange: 0f) > 0
-            & Run("truncated club cell (no failed check)", "Positions 1 to 8 of 20", inOrder,
+        bool ok = Run("in order", "League table", inOrder) == 0
+            & Run("rows 1 and 2 swapped", "League table", new[] { 2, 1, 3, 4, 5, 6, 7, 8 }) > 0
+            & Run("a position is missing", "League table", new[] { 1, 2, 3, 4, 6, 7, 8, 9 }) > 0
+            & Run("page starts at 9", "League table", new[] { 9, 10, 11, 12, 13, 14, 15, 16 }) > 0
+            & Run("first club cell hidden", "League table", inOrder, mutate: c => c[0][1].gameObject.activeInHierarchy = false) > 0
+            & Run("first club cell transparent", "League table", inOrder, mutate: c => c[0][1].color = new Color(0, 0, 0, 0)) > 0
+            & Run("tall page, scrolling reveals every row", "League table", inOrder, rowHeight: 60f, scrollRange: 200f) == 0
+            & Run("tall page, last rows never reachable", "League table", inOrder, rowHeight: 60f, scrollRange: 0f) > 0
+            & Run("truncated club cell (no failed check)", "League table", inOrder,
                   mutate: c => c[0][1].cachedTextGenerator = new TextGenerator { characterCountVisible = 0 },
                   after: HarnessV24.TruncationIsIncomplete) == 0;
-        ok &= Run("rows laid out bottom to top, hierarchy in order", "Positions 1 to 8 of 20", inOrder, reverseY: true) > 0
-            & Run("truncated heading (no failed check)", "Positions 1 to 8 of 20", inOrder,
+        ok &= Run("rows laid out bottom to top, hierarchy in order", "League table", inOrder, reverseY: true) > 0
+            & Run("truncated heading (no failed check)", "League table", inOrder,
                   mutateHeading: h => h.cachedTextGenerator = new TextGenerator { characterCountVisible = 0 },
                   after: HarnessV24.TruncationIsIncomplete) == 0
-            & Run("truncated cell is captured when detected", "Positions 1 to 8 of 20", inOrder, rowHeight: 60f, scrollRange: 200f,
+            & Run("truncated cell is captured when detected", "League table", inOrder, rowHeight: 60f, scrollRange: 200f,
                   mutate: c => { c[7][1].cachedTextGenerator = new TextGenerator { characterCountVisible = 2 }; HarnessV25.FlaggedCell = c[7][1]; },
                   after: HarnessV25.ScreenshotTakenAndScrollRestored, viaUpdate: true) >= 0;
         ok &= HarnessV25.LastScreenshotOk;
         // Eight rows 60 apart are 480 high, so the 200-high list must scroll 280 to show the last one.
-        ok &= Run("own list, heading outside it", "Positions 1 to 8 of 20", inOrder, rowHeight: 60f, listRange: 280f) == 0
-            & Run("own list, page scrolls too", "Positions 1 to 8 of 20", inOrder, rowHeight: 60f, scrollRange: 100f, listRange: 280f) == 0
-            & Run("own list that cannot reach the last rows", "Positions 1 to 8 of 20", inOrder, rowHeight: 60f, listRange: 100f) > 0
-            & Run("own list, truncated cell captured", "Positions 1 to 8 of 20", inOrder, rowHeight: 60f, listRange: 280f,
+        ok &= Run("own list, heading outside it", "League table", inOrder, rowHeight: 60f, listRange: 280f) == 0
+            & Run("own list, page scrolls too", "League table", inOrder, rowHeight: 60f, scrollRange: 100f, listRange: 280f) == 0
+            & Run("own list that cannot reach the last rows", "League table", inOrder, rowHeight: 60f, listRange: 100f) > 0
+            & Run("own list, truncated cell captured", "League table", inOrder, rowHeight: 60f, listRange: 280f,
                   mutate: c => c[7][1].cachedTextGenerator = new TextGenerator { characterCountVisible = 2 }, viaUpdate: true) >= 0;
+        ok &= Run("club column moved first", "League table", inOrder, mutate: c => { foreach (var row in c) (row[0].text, row[1].text) = (row[1].text, row[0].text); }) >= inOrder.Length
+            & Run("a column is removed", "League table", inOrder, mutate: c => { foreach (var row in c) row[10].transform.parent.RemoveLastChild(); }) >= inOrder.Length;
+        ok &= HarnessColumns.PlayersArrangementIsSetAsideAndRestored();
+        ok &= HarnessColumns.StartsGiveItBack();
         ok &= HarnessV27.Cases();
         ScreenCapture.Reset(); ScreenCapture.WriteDelayFrames = int.MaxValue;   // the file never arrives
-        Run("screenshot never written", "Positions 1 to 8 of 20", inOrder, rowHeight: 60f, scrollRange: 200f,
+        Run("screenshot never written", "League table", inOrder, rowHeight: 60f, scrollRange: 200f,
             mutate: c => { c[7][1].cachedTextGenerator = new TextGenerator { characterCountVisible = 2 }; HarnessV25.FlaggedCell = c[7][1]; },
             after: HarnessV25.MissingScreenshotRecorded, viaUpdate: true);
         ok &= HarnessV25.LastMissingOk;
@@ -158,6 +168,69 @@ public static class Harness
         ok &= HarnessRoll.Cases();
         Console.WriteLine(ok ? "HARNESS OK" : "HARNESS MISMATCH");
         return ok ? 0 : 1;
+    }
+}
+
+/// <summary>v2.11: the run reads the client's own columns, whatever the player has arranged.</summary>
+public static class HarnessColumns
+{
+    public static bool PlayersArrangementIsSetAsideAndRestored()
+    {
+        const string Key = "SystemXI.Columns.League", Arranged = "the player's arrangement";
+        const BindingFlags S = BindingFlags.NonPublic | BindingFlags.Static, F = BindingFlags.NonPublic | BindingFlags.Instance;
+        var T = typeof(CareerAcceptanceProbe);
+        PlayerPrefs.SetString(Key, Arranged);
+        T.GetMethod("SetColumnsAside", S).Invoke(null, null);
+        bool untouched = PlayerPrefs.GetString(Key, "") == Arranged;   // no -careerProbe argument: an ordinary start of the game
+        T.GetMethod("TakeColumns", S).Invoke(null, null);
+        bool aside = !PlayerPrefs.HasKey(Key);
+        var probe = new GameObject("p").AddComponent<CareerAcceptanceProbe>();
+        string dir = Path.Combine(Path.GetTempPath(), "probe-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(dir);
+        T.GetField("_dir", F).SetValue(probe, dir);
+        T.GetMethod("RestoreColumns", F).Invoke(probe, null);
+        bool back = PlayerPrefs.GetString(Key, "") == Arranged;
+        PlayerPrefs.DeleteKey(Key);
+        T.GetMethod("TakeColumns", S).Invoke(null, null);
+        T.GetMethod("RestoreColumns", F).Invoke(probe, null);
+        bool none = !PlayerPrefs.HasKey(Key);   // a player without an arrangement gets none
+        Console.WriteLine($"ordinary start untouched={untouched} set aside={aside} restored={back} none stays none={none}");
+        return untouched && aside && back && none;
+    }
+
+    private const int Kept = 10, Lost = 20;
+
+    /// <summary>v2.12: one start of the game with this process's arguments, closed right after the driver's own start.</summary>
+    public static int Start()
+    {
+        const string Key = "SystemXI.Columns.League", Arranged = "the player's arrangement";
+        const BindingFlags S = BindingFlags.NonPublic | BindingFlags.Static;
+        var T = typeof(CareerAcceptanceProbe);
+        PlayerPrefs.SetString(Key, Arranged);
+        T.GetMethod("SetColumnsAside", S).Invoke(null, null);
+        bool taken = !PlayerPrefs.HasKey(Key);
+        T.GetMethod("Boot", S).Invoke(null, null);
+        bool refused = Application.QuitCode == 2;
+        if (!refused) Application.Quit();
+        bool kept = PlayerPrefs.GetString(Key, "") == Arranged;
+        return (kept ? Kept : Lost) + (taken ? 1 : 0) + (refused ? 2 : 0);
+    }
+
+    public static bool StartsGiveItBack()
+    {
+        string used = Path.Combine(Path.GetTempPath(), "probe-" + Guid.NewGuid().ToString("N")), fresh = used + "-new";
+        Directory.CreateDirectory(used); File.WriteAllText(Path.Combine(used, "season.result"), "PASS");
+        int refused = StartWith("-careerProbe", "season", "-probeDir", used), closed = StartWith("-careerProbe", "season", "-probeDir", fresh);
+        int noDirectory = StartWith("-careerProbe", "season");
+        Directory.Delete(used, true); Directory.Delete(fresh, true);
+        Console.WriteLine($"used directory={refused} closed early={closed} no directory={noDirectory}");
+        return refused == Kept + 1 + 2 && closed == Kept + 1 && noDirectory == Kept;
+    }
+
+    private static int StartWith(params string[] args)
+    {
+        var start = new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath);
+        foreach (string a in args) start.ArgumentList.Add(a);
+        using (var p = System.Diagnostics.Process.Start(start)) { p.WaitForExit(); return p.ExitCode; }
     }
 }
 

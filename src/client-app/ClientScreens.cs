@@ -1,6 +1,7 @@
 // File:     src/client-app/ClientScreens.cs
 // Created:  2026-08-07
-// Modified: 2026-12-21
+// Modified: 2026-12-31 (Career Availability removed)
+// Modified (prior): 2026-12-21
 // Modified (prior): 2026-11-05 (§5-P8 Transfers and ClubFinances)
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P5a / §5-P5b (the four match screens),
@@ -51,11 +52,8 @@ namespace TacticalDirector.ClientApp
         /// <summary>Club Finances: the managed club's read-only #40 view (§5-P8).</summary>
         public static readonly ScreenId ClubFinances = new ScreenId(ClientAppConstants.SCREEN_ID_CLUB_FINANCES);
 
-        /// <summary>Career Squad: the current roster and automatic starting-XI preview.</summary>
+        /// <summary>Career Squad: the current roster, its availability and the automatic starting-XI preview.</summary>
         public static readonly ScreenId CareerSquad = new ScreenId(ClientAppConstants.SCREEN_ID_CAREER_SQUAD);
-
-        /// <summary>Career Availability: current injuries and league suspensions.</summary>
-        public static readonly ScreenId CareerAvailability = new ScreenId(ClientAppConstants.SCREEN_ID_CAREER_AVAILABILITY);
     }
 }
 
@@ -65,4 +63,5 @@ namespace TacticalDirector.ClientApp
 // | 1.1     | 2026-10-18 | —      | §5-P7: CareerHome, NewCareer, LoadCareer.                      |
 // | 1.2     | 2026-11-05 | —      | §5-P8: Transfers, ClubFinances.                                |
 // | 1.3 | 2026-12-21 | — | Add the PM-2 Squad and Availability screen identities. |
+// | 1.4 | 2026-12-31 | — | Remove Career Availability: Squad's filters and status column replace it. |
 #endregion

@@ -1,6 +1,9 @@
 // File:     src/season-save/SeasonState.cs
 // Created:  2026-07-25
-// Modified: 2026-07-25
+// Modified: 2026-12-31 (ERR-030-064: finished seasons name the career's clubs)
+// Modified (prior): 2026-12-31 (FR-SN-036: finished seasons)
+// Modified (prior): 2026-12-30 (ERR-030-062: scores on played fixtures)
+// Modified (prior): 2026-07-25
 // Author:   —
 // Spec:     Season & Competition Loop #30 §2.2 (data structures), §3.4/§3.5, Appendix B (byte layout),
 //           FR-SN-013b/019/028/032, KD-5/KD-7; Code Standards #20
@@ -19,6 +22,7 @@
 // the SeasonLoop command API must be the marshaling point — the UI thread reads a SeasonViewModel
 // snapshot (which copies, see SeasonViewModel.From) and never touches SeasonState directly.
 
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 
 namespace TacticalDirector.SeasonSave
@@ -37,6 +41,7 @@ namespace TacticalDirector.SeasonSave
     {
         private readonly int[] _clubIds;   // ascending, canonical (Appendix B row 5)
         private readonly Fixture[] _fixtures;
+        private readonly List<SeasonRecord> _pastSeasons = new List<SeasonRecord>();
 
         /// <summary>The season seed — the permutation input the schedule was generated from.</summary>
         public ulong Seed { get; private set; }
@@ -68,6 +73,12 @@ namespace TacticalDirector.SeasonSave
         /// <summary>The board's objective and job security.</summary>
         public BoardState Board { get; private set; }
 
+        /// <summary>
+        /// The career's finished seasons, oldest first: at most <see cref="SeasonLoopConstants.PAST_SEASON_LIMIT"/>
+        /// (FR-SN-036).
+        /// </summary>
+        public ReadOnlyCollection<SeasonRecord> PastSeasons { get; }
+
         /// <summary>The number of fixtures in the schedule.</summary>
         public int FixtureCount => _fixtures.Length;
 
@@ -84,7 +95,9 @@ namespace TacticalDirector.SeasonSave
         /// <paramref name="managedClubId"/> absent from the club set; a calendar mapping no rounds or
         /// fewer rounds than the schedule spans; a table disagreeing with the club set; or a fixture
         /// naming a club outside the club set (each an incoherent-state gate — the fail-loud posture of
-        /// F2/F3).
+        /// F2/F3). Also when <paramref name="pastSeasons"/> is longer than the limit, holds a null, or is not in
+        /// ascending order of season before <paramref name="seasonNumber"/>; or a finished season that was not played by
+        /// this season's clubs, or whose goals do not fit a league table.
         /// </exception>
         public SeasonState(
             ulong seed,
@@ -94,7 +107,8 @@ namespace TacticalDirector.SeasonSave
             Fixture[] fixtures,
             LeagueTable table,
             SeasonCalendar calendar,
-            BoardState board)
+            BoardState board,
+            IReadOnlyList<SeasonRecord> pastSeasons = null)
         {
             if (clubIds == null)
             {
@@ -228,6 +242,30 @@ namespace TacticalDirector.SeasonSave
             Table = table.Clone();
             Calendar = calendar;
             Board = board;
+
+            int pastCount = pastSeasons == null ? 0 : pastSeasons.Count;
+            if (pastCount > SeasonLoopConstants.PAST_SEASON_LIMIT)
+            {
+                throw new System.ArgumentException(
+                    $"A career keeps at most {SeasonLoopConstants.PAST_SEASON_LIMIT} finished seasons; got {pastCount}.",
+                    nameof(pastSeasons));
+            }
+
+            for (int i = 0; i < pastCount; i++)
+            {
+                SeasonRecord record = pastSeasons[i];
+                int before = i + 1 < pastCount && pastSeasons[i + 1] != null ? pastSeasons[i + 1].SeasonNumber : seasonNumber;
+                if (record == null || record.SeasonNumber >= before)
+                {
+                    throw new System.ArgumentException(
+                        "Finished seasons must be in ascending order and before the current season.", nameof(pastSeasons));
+                }
+
+                RequireSeasonClubs(record);
+                _pastSeasons.Add(record);
+            }
+
+            PastSeasons = _pastSeasons.AsReadOnly();
         }
 
         /// <summary>
@@ -350,11 +388,12 @@ namespace TacticalDirector.SeasonSave
         }
 
         /// <summary>
-        /// Marks fixture <paramref name="index"/> played (the §3.4 <c>f.Played := true</c> step, by slot
-        /// replacement). KD-7: internal — SeasonLoop is the only production writer.
+        /// Marks fixture <paramref name="index"/> played with its score (the §3.4 <c>f.Played := true</c>
+        /// step, by slot replacement). KD-7: internal — SeasonLoop is the only production writer.
         /// </summary>
-        /// <exception cref="System.ArgumentOutOfRangeException">Index out of range.</exception>
-        internal void MarkFixturePlayed(int index)
+        /// <exception cref="System.ArgumentOutOfRangeException">Index out of range, or a negative goal count.</exception>
+        /// <exception cref="System.InvalidOperationException">The fixture is already played.</exception>
+        internal void MarkFixturePlayed(int index, int homeGoals, int awayGoals)
         {
             if (index < 0 || index >= _fixtures.Length)
             {
@@ -362,7 +401,81 @@ namespace TacticalDirector.SeasonSave
                     nameof(index), index, $"index must be in [0, {_fixtures.Length - 1}].");
             }
 
-            _fixtures[index] = _fixtures[index].MarkPlayed();
+            _fixtures[index] = _fixtures[index].MarkPlayed(homeGoals, awayGoals);
+        }
+
+        /// <summary>
+        /// Refuses a season whose played scores do not add up to its table (FR-SN-035). Points are not
+        /// compared: they follow from the configurable points for a win, draw and loss, not from the scores alone.
+        /// </summary>
+        /// <exception cref="System.InvalidOperationException">A club's matches, results or goals differ.</exception>
+        internal void RequireTableMatchesScores()
+        {
+            foreach (int clubId in _clubIds)
+            {
+                int played = 0, won = 0, drawn = 0, lost = 0;
+                // Wider than the table's int columns, so a corrupt save cannot wrap a sum into agreement.
+                long goalsFor = 0, goalsAgainst = 0;
+                foreach (Fixture fixture in _fixtures)
+                {
+                    if (!fixture.Played || !fixture.Involves(clubId))
+                    {
+                        continue;
+                    }
+
+                    bool isHome = fixture.HomeClubId == clubId;
+                    int scored = isHome ? fixture.HomeGoals : fixture.AwayGoals;
+                    int conceded = isHome ? fixture.AwayGoals : fixture.HomeGoals;
+                    played++;
+                    won += scored > conceded ? 1 : 0;
+                    drawn += scored == conceded ? 1 : 0;
+                    lost += scored < conceded ? 1 : 0;
+                    goalsFor += scored;
+                    goalsAgainst += conceded;
+                }
+
+                LeagueTableRow row = Table.Row(clubId);
+                if (played != row.Played || won != row.Won || drawn != row.Drawn || lost != row.Lost ||
+                    goalsFor != row.GoalsFor || goalsAgainst != row.GoalsAgainst)
+                {
+                    throw new System.InvalidOperationException(
+                        $"The played scores of club {clubId} do not add up to its table row.");
+                }
+            }
+        }
+
+        // FR-SN-036: a finished season's table is replayed from its scores, so a club that does not exist or a goal count
+        // that a table cannot hold is refused here. The club set is fixed for a career until #43 moves clubs between leagues.
+        private void RequireSeasonClubs(SeasonRecord record)
+        {
+            var goals = new long[_clubIds.Length];
+            var hasPlayed = new bool[_clubIds.Length];
+            foreach (Fixture fixture in record.Fixtures)
+            {
+                int home = System.Array.BinarySearch(_clubIds, fixture.HomeClubId);
+                int away = System.Array.BinarySearch(_clubIds, fixture.AwayClubId);
+                if (home < 0 || away < 0)
+                {
+                    throw new System.ArgumentException(
+                        $"Finished season {record.SeasonNumber} has a fixture ({fixture.HomeClubId} v {fixture.AwayClubId}) " +
+                        "with a club outside the career's club set.", "pastSeasons");
+                }
+
+                hasPlayed[home] = hasPlayed[away] = true;
+                long total = (long)fixture.HomeGoals + fixture.AwayGoals;
+                goals[home] += total;
+                goals[away] += total;
+            }
+
+            for (int i = 0; i < _clubIds.Length; i++)
+            {
+                // The sum of goals for and against bounds both columns.
+                if (!hasPlayed[i] || goals[i] > int.MaxValue)
+                {
+                    throw new System.ArgumentException(
+                        $"Finished season {record.SeasonNumber} has no usable results for club {_clubIds[i]}.", "pastSeasons");
+                }
+            }
         }
 
         /// <summary>Advances the calendar cursor one round (§3.4 tail). KD-7: internal.</summary>
@@ -430,6 +543,14 @@ namespace TacticalDirector.SeasonSave
                     nameof(nextCalendar));
             }
 
+            // FR-SN-036: the season that ends stays in the career; the oldest one makes room when the limit is reached.
+            var finished = new SeasonRecord(SeasonNumber, _fixtures, Calendar.RoundDaysCopy());
+            if (_pastSeasons.Count == SeasonLoopConstants.PAST_SEASON_LIMIT)
+            {
+                _pastSeasons.RemoveAt(0);
+            }
+
+            _pastSeasons.Add(finished);
             System.Array.Copy(nextFixtures, _fixtures, nextFixtures.Length);
             Calendar = nextCalendar;
             Table = LeagueTable.Empty(_clubIds);
@@ -447,7 +568,7 @@ namespace TacticalDirector.SeasonSave
             // passing the live members here still yields a fully independent state.
             return new SeasonState(
                 Seed, SeasonNumber, ManagedClubId, _clubIds, fixtures,
-                Table, Calendar, Board);
+                Table, Calendar, Board, _pastSeasons);
         }
 
         /// <summary>
@@ -462,6 +583,7 @@ namespace TacticalDirector.SeasonSave
                 ManagedClubId != other.ManagedClubId ||
                 _clubIds.Length != other._clubIds.Length ||
                 _fixtures.Length != other._fixtures.Length ||
+                _pastSeasons.Count != other._pastSeasons.Count ||
                 Board.JobSecurityPerMille != other.Board.JobSecurityPerMille ||
                 Board.Objective.TargetPositionOrBetter != other.Board.Objective.TargetPositionOrBetter ||
                 !Calendar.FieldsEqual(other.Calendar) ||
@@ -480,10 +602,15 @@ namespace TacticalDirector.SeasonSave
 
             for (int i = 0; i < _fixtures.Length; i++)
             {
-                Fixture a = _fixtures[i];
-                Fixture b = other._fixtures[i];
-                if (a.RoundIndex != b.RoundIndex || a.HomeClubId != b.HomeClubId ||
-                    a.AwayClubId != b.AwayClubId || a.Played != b.Played)
+                if (!_fixtures[i].FieldsEqual(in other._fixtures[i]))
+                {
+                    return false;
+                }
+            }
+
+            for (int i = 0; i < _pastSeasons.Count; i++)
+            {
+                if (!_pastSeasons[i].FieldsEqual(other._pastSeasons[i]))
                 {
                     return false;
                 }
@@ -514,4 +641,7 @@ namespace TacticalDirector.SeasonSave
 // |         |            |        | mirrors the zero-round calendar guard — its own coverage check is  |
 // |         |            |        | vacuous at maxRound = -1, so a roll could install a state Encode   |
 // |         |            |        | writes and Decode refuses.                                         |
+// | 1.5     | 2026-12-30 | —      | ERR-030-062: scores on played fixtures, checked against the table.  |
+// | 1.6     | 2026-12-31 | —      | FR-SN-036: finished seasons, added at the roll and kept by the constructor, Clone and FieldsEqual. |
+// | 1.7     | 2026-12-31 | —      | ERR-030-064 (PR #607 review): finished seasons are checked against the club set and the table's goal range. |
 #endregion

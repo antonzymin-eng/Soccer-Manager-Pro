@@ -27,6 +27,7 @@
 using System;
 using System.Collections.ObjectModel;
 using System.IO;
+using System.Linq;
 using System.Threading;
 
 using NUnit.Framework;
@@ -179,7 +180,15 @@ namespace TacticalDirector.SeasonSave.Tests
             foreach (MatchResult r in results)
             {
                 Assert.AreEqual(0, r.RoundIndex);
+                // The season keeps the same score at that fixture (FR-SN-035).
+                Fixture saved = loop.State.Fixtures.Single(
+                    f => f.HomeClubId == r.HomeClubId && f.AwayClubId == r.AwayClubId);
+                Assert.IsTrue(saved.Played);
+                Assert.AreEqual(r.HomeGoals, saved.HomeGoals);
+                Assert.AreEqual(r.AwayGoals, saved.AwayGoals);
             }
+
+            loop.State.RequireTableMatchesScores();
         }
 
         [Test]
@@ -827,4 +836,5 @@ namespace TacticalDirector.SeasonSave.Tests
 // | 1.9 | 2026-11-18 | — | Verify a real in-match cancellation and serialized replay identity from the pre-round save. |
 // | 1.10 | 2026-11-20 | — | #44 T3: require order-independent quick-sim scores and discipline. |
 // | 1.11 | 2026-12-22 | — | Pass the explicit competition registry at the save/restore seam. |
+// | 1.12 | 2026-12-30 | — | ERR-030-062: a played round keeps its scores in the season state. |
 #endregion

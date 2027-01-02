@@ -1,6 +1,10 @@
 // File:     src/client-app/tests/ClientCareerCoordinatorTests.cs
 // Created:  2026-11-03
-// Modified: 2026-12-27 (availability read from the squad snapshot, not a text block)
+// Modified: 2026-12-31 (Squad carries the injuries and bans)
+// Modified (prior): 2026-12-31 (lock file)
+// Modified (prior): 2026-12-31 (PR #607 review: delete only the confirmed save)
+// Modified (prior): 2026-12-31
+// Modified (prior): 2026-12-27 (availability read from the squad snapshot, not a text block)
 // Modified (prior): 2026-12-21
 // Modified (prior): 2026-11-19
 // Modified (prior): 2026-11-18
@@ -87,7 +91,7 @@ namespace TacticalDirector.ClientApp.Tests
                 new ScreenRegistration(ClientScreens.PostMatchReport, null, null),
                 career.HomeRegistration, career.NewRegistration, career.LoadRegistration,
                 career.TransfersRegistration, career.FinancesRegistration,
-                career.SquadRegistration, career.AvailabilityRegistration);
+                career.SquadRegistration);
             career.AttachFlow(flow);
             return flow;
         }
@@ -333,21 +337,16 @@ namespace TacticalDirector.ClientApp.Tests
             Assert.AreEqual(0, resumed.Players.Single(player => player.Id == missing.Id).StartingSlot);
             Assert.AreEqual(missing.Name, resumed.Players.Single(player => player.Id == missing.Id).Name);
             Assert.Throws<InvalidOperationException>(h.Career.Progress);
-            h.Career.CloseCareerSquad();
-
-            h.Career.OpenCareerAvailability();
-            Assert.AreEqual(ClientScreens.CareerAvailability, h.Flow.Current);
-            Assert.IsNull(h.Flow.CurrentRegistration.Dispatcher);
+            Assert.AreEqual(day, resumed.WorldDay);
             CareerSquadViewModel.Player absent = resumed.Players.Single(player => player.Id == missing.Id);
             Assert.AreEqual(1, resumed.InjuredCount);
-            Assert.AreEqual("Moderate injury (recovery days left: 4)", h.Career.ScreenText.InjuryText(in absent));
+            string returns = h.Career.ScreenText.Date("expected", day + 4);
+            Assert.AreEqual("Moderate injury, back about " + returns, h.Career.ScreenText.InjuryText(in resumed, in absent));
             Assert.AreEqual(hasSavedBan ? 1 : 0, resumed.SuspendedCount,
                 "an empty discipline tally must not list a suspension");
-            if (hasSavedBan)
-            {
-                Assert.That(h.Career.ScreenText.BanText(in absent), Does.Contain("league matches left: 2"));
-            }
-            h.Career.CloseCareerAvailability();
+            Assert.AreEqual("Injured, back about " + returns + (hasSavedBan ? "; Banned, 2 matches" : ""),
+                h.Career.ScreenText.PlayerStatus(in resumed, in absent));
+            h.Career.CloseCareerSquad();
             Assert.AreEqual(ClientScreens.CareerHome, h.Flow.Current);
             Assert.AreEqual(day, h.Career.Home.WorldDay);
             Assert.IsEmpty(h.Work);
@@ -1010,6 +1009,78 @@ namespace TacticalDirector.ClientApp.Tests
         }
 
         [Test]
+        public void DeleteSave_EmptiesTheSlot_StaysOnThePicker_AndEndsContinue()
+        {
+            using var h = new Harness();
+            h.Start();
+            Assert.Throws<InvalidOperationException>(() => h.Career.DeleteSave(Row(h, CareerSaveSlot.Autosave)), "Only the picker deletes.");
+            h.Career.QuitToMainMenu();
+            h.Career.OpenLoadCareer();
+            h.Finish();
+            Assert.Throws<InvalidOperationException>(() => h.Career.DeleteSave(Row(h, CareerSaveSlot.Manual3)), "Nothing to delete.");
+            Assert.Throws<ArgumentOutOfRangeException>(() => h.Career.DeleteSave(CareerSlotSummary.Without((CareerSaveSlot)9, CareerSlotState.Ready)));
+            Assert.IsFalse(h.Career.IsBusy);
+            h.Career.DeleteSave(Row(h, CareerSaveSlot.Autosave));
+            Assert.IsTrue(h.Career.IsBusy);
+            h.Finish();
+            Assert.IsNull(h.Career.LastError);
+            Assert.AreEqual(ClientScreens.LoadCareer, h.Flow.Current);
+            Assert.AreEqual(CareerSlotState.Empty, h.Career.Load.Slots[(int)CareerSaveSlot.Autosave].State);
+            Assert.IsFalse(h.Career.Load.CanContinue);
+        }
+
+        [Test]
+        public void AFailedDelete_KeepsTheSaveAndSaysWhy()
+        {
+            if (Path.DirectorySeparatorChar != '\\') Assert.Ignore("Only Windows refuses to delete a file in use.");
+            using var h = new Harness();
+            h.Start();
+            h.Career.QuitToMainMenu();
+            h.Career.OpenLoadCareer();
+            h.Finish();
+            using (File.Open(Path.Combine(h.Temp.Directory, "autosave.tdsave"), FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                h.Career.DeleteSave(Row(h, CareerSaveSlot.Autosave));
+                h.Finish();
+            }
+
+            StringAssert.Contains("Could not delete", h.Career.LastError);
+            Assert.IsTrue(h.Career.Load.CanContinue);
+
+            using (File.Open(Path.Combine(h.Temp.Directory, "autosave.slot"), FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                h.Career.DeleteSave(Row(h, CareerSaveSlot.Autosave));
+                h.Finish();
+            }
+
+            StringAssert.StartsWith("The save was deleted, but", h.Career.LastError);
+            Assert.IsFalse(h.Career.Load.CanContinue);
+        }
+
+        [Test]
+        public void DeleteSave_OfASlotAnotherGameReplaced_KeepsTheNewSaveAndShowsIt()
+        {
+            using var h = new Harness();
+            h.Start();
+            h.Career.QuitToMainMenu();
+            h.Career.OpenLoadCareer();
+            h.Finish();
+            CareerSlotSummary confirmed = Row(h, CareerSaveSlot.Autosave);
+            CareerSession other = CareerSession.StartNew(CareerTestSupport.WORLD_SEED + 1, CareerTestSupport.MANAGED_CLUB + 1,
+                new CareerSaveSlots(h.Temp.Directory), RoundResolutionMode.QuickSimAll);
+
+            h.Career.DeleteSave(confirmed);
+            h.Finish();
+            StringAssert.StartsWith("Nothing was deleted", h.Career.LastError);
+            Assert.AreNotEqual(confirmed.ManagedClubName, other.ManagedClubName);
+            Assert.AreEqual(other.ManagedClubName, Row(h, CareerSaveSlot.Autosave).ManagedClubName, "The picker names the new save.");
+            Assert.IsTrue(h.Career.Load.CanContinue);
+        }
+
+        private static CareerSlotSummary Row(Harness h, CareerSaveSlot slot) =>
+            h.Career.Load.Slots == null ? CareerSlotSummary.Without(slot, CareerSlotState.Ready) : h.Career.Load.Slots[(int)slot];
+
+        [Test]
         public void CancelReturnsToMenu_AndReentryRequiresFreshClubSelection()
         {
             using var h = new Harness();
@@ -1203,7 +1274,7 @@ namespace TacticalDirector.ClientApp.Tests
 
                 CollectionAssert.AreEqual(oldSave, File.ReadAllBytes(save));
                 CollectionAssert.AreEqual(oldSidecar, File.ReadAllBytes(sidecar));
-                CollectionAssert.AreEquivalent(new[] { save, sidecar }, Directory.GetFiles(h.Temp.Directory));
+                CollectionAssert.AreEquivalent(new[] { save, sidecar, Path.Combine(h.Temp.Directory, "careers.lock") }, Directory.GetFiles(h.Temp.Directory));
                 var replacement = new CareerSaveSlots(h.Temp.Directory);
                 Assert.IsTrue(replacement.TryGetLatest(out CareerSlotSummary latest));
                 Assert.AreEqual(CareerSaveSlot.Autosave, latest.Slot);
@@ -1230,7 +1301,7 @@ namespace TacticalDirector.ClientApp.Tests
             CollectionAssert.AreEqual(File.ReadAllBytes(Path.ChangeExtension(expectedSave, ".slot")), replayedSidecar);
             CollectionAssert.AreEqual(replayedSave, File.ReadAllBytes(save), "The old writer must not change the replacement save.");
             CollectionAssert.AreEqual(replayedSidecar, File.ReadAllBytes(sidecar));
-            CollectionAssert.AreEquivalent(new[] { save, sidecar }, Directory.GetFiles(h.Temp.Directory));
+            CollectionAssert.AreEquivalent(new[] { save, sidecar, Path.Combine(h.Temp.Directory, "careers.lock") }, Directory.GetFiles(h.Temp.Directory));
             h.Career.Refresh();
             Assert.IsNull(h.Career.LastError);
             Assert.AreEqual(CareerProgressAction.PlayMatchday, h.Career.Home.NextAction, "No completed round may publish after shutdown.");
@@ -1291,7 +1362,7 @@ namespace TacticalDirector.ClientApp.Tests
             var reopened = new CareerSaveSlots(h.Temp.Directory);
             Assert.AreEqual(failSwap ? 0 : 1, reopened.Describe(CareerSaveSlot.Autosave).RoundsPlayed);
             Assert.AreEqual(failSwap ? 0 : 1, reopened.Load(CareerSaveSlot.Autosave).Season.Calendar.NextRoundIndex);
-            CollectionAssert.AreEquivalent(new[] { save, sidecar }, Directory.GetFiles(h.Temp.Directory));
+            CollectionAssert.AreEquivalent(new[] { save, sidecar, Path.Combine(h.Temp.Directory, "careers.lock") }, Directory.GetFiles(h.Temp.Directory));
         }
 
         [Test]
@@ -1444,4 +1515,8 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.16 | 2026-12-21 | — | Cover resumed availability, read-only navigation and failed projection recovery. |
 // | 1.17 | 2026-12-21 | — | Exercise resumed careers with a populated or empty discipline tally. |
 // | 1.18 | 2026-12-27 | — | Read injuries and bans from the squad snapshot and its per-player text. |
+// | 1.19 | 2026-12-31 | — | Deleting a save from the picker, and a delete that fails. |
+// | 1.20 | 2026-12-31 | — | PR #607 review: a delete of a replaced save, and a leftover file. |
+// | 1.21 | 2026-12-31 | — | The save folder also holds the lock file. |
+// | 1.22 | 2026-12-31 | — | Squad carries the injuries and bans; Availability is gone. |
 #endregion

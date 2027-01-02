@@ -1,6 +1,8 @@
 // File:     src/match-client-unity/S0TextTable.cs
 // Created:  2026-12-27
-// Modified: 2026-12-27
+// Modified: 2026-12-31 (league table parts move to S0ColumnTable)
+// Modified (prior): 2026-12-30 (rows coloured by what a place leads to)
+// Modified (prior): 2026-12-27
 // Author:   —
 // Spec:     docs/design/ui-mockups (career tables), Code Standards #20
 // Purpose:  Reused text rows whose cells line up with a heading row, for every career table and list.
@@ -18,18 +20,15 @@ namespace TacticalDirector.MatchClientUnity
         private readonly float[] _shares;
         private readonly string _rowName;
         private readonly int _rowHeight;
-        private readonly bool _isStretching;
         private readonly List<Text[]> _rows = new List<Text[]>();
 
-        internal S0TextTable(S0UiFactory ui, RectTransform content, string rowName, int rowHeight, float[] shares,
-            bool isStretching = false)
+        internal S0TextTable(S0UiFactory ui, RectTransform content, string rowName, int rowHeight, float[] shares)
         {
             _ui = ui;
             Content = content;
             _rowName = rowName;
             _rowHeight = rowHeight;
             _shares = shares;
-            _isStretching = isStretching;
         }
 
         /// <summary>The scroll content that holds the rows.</summary>
@@ -47,7 +46,7 @@ namespace TacticalDirector.MatchClientUnity
         internal Text[] Row(int index)
         {
             while (_rows.Count <= index)
-                _rows.Add(_ui.Cells(_ui.ListRow(_rowName, Content, _rowHeight, _isStretching), _shares, S0UiFactory.TextStyle.Body));
+                _rows.Add(_ui.Cells(_ui.ListRow(_rowName, Content, _rowHeight), _shares, S0UiFactory.TextStyle.Body));
             RowRoot(index).gameObject.SetActive(true);
             return _rows[index];
         }
@@ -61,7 +60,10 @@ namespace TacticalDirector.MatchClientUnity
 
         /// <summary>Tints the managed club's row; the row also says so in words.</summary>
         internal void Highlight(int index, bool isHighlighted) =>
-            RowRoot(index).GetComponent<Image>().color = isHighlighted ? S0UiConstants.ACCENT_ROW_COLOR : S0UiConstants.SURFACE_COLOR;
+            RowRoot(index).GetComponent<Image>().color = isHighlighted ? Own(S0UiConstants.SURFACE_COLOR) : S0UiConstants.SURFACE_COLOR;
+
+        /// <summary>The lighter fill of the managed club's row.</summary>
+        internal static Color Own(Color fill) => Color.Lerp(fill, Color.white, S0UiConstants.OWN_ROW_SHARE);
 
         internal RectTransform RowRoot(int index) => (RectTransform)_rows[index][0].transform.parent;
     }
@@ -69,4 +71,6 @@ namespace TacticalDirector.MatchClientUnity
 #region VersionHistory
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-12-27 | —      | Pooled table rows with shared column widths. |
+// | 1.1 | 2026-12-30 | — | `Mark`: a row's fill and left bar; the managed club's row is lighter instead of gold. |
+// | 1.2 | 2026-12-31 | — | `Mark` and stretching rows move to `S0ColumnTable` with the league table, their only user. |
 #endregion

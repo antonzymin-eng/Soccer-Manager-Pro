@@ -1,9 +1,11 @@
 // File:     src/season-save/SeasonLoopConstants.cs
 // Created:  2026-07-25
-// Modified: 2026-07-27
+// Modified: 2026-12-31 (FR-SN-036: finished seasons)
+// Modified (prior): 2026-07-27
 // Modified: 2026-08-12 (A4a: the three round-resolution [GT]s FITTED against the engine corpus)
 // Modified: 2026-11-18 (Catalogue the round cancellation interval.)
 // Modified: 2026-11-20 (#44 T3: quick-sim card keys and probabilities)
+// Modified: 2026-12-30 (ERR-030-062: season state format 2)
 // Author:   —
 // Spec:     Season & Competition Loop #30 Appendix A (constant catalogue); §3.2 (points);
 //           §3.1.1 (permutation seed); §3.5 (boundary roll); Code Standards #20
@@ -34,13 +36,20 @@ namespace TacticalDirector.SeasonSave
         /// [FIXED] The season-state sub-blob's own format version (#30 KD-1 / Appendix A). Distinct from
         /// the outer <see cref="SeasonSaveConstants.SEASON_SAVE_FORMAT_VERSION"/> that frames it and from
         /// every version nested in the sibling world / match blobs. Gates the season block only; a
-        /// mismatch fails loud on load (F3). Bump only on a season-block layout change.
+        /// mismatch fails loud on load (F3). Bump only on a season-block layout change. Version 2 added the
+        /// score of each fixture (ERR-030-062); version 3 added the finished seasons (FR-SN-036).
         /// <para>
         /// Declared at T0 alongside the value types it will serialize; the codec that reads it
         /// (<c>SeasonStateCodec</c>) lands at #30 T1.
         /// </para>
         /// </summary>
-        public const uint SEASON_STATE_FORMAT_VERSION = 1;
+        public const uint SEASON_STATE_FORMAT_VERSION = 3;
+
+        /// <summary>
+        /// [FIXED] How many finished seasons a career keeps (FR-SN-036). The owner's limit for match data is five to
+        /// ten seasons (fast match simulation design, S-10); it also bounds the save's size.
+        /// </summary>
+        public const int PAST_SEASON_LIMIT = 10;
 
         /// <summary>
         /// [FIXED] The seed value that selects the <b>identity</b> club-label permutation in
@@ -309,4 +318,6 @@ namespace TacticalDirector.SeasonSave
 // |         |            |        | of these three closes). Locked by RoundResolutionFitLockTests.    |
 // | 1.5 | 2026-11-18 | — | Catalogue the matchday cancellation polling interval. |
 // | 1.6 | 2026-11-20 | — | #44 T3: side-specific fixture-key discriminators and starter card probabilities. |
+// | 1.7 | 2026-12-30 | — | ERR-030-062: season state format 2, with match scores. |
+// | 1.8     | 2026-12-31 | —      | SEASON_STATE_FORMAT_VERSION 2 -> 3 and PAST_SEASON_LIMIT (FR-SN-036). |
 #endregion

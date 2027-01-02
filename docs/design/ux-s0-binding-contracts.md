@@ -1,8 +1,8 @@
 # System XI — S0 Binding Contracts
 
 **Created:** October 3, 2026\
-**Last Updated:** December 27, 2026\
-**Version:** 0.13\
+**Last Updated:** December 29, 2026\
+**Version:** 0.17\
 **Status:** REVIEWED IMPLEMENTATION CONTRACT — TO BUILD; Gate I PASS (journey §14.11). W13.2 setup amendment owner-approved November 23, 2026.\
 **Purpose:** complete the S0-I-001/002/003 implementation inputs for the owner-approved directions.\
 **Journey authority:** [S0 packet §14](ux-s0-pm1-journey.md#14-gate-i--p5b-implementation-handoff)\
@@ -152,11 +152,18 @@ session. The identity landing consumes every new read surface in that same landi
 P5b/#38 owns **TO BUILD `S0PresentationConfiguration`**, passed at shell construction
 to host-free presenters/layout decisions and thin Unity bindings. Its scale is a finite
 `float` multiplier in inclusive [1.0, 2.0], default 1.0; 1.5 and 2.0 are required QA
-points, not an options menu. Reject invalid supplied configuration at composition;
+points. Reject invalid supplied configuration at composition;
 do not silently clamp or infer it from display zoom. Freeze it for the shell lifetime.
-A new value constructs a new shell; no nonexistent #49 notification or persistence is used.
 This consumes FR-LC-019's read-only boundary locally without implementing Wave-8 option
-content, contrast/input-assist settings or a settings store. Never send scale to the sim.
+content or contrast/input-assist settings. Never send scale to the sim.
+
+**Options (owner request, December 29, 2026).** The career Main Menu's Options pop-up offers 100, 125, 150,
+175 and 200%. The choice is stored as a whole percentage in PlayerPrefs, under `SystemXI.TextSize`. It is a
+client setting and never part of a save. Choosing Done with a new size stores it and reloads the scene. That
+disposes the old shell, with its views and generated sprites, and constructs a new one; the scale of a running
+shell never changes. At composition the stored percentage is used only when it is one of the five offered
+sizes. Otherwise the scene's authored scale applies, so a missing or edited setting cannot stop the client.
+No #49 notification is used.
 
 For base text size `b` (client units) and scale `s` (unitless), apply `b * s` consistently:
 e.g. 16 at 1.5 yields 24, and 16 at 2.0 yields 32. Keep text autoshrink off; do not cancel
@@ -167,8 +174,8 @@ Padding/row heights must accommodate that measured text and the focus ring.
 |---|---|
 | MM / TS | Scale headings, instructions, Mentality names/effects, reasons and actions. Wrap labels; setup choices and Start/Back stay reachable with vertical scroll. No truncation of the selected effect. |
 | MV header / playback | Scale team/score/period/minute/speed/current-value/reason text. Wrap context rows; preserve score/state and report/playback actions. Hide unavailable clock/score as already mapped. |
-| Pitch | Scale marker text, identity descriptions and legend. Preserve pitch aspect ratio and world coordinates. Host-free collision/label placement uses measured bounds; permitted displacement must still identify the marker. Scroll/stack rather than shrink text or stretch the pitch. |
-| MV rail / history / statistics | Scale action/reason/outcome/header/table text. Stack pitch then rail when measured available width cannot fit both. Wrap names/outcomes, keep retained disclosures and focus, and use a shared Home/Away table snapshot. |
+| Pitch | The pitch keeps its aspect ratio and world coordinates and is framed between the bar and the bottom strip. Every player is a circle on the rendered position, never displaced. Circles follow the text size and the window size up to 3.5 m of pitch; below 22 px all numbers are hidden together. The strip gives a player's full description on hover or focus. |
+| MV drop-downs and windows / history / statistics | Scale action/reason/outcome/header/table text. Drop-downs stay inside the window and scroll. The three window columns stack when the measured width cannot fit them. Wrap names/outcomes, keep retained disclosures and focus, and use a shared Home/Away table snapshot. |
 | Both modals | Scale title, option/name/shirt/bench labels, effects, comparison, reasons, Submit/Cancel. Content scrolls inside the viewport; focused control scrolls into view. Full-viewport backdrop blocks the background regardless of content height. |
 | PR | Scale result/score/health/table/partial disclosure/Return. Wrap and scroll; Return stays outside partial disclosure. |
 
@@ -222,11 +229,11 @@ messages, prototype controls/captions and synthetic/captured-data warnings do no
 
 | Copy family | Exact suffix → base label |
 |---|---|
-| headings | `heading.menu` → From the touchline; `heading.setup` → Tactics Setup; `heading.match` → Match View; `heading.report` → Post-Match Report; `heading.changes` → Home team changes; `heading.statistics` → Match statistics |
+| headings | `heading.menu` → From the touchline; `heading.setup` → Tactics Setup; `heading.report` → Post-Match Report; `heading.changes` → Home team changes; `heading.statistics` → Match statistics |
 | entry/context | `context.menu` → Manage the home side in one demo match. The opponent is AI-managed.; `context.setup` → You manage Home. Away is AI-managed.; `context.mentality_choice` → Home Mentality — choose one |
 | setup marking | `context.marking_scheme` → Home marking scheme — choose one; `marking.mixed` → Mixed; `marking.zonal` → Zonal; `marking.man_oriented` → Man-oriented |
 | navigation | `action.demo` → Play a demo match; `action.start` → Start match; `action.back` → Back; `action.report` → View match report; `action.return` → Return to main menu |
-| playback | `action.slower` → Slower; `action.pause` → Pause; `action.resume` → Resume; `action.faster` → Faster; `context.speed_steps` → Speed steps: 1×, 3×, 5×, 10×. |
+| playback | `action.slower` → Slower; `action.pause` → Pause; `action.resume` → Resume; `action.faster` → Faster |
 | staging | `action.mentality` → Change Mentality; `action.substitution` → Make substitution; `action.submit` → Submit change; `action.cancel` → Cancel; `action.close` → Close; `action.compare` → Compare all seven Mentalities; `dialog.mentality` → Change Home Mentality; `dialog.substitution` → Make Home substitution |
 | fields/tags | `field.requested_mentality` → Requested Mentality; `field.outgoing` → Outgoing home player; `field.incoming` → Incoming bench player; `tag.current` → Current; `tag.requested` → Requested |
 | staging instructions | `context.submit` → Choose a change, then submit it. Your team changes only when you see Applied.; `context.substitution` → Choose a player by name and shirt number, then an unused bench player. The substitution waits for the next eligible stoppage; with no windows left in the first half, it waits for half-time. |
@@ -234,10 +241,17 @@ messages, prototype controls/captions and synthetic/captured-data warnings do no
 | identity | `team.home` → Home; `team.away` → Away; `team.home_short` → H; `team.away_short` → A; `identity.goalkeeper` → goalkeeper |
 | outcomes | `status.pending` → Pending; `status.applied` → Applied; `status.refused` → Refused; `status.not_applied` → Not applied; `status.send_failure` → Send failure; `heading.feedback` → Change request feedback |
 | availability | `reason.waiting` → Match starting — controls unavailable until the first frame.; `reason.ended` → Match ended — playback and team changes are unavailable.; `reason.slowest` → Already at real time — slower is unavailable.; `reason.fastest` → Already at the fastest speed — faster is unavailable.; `reason.mentality_pending` → Mentality request pending — another request is unavailable until resolved.; `reason.substitution_pending` → Substitution request pending — another request is unavailable until resolved.; `reason.substitution_cap` → All substitutions used.; `reason.no_pair` → No legal outgoing player and unused bench player pair is available.; `reason.keeper_out` → Unavailable — a goalkeeper can only be replaced by a goalkeeper.; `reason.keeper_in` → Unavailable — a goalkeeper can only come on for the goalkeeper.; `reason.keeper_on_way` → Unavailable — a replacement goalkeeper is already on the way.; `reason.choice_changed` → This choice is no longer available. Choose an available player.; `reason.resume` → Resume to apply pending requests. |
-| disclosures/end state | `action.statistics_open` → Open statistics; `action.statistics_close` → Close statistics; `action.partial` → Partial statistics — incomplete; `statistics.retained` → Statistics panel retained at full time.; `statistics.closed` → Statistics panel closed at full time.; `statistics.report_available` → Final statistics are available in the match report. |
+| disclosures/end state | `action.partial` → Partial statistics — incomplete |
 | statistics labels | `statistics.column` → Statistic; `statistics.goals` → Goals recorded; `statistics.possession` → Possession %; `statistics.territory` → Territorial %; `statistics.fouls` → Fouls; `statistics.yellow` → Yellow cards; `statistics.red` → Red cards; `statistics.offsides` → Offsides; `statistics.corners` → Corners; `statistics.throw_ins` → Throw-ins; `statistics.goal_kicks` → Goal kicks; `statistics.substitutions` → Substitutions; `statistics.xg` → Expected goals (xG); `statistics.caption` → Match statistics; `statistics.loose_ball` → Possession shares include loose-ball time; the two teams need not total 100%. |
-| pitch/context | `pitch.waiting` → Pitch appears after the first frame.; `pitch.direction` → Home attacks right → • Away attacks left ←; `pitch.description` → Match pitch. Home H attacks right; Away A attacks left. Goals, penalty areas and ball shown.; `pitch.legend` → H/A identify Home/Away player shirts. A white-outlined substitute marker identifies an applied substitution. |
+| pitch/context | `pitch.waiting` → Pitch appears after the first frame.; `pitch.description` → Home attacks right, away attacks left. A white outline marks a substitute. |
 | home result | `result.win` → Win; `result.draw` → Draw; `result.loss` → Loss |
+| match action (December 28, 2026) | `action.watch` → Watch match; `action.simulate` → Simulate; `action.windows` → Windows; `action.changes` → Team changes; `action.statistics` → Statistics; `action.arrange` → Arrange; `action.move_up` → Move up; `action.move_down` → Move down; `action.move_left` → Move to the left; `action.move_middle` → Move to the middle; `action.move_right` → Move to the right; `action.hide_window` → Hide this window; `action.reset_windows` → Reset all windows |
+| match context (December 28, 2026) | `context.windows_all` → Every window is shown. |
+| match window (December 28, 2026) | `window.home_formation` → Home formation; `window.home_lineup` → Home line-up; `window.home_statistics` → Home statistics; `window.home_bench` → Home substitutes; `window.away_formation` → Away formation; `window.away_lineup` → Away line-up; `window.away_statistics` → Away statistics; `window.away_bench` → Away substitutes; `window.events` → Match events |
+| match heading (December 28, 2026) | `heading.lineups` → Line-ups |
+| match formation (December 28, 2026) | `formation.f442` → 4-4-2; `formation.f433` → 4-3-3; `formation.f4231` → 4-2-3-1 |
+| match lineup (December 28, 2026) | `lineup.shirt` → No.; `lineup.player` → Player; `lineup.status` → Status; `lineup.goalkeeper` → Goalkeeper; `lineup.yellow` → Yellow card; `lineup.sent_off` → Sent off; `lineup.came_on` → Came on; `lineup.available` → Available |
+| match event (December 28, 2026) | `event.minute` → Minute; `event.text` → Event; `event.none` → No goals, cards or substitutions yet. |
 
 Mentality mapping is exhaustive over the existing seven-value enum, not enum ordinal
 arithmetic or raw `ToString()`. Each row supplies two static roles under `ui.s0.`:
@@ -267,14 +281,21 @@ expands to four arguments, never an opaque string assembled by Unity.
 | `mentality.choice` | 0 Mentality S, 1 effect S | {0} — {1} |
 | `scoreline` | 0 home I, 1 away I | {0} – {1} |
 | `minute` | 0 minute I | Minute {0} |
-| `speed` | 0 rung I | Selected speed {0}× |
-| `speed_paused` | 0 rung I | Selected speed {0}× • Paused |
+| `speed` | 0 rung I | Speed {0}× |
+| `speed_paused` | 0 rung I | Speed {0}× • Paused |
 | `identity.player` | 0–3 P | {0}: {1} {2} — shirt {3} |
 | `identity.player_keeper` | 0–3 P, 4 keeper label S | {0}: {1} {2} — shirt {3} — {4} |
 | `identity.bench` | 0–3 P, 4 displayed bench I | {0}: {1} {2} — shirt {3} — bench slot {4} |
 | `identity.bench_keeper` | 0–3 P, 4 displayed bench I, 5 keeper label S | {0}: {1} {2} — shirt {3} — bench slot {4} — {5} |
-| `pitch.marker` | 0 short team S, 1 shirt I | {0}{1} |
-| `pitch.marker_substitute` | 0 short team S, 1 shirt I | {0}{1} ↔ |
+| `window.show` | 0 S | Show {0} |
+| `lineup.name` | 0–1 S | {0} {1} |
+| `lineup.join` | 0–1 S | {0}, {1} |
+| `event.incomplete` | 0 I | Match events stopped at minute {0}. Later goals, cards and substitutions are not listed. |
+| `event.goal` | 0 S | {0}: goal |
+| `event.yellow` | 0–2 S | {0}: yellow card for {1} {2} |
+| `event.red` | 0–2 S | {0}: {1} {2} sent off |
+| `event.substitution` | 0–3 S | {0}: {1} {2} on for {3} |
+| `pitch.marker` | 0 shirt I | {0} |
 | `pitch.player_description` | 0–3 P | {0}: {1} {2} — shirt {3}. |
 | `pitch.substitute_description` | 0–3 P | {0}: {1} {2} — shirt {3}. Applied substitute. |
 | `pitch.keeper_description` | 0–3 P | {0}: {1} {2} — shirt {3}. Goalkeeper. |
@@ -399,7 +420,7 @@ approval records are preserved byte-for-byte. This draft changes no image approv
 | Approved reference | Reviewed reconciliation / Gate-J obligation |
 |---|---|
 | H substitution dialog and live Applied example, shirt 4 → 14 | Layout, staging and outcome semantics retained. Replace illustrative shirt-only options with §2's actual first/last name, authored shirt and bench identity. Incoming shirts are player metadata; a particular bench index is not automatically shirt 14. §3 requires complete wrapped/scrolled labels; I-Q09/16 proves actual mapping/layout at J. |
-| H pitch markers / substitute legend | Keep compact H/A shirt labels and explicit substitute cue. Resolve shirt by current frame player id; complete name/shirt/cue text uses §4, without slot-number fallback. New occupant snaps as §2.2 specifies. |
+| H pitch markers / substitute legend | Shirt number inside the circle without an H/A prefix (owner decision J-08); the team key is the circle next to each team name. Keep an explicit substitute cue. Resolve shirt by current frame player id; complete name/shirt/cue text uses §4, without slot-number fallback. New occupant snaps as §2.2 specifies. |
 | H long-name/pseudo and 200% stress views | Remain geometry references. The admitted S0 range is now 100–200%; real player labels, provider and font metrics consume §§2–4. Label/reflow contract reviewed at I; I-Q16/17 supplies runtime proof. |
 | H synthetic analytics and omitted Substitutions row | Production adds the already-allocated #37 Substitutions row and drops prototype/capture qualifiers; frame score and Goals recorded remain distinct, faults retain explicit cutoff wording (journey §14.6). |
 | G/H no-name and unallocated-maximum notes | Historical prototype limitations, superseded for the S0 target by the October 3 choices and this proposed contract. They are not a reason to defer S0 names to S1 or certify Unity scaling from browser exports. |
@@ -430,3 +451,7 @@ and the remaining client/host acceptance obligations still apply. No merge is au
 | 0.11 | November 23, 2026 | Explicit owner approval for the Home marking-scheme selector and its four base-copy roles. Register 151 → 155 roles. |
 | 0.12 | December 23, 2026 | Owner-requested substitution message fix: four `feedback.substitution_*` roles separate accepted from pending and name why a request was not applied, each with the existing `SSISSII` signature. Register 155 → 159 roles; the content hash changes. Wording pending owner approval. |
 | 0.13 | December 27, 2026 | Owner approval of the four v0.12 substitution messages recorded. No key, copy, signature or binding changed; register stays at 159 roles. |
+| 0.14 | December 28, 2026 | Owner request of December 28: round players, a pitch that fills the window with drop-downs, and movable windows when a match is simulated without watching. Adds the match action, heading, window, formation, line-up and event roles; `pitch.marker` is the bare shirt number; `speed`, `speed_paused` and `pitch.description` are shorter; ten roles without a use are gone. Register 159 → 194 roles; the content hash changes. **Wording pending owner approval.** |
+| 0.15 | December 29, 2026 | PR #607 second review: `event.incomplete` says when the match events stopped after an observer fault. Register 194 → 195 roles; the content hash changes. **Wording pending owner approval,** with v0.14. |
+| 0.16 | December 29, 2026 | Owner approval, given by the owner on December 29: the wording added or changed in v0.14 and v0.15, and the dark blue and yellow team circles. The owner also asked that the circles later follow the uniforms of the teams that play ([open-issues.md](../tracking/open-issues.md#team-uniform-colours)). No role changes. |
+| 0.17 | December 29, 2026 | §3: the Main Menu Options pop-up, its PlayerPrefs setting and the scene reload replace "not an options menu" and "no persistence" (owner request; PR #607 fourth review). The scale stays fixed for the life of a shell. No S0 text role changed. |

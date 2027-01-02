@@ -6,6 +6,7 @@
         "TacticalDirector.MatchEngine",
         "TacticalDirector.MatchViewer",
         "TacticalDirector.DeterministicSim",
+        "TacticalDirector.EventSystem",
         "TacticalDirector.TacticalInstructions",
         "TacticalDirector.PlayerDatabase",
         "TacticalDirector.TestingStrategy",

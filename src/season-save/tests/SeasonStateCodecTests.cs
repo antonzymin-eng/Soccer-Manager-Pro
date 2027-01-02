@@ -1,6 +1,9 @@
 // File:     src/season-save/tests/SeasonStateCodecTests.cs
 // Created:  2026-07-25
-// Modified: 2026-07-25
+// Modified: 2026-12-31 (ERR-030-064)
+// Modified (prior): 2026-12-31 (FR-SN-036: finished seasons)
+// Modified (prior): 2026-12-30 (ERR-030-062: match scores)
+// Modified (prior): 2026-07-25
 // Author:   —
 // Spec:     Season & Competition Loop #30 §3.6, Appendix B, FR-SN-019/022/023, §5.2 (T-SN-SAVE-*);
 //           Code Standards #20
@@ -58,7 +61,7 @@ namespace TacticalDirector.SeasonSave
                 s.ApplyResult(new MatchResult(
                     f.HomeClubId, f.AwayClubId, homeGoals: 2 + i, awayGoals: i,
                     roundIndex: f.RoundIndex, worldDay: 5u));
-                s.MarkFixturePlayed(round0[i]);
+                s.MarkFixturePlayed(round0[i], 2 + i, i);
             }
 
             s.AdvanceCursorOneRound();
@@ -100,7 +103,7 @@ namespace TacticalDirector.SeasonSave
                     Fixture f = s.FixtureAt(idx);
                     s.ApplyResult(new MatchResult(
                         f.HomeClubId, f.AwayClubId, 1, 1, f.RoundIndex, s.Calendar.DayOfRound(r)));
-                    s.MarkFixturePlayed(idx);
+                    s.MarkFixturePlayed(idx, 1, 1);
                 }
 
                 s.AdvanceCursorOneRound();
@@ -329,13 +332,163 @@ namespace TacticalDirector.SeasonSave
         public void Decode_BadPlayedFlag_FailsLoud()
         {
             byte[] blob = SeasonStateCodec.Encode(MidSeason());
-            // The first fixture's played flag is the 13th byte of the fixture block (round, home, away,
-            // played), which starts right after the club-id array.
-            int fixturesStart = OffsetFirstClubId + Clubs.Length * 4 + 4; // + fixtureCount prefix
-            blob[fixturesStart + 12] = 2;
+            blob[FixtureOffset(0) + PlayedOffset] = 2;
 
             Assert.Throws<InvalidOperationException>(() => SeasonStateCodec.Decode(blob),
                 "A played flag other than 0/1 must fail loud.");
+        }
+
+        // ── Match scores (FR-SN-035, ERR-030-062) ──────────────────────────────────
+
+        /// <summary>Every score of a part-played season comes back at its own fixture.</summary>
+        [Test]
+        public void RoundTrip_PreservesTheScoreOfEveryPlayedFixture()
+        {
+            SeasonState s = MidSeason();
+            SeasonState got = RoundTrip(s);
+            int played = 0;
+            for (int i = 0; i < s.FixtureCount; i++)
+            {
+                Fixture a = s.FixtureAt(i), b = got.FixtureAt(i);
+                Assert.AreEqual(a.Played, b.Played);
+                Assert.AreEqual(a.HomeGoals, b.HomeGoals);
+                Assert.AreEqual(a.AwayGoals, b.AwayGoals);
+                if (!a.Played) continue;
+                Assert.AreEqual(2 + played, b.HomeGoals, "The score belongs to its own fixture.");
+                Assert.AreEqual(played, b.AwayGoals);
+                played++;
+            }
+
+            Assert.AreEqual(Clubs.Length / 2, played);
+        }
+
+        /// <summary>A corrupt score is refused, whichever side or kind of fixture it is on.</summary>
+        [TestCase(true, HomeGoalsOffset, 1, TestName = "Decode_HomeScoreThatDisagreesWithTheTable_FailsLoud")]
+        [TestCase(true, AwayGoalsOffset, 1, TestName = "Decode_AwayScoreThatDisagreesWithTheTable_FailsLoud")]
+        [TestCase(false, HomeGoalsOffset, 1, TestName = "Decode_HomeScoreOnAnUnplayedFixture_FailsLoud")]
+        [TestCase(false, AwayGoalsOffset, 1, TestName = "Decode_AwayScoreOnAnUnplayedFixture_FailsLoud")]
+        public void Decode_CorruptScore_FailsLoud(bool onPlayed, int field, int change)
+        {
+            byte[] blob = SeasonStateCodec.Encode(MidSeason());
+            ChangeFixtureField(blob, onPlayed, field, change);
+            Assert.Throws<InvalidOperationException>(() => SeasonStateCodec.Decode(blob));
+        }
+
+        [Test]
+        public void Decode_NegativeScore_FailsLoud()
+        {
+            byte[] blob = SeasonStateCodec.Encode(MidSeason());
+            ChangeFixtureField(blob, onPlayed: true, HomeGoalsOffset, change: -100);
+            Assert.Throws<ArgumentOutOfRangeException>(() => SeasonStateCodec.Decode(blob));
+        }
+
+        /// <summary>Clearing a played flag together with its score still leaves the table one match ahead.</summary>
+        [Test]
+        public void Decode_PlayedFixtureWithoutItsScore_FailsLoud()
+        {
+            byte[] blob = SeasonStateCodec.Encode(MidSeason());
+            int o = FixtureWhere(blob, played: true);
+            Array.Clear(blob, o + PlayedOffset, BytesPerFixture - PlayedOffset);
+            Assert.Throws<InvalidOperationException>(() => SeasonStateCodec.Decode(blob));
+        }
+
+        /// <summary>A save that could not be read back is refused when it is written.</summary>
+        [Test]
+        public void Encode_ScoresThatDoNotAddUpToTheTable_FailsLoud()
+        {
+            SeasonState missing = FreshSeason();
+            missing.MarkFixturePlayed(0, 1, 0);
+            Assert.Throws<InvalidOperationException>(() => SeasonStateCodec.Encode(missing));
+
+            // The same result with one more goal on each side changes only the goal columns.
+            SeasonState different = FreshSeason();
+            Fixture f = different.FixtureAt(0);
+            different.ApplyResult(new MatchResult(f.HomeClubId, f.AwayClubId, 1, 0, f.RoundIndex, 5u));
+            different.MarkFixturePlayed(0, 2, 1);
+            Assert.Throws<InvalidOperationException>(() => SeasonStateCodec.Encode(different));
+        }
+
+        // ── Finished seasons (FR-SN-036) ───────────────────────────────────────────
+
+        /// <summary>Finished seasons come back with every score and date, before a part-played current season.</summary>
+        [Test]
+        public void RoundTrip_PreservesFinishedSeasons()
+        {
+            SeasonState s = RolledSeason(rolls: 2);
+            SeasonState got = RoundTrip(s);
+
+            Assert.IsTrue(s.FieldsEqual(got));
+            Assert.AreEqual(2, got.PastSeasons.Count);
+            for (int p = 0; p < 2; p++)
+            {
+                SeasonRecord a = s.PastSeasons[p], b = got.PastSeasons[p];
+                Assert.AreEqual(3 + p, b.SeasonNumber);
+                CollectionAssert.AreEqual(a.Calendar.RoundDaysCopy(), b.Calendar.RoundDaysCopy());
+                Assert.AreEqual(a.Fixtures.Count, b.Fixtures.Count);
+                for (int i = 0; i < a.Fixtures.Count; i++) Assert.IsTrue(a.Fixtures[i].FieldsEqual(b.Fixtures[i]));
+                Assert.AreEqual(1 + p, b.Fixtures[0].HomeGoals, "Each season keeps its own scores.");
+            }
+        }
+
+        /// <summary>A changed season number, round or count of a finished season is refused.</summary>
+        [TestCase(0, 9, TestName = "Decode_PastSeasonNotBeforeTheCurrentOne_FailsLoud")]
+        [TestCase(0, -1, TestName = "Decode_NegativePastSeasonNumber_FailsLoud")]
+        [TestCase(4, 0x7FFFFFFF, TestName = "Decode_OversizePastFixtureCount_FailsLoud")]
+        [TestCase(8, 99, TestName = "Decode_PastFixtureInARoundWithoutADay_FailsLoud")]
+        [TestCase(12, 9999, TestName = "Decode_PastFixtureOfAnUnknownClub_FailsLoud")]
+        public void Decode_CorruptFinishedSeason_FailsLoud(int field, int value)
+        {
+            SeasonState s = RolledSeason(rolls: 1);
+            byte[] blob = SeasonStateCodec.Encode(s);
+            SeasonRecord past = s.PastSeasons[0];
+            int o = blob.Length - (4 + 4 + past.Fixtures.Count * BytesPerFixture + 4 + past.Calendar.RoundCount * BytesPerRoundDay);
+            int number = o;
+            Assert.AreEqual(past.SeasonNumber, CanonicalSerializer.ReadI32(blob, ref number), "The record starts here.");
+            o += field;
+            CanonicalSerializer.WriteI32(blob, ref o, value);
+            Assert.Catch<Exception>(() => SeasonStateCodec.Decode(blob));
+        }
+
+        /// <summary>A finished season whose first fixture is marked unplayed, without a score, is refused.</summary>
+        [Test]
+        public void Decode_PastFixtureWithoutAResult_FailsLoud()
+        {
+            SeasonState s = RolledSeason(rolls: 1);
+            byte[] blob = SeasonStateCodec.Encode(s);
+            SeasonRecord past = s.PastSeasons[0];
+            int o = blob.Length - (4 + 4 + past.Fixtures.Count * BytesPerFixture + 4 + past.Calendar.RoundCount * BytesPerRoundDay);
+            o += 4 + 4 + 4 + 4 + 4;   // season number, fixture count, then the first fixture's round, home and away
+            Assert.AreEqual(1, blob[o], "The played flag is here.");
+            blob[o] = 0;
+            for (int i = 1; i <= 8; i++) blob[o + i] = 0;
+            Assert.Throws<ArgumentException>(() => SeasonStateCodec.Decode(blob));
+        }
+
+        /// <summary>A season with <paramref name="rolls"/> finished seasons before it and its first round played.</summary>
+        private static SeasonState RolledSeason(int rolls)
+        {
+            SeasonState s = FreshSeason();
+            for (int roll = 0; roll <= rolls; roll++)
+            {
+                int rounds = roll == rolls ? 1 : s.Calendar.RoundCount;
+                for (int r = 0; r < rounds; r++)
+                {
+                    foreach (int i in s.UnplayedFixtureIndicesInRound(r))
+                    {
+                        Fixture f = s.FixtureAt(i);
+                        s.ApplyResult(new MatchResult(f.HomeClubId, f.AwayClubId, 1 + roll, r, r, s.Calendar.DayOfRound(r)));
+                        s.MarkFixturePlayed(i, 1 + roll, r);
+                    }
+
+                    s.AdvanceCursorOneRound();
+                }
+
+                if (roll < rolls)
+                    s.BeginNextSeason((ulong)(roll + 1), FixtureScheduler.Generate(Clubs, (ulong)(roll + 1)),
+                        s.Calendar.ShiftedToNextSeason(30u));
+            }
+
+            return s;
         }
 
         [Test]
@@ -366,7 +519,7 @@ namespace TacticalDirector.SeasonSave
         // below asserts the walk actually lands on the row it claims — a width that drifts out of sync
         // fails there rather than silently corrupting a different field in every offset-based test.
         private const int BytesPerClubId  = 4;        // i32
-        private const int BytesPerFixture = 4 + 4 + 4 + 1;
+        private const int BytesPerFixture = 4 + 4 + 4 + 1 + 4 + 4;
         private const int BytesPerRoundDay = 4;       // u32
         private const int BytesPerTableRow = 9 * 4;   // 9 x i32
 
@@ -402,6 +555,28 @@ namespace TacticalDirector.SeasonSave
             return o + rowIndex * BytesPerTableRow;
         }
 
+        private const int PlayedOffset = 12;          // after round, home and away
+        private const int HomeGoalsOffset = 13;
+        private const int AwayGoalsOffset = 17;
+
+        private static int FixtureOffset(int index) =>
+            OffsetFirstClubId + Clubs.Length * BytesPerClubId + 4 + index * BytesPerFixture;
+
+        private static int FixtureWhere(byte[] blob, bool played)
+        {
+            int index = 0;
+            while (blob[FixtureOffset(index) + PlayedOffset] != (played ? 1 : 0)) index++;
+            return FixtureOffset(index);
+        }
+
+        private static void ChangeFixtureField(byte[] blob, bool onPlayed, int field, int change)
+        {
+            int start = FixtureWhere(blob, onPlayed) + field, o = start;
+            int value = CanonicalSerializer.ReadI32(blob, ref o);
+            o = start;
+            CanonicalSerializer.WriteI32(blob, ref o, value + change);
+        }
+
         private static int GoalDifferenceOffset(byte[] blob, int rowIndex) =>
             TableRowOffset(blob, rowIndex) + 7 * 4;   // clubId,P,W,D,L,GF,GA then GD
     }
@@ -417,4 +592,7 @@ namespace TacticalDirector.SeasonSave
 // |         |            |        | "count" name; offset-helper widths named + a coherence guard    |
 // |         |            |        | (TableRowOffset_LandsOnTheFirstRow) so a layout change fails    |
 // |         |            |        | loudly instead of walking every probe to the wrong bytes.       |
+// | 1.2     | 2026-12-30 | —      | ERR-030-062: scores round-trip and corrupt scores are refused.  |
+// | 1.3     | 2026-12-31 | —      | FR-SN-036: finished seasons round-trip and corrupt ones are refused. |
+// | 1.4     | 2026-12-31 | —      | ERR-030-064: a finished season with an unknown club or without a result is refused. |
 #endregion

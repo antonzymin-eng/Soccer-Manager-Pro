@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/CareerTransfersTests.cs
 // Created:  2026-11-05
-// Modified: 2026-11-05 (AR-2: T6: pin zero-clamped money slots and full uint window close day.)
+// Modified: 2026-12-30 (the window closes on a date)
+// Modified (prior): 2026-11-05 (AR-2: T6: pin zero-clamped money slots and full uint window close day.)
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P8 (D-P8-1..3),
 //           docs/design/ux-s2-transfers-finances.md §2–§4, Transfers #31 FR-TX-025, Club Finances #40
@@ -49,7 +50,7 @@ namespace TacticalDirector.ClientApp.Tests
         {
             var market = new TransferMarketViewModel(true, 0, 1, true, 0, uint.MaxValue, 100, 0, 23, 25,
                 1_000, 3, null, null, 100);
-            Assert.AreEqual("Transfer window open until day 4294967295.", new CareerScreenText().Window(in market));
+            Assert.AreEqual("Transfer window open until 7/20/11761247.", new CareerScreenText().Window(in market));
         }
 
         [Test]
@@ -539,7 +540,7 @@ namespace TacticalDirector.ClientApp.Tests
                 Is.EqualTo("You cannot sell him: your squad would be left without a complete starting eleven."));
             var unknownBuyer = new Offer(2, 99, 1L, 0L, 1, false);
             Assert.Throws<ArgumentException>(() => text.Outcome(TransferSubmissionOutcome.SquadFull, in unknownBuyer, in market));
-            StringAssert.Contains("44", text.Window(in market));
+            StringAssert.Contains("8/14/2026", text.Window(in market));
             Assert.That(market.HasSquadRoom, Is.True, "23 of 25");
         }
 
@@ -788,4 +789,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.3 | 2026-11-05 | — | T1 view-model headroom is supplied as owner data. |
 // | 1.4 | 2026-11-05 | — | T3: projection retention, long-cache/order/saturation boundaries and test-host hygiene. |
 // | 1.5 | 2026-11-05 | — | T6: pin zero-clamped money slots and full uint window close day. |
+// | 1.6 | 2026-12-30 | — | The window closes on a calendar date. |
 #endregion

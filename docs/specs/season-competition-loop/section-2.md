@@ -1,7 +1,10 @@
 # Season & Competition Loop Specification #30 — Section 2: Functional Requirements, Data Structures, Failure Modes
 
 **Created:** July 22, 2026
-**Last Updated:** December 22, 2026 (v2.8 — Update the normative save and load signatures for transfers and the required competition registry (ERR-030-060).)
+**Last Updated:** December 31, 2026 (v2.11 — ERR-030-064: what a finished season must contain (FR-SN-036))
+**Last Updated (prior):** December 31, 2026 (v2.10 — ERR-030-063: finished seasons stay in the career (FR-SN-036))
+**Last Updated (prior):** December 30, 2026 (v2.9 — ERR-030-062: the season keeps the score of each played fixture (FR-SN-035))
+**Last Updated (prior):** December 22, 2026 (v2.8 — Update the normative save and load signatures for transfers and the required competition registry (ERR-030-060).)
 **Last Updated (prior):** December 22, 2026 (v2.7 — Align FR-SN-023 with the supported v8 and v9 read layouts.)
 **Last Updated (prior):** November 19, 2026 (v2.6 — Owner approval of the v2.5 FR-SN-012 shutdown cancellation wording; no text change.)
 **Last Updated (prior):** November 18, 2026 (v2.5 — Define the opt-in shutdown cancellation contract for FR-SN-012.)
@@ -112,6 +115,9 @@ the outline's pass-13 L4 class, in the FR preamble).
 | FR-SN-023 | The season codec MUST throw on an unsupported `SEASON_STATE_FORMAT_VERSION` or `SEASON_SAVE_FORMAT_VERSION`, an out-of-bounds length prefix (overflow-safe bound), or trailing bytes. Appendix B defines the supported v8 and v9 frame layouts. | MUST | F3 |
 | FR-SN-024 | A save may land **mid-sequence** in the KD-2 day-advance; a restore MUST equal an uninterrupted advance (`save@day-N mid-advance → restore → advance to N+K == an uninterrupted run`). | MUST | KD-2 |
 
+| FR-SN-035 | A played fixture MUST keep its home and away goals in `SeasonState`, and both MUST be saved. For every club the saved scores MUST add up to its table row (P, W, D, L, GF, GA); the codec MUST refuse a season where they do not, both when writing and when reading, and MUST refuse a score on an unplayed fixture. Points are not part of this check, because they depend on the `[GT]` points values. The boundary roll replaces the fixtures; FR-SN-036 keeps the finished ones. A load MUST NOT emit match-outcome events for them (FR-SN-016). *(Added December 30, 2026 by ERR-030-062.)* | MUST | KD-5 |
+| FR-SN-036 | The boundary roll MUST add the season that ends to `SeasonState.PastSeasons` as an immutable `SeasonRecord`: its season number, every club's fixtures with their scores, and the world day of each round. At most `PAST_SEASON_LIMIT` records are kept and the oldest makes room. Records MUST be in ascending order of season number, all before the current season, and MUST be saved; the codec MUST refuse a record that breaks a rule, including a fixture in a round without a day, a fixture without a result, a club outside the career's club set, a club without a match, or more goals than a table row can hold. A finished table is not stored, because it follows from the scores. *(Added December 31, 2026 by ERR-030-063; the last four rules by ERR-030-064.)* | MUST | KD-5 / KD-6 |
+
 ### Determinism & neutrality
 
 | ID | Requirement | Level | KD |
@@ -140,8 +146,11 @@ the outline's pass-13 L4 class, in the FR preamble).
 ## 2.2 Data structures
 
 - **`Fixture`** (readonly struct): `RoundIndex (int)`, `HomeClubId (int)`, `AwayClubId (int)`,
-  `Played (bool)` — plus the resolved result once played is recorded on the table, not the fixture
-  (the fixture list is the immutable schedule; `Played` is the only mutable-on-play field).
+  `Played (bool)`, `HomeGoals (int)`, `AwayGoals (int)`. The goals are 0 until the fixture is played.
+  `Played` and the goals are set once, together; the rest is the immutable schedule. The table stays
+  the standings of record, and FR-SN-035 ties the two *(ERR-030-062; v2.8 kept the result on the table only)*.
+- **`SeasonRecord`** (sealed class, immutable): `SeasonNumber (int)`, `Fixtures`, `Calendar (SeasonCalendar)` with the
+  cursor after the last round. One finished season (FR-SN-036).
 - **`LeagueTableRow`** (value type): `ClubId (int)`, `Played/Won/Drawn/Lost (int)`,
   `GoalsFor/GoalsAgainst (int)`, `GoalDifference (int, = GF−GA)`, `Points (int)`.
 - **`LeagueTable`** (sealed class over `LeagueTableRow[]`): `ApplyResult(...)`, `OrderedView()`
@@ -154,7 +163,8 @@ the outline's pass-13 L4 class, in the FR preamble).
   `RoundIndex`, `WorldDay` — the match-outcome producer payload (KD-3).
 - **`SeasonState`** (sealed class): `Seed (ulong)`, `ManagedClubId (int)`, `ClubIds (int[])`,
   `Fixtures (Fixture[])`, `Table (LeagueTable)`, `Calendar (SeasonCalendar)`, `Board (BoardState)`,
-  `SeasonNumber (int)` — the season sub-blob's serialized surface.
+  `SeasonNumber (int)` — the season sub-blob's serialized surface. `PastSeasons (SeasonRecord[])` holds the
+  finished seasons, oldest first (FR-SN-036).
 - **`SeasonLoop`** (sealed class, the composition root): owns `SeasonState`; holds references to the
   `WorldStore` and the active-or-null `MatchEngine` (the managed club's in-progress fixture); since
   #29/#41 T2 also holds the optional **career PAIR** — `PlayerCareerStates` + the `ISquadProvider` it
@@ -271,4 +281,7 @@ the outline's pass-13 L4 class, in the FR preamble).
 | 2.6 | 2026-11-19 | — | Owner approved the v2.5 FR-SN-012 wording as stated: a successful round command resolves the whole round; only the owned-squad cancellation overload may stop during shutdown (§3.4), and the caller then discards the loop and resumes from the last completed save. No requirement text changed. |
 | 2.7 | 2026-12-22 | — | Align FR-SN-023 with the v8 and v9 frame layouts in Appendix B. |
 | 2.8 | 2026-12-22 | — | Update the normative save and load signatures for transfers and the required competition registry (ERR-030-060). |
+| 2.9 | 2026-12-30 | — | **ERR-030-062** (owner request): FR-SN-035 added; `Fixture` carries its score. |
+| 2.10 | 2026-12-31 | — | **ERR-030-063** (owner request): FR-SN-036 and `SeasonRecord` added; FR-SN-035 points to it. |
+| 2.11 | 2026-12-31 | — | **ERR-030-064**: FR-SN-036 names four more broken records that are refused: a missing result, an unknown club, a club without a match, and a goal count no table can hold. |
 #endregion

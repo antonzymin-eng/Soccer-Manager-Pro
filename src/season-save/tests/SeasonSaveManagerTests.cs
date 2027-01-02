@@ -177,7 +177,7 @@ namespace TacticalDirector.SeasonSave
                 s.ApplyResult(new MatchResult(
                     f.HomeClubId, f.AwayClubId, homeGoals: 2 + i, awayGoals: i,
                     roundIndex: f.RoundIndex, worldDay: 5u));
-                s.MarkFixturePlayed(round0[i]);
+                s.MarkFixturePlayed(round0[i], 2 + i, i);
             }
 
             s.AdvanceCursorOneRound();
@@ -2908,4 +2908,5 @@ namespace TacticalDirector.SeasonSave
 // | 1.28 | 2026-12-22 | — | Cover competition framing and legacy optional-match framing. |
 // | 1.29 | 2026-12-22 | — | Lock the required registry and preserve its identity at Restore. |
 // | 1.30 | 2026-12-23 | — | Keep standalone division snapshots out of career slots. |
+// | 1.31 | 2026-12-30 | — | ERR-030-062: played fixtures carry their score. |
 #endregion

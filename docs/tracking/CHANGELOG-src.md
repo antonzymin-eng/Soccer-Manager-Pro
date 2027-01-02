@@ -14,7 +14,92 @@ top of the VERSION HISTORY table. Do not edit historical entries.
 
 ## Header chain
 
-> **Last Updated:** December 29, 2026 (PR #606 merged with main; third review) — **v2.301.** Client only. `S0Text.cs` v1.1 also keeps its wrapped height as its
+> **Last Updated:** January 1, 2027 (Codex review of `8a42cb96`) — **v2.318.** `src/client-app/`: `CareerSaveSlots.cs` v1.18 (`Delete` finishes an interrupted overwrite before it compares the slot, whatever state the slot reads).
+> Tests: `CareerSaveSlotsTests.cs` v1.15. Tools: `CareerAcceptanceProbe.cs.txt` v2.12 with its harness and stubs.
+
+> **Last Updated (prior):** December 31, 2026 (Codex review of `c6db8cd5`) — **v2.317.** `src/client-app/`: `CareerSaveSlots.cs` v1.17 (`Delete` checks that the description fits the save), `CareerScreenText.cs` v1.25, `CareerDeleteOutcome.cs` v1.1. `src/match-client-unity/`: `S0ScreensBehaviour.cs` v1.27.
+> Tests: `CareerSaveSlotsTests.cs` v1.14, `CareerSquadListTests.cs` v1.2. Tools: `CareerAcceptanceProbe.cs.txt` v2.11 with its harness and stubs.
+
+> **Last Updated (prior):** December 31, 2026 (table columns) — **v2.316.** `src/client-app/`: new `TableColumn.cs` v1.0, `ColumnLayout.cs` v1.0 (shown columns, order, widths, saved text) and `CareerTables.cs` v1.0 (the columns of the squad, league and fixture tables); `CareerSquadList.cs` v1.1, `CareerSquadViewModel.cs` v1.4,
+> `CareerSquadSource.cs` v1.3, `CareerScreenText.cs` v1.24 (`PickedPlace`, `SquadCell`; `TableHeaders` is gone), `ClientAppConstants.cs` v1.10. `src/match-client-unity/`: new `S0ColumnTable.cs`, `S0ColumnRow.cs`, `S0TableView.cs`, `S0DragHandle.cs` and `S0ScreensBehaviour.Columns.cs`, each v1.0;
+> `S0ScreensBehaviour.Season.cs` v1.10, `S0ScreensBehaviour.cs` v1.26, `S0ScreensBehaviour.Career.cs` v1.22, `S0UiFactory.cs` v1.24, `S0UiConstants.cs` v1.22, `S0TextTable.cs` v1.2, `S0FlowRow.cs` v1.1, `S0ScrollRect.cs` v1.2. Tests: new `ColumnLayoutTests.cs` v1.0 and `S0ColumnTableTests.cs` v1.0;
+> `CareerSquadListTests.cs` v1.1, `CareerScreenTextTests.cs` v1.24, `CareerStandingsOrderTests.cs` v1.4.
+
+> **Last Updated (prior):** December 31, 2026 (Squad) — **v2.315.** `src/client-app/`: new `CareerSquadList.cs` v1.0 (filters and order) and `CareerAttributeGroup.cs` v1.0; `CareerSquadViewModel.cs` v1.3, `CareerSquadSource.cs` v1.2, `CareerScreenText.cs` v1.23, `ClientAppConstants.cs` v1.9;
+> Career Availability removed from `ClientScreens.cs` v1.4, `ClientScreenVisibility.cs` v1.4, `ClientScreenFlow.cs` v1.6, `ClientCareerCoordinator.cs` v1.16 and `ClientMatchCoordinator.cs` v1.6. `src/match-client-unity/`: `S0ScreensBehaviour.Season.cs` v1.9,
+> `S0ScreensBehaviour.cs` v1.25, `S0ScreensBehaviour.Career.cs` v1.21, `S0UiFactory.cs` v1.23 (stars, cell tags, heading buttons), `S0UiConstants.cs` v1.21. Tests: new `CareerSquadListTests.cs` v1.0; `CareerScreenTextTests.cs` v1.23, `ClientCareerCoordinatorTests.cs` v1.22,
+> `ClientScreenFlowCareerTests.cs` v1.2, `ClientScreenVisibilityTests.cs` v1.6, `ClientScreensTests.cs` v1.3, `S0UiFactoryTests.cs` v1.1.
+
+> **Last Updated (prior):** December 31, 2026 (Calendar) — **v2.314.** ERR-030-064. `src/season-save/`: `SeasonRecord.cs` v1.1 and `SeasonState.cs` v1.7 check the results and clubs of finished seasons.
+> `src/client-app/`: `CareerCalendarMonth.cs` replaces `CareerCalendarWeek.cs`; `CareerDate.cs` v1.1 (weekday, days in the month), `CareerPastSeason.cs` v1.1, `CareerFixtureView.cs` v1.3 (`OpponentPlaceAfter`), `CareerHomeSource.cs` v1.7, `CareerScreenText.cs` v1.22;
+> `CareerSaveSlots.cs` v1.16 (one lock for all writes, delete by digest, leftovers stay listed), `CareerSlotSummary.cs` v1.4; comments in `CareerHomeViewModel.cs` v1.8 and `CareerSlotState.cs` v1.2. `src/match-client-unity/`: `S0ScreensBehaviour.Season.cs` v1.8, `S0ScreensBehaviour.cs` v1.24, `S0UiFactory.cs` v1.22,
+> `S0UiConstants.cs` v1.20. Tests: `SeasonStateTests.cs` v1.8, `SeasonStateCodecTests.cs` v1.4, `CareerScreensTests.cs` v1.15, `CareerScreenTextTests.cs` v1.22, `CareerSaveSlotsTests.cs` v1.13, `ClientCareerCoordinatorTests.cs` v1.21.
+> `tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt` v2.10 reads the season by its years.
+
+> **Last Updated (prior):** December 31, 2026 (Fixtures) — **v2.313.** ERR-030-063. `src/season-save/`: new `SeasonRecord.cs`; `SeasonState.cs` v1.6 (`PastSeasons`), `SeasonStateCodec.cs` v1.3 (format 3), `Fixture.cs` v1.3, `SeasonLoopConstants.cs` v1.8.
+> `src/client-app/`: new `CareerPastSeason.cs`, `CareerMatchCoverage.cs` and `CareerDeleteOutcome.cs`; `CareerFixtureView.cs` v1.2, `CareerHomeViewModel.cs` v1.7, `CareerHomeSource.cs` v1.5, `CareerScreenText.cs` v1.21, `ClientAppConstants.cs` v1.8;
+> `CareerSaveSlots.cs` v1.14, `CareerSlotSummary.cs` v1.2, `LoadCareerSource.cs` v1.3 and `ClientCareerCoordinator.cs` v1.15 delete only the save that was confirmed.
+> `src/match-client-unity/`: `S0ScreensBehaviour.Season.cs` v1.6, `S0ScreensBehaviour.Load.cs` v1.1, `S0UiFactory.cs` v1.21, `S0UiConstants.cs` v1.19. Tests: `SeasonStateCodecTests.cs` v1.3, `SeasonStateTests.cs` v1.7, `CareerScreensTests.cs` v1.14,
+> `CareerScreenTextTests.cs` v1.21, `CareerSaveSlotsTests.cs` v1.12, `ClientCareerCoordinatorTests.cs` v1.20, `CareerSessionTests.cs` v1.8.
+
+> **Last Updated (prior):** December 31, 2026 (pre-#43 save comparison) — **v2.312.** `src/client-app/tests/CareerSessionTests.cs` v1.7: the pre-#43 digests are compared after the ERR-030-062 match scores are taken out of the season block.
+
+> **Last Updated (prior):** December 31, 2026 (Load career) — **v2.311.** `src/client-app/`: `CareerSaveSlots.cs` v1.13 (`Delete`; summaries carry the saved time), `CareerSlotSummary.cs` v1.1 (`SavedAtUtc`),
+> `LoadCareerSource.cs` v1.2 (`TryDelete`), `ClientCareerCoordinator.cs` v1.14 (`DeleteSave`), `CareerScreenText.cs` v1.20 (save card and delete wording; `Slot` removed).
+> `src/match-client-unity/`: new `S0ScreensBehaviour.Load.cs` v1.0, taken out of `S0ScreensBehaviour.Career.cs` v1.20; `S0UiFactory.cs` v1.11 (`PopUp`, `Window`, `FitFrame`), now also used by
+> `S0ScreensBehaviour.Menu.cs` v1.1; `S0ScreensBehaviour.cs` v1.23, `S0UiConstants.cs` v1.9. Tests: `CareerSaveSlotsTests.cs` v1.11, `ClientCareerCoordinatorTests.cs` v1.19, `CareerScreenTextTests.cs` v1.20.
+
+> **Last Updated (prior):** December 30, 2026 (scores in career saves) — **v2.310.** ERR-030-062. `src/season-save/`: `Fixture.cs` v1.2 (`HomeGoals`, `AwayGoals`, `MarkPlayed(home, away)`; the `played` constructor
+> argument is gone), `SeasonState.cs` v1.5 (`MarkFixturePlayed` takes the score; `RequireTableMatchesScores`), `SeasonStateCodec.cs` v1.2 (format 2), `SeasonLoopConstants.cs` v1.7, `SeasonLoop.cs` v1.57.
+> `src/client-app/`: `CareerHomeSource.cs` v1.4 reads form (latest first), results and fixture scores from `SeasonState.Fixtures`; `CareerFixtureView.cs` v1.1 (`Result`), `CareerFixtureResult.cs` v1.1,
+> `CareerHomeViewModel.cs` v1.6 (`LastResultOpponentName` removed), `CareerScreenText.cs` v1.19 (`FixtureStatus` with score and outcome). `S0ScreensBehaviour.Season.cs` v1.5.
+> Tests: `SeasonStateCodecTests.cs` v1.2, `SeasonStateTests.cs` v1.6, `SeasonLoopTests.cs` v1.12, `SeasonSaveManagerTests.cs` v1.31, `SeasonCompetitionRoundRobinTests.cs` v1.2, `CareerScreensTests.cs` v1.13,
+> `CareerScreenTextTests.cs` v1.19.
+
+> **Last Updated (prior):** December 30, 2026 (Career Home review) — **v2.309.** Client only. New: `src/client-app/CareerDate.cs` v1.0 (world day to calendar date) and `CareerFormMark.cs` v1.0,
+> `CareerTableZone.cs` v1.0 (what a table place leads to).
+> `CareerHomeSource.cs` v1.3 and `CareerHomeViewModel.cs` v1.5 (`TableForm`, `TryGetZone`, `ZoneOf`), `CareerScreenText.cs` v1.18, `ClientAppConstants.cs` v1.7. `S0ScreensBehaviour.Season.cs` v1.4 builds the
+> mockup's five tabs and cards; `S0ScreensBehaviour.Career.cs` v1.19, `S0UiFactory.cs` v1.10 (`Link`, `SetBadge`, `FormMarks`, `LegendItem`), `S0TextTable.cs` v1.1 (`Mark`), `S0ControlSkin.cs` v1.3, `S0UiConstants.cs` v1.8.
+> Tests: `CareerScreensTests.cs` v1.12 (form on both sides, across a season roll and after a load; coloured places), `CareerScreenTextTests.cs` v1.18, `CareerStandingsOrderTests.cs` v1.3,
+> `CareerTransfersTests.cs` v1.6.
+
+> **Last Updated (prior):** December 29, 2026 (New Career club profile) — **v2.308.** Client only. `S0ScreensBehaviour.Career.cs` v1.18 builds the club panel's new sections with
+> placeholders and gives the panel its own scroll area; `S0UiConstants.cs` v1.7 (uniform size). `NewCareerClubDetail.cs` v1.1 carries the starting balance and budgets,
+> `CareerScreenText.cs` v1.17 the new roles and `Amount`. Tests: `CareerScreensTests.cs` v1.11 (the money shown is the money the career starts with),
+> `CareerScreenTextTests.cs` v1.17.
+
+> **Last Updated (prior):** December 29, 2026 (PR #607 fourth review) — **v2.307.** Client only. `S0UiFactory.cs` v1.9 (`ReleaseSprites`) destroys the sprites it draws and their
+> textures, and `S0ScreensBehaviour.cs` v1.22 calls it from `DisposeViews`. New `tests/S0UiFactoryTests.cs` v1.0.
+
+> **Last Updated (prior):** December 29, 2026 (Main Menu and New Career review) — **v2.306.** Client only. New: `src/match-client-unity/S0ScreensBehaviour.Menu.cs` v1.0
+> (Options, Credits, Exit game) and `src/client-app/NewCareerClubDetail.cs` v1.0 (average age and starting eleven). `S0ScreensBehaviour.Career.cs` v1.17,
+> `S0ScreensBehaviour.cs` v1.21, `S0UiFactory.cs` v1.8 (`SetSuggested`), `S0ControlSkin.cs` v1.2, `S0UiConstants.cs` v1.6; `NewCareerViewModel.cs` v1.2,
+> `NewCareerSetup.cs` v1.2, `CareerScreenText.cs` v1.16, `S0PresentationConfiguration.cs` v1.1, `ClientAppConstants.cs` v1.6. Tests: `CareerScreensTests.cs` v1.10,
+> `CareerScreenTextTests.cs` v1.16.
+
+> **Last Updated (prior):** December 29, 2026 (PR #607 third review) — **v2.305.** Client only. `S0ScreensBehaviour.Match.cs` v1.3 shows `StatisticsNotice` on the home and
+> away statistics windows; one helper now builds and sets the notices of the team and events windows.
+
+> **Last Updated (prior):** December 29, 2026 (PR #607 second review) — **v2.304.** Client only. `S0ScreensBehaviour.Match.cs` v1.2 sets every visible player's number
+> each frame, shows the events notice and passes an `S0Text` to `S0ReservedReason`, as main now requires. `S0ScreenPresenter.cs` v1.9 (`EventsNotice`),
+> `S0ScreenContent.cs` v1.9 (`event.incomplete`, 195 roles), `S0MatchSheets.cs` v1.2 (comment). Tests: `S0ScreenPresentationTests.cs` v1.12,
+> `S0ContentContractTests.cs` v1.6, `S0TextFormatterTests.cs` v1.6. The branch also takes in the new state of PR #606 with main.
+
+> **Last Updated (prior):** December 29, 2026 (PR #607 review) — **v2.303 (first recorded as v2.300).** Client only. New in `src/match-client-core/`, both v1.0: `MatchEvent` and `MatchEventLog`
+> (goals, cards and substitutions per tick). `SessionMatchAnalytics.cs` v1.1 composes the log (`Events`), `MatchIdentityContext.cs` v1.1 (`Player`);
+> the assembly and its tests now reference EventSystem. `S0MatchSheets.cs` v1.1 and `S0ScreenPresenter.cs` v1.8 read events up to the frame on
+> screen; `MatchWindowLayout.cs` v1.1. `MatchClientBehaviour.cs` v1.14 (`TryGetRenderedBallPosition`), `S0ScreensBehaviour.Match.cs` v1.1 (ball above
+> the players), `S0UiConstants.cs` v1.5. New `MatchEventLogTests.cs`.
+
+> **Last Updated (prior):** December 29, 2026 (Match View fills the window) — **v2.302 (first recorded as v2.299).** Client only. New in `src/client-app/`, both v1.0: `MatchWindowLayout` (three
+> columns of movable windows, default and saved form) and `S0MatchSheets` (team sheets, formation points and match events from published frames).
+> New `S0ScreensBehaviour.Match.cs` v1.0 builds Match View; `S0ScreensBehaviour.cs` v1.20, `.Season.cs` v1.2 (`HangUnder`), `.Career.cs` v1.16
+> (`CardRegion`). `S0ScreenPresenter` v1.7 (watch or simulate), `S0ScreenLayout` v2.0 (one marker size rule), `S0FocusNavigation` v2.0 (screen
+> order everywhere), `S0ScreenContent` v1.8 (194 roles). `PitchCameraRig` v1.3 and `MatchClientBehaviour` v1.13 frame the pitch between covered
+> edges; `S0PitchLayout` v2.0, `S0UiConstants` v1.4, `S0UiFactory` v1.7 (circles). `client-app.asmdef` references PositioningAI for the slot
+> places. Removed: `S0BodyLayout.cs`.
+
+> **Last Updated (prior):** December 29, 2026 (PR #606 merged with main; third review) — **v2.301.** Client only. `S0Text.cs` v1.1 also keeps its wrapped height as its
 > minimum height; `S0Label.cs` is removed. `S0ScrollRect.cs` v1.1 judges a gesture by the direction Unity would move the view in.
 > New `tests/S0ScrollRectTests.cs` v1.0 (12 cases); `tests/S0TextTests.cs` v1.1 (two more cases). The branch's own versions move up by two
 > because main took v2.296 and v2.297.
@@ -3135,6 +3220,23 @@ ERRs: ERR-031-014/015; ERR-028-028 widened. Round 5 returned 0 High and 1 Medium
 
 | Version | Date | Author | Notes |
 |---|---|---|---|
+| 2.318 | 2027-01-01 | — | Codex review: Delete finishes an interrupted overwrite of an incompatible or damaged slot first; acceptance driver v2.12. |
+| 2.317 | 2026-12-31 | — | Codex review: Delete refuses a description of another save; status of suspended players; arrow keys do not sort; acceptance driver v2.11. |
+| 2.316 | 2026-12-31 | — | Columns can be added, removed, moved and resized in the squad, league and fixture tables; Squad shows places in the tactic. |
+| 2.315 | 2026-12-31 | — | Squad is one table with filters, sorting, stars and player details; Career Availability (screen id 11) is retired; absences show the expected return date. |
+| 2.314 | 2026-12-31 | — | ERR-030-064: finished seasons are checked against the career's clubs. Month calendar, seasons named by years, and Delete by content under a lock shared by all running games. |
+| 2.313 | 2026-12-31 | — | ERR-030-063: a career keeps its finished seasons (season state format 3). Fixtures is rebuilt with filters, past seasons and match details, and Delete removes only the confirmed save. |
+| 2.312 | 2026-12-31 | — | The pre-#43 save comparison allows for the match scores of ERR-030-062. |
+| 2.311 | 2026-12-31 | — | Load career: save cards in a centred window, and deleting a save after a confirmation. |
+| 2.310 | 2026-12-30 | — | ERR-030-062: a career save keeps the current season's match scores (season state format 2); form is latest first. |
+| 2.309 | 2026-12-30 | — | Career Home and the season tabs follow the mockup; dates replace day numbers; recent form; table places coloured for Europe and relegation. |
+| 2.308 | 2026-12-29 | — | New Career club panel: a place for identity, history, facilities and money, with placeholders for what is not built. |
+| 2.307 | 2026-12-29 | — | PR #607 fourth review: a text-size change no longer leaves the old generated sprites in memory. |
+| 2.306 | 2026-12-29 | — | Owner review: Main Menu green highlight, Options, Credits and Exit game; New Career club details. |
+| 2.305 | 2026-12-29 | — | PR #607 third review: the home and away statistics windows say when their figures stopped. Client only. |
+| 2.304 | 2026-12-29 | — | PR #607 second review: every shirt number kept current while watching; Match events says when its list stopped. Client only. |
+| 2.303 | 2026-12-29 | — | PR #607 review: ball above the players, match events recorded per tick, undefined saved window numbers refused. Client only. |
+| 2.302 | 2026-12-29 | — | Match View: full-window pitch with round players and drop-downs, or movable windows while simulating. `S0BodyLayout` removed. Client only. |
 | 2.301 | 2026-12-29 | — | `S0Text` and `S0Label` are one label; diagonal wheel input moves the view Unity would move. Client only. |
 | 2.300 | 2026-12-29 | — | PR #606 second review: injuries and suspensions both from the squad snapshot; the wheel moves the page when a list is at its end. Client only. |
 | 2.299 | 2026-12-28 | — | PR #606 review: Continue names its save, no all-clear without squad data, arrow keys reach every row in a short window. Client only. |

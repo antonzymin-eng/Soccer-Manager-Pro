@@ -1,6 +1,8 @@
 // File:     src/client-app/tests/S0ContentContractTests.cs
 // Created:  2026-10-08
-// Modified: 2026-12-23 (accepted and not-applied substitution roles: 159)
+// Modified: 2026-12-29 (events cutoff role: 195)
+// Modified (prior): 2026-12-28 (Match View layout roles: 194)
+// Modified (prior): 2026-12-23 (accepted and not-applied substitution roles: 159)
 // Modified (prior): 2026-10-28 (owner decision: pop-up Close role: 151)
 // Author:   —
 // Spec:     S0 binding contracts §§4.2–4.3, Code Standards #20
@@ -43,7 +45,7 @@ namespace TacticalDirector.ClientApp.Tests
                 if (!compiled.Contains(suffix))
                     mismatches.Add(suffix + ": approved but not compiled");
             Assert.That(mismatches, Is.Empty, string.Join(Environment.NewLine, mismatches));
-            Assert.AreEqual(159, compiled.Count, "The reviewed register has 159 roles.");
+            Assert.AreEqual(195, compiled.Count, "The reviewed register has 195 roles.");
         }
 
         [Test]
@@ -52,7 +54,7 @@ namespace TacticalDirector.ClientApp.Tests
             // The truncation defect cut these sentences at an internal semicolon.
             Dictionary<string, string> contract = ReadContract();
             StringAssert.EndsWith("; with no windows left in the first half, it waits for half-time.", contract["context.substitution"]);
-            StringAssert.EndsWith("; Away A attacks left. Goals, penalty areas and ball shown.", contract["pitch.description"]);
+            StringAssert.EndsWith(", away attacks left. A white outline marks a substitute.", contract["pitch.description"]);
             StringAssert.EndsWith("; the two teams need not total 100%.", contract["statistics.loose_ball"]);
             Assert.AreEqual("Least risk in on-ball choices; deepest defensive line.", contract["effect.very_defensive"]);
         }
@@ -126,4 +128,6 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.2     | 2026-10-21 | —      | Gate J J-01/J-02: register grows to 150 roles (three goalkeeper-pair reasons, six typed refusal rows). |
 // | 1.3     | 2026-10-28 | —      | Owner decision of October 28: register grows to 151 roles (`action.close` for pop-ups). |
 // | 1.4     | 2026-12-23 | —      | substitution-outcome-copy: register grows to 159 roles (accepted, accepted_paused, not_applied_ended, not_applied_sent_off). |
+// | 1.5     | 2026-12-28 | —      | Owner request: register is 194 roles; pitch description pin follows the bare shirt numbers. |
+// | 1.6     | 2026-12-29 | —      | PR #607 second review: register is 195 roles (`event.incomplete`). |
 #endregion
