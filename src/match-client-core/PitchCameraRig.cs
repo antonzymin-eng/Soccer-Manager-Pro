@@ -1,6 +1,7 @@
 // File:     src/match-client-core/PitchCameraRig.cs
 // Created:  2026-08-04
-// Modified: 2026-10-21 (Gate J J-04: top-down whole-pitch framing for the S0 pitch image)
+// Modified: 2026-12-28 (whole pitch between covered edges)
+// Modified (prior): 2026-10-21 (Gate J J-04: top-down whole-pitch framing for the S0 pitch image)
 // Modified (prior): 2026-08-04
 // Author:   —
 // Spec:     Interactive Unity client (docs/tracking/interactive-unity-client-design.md §5-P4a, §7
@@ -128,19 +129,19 @@ namespace TacticalDirector.MatchClientCore
         /// [FIXED] Ground margin framed beyond every touchline and goal line by the whole-pitch view,
         /// metres — enough to keep both goals and their mouths inside the image. Presentation only.
         /// </summary>
-        public const float WholePitchMarginM = 3f;
+        public const float WholePitchMarginM = 2f;
 
         /// <summary>
-        /// Orthographic half-height (Unity <c>Camera.orthographicSize</c>, metres) that frames the whole
-        /// pitch plus <see cref="WholePitchMarginM"/> for an image of <paramref name="aspect"/>
-        /// (width ÷ height), looking straight down with pitch +X to the right and pitch +Y up the image.
-        /// The binding the S0 journey needs (I-C08: whole pitch, true aspect, goals shown) rather than
-        /// the follow camera's partial, tilted view. A non-finite or non-positive aspect frames the
-        /// pitch's own aspect.
+        /// Orthographic half-height (metres) that shows the whole pitch and its margin inside the part of the image
+        /// left free by bars along its top and bottom edges. A degenerate aspect falls back to the pitch's own.
         /// </summary>
-        public static float WholePitchOrthographicSize(float aspect)
+        /// <param name="aspect">Image width divided by its height.</param>
+        /// <param name="topShare">Share of the image height covered at the top, 0 to 1.</param>
+        /// <param name="bottomShare">Share of the image height covered at the bottom, 0 to 1; together below 1.</param>
+        /// <example>Aspect 16:9 with 0.06 and 0.04 covered: max(36 / 0.90, 54.5 / 1.778) = 40.0 m.</example>
+        public static float WholePitchOrthographicSize(float aspect, float topShare = 0f, float bottomShare = 0f)
         {
-            float halfHeight = PitchViewProjection.HalfWidthM + WholePitchMarginM;
+            float halfHeight = (PitchViewProjection.HalfWidthM + WholePitchMarginM) / FreeShare(topShare, bottomShare);
             float halfWidth  = PitchViewProjection.HalfLengthM + WholePitchMarginM;
             if (!float.IsFinite(aspect) || aspect <= 0f)
                 aspect = halfWidth / halfHeight;
@@ -148,11 +149,23 @@ namespace TacticalDirector.MatchClientCore
         }
 
         /// <summary>
-        /// World position of the whole-pitch camera: above the centre spot at <see
-        /// cref="MatchClientConstants.CameraHeightM"/>; the binding rotates it to look straight down.
+        /// Camera position for <see cref="WholePitchOrthographicSize"/>: above the centre spot, moved so the pitch is
+        /// centred between the covered shares.
         /// </summary>
-        public static Vector3 WholePitchPosition() =>
-            PitchViewProjection.ToWorld(PitchCentre, MatchClientConstants.CameraHeightM);
+        public static Vector3 WholePitchPosition(float orthographicSize = 0f, float topShare = 0f, float bottomShare = 0f)
+        {
+            FreeShare(topShare, bottomShare);
+            Vector3 centre = PitchViewProjection.ToWorld(PitchCentre, MatchClientConstants.CameraHeightM);
+            return centre + Vector3.forward * ((topShare - bottomShare) * orthographicSize);
+        }
+
+        private static float FreeShare(float topShare, float bottomShare)
+        {
+            float free = 1f - topShare - bottomShare;
+            if (!(topShare >= 0f) || !(bottomShare >= 0f) || !(free > 0f))
+                throw new System.ArgumentOutOfRangeException(nameof(topShare), "Covered shares must be non-negative and leave part of the image free.");
+            return free;
+        }
 
         private static Vector2 PitchCentre =>
             new Vector2(PitchViewProjection.HalfLengthM, PitchViewProjection.HalfWidthM);
@@ -179,4 +192,7 @@ namespace TacticalDirector.MatchClientCore
 // |         |            |        | tilted camera sees a trapezoid.                                 |
 // | 1.2     | 2026-10-21 | —      | Gate J J-04: WholePitchOrthographicSize / WholePitchPosition    |
 // |         |            |        | frame the whole pitch top-down for the S0 pitch image.          |
+// | 1.3     | 2026-12-28 | —      | Whole-pitch framing leaves room for bars over the image;        |
+// |         |            |        | margin 3 m to 2 m, so the pitch is larger in a full window.     |
+
 #endregion

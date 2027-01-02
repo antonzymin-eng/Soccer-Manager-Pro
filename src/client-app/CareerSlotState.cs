@@ -1,6 +1,7 @@
 // File:     src/client-app/CareerSlotState.cs
 // Created:  2026-10-18
-// Modified: 2026-10-27
+// Modified: 2026-12-31 (PR #607 review)
+// Modified (prior): 2026-10-27
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P7 (D-P7-2 save promise, D-10 breakable
 //           saves through PM-3), ux-experience-architecture.md §7 (save/load transition rules),
@@ -31,7 +32,7 @@ namespace TacticalDirector.ClientApp
 
         /// <summary>
         /// The save or its sidecar is missing, truncated or unreadable — including a slot invalidated
-        /// after its save failed to load (<see cref="CareerSaveSlots.MarkDamaged"/>).
+        /// after its save failed to load (<see cref="CareerSaveSlots.MarkDamaged"/>) and what a delete had to leave behind.
         /// </summary>
         Damaged = 3,
     }
@@ -42,4 +43,5 @@ namespace TacticalDirector.ClientApp
 // | 1.0     | 2026-10-18 | —      | Initial creation (§5-P7): Empty / Ready / Incompatible / Damaged. |
 // | 1.1     | 2026-10-27 | —      | PR 519 review: Incompatible covers nested sub-blob versions;   |
 // |         |            |        | Damaged covers a slot invalidated after a failed load. Docs only. |
+// | 1.2     | 2026-12-31 | —      | PR #607 review: Damaged covers what a delete had to leave behind. |
 #endregion

@@ -8,6 +8,7 @@
         "TacticalDirector.MatchViewer",
         "TacticalDirector.MatchAnalytics",
         "TacticalDirector.PlayerDatabase",
+        "TacticalDirector.PositioningAI",
         "TacticalDirector.TacticalInstructions",
         "TacticalDirector.Localization",
         "TacticalDirector.DeterministicSim",

@@ -1,6 +1,6 @@
 # PM-2 Owner Play — Session Notes
 
-**Created:** December 24, 2026 · **Version:** 0.4\
+**Created:** December 24, 2026 · **Version:** 0.5\
 **Purpose:** Records the owner's findings during PM-2 acceptance checklist item 4 (owner play). It decides nothing and
 does not accept PM-2.\
 **Status:** Played to matchday 5. No pass or fail verdict recorded yet.\
@@ -16,7 +16,7 @@ does not accept PM-2.\
 | 3 | Menus | The layout is not right. Menus should be fixed in place, and the main game window should not scroll. | Career Home is also one scroll view: summary, progress button, results, squad links, schedule, saves and table in a single column. |
 | 4 | Matchday | The wait could not be told apart from a crash. The owner estimates at least 3 minutes. | The only feedback is the fixed text "Working... Please wait". The December 22 run measured 2:00 to 2:17 for each of matchdays 1–8. |
 | 5 | Calendar | It does not show much. | It lists one week at a time, and most days read "No club fixture". |
-| 6 | Fixtures | Played matches should show their score. | Rows show only "Played". Only the latest round's scores are kept, and they are not restored after a load, so this also needs stored results. |
+| 6 | Fixtures | Played matches should show their score. | Rows show only "Played". Only the latest round's scores are kept, and they are not restored after a load, so this also needs stored results. **Built December 30, 2026** (ERR-030-062). |
 | 7 | Fixtures | The list should scroll instead of using Earlier, Upcoming and Later buttons. | Eight fixtures per page. Paging was added so that keyboard users could reach every row at 200% text size; a scrolling list must keep that. |
 | 8 | Fixtures | Each fixture needs a matchday number and a date, not a count of days since the career began. | The round number is already in the fixture data. The career has no calendar date, only a day count. |
 | 9 | Career Home | The owner did not see a "Next" line. | It exists, as the last line of the summary text at the top of Career Home. Treated as a visibility problem. |
@@ -44,6 +44,7 @@ does not accept PM-2.\
 
 | Version | Date | Change |
 | --- | --- | --- |
+| 0.5 | December 30, 2026 | Finding 6 is built. |
 | 0.4 | December 25, 2026 | Added findings 13 and 14, and updated finding 12 for the new mockups. |
 | 0.3 | December 25, 2026 | Added matchday 5, the save check and findings 11 and 12. |
 | 0.2 | December 24, 2026 | Added matchday 2. |

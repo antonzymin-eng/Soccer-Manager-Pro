@@ -1,6 +1,8 @@
 // File:     src/client-app/tests/S0TextFormatterTests.cs
 // Created:  2026-10-08
-// Modified: 2026-12-23 (accepted and not-applied substitution roles: 159)
+// Modified: 2026-12-29 (events cutoff role: 195)
+// Modified (prior): 2026-12-28 (Match View layout roles: 194)
+// Modified (prior): 2026-12-23 (accepted and not-applied substitution roles: 159)
 // Modified (prior): 2026-11-05 (AR-2: T3: projection retention, long-cache/order/saturation boundaries and test-host hygiene.)
 // Author:   —
 // Spec:     S0 binding contracts §4, I-Q16, Code Standards #20
@@ -33,7 +35,7 @@ namespace TacticalDirector.ClientApp.Tests
             var b = new S0TextFormatter();
             Assert.AreEqual(64, a.ContentSha256.Length);
             Assert.AreEqual(a.ContentSha256, b.ContentSha256);
-            Assert.AreEqual(159, S0ScreenContent.All.Count);
+            Assert.AreEqual(195, S0ScreenContent.All.Count);
             var localizer = new Localizer(S0ScreenContent.CreateBaseCatalogue(), null, S0ScreenContent.Coverage());
             foreach (S0TextRole role in S0ScreenContent.All)
             {
@@ -141,7 +143,7 @@ namespace TacticalDirector.ClientApp.Tests
         {
             var normal = new S0TextFormatter();
             var fallback = S0TextFormatter.WithGlyphCoverage(c => c < 128);
-            StringAssert.Contains("<->", fallback.Format("marker", "pitch.marker_substitute", "H", 13));
+            StringAssert.Contains(" - ", fallback.Format("score", "scoreline", 1, 0));
             Assert.AreNotEqual(normal.ContentSha256, fallback.ContentSha256);
             Assert.AreEqual(normal.ContentSha256, S0TextFormatter.WithGlyphCoverage(c => true).ContentSha256);
             Assert.Throws<ArgumentException>(() => S0TextFormatter.WithGlyphCoverage(c => c != 'H'));
@@ -155,4 +157,6 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.2     | 2026-10-28 | —      | Owner decision of October 28: compiled register count 150 -> 151 (`action.close`). |
 // | 1.3 | 2026-11-05 | — | T3: projection retention, long-cache/order/saturation boundaries and test-host hygiene. |
 // | 1.4     | 2026-12-23 | —      | substitution-outcome-copy: four substitution roles join the typed-admission sweep; register count 155 -> 159. |
+// | 1.5     | 2026-12-28 | —      | Compiled register count 159 -> 194; the glyph fallback case uses the scoreline because the marker role is gone. |
+// | 1.6     | 2026-12-29 | —      | Compiled register count 194 -> 195 (`event.incomplete`). |
 #endregion

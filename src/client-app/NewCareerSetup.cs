@@ -1,6 +1,7 @@
 // File:     src/client-app/NewCareerSetup.cs
 // Created:  2026-10-18
-// Modified: 2026-11-18
+// Modified: 2026-12-29 (selected club's details)
+// Modified (prior): 2026-11-18
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P7 (D-P7-1), roadmap C4 (league
 //           bootstrap → season start → save slot), UI / Client Framework #38 §3.1, Code Standards #20
@@ -79,7 +80,8 @@ namespace TacticalDirector.ClientApp
                 throw new ArgumentException("Club " + clubId + " is not in the prepared league.", nameof(clubId));
             }
 
-            _view = new NewCareerViewModel(_view.WorldSeed, _view.Clubs, true, clubId, _view.DefaultObjectivePosition);
+            _view = new NewCareerViewModel(_view.WorldSeed, _view.Clubs, true, clubId, _view.DefaultObjectivePosition,
+                NewCareerClubDetail.From(_league.ResolveByClubId(clubId)));
         }
 
         /// <summary>
@@ -120,4 +122,5 @@ namespace TacticalDirector.ClientApp
 // | Version | Date       | Author | Notes                                                          |
 // | 1.0     | 2026-10-18 | —      | Initial creation (§5-P7 / C4).                                 |
 // | 1.1 | 2026-11-18 | — | Clear discarded club previews before beginning another. |
+// | 1.2 | 2026-12-29 | — | Selecting a club also summarises its squad. |
 #endregion

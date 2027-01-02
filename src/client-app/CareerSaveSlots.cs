@@ -1,6 +1,12 @@
 // File:     src/client-app/CareerSaveSlots.cs
 // Created:  2026-10-18
-// Modified: 2026-12-22 (#43 T1)
+// Modified: 2027-01-01 (PR #607 review: a delete first finishes an interrupted overwrite)
+// Modified (prior): 2026-12-31 (PR #607 review: no delete through another save's description)
+// Modified (prior): 2026-12-31 (delete by content, under a lock shared by all running games)
+// Modified (prior): 2026-12-31 (the season's first and last round day)
+// Modified (prior): 2026-12-31 (PR #607 review: delete only the confirmed save)
+// Modified (prior): 2026-12-31 (delete a save; when it was written)
+// Modified (prior): 2026-12-22 (#43 T1)
 // Prior-Modified: 2026-11-25
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P7 (D-P7-2 save promise, D-10 breakable
@@ -15,6 +21,7 @@ using System.Globalization;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading;
 
 using Unity.Profiling;
 
@@ -63,6 +70,10 @@ namespace TacticalDirector.ClientApp
     /// sidecar is set aside rather than deleted, and <see cref="RestoreDamaged"/> puts it back while it
     /// still describes the save.
     /// </para>
+    /// <para>
+    /// <b>Two running games.</b> Every write, delete and invalidation holds a lock file in the directory, so a second
+    /// running game waits for it. Reads do not take the lock.
+    /// </para>
     /// Not thread-safe; the client drives one store from one thread.
     /// </summary>
     public sealed class CareerSaveSlots
@@ -72,6 +83,27 @@ namespace TacticalDirector.ClientApp
         private const string TEMP_SUFFIX = ".tmp";
         private const string BACKUP_SUFFIX = ".bak";
         private const string DAMAGED_SUFFIX = ".damaged";
+        private const string LOCK_FILE = "careers.lock";
+        // Two seconds in all: a write takes a fraction of a second.
+        private const int LOCK_ATTEMPTS = 101;
+        private const int LOCK_RETRY_MS = 20;
+
+        private sealed class WriteScope : IDisposable
+        {
+            private readonly IDisposable _lease, _fileLock;
+
+            internal WriteScope(IDisposable lease, IDisposable fileLock)
+            {
+                _lease = lease;
+                _fileLock = fileLock;
+            }
+
+            public void Dispose()
+            {
+                _fileLock.Dispose();
+                _lease?.Dispose();
+            }
+        }
 
         // The nested formats are recorded alongside the outer version. The v8 compatibility
         // check uses the pre-competition stamp. The client saves between matches.
@@ -117,11 +149,23 @@ namespace TacticalDirector.ClientApp
 
             _directory = directory;
             _acquireWrite = acquireWrite;
-            using var write = _acquireWrite?.Invoke();
+            using var lease = _acquireWrite?.Invoke();
             Directory.CreateDirectory(_directory);
-            for (int i = 0; i < SlotCount; i++)
+            try
             {
-                RecoverInterruptedWrite((CareerSaveSlot)i);
+                using var fileLock = LockDirectory();
+                for (int i = 0; i < SlotCount; i++)
+                {
+                    RecoverInterruptedWrite((CareerSaveSlot)i);
+                }
+            }
+            catch (IOException)
+            {
+                // Another running game is writing, so its unfinished files are not leftovers. The saves can still be read.
+            }
+            catch (UnauthorizedAccessException)
+            {
+                // A read-only directory: nothing to recover, and the saves can still be read.
             }
         }
 
@@ -154,15 +198,53 @@ namespace TacticalDirector.ClientApp
 
             if (!hasSave && !hasSidecar)
             {
-                return CareerSlotSummary.Without(slot, CareerSlotState.Empty);
+                // A set-aside sidecar that a delete could not remove keeps the slot listed, so that it can be deleted again.
+                return CareerSlotSummary.Without(slot,
+                    File.Exists(DamagedSidecarPath(slot)) ? CareerSlotState.Damaged : CareerSlotState.Empty);
             }
 
             if (!hasSave || !hasSidecar || !TryReadSidecar(slot, sidecarPath, out CareerSlotSummary summary))
             {
-                return CareerSlotSummary.Without(slot, CareerSlotState.Damaged);
+                CareerSlotSummary damaged = CareerSlotSummary.Without(slot, CareerSlotState.Damaged);
+                return hasSave ? WithFile(in damaged, savePath) : damaged;
             }
 
-            return summary;
+            return WithFile(in summary, savePath);
+        }
+
+        // The digest is what a delete compares. A save is about 140 KB, so four of them take a few milliseconds.
+        private static CareerSlotSummary WithFile(in CareerSlotSummary summary, string savePath)
+        {
+            string digest = null;
+            try
+            {
+                digest = DigestOf(savePath);
+            }
+            catch (IOException)
+            {
+            }
+            catch (UnauthorizedAccessException)
+            {
+            }
+
+            return summary.WithFile(WrittenAt(savePath), digest);
+        }
+
+        // For display only. The write sequence, never this time, decides which save is the latest.
+        private static DateTime WrittenAt(string savePath)
+        {
+            try
+            {
+                return File.GetLastWriteTimeUtc(savePath);
+            }
+            catch (IOException)
+            {
+                return default;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return default;
+            }
         }
 
         /// <summary>
@@ -204,7 +286,7 @@ namespace TacticalDirector.ClientApp
                 throw new ArgumentNullException(nameof(loop));
             }
 
-            using var write = _acquireWrite?.Invoke();
+            using var write = BeginWrite();
             using var profile = WriteMarker.Auto();
             long sequence = NextSequence();
             SeasonState season = loop.State;
@@ -220,7 +302,9 @@ namespace TacticalDirector.ClientApp
                 loop.CurrentWorldDay,
                 season.Calendar.NextRoundIndex,
                 season.Calendar.RoundCount,
-                season.PositionOf(season.ManagedClubId));
+                season.PositionOf(season.ManagedClubId),
+                seasonFirstDay: season.Calendar.DayOfRound(0),
+                seasonLastDay: season.Calendar.DayOfRound(season.Calendar.RoundCount - 1));
 
             string savePath = SavePath(slot);
             string saveTemp = savePath + TEMP_SUFFIX;
@@ -264,7 +348,64 @@ namespace TacticalDirector.ClientApp
                 DeleteIfPresent(sidecarTemp);
             }
 
-            return summary;
+            return WithFile(in summary, savePath);
+        }
+
+        /// <summary>
+        /// Permanently deletes the save that <paramref name="confirmed"/> describes and everything recorded about it, so
+        /// the slot reads as <see cref="CareerSlotState.Empty"/>. Another running game can write the same slot, so the slot
+        /// is read again first and nothing is deleted when it holds something else, or when its description belongs to
+        /// another save. In that last case the slot is repaired, so that it can be confirmed again for what it holds.
+        /// </summary>
+        /// <exception cref="IOException">A file is in use, and the save is still there.</exception>
+        /// <exception cref="UnauthorizedAccessException">A file may not be deleted, and the save is still there.</exception>
+        public CareerDeleteOutcome Delete(in CareerSlotSummary confirmed)
+        {
+            CareerSaveSlot slot = confirmed.Slot;
+            RequireSlot(slot);
+            // The slot is read, compared and deleted under one lock, which every write of every running game takes.
+            using var write = BeginWrite();
+            string savePath = SavePath(slot);
+            // An overwrite that stopped halfway leaves the new save beside the previous career's description, or beside
+            // none, whatever state the slot reads. The lock rules out a write in progress, so that overwrite is finished
+            // or undone before the slot is compared. If a file is in use here, nothing has been deleted.
+            FinishInterruptedWrite(slot);
+            CareerSlotSummary current = Describe(slot);
+            if (current.FileDigest == null && File.Exists(savePath))
+            {
+                throw new IOException("The save cannot be read, so it cannot be compared with the confirmed one.");
+            }
+
+            string sidecarPath = SidecarPath(slot);
+            if (current.State != CareerSlotState.Damaged && DescribesAnotherSave(slot, current.FileDigest))
+            {
+                // The player confirmed a career that is not in the file, and nothing is left to repair the slot with. It
+                // reads Damaged from here, which can be deleted once that is confirmed.
+                SwapIn(sidecarPath, DamagedSidecarPath(slot), null);
+                return CareerDeleteOutcome.SlotChanged;
+            }
+
+            if (!current.IsSameSave(in confirmed))
+            {
+                return CareerDeleteOutcome.SlotChanged;
+            }
+
+            // Leftovers of an interrupted write go first: with the save gone, the next open would put a backup back.
+            foreach (string path in new[] { savePath, sidecarPath })
+            {
+                DeleteIfPresent(path + TEMP_SUFFIX + TEMP_SUFFIX);
+                DeleteIfPresent(path + TEMP_SUFFIX);
+                DeleteIfPresent(path + BACKUP_SUFFIX);
+            }
+
+            // The save is the file most likely to be in use, so it goes before the files that describe it: if it cannot
+            // be deleted, the slot still loads. If only the sidecar stays, the slot reads Damaged and can be deleted again.
+            DeleteIfPresent(savePath);
+            TryDeleteIfPresent(sidecarPath);
+            TryDeleteIfPresent(DamagedSidecarPath(slot));
+            return File.Exists(sidecarPath) || File.Exists(DamagedSidecarPath(slot))
+                ? CareerDeleteOutcome.DeletedWithLeftovers
+                : CareerDeleteOutcome.Deleted;
         }
 
         /// <summary>
@@ -278,9 +419,9 @@ namespace TacticalDirector.ClientApp
         public bool MarkDamaged(CareerSaveSlot slot)
         {
             RequireSlot(slot);
-            using var write = _acquireWrite?.Invoke();
             try
             {
+                using var write = BeginWrite();
                 string sidecarPath = SidecarPath(slot);
                 if (File.Exists(sidecarPath))
                 {
@@ -313,12 +454,12 @@ namespace TacticalDirector.ClientApp
         public bool RestoreDamaged(CareerSaveSlot slot)
         {
             RequireSlot(slot);
-            using var write = _acquireWrite?.Invoke();
             string savePath = SavePath(slot);
             string sidecarPath = SidecarPath(slot);
             string damagedPath = DamagedSidecarPath(slot);
             try
             {
+                using var write = BeginWrite();
                 if (File.Exists(sidecarPath) || !File.Exists(savePath)
                     || !SidecarDescribes(slot, damagedPath, DigestOf(savePath)))
                 {
@@ -374,6 +515,38 @@ namespace TacticalDirector.ClientApp
 
         /// <summary>The season-save path of <paramref name="slot"/>.</summary>
         public string SavePath(CareerSaveSlot slot) => Path.Combine(_directory, FileStem(slot) + SAVE_EXTENSION);
+
+        // Admission by the owner (which waits for a write at shutdown), then the lock that other running games respect.
+        private IDisposable BeginWrite()
+        {
+            IDisposable lease = _acquireWrite?.Invoke();
+            try
+            {
+                return new WriteScope(lease, LockDirectory());
+            }
+            catch
+            {
+                lease?.Dispose();
+                throw;
+            }
+        }
+
+        // One file that only one process can hold open. The system releases it when a process ends, however it ends.
+        private FileStream LockDirectory()
+        {
+            string path = Path.Combine(_directory, LOCK_FILE);
+            for (int attempt = 1; ; attempt++)
+            {
+                try
+                {
+                    return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+                }
+                catch (IOException e) when (attempt < LOCK_ATTEMPTS && !(e is DirectoryNotFoundException))
+                {
+                    Thread.Sleep(LOCK_RETRY_MS);
+                }
+            }
+        }
 
         private string SidecarPath(CareerSaveSlot slot) => Path.Combine(_directory, FileStem(slot) + SIDECAR_EXTENSION);
 
@@ -431,11 +604,26 @@ namespace TacticalDirector.ClientApp
             }
         }
 
-        // Runs once per slot when the store opens. Only a process death leaves these files behind:
-        // Write removes its temps on any exception. Pairs by content (each sidecar records its save's
-        // digest), so it never needs to know which step was interrupted. Best effort: on an IO failure
-        // the files stay as they are and the slot reads as whatever Describe makes of them.
+        // Runs once per slot when the store opens. Best effort: on an IO failure the files stay as they are and the slot
+        // reads as whatever Describe makes of them.
         private void RecoverInterruptedWrite(CareerSaveSlot slot)
+        {
+            try
+            {
+                FinishInterruptedWrite(slot);
+            }
+            catch (IOException)
+            {
+            }
+            catch (UnauthorizedAccessException)
+            {
+            }
+        }
+
+        // The caller holds the lock, so no write is in progress. Only a process death leaves these files behind: Write
+        // removes its temps on any exception. Pairs by content (each sidecar records its save's digest), so it never
+        // needs to know which step was interrupted. An IO failure propagates, with both saves still on disk.
+        private void FinishInterruptedWrite(CareerSaveSlot slot)
         {
             string savePath = SavePath(slot);
             string saveTemp = savePath + TEMP_SUFFIX;
@@ -452,76 +640,81 @@ namespace TacticalDirector.ClientApp
                 return;
             }
 
-            try
+            // A save temp never became the slot's save: the write stopped before its first swap.
+            DeleteIfPresent(managerTemp);
+            DeleteIfPresent(saveTemp);
+
+            // A save swap that stopped after moving the previous save aside left it only as the
+            // backup (and the set-aside sidecar of a Damaged slot may describe it).
+            MoveBackIfMissing(savePath, saveBackup);
+
+            string liveDigest = File.Exists(savePath) ? DigestOf(savePath) : null;
+            if (liveDigest != null && SidecarDescribes(slot, sidecarTemp, liveDigest))
             {
-                // A save temp never became the slot's save: the write stopped before its first swap.
-                DeleteIfPresent(managerTemp);
-                DeleteIfPresent(saveTemp);
-
-                // A save swap that stopped after moving the previous save aside left it only as the
-                // backup (and the set-aside sidecar of a Damaged slot may describe it).
-                MoveBackIfMissing(savePath, saveBackup);
-
-                string liveDigest = File.Exists(savePath) ? DigestOf(savePath) : null;
-                if (liveDigest != null && SidecarDescribes(slot, sidecarTemp, liveDigest))
-                {
-                    // The save swap landed and the sidecar swap did not: finish the write, as Write does.
-                    SwapIn(sidecarTemp, sidecarPath, null);
-                    DeleteIfPresent(saveBackup);
-                    DeleteIfPresent(sidecarBackup);
-                    DeleteIfPresent(damagedPath);
-                    return;
-                }
-
-                // A staged sidecar read in full that does not describe the live save is never needed again.
-                DeleteIfPresent(sidecarTemp);
-
-                // The live save's write committed: its sidecar is in place, or MarkDamaged has set it
-                // aside since. The backups belong to the pair that write replaced, so they go, and a
-                // set-aside slot is never revived from them.
-                if (liveDigest != null && (SidecarDescribes(slot, sidecarPath, liveDigest)
-                    || (!File.Exists(sidecarPath) && SidecarDescribes(slot, damagedPath, liveDigest))))
-                {
-                    DeleteIfPresent(saveBackup);
-                    DeleteIfPresent(sidecarBackup);
-                    return;
-                }
-
-                // A sidecar swap that stopped after moving the previous sidecar aside, with the save
-                // already put back, left that sidecar only as the backup.
-                if (liveDigest != null && !File.Exists(sidecarPath) && SidecarDescribes(slot, sidecarBackup, liveDigest))
-                {
-                    MoveBackIfMissing(sidecarPath, sidecarBackup);
-                    DeleteIfPresent(saveBackup);
-                    return;
-                }
-
-                if (File.Exists(saveBackup))
-                {
-                    // The new save swapped in but its sidecar was lost: put the previous pair back, its
-                    // sidecar either still in place or left only as the backup.
-                    string backupDigest = DigestOf(saveBackup);
-                    if (SidecarDescribes(slot, sidecarPath, backupDigest)
-                        || (!File.Exists(sidecarPath) && SidecarDescribes(slot, sidecarBackup, backupDigest)))
-                    {
-                        SwapIn(saveBackup, savePath, null);
-                        MoveBackIfMissing(sidecarPath, sidecarBackup);
-                        DeleteIfPresent(sidecarBackup);
-                        return;
-                    }
-                }
-
-                // Otherwise nothing pairs and the slot reads as Damaged. A sidecar backup describing
-                // neither save is useless on its own and would re-run this recovery at every open; a
-                // save backup is save data and stays until the slot is next written.
+                // The save swap landed and the sidecar swap did not: finish the write, as Write does.
+                SwapIn(sidecarTemp, sidecarPath, null);
+                DeleteIfPresent(saveBackup);
                 DeleteIfPresent(sidecarBackup);
+                DeleteIfPresent(damagedPath);
+                return;
             }
-            catch (IOException)
+
+            // A staged sidecar read in full that does not describe the live save is never needed again.
+            DeleteIfPresent(sidecarTemp);
+
+            // The live save's write committed: its sidecar is in place, or MarkDamaged has set it
+            // aside since. The backups belong to the pair that write replaced, so they go, and a
+            // set-aside slot is never revived from them.
+            if (liveDigest != null && (SidecarDescribes(slot, sidecarPath, liveDigest)
+                || (!File.Exists(sidecarPath) && SidecarDescribes(slot, damagedPath, liveDigest))))
             {
+                DeleteIfPresent(saveBackup);
+                DeleteIfPresent(sidecarBackup);
+                return;
             }
-            catch (UnauthorizedAccessException)
+
+            // A sidecar swap that stopped after moving the previous sidecar aside, with the save
+            // already put back, left that sidecar only as the backup.
+            if (liveDigest != null && !File.Exists(sidecarPath) && SidecarDescribes(slot, sidecarBackup, liveDigest))
             {
+                MoveBackIfMissing(sidecarPath, sidecarBackup);
+                DeleteIfPresent(saveBackup);
+                return;
             }
+
+            if (File.Exists(saveBackup))
+            {
+                // The new save swapped in but its sidecar was lost: put the previous pair back, its
+                // sidecar either still in place or left only as the backup.
+                string backupDigest = DigestOf(saveBackup);
+                if (SidecarDescribes(slot, sidecarPath, backupDigest)
+                    || (!File.Exists(sidecarPath) && SidecarDescribes(slot, sidecarBackup, backupDigest)))
+                {
+                    SwapIn(saveBackup, savePath, null);
+                    MoveBackIfMissing(sidecarPath, sidecarBackup);
+                    DeleteIfPresent(sidecarBackup);
+                    return;
+                }
+            }
+
+            // Otherwise nothing pairs and the slot reads as Damaged. A sidecar backup describing
+            // neither save is useless on its own and would re-run this recovery at every open; a
+            // save backup is save data and stays until the slot is next written.
+            DeleteIfPresent(sidecarBackup);
+        }
+
+        // A sidecar of the first layout records no digest. It is believed unless the backup of a replaced save is still
+        // there: a write that completed would have replaced that sidecar too.
+        private bool DescribesAnotherSave(CareerSaveSlot slot, string saveDigest)
+        {
+            string sidecarPath = SidecarPath(slot);
+            if (!File.Exists(sidecarPath)
+                || !TryParseSidecar(slot, File.ReadAllLines(sidecarPath, SidecarEncoding), out _, out string recorded))
+            {
+                return false;
+            }
+
+            return recorded == null ? File.Exists(SavePath(slot) + BACKUP_SUFFIX) : recorded != saveDigest;
         }
 
         // Recovery's read: unlike TryReadSidecar it lets an IO failure propagate, so a sidecar that is
@@ -640,6 +833,9 @@ namespace TacticalDirector.ClientApp
             b.Append("roundsPlayed=").Append(s.RoundsPlayed.ToString(CultureInfo.InvariantCulture)).Append('\n');
             b.Append("roundCount=").Append(s.RoundCount.ToString(CultureInfo.InvariantCulture)).Append('\n');
             b.Append("leaguePosition=").Append(s.LeaguePosition.ToString(CultureInfo.InvariantCulture)).Append('\n');
+            // Optional: an older build ignores them, and an older save lacks them.
+            b.Append("seasonFirstDay=").Append(s.SeasonFirstDay.ToString(CultureInfo.InvariantCulture)).Append('\n');
+            b.Append("seasonLastDay=").Append(s.SeasonLastDay.ToString(CultureInfo.InvariantCulture)).Append('\n');
             b.Append("nestedFormats=").Append(NestedFormatStamp).Append('\n');
             b.Append("saveDigest=").Append(saveDigest).Append('\n');
             // Last, so a name containing '=' is still read whole (the parser splits on the FIRST '=').
@@ -674,6 +870,7 @@ namespace TacticalDirector.ClientApp
             saveDigest = null;
             long format = -1, sequence = -1, seasonSaveFormat = -1, managedClubId = -1, seasonNumber = -1;
             long worldDay = -1, roundsPlayed = -1, roundCount = -1, leaguePosition = -1;
+            long seasonFirstDay = -1, seasonLastDay = -1;
             ulong worldSeed = 0;
             bool hasSeed = false;
             string name = null;
@@ -702,6 +899,8 @@ namespace TacticalDirector.ClientApp
                     case "roundsPlayed": roundsPlayed = ParseLong(value); break;
                     case "roundCount": roundCount = ParseLong(value); break;
                     case "leaguePosition": leaguePosition = ParseLong(value); break;
+                    case "seasonFirstDay": seasonFirstDay = ParseLong(value); break;
+                    case "seasonLastDay": seasonLastDay = ParseLong(value); break;
                     case "nestedFormats": nestedFormats = value; break;
                     case "saveDigest": digest = value; break;
                     case "managedClubName": name = value; break;
@@ -731,6 +930,8 @@ namespace TacticalDirector.ClientApp
                     || (seasonSaveFormat == SeasonSaveConstants.SEASON_SAVE_FORMAT_VERSION_LEGACY_LEAGUE
                         && nestedFormats == LegacyLeagueNestedFormatStamp));
 
+            // The season's days only name it, so a save without usable ones still loads.
+            bool hasSeasonDays = seasonFirstDay >= 0 && seasonLastDay >= seasonFirstDay && seasonLastDay <= uint.MaxValue;
             summary = new CareerSlotSummary(
                 slot,
                 compatible ? CareerSlotState.Ready : CareerSlotState.Incompatible,
@@ -743,7 +944,9 @@ namespace TacticalDirector.ClientApp
                 (uint)worldDay,
                 (int)roundsPlayed,
                 (int)roundCount,
-                (int)leaguePosition);
+                (int)leaguePosition,
+                seasonFirstDay: hasSeasonDays ? (uint)seasonFirstDay : 0,
+                seasonLastDay: hasSeasonDays ? (uint)seasonLastDay : 0);
             saveDigest = digest;
             return true;
         }
@@ -787,4 +990,10 @@ namespace TacticalDirector.ClientApp
 // | 1.10 | 2026-11-25 | — | Load refuses a save whose bytes no longer match its sidecar's recorded digest (InvalidDataException; the caller marks the slot Damaged). Pinned-host finding at cd3c7b99. |
 // | 1.11 | 2026-12-22 | — | Carry the competition registry across career save and resume. |
 // | 1.12 | 2026-12-22 | — | Document compatible v8 slots and v9 writes. |
+// | 1.13 | 2026-12-31 | — | Delete a slot; report when each save was written. |
+// | 1.14 | 2026-12-31 | — | PR #607 review: Delete takes the confirmed summary, refuses a changed slot and reports leftovers. |
+// | 1.15 | 2026-12-31 | — | The sidecar records the season's first and last round day, optional for older saves. |
+// | 1.16 | 2026-12-31 | — | PR #607 review: writes and deletes of all running games take one lock, a delete compares the save's digest, and a leftover set-aside sidecar keeps its slot deletable. |
+// | 1.17 | 2026-12-31 | — | PR #607 review: a delete is refused when the description belongs to another save, and the slot is repaired. |
+// | 1.18 | 2027-01-01 | — | PR #607 review: a delete first finishes an interrupted overwrite, whatever state the slot reads. |
 #endregion

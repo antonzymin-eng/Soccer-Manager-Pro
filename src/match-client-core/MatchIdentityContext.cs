@@ -1,6 +1,7 @@
 // File:     src/match-client-core/MatchIdentityContext.cs
 // Created:  2026-10-06
-// Modified: 2026-10-06
+// Modified: 2026-12-29 (identity by player id for match events)
+// Modified (prior): 2026-10-06
 // Author:   —
 // Spec:     P5b lifecycle/identity plan §§4–7, S0 binding contracts §2, Code Standards #20
 // Purpose:  Resolves immutable content against the accepted frame and engine boot descriptor.
@@ -71,6 +72,9 @@ namespace TacticalDirector.MatchClientCore
         /// <summary>Immutable identity at a bench origin, including origins already used in play.</summary>
         public MatchPlayerIdentity Bench(int teamId, int benchIndex) => Lookup(teamId, Boot.BenchPlayerId(teamId, benchIndex));
 
+        /// <summary>Immutable identity of an admitted player, on the pitch or not.</summary>
+        public MatchPlayerIdentity Player(int teamId, int playerId) => Lookup(teamId, playerId);
+
         /// <summary>True when the accepted frame shows that bench origin on the pitch.</summary>
         public bool IsBenchUsed(in LiveMatchFrame frame, int teamId, int benchIndex)
         {
@@ -94,4 +98,5 @@ namespace TacticalDirector.MatchClientCore
 #region VersionHistory
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-10-06 | —      | Consumed P5b lifecycle/identity implementation. |
+// | 1.1     | 2026-12-29 | —      | PR #607 review: Player looks up one admitted player for the match timeline. |
 #endregion

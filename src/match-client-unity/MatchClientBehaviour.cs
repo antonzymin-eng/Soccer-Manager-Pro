@@ -1,6 +1,8 @@
 // File:     src/match-client-unity/MatchClientBehaviour.cs
 // Created:  2026-08-15
-// Modified: 2026-10-21 (Gate J J-04: whole-pitch top-down view for the S0 pitch image)
+// Modified: 2026-12-29 (the drawn ball position for the pitch overlay)
+// Modified (prior): 2026-12-28 (the pitch image fills the window behind bars)
+// Modified (prior): 2026-10-21 (Gate J J-04: whole-pitch top-down view for the S0 pitch image)
 // Modified (prior): 2026-10-08 (P5b screens)
 // Author:   —
 // Spec:     Interactive Unity client (docs/tracking/interactive-unity-client-design.md §5-P4b, §12),
@@ -173,6 +175,9 @@ namespace TacticalDirector.MatchClientUnity
         /// </summary>
         public bool WholePitchView { get; set; }
 
+        /// <summary>Shares of the image height that bars cover: x at the top, y at the bottom. The pitch is framed between them.</summary>
+        public Vector2 WholePitchCover { get; set; }
+
         /// <summary>Rendered host position only when its latched identity matches the accepted UI identity.</summary>
         public bool TryGetRenderedAgentPosition(int agentId, int playerId, out Vector3 position)
         {
@@ -180,6 +185,14 @@ namespace TacticalDirector.MatchClientUnity
             if (_wiringRejected || _agentMarkers == null || !_frameLatch.HasFrame || agentId < 0 || agentId >= _agentMarkers.Length ||
                 _frameLatch.Current.AgentCues[agentId].PlayerId != playerId || _agentMarkers[agentId] == null) return false;
             position = _agentMarkers[agentId].transform.position;
+            return true;
+        }
+        /// <summary>Where the ball is drawn now, in world space. False before the first frame.</summary>
+        public bool TryGetRenderedBallPosition(out Vector3 position)
+        {
+            position = default;
+            if (_wiringRejected || _ball == null || !_frameLatch.HasFrame) return false;
+            position = _ball.transform.position;
             return true;
         }
         /// <summary>View integration failures use the existing renderer/coordinator terminal rejection path.</summary>
@@ -809,8 +822,12 @@ namespace TacticalDirector.MatchClientUnity
                 RenderTexture target = _matchCamera.targetTexture;
                 float aspect = target != null && target.height > 0 ? (float)target.width / target.height : _matchCamera.aspect;
                 _matchCamera.orthographic = true;
-                _matchCamera.orthographicSize = PitchCameraRig.WholePitchOrthographicSize(aspect);
-                _matchCamera.transform.SetPositionAndRotation(PitchCameraRig.WholePitchPosition(), Quaternion.Euler(90f, 0f, 0f));
+                float size = PitchCameraRig.WholePitchOrthographicSize(aspect, WholePitchCover.x, WholePitchCover.y);
+                _matchCamera.orthographicSize = size;
+                _matchCamera.clearFlags = CameraClearFlags.SolidColor;
+                _matchCamera.backgroundColor = S0UiConstants.SURROUND_COLOR;
+                _matchCamera.transform.SetPositionAndRotation(
+                    PitchCameraRig.WholePitchPosition(size, WholePitchCover.x, WholePitchCover.y), Quaternion.Euler(90f, 0f, 0f));
                 return;
             }
 
@@ -1153,4 +1170,6 @@ namespace TacticalDirector.MatchClientUnity
 // | 1.10    | 2026-10-06 | —      | Restore the System.Globalization import the 1.9 edit dropped; the Inv helpers still use CultureInfo (Unity compile error CS0103). |
 // | 1.11    | 2026-10-08 | —      | Bind identity-matched rendered label positions and terminal presentation failures; texture viewport owns pointer selection. |
 // | 1.12    | 2026-10-21 | —      | Gate J J-04: WholePitchView frames the whole pitch top-down (orthographic) for the S0 pitch image instead of the tilted follow camera. |
+// | 1.13    | 2026-12-28 | —      | Whole-pitch view frames the pitch between covered image edges, on a plain ground colour. |
+// | 1.14    | 2026-12-29 | —      | PR #607 review: TryGetRenderedBallPosition, so the overlay can draw the ball above the players. |
 #endregion

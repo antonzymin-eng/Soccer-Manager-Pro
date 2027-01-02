@@ -1,6 +1,7 @@
 // File:     src/match-client-core/tests/PitchCameraRigTests.cs
 // Created:  2026-08-04
-// Modified: 2026-10-21 (Gate J J-04: whole-pitch framing)
+// Modified: 2026-12-28 (whole pitch between covered edges)
+// Modified (prior): 2026-10-21 (Gate J J-04: whole-pitch framing)
 // Modified (prior): 2026-08-04
 // Author:   —
 // Spec:     Interactive Unity client (docs/tracking/interactive-unity-client-design.md §5-P4a, §7),
@@ -50,6 +51,26 @@ namespace TacticalDirector.MatchClientCore.Tests
             Assert.AreEqual(pitchAspect, PitchCameraRig.WholePitchOrthographicSize(float.NaN), 1e-4f);
             Assert.AreEqual(pitchAspect, PitchCameraRig.WholePitchOrthographicSize(0f), 1e-4f);
         }
+
+        [TestCase(1366f / 768f, 0.08f, 0.05f)]
+        [TestCase(16f / 9f, 0.2f, 0f)]
+        [TestCase(1f, 0f, 0.1f)]
+        public void WholePitchStaysInsideThePartOfTheImageThatBarsLeaveFree(float aspect, float top, float bottom)
+        {
+            float size = PitchCameraRig.WholePitchOrthographicSize(aspect, top, bottom);
+            float centre = PitchCameraRig.WholePitchPosition(size, top, bottom).z;
+            float edge = PitchViewProjection.HalfWidthM + PitchCameraRig.WholePitchMarginM;
+            // Image rows run from centre - size to centre + size in world z.
+            Assert.LessOrEqual(edge, centre + size * (1f - 2f * top) + Tolerance, "far touchline is below the top bar");
+            Assert.GreaterOrEqual(-edge, centre - size * (1f - 2f * bottom) - Tolerance, "near touchline is above the bottom bar");
+            Assert.GreaterOrEqual(size * aspect, PitchViewProjection.HalfLengthM + PitchCameraRig.WholePitchMarginM - Tolerance);
+        }
+
+        [TestCase(0.6f, 0.4f)]
+        [TestCase(-0.1f, 0f)]
+        [TestCase(0f, float.NaN)]
+        public void CoveredSharesMustLeavePartOfTheImageFree(float top, float bottom)
+            => Assert.Throws<System.ArgumentOutOfRangeException>(() => PitchCameraRig.WholePitchOrthographicSize(1.5f, top, bottom));
 
         [Test]
         public void TheCameraLooksAtTheGroundPointItWasGiven()
@@ -252,4 +273,5 @@ namespace TacticalDirector.MatchClientCore.Tests
 // |         |            |        | what the camera can actually see.                               |
 // | 1.2     | 2026-10-21 | —      | Gate J J-04: whole-pitch framing holds both goal lines and both |
 // |         |            |        | touchlines at any aspect and sits over the centre spot.         |
+// | 1.3     | 2026-12-28 | —      | The pitch stays inside the part of the image that bars leave free. |
 #endregion

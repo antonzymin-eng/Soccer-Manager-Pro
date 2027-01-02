@@ -1,12 +1,17 @@
 // File:     src/season-save/tests/SeasonStateTests.cs
 // Created:  2026-07-25
-// Modified: 2026-09-08
+// Modified: 2026-12-31 (ERR-030-064)
+// Modified (prior): 2026-12-31 (FR-SN-036: finished seasons)
+// Modified (prior): 2026-12-30 (ERR-030-062: match scores)
+// Modified (prior): 2026-09-08
 // Author:   —
 // Spec:     Season & Competition Loop #30 §2.2, §3.3, §5.4/§5.6, FR-SN-009/011/013b/033, KD-4/KD-7;
 //           Testing Strategy #19
 // Purpose:  Unit locks for the T0 season value types: the calendar cursor + KD-4 invariant, the board
 //           objective / on-track projection, the match-outcome payload, SeasonState coherence gates,
 //           and the observer-neutral SeasonViewModel.
+
+using System.Linq;
 
 using NUnit.Framework;
 using TacticalDirector.SeasonSave;
@@ -197,14 +202,39 @@ namespace TacticalDirector.SeasonSave.Tests
         public void MarkPlayed_ReturnsNewValueLeavingOriginalUnplayed()
         {
             var fixture = new Fixture(0, 10, 11);
-            Fixture played = fixture.MarkPlayed();
+            Fixture played = fixture.MarkPlayed(3, 1);
 
             Assert.That(fixture.Played, Is.False, "the readonly original must be unchanged");
             Assert.That(played.Played, Is.True);
             Assert.That(played.HomeClubId, Is.EqualTo(10));
             Assert.That(played.AwayClubId, Is.EqualTo(11));
             Assert.That(played.RoundIndex, Is.EqualTo(0));
-            Assert.That(played.MarkPlayed().Played, Is.True, "idempotent");
+            Assert.That(played.HomeGoals, Is.EqualTo(3));
+            Assert.That(played.AwayGoals, Is.EqualTo(1));
+        }
+
+        /// <summary>A fixture is played once, with a score that is possible.</summary>
+        [Test]
+        public void MarkPlayed_RejectsASecondScoreAndNegativeGoals()
+        {
+            var fixture = new Fixture(0, 10, 11);
+            Fixture played = fixture.MarkPlayed(0, 0);
+            Assert.Throws<System.InvalidOperationException>(() => played.MarkPlayed(0, 0));
+            Assert.Throws<System.ArgumentOutOfRangeException>(() => fixture.MarkPlayed(-1, 0));
+            Assert.Throws<System.ArgumentOutOfRangeException>(() => fixture.MarkPlayed(0, -1));
+        }
+
+        /// <summary>Two seasons that differ only in one score are not equal.</summary>
+        [Test]
+        public void FieldsEqual_ComparesScores()
+        {
+            SeasonState a = SeasonState.CreateNew(new[] { 10, 11 }, 10, 1UL, new BoardObjective(1), 5u, 7u);
+            SeasonState b = a.Clone(), c = a.Clone();
+            a.MarkFixturePlayed(0, 2, 1);
+            b.MarkFixturePlayed(0, 3, 1);
+            c.MarkFixturePlayed(0, 2, 0);
+            Assert.That(a.FieldsEqual(b), Is.False);
+            Assert.That(a.FieldsEqual(c), Is.False);
         }
 
         [Test]
@@ -375,7 +405,7 @@ namespace TacticalDirector.SeasonSave.Tests
             int[] round0 = state.UnplayedFixtureIndicesInRound(0);
             Assert.That(round0.Length, Is.EqualTo(2), "a 4-club round holds N/2 = 2 fixtures");
 
-            state.MarkFixturePlayed(round0[0]);
+            state.MarkFixturePlayed(round0[0], 1, 0);
 
             Assert.That(state.UnplayedFixtureIndicesInRound(0).Length, Is.EqualTo(1));
             Assert.That(state.FixtureAt(round0[0]).Played, Is.True);
@@ -388,7 +418,7 @@ namespace TacticalDirector.SeasonSave.Tests
             SeasonState state = NewSeason();
             var snapshot = state.Fixtures;
 
-            state.MarkFixturePlayed(0);
+            state.MarkFixturePlayed(0, 5, 0);
 
             Assert.That(snapshot[0].Played, Is.False,
                 "a previously handed-out fixture collection must not see later mutations");
@@ -403,7 +433,7 @@ namespace TacticalDirector.SeasonSave.Tests
 
             Assert.That(state.FieldsEqual(clone), Is.True, "a fresh clone is field-identical");
 
-            clone.MarkFixturePlayed(0);
+            clone.MarkFixturePlayed(0, 3, 0);
             clone.ApplyResult(new MatchResult(10, 11, 3, 0, 0, 0u));
 
             Assert.That(state.FixtureAt(0).Played, Is.False, "original schedule untouched");
@@ -416,13 +446,14 @@ namespace TacticalDirector.SeasonSave.Tests
         {
             SeasonState state = NewSeason();
             state.ApplyResult(new MatchResult(10, 11, 4, 0, 0, 0u));
-            state.MarkFixturePlayed(0);
+            state.MarkFixturePlayed(0, 4, 0);
             state.AdvanceCursorOneRound();
 
             ulong nextSeed = 777UL;
             Fixture[] nextFixtures = FixtureScheduler.Generate(FourClubs, nextSeed);
             SeasonCalendar nextCalendar = SeasonCalendar.Linear(FixtureScheduler.RoundCount(4), 400, 7);
 
+            PlayRest(state);
             state.BeginNextSeason(nextSeed, nextFixtures, nextCalendar);
 
             Assert.That(state.SeasonNumber, Is.EqualTo(1));
@@ -430,6 +461,112 @@ namespace TacticalDirector.SeasonSave.Tests
             Assert.That(state.Calendar.NextRoundIndex, Is.EqualTo(0), "cursor reset");
             Assert.That(state.TableRow(10).Played, Is.EqualTo(0), "table reset");
             Assert.That(state.FixtureAt(0).Played, Is.False, "fresh schedule is unplayed");
+            Assert.That(state.Fixtures.All(f => f.HomeGoals == 0 && f.AwayGoals == 0), Is.True, "no old score remains");
+        }
+
+        [Test]
+        public void BeginNextSeason_KeepsTheFinishedSeasonAndItsFinalTable()
+        {
+            SeasonState state = NewSeason();
+            Fixture played = state.FixtureAt(0);
+            state.ApplyResult(new MatchResult(played.HomeClubId, played.AwayClubId, 4, 1, 0, 1u));
+            state.MarkFixturePlayed(0, 4, 1);
+            uint[] days = state.Calendar.RoundDaysCopy();
+
+            Roll(state);
+
+            Assert.That(state.PastSeasons.Count, Is.EqualTo(1));
+            SeasonRecord past = state.PastSeasons[0];
+            Assert.That(past.SeasonNumber, Is.EqualTo(0));
+            Assert.That(past.Fixtures.Count, Is.EqualTo(state.FixtureCount));
+            Assert.That(past.Fixtures[0].HomeGoals, Is.EqualTo(4));
+            Assert.That(past.Fixtures[0].AwayGoals, Is.EqualTo(1));
+            Assert.That(past.Calendar.RoundDaysCopy(), Is.EqualTo(days));
+            Assert.That(past.Calendar.IsSeasonComplete, Is.True);
+
+            // Playing on must not change the finished season.
+            state.MarkFixturePlayed(0, 2, 2);
+            Assert.That(past.Fixtures[0].HomeGoals, Is.EqualTo(4));
+            Assert.That(state.Clone().FieldsEqual(state), Is.True, "a copy keeps finished seasons");
+        }
+
+        [Test]
+        public void BeginNextSeason_WithAMissingResult_ChangesNothing()
+        {
+            SeasonState state = NewSeason();
+            SeasonState before = state.Clone();
+            Assert.Throws<System.ArgumentException>(() => state.BeginNextSeason(
+                state.Seed + 1, FixtureScheduler.Generate(FourClubs, state.Seed + 1), state.Calendar.ShiftedToNextSeason(30u)));
+            Assert.That(state.FieldsEqual(before), Is.True);
+        }
+
+        /// <summary>A finished season's table is replayed from its scores, so every club and goal count must fit one.</summary>
+        [Test]
+        public void Constructor_RejectsAFinishedSeasonThatNoTableCanHold()
+        {
+            SeasonState state = NewSeason();
+            Fixture[] results = state.Fixtures.Select(fixture => fixture.MarkPlayed(1, 0)).ToArray();
+            void Build(params Fixture[] past) => _ = new SeasonState(1UL, 20, 10, FourClubs, state.Fixtures.ToArray(),
+                LeagueTable.Empty(FourClubs), state.Calendar, state.Board,
+                new[] { new SeasonRecord(3, past, state.Calendar.RoundDaysCopy()) });
+
+            Assert.DoesNotThrow(() => Build(results));
+            Fixture first = results[0];
+            Fixture[] unknown = results.ToArray();
+            unknown[0] = new Fixture(first.RoundIndex, first.HomeClubId, 9999).MarkPlayed(1, 0);
+            Assert.Throws<System.ArgumentException>(() => Build(unknown), "an unknown club");
+            Assert.Throws<System.ArgumentException>(() => Build(first), "clubs without a match");
+            Fixture[] huge = state.Fixtures.Select(fixture => fixture.MarkPlayed(int.MaxValue / 2, 0)).ToArray();
+            Assert.Throws<System.ArgumentException>(() => Build(huge), "goals beyond a table column");
+            Assert.Throws<System.ArgumentException>(() => Build(state.Fixtures.ToArray()), "fixtures without a result");
+        }
+
+        [Test]
+        public void BeginNextSeason_DropsTheOldestSeasonAtTheLimit()
+        {
+            SeasonState state = NewSeason();
+            for (int i = 0; i <= SeasonLoopConstants.PAST_SEASON_LIMIT; i++) Roll(state);
+
+            Assert.That(state.PastSeasons.Count, Is.EqualTo(SeasonLoopConstants.PAST_SEASON_LIMIT));
+            Assert.That(state.PastSeasons[0].SeasonNumber, Is.EqualTo(1), "season 0 made room");
+            Assert.That(state.PastSeasons.Last().SeasonNumber, Is.EqualTo(state.SeasonNumber - 1));
+        }
+
+        [Test]
+        public void Constructor_RejectsTooManyOrUnorderedFinishedSeasons()
+        {
+            SeasonState state = NewSeason();
+            Fixture[] results = state.Fixtures.Select(fixture => fixture.MarkPlayed(1, 0)).ToArray();
+            SeasonRecord Record(int number) => new SeasonRecord(number, results, state.Calendar.RoundDaysCopy());
+            void Build(params SeasonRecord[] past) => _ = new SeasonState(1UL, 20, 10, FourClubs, state.Fixtures.ToArray(),
+                LeagueTable.Empty(FourClubs), state.Calendar, state.Board, past);
+
+            Assert.DoesNotThrow(() => Build(Record(3), Record(4)));
+            Assert.Throws<System.ArgumentException>(() => Build(Record(4), Record(3)));
+            Assert.Throws<System.ArgumentException>(() => Build(Record(4), Record(4)));
+            Assert.Throws<System.ArgumentException>(() => Build(Record(20)), "a finished season is before the current one");
+            Assert.Throws<System.ArgumentException>(() => Build(Record(3), null));
+            Assert.Throws<System.ArgumentException>(
+                () => Build(Enumerable.Range(0, SeasonLoopConstants.PAST_SEASON_LIMIT + 1).Select(Record).ToArray()));
+        }
+
+        private static void Roll(SeasonState state)
+        {
+            PlayRest(state);
+            state.BeginNextSeason(
+                state.Seed + 1, FixtureScheduler.Generate(FourClubs, state.Seed + 1), state.Calendar.ShiftedToNextSeason(30u));
+        }
+
+        // Only a season with every result can be kept as a finished one.
+        private static void PlayRest(SeasonState state)
+        {
+            for (int i = 0; i < state.FixtureCount; i++)
+            {
+                Fixture fixture = state.FixtureAt(i);
+                if (fixture.Played) continue;
+                state.ApplyResult(new MatchResult(fixture.HomeClubId, fixture.AwayClubId, 1, 0, fixture.RoundIndex, 1u));
+                state.MarkFixturePlayed(i, 1, 0);
+            }
         }
 
         [Test]
@@ -575,7 +712,7 @@ namespace TacticalDirector.SeasonSave.Tests
             SeasonViewModel view = state.View();
 
             state.ApplyResult(new MatchResult(10, 11, 5, 0, 0, 0u));
-            state.MarkFixturePlayed(0);
+            state.MarkFixturePlayed(0, 5, 0);
 
             Assert.That(view.Table[0].Played, Is.EqualTo(0),
                 "the previously taken view must still show the pre-result table");
@@ -600,13 +737,13 @@ namespace TacticalDirector.SeasonSave.Tests
             // two-run determinism lock (FR-SN-030) assert against. A field added here but omitted from
             // BOTH the codec and FieldsEqual makes the round-trip pass while the save silently drops it —
             // invisible in-process, surfacing only as a corrupted season after a reload. This count trips
-            // first. (8 = _clubIds + _fixtures + the six auto-property backing fields: Seed, SeasonNumber,
-            // ManagedClubId, Table, Calendar, Board.)
+            // first. (10 = _clubIds + _fixtures + _pastSeasons + the seven auto-property backing fields: Seed,
+            // SeasonNumber, ManagedClubId, Table, Calendar, Board and PastSeasons, the read-only view of _pastSeasons.)
             int fieldCount = typeof(SeasonState)
                 .GetFields(System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
                 .Length;
 
-            Assert.AreEqual(8, fieldCount,
+            Assert.AreEqual(10, fieldCount,
                 "SeasonState instance field count changed. If you added serialized season state, extend " +
                 "FieldsEqual + Clone + the T1 SeasonStateCodec, then update this count.");
         }
@@ -616,10 +753,11 @@ namespace TacticalDirector.SeasonSave.Tests
         // four Fixture columns inline) and delegates to SeasonCalendar.FieldsEqual and
         // LeagueTable.FieldsEqual (which hand-enumerates nine LeagueTableRow columns). So the guard above
         // is necessary but NOT sufficient: a column added to any aggregate leaves SeasonState's own count
-        // at 8, the guard stays green, FieldsEqual silently ignores the column, and the FR-SN-022
+        // unchanged, the guard stays green, FieldsEqual silently ignores the column, and the FR-SN-022
         // round-trip passes while the codec drops it. Every traversed type needs its own count.
         [TestCase(typeof(LeagueTableRow), 9)]
-        [TestCase(typeof(Fixture), 4)]
+        [TestCase(typeof(Fixture), 6)]
+        [TestCase(typeof(SeasonRecord), 3)]
         [TestCase(typeof(SeasonCalendar), 2)]
         [TestCase(typeof(BoardState), 2)]
         [TestCase(typeof(BoardObjective), 1)]
@@ -656,4 +794,7 @@ namespace TacticalDirector.SeasonSave.Tests
 // |         |            |        | empty schedule, so the zero-round guard is mirrored there.|
 // | 1.4     | 2026-09-08 | —      | Regression coverage for invalid club ids and observed board positions. |
 // | 1.5     | 2026-09-08 | —      | Regression coverage for default board-objective rejection. |
+// | 1.6     | 2026-12-30 | —      | ERR-030-062: scores on played fixtures. |
+// | 1.7     | 2026-12-31 | —      | FR-SN-036: finished seasons are kept, limited, ordered and copied. |
+// | 1.8     | 2026-12-31 | —      | ERR-030-064: finished seasons need every result and the career's clubs. |
 #endregion

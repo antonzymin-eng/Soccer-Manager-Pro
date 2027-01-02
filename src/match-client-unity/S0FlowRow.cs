@@ -1,6 +1,7 @@
 // File:     src/match-client-unity/S0FlowRow.cs
 // Created:  2026-12-27
-// Modified: 2026-12-27
+// Modified: 2026-12-31 (space between lines)
+// Modified (prior): 2026-12-27
 // Author:   —
 // Spec:     docs/design/ui-mockups (top bar, action bar), docs/design/ux-shared-system.md (reflow),
 //           Code Standards #20
@@ -20,6 +21,8 @@ namespace TacticalDirector.MatchClientUnity
         internal float Gap;
         /// <summary>Height of each line, unless one of its children is taller.</summary>
         internal float MinimumHeight;
+        /// <summary>Space between two lines; none by default, because a bar's lines already have a minimum height.</summary>
+        internal float LineGap;
         internal RectTransform RightGroup;
 
         /// <inheritdoc/>
@@ -59,7 +62,7 @@ namespace TacticalDirector.MatchClientUnity
         {
             float height = padding.vertical;
             for (int first = 0; first < rectChildren.Count; first = LineEnd(first, out _))
-                height += LineHeight(first, LineEnd(first, out _));
+                height += LineHeight(first, LineEnd(first, out _)) + (first == 0 ? 0f : LineGap);
             SetLayoutInputForAxis(height, height, 0f, 1);
         }
 
@@ -77,7 +80,7 @@ namespace TacticalDirector.MatchClientUnity
                     SetChildAlongAxis(rectChildren[i], 1, y + (line - height) * 0.5f, height);
                 }
 
-                y += line;
+                y += line + LineGap;
                 first = end;
             }
         }
@@ -120,4 +123,5 @@ namespace TacticalDirector.MatchClientUnity
 #region VersionHistory
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-12-27 | —      | Wrapping bar with a right-aligned group. |
+// | 1.1     | 2026-12-31 | —      | Space between the lines of a wrapped group of controls. |
 #endregion

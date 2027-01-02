@@ -1,6 +1,6 @@
 # Career world: daily time, training load, people and rivalries
 
-**Created:** December 25, 2026 · **Version:** 0.7\
+**Created:** December 25, 2026 · **Version:** 0.8\
 **Status:** DIRECTION APPROVED by the owner on December 25, 2026. Every number is provisional, no specification has been amended, and
 nothing here is implemented.\
 **Purpose:** Sets out how a career day, tiredness and injuries, managers and staff, and rivalries should work together.\
@@ -344,7 +344,8 @@ game can always say why two sides are rivals. Each side has its own strength, be
   border, a famous final.
 - **They have a floor,** 0 to 80. A traditional rivalry can cool, but never below its floor.
 - **Managers start with some too,** each with a cause in the two careers.
-- **The game's clubs are invented** (Ashford Town, Belmont Rovers and so on), so their rivalries must be invented as well, modelled on the kinds found in real football.
+- **The game's clubs have names of their own.** From PM-3 the 16 Ukrainian clubs mirror real clubs in town and history ([club profile design](club-profile-design.md#4-part-a-club-identity)), so their
+  starting rivalries follow the real ones, told with the game's names. Managers are invented, and so are their rivalries.
   Real clubs' and managers' names would need rights that this project does not have. The database editor (#47) could let players write their own.
 - **Clubs need a town and a region** for local rivalries. That is new data in the club catalogue.
 
@@ -548,5 +549,6 @@ W2 before W3 matters: until matches cost something, there is nothing for a train
 | 0.3 | December 25, 2026 | After adversarial review AR-2: midweek rounds joined to W2, one stored employer, the nation catalogue brought forward, and the injury anchor, credited minutes, recovery bonus and title-pair rule made exact. |
 | 0.4 | December 25, 2026 | After adversarial review AR-3: the planner's day table ships in W2 with its rules stated, rules use the career line in the summer window, and the physio bonus, hiring requirements and manager events are made exact. |
 | 0.5 | December 25, 2026 | After adversarial review AR-4: recovery after a match comes in from 45 to 90 minutes so substitutes keep their fitness, W4 splits into W4a and W4b, and D-11's matches and W5 name their prerequisites. |
+| 0.8 | December 30, 2026 | Section 8: the owner decided that the 16 Ukrainian clubs mirror real clubs under changed names, so starting club rivalries follow real ones. |
 | 0.7 | December 27, 2026 | After all PM-3 designs were read together: growth and towns come earlier with PM-3, tiredness slows growth from W2, and bids on the last day are answered that day. |
 | 0.6 | December 25, 2026 | After adversarial review AR-5: section 5 says how W2 fits the signed injury and aging supplement, and the season length, amendment timing, condition above 7,000 and four-goal defeat wording are made exact. |

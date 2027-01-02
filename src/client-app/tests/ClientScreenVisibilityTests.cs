@@ -1,6 +1,7 @@
 // File:     src/client-app/tests/ClientScreenVisibilityTests.cs
 // Created:  2026-09-04
-// Modified: 2026-12-21
+// Modified: 2026-12-31 (Squad is the only page beside Career Home)
+// Modified (prior): 2026-12-21
 // Modified (prior): 2026-11-05 (AR-2: T3: projection retention, long-cache/order/saturation boundaries and test-host hygiene.)
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P5a / §5-P5b / §5-P7 / §5-P8,
@@ -33,19 +34,13 @@ namespace TacticalDirector.ClientApp.Tests
         }
 
         [Test]
-        public void SeasonInspectionPagesShareTheCareerRootWithOnlyOnePageVisible()
+        public void SquadSharesTheCareerRootAndHidesCareerHome()
         {
             ClientScreenVisibility squad = ClientScreenVisibility.From(ClientScreens.CareerSquad);
             Assert.IsTrue(squad.CareerSeasonRoot);
             Assert.IsTrue(squad.CareerSquad);
             Assert.IsFalse(squad.CareerHome);
-            Assert.IsFalse(squad.CareerAvailability);
 
-            ClientScreenVisibility availability = ClientScreenVisibility.From(ClientScreens.CareerAvailability);
-            Assert.IsTrue(availability.CareerSeasonRoot);
-            Assert.IsTrue(availability.CareerAvailability);
-            Assert.IsFalse(availability.CareerHome);
-            Assert.IsFalse(availability.CareerSquad);
             Assert.IsFalse(ClientScreenVisibility.From(ClientScreens.MainMenu).CareerSeasonRoot);
         }
 
@@ -147,4 +142,5 @@ namespace TacticalDirector.ClientApp.Tests
 // | 1.3     | 2026-11-05 | —      | §5-P8: Transfers / Club Finances flags, nine-screen navigation round trip, id 10 refused. |
 // | 1.4 | 2026-11-05 | — | T3: projection retention, long-cache/order/saturation boundaries and test-host hygiene. |
 // | 1.5 | 2026-12-21 | — | Check visibility for the new career pages. |
+// | 1.6 | 2026-12-31 | — | Squad is the only page beside Career Home. |
 #endregion

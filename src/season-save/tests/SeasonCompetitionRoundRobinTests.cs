@@ -79,7 +79,7 @@ namespace TacticalDirector.SeasonSave
                 Fixture fixture = primary.FixtureAt(index);
                 primary.ApplyResult(new MatchResult(fixture.HomeClubId, fixture.AwayClubId, 0, 0,
                     fixture.RoundIndex, primary.Calendar.DayOfRound(fixture.RoundIndex)));
-                primary.MarkFixturePlayed(index);
+                primary.MarkFixturePlayed(index, 0, 0);
                 primary.AdvanceCursorOneRound();
             }
             Assert.Throws<InvalidOperationException>(() =>
@@ -220,4 +220,5 @@ namespace TacticalDirector.SeasonSave
 // | Version | Date       | Author | Notes |
 // | 1.0     | 2026-12-23 | —      | Initial T2 implementation. |
 // | 1.1     | 2026-12-24 | —      | Lock instance seeds, whole-season round trips, leg order and points (ERR-043-004/005). |
+// | 1.2     | 2026-12-30 | —      | ERR-030-062: played fixtures carry their score. |
 #endregion

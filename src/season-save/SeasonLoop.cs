@@ -1,6 +1,7 @@
 // File:     src/season-save/SeasonLoop.cs
 // Created:  2026-07-26
-// Modified: 2026-12-23 (#43 T2 round-robin foundation)
+// Modified: 2026-12-30 (ERR-030-062: scores kept with the fixtures)
+// Prior-Modified: 2026-12-23 (#43 T2 round-robin foundation)
 // Prior-Modified: 2026-12-22 (#43 T1 review, ERR-030-060)
 // Prior-Modified: 2026-12-22 (#43 T1)
 // Prior-Modified: 2026-12-21
@@ -654,13 +655,10 @@ namespace TacticalDirector.SeasonSave
         /// Every <see cref="MatchResult"/> this loop has emitted, oldest first — the FR-SN-016
         /// match-outcome producer record.
         /// <para>
-        /// <b>Session-scoped, deliberately not persisted (ERR-030-013).</b> §4.6 describes
-        /// <c>EmitMatchOutcome</c> as recording the result "in <c>SeasonState</c>", but §2.2 and
-        /// Appendix B give <see cref="SeasonState"/> no outcome collection, and adding one would be a
-        /// <c>SEASON_STATE_FORMAT_VERSION</c> bump carrying a payload with no consumer — #22 ingest does
-        /// not exist and FR-SN-017 forbids #30 from creating it. The durable record of what happened is
-        /// the league table, which IS serialized; this list is the producer surface #33 will subscribe to
-        /// when it lands.
+        /// <b>Session-scoped, deliberately not persisted (ERR-030-013).</b> This list is the event stream
+        /// #33 will subscribe to when it lands, so a load must not emit old results again. The saved record
+        /// is <see cref="SeasonState.Fixtures"/>, where each played fixture keeps its score (ERR-030-062).
+        /// Read past results from there: they survive a load, and this list does not.
         /// </para>
         /// <para>
         /// It grows for the lifetime of the loop and is never trimmed — 380 entries per 20-club season, so
@@ -1192,7 +1190,7 @@ namespace TacticalDirector.SeasonSave
                 // FR-SN-013's pinned order, for every fixture: (1) table, (2) event, then mark played.
                 _state.ApplyResult(in result);
                 EmitMatchOutcome(in result);
-                _state.MarkFixturePlayed(indices[i]);
+                _state.MarkFixturePlayed(indices[i], result.HomeGoals, result.AwayGoals);
 
                 // #44 T2 (FR-DC-011): one ban-serving decrement per club per PLAYED fixture, on BOTH
                 // resolution paths — ResolveFixture has already branched and returned, so this single
@@ -2650,4 +2648,5 @@ namespace TacticalDirector.SeasonSave
 // | 1.54 | 2026-12-22 | — | Compose the competition registry in the season save. |
 // | 1.55 | 2026-12-22 | — | Require the loaded competition registry at Restore (ERR-030-060). |
 // | 1.56 | 2026-12-23 | — | Refuse a second division until the career loop can advance it. |
+// | 1.57 | 2026-12-30 | — | ERR-030-062: a played fixture is marked with its score, so the season save keeps it. |
 #endregion

@@ -1,6 +1,9 @@
 // File:     src/client-app/CareerHomeViewModel.cs
 // Created:  2026-10-18
-// Modified: 2026-12-27 (club position lookup and last managed match)
+// Modified: 2026-12-31 (past seasons, league places and headlines on Fixtures)
+// Modified (prior): 2026-12-30 (form latest first; last match from the saved season)
+// Modified (prior): 2026-12-30 (recent form for each club; what each place leads to)
+// Modified (prior): 2026-12-27 (club position lookup and last managed match)
 // Modified (prior): 2026-11-19
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P7 (Career Home), ux-detailed-plan.md
@@ -35,7 +38,7 @@ namespace TacticalDirector.ClientApp
         /// <summary>The managed club's display name.</summary>
         public readonly string ManagedClubName;
 
-        /// <summary>#30's season counter (0 = the career's first season); a display adds 1.</summary>
+        /// <summary>#30's season counter (0 = the career's first season). A display names the season by its years.</summary>
         public readonly int SeasonNumber;
 
         /// <summary>The current world day.</summary>
@@ -95,9 +98,6 @@ namespace TacticalDirector.ClientApp
         /// <summary>The most recent operation.</summary>
         public readonly CareerChange LastChange;
 
-        /// <summary>The opponent's name in <see cref="LastChange"/>'s managed result, or empty.</summary>
-        public readonly string LastResultOpponentName;
-
         /// <summary>The last autosave failure's message, or null — persistent until a save succeeds (§7 rule 5).</summary>
         public readonly string AutosaveError;
 
@@ -107,17 +107,23 @@ namespace TacticalDirector.ClientApp
         /// <summary>Display names parallel to <see cref="Table"/> (row i's club name).</summary>
         public readonly ReadOnlyCollection<string> TableClubNames;
 
+        /// <summary>Recent form parallel to <see cref="Table"/>: up to five completed rounds, latest first.</summary>
+        public readonly ReadOnlyCollection<ReadOnlyCollection<CareerFormMark>> TableForm;
+
         /// <summary>Available scorelines from the latest completed round of the current season, in fixture order.</summary>
         public readonly ReadOnlyCollection<CareerFixtureResult> LatestRoundResults;
 
         /// <summary>The managed club's dated fixtures in chronological order.</summary>
         public readonly ReadOnlyCollection<CareerFixtureView> Fixtures;
 
+        /// <summary>The career's finished seasons, oldest first (FR-SN-036).</summary>
+        public readonly ReadOnlyCollection<CareerPastSeason> PastSeasons;
+
         /// <summary>The season's world-day schedule, including league rounds when the managed club has a bye.</summary>
         public readonly SeasonCalendar Calendar;
 
         /// <summary>Constructs a populated view model.</summary>
-        /// <exception cref="ArgumentNullException"><paramref name="fixtures"/> or <paramref name="latestRoundResults"/> is null.</exception>
+        /// <exception cref="ArgumentNullException"><paramref name="fixtures"/>, <paramref name="pastSeasons"/> or <paramref name="latestRoundResults"/> is null.</exception>
         /// <exception cref="ArgumentException"><paramref name="calendar"/> has no rounds.</exception>
         public CareerHomeViewModel(
             int managedClubId,
@@ -142,16 +148,18 @@ namespace TacticalDirector.ClientApp
             CareerProgressAction nextAction,
             bool isProgressBlocked,
             in CareerChange lastChange,
-            string lastResultOpponentName,
             string autosaveError,
             ReadOnlyCollection<LeagueTableRow> table,
             ReadOnlyCollection<string> tableClubNames,
+            ReadOnlyCollection<ReadOnlyCollection<CareerFormMark>> tableForm,
             ReadOnlyCollection<CareerFixtureResult> latestRoundResults,
             ReadOnlyCollection<CareerFixtureView> fixtures,
+            ReadOnlyCollection<CareerPastSeason> pastSeasons,
             SeasonCalendar calendar)
         {
             LatestRoundResults = latestRoundResults ?? throw new ArgumentNullException(nameof(latestRoundResults));
             Fixtures = fixtures ?? throw new ArgumentNullException(nameof(fixtures));
+            PastSeasons = pastSeasons ?? throw new ArgumentNullException(nameof(pastSeasons));
             if (calendar.RoundCount == 0)
             {
                 throw new ArgumentException("A career schedule requires a round calendar.", nameof(calendar));
@@ -181,10 +189,10 @@ namespace TacticalDirector.ClientApp
             NextAction = nextAction;
             IsProgressBlocked = isProgressBlocked;
             LastChange = lastChange;
-            LastResultOpponentName = lastResultOpponentName ?? string.Empty;
             AutosaveError = autosaveError;
             Table = table;
             TableClubNames = tableClubNames;
+            TableForm = tableForm;
         }
 
         // UI publication can mark the retained snapshot busy without reading the live session.
@@ -195,8 +203,8 @@ namespace TacticalDirector.ClientApp
                 ObjectiveTargetPosition, IsObjectiveOnTrack, JobSecurityPerMille, InjuredPlayerCount,
                 HasNextFixture, NextOpponentId, NextOpponentName, NextFixtureIsHome,
                 NextFixtureRoundIndex, NextFixtureDay, DaysUntilNextMatchday, NextAction,
-                blocked, LastChange, LastResultOpponentName, AutosaveError,
-                Table, TableClubNames, LatestRoundResults, Fixtures, Calendar);
+                blocked, LastChange, AutosaveError,
+                Table, TableClubNames, TableForm, LatestRoundResults, Fixtures, PastSeasons, Calendar);
 
         /// <summary>True once every round is played (the boundary roll is next).</summary>
         public bool IsSeasonComplete => HasCareer && RoundsPlayed >= RoundCount;
@@ -233,8 +241,60 @@ namespace TacticalDirector.ClientApp
         }
 
         /// <summary>
-        /// The managed club's most recent available scoreline: from the latest round's results, else from
-        /// <see cref="LastChange"/>. False when neither holds one (a new season, or a loaded save).
+        /// The 1-based places of the table that lead to <paramref name="zone"/>. False when the table is too short to
+        /// hold every zone.
+        /// </summary>
+        public bool TryGetZone(CareerTableZone zone, out int first, out int last)
+        {
+            const int EUROPEAN = ClientAppConstants.TOP_EUROPEAN_CUP_PLACES + ClientAppConstants.OTHER_EUROPEAN_CUP_PLACES;
+            const int LOWER = ClientAppConstants.RELEGATION_PLAY_OFF_PLACES + ClientAppConstants.RELEGATION_PLACES;
+            int clubs = Table == null ? 0 : Table.Count;
+            first = last = 0;
+            if (clubs < EUROPEAN + LOWER)
+            {
+                return false;
+            }
+
+            switch (zone)
+            {
+                case CareerTableZone.TopEuropeanCup:
+                    first = 1;
+                    last = ClientAppConstants.TOP_EUROPEAN_CUP_PLACES;
+                    return true;
+                case CareerTableZone.OtherEuropeanCups:
+                    first = ClientAppConstants.TOP_EUROPEAN_CUP_PLACES + 1;
+                    last = EUROPEAN;
+                    return true;
+                case CareerTableZone.RelegationPlayOff:
+                    first = clubs - LOWER + 1;
+                    last = clubs - ClientAppConstants.RELEGATION_PLACES;
+                    return true;
+                case CareerTableZone.Relegation:
+                    first = clubs - ClientAppConstants.RELEGATION_PLACES + 1;
+                    last = clubs;
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        /// <summary>What the 1-based <paramref name="place"/> leads to.</summary>
+        public CareerTableZone ZoneOf(int place)
+        {
+            for (CareerTableZone zone = CareerTableZone.TopEuropeanCup; zone <= CareerTableZone.Relegation; zone++)
+            {
+                if (TryGetZone(zone, out int first, out int last) && place >= first && place <= last)
+                {
+                    return zone;
+                }
+            }
+
+            return CareerTableZone.None;
+        }
+
+        /// <summary>
+        /// The managed club's match in <see cref="LatestRoundResults"/>. False before the season's first round
+        /// is complete.
         /// </summary>
         public bool TryGetLastMatch(out CareerFixtureResult match)
         {
@@ -246,15 +306,6 @@ namespace TacticalDirector.ClientApp
                     match = LatestRoundResults[i];
                     return true;
                 }
-            }
-
-            if (HasCareer && LastChange.HasManagedResult)
-            {
-                MatchResult result = LastChange.ManagedResult;
-                bool isHome = result.HomeClubId == ManagedClubId;
-                match = new CareerFixtureResult(in result, isHome ? ManagedClubName : LastResultOpponentName,
-                    isHome ? LastResultOpponentName : ManagedClubName);
-                return true;
             }
 
             match = default;
@@ -270,4 +321,8 @@ namespace TacticalDirector.ClientApp
 // | 1.2     | 2026-11-19 | —      | Require the fixture list and calendar on every active snapshot. |
 // | 1.3     | 2026-11-19 | —      | Require round scores and retain them in the busy snapshot.     |
 // | 1.4     | 2026-12-27 | —      | Club position lookup and last managed match for the Career Home cards. |
+// | 1.5 | 2026-12-30 | — | Recent form for each club in the table, and the places that lead to Europe or relegation. |
+// | 1.6 | 2026-12-30 | — | Form is latest first; the last match comes from the saved round alone, so LastResultOpponentName is gone. |
+// | 1.7 | 2026-12-31 | — | Finished seasons for the Fixtures page. |
+// | 1.8 | 2026-12-31 | — | Comment: the month calendar reads the season calendar. |
 #endregion

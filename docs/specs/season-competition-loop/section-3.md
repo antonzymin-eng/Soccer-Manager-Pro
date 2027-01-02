@@ -1,7 +1,10 @@
 # Season & Competition Loop Specification #30 — Section 3: Algorithms
 
 **Created:** July 22, 2026
-**Last Updated:** December 24, 2026 (v2.31 — ERR-030-061: a transfer also closes conferences about the player; queue order survives a save)
+**Last Updated:** December 31, 2026 (v2.34 — ERR-030-064: the codec checks clubs and results of finished seasons)
+**Last Updated (prior):** December 31, 2026 (v2.33 — ERR-030-063: the roll keeps the finished season, and §3.6 saves it)
+**Last Updated (prior):** December 30, 2026 (v2.32 — ERR-030-062: a fixture is marked played with its score)
+**Last Updated (prior):** December 24, 2026 (v2.31 — ERR-030-061: a transfer also closes conferences about the player; queue order survives a save)
 **Last Updated (prior):** December 24, 2026 (v2.30 — ERR-030-061: slot 3 empties each morale queue; a transfer drops undelivered deltas)
 **Last Updated (prior):** December 23, 2026 (v2.29 — ERR-030-061: how #30 feeds #33 morale reasons)
 **Last Updated (prior):** November 20, 2026 (v2.28 — #44 T3 defines quick-sim cards, their commit point, and scoreline compatibility.)
@@ -908,7 +911,7 @@ AdvanceAndPlayNextRound(squads: ISquadProvider):
         #      SAME SITE, TWO SEAMS, deliberately: (2a) is a conference queue and (2b) is an item
         #      projector. Sharing one hook would make #46's most basic item type depend on #35 being
         #      approved; two null seams cost nothing and coalesce into one hook if both land.
-        f.Played := true
+        f.Played := true; f.HomeGoals, f.AwayGoals := result     # one write (FR-SN-035, ERR-030-062)
         if human systems are wired:             # §3.3.3 — once per club per PLAYED fixture. After the mark,
                                                 # so a retry cannot record it twice; before the discipline
                                                 # commit, whose throw would otherwise lose it (M17)
@@ -1024,7 +1027,7 @@ PlayThroughEngine(f, squads):
 
 The match runs on the 10 Hz/60 Hz loops (`MatchEngine.RunTick` to `MatchEnded` — the real engine
 API), but `AdvanceAndPlayNextRound` is invoked *from* the world-tick loop, so the two clocks stay
-disjoint (FR-SN-025). `EmitMatchOutcome` records the event in season state and is producer-only —
+disjoint (FR-SN-025). `EmitMatchOutcome` records the event on the loop (§4.6) and is producer-only —
 #22 ingest activates with #33 (KD-3 / FR-SN-017).
 
 ### 3.4.1 Round-resolution model for non-managed fixtures (FR-SN-013a)
@@ -1167,6 +1170,11 @@ publishes the #40 copy only on `Accepted`. Once #31 is wired, a raw `TransferFee
 `SeasonLoop.ApplyTransaction` is refused, so fees cannot bypass #31's window and spend gates. *(Superseded text: "Step (d) is only partly landed
 (ERR-030-030) … stays reserved here until it lands; `AdvanceAges()` at (d) is a placeholder name.")*
 
+**Step (e) also keeps the finished season (FR-SN-036, ERR-030-063).** After its checks pass, `BeginNextSeason` copies the
+season number, the fixtures and the round days into a `SeasonRecord`, drops the oldest record when `PAST_SEASON_LIMIT` is
+reached, and only then replaces the schedule. The record is a function of the season that ends, so KD-6 still holds.
+A season with an unplayed fixture cannot become a record: the roll throws and changes nothing (ERR-030-064).
+
 Each boundary step is first **computed/staged** from the prior state. The supported public operation is the
 single synchronous `RollToNextSeason()` call; there is no externally observable save point between its
 internal steps. #43 remains a transform inserted at (a'). #40 T2b is live at (b'): its complete per-club
@@ -1208,14 +1216,17 @@ posture — version gate first, overflow-safe length prefixes, fail-loud on vers
 
 ```
 EncodeSeason(state) -> bytes:
+    RequireTableMatchesScores(state)      # FR-SN-035: never write a season that cannot be read back
     WriteU32(SEASON_STATE_FORMAT_VERSION)
     WriteU64(state.Seed)
     WriteI32(state.SeasonNumber)
     WriteI32(state.ManagedClubId)                                    # Appendix B row 3a (ERR-030-011)
     WriteCount(state.ClubIds.Length); for id in ClubIds: WriteI32(id)
-    WriteCount(state.Fixtures.Length); for f in Fixtures: WriteFixture(f)
+    WriteCount(state.Fixtures.Length); for f in Fixtures: WriteFixture(f)   # with its score (Appendix B row 7)
     WriteCalendar(state.Calendar)
     WriteCount(table rows); for r in Table.rows: WriteTableRow(r)     # per-club, ClubId order
+    # after the board, ERR-030-063: WriteCount(PastSeasons); per record (oldest first): WriteI32(SeasonNumber),
+    #  its fixtures and its round days, both written as above
     WriteBoard(state.Board)     # ERR-030-009: at #45 T2 `JobSecurity` is written as a DERIVED BAND
                                 #  (a u8 enum over #45's per-mille confidence), not an independent
                                 #  scalar -- see the note below. That is a SEASON_STATE_FORMAT_VERSION
@@ -1224,9 +1235,22 @@ EncodeSeason(state) -> bytes:
 DecodeSeason(bytes) -> state:
     version = ReadU32(); if version != SEASON_STATE_FORMAT_VERSION: throw   # F3
     ... symmetric reads, each length via ReadCount (0 <= n <= remaining, overflow-safe) ...
+    if a fixture is not played and has a score other than 0-0: throw       # FR-SN-035
+    if a finished season is out of order, too many, or has a fixture in a round without a day: throw   # FR-SN-036
+    if a finished season has a fixture without a result or with a club outside state.clubIds, a club without a match,
+       or a club whose goals for + against exceed int.MaxValue: throw                                  # FR-SN-036
     if bytesRead != bytes.Length: throw   # trailing-byte guard (F3)
+    RequireTableMatchesScores(state)      # FR-SN-035: per club, P/W/D/L/GF/GA from the scores == its table row
     validate Calendar.nextDay >= 0 and internal coherence          # F4 checked at SeasonLoop.Restore
 ```
+
+**Worked example (FR-SN-035).** Club 10 has played two fixtures: 2-0 at home and 1-1 away. Its scores give
+P 2, W 1, D 1, L 0, GF 3, GA 1. A saved row with GF 4 is refused. Goal counts are whole numbers of at least 0,
+and the sums are taken in 64 bits, so a corrupt value cannot wrap into agreement.
+
+**Worked example (FR-SN-036).** With 20 clubs a record is 4 bytes of season number, 4 + 380 × 21 bytes of fixtures and
+4 + 38 × 4 bytes of round days: 8,144 bytes. A career in its twelfth season (season number 11) has finished 11 and keeps
+the last `PAST_SEASON_LIMIT` = 10, numbers 1 to 10, or 81,440 bytes.
 
 **`JobSecurity` after #45 (ERR-030-009).** Board & Ownership #45 owns a persistent per-club
 board-confidence scalar. Keeping an independent `JobSecurity` scalar here alongside it would be **two
@@ -1333,4 +1357,7 @@ formula inputs and tuning remain T3b2; this back-prop grants no amount-productio
 | 2.29 | 2026-12-23 | — | **ERR-030-061** (#33 ERR-033-006 back-prop, owner-approved): new §3.3.3 defines the slot-3 drain and standing values, the expectation category and the change-of-club call. §3.4 records each played fixture once per club, with all checks before the first write. ERR-030-024's sum and clamp are retired. Live at #33 T2; no code today. |
 | 2.30 | 2026-12-24 | — | **ERR-030-061** (PR #601 review): §3.3.3 drains every waiting delta, oldest first, and an accepted transfer drops the player's undelivered deltas before `OnClubChanged`. The §3.4 pre-check also refuses a repeated player id. The id was `ERR-030-060` until PR #600 was found to use it. No code today. |
 | 2.31 | 2026-12-24 | — | **ERR-030-061** (PR #601 second review): §3.3.3 calls `OnPlayerDeparted`, which replaces `DropPendingDeltas` and also closes anything that could still create an old-club effect; queue order holds across a save. |
+| 2.32 | 2026-12-30 | — | **ERR-030-062**: §3.4 stores the score with the played mark; §3.6 checks scores against the table when writing and reading. |
+| 2.33 | 2026-12-31 | — | **ERR-030-063**: §3.5 step (e) adds the finished season to `PastSeasons`; §3.6 writes and checks it, with a worked size. |
+| 2.34 | 2026-12-31 | — | **ERR-030-064**: §3.6 refuses a finished season whose table cannot be replayed; §3.5 step (e) refuses to keep a season with an unplayed fixture. |
 #endregion

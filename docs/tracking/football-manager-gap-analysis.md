@@ -397,7 +397,7 @@ These are suggestions for the owner to confirm, not decisions.
 | Online careers | Planned for a much later stage. | UXP-33 |
 | In-game editor, modding and scripting | No spec or plan beyond a vision mention. Sharing data files is the cheap part. | UXP-29, UXP-30 |
 | Difficulty setting | FM has none either; the choice of club does that job. | UXP-22 |
-| Real clubs, players and licences | The game's clubs are invented. The career world design (PR #603) now says so, because the project has no rights to real names. | WLD-33 |
+| Real clubs, players and licences | The project has no rights to real names. The owner decided on December 30, 2026 that clubs mirror real ones under changed names ([club profile design](club-profile-design.md#4-part-a-club-identity)). | WLD-33 |
 | Work permits, home-grown and squad registration rules | Little effect in a one-country game. | MKT-24, MKT-25, WLD-26 |
 | Rescheduled fixtures | One match a week never clashes. | WLD-08 |
 | VAR | High cost, low value. | SET-27 |

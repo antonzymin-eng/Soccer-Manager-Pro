@@ -1,6 +1,6 @@
 # Youth, growth and facilities
 
-**Created:** December 26, 2026 · **Version:** 0.6\
+**Created:** December 26, 2026 · **Version:** 0.7\
 **Status:** DIRECTION APPROVED by the owner on December 26, 2026, with steps Y1 to Y4 in PM-3. The [game design map](game-design-map.md) sets the timing: Y1 in PM-3 part 1, Y2 to Y4 in part 2 (roadmap D-20). No specification has been amended and nothing here is implemented. Every number is provisional.\
 **Purpose:** Sets out where new players come from, how they improve, and how academies and facilities are built and kept up.\
 **Fits with:** the [career world design](career-world-design.md) (steps W1 to W6) and the [fast simulation design](fast-match-sim-design.md) (phases P0 to P6).\
@@ -26,7 +26,7 @@ Given on December 26, 2026.
 | Y-12 | PM-3 takes growth, lower starting ability, club-based youth quality and calendar dates. The rest comes later. | 10 |
 | Y-13 | Every club has a youth group in PM-3. This adds to Y-12. | 4 |
 | Y-14 | The game is set in peacetime Ukraine. Clubs play in their own towns on a normal calendar, and the war is not shown or mentioned. | 3 |
-| Y-15 | The league has 16 invented clubs in real Ukrainian towns. | 3 |
+| Y-15 | The league has 16 clubs in real Ukrainian towns. *Changed December 30, 2026:* they mirror real clubs under changed names, instead of being invented ([rule](club-profile-design.md#4-part-a-club-identity)). | 3 |
 
 The growth pace is option B: a typical 17-year-old gains about 2 rating points by 24. It was proposed on December 25, and the owner has not objected. **Rating** here
 means the plain average of a player's 31 attributes, each from 1 to 20.
@@ -64,7 +64,7 @@ It matches [the published dates found so far](evidence/ukraine-season-calendar-2
 **These facts come from search summaries.** The Ukrainian sites cannot be opened from this environment, so the regulations themselves must be read before the numbers
 are used.
 
-**Clubs** are invented (Y-15), as the [art plan](../planning/art-pipeline-foundation.md) requires until rights are secured, and sit in real Ukrainian towns and regions. The setting is peacetime (Y-14). Player names come from a Ukrainian list.
+**Clubs** mirror real clubs in town, history and stadium, with names, crests and uniforms of their own (Y-15). The [art plan](../planning/art-pipeline-foundation.md) requires that until rights are secured. The setting is peacetime (Y-14). Player names come from a Ukrainian list.
 
 ## 4. Where new players come from (Y-2, Y-3, Y-9)
 
@@ -310,6 +310,7 @@ A specification that has code is amended before its step starts. One without cod
 | 0.1 | December 26, 2026 | First draft, from the owner's answers on youth, growth and facilities. |
 | 0.2 | December 26, 2026 | Records the owner's answers to the three open questions as Y-13 to Y-15 and removes the questions section. |
 | 0.4 | December 26, 2026 | Timing settled: Y1 in PM-3 part 1, Y2 to Y4 in part 2. Notes what a new rating would change. |
+| 0.7 | December 30, 2026 | Y-15: the clubs mirror real clubs under changed names, by the owner's decision. |
 | 0.6 | December 28, 2026 | The career world and fast simulation designs are on `main`, and growth has moved there as proposed. |
 | 0.5 | December 27, 2026 | The effect of academies is no longer halved once clubs can buy, following the model for clubs and transfers. |
 | 0.3 | December 26, 2026 | Direction approved by the owner; the PM-3 timing is on hold until the game design map is reviewed. The trial calendar follows the published 2026/27 dates. |

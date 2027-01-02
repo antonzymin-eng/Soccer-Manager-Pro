@@ -1,6 +1,7 @@
 // File:     src/client-app/ClientScreenFlow.cs
 // Created:  2026-08-07
-// Modified: 2026-12-21
+// Modified: 2026-12-31 (Career Availability removed)
+// Modified (prior): 2026-12-21
 // Modified (prior): 2026-11-05 (AR-3 L2: clarify PM-1-only five-edge summary.)
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P5a / §5-P5b (navigation graph),
@@ -157,7 +158,7 @@ namespace TacticalDirector.ClientApp
             HasTransferScreens = true;
         }
 
-        /// <summary>Builds the complete career shell, including the two read-only inspection pages.</summary>
+        /// <summary>Builds the complete career shell, including the read-only Squad page.</summary>
         /// <exception cref="ArgumentException">A registration's id does not match its parameter's catalogue screen.</exception>
         public ClientScreenFlow(
             in ScreenRegistration mainMenu,
@@ -169,20 +170,17 @@ namespace TacticalDirector.ClientApp
             in ScreenRegistration loadCareer,
             in ScreenRegistration transfers,
             in ScreenRegistration clubFinances,
-            in ScreenRegistration squad,
-            in ScreenRegistration availability)
+            in ScreenRegistration squad)
             : this(in mainMenu, in tacticsSetup, in matchView, in postMatchReport,
                 in careerHome, in newCareer, in loadCareer, in transfers, in clubFinances)
         {
             RequireCatalogueId(squad, ClientScreens.CareerSquad, nameof(squad));
-            RequireCatalogueId(availability, ClientScreens.CareerAvailability, nameof(availability));
             _shell.Register(in squad);
-            _shell.Register(in availability);
-            HasSeasonInspectionScreens = true;
+            HasSquadScreen = true;
         }
 
-        /// <summary>True when Squad and Availability are registered.</summary>
-        public bool HasSeasonInspectionScreens { get; }
+        /// <summary>True when Squad is registered.</summary>
+        public bool HasSquadScreen { get; }
 
         /// <summary>True when Career Home, New Career and Load Career are registered.</summary>
         public bool HasCareerScreens { get; }
@@ -350,34 +348,16 @@ namespace TacticalDirector.ClientApp
 
         internal void OpenCareerSquad()
         {
-            RequireSeasonInspection();
+            if (!HasSquadScreen)
+                throw new InvalidOperationException("The flow requires a Squad registration.");
             RequireCurrent(ClientScreens.CareerHome, nameof(OpenCareerSquad));
             _shell.Push(ClientScreens.CareerSquad);
-        }
-
-        internal void OpenCareerAvailability()
-        {
-            RequireSeasonInspection();
-            RequireCurrent(ClientScreens.CareerHome, nameof(OpenCareerAvailability));
-            _shell.Push(ClientScreens.CareerAvailability);
         }
 
         internal void CloseCareerSquad()
         {
             RequireCurrent(ClientScreens.CareerSquad, nameof(CloseCareerSquad));
             _shell.Pop();
-        }
-
-        internal void CloseCareerAvailability()
-        {
-            RequireCurrent(ClientScreens.CareerAvailability, nameof(CloseCareerAvailability));
-            _shell.Pop();
-        }
-
-        private void RequireSeasonInspection()
-        {
-            if (!HasSeasonInspectionScreens)
-                throw new InvalidOperationException("The flow requires Squad and Availability registrations.");
         }
 
         private void RequireTransfers(string move)
@@ -438,4 +418,5 @@ namespace TacticalDirector.ClientApp
 // | 1.3     | 2026-11-05 | —      | AR-3 L2: qualify the five-edge summary as PM-1-only; P7/P8 moves are also part of this class. |
 // | 1.4 | 2026-12-21 | — | Add guarded read-only season screens to career composition. |
 // | 1.5 | 2026-12-21 | — | Construct career inspection registrations with the complete shell. |
+// | 1.6 | 2026-12-31 | — | Remove Career Availability; `HasSquadScreen` replaces `HasSeasonInspectionScreens`. |
 #endregion

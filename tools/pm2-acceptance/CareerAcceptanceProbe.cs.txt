@@ -1,6 +1,6 @@
 // tools/pm2-acceptance/CareerAcceptanceProbe.cs.txt
 // Created: December 12, 2026
-// Purpose: PM-2 final-head acceptance driver (v2.7) for the pinned host. It extends the December 10 scratch
+// Purpose: PM-2 final-head acceptance driver (v2.12) for the pinned host. It extends the December 10 scratch
 //          driver (docs/tracking/evidence/host-pm2-239fdead-20261210/career-probe-driver.cs.txt) with two
 //          checks from the roadmap's PM-2 acceptance checklist: visible tie-break ordering, and quit-and-resume
 //          through the Unity client.
@@ -13,9 +13,8 @@
 //   season    New career -> first club -> Start career. Clicks Career Home's own progress button until
 //             "Start next season" is offered, clicks it once, and quits. After every matchday it
 //             (a) logs league-wide discipline from the autosave, as the December 10 driver did, and
-//             (b) pages through the standings with the screen's own paging buttons, reads every row in
-//                 its displayed top-to-bottom order from the UGUI Text components, checks each page's
-//                 heading against its rows, and checks the rows against the autosave's table and against
+//             (b) scrolls through the standings, reads every row in its displayed top-to-bottom order from
+//                 the UGUI Text components, checks that they are numbered without a gap, and checks the rows against the autosave's table and against
 //                 FR-SN-007 (Points, goal difference, goals for descending; ClubId ascending).
 //   resume-a  Process 1. New career; play to matchday <resumeAt>; Save to manual slot 1; keep playing in the
 //             same process to matchday <resumeTo>; Save to manual slot 2; copy both saves to <probeDir>; quit.
@@ -79,6 +78,21 @@
 // |         |                   | their own card inside the page, so the table's scroll is swept at each page   |
 // |         |                   | position and a cell must be inside every enclosing viewport. All 20 rows are  |
 // |         |                   | on one page, so the paging clicks now find no button and do nothing.          |
+// | 2.8     | December 30, 2026 | Follows the owner's review of Career Home. The matchday button names its      |
+// |         |                   | number, so it is found by prefix; the standings card is headed "League        |
+// |         |                   | table" and no longer states a row range, so the rows themselves must be       |
+// |         |                   | numbered without a gap from 1 to 20; the managed club has no "(you)"; a row   |
+// |         |                   | has an eleventh cell for form, which is not read. The status line has a date. |
+// | 2.9     | December 31, 2026 | Load career shows one card per save, so resume-b clicks Load on manual slot   |
+// |         |                   | 1's card.                                                                     |
+// | 2.10    | December 31, 2026 | The season is read by its years ("2026/27"), and a roll must name a later one. |
+// | 2.11    | December 31, 2026 | Codex review of c6db8cd5 (PR #607, P2): a player can move and remove table      |
+// |         |                   | columns, and the arrangement stays on the computer. The run now starts from   |
+// |         |                   | the client's own arrangement and gives the player's back once the client has  |
+// |         |                   | built its tables; a row in another arrangement fails instead of being skipped.|
+// | 2.12    | January 1, 2027   | Codex review of 8a42cb96 (PR #607, P3): every normal exit gives the player's    |
+// |         |                   | arrangement back, also when the run is refused or the window is closed early; |
+// |         |                   | a start without -probeDir, which runs no driver, leaves it alone.             |
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -93,19 +107,21 @@ using UnityEngine.UI;
 
 public sealed class CareerAcceptanceProbe : MonoBehaviour
 {
-    private const string Matchday = "Resolve matchday (on Career Home)";
+    private const string Matchday = "Play matchday ";
     private const string Day = "Advance one day";
     private const string NextSeason = "Start next season";
     private const string Higher = "Higher positions";
     private const string Lower = "Lower positions";
     private const string Own = "Your position";
     private const string LoadCareer = "Load career";
-    private const string ManagedSuffix = " (you)";
     private const string StandingsRowName = "Standings row";
     private const string ClubListName = "Career clubs";
     private const string Menu = "Menu";
-    private const string HeadingPrefix = "Positions ";
-    private const int TableColumns = 10;
+    private const string StandingsHeadingText = "League table";
+    private const string ColumnsKey = "SystemXI.Columns.League";   // where the client keeps the player's arrangement
+    private static readonly string[] ColumnHeadings = { "Pos", "Club", "P", "W", "D", "L", "GF", "GA", "GD", "Pts" };
+    private const int TableColumns = 10;   // the cells that are read; the form cell follows them
+    private const int RowCells = TableColumns + 1;
     private const int Clubs = 20;
     private const int Season = 38;
 
@@ -120,7 +136,8 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
     private string _resultDetail = "";
     private string _progressSignature;
     private readonly List<string> _incomplete = new List<string>();
-    private int _shownSeasonBeforeRoll = -1, _savedSeasonBeforeRoll = -1;
+    private string _shownSeasonBeforeRoll;
+    private int _savedSeasonBeforeRoll = -1;
     private readonly DateTime _started = DateTime.UtcNow;
 
     // Discipline (season mode), unchanged from the December 10 driver except that a fielded suspended player fails.
@@ -149,20 +166,58 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
     private float _shotRequestedAt;
     private const float ShotTimeoutSeconds = 5f;
 
+    // v2.11: the player's own arrangement of the league table, held while the client builds its tables.
+    private static string _playersColumns;
+
+    /// <summary>
+    /// v2.11: runs before the client reads its settings, so the league table has the client's own columns. Nothing is
+    /// written to disk here, so a crash before <see cref="PutColumnsBack"/> loses no arrangement either. v2.12: Unity
+    /// does write the settings when it quits, so any quit puts the arrangement back first.
+    /// </summary>
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void SetColumnsAside()
+    {
+        string[] args = Environment.GetCommandLineArgs();
+        if (Argument(args, "-careerProbe") != null && Argument(args, "-probeDir") != null) TakeColumns();
+    }
+
+    private static string Argument(string[] args, string name)
+    {
+        int i = Array.IndexOf(args, name);
+        return i >= 0 && i < args.Length - 1 ? args[i + 1] : null;
+    }
+
+    private static void TakeColumns()
+    {
+        if (!PlayerPrefs.HasKey(ColumnsKey)) return;
+        _playersColumns = PlayerPrefs.GetString(ColumnsKey, "");
+        PlayerPrefs.DeleteKey(ColumnsKey);
+        Application.quitting += PutColumnsBack;
+    }
+
+    private static void PutColumnsBack()
+    {
+        if (_playersColumns == null) return;
+        PlayerPrefs.SetString(ColumnsKey, _playersColumns);
+        PlayerPrefs.Save();
+        _playersColumns = null;
+        Application.quitting -= PutColumnsBack;
+    }
+
+    /// <summary>v2.11: gives the player's arrangement back. The tables that are already built do not read it again.</summary>
+    private void RestoreColumns()
+    {
+        if (_playersColumns == null) return;
+        PutColumnsBack();
+        Mark("COLUMNS the player's own league table arrangement was set aside for this run and is back in the settings");
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Boot()
     {
         string[] args = Environment.GetCommandLineArgs();
-        string mode = null, dir = null, baseline = null, at = null, to = null, stall = null;
-        for (int i = 0; i < args.Length - 1; i++)
-        {
-            if (args[i] == "-careerProbe") mode = args[i + 1];
-            if (args[i] == "-probeDir") dir = args[i + 1];
-            if (args[i] == "-baselineDir") baseline = args[i + 1];
-            if (args[i] == "-resumeAt") at = args[i + 1];
-            if (args[i] == "-resumeTo") to = args[i + 1];
-            if (args[i] == "-stallMinutes") stall = args[i + 1];
-        }
+        string mode = Argument(args, "-careerProbe"), dir = Argument(args, "-probeDir"), baseline = Argument(args, "-baselineDir");
+        string at = Argument(args, "-resumeAt"), to = Argument(args, "-resumeTo"), stall = Argument(args, "-stallMinutes");
         if (mode == null || dir == null) return;
         Application.runInBackground = true;
 
@@ -186,7 +241,7 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
         if (to != null) probe._resumeTo = int.Parse(to, CultureInfo.InvariantCulture);
         if (stall != null) probe._stallSeconds = 60f * int.Parse(stall, CultureInfo.InvariantCulture);
         probe._lastProgress = Time.realtimeSinceStartup;
-        probe.Mark($"boot v2.6 mode={mode} saveDir={probe._saveDir} baselineDir={baseline} resumeAt={probe._resumeAt} " +
+        probe.Mark($"boot v2.12 mode={mode} saveDir={probe._saveDir} baselineDir={baseline} resumeAt={probe._resumeAt} " +
                    $"resumeTo={probe._resumeTo} stallSeconds={probe._stallSeconds}");
         probe.Validate();
     }
@@ -277,6 +332,15 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
         return null;
     }
 
+    /// <summary>v2.9: the Load button on one save's card. It is hidden when the save cannot be loaded.</summary>
+    private static Button FirstLoadIn(string card)
+    {
+        foreach (var b in FindObjectsByType<Button>(FindObjectsSortMode.InstanceID))
+            if (b.isActiveAndEnabled && b.interactable && b.transform.parent.name == card &&
+                b.GetComponentInChildren<Text>().text == "Load") return b;
+        return null;
+    }
+
     private static Button FirstIn(string container)
     {
         foreach (var b in FindObjectsByType<Button>(FindObjectsSortMode.InstanceID))
@@ -340,6 +404,7 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
     private void WriteResult()
     {
         if (_resultWritten) return;
+        RestoreColumns();
         _resultWritten = true;
         // v2.6: a fixed form, so the runbook's manual-acceptance rule can be read off the result file.
         if (_truncatedCells > 0)
@@ -409,6 +474,7 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
         {
             case 0:
                 Dump("main menu");
+                RestoreColumns();
                 if (_mode == "resume-b") { if (Click(LoadCareer)) _phase = 40; }
                 else if (Click("New career")) _phase = 1;
                 break;
@@ -423,7 +489,7 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
                 break;
             case 40:
                 Dump("load career");
-                if (ClickButton(FindPrefix("Manual slot 1: Ready"))) _phase = 41;
+                if (ClickButton(FirstLoadIn("Save Manual1"))) _phase = 41;
                 break;
             case 41:
                 Dump("career home after loading Manual slot 1");
@@ -554,17 +620,17 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
             Summary();
             _shownSeasonBeforeRoll = ShownSeason(OverviewText());
             _savedSeasonBeforeRoll = new CareerSaveSlots(_saveDir).Load(CareerSaveSlot.Autosave).Season.SeasonNumber;
-            if (_shownSeasonBeforeRoll < 0) Fail("Career Home shows no readable season before the roll");
+            if (_shownSeasonBeforeRoll == null) Fail("Career Home shows no readable season before the roll");
             if (Click(NextSeason)) _phase = 5;
             return;
         }
-        if (Click(Matchday)) { _matchdays++; _phase = 10; return; }
+        if (ClickButton(FindPrefix(Matchday))) { _matchdays++; _phase = 10; return; }
         if (Click(Day, true)) { _days++; }
     }
 
     // ----- season roll (v2.2) -----
 
-    /// <summary>The Career Home status line, "{club} | Season {n}, day {d} | Position {p} | Rounds {r}/{t}", or null.</summary>
+    /// <summary>The Career Home status line, "{club} | Season {years}, {date} | Position {p} | Rounds {r}/{t}", or null.</summary>
     private static string OverviewText()
     {
         foreach (var t in FindObjectsByType<Text>(FindObjectsSortMode.InstanceID))
@@ -572,26 +638,28 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
         return null;
     }
 
-    private static int ShownSeason(string overview)
+    /// <summary>v2.10: the season's name, "2026/27" or "2028", or null when the line shows none.</summary>
+    private static string ShownSeason(string overview)
     {
-        if (overview == null) return -1;
+        if (overview == null) return null;
         int start = overview.IndexOf(" | Season ", StringComparison.Ordinal) + " | Season ".Length;
         int end = overview.IndexOf(',', start);
-        int season;
-        return end > start && int.TryParse(overview.Substring(start, end - start), NumberStyles.None, CultureInfo.InvariantCulture, out season) ? season : -1;
+        string name = end > start ? overview.Substring(start, end - start) : "";
+        return System.Text.RegularExpressions.Regex.IsMatch(name, "^[0-9]{4}(/[0-9]{2})?$") ? name : null;
     }
 
     /// <summary>
     /// Fails unless the roll really happened: the autosave moved to the next season with no round played, Career
     /// Home shows that season at "Rounds 0/38", and Start next season is no longer offered.
     /// </summary>
-    private void CheckRoll(int shownBefore, int savedBefore, string overviewAfter, int savedAfter, int playedAfter, bool nextSeasonStillOffered)
+    private void CheckRoll(string shownBefore, int savedBefore, string overviewAfter, int savedAfter, int playedAfter, bool nextSeasonStillOffered)
     {
         Mark($"ROLL shownSeason {shownBefore}->{ShownSeason(overviewAfter)} savedSeason {savedBefore}->{savedAfter} " +
              $"playedAfter={playedAfter} nextSeasonStillOffered={nextSeasonStillOffered} overview='{overviewAfter}'");
         if (savedAfter != savedBefore + 1) Fail($"the autosave is in season {savedAfter} after the roll, expected {savedBefore + 1}");
         if (playedAfter != 0) Fail($"the autosave shows {playedAfter} rounds played after the roll, expected 0");
-        if (shownBefore < 0 || ShownSeason(overviewAfter) != shownBefore + 1) Fail($"Career Home shows '{overviewAfter}' after the roll, expected season {shownBefore + 1}");
+        string shownAfter = ShownSeason(overviewAfter);
+        if (shownBefore == null || shownAfter == null || string.CompareOrdinal(shownAfter, shownBefore) <= 0) Fail($"Career Home shows '{overviewAfter}' after the roll, expected a season later than {shownBefore}");
         if (overviewAfter == null || !overviewAfter.Contains(" | Rounds 0/" + Season)) Fail($"Career Home does not show Rounds 0/{Season} after the roll");
         if (nextSeasonStillOffered) Fail("Start next season is still offered after the roll");
     }
@@ -659,7 +727,7 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
     private static Text StandingsHeading()
     {
         foreach (var t in FindObjectsByType<Text>(FindObjectsSortMode.InstanceID))
-            if (t.isActiveAndEnabled && t.text.StartsWith(HeadingPrefix, StringComparison.Ordinal)) return t;
+            if (t.isActiveAndEnabled && t.text == StandingsHeadingText) return t;
         return null;
     }
 
@@ -683,11 +751,19 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
         for (int r = 0; r < container.childCount; r++)
         {
             Transform row = container.GetChild(r);
-            if (row.name != StandingsRowName || !row.gameObject.activeInHierarchy || row.childCount != TableColumns) continue;
+            if (row.name != StandingsRowName || !row.gameObject.activeInHierarchy) continue;
+            if (row.childCount < RowCells) { Fail($"{label}: a standings row has {row.childCount} cells, expected {RowCells}; the table is not in the client's own arrangement"); continue; }
             var cells = new Text[TableColumns];
             for (int i = 0; i < TableColumns; i++) cells[i] = row.GetChild(i).GetComponent<Text>();
             int position;
-            if (cells[0] == null || !int.TryParse(cells[0].text, NumberStyles.None, CultureInfo.InvariantCulture, out position)) continue; // header row
+            if (cells[0] == null || !int.TryParse(cells[0].text, NumberStyles.None, CultureInfo.InvariantCulture, out position))
+            {
+                // v2.11: only a row of the headings may be skipped. Any other row without a number first is misread.
+                bool isHeading = true;
+                for (int i = 0; i < TableColumns; i++) isHeading &= cells[i] != null && cells[i].text == ColumnHeadings[i];
+                if (!isHeading) Fail($"{label}: a standings row starts with '{(cells[0] == null ? null : cells[0].text)}', not a position; the table is not in the client's own arrangement");
+                continue;
+            }
             var rect = row as RectTransform;
             if (rect == null) { Fail($"{label}: a standings row has no RectTransform, so its displayed order is unknown"); continue; }
             rect.GetWorldCorners(corners);
@@ -814,17 +890,8 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
     {
         string heading = headingText.text;
         List<string[]> page = ReadRowsWhileRendered(headingText, TableRowsInDisplayOrder(label), label);
-        // "Positions X to Y of Z": the page must start where the previous page ended and name exactly its rows.
-        string[] words = heading.Split(' ');
-        int first, last, total;
-        if (words.Length != 6 || !int.TryParse(words[1], out first) || !int.TryParse(words[3], out last) || !int.TryParse(words[5], out total))
-        {
-            Fail($"{label}: unreadable standings heading '{heading}'");
-            return;
-        }
-        if (total != Clubs) Fail($"{label}: heading '{heading}' names {total} clubs, expected {Clubs}");
-        if (first != _nextFirst) Fail($"{label}: heading '{heading}' starts at {first}, expected {_nextFirst}");
-        if (page.Count != last - first + 1) Fail($"{label}: heading '{heading}' but {page.Count} rows are shown");
+        // v2.8: the heading names no range, so the rows must continue the numbering; CheckStandings requires all 20.
+        int first = _nextFirst;
         for (int i = 0; i < page.Count; i++)
         {
             int position;
@@ -832,7 +899,7 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
                 Fail($"{label}: row {i + 1} of page '{heading}' shows Pos {page[i][0]}, expected {first + i}");
         }
         _pageRows.AddRange(page);
-        _nextFirst = last + 1;
+        _nextFirst = first + page.Count;
     }
 
     private static int N(string s)
@@ -855,7 +922,7 @@ public sealed class CareerAcceptanceProbe : MonoBehaviour
         for (int i = 0; i < _pageRows.Count && i < expected.Count; i++)
         {
             string[] cell = _pageRows[i];
-            string name = cell[1].EndsWith(ManagedSuffix, StringComparison.Ordinal) ? cell[1].Substring(0, cell[1].Length - ManagedSuffix.Length) : cell[1];
+            string name = cell[1];
             int clubId;
             if (!_clubIdByName.TryGetValue(name, out clubId)) { Fail($"{label}: unknown club cell '{cell[1]}'"); previous = null; continue; }
             LeagueTableRow row = expected[i];

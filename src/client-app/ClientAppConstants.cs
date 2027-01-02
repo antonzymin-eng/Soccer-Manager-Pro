@@ -1,6 +1,11 @@
 // File:     src/client-app/ClientAppConstants.cs
 // Created:  2026-08-07
-// Modified: 2026-12-21
+// Modified: 2026-12-31 (widest table column)
+// Modified (prior): 2026-12-31 (Squad: ability stars; Career Availability id retired)
+// Modified (prior): 2026-12-31 (past seasons, league places and headlines on Fixtures)
+// Modified (prior): 2026-12-30 (career dates, form and coloured table places)
+// Modified (prior): 2026-12-29 (New Career club details)
+// Modified (prior): 2026-12-21
 // Modified (prior): 2026-11-05 (H1: [CROSS] client wage guard)
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P5a (screen-catalogue home, owner
@@ -27,6 +32,32 @@ namespace TacticalDirector.ClientApp
     /// </summary>
     public static class ClientAppConstants
     {
+        /// <summary>[CROSS] Year of world day 0 (youth, growth and facilities design §3: July 1, 2026).</summary>
+        public const int CAREER_START_YEAR = 2026;
+        /// <summary>[CROSS] Month of world day 0.</summary>
+        public const int CAREER_START_MONTH = 7;
+        /// <summary>[CROSS] Day of the month of world day 0.</summary>
+        public const int CAREER_START_DAY = 1;
+        /// <summary>[FIXED] Years after which the Gregorian calendar repeats.</summary>
+        public const int CALENDAR_CYCLE_YEARS = 400;
+        /// <summary>[FIXED] Days in one repeat of the Gregorian calendar.</summary>
+        public const uint CALENDAR_CYCLE_DAYS = 146097;
+        /// <summary>[FIXED] Most recent matches shown as a club's form (mockup 5).</summary>
+        public const int FORM_MATCH_COUNT = 5;
+        /// <summary>[EST] Goal difference from which a headline calls a result big.</summary>
+        public const int BIG_WIN_GOALS = 3;
+        /// <summary>[EST] Matches from which a headline mentions a run without a defeat or without a win.</summary>
+        public const int MEDIA_RUN_MATCHES = 3;
+        // Shown in the league table only, until #43 owns what a place leads to. Counted from each end of the table, so
+        // they fit today's 20 clubs and the planned 16.
+        /// <summary>[EST] Places, from first, that lead to the first European cup (Ukraine 2026/27: the champion).</summary>
+        public const int TOP_EUROPEAN_CUP_PLACES = 1;
+        /// <summary>[EST] Next places that lead to the other European cups (Ukraine 2026/27: four clubs in all).</summary>
+        public const int OTHER_EUROPEAN_CUP_PLACES = 3;
+        /// <summary>[EST] Places just above relegation that lead to a play-off (youth design §3: 13th and 14th of 16).</summary>
+        public const int RELEGATION_PLAY_OFF_PLACES = 2;
+        /// <summary>[EST] Places, from last, that lead to relegation (youth design §3: 15th and 16th of 16).</summary>
+        public const int RELEGATION_PLACES = 2;
         #region Fixed
 
         /// <summary>
@@ -63,8 +94,13 @@ namespace TacticalDirector.ClientApp
         /// <summary>[FIXED] Career Squad screen identity.</summary>
         public const int SCREEN_ID_CAREER_SQUAD = 10;
 
-        /// <summary>[FIXED] Career Availability screen identity.</summary>
-        public const int SCREEN_ID_CAREER_AVAILABILITY = 11;
+        // 11 was Career Availability, which Squad's filters and status column replaced. It is not used again.
+
+        /// <summary>[GT] Half stars in the full ability scale: five stars.</summary>
+        public const int ABILITY_HALF_STARS = 10;
+
+        /// <summary>[FIXED] The widest table column a player can set, in client pixels at 100% text.</summary>
+        public const int COLUMN_MAX_WIDTH = 600;
 
         /// <summary>
         /// [FIXED] Number of manual career save slots, beside the one autosave slot (owner product
@@ -84,6 +120,15 @@ namespace TacticalDirector.ClientApp
         /// nested sub-blob format stamp; a v1 sidecar reads as Incompatible (D-10).
         /// </summary>
         public const int CAREER_SLOT_META_FORMAT_VERSION = 2;
+
+        /// <summary>[FIXED] Tenths in one year: average ages are shown to one decimal place.</summary>
+        public const int AGE_TENTHS = 10;
+
+        /// <summary>
+        /// [FIXED] The strongest and the weakest <c>1 / n</c> of a league get their own line on New Career
+        /// (mockup: 4 clubs of 20).
+        /// </summary>
+        public const int CLUB_OUTLOOK_BANDS = 5;
 
         #endregion
 
@@ -115,4 +160,9 @@ namespace TacticalDirector.ClientApp
 // | 1.4     | 2026-11-05 | —      | H1: [CROSS] MAX_OFFER_WAGE_PER_PERIOD = #40                    |
 // |         |            |        | ClubFinancesBudgetCeilingMax (client offer guard).             |
 // | 1.5 | 2026-12-21 | — | Allocate the two PM-2 squad screen identities. |
+// | 1.6 | 2026-12-29 | — | AGE_TENTHS and CLUB_OUTLOOK_BANDS for the New Career club details. |
+// | 1.7 | 2026-12-30 | — | The date of world day 0, the calendar cycle, FORM_MATCH_COUNT and the coloured places of the league table. |
+// | 1.8 | 2026-12-31 | — | BIG_WIN_GOALS and MEDIA_RUN_MATCHES for match headlines. |
+// | 1.9 | 2026-12-31 | — | ABILITY_HALF_STARS for the squad table; screen id 11 (Career Availability) retired. |
+// | 1.10 | 2026-12-31 | — | COLUMN_MAX_WIDTH for tables that the player can arrange. |
 #endregion

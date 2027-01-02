@@ -1,6 +1,11 @@
 // File:     src/client-app/tests/CareerSaveSlotsTests.cs
 // Created:  2026-10-18
-// Modified: 2026-12-22 (#43 T1)
+// Modified: 2027-01-01 (PR #607 review: interrupted overwrites in every state)
+// Modified (prior): 2026-12-31 (PR #607 review: delete after an interrupted overwrite)
+// Modified (prior): 2026-12-31 (PR #607 review: delete by content, lock, leftovers)
+// Modified (prior): 2026-12-31 (PR #607 review: delete only the confirmed save)
+// Modified (prior): 2026-12-31
+// Modified (prior): 2026-12-22 (#43 T1)
 // Prior-Modified: 2026-11-25
 // Author:   —
 // Spec:     docs/tracking/interactive-unity-client-design.md §5-P7 (D-P7-2, D-10), Code Standards #20
@@ -679,6 +684,323 @@ namespace TacticalDirector.ClientApp.Tests
         }
 
         [Test]
+        public void Delete_RemovesEveryFileOfTheSlot_AndContinueMovesOn()
+        {
+            using var temp = new TempSlots();
+            CareerSession session = CareerTestSupport.StartQuick(temp.Slots);
+            session.SaveTo(CareerSaveSlot.Manual1);
+            string save = temp.Slots.SavePath(CareerSaveSlot.Manual1);
+            // Leftovers of an interrupted write: a reopened store would restore the save from its backup.
+            foreach (string leftover in new[] { ".tmp", ".tmp.tmp", ".bak" }) File.Copy(save, save + leftover);
+            string sidecar = Path.ChangeExtension(save, ".slot");
+            foreach (string leftover in new[] { ".tmp", ".bak", ".damaged" }) File.Copy(sidecar, sidecar + leftover);
+
+            Assert.AreEqual(CareerDeleteOutcome.Deleted, temp.Slots.Delete(temp.Slots.Describe(CareerSaveSlot.Manual1)));
+
+            Assert.IsEmpty(Directory.GetFiles(temp.Directory, "manual-1*"));
+            Assert.AreEqual(2, Directory.GetFiles(temp.Directory, "autosave*").Length, "Other saves are untouched.");
+            var reopened = new CareerSaveSlots(temp.Directory);
+            Assert.AreEqual(CareerSlotState.Empty, reopened.Describe(CareerSaveSlot.Manual1).State);
+            Assert.IsTrue(reopened.TryGetLatest(out CareerSlotSummary latest));
+            Assert.AreEqual(CareerSaveSlot.Autosave, latest.Slot);
+            Assert.AreEqual(CareerDeleteOutcome.Deleted, reopened.Delete(reopened.Describe(CareerSaveSlot.Manual1)),
+                "An empty slot stays empty.");
+        }
+
+        [Test]
+        public void Delete_RemovesASaveThatCannotBeLoaded()
+        {
+            using var temp = new TempSlots();
+            CareerTestSupport.StartQuick(temp.Slots);
+            Assert.IsTrue(temp.Slots.MarkDamaged(CareerSaveSlot.Autosave));
+            temp.Slots.Delete(temp.Slots.Describe(CareerSaveSlot.Autosave));
+            Assert.IsEmpty(Directory.GetFiles(temp.Directory, "autosave*"));
+        }
+
+        [Test]
+        public void Delete_OfASaveInUse_FailsAndTheSaveStillLoads()
+        {
+            if (Path.DirectorySeparatorChar != '\\') Assert.Ignore("Only Windows refuses to delete a file in use.");
+            using var temp = new TempSlots();
+            CareerTestSupport.StartQuick(temp.Slots);
+            using (File.Open(temp.Slots.SavePath(CareerSaveSlot.Autosave), FileMode.Open, FileAccess.Read, FileShare.Read))
+                Assert.Throws<IOException>(() => temp.Slots.Delete(temp.Slots.Describe(CareerSaveSlot.Autosave)));
+            Assert.AreEqual(CareerSlotState.Ready, temp.Slots.Describe(CareerSaveSlot.Autosave).State);
+            Assert.DoesNotThrow(() => temp.Slots.Load(CareerSaveSlot.Autosave));
+        }
+
+        /// <summary>Two running games share the folder; the second one writes between the question and the answer.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Delete_OfASaveThatWasReplacedSinceItWasShown_DeletesNothing(bool isDamaged)
+        {
+            using var temp = new TempSlots();
+            CareerTestSupport.StartQuick(temp.Slots);
+            if (isDamaged) Assert.IsTrue(temp.Slots.MarkDamaged(CareerSaveSlot.Autosave));
+            CareerSlotSummary shown = temp.Slots.Describe(CareerSaveSlot.Autosave);
+
+            var other = new CareerSaveSlots(temp.Directory);
+            CareerSession.StartNew(CareerTestSupport.WORLD_SEED + 1, CareerTestSupport.MANAGED_CLUB + 1, other, RoundResolutionMode.QuickSimAll);
+            if (isDamaged) Assert.IsTrue(other.MarkDamaged(CareerSaveSlot.Autosave));
+
+            Assert.AreEqual(CareerDeleteOutcome.SlotChanged, temp.Slots.Delete(in shown));
+            Assert.IsTrue(File.Exists(temp.Slots.SavePath(CareerSaveSlot.Autosave)));
+            CareerSlotSummary now = temp.Slots.Describe(CareerSaveSlot.Autosave);
+            Assert.AreEqual(CareerDeleteOutcome.Deleted, temp.Slots.Delete(in now), "The new save goes once it is confirmed itself.");
+            Assert.AreEqual(CareerSlotState.Empty, temp.Slots.Describe(CareerSaveSlot.Autosave).State);
+        }
+
+        /// <summary>A copy can keep the time of the file it replaces, so only the contents tell two saves apart.</summary>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Delete_OfASaveReplacedWithTheSameFileTime_DeletesNothing(bool isDamaged)
+        {
+            using var temp = new TempSlots();
+            CareerSession session = CareerTestSupport.StartQuick(temp.Slots);
+            session.SaveTo(CareerSaveSlot.Manual1);
+            session.Progress();
+            session.SaveTo(CareerSaveSlot.Manual2);
+            if (isDamaged) Assert.IsTrue(temp.Slots.MarkDamaged(CareerSaveSlot.Manual1));
+            string save = temp.Slots.SavePath(CareerSaveSlot.Manual1);
+            CareerSlotSummary shown = temp.Slots.Describe(CareerSaveSlot.Manual1);
+            System.DateTime time = File.GetLastWriteTimeUtc(save);
+            File.Copy(temp.Slots.SavePath(CareerSaveSlot.Manual2), save, overwrite: true);
+            File.SetLastWriteTimeUtc(save, time);
+
+            CareerSlotSummary now = temp.Slots.Describe(CareerSaveSlot.Manual1);
+            Assert.AreEqual((shown.State, shown.SavedAtUtc), (now.State, now.SavedAtUtc), "precondition: only the contents differ.");
+            Assert.AreEqual(CareerDeleteOutcome.SlotChanged, temp.Slots.Delete(in shown));
+            Assert.IsTrue(File.Exists(save));
+            now = temp.Slots.Describe(CareerSaveSlot.Manual1);
+            Assert.AreEqual(CareerSlotState.Damaged, now.State, "the description fits no save, so it is set aside.");
+            Assert.AreEqual(CareerDeleteOutcome.Deleted, temp.Slots.Delete(in now));
+        }
+
+        /// <summary>
+        /// Another game died between the two swaps of an overwrite: the slot lists the old career over the new save. The
+        /// player who confirms the old career must not lose the new one.
+        /// </summary>
+        [TestCase(CareerSlotState.Ready, true)]
+        [TestCase(CareerSlotState.Incompatible, true)]
+        [TestCase(CareerSlotState.Incompatible, false)]
+        [TestCase(CareerSlotState.Damaged, true)]
+        public void Delete_AfterAnInterruptedOverwrite_KeepsTheNewSave_AndShowsIt(CareerSlotState old, bool hasDigest)
+        {
+            using var temp = new TempSlots();
+            CareerSession session = CareerTestSupport.StartQuick(temp.Slots);
+            session.SaveTo(CareerSaveSlot.Manual1);
+            session.Progress();
+            session.SaveTo(CareerSaveSlot.Manual2);
+            if (old == CareerSlotState.Damaged) Assert.IsTrue(temp.Slots.MarkDamaged(CareerSaveSlot.Manual1));
+            if (old == CareerSlotState.Incompatible) MakeIncompatible(temp, hasDigest);
+            string save = InterruptAnOverwrite(temp);
+            byte[] written = File.ReadAllBytes(save);
+            CareerSlotSummary shown = temp.Slots.Describe(CareerSaveSlot.Manual1), newer = temp.Slots.Describe(CareerSaveSlot.Manual2);
+            Assert.AreEqual(old, shown.State, "precondition");
+            Assert.AreNotEqual(newer.Sequence, shown.Sequence, "precondition: the old career is listed.");
+
+            Assert.AreEqual(CareerDeleteOutcome.SlotChanged, temp.Slots.Delete(in shown));
+            Assert.AreEqual(written, File.ReadAllBytes(save));
+            CareerSlotSummary now = temp.Slots.Describe(CareerSaveSlot.Manual1);
+            Assert.AreEqual((CareerSlotState.Ready, newer.Sequence, newer.WorldDay), (now.State, now.Sequence, now.WorldDay));
+            Assert.DoesNotThrow(() => temp.Slots.Load(CareerSaveSlot.Manual1));
+            Assert.AreEqual(CareerDeleteOutcome.Deleted, temp.Slots.Delete(in now), "It goes once it is confirmed itself.");
+        }
+
+        /// <summary>The first sidecar layout records no digest, so only the replaced save's backup shows the interruption.</summary>
+        [Test]
+        public void Delete_ThroughAnOldLayout_WithTheNewDescriptionLost_KeepsTheNewSave()
+        {
+            using var temp = new TempSlots();
+            CareerSession session = CareerTestSupport.StartQuick(temp.Slots);
+            session.SaveTo(CareerSaveSlot.Manual1);
+            session.Progress();
+            session.SaveTo(CareerSaveSlot.Manual2);
+            MakeIncompatible(temp, hasDigest: false);
+            string save = InterruptAnOverwrite(temp);
+            File.Delete(Path.Combine(temp.Directory, "manual-1.slot.tmp"));
+            CareerSlotSummary shown = temp.Slots.Describe(CareerSaveSlot.Manual1);
+            Assert.AreEqual(CareerSlotState.Incompatible, shown.State, "precondition");
+
+            Assert.AreEqual(CareerDeleteOutcome.SlotChanged, temp.Slots.Delete(in shown));
+            Assert.IsTrue(File.Exists(save));
+            CareerSlotSummary now = temp.Slots.Describe(CareerSaveSlot.Manual1);
+            Assert.AreEqual(CareerSlotState.Damaged, now.State);
+            Assert.AreEqual(CareerDeleteOutcome.Deleted, temp.Slots.Delete(in now));
+        }
+
+        /// <summary>A repair that a file in use prevents must not be skipped: the player would delete the new save.</summary>
+        [Test]
+        public void Delete_WhenTheInterruptedOverwriteCannotBeRepaired_Fails()
+        {
+            if (Path.DirectorySeparatorChar != '\\') Assert.Ignore("Only Windows refuses to move a file in use.");
+            using var temp = new TempSlots();
+            CareerSession session = CareerTestSupport.StartQuick(temp.Slots);
+            session.SaveTo(CareerSaveSlot.Manual1);
+            session.Progress();
+            session.SaveTo(CareerSaveSlot.Manual2);
+            Assert.IsTrue(temp.Slots.MarkDamaged(CareerSaveSlot.Manual1));
+            string save = InterruptAnOverwrite(temp);
+            CareerSlotSummary shown = temp.Slots.Describe(CareerSaveSlot.Manual1);
+            using (File.Open(Path.Combine(temp.Directory, "manual-1.slot.tmp"), FileMode.Open, FileAccess.Read, FileShare.None))
+                Assert.Throws<IOException>(() => temp.Slots.Delete(in shown));
+            Assert.IsTrue(File.Exists(save));
+            Assert.AreEqual(CareerDeleteOutcome.SlotChanged, temp.Slots.Delete(in shown), "the file is free again, so the slot is repaired.");
+            Assert.AreEqual(CareerSlotState.Ready, temp.Slots.Describe(CareerSaveSlot.Manual1).State);
+        }
+
+        /// <summary>An incompatible save that no write interrupted goes at the first confirmation.</summary>
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Delete_RemovesAnIncompatibleSave(bool hasDigest)
+        {
+            using var temp = new TempSlots();
+            CareerTestSupport.StartQuick(temp.Slots).SaveTo(CareerSaveSlot.Manual1);
+            MakeIncompatible(temp, hasDigest);
+            CareerSlotSummary shown = temp.Slots.Describe(CareerSaveSlot.Manual1);
+            Assert.AreEqual(CareerSlotState.Incompatible, shown.State, "precondition");
+            Assert.AreEqual(CareerDeleteOutcome.Deleted, temp.Slots.Delete(in shown));
+            Assert.IsEmpty(Directory.GetFiles(temp.Directory, "manual-1*"));
+        }
+
+        // Manual slot 1 as another build wrote it: a later save version, or the first sidecar layout without a digest.
+        private static void MakeIncompatible(TempSlots temp, bool hasDigest)
+        {
+            string sidecar = Path.Combine(temp.Directory, "manual-1.slot");
+            string[] lines = File.ReadAllLines(sidecar);
+            string version = "seasonSaveFormat=" + SeasonSaveConstants.SEASON_SAVE_FORMAT_VERSION;
+            Assert.Contains(version, lines, "precondition: the sidecar records the format version.");
+            File.WriteAllLines(sidecar, hasDigest
+                ? System.Array.ConvertAll(lines, line => line == version ? "seasonSaveFormat=" + (SeasonSaveConstants.SEASON_SAVE_FORMAT_VERSION + 1) : line)
+                : System.Array.ConvertAll(System.Array.FindAll(lines, line => !line.StartsWith("saveDigest=") && !line.StartsWith("nestedFormats=")),
+                    line => line.StartsWith("format=") ? "format=1" : line));
+        }
+
+        // Manual slot 2's save is written over manual slot 1, and the game dies before the description follows.
+        private static string InterruptAnOverwrite(TempSlots temp)
+        {
+            string save = temp.Slots.SavePath(CareerSaveSlot.Manual1);
+            File.Copy(save, save + ".bak");
+            File.Copy(temp.Slots.SavePath(CareerSaveSlot.Manual2), save, overwrite: true);
+            File.Copy(Path.Combine(temp.Directory, "manual-2.slot"), Path.Combine(temp.Directory, "manual-1.slot.tmp"));
+            return save;
+        }
+
+        /// <summary>Another running game that is writing holds the lock file, so nothing here changes a file meanwhile.</summary>
+        [Test]
+        public void AnotherGamesWrite_KeepsEveryChangeOut()
+        {
+            using var temp = new TempSlots();
+            CareerSession session = CareerTestSupport.StartQuick(temp.Slots);
+            CareerSlotSummary shown = temp.Slots.Describe(CareerSaveSlot.Autosave);
+            string save = temp.Slots.SavePath(CareerSaveSlot.Autosave);
+            string unfinished = temp.Slots.SavePath(CareerSaveSlot.Manual1) + ".tmp";
+            File.WriteAllBytes(unfinished, new byte[] { 1 });
+            using (new FileStream(Path.Combine(temp.Directory, "careers.lock"), FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                Assert.Throws<IOException>(() => temp.Slots.Delete(in shown));
+                Assert.Throws<IOException>(() => session.SaveTo(CareerSaveSlot.Manual2));
+                Assert.IsFalse(temp.Slots.MarkDamaged(CareerSaveSlot.Autosave));
+                Assert.AreEqual(CareerSlotState.Ready, new CareerSaveSlots(temp.Directory).Describe(CareerSaveSlot.Autosave).State,
+                    "a second game still reads the saves.");
+                Assert.IsTrue(File.Exists(unfinished), "what the other game is writing is not a leftover.");
+            }
+
+            Assert.IsTrue(File.Exists(save));
+            Assert.AreEqual(CareerDeleteOutcome.Deleted, temp.Slots.Delete(in shown), "the lock is free again.");
+            _ = new CareerSaveSlots(temp.Directory);
+            Assert.IsFalse(File.Exists(unfinished));
+        }
+
+        /// <summary>A write waits for the other game instead of failing at once.</summary>
+        [Test]
+        public void AWriteWaitsForAnotherGamesWrite()
+        {
+            using var temp = new TempSlots();
+            CareerSession session = CareerTestSupport.StartQuick(temp.Slots);
+            var held = new FileStream(Path.Combine(temp.Directory, "careers.lock"), FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+            using var release = new System.Threading.Timer(_ => held.Dispose(), null, 200, System.Threading.Timeout.Infinite);
+            Assert.DoesNotThrow(() => session.SaveTo(CareerSaveSlot.Manual1));
+        }
+
+        /// <summary>Only the set-aside description of a damaged save is left: the slot stays listed until it can go too.</summary>
+        [Test]
+        public void ALeftoverOfADeletedDamagedSave_CanBeDeletedAgain()
+        {
+            using var temp = new TempSlots();
+            CareerTestSupport.StartQuick(temp.Slots);
+            Assert.IsTrue(temp.Slots.MarkDamaged(CareerSaveSlot.Autosave));
+            string save = temp.Slots.SavePath(CareerSaveSlot.Autosave), leftover = Path.ChangeExtension(save, ".slot.damaged");
+            if (Path.DirectorySeparatorChar == '\\')
+            {
+                using (File.Open(leftover, FileMode.Open, FileAccess.Read, FileShare.Read))
+                    Assert.AreEqual(CareerDeleteOutcome.DeletedWithLeftovers, temp.Slots.Delete(temp.Slots.Describe(CareerSaveSlot.Autosave)));
+            }
+            else
+            {
+                File.Delete(save);
+            }
+
+            Assert.IsFalse(File.Exists(save));
+            CareerSlotSummary row = temp.Slots.Describe(CareerSaveSlot.Autosave);
+            Assert.AreEqual(CareerSlotState.Damaged, row.State);
+            Assert.AreEqual(CareerDeleteOutcome.Deleted, temp.Slots.Delete(in row));
+            Assert.IsFalse(File.Exists(leftover));
+            Assert.AreEqual(CareerSlotState.Empty, temp.Slots.Describe(CareerSaveSlot.Autosave).State);
+        }
+
+        /// <summary>The season's days name it in the picker. A save written before they were recorded loads without them.</summary>
+        [Test]
+        public void TheSeasonsDays_AreRecorded_AndOptional()
+        {
+            using var temp = new TempSlots();
+            CareerSession session = CareerTestSupport.StartQuick(temp.Slots);
+            SeasonCalendar calendar = session.Loop.State.Calendar;
+            CareerSlotSummary row = temp.Slots.Describe(CareerSaveSlot.Autosave);
+            Assert.IsTrue(row.HasSeasonDays);
+            Assert.AreEqual((calendar.DayOfRound(0), calendar.DayOfRound(calendar.RoundCount - 1)), (row.SeasonFirstDay, row.SeasonLastDay));
+
+            string sidecar = Path.ChangeExtension(temp.Slots.SavePath(CareerSaveSlot.Autosave), ".slot");
+            File.WriteAllLines(sidecar, System.Array.FindAll(File.ReadAllLines(sidecar), line => !line.StartsWith("season") || line.StartsWith("seasonNumber") || line.StartsWith("seasonSaveFormat")));
+            row = temp.Slots.Describe(CareerSaveSlot.Autosave);
+            Assert.AreEqual(CareerSlotState.Ready, row.State);
+            Assert.IsFalse(row.HasSeasonDays);
+            Assert.DoesNotThrow(() => temp.Slots.Load(CareerSaveSlot.Autosave));
+        }
+
+        [Test]
+        public void Delete_WithTheDescriptionInUse_SaysThatTheSaveIsGone()
+        {
+            if (Path.DirectorySeparatorChar != '\\') Assert.Ignore("Only Windows refuses to delete a file in use.");
+            using var temp = new TempSlots();
+            CareerTestSupport.StartQuick(temp.Slots);
+            string save = temp.Slots.SavePath(CareerSaveSlot.Autosave);
+            using (File.Open(Path.ChangeExtension(save, ".slot"), FileMode.Open, FileAccess.Read, FileShare.Read))
+                Assert.AreEqual(CareerDeleteOutcome.DeletedWithLeftovers, temp.Slots.Delete(temp.Slots.Describe(CareerSaveSlot.Autosave)));
+            Assert.IsFalse(File.Exists(save));
+            Assert.AreEqual(CareerDeleteOutcome.Deleted, temp.Slots.Delete(temp.Slots.Describe(CareerSaveSlot.Autosave)),
+                "The leftover goes with the next delete.");
+            Assert.IsEmpty(Directory.GetFiles(temp.Directory, "autosave*"));
+        }
+
+        [Test]
+        public void TheSaveTime_IsTheLastWrite_AndNeverDecidesTheLatest()
+        {
+            using var temp = new TempSlots();
+            CareerSession session = CareerTestSupport.StartQuick(temp.Slots);
+            var old = new System.DateTime(2020, 2, 3, 4, 5, 6, System.DateTimeKind.Utc);
+            session.SaveTo(CareerSaveSlot.Manual1);
+            File.SetLastWriteTimeUtc(temp.Slots.SavePath(CareerSaveSlot.Manual1), old);
+            Assert.AreEqual(old, temp.Slots.Describe(CareerSaveSlot.Manual1).SavedAtUtc);
+            Assert.IsTrue(temp.Slots.TryGetLatest(out CareerSlotSummary latest));
+            Assert.AreEqual(CareerSaveSlot.Manual1, latest.Slot, "The write sequence decides, not the file's time.");
+
+            CareerSlotSummary written = session.SaveTo(CareerSaveSlot.Manual1);
+            Assert.Greater(written.SavedAtUtc, old, "Overwriting a save renews its time.");
+            Assert.AreEqual(written.SavedAtUtc, temp.Slots.Describe(CareerSaveSlot.Manual1).SavedAtUtc);
+        }
+
+        [Test]
         public void Constructor_RefusesAnEmptyDirectory()
         {
             Assert.Throws<ArgumentException>(() => new CareerSaveSlots(""));
@@ -711,4 +1033,9 @@ namespace TacticalDirector.ClientApp.Tests
 // |         |            |        | its sidecar's digest; an intact slot still loads.              |
 // | 1.9 | 2026-12-22 | — | Use an unsupported future frame for the incompatibility test. |
 // | 1.10 | 2026-12-22 | — | Cover client resume and upgrade from a version 8 career. |
+// | 1.11 | 2026-12-31 | — | Deleting a slot and the time a save was written. |
+// | 1.12 | 2026-12-31 | — | PR #607 review: a replaced save is not deleted, and a leftover file is reported. |
+// | 1.13 | 2026-12-31 | — | PR #607 review: delete by content, the lock between running games, and leftovers; the season's days in the sidecar. |
+// | 1.14 | 2026-12-31 | — | PR #607 review: an interrupted overwrite is not deleted through the old description. |
+// | 1.15 | 2027-01-01 | — | PR #607 review: an interrupted overwrite of an incompatible or damaged slot; a repair that fails; deleting an incompatible save. |
 #endregion
